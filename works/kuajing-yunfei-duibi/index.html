@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跨境运费时效对比表 · 按重量和目的地一次比出性价比 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07182e; --bg2:#0a213e; --panel:#0e2a4c; --panel2:#12345c; --line:#1d4675; --line2:#2a5a90;
+  --ink:#eaf4ff; --dim:#8fb0d1; --dim2:#6286ab;
+  --cyan:#1fd6e8; --cyan2:#0fb4c8; --amber:#ffb547; --green:#4ade80; --rose:#ff7a8a;
+  --mono:"SF Mono","Menlo","Consolas","Roboto Mono",monospace;
+}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(1100px 500px at 85% -10%,rgba(31,214,232,.14),transparent 60%),radial-gradient(800px 400px at 0% 100%,rgba(42,90,144,.35),transparent 60%),var(--bg);color:var(--ink);line-height:1.5;padding:18px 20px 44px;min-height:100vh}
+.wrap{max-width:1740px;margin:0 auto}
+/* header */
+.hd{background:linear-gradient(110deg,#0c2747 0%,#0f3159 55%,#113a68 100%);border:1px solid var(--line2);border-radius:16px;padding:20px 26px;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.hd::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--cyan),#2a7dff)}
+.hd::after{content:"";position:absolute;right:16%;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(31,214,232,.18),rgba(31,214,232,0) 70%);pointer-events:none}
+.hd .mark{width:62px;height:62px;border-radius:14px;background:linear-gradient(160deg,#1fd6e8,#0b8fa6);color:#04202c;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;flex:none;box-shadow:0 0 22px rgba(31,214,232,.4)}
+.hd h1{font-size:29px;font-weight:900;letter-spacing:.5px}
+.hd h1 span{color:var(--cyan)}
+.hd p{font-size:13.5px;color:#9fc0e0;margin-top:4px}
+.hd .btns{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;position:relative;z-index:1}
+.btn{border:0;cursor:pointer;font-size:14px;font-weight:800;padding:11px 18px;border-radius:10px;font-family:inherit;transition:transform .08s}
+.btn:active{transform:translateY(1px)}
+.btn-y{background:linear-gradient(180deg,#2fe0f0,#12b3c7);color:#04202c;box-shadow:0 3px 0 #0a7585}
+.btn-g{background:rgba(255,255,255,.07);color:#d8ecff;border:1px solid var(--line2)}
+.btn-g:hover{background:rgba(255,255,255,.14)}
+/* KPI */
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+.k{background:linear-gradient(170deg,var(--panel),#0b2343);border:1px solid var(--line);border-radius:14px;padding:13px 18px;position:relative;overflow:hidden}
+.k::after{content:"";position:absolute;right:-24px;top:-24px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(31,214,232,.14),transparent 70%)}
+.k .h{font-size:12.5px;color:var(--dim);font-weight:800;letter-spacing:.5px}
+.k .v{font-family:var(--mono);font-size:31px;font-weight:900;line-height:1.3;color:var(--cyan)}
+.k .v small{font-size:14px;font-weight:700;color:var(--dim);font-family:inherit;margin-left:4px}
+.k .s{font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k.k2 .v{color:#7fe3ff}.k.k3 .v{color:#6ee7a0}.k.k4 .v{color:#ffd166}
+/* control bar */
+.ctrl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.crow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.crow .cl{font-size:13px;font-weight:800;color:var(--dim);min-width:70px;letter-spacing:.5px}
+.chip{border:1.5px solid var(--line2);background:#0b2343;color:#bfd8f2;border-radius:20px;padding:6px 15px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .1s}
+.chip:hover{border-color:var(--cyan2);color:#fff}
+.chip.on{background:linear-gradient(180deg,#2fe0f0,#12b3c7);color:#04202c;border-color:#2fe0f0;box-shadow:0 0 14px rgba(31,214,232,.35)}
+.winp{display:flex;align-items:center;gap:6px;background:#0b2343;border:1.5px solid var(--line2);border-radius:10px;padding:4px 10px}
+.winp input{width:74px;background:transparent;border:0;color:var(--cyan);font-family:var(--mono);font-size:19px;font-weight:900;outline:0;text-align:right}
+.winp span{font-size:13px;color:var(--dim);font-weight:700}
+/* main grid */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;margin-top:14px;align-items:start}
+.col-r{display:flex;flex-direction:column;gap:14px;position:sticky;top:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.panel .ph{display:flex;align-items:center;gap:9px;padding:12px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#123760,#0f2d53)}
+.panel .ph .no{width:24px;height:24px;border-radius:7px;background:var(--cyan);color:#04202c;font-family:var(--mono);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.panel .ph h3{font-size:15px;font-weight:900}
+.panel .ph .ph2{margin-left:auto;font-size:12px;color:var(--dim);font-weight:700}
+.panel .pb{padding:12px 14px}
+/* table */
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+table.tbl th{text-align:left;font-size:12px;letter-spacing:.5px;color:var(--dim);font-weight:800;padding:10px 10px;border-bottom:2px solid var(--line2);white-space:nowrap;background:#0c2648}
+table.tbl td{padding:10px 10px;border-bottom:1px solid rgba(42,90,144,.45);vertical-align:middle}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl tbody tr:hover{background:rgba(31,214,232,.06)}
+table.tbl tr.na{opacity:.42}
+table.tbl tr.best{background:linear-gradient(90deg,rgba(31,214,232,.16),rgba(31,214,232,.02))}
+table.tbl tr.best td:first-child{box-shadow:inset 4px 0 0 var(--cyan)}
+table.tbl tr.cmp{background:rgba(255,181,71,.08)}
+table.tbl tr.cmp td:first-child{box-shadow:inset 4px 0 0 var(--amber)}
+.ch-name{font-weight:900;font-size:14.5px;color:#fff;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ch-desc{font-size:12px;color:var(--dim2);margin-top:1px}
+.pill{display:inline-block;font-size:11px;font-weight:900;border-radius:5px;padding:1px 7px;white-space:nowrap;letter-spacing:.3px}
+.t-air{background:rgba(31,214,232,.18);color:#4fe1ef}
+.t-sea{background:rgba(79,143,247,.22);color:#8db6ff}
+.t-rail{background:rgba(176,108,240,.22);color:#cfa5ff}
+.t-exp{background:rgba(255,181,71,.2);color:#ffc56e}
+.t-small{background:rgba(110,231,160,.18);color:#7df0aa}
+.tag{display:inline-block;font-size:11px;font-weight:900;border-radius:5px;padding:1px 7px;white-space:nowrap;margin-right:3px}
+.tag.cost{background:rgba(74,222,128,.2);color:#6ee7a0}
+.tag.time{background:rgba(255,181,71,.2);color:#ffc56e}
+.tag.score{background:linear-gradient(90deg,#2fe0f0,#12b3c7);color:#04202c}
+.tag.off{background:rgba(255,122,138,.18);color:#ff9aa6}
+.fee{font-size:12px;color:var(--dim2);white-space:nowrap}
+.cost{font-family:var(--mono);font-size:19px;font-weight:900;color:var(--cyan);white-space:nowrap}
+.cost small{font-family:inherit;font-size:11.5px;color:var(--dim2);font-weight:700;margin-left:2px}
+.unit{font-family:var(--mono);font-size:13px;color:#bfd8f2;white-space:nowrap}
+.days{font-family:var(--mono);font-size:14px;font-weight:800;color:#fff;white-space:nowrap}
+.days small{color:var(--dim2);font-family:inherit;font-weight:700}
+.cbtn{border:1.3px solid var(--line2);background:#0b2343;color:#bfd8f2;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.cbtn:hover{border-color:var(--cyan2);color:#fff}
+.cbtn.on{background:rgba(255,181,71,.2);border-color:var(--amber);color:#ffd166}
+.naTxt{font-size:12px;color:var(--rose);font-weight:700;white-space:nowrap}
+/* compare */
+.cmp-empty{font-size:13px;color:var(--dim2);text-align:center;padding:14px 6px;line-height:1.9}
+.cmp-item{background:#0b2343;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:8px;position:relative}
+.cmp-item:last-child{margin-bottom:0}
+.cmp-item .cn{font-size:14px;font-weight:900;color:#fff;display:flex;align-items:center;gap:6px}
+.cmp-item .cn button{margin-left:auto;border:0;background:none;color:var(--dim2);cursor:pointer;font-size:15px;font-weight:900;font-family:inherit;padding:0 2px}
+.cmp-item .cn button:hover{color:var(--rose)}
+.cmp-item .cgrid{display:flex;gap:14px;margin-top:5px;flex-wrap:wrap}
+.cmp-item .cgrid div{font-size:12px;color:var(--dim)}
+.cmp-item .cgrid b{display:block;font-family:var(--mono);font-size:16px;color:var(--cyan);font-weight:900}
+.cmp-item .diff{margin-top:6px;font-size:12px;font-weight:800;color:#ffd166}
+.cmp-item.bestc{border-color:rgba(74,222,128,.6)}
+.cmp-item.bestt{border-color:rgba(255,181,71,.6)}
+.cmp-verdict{margin-top:10px;background:rgba(31,214,232,.1);border:1px solid rgba(31,214,232,.35);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.7;color:#d3ecff;font-weight:600}
+.cmp-verdict b{color:var(--cyan)}
+.savebtn{width:100%;margin-top:10px;background:linear-gradient(180deg,#2fe0f0,#12b3c7);border:0;border-radius:10px;padding:10px;font-size:14px;font-weight:900;color:#04202c;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #0a7585}
+/* favs */
+.fav{background:#0b2343;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:8px}
+.fav:last-child{margin-bottom:0}
+.fav .fn{font-size:13.5px;font-weight:900;color:#fff}
+.fav .fd{font-size:12px;color:var(--dim);margin-top:2px;line-height:1.6}
+.fav .fb{border:1.3px solid var(--line2);background:#12345c;color:#bfd8f2;border-radius:7px;padding:3px 10px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:7px;margin-right:6px}
+.fav .fb:hover{border-color:var(--cyan2);color:#fff}
+.fav .fb.del{border-color:rgba(255,122,138,.4);color:#ff9aa6}
+.empty{font-size:13px;color:var(--dim2);text-align:center;padding:10px 0;line-height:1.8}
+.ft{margin-top:22px;text-align:center;font-size:12.5px;color:#5f81a3;line-height:1.9}
+.ft b{color:#9fc0e0}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#0b2343;border:1px solid var(--cyan2);color:#eaf4ff;padding:10px 20px;border-radius:24px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:all .22s;z-index:99;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:1150px){.main{grid-template-columns:1fr}.col-r{position:static}.kpi{grid-template-columns:1fr 1fr}.hd{flex-wrap:wrap}.hd .btns{margin-left:0;justify-content:flex-start}}
+@media print{body{background:#fff;color:#000}.btn,.cbtn,.savebtn{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="mark">运</div>
+    <div>
+      <h1>跨境运费<span>时效对比表</span></h1>
+      <p>空运、海运、专线、快递，按重量和目的地一次比出性价比 · 总成本估算 + 时效排序 + 方案对比 · 本页由 豆包工作 制作</p>
+    </div>
+    <div class="btns">
+      <button class="btn btn-y" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-g" onclick="resetAll()">恢复默认</button>
+      <button class="btn btn-g" onclick="window.print()">打印</button>
+    </div>
+  </div>
+
+  <div class="kpi" id="kpiRow"></div>
+
+  <div class="ctrl">
+    <div class="crow"><span class="cl">目的地</span><span id="countryBox" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+      <span style="margin-left:14px" class="cl">重量</span>
+      <span class="winp"><input id="wInp" type="number" step="0.5" min="0.1" value="12" onchange="onWeight()"><span>kg</span></span>
+      <span id="wQuick" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+    </div>
+    <div class="crow"><span class="cl">渠道类型</span><span id="typeBox" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+      <span style="margin-left:14px" class="cl">排序</span><span id="sortBox" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="panel">
+      <div class="ph"><span class="no">1</span><h3>渠道报价对比</h3><span class="ph2" id="tblMeta">—</span></div>
+      <div style="overflow-x:auto"><table class="tbl" id="tblBox"></table></div>
+    </div>
+    <div class="col-r">
+      <div class="panel">
+        <div class="ph"><span class="no">2</span><h3>方案对比</h3><span class="ph2" id="cmpMeta">最多 4 个渠道</span></div>
+        <div class="pb" id="cmpBox"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="no">3</span><h3>保存的方案</h3><span class="ph2">存在本机浏览器</span></div>
+        <div class="pb" id="favBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ft">
+    <div><b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b></div>
+    <div>费率为常见市场参考区间（操作费 + 元/kg，并设最低收费），不含泡货运费、燃油附加与旺季附加费，实际以货代当期报价为准；所有方案只保存在这台设备的浏览器里。</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var KEY = "w070_yunfei_v1";
+var COUNTRIES = [{k:"US",n:"美国"},{k:"UK",n:"英国"},{k:"DE",n:"德国"},{k:"JP",n:"日本"},{k:"AU",n:"澳大利亚"},{k:"CA",n:"加拿大"}];
+var TYPES = ["全部","空运","海运","铁运","快递","小包"];
+var WQUICK = [1, 2, 5, 12, 30, 100];
+/* rate: [操作费, 单价元/kg, 最低收费, 时效快(天), 时效慢(天)] */
+var CHANNELS = [
+ {id:"c1", name:"空运专线·普货", type:"空运", desc:"普货首选，价格与时效均衡",
+  rates:{US:[25,41,160,7,10], UK:[25,39,150,7,10], DE:[25,40,150,7,11], JP:[20,28,110,5,7], AU:[25,42,160,7,10], CA:[25,44,170,8,12]}},
+ {id:"c2", name:"空运专线·带电", type:"空运", desc:"可走内置电池、耳机、小家电",
+  rates:{US:[30,48,190,8,11], UK:[30,46,180,8,11], DE:[30,47,180,8,12], JP:[25,33,130,5,8], AU:[30,49,190,8,12], CA:[30,51,200,9,13]}},
+ {id:"c3", name:"空运快线", type:"空运", desc:"优先舱位，赶大促补货用",
+  rates:{US:[35,58,230,4,6], UK:[35,56,220,4,6], DE:[35,57,220,5,7], JP:[28,38,150,3,4], AU:[35,60,240,4,7], CA:[35,62,250,5,8]}},
+ {id:"c4", name:"海运快船", type:"海运", desc:"快船直航，30 天左右到",
+  rates:{US:[40,12.5,350,28,35], UK:[45,14,420,32,40], DE:[45,14,420,32,40], JP:[35,9,280,14,18], AU:[45,13,400,22,28], CA:[45,15,450,35,45]}},
+ {id:"c5", name:"海运慢船", type:"海运", desc:"最省钱，适合提前备货",
+  rates:{US:[35,8.5,260,40,50], UK:[40,9.5,320,45,55], DE:[40,9.5,320,45,55], JP:[30,6.5,220,25,32], AU:[40,9,300,35,45], CA:[40,10,340,48,58]}},
+ {id:"c6", name:"中欧铁运（班列）", type:"铁运", desc:"只走欧洲，时效价格折中",
+  rates:{UK:[35,15,380,25,32], DE:[35,14.5,380,22,30]}},
+ {id:"c7", name:"国际快递·特快", type:"快递", desc:"商业快递，最快但贵",
+  rates:{US:[45,78,260,3,5], UK:[45,75,250,3,5], DE:[45,76,250,3,5], JP:[40,55,200,2,4], AU:[45,80,270,3,6], CA:[45,82,280,3,6]}},
+ {id:"c8", name:"国际快递·经济", type:"快递", desc:"商业快递的经济款，6–11 天",
+  rates:{US:[40,55,200,6,9], UK:[40,52,190,6,9], DE:[40,53,190,6,9], JP:[35,40,150,4,6], AU:[40,56,210,6,10], CA:[40,58,220,7,11]}},
+ {id:"c9", name:"邮政小包（限 2kg）", type:"小包", desc:"轻小件，按克计费更划算", maxW:2,
+  rates:{US:[15,62,60,12,18], UK:[15,58,55,10,16], DE:[15,59,55,10,16], JP:[12,42,40,8,12], AU:[15,64,60,12,18], CA:[15,66,65,13,20]}},
+ {id:"c10", name:"专线小包（限 5kg）", type:"小包", desc:"轻小件专线，比邮政快一点", maxW:5,
+  rates:{US:[18,50,85,8,12], UK:[18,47,80,7,11], DE:[18,48,80,7,11], JP:[15,34,60,5,8], AU:[18,52,85,8,13], CA:[18,54,90,9,14]}},
+ {id:"c11", name:"日本海运专线", type:"海运", desc:"只走日本，20 天左右到",
+  rates:{JP:[30,5.5,180,18,25]}},
+ {id:"c12", name:"美国海运大货（起运 50kg）", type:"海运", desc:"大货整托，单价最低", minW:50,
+  rates:{US:[30,7.2,500,35,45]}}
+];
+var SORTS = [{k:"score",n:"综合推荐"},{k:"cost",n:"总成本最低"},{k:"unit",n:"单价最低"},{k:"time",n:"时效最快"}];
+var DEF = {country:"US", weight:12, type:"全部", sort:"score", compare:["c1","c5"], favs:[]};
+var ST = JSON.parse(JSON.stringify(DEF));
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var d = JSON.parse(raw);
+      if(d && typeof d === "object"){
+        ST = Object.assign({}, JSON.parse(JSON.stringify(DEF)), d);
+        if(!Array.isArray(ST.compare)) ST.compare = [];
+        if(!Array.isArray(ST.favs)) ST.favs = [];
+      }
+    }
+  }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(function(){ t.classList.remove("on"); }, 1800);
+}
+function round1(n){ return Math.round(n * 10) / 10; }
+function money(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function countryName(k){ for(var i=0;i<COUNTRIES.length;i++){ if(COUNTRIES[i].k === k) return COUNTRIES[i].n; } return k; }
+function chById(id){ for(var i=0;i<CHANNELS.length;i++){ if(CHANNELS[i].id === id) return CHANNELS[i]; } return null; }
+function typeCls(t){ return t === "空运" ? "t-air" : t === "海运" ? "t-sea" : t === "铁运" ? "t-rail" : t === "快递" ? "t-exp" : "t-small"; }
+
+/* ---------- 评估所有渠道 ---------- */
+function evaluate(){
+  var w = ST.weight;
+  var list = [];
+  CHANNELS.forEach(function(ch){
+    var r = ch.rates[ST.country];
+    var a = {ch:ch, r:r || null, ok:false, reason:"", cost:0, unit:0, lo:0, hi:0, avg:0, score:0};
+    if(!r){ a.reason = "暂不到达" + countryName(ST.country); list.push(a); return; }
+    if(ch.maxW && w > ch.maxW){ a.reason = "超重，限 ≤ " + ch.maxW + " kg"; list.push(a); return; }
+    if(ch.minW && w < ch.minW){ a.reason = "未达起运量 " + ch.minW + " kg"; list.push(a); return; }
+    var raw = r[0] + w * r[1];
+    a.cost = Math.max(r[2], raw);
+    a.unit = a.cost / w;
+    a.lo = r[3]; a.hi = r[4]; a.avg = (r[3] + r[4]) / 2;
+    a.hitMin = r[2] > raw;
+    a.ok = true;
+    list.push(a);
+  });
+  var ok = list.filter(function(a){ return a.ok; });
+  if(ok.length){
+    var costs = ok.map(function(a){ return a.cost; });
+    var avgs = ok.map(function(a){ return a.avg; });
+    var minC = Math.min.apply(null, costs), maxC = Math.max.apply(null, costs);
+    var minT = Math.min.apply(null, avgs), maxT = Math.max.apply(null, avgs);
+    var minCost = null, minTime = null, bestScore = null;
+    ok.forEach(function(a){
+      var sc = 60 * (maxC === minC ? 1 : (maxC - a.cost) / (maxC - minC)) + 40 * (maxT === minT ? 1 : (maxT - a.avg) / (maxT - minT));
+      a.score = Math.round(sc);
+      if(!minCost || a.cost < minCost.cost) minCost = a;
+      if(!minTime || a.avg < minTime.avg) minTime = a;
+      if(!bestScore || a.score > bestScore.score) bestScore = a;
+    });
+    ok.forEach(function(a){
+      a.isCost = a === minCost; a.isTime = a === minTime; a.isBest = a === bestScore;
+    });
+  }
+  return list;
+}
+
+/* ---------- 渲染 ---------- */
+function renderKPI(list){
+  var ok = list.filter(function(a){ return a.ok; });
+  if(!ok.length){
+    document.getElementById("kpiRow").innerHTML = '<div class="k" style="grid-column:1/5"><div class="h">当前条件下没有可用渠道</div><div class="v">0<small>个适用</small></div><div class="s">换一个国家或调整重量试试</div></div>';
+    return;
+  }
+  var minCost = ok.reduce(function(a,b){ return b.cost < a.cost ? b : a; });
+  var minTime = ok.reduce(function(a,b){ return b.avg < a.avg ? b : a; });
+  var best = ok.reduce(function(a,b){ return b.score > a.score ? b : a; });
+  document.getElementById("kpiRow").innerHTML =
+   '<div class="k"><div class="h">适用渠道</div><div class="v">' + ok.length + '<small>/ ' + CHANNELS.length + ' 个</small></div><div class="s">' + countryName(ST.country) + ' · ' + ST.weight + ' kg · ' + (ST.type === "全部" ? "全部类型" : ST.type) + '</div></div>' +
+   '<div class="k k2"><div class="h">最低总成本</div><div class="v">¥' + money(minCost.cost) + '</div><div class="s">' + minCost.ch.name + ' · 折合 ¥' + minCost.unit.toFixed(1) + '/kg</div></div>' +
+   '<div class="k k3"><div class="h">最快时效</div><div class="v">' + minTime.lo + '–' + minTime.hi + '<small>天</small></div><div class="s">' + minTime.ch.name + ' · 总成本 ¥' + money(minTime.cost) + '</div></div>' +
+   '<div class="k k4"><div class="h">综合推荐</div><div class="v">' + best.ch.name + '</div><div class="s">¥' + money(best.cost) + ' · ' + best.lo + '–' + best.hi + ' 天 · 综合分 ' + best.score + '</div></div>';
+}
+
+function renderControls(){
+  var ch = "";
+  COUNTRIES.forEach(function(c){
+    ch += '<button class="chip' + (c.k === ST.country ? " on" : "") + '" onclick="setCountry(\'' + c.k + '\')">' + c.n + '</button>';
+  });
+  document.getElementById("countryBox").innerHTML = ch;
+  document.getElementById("wQuick").innerHTML = WQUICK.map(function(w){
+    return '<button class="chip' + (Number(ST.weight) === w ? " on" : "") + '" onclick="quickW(' + w + ')">' + w + 'kg</button>';
+  }).join("");
+  document.getElementById("typeBox").innerHTML = TYPES.map(function(t){
+    return '<button class="chip' + (t === ST.type ? " on" : "") + '" onclick="setType(\'' + t + '\')">' + t + '</button>';
+  }).join("");
+  document.getElementById("sortBox").innerHTML = SORTS.map(function(s){
+    return '<button class="chip' + (s.k === ST.sort ? " on" : "") + '" onclick="setSort(\'' + s.k + '\')">' + s.n + '</button>';
+  }).join("");
+  var wi = document.getElementById("wInp");
+  if(Number(wi.value) !== Number(ST.weight)) wi.value = ST.weight;
+}
+
+function renderTable(list){
+  var rows = list.filter(function(a){ return ST.type === "全部" || (a.ch.type === ST.type && a.r); });
+  var ok = rows.filter(function(a){ return a.ok; });
+  var na = rows.filter(function(a){ return !a.ok; });
+  ok.sort(function(a, b){
+    if(ST.sort === "cost") return a.cost - b.cost;
+    if(ST.sort === "unit") return a.unit - b.unit;
+    if(ST.sort === "time") return a.avg - b.avg || a.cost - b.cost;
+    return b.score - a.score || a.cost - b.cost;
+  });
+  na.sort(function(a, b){ return a.ch.id < b.ch.id ? -1 : 1; });
+  var all = ok.concat(na);
+  var html = '<thead><tr><th style="width:25%">渠道</th><th>计费方式</th><th>总成本估算</th><th>折合单价</th><th>参考时效</th><th style="width:118px">方案对比</th></tr></thead><tbody>';
+  if(!all.length){
+    html += '<tr><td colspan="6"><div class="empty">这个类型下没有渠道，换个类型看看。</div></td></tr>';
+  }
+  all.forEach(function(a){
+    var ch = a.ch, inCmp = ST.compare.indexOf(ch.id) >= 0;
+    var cls = (a.ok && a.isBest ? "best " : "") + (inCmp ? "cmp " : "") + (!a.ok ? "na" : "");
+    var tags = "";
+    if(a.ok){
+      if(a.isBest) tags += '<span class="tag score">综合最优</span>';
+      if(a.isCost) tags += '<span class="tag cost">最省钱</span>';
+      if(a.isTime) tags += '<span class="tag time">最快</span>';
+    }
+    html += '<tr class="' + cls + '">';
+    html += '<td><div class="ch-name">' + ch.name + tags + '</div><div class="ch-desc"><span class="pill ' + typeCls(ch.type) + '">' + ch.type + '</span> ' + ch.desc + '</div></td>';
+    if(a.r){
+      html += '<td><span class="fee">操作费 ¥' + a.r[0] + ' + ¥' + a.r[1] + '/kg<br>最低收费 ¥' + a.r[2] + '</span></td>';
+    } else {
+      html += '<td><span class="naTxt">' + a.reason + '</span></td>';
+    }
+    if(a.ok){
+      html += '<td><span class="cost">¥' + money(a.cost) + (a.hitMin ? '<small>按最低收费</small>' : '') + '</span></td>';
+      html += '<td><span class="unit">¥' + a.unit.toFixed(1) + ' /kg</span></td>';
+      html += '<td><span class="days">' + a.lo + '–' + a.hi + ' <small>天</small></span></td>';
+      html += '<td><button class="cbtn' + (inCmp ? " on" : "") + '" onclick="toggleCmp(\'' + ch.id + '\')">' + (inCmp ? "✓ 已加入" : "＋ 加入对比") + '</button></td>';
+    } else {
+      html += '<td><span class="unit" style="color:#6286ab">—</span></td><td><span class="unit" style="color:#6286ab">—</span></td><td><span class="unit" style="color:#6286ab">—</span></td>';
+      html += '<td><button class="cbtn" disabled style="opacity:.4;cursor:not-allowed">不适用</button></td>';
+    }
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  document.getElementById("tblBox").innerHTML = html;
+  document.getElementById("tblMeta").textContent = countryName(ST.country) + " · " + ST.weight + " kg · 适用 " + ok.length + " / " + all.length + " 条";
+}
+
+function cmpLine(a){
+  return '<div class="cmp-item' + (a.isCost ? ' bestc' : '') + (a.isTime ? ' bestt' : '') + '">' +
+    '<div class="cn"><span class="pill ' + typeCls(a.ch.type) + '">' + a.ch.type + '</span>' + a.ch.name + '<button title="移除" onclick="toggleCmp(\'' + a.ch.id + '\')">×</button></div>' +
+    '<div class="cgrid"><div>总成本<b>¥' + money(a.cost) + '</b></div><div>折合单价<b>¥' + a.unit.toFixed(1) + '/kg</b></div><div>参考时效<b>' + a.lo + '–' + a.hi + ' 天</b></div></div>' +
+  '</div>';
+}
+function renderCompare(list){
+  var box = document.getElementById("cmpBox");
+  var picked = [];
+  ST.compare.forEach(function(id){ for(var i=0;i<list.length;i++){ if(list[i].ch.id === id && list[i].ok) picked.push(list[i]); } });
+  document.getElementById("cmpMeta").textContent = picked.length + " / 4 个渠道";
+  if(!picked.length){
+    box.innerHTML = '<div class="cmp-empty">还没有要对比的渠道。<br>在左边表格点「＋ 加入对比」，最多选 4 个，<br>这里会把省钱多少、慢几天算给你看。</div>';
+    return;
+  }
+  picked.sort(function(a, b){ return a.cost - b.cost; });
+  var minC = picked[0].cost, fastest = picked.reduce(function(a,b){ return b.avg < a.avg ? b : a; });
+  var html = "";
+  picked.forEach(function(a){
+    html += cmpLine(a);
+    var extra = "";
+    if(a !== picked[0]) extra += '<div class="diff">比最省钱贵 ¥' + money(a.cost - minC);
+    var dAvg = Math.round((a.avg - fastest.avg) * 10) / 10;
+    if(a !== fastest) extra += (extra ? ' · ' : '<div class="diff">') + '比最快慢约 ' + dAvg + ' 天';
+    if(extra){ if(extra.indexOf('<div') < 0) extra = '<div class="diff">' + extra; extra += '</div>'; }
+    if(extra) html += extra;
+  });
+  if(picked.length >= 2){
+    var cheap = picked[0], fast = fastest;
+    var save = fast.cost - cheap.cost;
+    var slow = Math.round((cheap.avg - fast.avg) * 10) / 10;
+    var perDay = slow > 0 ? save / slow : 0;
+    html += '<div class="cmp-verdict">对比结论：不着急就走 <b>' + cheap.ch.name + '</b>，每票省 <b>¥' + money(save) + '</b>，但要多等约 <b>' + slow + ' 天</b>；赶时效选 <b>' + fast.ch.name + '</b>。' +
+      (perDay > 0 ? '折合下来等于每天花 ¥' + perDay.toFixed(1) + ' 买时间，自己判断这批货等不等得起。' : '两者时效一样，直接选便宜的。') + '</div>' +
+      '<button class="savebtn" onclick="saveScheme()">保存这个方案</button>';
+  }
+  box.innerHTML = html;
+}
+
+function favDesc(f){
+  var c = countryName(f.country), w = f.weight;
+  var parts = [];
+  var costs = [];
+  f.compare.forEach(function(id){
+    var ch = chById(id);
+    if(!ch || !ch.rates[f.country]) return;
+    var r = ch.rates[f.country];
+    if(ch.maxW && w > ch.maxW) return;
+    if(ch.minW && w < ch.minW) return;
+    var cost = Math.max(r[2], r[0] + w * r[1]);
+    costs.push(cost);
+    parts.push(ch.name + " ¥" + money(cost) + " / " + r[3] + "–" + r[4] + "天");
+  });
+  var diff = "";
+  if(costs.length >= 2){
+    var mx = Math.max.apply(null, costs), mn = Math.min.apply(null, costs);
+    diff = " · 最多相差 ¥" + money(mx - mn);
+  }
+  return c + " · " + w + "kg：" + parts.join("  vs  ") + diff;
+}
+function renderFavs(){
+  var box = document.getElementById("favBox");
+  if(!ST.favs.length){
+    box.innerHTML = '<div class="empty">还没有保存方案。<br>选好 2 个以上渠道后点「保存这个方案」，<br>以后换重量、换国家时能一键载回来。</div>';
+    return;
+  }
+  var html = "";
+  ST.favs.forEach(function(f, i){
+    html += '<div class="fav"><div class="fn">' + f.name + '</div><div class="fd">' + f.desc + '</div>' +
+      '<button class="fb" onclick="loadFav(' + i + ')">载入这组条件</button><button class="fb del" onclick="delFav(' + i + ')">删除</button></div>';
+  });
+  box.innerHTML = html;
+}
+
+function render(){
+  var list = evaluate();
+  renderControls();
+  renderKPI(list);
+  renderTable(list);
+  renderCompare(list);
+  renderFavs();
+}
+
+/* ---------- 交互 ---------- */
+window.setCountry = function(k){ ST.country = k; save(); render(); };
+window.quickW = function(w){ ST.weight = w; save(); render(); };
+window.onWeight = function(){
+  var v = parseFloat(document.getElementById("wInp").value);
+  if(!isNaN(v) && v > 0) ST.weight = v;
+  save(); render();
+};
+window.setType = function(t){ ST.type = t; save(); render(); };
+window.setSort = function(s){ ST.sort = s; save(); render(); };
+window.toggleCmp = function(id){
+  var i = ST.compare.indexOf(id);
+  if(i >= 0){ ST.compare.splice(i, 1); }
+  else {
+    if(ST.compare.length >= 4){ toast("最多同时对比 4 个渠道，先移除一个吧"); return; }
+    ST.compare.push(id);
+  }
+  save(); render();
+};
+window.saveScheme = function(){
+  var list = evaluate();
+  var picked = [];
+  ST.compare.forEach(function(id){ for(var j=0;j<list.length;j++){ if(list[j].ch.id === id && list[j].ok) picked.push(list[j]); } });
+  if(picked.length < 2){ toast("至少加入 2 个渠道再保存方案"); return; }
+  picked.sort(function(a, b){ return a.cost - b.cost; });
+  var f = {
+    id: Date.now(), name: countryName(ST.country) + " · " + ST.weight + "kg · " + ST.type + " · " + picked.map(function(a){ return a.ch.name; }).join(" vs "),
+    country: ST.country, weight: ST.weight, type: ST.type, sort: ST.sort, compare: ST.compare.slice(0)
+  };
+  f.desc = favDesc(f);
+  ST.favs.unshift(f);
+  if(ST.favs.length > 10) ST.favs.length = 10;
+  save(); renderFavs();
+  toast("方案已保存");
+};
+window.loadFav = function(i){
+  var f = ST.favs[i];
+  if(!f) return;
+  ST.country = f.country; ST.weight = f.weight; ST.type = f.type || "全部"; ST.sort = f.sort || "score";
+  ST.compare = (f.compare || []).slice();
+  save(); render();
+  toast("已载入：" + f.name);
+};
+window.delFav = function(i){ ST.favs.splice(i, 1); save(); renderFavs(); toast("已删除"); };
+window.resetAll = function(){
+  ST = JSON.parse(JSON.stringify(DEF));
+  ST.compare = ["c1","c5"]; ST.favs = [];
+  save(); render();
+  toast("已恢复默认：美国 · 12kg");
+};
+window.fillDemo = function(){
+  ST.country = "US"; ST.weight = 12; ST.type = "全部"; ST.sort = "score";
+  ST.compare = ["c1","c5"];
+  ST.favs = [
+    {id:1, name:"美国 · 12kg · 全部 · 空运专线·普货 vs 海运慢船", country:"US", weight:12, type:"全部", sort:"score", compare:["c1","c5"],
+     desc:"美国 · 12kg：空运专线·普货 ¥517 / 7–10天  vs  海运慢船 ¥260 / 40–50天 · 最多相差 ¥257"},
+    {id:2, name:"德国 · 12kg · 全部 · 空运专线·普货 vs 中欧铁运（班列） vs 海运慢船", country:"DE", weight:12, type:"全部", sort:"cost", compare:["c1","c6","c5"],
+     desc:"德国 · 12kg：空运专线·普货 ¥505 / 7–11天  vs  中欧铁运（班列） ¥380 / 22–30天  vs  海运慢船 ¥320 / 45–55天 · 最多相差 ¥185"}
+  ];
+  save(); render();
+  toast("示例已载入：美国 · 12kg，空运普货 vs 海运慢船");
+};
+
+load();
+render();
+})();
+</script>
+</body>
+</html>
