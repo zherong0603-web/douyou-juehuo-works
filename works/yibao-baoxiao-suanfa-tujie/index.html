@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>医保报销算法图解 · 豆包工作</title>
+<style>
+:root{--ink:#123F3B;--brand:#0D9488;--brand2:#14B8A6;--deep:#134E4A;--gold:#D97706;--bg:#F0FDFA;--card:#FFFFFF;--line:#CCFBF1;--line2:#D6E9E4;--muted:#5F7A76;--ok:#15803D;--warn:#B45309;--bad:#B91C1C;--soft:#ECFDF5;--red:#DC2626;--amber:#F59E0B;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:#1F2D2B;line-height:1.65;font-size:15px;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px 44px;}
+.hero{background:linear-gradient(135deg,#134E4A 0%,#0F766E 55%,#0D9488 100%);color:#fff;padding:32px 0 30px;position:relative;overflow:hidden;}
+.hero::after{content:"";position:absolute;right:-80px;top:-110px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.07);}
+.hero::before{content:"";position:absolute;left:-70px;bottom:-130px;width:260px;height:260px;border-radius:50%;background:rgba(94,234,212,.14);}
+.hero-in{max-width:1080px;margin:0 auto;padding:0 18px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative;z-index:1;}
+.hero-l{flex:1 1 320px;min-width:280px;}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.4px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:3px 12px;border-radius:999px;color:#CCFBF1;}
+.hero h1{font-size:27px;margin:10px 0 6px;line-height:1.3;letter-spacing:.5px;}
+.hero-sub{font-size:13.5px;color:#CCFBF1;margin:0 0 14px;}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.btn{border:none;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn-amber{background:linear-gradient(135deg,#FCD34D,#F59E0B);color:#422006;box-shadow:0 4px 14px rgba(217,119,6,.35);}
+.btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.38);}
+.btn-brand{background:var(--brand);color:#fff;}
+.btn-soft{background:#CCFBF1;color:#115E59;border:1px solid #99F6E4;}
+.btn-line{background:#fff;color:#33514D;border:1px solid var(--line2);}
+.btn:active{transform:translateY(1px);}
+.btn[disabled]{opacity:.5;cursor:not-allowed;}
+.hero-r{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);border-radius:18px;padding:14px 20px;}
+.ring-box{position:relative;width:104px;height:104px;flex:0 0 104px;}
+.ring-box svg{width:104px;height:104px;display:block;}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.2);stroke-width:9;}
+.ring-val{fill:none;stroke:#FDE68A;stroke-width:9;stroke-linecap:round;stroke-dasharray:263.89;stroke-dashoffset:263.89;transform:rotate(-90deg);transform-origin:52px 52px;}
+.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-txt b{font-size:24px;line-height:1;}
+.ring-txt span{font-size:10.5px;color:#CCFBF1;margin-top:3px;}
+.hero-side{font-size:12.5px;color:#CCFBF1;line-height:1.75;}
+.hero-side .big{font-size:26px;font-weight:800;color:#fff;line-height:1.2;letter-spacing:.3px;}
+.hero-side .lbl{font-size:11.5px;color:#99F6E4;}
+.hero-side .sub2{margin-top:4px;max-width:250px;}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px;}
+.kpi{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(15,118,110,.06);}
+.kpi .k-l{font-size:12px;color:var(--muted);}
+.kpi .k-v{font-size:21px;font-weight:800;color:var(--ink);margin:3px 0 1px;letter-spacing:.2px;word-break:break-all;}
+.kpi .k-s{font-size:12px;color:var(--muted);}
+.kpi.k-brand .k-v{color:var(--brand);}
+.kpi.k-red .k-v{color:#B91C1C;}
+.kpi.k-gold .k-v{color:#B45309;}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:12px 16px;font-size:13.5px;margin:16px 0 4px;border:1px solid #99F6E4;background:#ECFEFF;color:#115E59;}
+.alert.warn{background:#FFFBEB;border-color:#FDE68A;color:#92400E;}
+.alert.bad{background:#FEF2F2;border-color:#FECACA;color:#991B1B;}
+.alert.ok{background:#F0FDF4;border-color:#BBF7D0;color:#166534;}
+.alert .al-ico{font-size:16px;line-height:1.5;flex:0 0 auto;}
+.sec{background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:18px 20px;margin-top:16px;box-shadow:0 1px 3px rgba(15,118,110,.05);}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin:0 0 4px;flex-wrap:wrap;}
+.sec-h .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;background:var(--brand);color:#fff;font-size:13px;font-weight:700;flex:0 0 24px;}
+.sec-h h2{font-size:17px;margin:0;color:var(--ink);}
+.sec-h .hint{font-size:12px;color:var(--muted);font-weight:400;}
+.sec-note{font-size:12.5px;color:var(--muted);margin:2px 0 12px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#415D59;font-weight:600;}
+.fld input,.fld select{font-family:inherit;font-size:14px;font-weight:400;color:#0F2A27;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;background:#fff;outline:none;width:100%;}
+.fld input:focus,.fld select:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(20,184,166,.15);}
+.fld .sub{font-size:11.5px;color:var(--muted);font-weight:400;}
+.scn-note{margin-top:10px;font-size:12.5px;color:#0F766E;background:#F0FDFA;border:1px dashed #5EEAD4;border-radius:10px;padding:8px 12px;}
+/* 费用流向条 */
+.flow-bar{display:flex;height:30px;border-radius:10px;overflow:hidden;background:#E2E8F0;margin-top:4px;}
+.seg{height:100%;min-width:0;flex-basis:0;flex-shrink:1;}
+.seg-pay{background:linear-gradient(90deg,#0D9488,#14B8A6);}
+.seg-self{background:linear-gradient(90deg,#FBBF24,#F59E0B);}
+.seg-out{background:linear-gradient(90deg,#F87171,#DC2626);}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13px;}
+.legend .lg{display:flex;align-items:center;gap:6px;color:#334155;}
+.legend .dot{width:11px;height:11px;border-radius:3px;flex:0 0 11px;}
+.legend b{color:var(--ink);}
+.bar-note{font-size:12px;color:var(--muted);margin-top:6px;}
+/* 五步瀑布 */
+.wf{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:4px;}
+.wf-step{border:1px solid var(--line2);border-radius:14px;padding:12px 12px 11px;background:#F8FFFE;position:relative;display:flex;flex-direction:column;gap:5px;}
+.wf-step .wf-n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:700;}
+.wf-step .wf-t{font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.4;}
+.wf-step .wf-amt{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:.2px;}
+.wf-step .wf-cut{font-size:12.5px;font-weight:700;color:#B91C1C;background:#FEF2F2;border-radius:8px;padding:2px 8px;align-self:flex-start;}
+.wf-step .wf-rem{font-size:12.5px;color:#0F766E;font-weight:700;}
+.wf-step .wf-s{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:auto;}
+.wf-step.final{background:linear-gradient(180deg,#ECFDF5,#D1FAE5);border-color:#6EE7B7;}
+.wf-step.final .wf-amt{color:#047857;}
+.wf-step.final .wf-cut{color:#065F46;background:#D1FAE5;}
+.wf-step.zero{opacity:.72;}
+.wf-arrow{display:none;}
+.bk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px;}
+.bk-item{border:1px dashed var(--line2);border-radius:10px;padding:8px 10px;background:#fff;font-size:12px;color:var(--muted);}
+.bk-item b{display:block;font-size:14px;color:var(--ink);margin-top:1px;}
+.bk-item.hit{border-style:solid;border-color:#FCA5A5;background:#FEF7F7;}
+.result-strip{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px;border-radius:12px;padding:12px 16px;background:linear-gradient(135deg,#134E4A,#0D9488);color:#fff;}
+.result-strip .rs-l{font-size:12.5px;color:#CCFBF1;}
+.result-strip .rs-l b{display:block;color:#fff;font-size:14px;}
+.result-strip .rs-r{display:flex;gap:22px;flex-wrap:wrap;}
+.result-strip .rs-v{font-size:20px;font-weight:800;letter-spacing:.2px;}
+.result-strip .rs-k{font-size:11.5px;color:#99F6E4;}
+/* 名词卡 */
+.terms{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.term{border:1px solid var(--line2);border-radius:12px;padding:11px 13px;background:#F8FFFE;}
+.term b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:3px;}
+.term b i{font-style:normal;font-size:11px;font-weight:700;color:#0F766E;background:#CCFBF1;border-radius:6px;padding:0 6px;margin-right:5px;}
+.term span{font-size:12.5px;color:#415D59;line-height:1.6;display:block;}
+.report-tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 10px;}
+.report-pre{background:#0F2A27;color:#DFF7F2;border-radius:14px;padding:18px 20px;font-family:"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;font-size:12.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word;margin:0;max-height:560px;overflow:auto;}
+.foot{margin-top:22px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.8;}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#134E4A;color:#fff;padding:10px 18px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;z-index:99;max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(19,78,74,.32);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)!important;}.wf{grid-template-columns:repeat(2,1fr);}.bk{grid-template-columns:repeat(3,1fr);}.terms{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:640px){
+ .wrap{padding:0 12px 36px;}
+ .hero-in{padding:0 12px;gap:16px;}
+ .hero h1{font-size:22px;}
+ .grid-2,.grid-3{grid-template-columns:1fr!important;}
+ .wf,.bk,.terms{grid-template-columns:1fr!important;}
+ .sec{padding:15px 14px;}
+ .hero-r{width:100%;}
+ .kpi .k-v{font-size:18px;}
+ .result-strip .rs-v{font-size:18px;}
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-in">
+    <div class="hero-l">
+      <span class="badge">豆包工作 · 医保科普图解</span>
+      <h1>医保报销算法图解</h1>
+      <p class="hero-sub">住院花了一万，医保报了多少？把一张发票拆成五步，每一步都能算给家里人看。</p>
+      <div class="hero-btns">
+        <button class="btn btn-amber" id="btnDemo" type="button">✨ 一键填充示例</button>
+        <button class="btn btn-ghost" id="btnReset" type="button">恢复默认</button>
+      </div>
+    </div>
+    <div class="hero-r">
+      <div class="ring-box">
+        <svg viewBox="0 0 104 104" aria-hidden="true">
+          <circle class="ring-bg" cx="52" cy="52" r="42"></circle>
+          <circle class="ring-val" id="heroRing" cx="52" cy="52" r="42"></circle>
+        </svg>
+        <div class="ring-txt"><b id="heroPct">0%</b><span>实际报销</span></div>
+      </div>
+      <div class="hero-side">
+        <div class="lbl">统筹基金报销</div>
+        <div class="big" id="heroPay">¥0</div>
+        <div class="sub2" id="heroSub">填上发票上的总费用开始算</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi k-brand"><div class="k-l">统筹基金报销</div><div class="k-v" id="kPay">¥0</div><div class="k-s" id="kPayS">医保真正替你付的钱</div></div>
+    <div class="kpi k-red"><div class="k-l">个人负担合计</div><div class="k-v" id="kPersonal">¥0</div><div class="k-s" id="kPersonalS">自己掏的钱（含自费）</div></div>
+    <div class="kpi"><div class="k-l">政策范围内费用</div><div class="k-v" id="kScope">¥0</div><div class="k-s" id="kScopeS">总费用扣掉自费后的部分</div></div>
+    <div class="kpi k-gold"><div class="k-l">实际报销比例</div><div class="k-v" id="kRate">0%</div><div class="k-s" id="kRateS">统筹报销 ÷ 总费用</div></div>
+  </div>
+
+  <div class="alert" id="alertBox"><span class="al-ico">💡</span><span id="alertText"></span></div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="num">1</span><h2>填上你发票上的数字</h2><span class="hint">数字改了，下面五步和图会立刻跟着变</span></div>
+    <p class="sec-note">先选一个最接近的参保场景（帮你填好起付线、报销比例、封顶线的示例值），再把出院结算单上的金额抄进来。各地政策差别很大，示例参数仅供参考，以当地医保局公布为准。</p>
+    <div class="grid-3">
+      <label class="fld"><span>参保场景（点一下自动填示例参数）</span><select id="fScenario"></select><span class="sub">改过起付线 / 比例 / 封顶线后会自动变成「自定义」</span></label>
+      <label class="fld"><span>发票总费用（元）</span><input type="number" id="fTotal" min="0" max="10000000" step="100" inputmode="decimal"><span class="sub">住院或门诊结算单上的费用合计</span></label>
+      <label class="fld"><span>目录外自费（元，全自费）</span><input type="number" id="fOutRange" min="0" max="10000000" step="100" inputmode="decimal"><span class="sub">丙类药、自费耗材、特需服务等，医保一分不报</span></label>
+    </div>
+    <div class="grid-3" style="margin-top:12px;">
+      <label class="fld"><span>乙类先行自付（元）</span><input type="number" id="fFirstSelf" min="0" max="10000000" step="100" inputmode="decimal"><span class="sub">乙类项目先自己付的那部分（结算单上通常有写）</span></label>
+      <label class="fld"><span>起付线（元）</span><input type="number" id="fDeductible" min="0" max="100000" step="100" inputmode="decimal"><span class="sub">俗称「门槛费」，超过它才开始报</span></label>
+      <label class="fld"><span>报销比例（%）</span><input type="number" id="fRatio" min="0" max="100" step="1" inputmode="decimal"><span class="sub">起付线以上、封顶线以内按这个比例报</span></label>
+    </div>
+    <div class="grid-3" style="margin-top:12px;">
+      <label class="fld"><span>封顶线（元）</span><input type="number" id="fCap" min="0" max="2000000" step="1000" inputmode="decimal"><span class="sub">统筹基金一年最多报的钱（本次测算按单次封顶简化）</span></label>
+    </div>
+    <div class="scn-note" id="scenarioNote"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="num">2</span><h2>五步看懂一张发票</h2><span class="hint">跟着编号从左看到右，钱就是这么一步步变少的</span></div>
+    <p class="sec-note">顺序千万别弄反：先剔掉目录外自费，再扣乙类先行自付，剩下的「政策范围内费用」才减起付线、乘报销比例，最后还要被封顶线管着。</p>
+    <div class="wf">
+      <div class="wf-step" id="wf1">
+        <span class="wf-n">①</span>
+        <div class="wf-t">发票总费用</div>
+        <div class="wf-amt" id="wf1Amt">¥0</div>
+        <div class="wf-rem" id="wf1Rem">全部费用的起点</div>
+        <div class="wf-s">结算单上的费用合计，先把它摆在这儿。</div>
+      </div>
+      <div class="wf-step" id="wf2">
+        <span class="wf-n">②</span>
+        <div class="wf-t">减：目录外自费</div>
+        <div class="wf-cut" id="wf2Cut">− ¥0</div>
+        <div class="wf-rem" id="wf2Rem">剩 ¥0</div>
+        <div class="wf-s">丙类药、自费耗材等，医保一分不报，全额自己掏。</div>
+      </div>
+      <div class="wf-step" id="wf3">
+        <span class="wf-n">③</span>
+        <div class="wf-t">减：乙类先行自付</div>
+        <div class="wf-cut" id="wf3Cut">− ¥0</div>
+        <div class="wf-rem" id="wf3Rem">政策范围内 ¥0</div>
+        <div class="wf-s">乙类项目要先自付 5%–20%，扣完剩下的才进报销范围。</div>
+      </div>
+      <div class="wf-step" id="wf4">
+        <span class="wf-n">④</span>
+        <div class="wf-t">减：起付线</div>
+        <div class="wf-cut" id="wf4Cut">− ¥0</div>
+        <div class="wf-rem" id="wf4Rem">可报销费用 ¥0</div>
+        <div class="wf-s">起付线以下自己掏，超过门槛的部分才按比例报销。</div>
+      </div>
+      <div class="wf-step final" id="wf5">
+        <span class="wf-n">⑤</span>
+        <div class="wf-t">× 报销比例，受封顶线限制</div>
+        <div class="wf-amt" id="wf5Amt">报销 ¥0</div>
+        <div class="wf-cut" id="wf5Cut">× 0%</div>
+        <div class="wf-s" id="wf5Sub">封顶线是统筹基金最多报的钱，超出部分要个人负担。</div>
+      </div>
+    </div>
+    <div class="result-strip">
+      <div class="rs-l"><b>算完啦：这张发票最后谁付多少</b><span>下面三个数字加起来，就是发票总费用</span></div>
+      <div class="rs-r">
+        <div><div class="rs-v" id="resPay">¥0</div><div class="rs-k">统筹基金报销</div></div>
+        <div><div class="rs-v" id="resPersonal">¥0</div><div class="rs-k">个人负担合计</div></div>
+        <div><div class="rs-v" id="resRate">0%</div><div class="rs-k">实际报销比例</div></div>
+      </div>
+    </div>
+    <div class="bk">
+      <div class="bk-item" id="bkOutBox">目录外自费<b id="bkOut">¥0</b></div>
+      <div class="bk-item" id="bkFirstBox">乙类先行自付<b id="bkFirst">¥0</b></div>
+      <div class="bk-item" id="bkDedBox">起付线以内自付<b id="bkDed">¥0</b></div>
+      <div class="bk-item" id="bkRatioBox">按比例自付部分<b id="bkRatio">¥0</b></div>
+      <div class="bk-item" id="bkCapBox">超封顶线自理<b id="bkCap">¥0</b></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="num">3</span><h2>一张发票，钱都流去哪了</h2><span class="hint">整条带子 = 发票总费用</span></div>
+    <p class="sec-note">绿色是医保统筹替你付的，黄色是政策范围内你自己按比例付的，红色是完全不进报销范围、一分都报不了的钱。</p>
+    <div class="flow-bar" id="flowBar">
+      <div class="seg seg-pay" id="segPay"></div>
+      <div class="seg seg-self" id="segSelf"></div>
+      <div class="seg seg-out" id="segOut"></div>
+    </div>
+    <div class="legend">
+      <div class="lg"><span class="dot" style="background:#0D9488;"></span>统筹报销 <b id="legPay">¥0（0%）</b></div>
+      <div class="lg"><span class="dot" style="background:#F59E0B;"></span>范围内自付（起付线 + 比例自付 + 超封顶）<b id="legSelf">¥0（0%）</b></div>
+      <div class="lg"><span class="dot" style="background:#DC2626;"></span>目录外 + 乙类先行自付 <b id="legOut">¥0（0%）</b></div>
+    </div>
+    <div class="bar-note" id="barNote">填上总费用后，这条带子会按比例变色。</div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="num">4</span><h2>发票上常见的 6 个名词</h2><span class="hint">看懂这几个词，结算单就不神秘了</span></div>
+    <div class="terms">
+      <div class="term"><b><i>01</i>起付线</b><span>俗称「门槛费」。政策范围内费用要先自己掏到这条线，超过的部分医保才开始按比例报。医院等级越高，起付线通常越高。</span></div>
+      <div class="term"><b><i>02</i>封顶线</b><span>统筹基金一年最多能报的额度。超过封顶线的费用医保不再报，由个人负担（部分城市可用大病保险接着报）。</span></div>
+      <div class="term"><b><i>03</i>甲类 / 乙类 / 丙类</b><span>甲类药全额进报销范围；乙类药要先自己付一小部分（先行自付），剩下的才进范围；丙类（目录外）全额自费。</span></div>
+      <div class="term"><b><i>04</i>大病保险</b><span>在基本医保报完后，个人负担超过当地大病保险起付线的部分，还能再报一次，通常是自动结算或去医保窗口申请。</span></div>
+      <div class="term"><b><i>05</i>异地就医备案</b><span>去外地看病前，先在「国家医保服务平台」App 或当地医保小程序备案，出院才能直接结算；没备案可能少报甚至先自费。</span></div>
+      <div class="term"><b><i>06</i>实际报销比例</b><span>统筹报销金额 ÷ 发票总费用。它往往比政策写的「报销 85%」低很多，因为自费、先行自付、起付线都先被扣掉了。</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="num">5</span><h2>我的报销测算单（自动生成）</h2><span class="hint">复制或导出，发给家里人对账</span></div>
+    <div class="report-tools">
+      <button class="btn btn-brand" id="btnCopy" type="button">复制测算结果</button>
+      <button class="btn btn-line" id="btnExport" type="button">导出测算单 txt</button>
+    </div>
+    <pre class="report-pre" id="reportPre"></pre>
+    <div class="report-tools" style="margin-bottom:0;">
+      <button class="btn btn-line" id="btnCopy2" type="button">复制测算结果</button>
+      <button class="btn btn-line" id="btnExport2" type="button">导出测算单 txt</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    本图解为简化模型，方便理解报销逻辑，未考虑大病保险、补充医疗等二次报销，也不构成报销凭证；具体报销金额以当地医保经办机构结算为准。<br>
+    所有内容只保存在本机浏览器（localStorage），不会上传到任何地方。
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY = 'w192_yibao_baoxiao_tujie_v1';
+var PRESETS = {
+  emp_out: { name: '职工医保 · 门诊', deductible: 500, ratio: 70, cap: 20000, note: '在职职工门诊示例：起付线 ¥500、报销 70%、年度封顶 ¥20,000（各地不同，仅作演示）。' },
+  emp_in: { name: '职工医保 · 住院', deductible: 1200, ratio: 85, cap: 500000, note: '在职职工住院示例：起付线 ¥1,200、报销 85%、年度封顶 ¥500,000（各地不同，仅作演示）。' },
+  res_in: { name: '居民医保 · 住院', deductible: 800, ratio: 70, cap: 250000, note: '城乡居民住院示例：起付线 ¥800、报销 70%、年度封顶 ¥250,000（各地不同，仅作演示）。' },
+  custom: { name: '自定义参数', note: '自定义参数：各地政策差异很大，起付线、报销比例、封顶线请以你当地医保局公布为准。' }
+};
+var SCEN_ORDER = ['emp_in', 'emp_out', 'res_in', 'custom'];
+var TERM_LIST = [
+  ['起付线', '俗称「门槛费」。政策范围内费用先自己掏到这条线，超过部分才按比例报；医院等级越高，起付线通常越高。'],
+  ['封顶线', '统筹基金一年最多能报的额度。超过封顶线的费用医保不再报，由个人负担。'],
+  ['甲类 / 乙类', '甲类全额进报销范围；乙类先自己付一小部分（先行自付），剩余才进范围；丙类（目录外）全额自费。'],
+  ['大病保险', '基本医保报完后，个人负担超过当地大病保险起付线的部分可以再报一次。'],
+  ['异地就医备案', '去外地看病前先备案，出院才能直接结算；没备案可能少报甚至先垫付。'],
+  ['实际报销比例', '统筹报销 ÷ 发票总费用，通常比政策写的比例低，因为自费、先行自付、起付线先被扣掉了。']
+];
+var ST = null;
+var toastTimer = null;
+
+function $(id) { return document.getElementById(id); }
+
+function defaultState() {
+  return { v: 1, scenario: 'emp_in', total: 0, outRange: 0, firstSelf: 0, deductible: 1200, ratio: 85, cap: 500000 };
+}
+
+function demoState() {
+  return { v: 1, scenario: 'emp_in', total: 10000, outRange: 1500, firstSelf: 600, deductible: 1200, ratio: 85, cap: 500000 };
+}
+
+function round2(n) {
+  n = Number(n) || 0;
+  return Math.round((n + (n >= 0 ? 1 : -1) * Math.abs(n) * Number.EPSILON) * 100) / 100;
+}
+
+function clampNum(n, lo, hi, dft) {
+  n = Number(n);
+  if (!isFinite(n)) return dft;
+  if (n < lo) return lo;
+  if (n > hi) return hi;
+  return n;
+}
+
+function fmtMoney(n) {
+  n = round2(n);
+  var neg = n < 0;
+  n = Math.abs(n);
+  var s = n.toFixed(2).split('.');
+  var ip = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  var out = s[1] === '00' ? ip : ip + '.' + s[1];
+  return (neg ? '-' : '') + '¥' + out;
+}
+
+function fmtPct(n) {
+  n = Number(n) || 0;
+  return String(Math.round(n * 100) / 100) + '%';
+}
+
+function normalize(raw) {
+  var s = defaultState();
+  if (!raw || typeof raw !== 'object') return s;
+  var okScn = false;
+  SCEN_ORDER.forEach(function (k) { if (k === raw.scenario) okScn = true; });
+  s.scenario = okScn ? raw.scenario : 'emp_in';
+  s.total = round2(clampNum(raw.total, 0, 10000000, 0));
+  s.outRange = round2(clampNum(raw.outRange, 0, 10000000, 0));
+  s.firstSelf = round2(clampNum(raw.firstSelf, 0, 10000000, 0));
+  s.deductible = round2(clampNum(raw.deductible, 0, 100000, 1200));
+  s.ratio = round2(clampNum(raw.ratio, 0, 100, 85));
+  s.cap = round2(clampNum(raw.cap, 0, 2000000, 500000));
+  return s;
+}
+
+function load() {
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (raw) return normalize(JSON.parse(raw));
+  } catch (e) {}
+  return defaultState();
+}
+
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+
+function toast(msg) {
+  var t = $('toastBox');
+  t.textContent = msg;
+  t.className = 'toast show';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.className = 'toast'; }, 2800);
+}
+
+function todayStr() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// 五步算法
+function calc() {
+  var total = ST.total, outRange = ST.outRange, firstSelf = ST.firstSelf;
+  var ded = ST.deductible, ratio = ST.ratio, cap = ST.cap;
+  var afterOut = Math.max(0, round2(total - outRange));
+  var outCut = Math.min(outRange, total);
+  var afterFirstCut = Math.min(firstSelf, afterOut);
+  var scope = Math.max(0, round2(afterOut - firstSelf));
+  var dedCut = Math.min(scope, ded);
+  var afterDed = Math.max(0, round2(scope - dedCut));
+  var rawPay = round2(afterDed * ratio / 100);
+  var capHit = rawPay > cap;
+  var pay = round2(Math.min(rawPay, cap));
+  var melt = round2(Math.max(0, rawPay - cap));
+  var personal = round2(total - pay);
+  var ratioSelf = round2(afterDed - rawPay);
+  var outTotal = round2(outCut + afterFirstCut);
+  var segSelf = round2(personal - outTotal);
+  if (segSelf < 0) segSelf = 0;
+  var rate = total > 0 ? round2(pay / total * 100) : 0;
+  var ringPct = Math.round(rate);
+  return {
+    total: total, outRange: outRange, firstSelf: firstSelf, ded: ded, ratio: ratio, cap: cap,
+    afterOut: afterOut, outCut: outCut, firstCut: afterFirstCut, scope: scope, dedCut: dedCut,
+    afterDed: afterDed, rawPay: rawPay, capHit: capHit, pay: pay, melt: melt,
+    personal: personal, ratioSelf: ratioSelf, outTotal: outTotal, segSelf: segSelf, rate: rate, ringPct: ringPct
+  };
+}
+
+function updateAlert(c) {
+  var box = $('alertBox');
+  var text = '', cls = '';
+  if (c.total <= 0) {
+    cls = 'warn';
+    text = '先把发票上的总费用填进去，下面五步会自动算出医保报多少、自己掏多少。';
+  } else if (c.pay <= 0) {
+    cls = 'warn';
+    text = '政策范围内费用 ' + fmtMoney(c.scope) + ' 还没超过起付线 ' + fmtMoney(c.ded) + '，这次统筹基金不报销，' + fmtMoney(c.total) + ' 全部由个人负担。';
+  } else if (c.capHit) {
+    cls = 'bad';
+    text = '按比例可报 ' + fmtMoney(c.rawPay) + '，但超过了封顶线 ' + fmtMoney(c.cap) + '，超出部分 ' + fmtMoney(c.melt) + ' 要个人负担。';
+  } else if (c.rate < 50) {
+    cls = 'warn';
+    text = '实际报销只有 ' + fmtPct(c.rate) + '：看看目录外自费和乙类先行自付是不是太多了，这两项最容易把报销比例拉低。';
+  } else {
+    cls = 'ok';
+    text = '统筹基金报销 ' + fmtMoney(c.pay) + '，个人负担 ' + fmtMoney(c.personal) + '，实际报销 ' + fmtPct(c.rate) + '。如果个人负担超过当地大病保险起付线，还可以二次报销。';
+  }
+  box.className = 'alert ' + cls;
+  $('alertText').textContent = text;
+}
+
+function update() {
+  var c = calc();
+  $('heroPct').textContent = c.ringPct + '%';
+  var C = 263.89;
+  $('heroRing').setAttribute('stroke-dashoffset', String(Math.round(C * (1 - c.ringPct / 100) * 100) / 100));
+  $('heroPay').textContent = fmtMoney(c.pay);
+  $('heroSub').textContent = c.total > 0 ? ('总费用 ' + fmtMoney(c.total) + ' · 个人负担 ' + fmtMoney(c.personal) + ' · 实际报销 ' + fmtPct(c.rate)) : '填上发票上的总费用开始算';
+  $('kPay').textContent = fmtMoney(c.pay);
+  $('kPayS').textContent = c.capHit ? ('封顶线 ' + fmtMoney(c.cap) + '，超出 ' + fmtMoney(c.melt) + ' 自理') : '医保真正替你付的钱';
+  $('kPersonal').textContent = fmtMoney(c.personal);
+  $('kPersonalS').textContent = '自己掏的钱（含自费）';
+  $('kScope').textContent = fmtMoney(c.scope);
+  $('kScopeS').textContent = '总费用扣掉自费后的部分';
+  $('kRate').textContent = fmtPct(c.rate);
+  $('kRateS').textContent = '统筹报销 ÷ 总费用';
+  // 五步
+  $('wf1Amt').textContent = fmtMoney(c.total);
+  $('wf1Rem').textContent = c.total > 0 ? '全部费用的起点' : '还没填总费用';
+  $('wf2Cut').textContent = '− ' + fmtMoney(c.outCut);
+  $('wf2Rem').textContent = '剩 ' + fmtMoney(c.afterOut);
+  $('wf3Cut').textContent = '− ' + fmtMoney(c.firstCut);
+  $('wf3Rem').textContent = '政策范围内 ' + fmtMoney(c.scope);
+  $('wf4Cut').textContent = '− ' + fmtMoney(c.dedCut);
+  $('wf4Rem').textContent = '可报销费用 ' + fmtMoney(c.afterDed);
+  $('wf5Amt').textContent = '报销 ' + fmtMoney(c.pay);
+  $('wf5Cut').textContent = '× ' + fmtPct(c.ratio);
+  if (c.capHit) $('wf5Sub').textContent = '可报 ' + fmtMoney(c.rawPay) + '，撞到封顶线 ' + fmtMoney(c.cap) + '，超出 ' + fmtMoney(c.melt) + ' 自理。';
+  else $('wf5Sub').textContent = fmtMoney(c.afterDed) + ' × ' + fmtPct(c.ratio) + ' = ' + fmtMoney(c.rawPay) + '，在封顶线 ' + fmtMoney(c.cap) + ' 以内。';
+  $('resPay').textContent = fmtMoney(c.pay);
+  $('resPersonal').textContent = fmtMoney(c.personal);
+  $('resRate').textContent = fmtPct(c.rate);
+  // 明细
+  $('bkOut').textContent = fmtMoney(c.outCut);
+  $('bkFirst').textContent = fmtMoney(c.firstCut);
+  $('bkDed').textContent = fmtMoney(c.dedCut);
+  $('bkRatio').textContent = fmtMoney(c.ratioSelf);
+  $('bkCap').textContent = fmtMoney(c.melt);
+  $('bkOutBox').className = 'bk-item' + (c.outCut > 0 ? ' hit' : '');
+  $('bkFirstBox').className = 'bk-item' + (c.firstCut > 0 ? ' hit' : '');
+  $('bkDedBox').className = 'bk-item' + (c.dedCut > 0 ? ' hit' : '');
+  $('bkRatioBox').className = 'bk-item' + (c.ratioSelf > 0 ? ' hit' : '');
+  $('bkCapBox').className = 'bk-item' + (c.melt > 0 ? ' hit' : '');
+  // 费用流向条
+  $('segPay').style.flexGrow = String(c.pay);
+  $('segSelf').style.flexGrow = String(c.segSelf);
+  $('segOut').style.flexGrow = String(c.outTotal);
+  $('segPay').style.display = c.pay > 0 ? 'block' : 'none';
+  $('segSelf').style.display = c.segSelf > 0 ? 'block' : 'none';
+  $('segOut').style.display = c.outTotal > 0 ? 'block' : 'none';
+  var pOut = c.total > 0 ? c.outTotal / c.total * 100 : 0;
+  var pSelf = c.total > 0 ? c.segSelf / c.total * 100 : 0;
+  $('legPay').textContent = fmtMoney(c.pay) + '（' + fmtPct(c.rate) + '）';
+  $('legSelf').textContent = fmtMoney(c.segSelf) + '（' + fmtPct(pSelf) + '）';
+  $('legOut').textContent = fmtMoney(c.outTotal) + '（' + fmtPct(pOut) + '）';
+  $('barNote').textContent = c.total > 0 ? '统筹 ' + fmtMoney(c.pay) + ' + 个人负担 ' + fmtMoney(c.personal) + ' = 总费用 ' + fmtMoney(c.total) + '。' : '填上总费用后，这条带子会按比例变色。';
+  // 场景说明
+  $('scenarioNote').textContent = '📌 ' + PRESETS[ST.scenario].note;
+  updateAlert(c);
+  $('reportPre').textContent = buildReport(c);
+}
+
+function buildReport(c) {
+  var L = [];
+  var scn = PRESETS[ST.scenario].name;
+  L.push('🏥 医保报销算法测算单（豆包工作）');
+  L.push('');
+  L.push('一、发票数字');
+  L.push('   总费用：' + fmtMoney(c.total));
+  L.push('   目录外自费（全自费）：' + fmtMoney(c.outRange));
+  L.push('   乙类先行自付：' + fmtMoney(c.firstSelf));
+  L.push('   起付线：' + fmtMoney(c.ded) + ' · 报销比例：' + fmtPct(c.ratio) + ' · 封顶线：' + fmtMoney(c.cap));
+  L.push('   场景参数：' + scn + '（示例值，各地政策不同，以当地医保局公布为准）');
+  L.push('');
+  L.push('二、五步算下来');
+  L.push('   ① 总费用：' + fmtMoney(c.total));
+  L.push('   ② 减目录外自费 ' + fmtMoney(c.outCut) + ' → 剩 ' + fmtMoney(c.afterOut));
+  L.push('   ③ 减乙类先行自付 ' + fmtMoney(c.firstCut) + ' → 政策范围内费用 ' + fmtMoney(c.scope));
+  L.push('   ④ 减起付线 ' + fmtMoney(c.dedCut) + ' → 可报销费用 ' + fmtMoney(c.afterDed));
+  if (c.capHit) L.push('   ⑤ ' + fmtMoney(c.afterDed) + ' × ' + fmtPct(c.ratio) + ' = ' + fmtMoney(c.rawPay) + ' → 统筹基金报销 ' + fmtMoney(c.pay) + '（封顶线 ' + fmtMoney(c.cap) + '，超出 ' + fmtMoney(c.melt) + ' 自理）');
+  else L.push('   ⑤ ' + fmtMoney(c.afterDed) + ' × ' + fmtPct(c.ratio) + ' = ' + fmtMoney(c.rawPay) + ' → 统筹基金报销 ' + fmtMoney(c.pay) + '（封顶线 ' + fmtMoney(c.cap) + ' 以内）');
+  L.push('');
+  L.push('三、结果');
+  L.push('   统筹报销：' + fmtMoney(c.pay));
+  L.push('   个人负担：' + fmtMoney(c.personal) + '（其中：目录外自费 ' + fmtMoney(c.outCut) + ' / 乙类先行自付 ' + fmtMoney(c.firstCut) + ' / 起付线 ' + fmtMoney(c.dedCut) + ' / 比例自付 ' + fmtMoney(c.ratioSelf) + ' / 封顶线超出 ' + fmtMoney(c.melt) + '）');
+  L.push('   实际报销比例：' + fmtPct(c.rate) + '（统筹报销 ÷ 总费用）');
+  L.push('');
+  L.push('四、名词小抄');
+  TERM_LIST.forEach(function (t) { L.push('   · ' + t[0] + '：' + t[1]); });
+  L.push('');
+  L.push('提醒：本测算为简化模型，未考虑大病保险、补充医疗等二次报销；实际报销金额以当地医保经办机构结算为准。');
+  L.push('');
+  L.push('本测算单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function copyText(text, okMsg, failMsg) {
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? okMsg : failMsg);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, function () { fallback(); });
+    } catch (e) { fallback(); }
+  } else {
+    fallback();
+  }
+}
+
+function exportTxt() {
+  var c = calc();
+  var text = buildReport(c);
+  var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '医保报销测算单_' + todayStr() + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  toast('已导出测算单 txt（统筹报销 ' + fmtMoney(c.pay) + '）');
+}
+
+function syncPolicyInputs() {
+  $('fTotal').value = ST.total;
+  $('fOutRange').value = ST.outRange;
+  $('fFirstSelf').value = ST.firstSelf;
+  $('fDeductible').value = ST.deductible;
+  $('fRatio').value = ST.ratio;
+  $('fCap').value = ST.cap;
+}
+
+function syncForm() {
+  $('fScenario').innerHTML = SCEN_ORDER.map(function (k) { return '<option value="' + k + '"' + (k === ST.scenario ? ' selected' : '') + '>' + PRESETS[k].name + '</option>'; }).join('');
+  syncPolicyInputs();
+}
+
+function markCustom() {
+  if (ST.scenario !== 'custom') {
+    ST.scenario = 'custom';
+    $('fScenario').value = 'custom';
+  }
+}
+
+function bindNum(id, key, lo, hi, isPolicy, label) {
+  function parse() {
+    var raw = $(id).value;
+    if (raw === '' || raw === null) return 0;
+    var v = Number(raw);
+    if (!isFinite(v)) return 0;
+    v = clampNum(v, lo, hi, 0);
+    v = Math.round(v * 100) / 100;
+    return v;
+  }
+  $(id).addEventListener('input', function () {
+    ST[key] = parse();
+    if (isPolicy) markCustom();
+    save();
+    update();
+  });
+  $(id).addEventListener('change', function () {
+    var raw = $(id).value;
+    var v = parse();
+    ST[key] = v;
+    if (raw === '' || Number(raw) !== v) $(id).value = v;
+    if (raw !== '' && isFinite(Number(raw)) && Number(raw) !== v) toast('已调整到合理范围：' + label + ' ' + v);
+    if (isPolicy) markCustom();
+    save();
+    update();
+  });
+}
+
+function onScenarioChange() {
+  var key = $('fScenario').value;
+  ST.scenario = key;
+  if (key !== 'custom') {
+    ST.deductible = PRESETS[key].deductible;
+    ST.ratio = PRESETS[key].ratio;
+    ST.cap = PRESETS[key].cap;
+    syncPolicyInputs();
+    toast('已切换预设：' + PRESETS[key].name + '（起付线 ' + fmtMoney(ST.deductible) + ' · 报销 ' + fmtPct(ST.ratio) + ' · 封顶 ' + fmtMoney(ST.cap) + '）');
+  } else {
+    toast('自定义参数：起付线、报销比例、封顶线可以自己改，以当地政策为准');
+  }
+  save();
+  update();
+}
+
+function fillDemo() {
+  ST = demoState();
+  save();
+  syncForm();
+  update();
+  var c = calc();
+  toast('已填充示例：总费用 ' + fmtMoney(c.total) + ' · 统筹报销 ' + fmtMoney(c.pay) + ' · 个人负担 ' + fmtMoney(c.personal) + ' · 实际报销 ' + fmtPct(c.rate));
+}
+
+function resetAll() {
+  ST = defaultState();
+  save();
+  syncForm();
+  update();
+  toast('已恢复默认：按职工医保住院示例参数，填上发票金额就能算');
+}
+
+function init() {
+  ST = load();
+  syncForm();
+  update();
+
+  bindNum('fTotal', 'total', 0, 10000000, false, '总费用');
+  bindNum('fOutRange', 'outRange', 0, 10000000, false, '目录外自费');
+  bindNum('fFirstSelf', 'firstSelf', 0, 10000000, false, '乙类先行自付');
+  bindNum('fDeductible', 'deductible', 0, 100000, true, '起付线');
+  bindNum('fRatio', 'ratio', 0, 100, true, '报销比例');
+  bindNum('fCap', 'cap', 0, 2000000, true, '封顶线');
+  $('fScenario').addEventListener('change', onScenarioChange);
+
+  $('btnDemo').addEventListener('click', fillDemo);
+  $('btnReset').addEventListener('click', resetAll);
+
+  $('btnCopy').addEventListener('click', function () {
+    copyText(buildReport(calc()), '测算结果已复制 ✓ 可以发给家人一起对账', '复制失败，请改用「导出测算单 txt」');
+  });
+  $('btnCopy2').addEventListener('click', function () {
+    copyText(buildReport(calc()), '测算结果已复制 ✓ 可以发给家人一起对账', '复制失败，请改用「导出测算单 txt」');
+  });
+  $('btnExport').addEventListener('click', exportTxt);
+  $('btnExport2').addEventListener('click', exportTxt);
+}
+
+init();
+</script>
+</body>
+</html>
