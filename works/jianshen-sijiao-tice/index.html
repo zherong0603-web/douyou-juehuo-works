@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>健身私教 · 体测解读台 · 豆有绝活</title>
+<style>
+:root{--bg:#0a0d0b;--card:#121815;--card2:#18211c;--line:#223029;--neo:#3dff8b;--neo2:#b9ffd4;--tx:#e9f5ee;--sub:#7f9a8a;--warn:#ffb35c;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.6 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 20px 70px}
+.hero{border-bottom:1px solid var(--line);padding-bottom:16px}
+.kick{color:var(--neo);font-weight:800;letter-spacing:3px;font-size:12px}
+h1{margin:6px 0 4px;font-size:34px;font-weight:900;letter-spacing:-.5px}
+h1 em{color:var(--neo);font-style:normal}
+.hero p{margin:0;color:var(--sub)}
+.grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:16px;margin-top:18px}
+@media(max-width:880px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{margin:0 0 12px;font-size:15px;color:var(--neo2);letter-spacing:.5px}
+.card h2:before{content:"// ";color:var(--neo)}
+.field{display:grid;grid-template-columns:1fr 110px 44px;gap:8px;align-items:center;margin-bottom:9px}
+.field label{font-size:13px;color:#cfe3d6}.field label small{display:block;color:var(--sub);font-size:11.5px}
+input,select,textarea{background:#0e1411;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:7px 9px;font:inherit;font-size:14px;outline:none;width:100%}
+input:focus{border-color:var(--neo)}
+.unit{color:var(--sub);font-size:12px}
+.btn{background:var(--neo);color:#06140c;border:0;border-radius:10px;padding:9px 16px;font-weight:800;cursor:pointer;font-size:14px}
+.btn.ghost{background:transparent;color:var(--neo2);border:1px solid var(--line)}
+.btn.sm{padding:4px 10px;font-size:12px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .v{font-size:26px;font-weight:900;letter-spacing:-1px;font-family:ui-monospace,Menlo,monospace}
+.stat .l{color:var(--sub);font-size:12px}
+.stat.bad .v{color:var(--bad)}.stat.warn .v{color:var(--warn)}.stat.ok .v{color:var(--neo)}
+.bars{margin-top:6px}
+.bar{margin-bottom:10px}
+.bar .top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub);margin-bottom:4px}
+.bar .track{height:10px;background:#0e1411;border-radius:99px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.bar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#1fd974,#3dff8b)}
+.bar .fill.warn{background:linear-gradient(90deg,#ff9d2e,#ffc46b)}
+.bar .fill.bad{background:linear-gradient(90deg,#e04848,#ff6b6b)}
+.verdict{background:var(--card2);border-left:3px solid var(--neo);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:13.5px}
+.verdict b{color:var(--neo2)}
+ul.plan{margin:8px 0 0;padding-left:18px}ul.plan li{margin-bottom:6px;font-size:13.5px}
+.legend{display:flex;gap:14px;color:var(--sub);font-size:12px;flex-wrap:wrap;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.tip{color:var(--sub);font-size:12.5px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16301f;border:1px solid var(--neo);color:var(--neo2);padding:8px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-size:13px}
+.toast.show{opacity:1}
+footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px}
+footer b{color:var(--neo)}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div class="kick">BODY COMPOSITION · COACH DESK</div>
+    <h1>体测<em>解读台</em></h1>
+    <p>把体测单上的数字变成人话——自动生成解读、风险提示、12 周训练重点和给会员的说明。</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>录入会员体测</h2>
+      <div class="field"><label>会员称呼</label><input id="name" placeholder="如 李女士" style="grid-column:span 2"></div>
+      <div class="field"><label>性别 <small>影响体脂率参考区间</small></label>
+        <select id="sex" style="grid-column:span 2"><option value="f">女</option><option value="m">男</option></select></div>
+      <div class="field"><label>年龄 <small>岁</small></label><input id="age" type="number" value="30"><span class="unit">岁</span></div>
+      <div class="field"><label>身高 <small>cm</small></label><input id="height" type="number" value="168"><span class="unit">cm</span></div>
+      <div class="field"><label>体重 <small>kg</small></label><input id="weight" type="number" step="0.1" value="62"><span class="unit">kg</span></div>
+      <div class="field"><label>体脂率 <small>%</small></label><input id="fat" type="number" step="0.1" value="31"><span class="unit">%</span></div>
+      <div class="field"><label>骨骼肌 <small>kg</small></label><input id="muscle" type="number" step="0.1" value="21"><span class="unit">kg</span></div>
+      <div class="field"><label>内脏脂肪等级 <small>1–20，≥10 偏高</small></label><input id="vfat" type="number" value="9"><span class="unit">级</span></div>
+      <div class="field"><label>基础代谢 <small>kcal</small></label><input id="bmr" type="number" value="1280"><span class="unit">kcal</span></div>
+      <div class="field"><label>腰臀比 <small>腰围÷臀围</small></label><input id="whr" type="number" step="0.01" value="0.86"><span class="unit"></span></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn" onclick="run()">生成解读</button>
+        <button class="btn ghost" onclick="saveSnap()">存为对比基线</button>
+        <button class="btn ghost" onclick="demo()">填充演示数据</button>
+      </div>
+      <div class="tip" id="snapInfo">基线：暂无（存一条后可对比进步）</div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>指标解读</h2>
+        <div class="stats" id="stats"></div>
+        <div class="bars" id="bars"></div>
+        <div id="verdict"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>12 周训练重点建议</h2>
+        <ul class="plan" id="plan"></ul>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>会员对比雷达图</h2>
+        <div id="radar"></div>
+        <div class="legend"><span><i style="background:#3dff8b"></i>本次</span><span><i style="background:#7f9a8a"></i>基线</span></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>给会员的一段话（可直接复制）</h2>
+        <textarea id="msg" style="min-height:120px;line-height:1.8" readonly></textarea>
+        <button class="btn sm" style="margin-top:8px" onclick="copyMsg()">复制这段话</button>
+      </div>
+    </div>
+  </div>
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 · 解读为健康管理参考，不替代医学诊断</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const K="pt_body_v1";let snap=null;try{snap=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
+function g(id){return parseFloat(document.getElementById(id).value)||0}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1300)}
+function judge(v,lo,hi,lo2,hi2){
+  // <=lo 偏低, hi 以上偏高
+  if(v<lo)return{k:"low",c:"warn",t:"偏低"};if(v>hi2)return{k:"high2",c:"bad",t:"明显偏高"};if(v>hi)return{k:"high",c:"warn",t:"偏高"};return{k:"ok",c:"ok",t:"正常"}
+}
+function run(){
+  const sex=document.getElementById("sex").value,age=g("age"),h=g("height")/100,w=g("weight"),fat=g("fat"),mus=g("muscle"),vf=g("vfat"),whr=g("whr");
+  if(!h||!w){toast("先填身高体重");return}
+  const bmi=w/(h*h);
+  const fatRef= sex==="m"?{lo:10,hi:20,hi2:25}:{lo:18,hi:28,hi2:32};
+  const fj=judge(fat,fatRef.lo,fatRef.hi,fatRef.hi,fatRef.hi2);
+  const bmiJ=bmi<18.5?{c:"warn",t:"偏瘦"}:bmi<24?{c:"ok",t:"正常"}:bmi<28?{c:"warn",t:"超重"}:{c:"bad",t:"肥胖"};
+  const vfJ=vf<10?{c:"ok",t:"正常"}:vf<15?{c:"warn",t:"偏高"}:{c:"bad",t:"超标"};
+  const musclePct=w?mus/w*100:0;
+  const musJ= musclePct<(sex==="m"?40:34)?{c:"warn",t:"不足"}:{c:"ok",t:"达标"};
+  const whrJ=whr?(whr>(sex==="m"?.9:.85)?{c:"warn",t:"中心性风险"}:{c:"ok",t:"正常"}):{c:"ok",t:"—"};
+
+  document.getElementById("stats").innerHTML=`
+    <div class="stat ${bmiJ.c}"><div class="v">${bmi.toFixed(1)}</div><div class="l">BMI · ${bmiJ.t}</div></div>
+    <div class="stat ${fj.c}"><div class="v">${fat}%</div><div class="l">体脂率 · ${fj.t}</div></div>
+    <div class="stat ${musJ.c}"><div class="v">${mus}kg</div><div class="l">骨骼肌 · ${musJ.t}</div></div>
+    <div class="stat ${vfJ.c}"><div class="v">${vf}</div><div class="l">内脏脂肪 · ${vfJ.t}</div></div>`;
+
+  const bar=(label,val,max,txt,c)=>{
+    const p=Math.max(0,Math.min(100,val/max*100));
+    return `<div class="bar"><div class="top"><span>${label}</span><span>${txt}</span></div><div class="track"><div class="fill ${c==="ok"?"":c}" style="width:${p}%"></div></div></div>`;
+  };
+  document.getElementById("bars").innerHTML=
+    bar("体脂率（参考上限 "+(sex==="m"?"20":"28")+"%）",fat,50,fat+"% · "+fj.t,fj.c)+
+    bar("内脏脂肪（≥10 偏高）",vf,20,vf+" 级 · "+vfJ.t,vfJ.c)+
+    bar("骨骼肌占比（目标 ≥"+(sex==="m"?"40":"34")+"%）",musclePct,60,musclePct.toFixed(1)+"% · "+musJ.t,musJ.c)+
+    bar("腰臀比（警戒 "+(sex==="m"?"0.90":"0.85")+"）",whr||0,1.1,(whr||"—")+" · "+whrJ.t,whrJ.c)+
+    bar("BMI（18.5–23.9 正常）",bmi,35,bmi.toFixed(1)+" · "+bmiJ.t,bmiJ.c);
+
+  const risks=[];
+  if(fj.k!=="ok")risks.push(fj.t==="偏低"?"体脂偏低，注意能量摄入与激素水平":"体脂偏高，先减脂再堆力量");
+  if(vfJ.c!=="ok")risks.push("内脏脂肪偏高，属于代谢风险信号，需要配合有氧与饮食控制");
+  if(musJ.c!=="ok")risks.push("骨骼肌储备不足，基础代谢容易偏低");
+  if(whrJ.c!=="ok")risks.push("腰臀比偏高，提示中心性脂肪堆积");
+  document.getElementById("verdict").innerHTML=`<div class="verdict"><b>一句话结论：</b>${risks.length?"；".repeat(1)&&risks.join("；")+"。":"各项指标都在健康区间，可进入塑形/提升阶段。"}${bmiJ.t==="超重"||bmiJ.t==="肥胖"?"（BMI "+bmi.toFixed(1)+"）":""}${age>=40?" 年龄≥40，建议同步关注血压血脂。":""}</div>`;
+
+  // 12 周计划
+  let plan=[];
+  if(fj.k==="high"||fj.k==="high2"||vfJ.c!=="ok"){
+    plan=[
+      `<b>第 1–4 周（建立习惯）：</b>每周 2 次全身力量（深蹲/推/拉/髋铰链）+ 每周 3 次快走或椭圆机 30 分钟，热量缺口约 300 kcal/天。`,
+      `<b>第 5–8 周（加速减脂）：</b>力量改为 3 次/周，下肢与背部大肌群为主；有氧加入 1 次间歇（快 1 分钟慢 2 分钟 × 8）。`,
+      `<b>第 9–12 周（巩固塑形）：</b>保持力量 3 次/周，有氧降为 2 次；每 2 周复测一次体脂与腰围，目标体脂下降 3–5 个百分点。`];
+  }else if(musJ.c!=="ok"){
+    plan=[
+      `<b>第 1–4 周（打底）：</b>每周 3 次抗阻训练，复合动作 50–60% 1RM，每组 10–12 次，重点练腿、背、胸。`,
+      `<b>第 5–8 周（增肌）：</b>渐进加负重，每组 8–10 次做到接近力竭，蛋白目标 1.6g/kg 体重。`,
+      `<b>第 9–12 周（强化）：</b>上下肢分化 4 次/周，复测骨骼肌量，目标增加 1–2kg。`];
+  }else{
+    plan=[
+      `<b>第 1–4 周：</b>维持现有训练频率，加入核心与灵活性训练，每周 1 次长距离有氧。`,
+      `<b>第 5–8 周：</b>按目标（马甲线/翘臀/耐力）选择专项计划，每周 3 次力量 + 2 次有氧。`,
+      `<b>第 9–12 周：</b>做一次体测复评，微调训练容量，保持体脂率在参考区间内。`];
+  }
+  if(whrJ.c!=="ok")plan.push(`<b>额外：</b>腰臀比偏高，每天 10 分钟核心（死虫/平板支撑），减少久坐与精制糖。`);
+  document.getElementById("plan").innerHTML=plan.map(x=>"<li>"+x+"</li>").join("");
+
+  // 雷达图（本次 vs 基线）
+  const dims=[["体脂达标",Math.max(0,Math.min(1,(45-fat)/30))],["肌肉",Math.max(0,Math.min(1,musclePct/50))],["内脏脂肪",Math.max(0,Math.min(1,(20-vf)/10))],["腰臀比",Math.max(0,Math.min(1,(1.1-(whr||0.8))/0.25))],["BMI",Math.max(0,Math.min(1,1-Math.abs(bmi-21)/10))]];
+  const cur=dims.map(d=>Math.max(.08,Math.min(1,d[1])));
+  let base=null;
+  if(snap){
+    const vals=[(45-snap.fat)/30,snap.musclePct/50,(20-snap.vf)/10,(1.1-(snap.whr||0.8))/0.25,1-Math.abs(snap.bmi-21)/10];
+    base=vals.map(v=>Math.max(0.08,Math.min(1,v)));
+  }
+  const cx=210,cy=175,R=125,N=5;
+  const pt=(arr,i)=>{const a=-Math.PI/2+i*2*Math.PI/N;const r=R*arr[i];return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  let svg=`<svg viewBox="0 0 420 350" style="width:100%;max-width:420px;display:block;margin:0 auto">`;
+  for(let ring=1;ring<=4;ring++){const p=[];for(let i=0;i<N;i++){const a=-Math.PI/2+i*2*Math.PI/N;p.push((cx+R*ring/4*Math.cos(a)).toFixed(1)+","+(cy+R*ring/4*Math.sin(a)).toFixed(1))}svg+=`<polygon points="${p.join(" ")}" fill="none" stroke="#223029"/>`}
+  for(let i=0;i<N;i++){const [x,y]=pt(Array(N).fill(1),i);svg+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#223029"/>`;const [lx,ly]=pt(Array(N).fill(1.22),i);svg+=`<text x="${lx}" y="${ly}" fill="#7f9a8a" font-size="12" text-anchor="middle">${dims[i][0]}</text>`}
+  if(base){svg+=`<polygon points="${base.map((_,i)=>pt(base,i).join(",")).join(" ")}" fill="rgba(127,154,138,.18)" stroke="#7f9a8a" stroke-width="2"/>`}
+  svg+=`<polygon points="${cur.map((_,i)=>pt(cur,i).join(",")).join(" ")}" fill="rgba(61,255,139,.18)" stroke="#3dff8b" stroke-width="2.5"/>`;
+  for(let i=0;i<N;i++){const [x,y]=pt(cur,i);svg+=`<circle cx="${x}" cy="${y}" r="4" fill="#3dff8b"/>`}
+  svg+=`</svg>`;
+  document.getElementById("radar").innerHTML=svg;
+
+  const msg=`${document.getElementById("name").value||"你"}的体测解读：\n体脂率 ${fat}%（${fj.t}）、骨骼肌 ${mus}kg（${musJ.t}）、内脏脂肪 ${vf} 级（${vfJ.t}）、BMI ${bmi.toFixed(1)}（${bmiJ.t}）。\n${risks.length?"需要重点关注："+risks.join("；")+"。":"整体在健康区间。"}\n接下来 12 周建议：${plan[0].replace(/<[^>]+>/g,"")} 每 2 周复测一次，我按数据帮你调整。`;
+  document.getElementById("msg").value=msg;
+  window._cur={fat,musclePct,vf,whr,bmi};
+}
+function saveSnap(){if(!window._cur){run();}const c=window._cur;snap={...c,at:new Date().toLocaleDateString()};localStorage.setItem(K,JSON.stringify(snap));document.getElementById("snapInfo").textContent="基线已存："+snap.at+"（体脂 "+snap.fat+"% / 骨骼肌占比 "+snap.musclePct.toFixed(1)+"%）";toast("基线已保存");run()}
+function demo(){document.getElementById("name").value="李女士";document.getElementById("sex").value="f";document.getElementById("age").value=34;document.getElementById("height").value=162;document.getElementById("weight").value=63.5;document.getElementById("fat").value=33.2;document.getElementById("muscle").value=20.4;document.getElementById("vfat").value=11;document.getElementById("bmr").value=1260;document.getElementById("whr").value=0.89;run();toast("已填充演示数据")}
+function copyMsg(){const t=document.getElementById("msg");t.select();try{document.execCommand("copy");toast("已复制")}catch(e){toast("请手动复制")}}
+if(snap){document.getElementById("snapInfo").textContent="基线已存："+snap.at+"（体脂 "+snap.fat+"% / 骨骼肌占比 "+snap.musclePct.toFixed(1)+"%）"}
+run();
+</script></body></html>
