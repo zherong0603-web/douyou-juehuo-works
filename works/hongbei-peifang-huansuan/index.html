@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>烘焙配方换算器 · 模具换尺寸、鸡蛋换克数，一次算准 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#3a2618; --ink2:#54371f; --caramel:#a2602a; --caramel2:#c98a4b; --gold:#e2b073;
+  --cream:#fbf5ea; --cream2:#f4e9d6; --card:#fffdf8; --line:#e9d9bf;
+  --ok:#3f8a55; --warn:#c07a12; --rose:#c2675a;
+  --mono:"SF Mono","Menlo","Consolas","Roboto Mono",monospace;
+}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--cream);color:var(--ink);line-height:1.55;padding:18px 20px 44px;background-image:radial-gradient(circle at 12% 8%,rgba(226,176,115,.18),transparent 42%),radial-gradient(circle at 88% 92%,rgba(201,138,75,.14),transparent 40%);background-attachment:fixed}
+.wrap{max-width:1680px;margin:0 auto}
+/* header */
+.hd{background:linear-gradient(108deg,#4b2f1a 0%,#6a4324 55%,#7d5029 100%);color:#fff;border-radius:18px;padding:22px 28px;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden;box-shadow:0 8px 26px rgba(84,55,31,.24)}
+.hd::after{content:"";position:absolute;right:-30px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(226,176,115,.28),rgba(226,176,115,0) 70%)}
+.hd .mark{width:66px;height:66px;border-radius:18px;background:linear-gradient(160deg,#f6d6a8,#e2b073);color:#5a3a1d;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:32px;flex:none;box-shadow:0 4px 0 #8a5a2c}
+.hd h1{font-size:30px;font-weight:900;letter-spacing:.5px}
+.hd h1 span{color:#f6d6a8}
+.hd p{font-size:14px;color:#ecd9c0;margin-top:4px}
+.hd .btns{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;position:relative;z-index:1}
+.btn{border:0;cursor:pointer;font-size:14px;font-weight:800;padding:11px 18px;border-radius:12px;font-family:inherit;transition:transform .08s}
+.btn:active{transform:translateY(1px)}
+.btn-y{background:linear-gradient(180deg,#f8d9ab,#eab878);color:#4b2f1a;box-shadow:0 3px 0 #a6702f}
+.btn-g{background:rgba(255,255,255,.13);color:#fff3e2;border:1px solid rgba(255,255,255,.24)}
+.btn-g:hover{background:rgba(255,255,255,.22)}
+/* KPI */
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+.k{background:var(--card);border-radius:16px;padding:14px 18px;border:1px solid var(--line);box-shadow:0 3px 12px rgba(84,55,31,.07);position:relative;overflow:hidden}
+.k::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--caramel)}
+.k.k2::before{background:var(--caramel2)}.k.k3::before{background:#d9a05a}.k.k4::before{background:#8a5a2c}
+.k .h{font-size:13px;color:#8a6a4e;font-weight:800;letter-spacing:.5px}
+.k .v{font-family:var(--mono);font-size:34px;font-weight:900;line-height:1.28;color:var(--ink2)}
+.k .v small{font-size:15px;font-weight:700;color:#8a6a4e;font-family:inherit;margin-left:3px}
+.k .s{font-size:12.5px;color:#96806a}
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.card{background:var(--card);border-radius:16px;border:1px solid var(--line);box-shadow:0 3px 12px rgba(84,55,31,.07);overflow:hidden;margin-bottom:14px}
+.card h3{display:flex;align-items:center;gap:9px;padding:13px 18px;background:linear-gradient(180deg,#fbf2e3,#f4e6cf);border-bottom:1px solid var(--line);font-size:16px;font-weight:900;color:var(--ink2)}
+.card h3 .no{width:26px;height:26px;border-radius:9px;background:var(--caramel);color:#fff;font-family:var(--mono);font-size:13.5px;display:flex;align-items:center;justify-content:center;flex:none}
+.card h3 .hint{margin-left:auto;font-size:12.5px;font-weight:700;color:#a08468}
+.card .bd{padding:16px 18px}
+/* recipe chips */
+.recipes{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.rc{border:1.6px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;cursor:pointer;text-align:left;font-family:inherit;color:var(--ink);transition:all .1s;display:flex;flex-direction:column;gap:1px}
+.rc:hover{border-color:var(--caramel2);background:#fffaf1}
+.rc.on{border-color:var(--caramel);background:linear-gradient(180deg,#fff3e0,#fbe6c8);box-shadow:inset 0 0 0 1.5px var(--caramel)}
+.rc .rn{font-size:14.5px;font-weight:800;color:var(--ink2)}
+.rc .rm{font-size:12px;color:#94795e;font-weight:600}
+.rc.on .rm{color:#8a5526}
+/* mold row */
+.moldbox{display:grid;grid-template-columns:1fr 44px 1.15fr;gap:10px;align-items:stretch}
+.mcard{background:#fbf3e6;border:1.5px dashed #d9bd94;border-radius:13px;padding:11px 13px}
+.mcard .tag{font-size:11.5px;font-weight:800;color:#a3774a;letter-spacing:1px}
+.mcard .big{font-size:19px;font-weight:900;color:var(--ink2);margin-top:2px}
+.mcard .sub{font-size:12.5px;color:#94795e;margin-top:1px}
+.arrow{display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--caramel);font-weight:900}
+.mcard.tgt{background:linear-gradient(160deg,#fff6e7,#fbe9cf);border-style:solid;border-color:var(--caramel2)}
+.shapes{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.sh{border:1.6px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:800;color:#7a5a3c;cursor:pointer;font-family:inherit}
+.sh.on{background:var(--caramel);color:#fff;border-color:var(--caramel)}
+.tinp{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:13.5px;font-weight:700;color:#7a5a3c}
+.tinp input{width:82px;border:1.6px solid var(--line);border-radius:9px;padding:7px 9px;font-size:15px;font-weight:800;color:var(--ink2);background:#fff;font-family:var(--mono)}
+.tinp input:focus{outline:0;border-color:var(--caramel)}
+.qbtn{border:1.3px solid #dcc29c;background:#fffaf2;border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:800;color:#8a5a2c;cursor:pointer;font-family:inherit}
+.qbtn.on{background:var(--caramel);border-color:var(--caramel);color:#fff}
+/* ingredient table */
+table.ing{width:100%;border-collapse:collapse}
+table.ing th{font-size:12.5px;color:#94795e;text-align:left;padding:6px 8px;border-bottom:2px solid var(--line);font-weight:800;letter-spacing:.5px}
+table.ing th:nth-child(2){width:150px}
+table.ing th:nth-child(3){width:44%}
+table.ing td{padding:9px 8px;border-bottom:1px dashed #eadbc4;vertical-align:middle}
+table.ing tr:last-child td{border-bottom:0}
+table.ing tr.eggrow{background:#fff7ea}
+.ing .nm{font-size:14.5px;font-weight:800;color:var(--ink)}
+.ing .nt{font-size:12px;color:#a08a72;font-weight:600}
+.qwrap{display:flex;align-items:center;gap:4px}
+.qwrap input{width:66px;border:1.3px solid var(--line);border-radius:8px;padding:4px 6px;font-size:13.5px;font-weight:800;font-family:var(--mono);color:var(--ink2);background:#fff}
+.qwrap input:focus{outline:0;border-color:var(--caramel)}
+.qwrap .u{font-size:12.5px;color:#94795e;font-weight:700}
+.cv{font-family:var(--mono);font-size:19px;font-weight:900;color:var(--caramel)}
+.cv small{font-family:inherit;font-size:12.5px;font-weight:700;color:#94795e;margin-left:4px}
+.cv .gram{display:block;font-family:inherit;font-size:12px;font-weight:700;color:#8a6a4e;margin-top:0}
+.totline{display:flex;justify-content:space-between;align-items:baseline;padding:10px 8px 2px;border-top:2px solid var(--ink2);margin-top:4px;font-weight:800;font-size:13.5px}
+.totline b{font-family:var(--mono);font-size:18px;color:var(--ink2)}
+.eggnote{margin-top:10px;background:#fff1dc;border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:700;color:#855a2c;border:1px solid #f0d7b0}
+.linkbtn{border:0;background:none;color:var(--caramel);font-size:12.5px;font-weight:800;cursor:pointer;text-decoration:underline;font-family:inherit;padding:0 2px}
+/* bake advice */
+.bake{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bk{background:linear-gradient(165deg,#fff6e8,#f9e5c6);border:1.5px solid #e8c99b;border-radius:14px;padding:13px 15px;text-align:center}
+.bk .t{font-size:12.5px;font-weight:800;color:#946a3d;letter-spacing:.5px}
+.bk .v{font-family:var(--mono);font-size:30px;font-weight:900;color:var(--ink2);line-height:1.3}
+.bk .v small{font-size:14px;font-family:inherit;margin-left:2px}
+.bk .s{font-size:12px;color:#94795e;font-weight:600}
+.bk .old{font-size:12px;color:#a89078;text-decoration:line-through;margin-top:1px}
+.bake-notes{margin-top:12px;font-size:13.5px;line-height:1.75;color:#5c4229}
+.bake-notes li{margin-left:18px;margin-bottom:3px}
+.chg{display:inline-block;font-family:var(--mono);font-weight:900;font-size:12.5px;border-radius:6px;padding:1px 7px;margin-left:4px}
+.chg.dn{background:#e5f1e8;color:#2f7a49}
+.chg.up{background:#fbe6de;color:#b0503e}
+.chg.eq{background:#efe6d8;color:#8a6a4e}
+/* favorites */
+.fav{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1.3px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fffaf2}
+.fav:last-child{margin-bottom:0}
+.fav .fi{flex:1;min-width:0}
+.fav .fn{font-size:14px;font-weight:800;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav .fm{font-size:12px;color:#94795e}
+.fav .fb{border:1.3px solid var(--caramel2);background:#fff;color:var(--caramel);border-radius:8px;padding:4px 11px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.fav .fb.del{border-color:#e2c3bb;color:#b0503e}
+.empty{font-size:13px;color:#a08a72;text-align:center;padding:12px 0;line-height:1.8}
+/* ref table */
+table.ref{width:100%;border-collapse:collapse;font-size:13px}
+table.ref th{text-align:left;font-size:12px;color:#94795e;padding:5px 8px;border-bottom:2px solid var(--line)}
+table.ref td{padding:7px 8px;border-bottom:1px dashed #eadbc4;font-weight:700;color:#5c4229}
+table.ref td:last-child{font-family:var(--mono);font-weight:900;color:var(--caramel)}
+table.ref tr:last-child td{border-bottom:0}
+.ft{margin-top:22px;text-align:center;font-size:12.5px;color:#96806a;line-height:1.9}
+.ft b{color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#3a2618;color:#fff5e6;padding:10px 20px;border-radius:24px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:all .22s;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}.kpi{grid-template-columns:1fr 1fr}.hd{flex-wrap:wrap}.hd .btns{margin-left:0;justify-content:flex-start}.recipes{grid-template-columns:1fr}}
+@media print{.btn,.linkbtn{display:none!important}body{padding:0;background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="mark">焙</div>
+    <div>
+      <h1>烘焙配方<span>换算器</span></h1>
+      <p>6 寸改 8 寸、鸡蛋换克数，一次算准不翻车 · 模具容量、材料用量、烘烤温度时间全给你算好 · 本页由 豆包工作 制作</p>
+    </div>
+    <div class="btns">
+      <button class="btn btn-y" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-g" onclick="resetAll()">恢复默认</button>
+      <button class="btn btn-g" onclick="copyTable()">复制换算表</button>
+      <button class="btn btn-g" onclick="window.print()">打印</button>
+    </div>
+  </div>
+
+  <div class="kpi" id="kpiRow"></div>
+
+  <div class="grid">
+    <div class="col-l">
+      <div class="card">
+        <h3><span class="no">1</span>选一个基础配方<span class="hint">10 个常用方子，原方用量可微调</span></h3>
+        <div class="bd"><div class="recipes" id="recipeBox"></div></div>
+      </div>
+      <div class="card">
+        <h3><span class="no">2</span>把模具从原方尺寸换成你的模具<span class="hint">按容积换算，圆形按直径平方比</span></h3>
+        <div class="bd">
+          <div class="moldbox">
+            <div class="mcard"><div class="tag">原方模具</div><div class="big" id="fromBig">—</div><div class="sub" id="fromSub">—</div></div>
+            <div class="arrow">➜</div>
+            <div class="mcard tgt"><div class="tag">我要做的模具</div><div class="big" id="toBig">—</div><div class="sub" id="toSub">—</div></div>
+          </div>
+          <div class="shapes" id="shapeBox"></div>
+          <div id="targetInputs" class="tinp"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="no">5</span>模具换算速查表<span class="hint">同一配方、只换大小的常用系数</span></h3>
+        <div class="bd">
+          <table class="ref">
+            <tr><th>原方 → 目标</th><th>换算说明</th><th>系数</th></tr>
+            <tr><td>6 寸圆 → 8 寸圆</td><td>直径 15cm → 20cm，大家都最常查的一档</td><td>×1.78</td></tr>
+            <tr><td>6 寸圆 → 10 寸圆</td><td>直径 15cm → 25cm，适合做大生日蛋糕</td><td>×2.78</td></tr>
+            <tr><td>8 寸圆 → 6 寸圆</td><td>方子缩量做小蛋糕</td><td>×0.56</td></tr>
+            <tr><td>8 寸圆 → 10 寸圆</td><td>直径 20cm → 25cm</td><td>×1.56</td></tr>
+            <tr><td>6 寸圆 → 8 寸方</td><td>圆模换方模按容积折算（20×20cm，高按 7cm）</td><td>×2.19</td></tr>
+            <tr><td>8 寸方 → 6 寸圆</td><td>方模缩成圆模</td><td>×0.46</td></tr>
+            <tr><td>12 连 → 24 连（挞 / 玛芬）</td><td>按个数直接翻倍</td><td>×2.00</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-r">
+      <div class="card">
+        <h3><span class="no">3</span>材料用量换算表<span class="hint" id="tblHint">—</span></h3>
+        <div class="bd" id="ingBox"></div>
+      </div>
+      <div class="card">
+        <h3><span class="no">4</span>烘烤温度与时间建议<span class="hint">模具变大降温延时，变小升温缩短</span></h3>
+        <div class="bd" id="bakeBox"></div>
+      </div>
+      <div class="card">
+        <h3><span class="no">6</span>收藏的常用配方<span class="hint">存在本机浏览器，下次打开还在</span></h3>
+        <div class="bd"><div id="favBox"></div><div style="margin-top:12px"><button class="btn btn-y" style="width:100%" onclick="addFav()">☆ 收藏当前这套换算</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ft">
+    <div><b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b></div>
+    <div>配方为家庭烘焙常见参考比例，不同烤箱脾气不同，第一次按建议温度烤时记得在结束前 5 分钟守着观察上色；所有数据只保存在这台设备的浏览器里。</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var KEY = "w069_hongbei_v1";
+var CM_PER_INCH = 2.54, PAN_H = 7, PER_COUNT_ML = 90, LOAF_ML_PER_G = 2.6;
+
+/* ---------------- 基础配方库 ---------------- */
+var RECIPES = [
+ {id:"qichuang", name:"戚风蛋糕（基础原味）", mold:{shape:"round", d:6}, temp:150, time:50,
+  tip:"入炉后前 25 分钟千万别开烤箱门；出炉立刻倒扣放凉，完全凉透再脱模。",
+  items:[{n:"鸡蛋", q:3, u:"个", egg:50, note:"蛋清蛋黄分开，蛋清打发到硬性发泡"},{n:"低筋面粉", q:50, u:"g"},{n:"细砂糖", q:45, u:"g", note:"蛋白 30g + 蛋黄 15g"},{n:"牛奶", q:30, u:"g"},{n:"玉米油", q:30, u:"g"},{n:"柠檬汁", q:1.5, u:"g", note:"没有就用白醋 2g"}]},
+ {id:"haimian", name:"海绵蛋糕（全蛋法）", mold:{shape:"round", d:6}, temp:170, time:30,
+  tip:"全蛋打发到画纹路不消失；翻拌要轻，面粉分两次筛入，避免消泡。",
+  items:[{n:"鸡蛋", q:3, u:"个", egg:50},{n:"低筋面粉", q:60, u:"g"},{n:"细砂糖", q:55, u:"g"},{n:"牛奶", q:20, u:"g"},{n:"黄油", q:15, u:"g", note:"融化后保温，最后淋入"}]},
+ {id:"guchang", name:"古早蛋糕（水浴）", mold:{shape:"square", w:20, l:20}, temp:150, time:60,
+  tip:"烤盘里加温水做水浴，水深约 2cm；低粉要先烫面，蛋黄糊会更细腻。",
+  items:[{n:"鸡蛋", q:6, u:"个", egg:50},{n:"低筋面粉", q:90, u:"g"},{n:"细砂糖", q:70, u:"g"},{n:"牛奶", q:70, u:"g"},{n:"玉米油", q:55, u:"g", note:"加热到 70℃ 再烫面"},{n:"盐", q:1, u:"g"}]},
+ {id:"basike", name:"巴斯克芝士蛋糕", mold:{shape:"round", d:6}, temp:220, time:25,
+  tip:"奶油奶酪提前室温回软；表面烤到焦黑才够香，出炉晃一晃中间微微颤动就是对的，冷藏 4 小时再切。",
+  items:[{n:"奶油奶酪", q:250, u:"g"},{n:"细砂糖", q:55, u:"g"},{n:"鸡蛋", q:2, u:"个", egg:50},{n:"淡奶油", q:120, u:"g"},{n:"玉米淀粉", q:6, u:"g"}]},
+ {id:"bangdangao", name:"黄油磅蛋糕", mold:{shape:"loaf", cap:450}, temp:170, time:45,
+  tip:"黄油和鸡蛋都要回温；面糊装到模具 7 分满，中间划一刀，烤出来裂口更漂亮。",
+  items:[{n:"黄油", q:100, u:"g"},{n:"细砂糖", q:80, u:"g"},{n:"鸡蛋", q:2, u:"个", egg:50},{n:"低筋面粉", q:110, u:"g"},{n:"泡打粉", q:2, u:"g"},{n:"牛奶", q:20, u:"g"}]},
+ {id:"quqi", name:"经典黄油曲奇", mold:{shape:"count", n:30}, temp:170, time:18,
+  tip:"黄油打发到发白蓬松，面糊装裱花袋挤花；每个生坯约 15g，间距留 3cm 防粘连。",
+  items:[{n:"黄油", q:100, u:"g"},{n:"糖粉", q:40, u:"g"},{n:"鸡蛋液", q:25, u:"g"},{n:"低筋面粉", q:150, u:"g"},{n:"奶粉", q:15, u:"g"}]},
+ {id:"data", name:"葡式蛋挞", mold:{shape:"count", n:12}, temp:210, time:22,
+  tip:"挞水过筛两遍更嫩滑，倒到 8 分满；蛋挞皮提前 5 分钟解冻，烤到表面起焦斑就好。",
+  items:[{n:"蛋挞皮", q:12, u:"个", note:"冷冻成品挞皮"},{n:"牛奶", q:100, u:"g"},{n:"淡奶油", q:80, u:"g"},{n:"细砂糖", q:30, u:"g"},{n:"蛋黄", q:2, u:"个", egg:40},{n:"炼乳", q:10, u:"g"}]},
+ {id:"mafen", name:"巧克力玛芬", mold:{shape:"count", n:6}, temp:180, time:25,
+  tip:"干湿材料分别拌匀再混合，翻拌到看不到干粉就停；面糊装 8 分满，顶部撒巧克力豆。",
+  items:[{n:"低筋面粉", q:110, u:"g"},{n:"可可粉", q:20, u:"g"},{n:"细砂糖", q:60, u:"g"},{n:"鸡蛋", q:1, u:"个", egg:50},{n:"牛奶", q:80, u:"g"},{n:"玉米油", q:50, u:"g"},{n:"泡打粉", q:4, u:"g"},{n:"耐高温巧克力豆", q:30, u:"g"}]},
+ {id:"tusi", name:"原味吐司（450g 盒）", mold:{shape:"loaf", cap:450}, temp:180, time:35,
+  tip:"揉到能拉出薄膜再发酵；二次发酵到 8 分满，表面刷薄蛋液，烤到 10 分钟时上色满意就盖锡纸。",
+  items:[{n:"高筋面粉", q:250, u:"g"},{n:"牛奶", q:150, u:"g"},{n:"鸡蛋液", q:25, u:"g"},{n:"细砂糖", q:30, u:"g"},{n:"盐", q:3, u:"g"},{n:"干酵母", q:3, u:"g"},{n:"黄油", q:20, u:"g", note:"揉出粗膜后再加"}]},
+ {id:"bulangni", name:"巧克力布朗尼", mold:{shape:"square", w:20, l:20}, temp:180, time:25,
+  tip:"黑巧克力和黄油隔水融化后稍微放凉再加鸡蛋；不要烤太久，牙签插进去带一点湿润屑才对。",
+  items:[{n:"黑巧克力", q:120, u:"g"},{n:"黄油", q:90, u:"g"},{n:"细砂糖", q:80, u:"g"},{n:"鸡蛋", q:2, u:"个", egg:50},{n:"低筋面粉", q:60, u:"g"},{n:"可可粉", q:15, u:"g"},{n:"核桃碎", q:40, u:"g"}]}
+];
+var SHAPES = [{k:"round", n:"圆形模具"},{k:"square", n:"方形 / 长方形"},{k:"loaf", n:"吐司盒"},{k:"count", n:"按个数（挞 / 曲奇 / 玛芬）"}];
+var SHLABEL = {round:"圆形", square:"方形", loaf:"吐司盒", count:"按个数"};
+
+var DEF = {rid:"qichuang", shape:"round", spec:{d:8, w:20, l:20, cap:450, n:24}, overrides:{}, favs:[]};
+var ST = JSON.parse(JSON.stringify(DEF));
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var d = JSON.parse(raw);
+      if(d && typeof d === "object"){
+        ST = Object.assign({}, JSON.parse(JSON.stringify(DEF)), d);
+        ST.spec = Object.assign({}, DEF.spec, d.spec || {});
+        ST.overrides = d.overrides || {};
+        ST.favs = d.favs || [];
+      }
+    }
+  }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(function(){ t.classList.remove("on"); }, 1800);
+}
+function recipeById(id){ for(var i=0;i<RECIPES.length;i++){ if(RECIPES[i].id===id) return RECIPES[i]; } return RECIPES[0]; }
+function trimNum(n){ return (Math.round(n*100)/100).toString(); }
+
+/* ---------------- 容积与系数 ---------------- */
+function volOf(m){
+  if(m.shape === "round"){ var r = (m.d * CM_PER_INCH) / 2; return Math.PI * r * r * PAN_H; }
+  if(m.shape === "square"){ return m.w * m.l * PAN_H; }
+  if(m.shape === "loaf"){ return m.cap * LOAF_ML_PER_G; }
+  if(m.shape === "count"){ return m.n * PER_COUNT_ML; }
+  return 1000;
+}
+function targetMold(){
+  var s = ST.spec;
+  if(ST.shape === "round") return {shape:"round", d:numOr(s.d, 8)};
+  if(ST.shape === "square") return {shape:"square", w:numOr(s.w, 20), l:numOr(s.l, 20)};
+  if(ST.shape === "loaf") return {shape:"loaf", cap:numOr(s.cap, 450)};
+  return {shape:"count", n:numOr(s.n, 24)};
+}
+function numOr(v, d){ var n = parseFloat(v); return (isNaN(n) || n <= 0) ? d : n; }
+function moldLabel(m){
+  if(m.shape === "round") return m.d + " 寸圆模（直径 " + trimNum(m.d * CM_PER_INCH) + "cm）";
+  if(m.shape === "square") return m.w + " × " + m.l + " cm " + (m.w === m.l ? "方模" : "长方模");
+  if(m.shape === "loaf") return m.cap + "g 吐司盒";
+  if(m.shape === "count") return "约 " + m.n + " 个 / 块";
+  return "";
+}
+function moldShort(m){
+  if(m.shape === "round") return m.d + " 寸圆模";
+  if(m.shape === "square") return m.w + "×" + m.l + "cm " + (m.w === m.l ? "方模" : "长方模");
+  if(m.shape === "loaf") return m.cap + "g 吐司盒";
+  return m.n + " 个";
+}
+function calc(){
+  var r = recipeById(ST.rid);
+  var tgt = targetMold();
+  var fv = volOf(r.mold), tv = volOf(tgt);
+  var factor = tv / fv;
+  return {r:r, tgt:tgt, fv:fv, tv:tv, factor:factor, same: (tgt.shape === r.mold.shape && Math.abs(factor - 1) < 0.005)};
+}
+function bakeAdvice(r, factor, sameFamily){
+  var tempDelta = 0;
+  if(factor >= 1.4) tempDelta = -10;
+  else if(factor >= 1.1) tempDelta = -5;
+  else if(factor < 0.6) tempDelta = 5;
+  var temp = r.temp + tempDelta;
+  var raw = r.time * Math.pow(factor, 0.35);
+  var mins = Math.max(5, Math.round(raw / 5) * 5);
+  return {temp:temp, delta:tempDelta, mins:mins, lo:Math.max(3, mins - 5), hi:mins + 5, origTemp:r.temp, origTime:r.time};
+}
+
+/* ---------------- 用量格式化 ---------------- */
+function isEgg(it){ return it.u === "个" && it.egg; }
+function fmtScaled(v, it){
+  if(it.u === "个"){
+    var nv = Math.round(v * 10) / 10;
+    return trimNum(nv) + " 个";
+  }
+  if(v >= 10) return Math.round(v) + " " + it.u;
+  return (Math.round(v * 10) / 10) + " " + it.u;
+}
+
+/* ---------------- 渲染 ---------------- */
+function renderKPI(c){
+  var b = bakeAdvice(c.r, c.factor, c.tgt.shape === c.r.mold.shape);
+  var total = 0, eggCount = 0;
+  c.r.items.forEach(function(it, i){
+    var q = origQty(c.r, i);
+    if(it.u === "g" || it.u === "ml") total += q * c.factor;
+    if(isEgg(it)) eggCount += q * c.factor;
+  });
+  document.getElementById("kpiRow").innerHTML =
+   '<div class="k"><div class="h">换算系数</div><div class="v">×' + c.factor.toFixed(2) + '</div><div class="s">' + (c.same ? "原方模具，系数 1.00" : "目标模具容积 " + Math.round(c.tv) + " ml ÷ 原方 " + Math.round(c.fv) + " ml") + '</div></div>' +
+   '<div class="k k2"><div class="h">换算后总重（粉 + 液体）</div><div class="v">' + Math.round(total) + '<small>g</small></div><div class="s">' + (eggCount > 0 ? "另需鸡蛋约 " + (Math.round(eggCount*10)/10) + " 个" : "不含按个计的材料") + ' · 原方 ' + Math.round(total / c.factor) + ' g</div></div>' +
+   '<div class="k k3"><div class="h">建议烘烤温度</div><div class="v">' + b.temp + '<small>℃</small></div><div class="s">原方 ' + b.origTemp + '℃' + (b.delta === 0 ? "，温度不变" : (b.delta < 0 ? "，降 " + (-b.delta) + "℃" : "，升 " + b.delta + "℃")) + '</div></div>' +
+   '<div class="k k4"><div class="h">建议烘烤时间</div><div class="v">' + b.mins + '<small>分钟</small></div><div class="s">原方 ' + b.origTime + ' 分钟 · 结束前 5 分钟盯着上色</div></div>';
+}
+
+function renderRecipes(){
+  var html = "";
+  RECIPES.forEach(function(r){
+    html += '<button class="rc' + (r.id === ST.rid ? " on" : "") + '" onclick="pickRecipe(\'' + r.id + '\')">' +
+      '<span class="rn">' + r.name + '</span>' +
+      '<span class="rm">原方：' + moldShort(r.mold) + ' · ' + r.temp + '℃ · ' + r.time + ' 分钟 · ' + r.items.length + ' 样材料</span></button>';
+  });
+  document.getElementById("recipeBox").innerHTML = html;
+}
+
+function renderMold(c){
+  document.getElementById("fromBig").textContent = moldShort(c.r.mold);
+  document.getElementById("fromSub").textContent = "容积约 " + Math.round(c.fv) + " ml · " + c.r.temp + "℃ 烤 " + c.r.time + " 分钟";
+  document.getElementById("toBig").textContent = moldShort(c.tgt);
+  document.getElementById("toSub").textContent = "容积约 " + Math.round(c.tv) + " ml · 系数 ×" + c.factor.toFixed(2);
+  var sh = "";
+  SHAPES.forEach(function(s){
+    sh += '<button class="sh' + (s.k === ST.shape ? " on" : "") + '" onclick="pickShape(\'' + s.k + '\')">' + s.n + '</button>';
+  });
+  document.getElementById("shapeBox").innerHTML = sh;
+  var inp = "", sp = ST.spec;
+  if(ST.shape === "round"){
+    inp = '<span>直径</span><input id="tD" type="number" step="0.5" min="3" value="' + sp.d + '" onchange="onTarget()"><span>寸</span>' +
+      [4,6,8,10,12].map(function(v){ return '<button class="qbtn' + (Number(sp.d) === v ? " on" : "") + '" onclick="quickD(' + v + ')">' + v + ' 寸</button>'; }).join("");
+  } else if(ST.shape === "square"){
+    inp = '<span>长</span><input id="tW" type="number" step="1" min="5" value="' + sp.w + '" onchange="onTarget()"><span>cm × 宽</span><input id="tL" type="number" step="1" min="5" value="' + sp.l + '" onchange="onTarget()"><span>cm</span>' +
+      '<button class="qbtn' + (Number(sp.w) === 15 && Number(sp.l) === 15 ? " on" : "") + '" onclick="quickSq(15)">6 寸方 15cm</button>' +
+      '<button class="qbtn' + (Number(sp.w) === 20 && Number(sp.l) === 20 ? " on" : "") + '" onclick="quickSq(20)">8 寸方 20cm</button>';
+  } else if(ST.shape === "loaf"){
+    inp = '<span>吐司盒规格</span>' +
+      [250, 450, 1000].map(function(v){ return '<button class="qbtn' + (Number(sp.cap) === v ? " on" : "") + '" onclick="quickLoaf(' + v + ')">' + v + 'g 盒</button>'; }).join("");
+  } else {
+    inp = '<span>要做</span><input id="tN" type="number" step="1" min="1" value="' + sp.n + '" onchange="onTarget()"><span>个 / 块</span>' +
+      [6,12,24,30,48].map(function(v){ return '<button class="qbtn' + (Number(sp.n) === v ? " on" : "") + '" onclick="quickN(' + v + ')">' + v + ' 个</button>'; }).join("");
+  }
+  document.getElementById("targetInputs").innerHTML = inp;
+}
+
+function origQty(r, idx){
+  var ov = ST.overrides[r.id];
+  if(ov && ov[idx] !== undefined && ov[idx] !== null && ov[idx] !== "") return ov[idx];
+  return r.items[idx].q;
+}
+
+function renderIngredients(c){
+  var r = c.r, f = c.factor;
+  var html = '<table class="ing"><tr><th>材料</th><th>原方用量（可改）</th><th>换算后用量</th></tr>';
+  var eggNotes = [];
+  r.items.forEach(function(it, i){
+    var q = origQty(r, i);
+    var nq = q * f;
+    var cls = isEgg(it) ? ' class="eggrow"' : '';
+    var note = it.note ? '<div class="nt">' + it.note + '</div>' : '';
+    var scaled;
+    if(isEgg(it)){
+      var g = Math.round(nq * it.egg);
+      var rounded = Math.round(nq);
+      var frac = Math.abs(nq - rounded) > 0.05;
+      scaled = '<span class="cv">' + fmtScaled(nq, it) + '</span><span class="gram">≈ ' + g + ' g 蛋液' + (frac ? '（不是整数：把蛋打散后称取约 ' + g + ' g 更准）' : '') + '</span>';
+      if(frac) eggNotes.push(it.n + ' ' + (Math.round(nq*10)/10) + ' 个 ≈ ' + g + ' g 蛋液');
+    } else {
+      scaled = '<span class="cv">' + fmtScaled(nq, it) + '</span>';
+    }
+    html += '<tr' + cls + '><td><div class="nm">' + it.n + '</div>' + note + '</td>' +
+      '<td><span class="qwrap"><input type="number" step="0.1" min="0" value="' + q + '" onchange="editQty(' + i + ',this.value)"><span class="u">' + it.u + '</span></span></td>' +
+      '<td>' + scaled + '</td></tr>';
+  });
+  html += '</table>';
+  var total = 0, totalOrig = 0;
+  r.items.forEach(function(it, i){ if(it.u === "g" || it.u === "ml"){ total += origQty(r, i) * f; totalOrig += origQty(r, i); } });
+  html += '<div class="totline"><span>粉类 + 液体合计（不含按个计的材料）</span><span>原方 ' + Math.round(totalOrig) + ' g → <b>' + Math.round(total) + ' g</b></span></div>';
+  if(eggNotes.length){
+    html += '<div class="eggnote">🥚 鸡蛋按个换算出现小数：' + eggNotes.join("；") + '。把鸡蛋打散后按克数称取，比硬凑整个数更好控制。</div>';
+  }
+  if(ST.overrides[r.id]){
+    html += '<div style="margin-top:8px;text-align:right"><button class="linkbtn" onclick="clearOverride()">恢复这个配方的原始用量</button></div>';
+  }
+  document.getElementById("ingBox").innerHTML = html;
+  document.getElementById("tblHint").textContent = (c.same ? "原方尺寸，用量不变" : "原方 × " + c.factor.toFixed(2)) + " · " + r.name;
+}
+
+function renderBake(c){
+  var r = c.r;
+  var b = bakeAdvice(r, c.factor, c.tgt.shape === r.mold.shape);
+  var tCls = b.delta < 0 ? "dn" : (b.delta > 0 ? "up" : "eq");
+  var tTxt = b.delta === 0 ? "不变" : (b.delta < 0 ? b.delta + "℃" : "+" + b.delta + "℃");
+  var pct = Math.round((b.mins / r.time - 1) * 100);
+  var timeTxt = (pct === 0 ? "不变" : (pct > 0 ? "+" + pct + "%" : pct + "%"));
+  var html = '<div class="bake">' +
+    '<div class="bk"><div class="t">温度</div><div class="v">' + b.temp + '<small>℃</small><span class="chg ' + tCls + '">' + tTxt + '</span></div><div class="old">原方 ' + r.temp + '℃</div></div>' +
+    '<div class="bk"><div class="t">时间</div><div class="v">' + b.mins + '<small>分钟</small><span class="chg ' + (pct > 0 ? "up" : "eq") + '">' + timeTxt + '</span></div><div class="old">原方 ' + r.time + ' 分钟 · 观察区间 ' + b.lo + '–' + b.hi + ' 分钟</div></div>' +
+  '</div>';
+  html += '<ul class="bake-notes">';
+  if(c.same){
+    html += '<li>模具和原方一样大，按原方温度和时间直接烤就行。</li>';
+  } else if(c.factor > 1.0001){
+    html += '<li>模具比原方大（系数 ×' + c.factor.toFixed(2) + '）：面糊变厚，建议降温' + (b.delta ? ' ' + (-b.delta) + '℃' : '或保持温度') + '、时间延长到约 ' + b.mins + ' 分钟，避免表面焦了中间还湿。</li>';
+  } else {
+    html += '<li>模具比原方小（系数 ×' + c.factor.toFixed(2) + '）：受热更快，时间缩短到约 ' + b.mins + ' 分钟' + (b.delta ? '，温度升高 ' + b.delta + '℃ 帮助定型' : '，温度不变') + '，从 ' + b.lo + ' 分钟起就用牙签检查。</li>';
+  }
+  if(c.tgt.shape !== r.mold.shape){
+    html += '<li>形状变了（' + SHLABEL[r.mold.shape] + ' → ' + SHLABEL[c.tgt.shape] + '）：按容积换算后受热面积不一样，建议在 ' + b.lo + ' 分钟时就开灯看一眼上色，上色过快盖一张锡纸。</li>';
+  }
+  html += '<li>判断熟没熟：竹签插到中心，拔出来干净不粘湿面糊就是熟了；戚风、海绵出炉后马上倒扣放凉。</li>';
+  html += '<li>配方小贴士：' + r.tip + '</li>';
+  html += '</ul>';
+  document.getElementById("bakeBox").innerHTML = html;
+}
+
+function renderFavs(){
+  var box = document.getElementById("favBox");
+  if(!ST.favs.length){
+    box.innerHTML = '<div class="empty">还没有收藏。选好配方和模具后，点下面的「收藏当前这套换算」，下次就能一键载入。</div>';
+    return;
+  }
+  var html = "";
+  ST.favs.forEach(function(f, i){
+    html += '<div class="fav"><div class="fi"><div class="fn">' + f.name + '</div><div class="fm">' + f.desc + '</div></div>' +
+      '<button class="fb" onclick="loadFav(' + i + ')">载入</button>' +
+      '<button class="fb del" onclick="delFav(' + i + ')">删除</button></div>';
+  });
+  box.innerHTML = html;
+}
+
+function render(){
+  var c = calc();
+  renderKPI(c);
+  renderRecipes();
+  renderMold(c);
+  renderIngredients(c);
+  renderBake(c);
+  renderFavs();
+}
+
+/* ---------------- 交互 ---------------- */
+window.pickRecipe = function(id){ ST.rid = id; save(); render(); };
+window.pickShape = function(k){
+  ST.shape = k;
+  if(k === "round" && (!ST.spec.d || ST.spec.d <= 0)) ST.spec.d = 8;
+  if(k === "square"){ if(!ST.spec.w) ST.spec.w = 20; if(!ST.spec.l) ST.spec.l = 20; }
+  if(k === "loaf"){ if(!ST.spec.cap) ST.spec.cap = 450; }
+  if(k === "count"){ if(!ST.spec.n) ST.spec.n = 24; }
+  save(); render();
+};
+window.onTarget = function(){
+  if(ST.shape === "round") ST.spec.d = numOr(document.getElementById("tD").value, 8);
+  else if(ST.shape === "square"){
+    ST.spec.w = numOr(document.getElementById("tW").value, 20);
+    ST.spec.l = numOr(document.getElementById("tL").value, 20);
+  } else if(ST.shape === "count") ST.spec.n = numOr(document.getElementById("tN").value, 24);
+  save(); render();
+};
+window.quickD = function(v){ ST.shape = "round"; ST.spec.d = v; save(); render(); };
+window.quickSq = function(v){ ST.shape = "square"; ST.spec.w = v; ST.spec.l = v; save(); render(); };
+window.quickLoaf = function(v){ ST.shape = "loaf"; ST.spec.cap = v; save(); render(); };
+window.quickN = function(v){ ST.shape = "count"; ST.spec.n = v; save(); render(); };
+window.editQty = function(idx, val){
+  var r = recipeById(ST.rid);
+  var n = parseFloat(val);
+  if(!ST.overrides[r.id]) ST.overrides[r.id] = {};
+  if(isNaN(n) || n < 0){ delete ST.overrides[r.id][idx]; }
+  else ST.overrides[r.id][idx] = n;
+  save(); render();
+};
+window.clearOverride = function(){
+  delete ST.overrides[ST.rid];
+  save(); render();
+  toast("已恢复这个配方的原始用量");
+};
+window.addFav = function(){
+  var c = calc();
+  var key = c.r.id + "|" + ST.shape + "|" + JSON.stringify(c.tgt);
+  for(var i=0;i<ST.favs.length;i++){ if(ST.favs[i].key === key){ toast("这套换算已经在收藏里了"); return; } }
+  var b = bakeAdvice(c.r, c.factor, c.tgt.shape === c.r.mold.shape);
+  ST.favs.unshift({
+    key:key, rid:c.r.id, shape:ST.shape, spec:JSON.parse(JSON.stringify(c.tgt)),
+    name: c.r.name + " · " + moldShort(c.tgt) + " ×" + c.factor.toFixed(2),
+    desc: "原方 " + moldShort(c.r.mold) + " → " + moldShort(c.tgt) + "（系数 ×" + c.factor.toFixed(2) + "）· " + b.temp + "℃ 约 " + b.mins + " 分钟"
+  });
+  if(ST.favs.length > 12) ST.favs.length = 12;
+  save(); renderFavs();
+  toast("已收藏：" + ST.favs[0].name);
+};
+window.loadFav = function(i){
+  var f = ST.favs[i];
+  if(!f) return;
+  ST.rid = f.rid; ST.shape = f.shape;
+  ST.spec = Object.assign({}, DEF.spec, f.spec || {});
+  save(); render();
+  toast("已载入：" + f.name);
+};
+window.delFav = function(i){
+  ST.favs.splice(i, 1);
+  save(); renderFavs();
+  toast("已删除");
+};
+window.copyTable = function(){
+  var c = calc();
+  var b = bakeAdvice(c.r, c.factor, true);
+  var lines = [];
+  lines.push("【" + c.r.name + "】" + moldShort(c.r.mold) + " → " + moldShort(c.tgt) + "（换算系数 ×" + c.factor.toFixed(2) + "）");
+  c.r.items.forEach(function(it, i){
+    var q = origQty(c.r, i), nq = q * c.factor;
+    var t = it.u === "个" ? ((isEgg(it) ? Math.round(nq*10)/10 : Math.round(nq*10)/10) + " 个" + (isEgg(it) ? "（≈ " + Math.round(nq*it.egg) + " g）" : "")) : fmtScaled(nq, it);
+    lines.push(it.n + "：" + q + it.u + " → " + t);
+  });
+  lines.push("烘烤建议：" + b.temp + "℃，约 " + b.mins + " 分钟（原方 " + c.r.temp + "℃ " + c.r.time + " 分钟）。");
+  lines.push("—— 由 豆包工作 烘焙配方换算器生成");
+  var txt = lines.join("\n");
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("换算表已复制，去贴给一起做的朋友吧"); }catch(e){ toast("复制失败，请手动选择文字"); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast("换算表已复制，去贴给一起做的朋友吧"); }, fallback);
+  } else fallback();
+};
+window.resetAll = function(){
+  ST = JSON.parse(JSON.stringify(DEF));
+  ST.favs = [];
+  save(); render();
+  toast("已恢复默认：戚风蛋糕 6 寸 → 8 寸");
+};
+window.fillDemo = function(){
+  ST.rid = "qichuang";
+  ST.shape = "round";
+  ST.spec = Object.assign({}, DEF.spec, {d:8});
+  ST.overrides = {};
+  ST.favs = [
+    {key:"qichuang|round|demo1", rid:"qichuang", shape:"round", spec:{shape:"round", d:8}, name:"戚风蛋糕（基础原味） · 8 寸圆模 ×1.78", desc:"6 寸圆模 → 8 寸圆模（系数 ×1.78）· 145℃ 约 60 分钟"},
+    {key:"basike|round|demo2", rid:"basike", shape:"round", spec:{shape:"round", d:8}, name:"巴斯克芝士蛋糕 · 8 寸圆模 ×1.78", desc:"6 寸圆模 → 8 寸圆模（系数 ×1.78）· 210℃ 约 30 分钟"}
+  ];
+  save(); render();
+  toast("示例已载入：6 寸戚风改成 8 寸，系数 ×1.78");
+};
+
+load();
+render();
+})();
+</script>
+</body>
+</html>
