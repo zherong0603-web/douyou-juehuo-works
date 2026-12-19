@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨境客服常见问题应答台 · 用豆包工作搭的客服工单工作台</title>
+<style>
+  :root{
+    --blue:#1f5fd6;
+    --blue-deep:#1547a8;
+    --blue-soft:#e8f0ff;
+    --blue-mist:#f4f8ff;
+    --ink:#1c2740;
+    --ink-2:#4d5c78;
+    --ink-3:#8a97ae;
+    --line:#d9e4f5;
+    --card:#ffffff;
+    --red:#d93a3a;
+    --amber:#c77700;
+    --green:#128a5b;
+    --shadow:0 6px 20px rgba(30,80,170,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink);line-height:1.6;min-height:100vh;padding-bottom:60px;
+    background:
+      radial-gradient(circle at 92% 4%, rgba(120,170,255,.22), transparent 32%),
+      radial-gradient(circle at 4% 14%, rgba(160,200,255,.25), transparent 30%),
+      linear-gradient(180deg,#f7faff 0%,#eef4ff 100%);
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 18px 0;}
+
+  .hero{
+    background:linear-gradient(120deg,#2b6fe6 0%,#1f5fd6 55%,#1547a8 100%);
+    color:#fff;border-radius:24px;padding:24px 26px;position:relative;overflow:hidden;
+    box-shadow:0 14px 32px rgba(25,75,175,.28);
+  }
+  .hero:before{content:"";position:absolute;right:-70px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.09);}
+  .hero:after{content:"";position:absolute;right:150px;bottom:-100px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06);}
+  .hero-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px;position:relative;z-index:2;}
+  .brand{display:flex;gap:14px;align-items:center;}
+  .brand-icon{width:56px;height:56px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:29px;flex:none;box-shadow:0 6px 14px rgba(10,40,110,.25);}
+  .hero h1{font-size:25px;letter-spacing:.4px;line-height:1.25;}
+  .hero .sub{font-size:13.5px;opacity:.95;margin-top:4px;}
+  .hero-tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.36);padding:2px 10px;border-radius:6px;font-size:12px;margin-right:6px;margin-top:6px;}
+  .demo-btn{background:#fff;color:var(--blue-deep);border:none;border-radius:12px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(5,30,90,.25);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:transform .12s;}
+  .demo-btn:hover{transform:translateY(-1px);}
+  .demo-btn:active{transform:translateY(1px);}
+  .hero-stats{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+  .hs{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);border-radius:10px;padding:7px 12px;font-size:12.5px;}
+  .hs b{font-size:15px;margin-right:3px;}
+
+  /* ticket strip */
+  .ticket-strip{
+    display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center;
+  }
+  .t-stub{
+    background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:12.5px;color:var(--ink-2);
+    display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);
+  }
+  .t-stub b{color:var(--blue-deep);font-size:15px;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--blue);display:inline-block;}
+  .dot.red{background:var(--red);}
+  .dot.amber{background:var(--amber);}
+  .dot.green{background:var(--green);}
+
+  .layout{display:grid;grid-template-columns:390px 1fr;gap:18px;margin-top:16px;align-items:start;}
+  @media (max-width:980px){.layout{grid-template-columns:1fr;}}
+
+  .card{background:var(--card);border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:16px;}
+  .card-pad{padding:18px 18px 16px;}
+
+  /* left panel */
+  .search-row{display:flex;gap:8px;margin-bottom:10px;}
+  .search-row input{
+    flex:1;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px;font-family:inherit;outline:none;background:var(--blue-mist);color:var(--ink);
+  }
+  .search-row input:focus{border-color:var(--blue);background:#fff;}
+  .cat-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .cat-chip{
+    border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;color:var(--ink-2);cursor:pointer;font-family:inherit;transition:all .12s;
+  }
+  .cat-chip:hover{border-color:#9dbcf5;}
+  .cat-chip.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .list-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-3);margin-bottom:6px;padding:0 2px;}
+  .q-list{max-height:640px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px;}
+  .q-item{
+    border:1.5px solid var(--line);border-radius:11px;padding:9px 11px;cursor:pointer;background:#fff;transition:all .12s;text-align:left;font-family:inherit;color:var(--ink);width:100%;display:block;
+  }
+  .q-item:hover{border-color:#9dbcf5;background:var(--blue-mist);}
+  .q-item.active{border-color:var(--blue);background:linear-gradient(135deg,#eef4ff,#e1ecff);box-shadow:0 0 0 2px rgba(31,95,214,.12);}
+  .q-item .q-top{display:flex;align-items:center;gap:6px;margin-bottom:2px;}
+  .q-id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:700;color:var(--blue-deep);background:var(--blue-soft);border-radius:5px;padding:1px 6px;}
+  .q-item .q-cat{font-size:11px;color:var(--ink-3);}
+  .q-item .q-esc{margin-left:auto;font-size:10.5px;font-weight:700;color:#fff;background:var(--red);border-radius:5px;padding:1px 6px;}
+  .q-item .q-title{font-size:13.5px;font-weight:700;line-height:1.45;}
+  .q-item .q-en{font-size:11.5px;color:var(--ink-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .empty{color:var(--ink-3);font-size:13px;text-align:center;padding:20px 0;}
+
+  /* detail */
+  .ticket{
+    background:#fff;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px;
+  }
+  .ticket-head{
+    background:linear-gradient(135deg,#245fce,#1c4fb4);color:#fff;padding:16px 20px 14px;position:relative;
+  }
+  .ticket-head:after{
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:8px;
+    background:radial-gradient(circle at 8px -2px, transparent 7px, #fff 7px) repeat-x;background-size:16px 8px;
+  }
+  .th-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+  .th-id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:1px 7px;}
+  .th-cat{font-size:12px;opacity:.92;}
+  .th-esc{margin-left:auto;background:#fff;color:var(--red);font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 9px;}
+  .ticket-head h2{font-size:19px;line-height:1.35;letter-spacing:.2px;}
+  .ticket-head .th-en{font-size:12.5px;opacity:.85;margin-top:2px;}
+
+  .ticket-body{padding:16px 20px 18px;}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .badge{font-size:12px;font-weight:700;border-radius:7px;padding:3px 9px;display:inline-flex;align-items:center;gap:5px;}
+  .b-risk-h{background:#ffecec;color:#b82626;}
+  .b-risk-m{background:#fff4e0;color:#9a5c00;}
+  .b-risk-l{background:#e8f7ef;color:#0d7a4e;}
+  .b-sla{background:var(--blue-soft);color:var(--blue-deep);}
+  .b-comp{background:#f0ecff;color:#5536b8;}
+
+  .rule-box{
+    background:linear-gradient(180deg,#f7faff,#eef4ff);border:1px dashed #a8c3f2;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;
+  }
+  .rule-box .rb-lbl{font-size:11.5px;font-weight:800;color:var(--blue-deep);margin-bottom:2px;letter-spacing:.3px;}
+  .rule-box .rb-esc{font-size:12px;color:var(--ink-2);margin-top:4px;}
+
+  .token-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px;}
+  @media (max-width:640px){.token-grid{grid-template-columns:repeat(2,1fr);}}
+  .field{display:flex;flex-direction:column;gap:3px;}
+  .field label{font-size:11.5px;font-weight:700;color:var(--ink-2);}
+  .field input{border:1.5px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13px;font-family:inherit;background:var(--blue-mist);color:var(--ink);outline:none;transition:border-color .12s;}
+  .field input:focus{border-color:var(--blue);background:#fff;}
+
+  .lang-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .lang-tab{
+    border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--ink-2);cursor:pointer;font-family:inherit;transition:all .12s;
+  }
+  .lang-tab:hover{border-color:#9dbcf5;}
+  .lang-tab.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .lang-hint{margin-left:auto;font-size:12px;color:var(--ink-3);}
+
+  textarea#replyBox{
+    width:100%;border:1.5px solid #a8c3f2;border-radius:12px;padding:12px 13px;font-size:13.5px;line-height:1.7;font-family:inherit;color:var(--ink);background:#fbfdff;outline:none;resize:vertical;min-height:150px;
+  }
+  textarea#replyBox:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,95,214,.12);background:#fff;}
+  .reply-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;}
+  .pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--blue-mist);color:var(--ink-2);border:1px solid var(--line);}
+  .pill b{color:var(--blue-deep);}
+  .btn-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;}
+  .btn{border:none;border-radius:10px;padding:9px 15px;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;transition:transform .1s,opacity .15s;}
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:linear-gradient(135deg,#2f74e8,#1c4fb4);color:#fff;box-shadow:0 6px 14px rgba(25,80,180,.26);}
+  .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink-2);}
+  .btn-ghost:hover{border-color:#9dbcf5;color:var(--blue-deep);}
+  .btn-danger{background:#fff;border:1.5px solid #f2b3b3;color:var(--red);}
+  .btn-danger:hover{background:#fff4f4;}
+  .btn-red{background:linear-gradient(135deg,#e65555,#c92f2f);color:#fff;box-shadow:0 6px 14px rgba(190,50,50,.25);}
+  .btn-sm{padding:5px 10px;font-size:12px;border-radius:8px;}
+
+  .esc-panel{border:1.5px solid #f2c1c1;background:#fffafa;border-radius:12px;padding:11px 12px;margin-bottom:12px;}
+  .esc-panel.on{border-color:#e88;background:#fff2f2;}
+  .esc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#a82c2c;}
+  .esc-panel select{
+    border:1.5px solid #f2b3b3;border-radius:8px;padding:6px 8px;font-size:12.5px;font-family:inherit;background:#fff;color:var(--ink);outline:none;margin-left:6px;
+  }
+  .esc-note{font-size:12px;color:var(--ink-2);margin-top:5px;}
+
+  .rules-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .rules-table th{background:var(--blue-soft);color:var(--blue-deep);text-align:left;padding:8px 10px;font-weight:800;font-size:12px;}
+  .rules-table td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top;color:var(--ink-2);line-height:1.55;}
+  .rules-table tr:hover td{background:var(--blue-mist);}
+  .rules-table td:first-child{font-weight:700;color:var(--ink);white-space:nowrap;}
+
+  .esc-list{display:flex;flex-direction:column;gap:7px;}
+  .esc-item{
+    display:flex;gap:9px;align-items:center;border:1px solid #f2c1c1;background:#fffafa;border-radius:10px;padding:8px 10px;font-size:12.5px;
+  }
+  .esc-item .ei-main{flex:1;min-width:0;}
+  .esc-item .ei-title{font-weight:700;font-size:13px;}
+  .esc-item .ei-sub{color:var(--ink-2);font-size:11.5px;}
+  .sec-title{font-size:14px;font-weight:800;margin:2px 0 9px;display:flex;align-items:center;gap:8px;}
+  .sec-title .st-bar{width:4px;height:15px;border-radius:2px;background:var(--blue);display:inline-block;}
+
+  .toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);opacity:0;background:rgba(28,39,64,.95);color:#fff;padding:10px 20px;border-radius:999px;font-size:13.5px;transition:all .22s;pointer-events:none;z-index:99;box-shadow:0 8px 22px rgba(0,0,0,.22);max-width:88vw;text-align:center;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  footer{text-align:center;font-size:12.5px;color:var(--ink-3);margin-top:22px;padding:16px 10px 8px;border-top:1px dashed var(--line);}
+  footer b{color:var(--blue-deep);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-top">
+      <div class="brand">
+        <div class="brand-icon">🎧</div>
+        <div>
+          <h1>跨境客服常见问题应答台</h1>
+          <div class="sub">30 个高频问题 · 中 / 英 / 西三语标准回复 · 由 <b>豆包工作</b> 搭给跨境客服</div>
+          <div>
+            <span class="hero-tag">物流延迟</span><span class="hero-tag">退换货</span><span class="hero-tag">关税清关</span><span class="hero-tag">破损丢件</span><span class="hero-tag">升级处理标记</span>
+          </div>
+        </div>
+      </div>
+      <button class="demo-btn" id="btnDemo">✨ 填充示例数据</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hs"><b id="hsTotal">30</b>条标准回复模板</div>
+      <div class="hs"><b>3</b>种语言：中文 / English / Español</div>
+      <div class="hs">已升级 <b id="hsEsc">0</b> 条</div>
+      <div class="hs">数据保存在本机浏览器</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- LEFT: 问题库 -->
+    <div>
+      <div class="card">
+        <div class="card-pad">
+          <div class="search-row">
+            <input id="searchBox" placeholder="🔍 搜问题 / 关键词，如：refund、关税、丢件" autocomplete="off">
+          </div>
+          <div class="cat-chips" id="catChips"></div>
+          <div class="list-head"><span id="listCount">共 30 条</span><span>点一条查看标准回复</span></div>
+          <div class="q-list" id="qList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: 详情 -->
+    <div>
+      <div class="ticket" id="ticket">
+        <div class="ticket-head">
+          <div class="th-top">
+            <span class="th-id" id="thId">Q01</span>
+            <span class="th-cat" id="thCat">物流追踪</span>
+            <span class="th-esc" id="thEsc" style="display:none;">🚨 已升级</span>
+          </div>
+          <h2 id="thTitle">—</h2>
+          <div class="th-en" id="thEn">—</div>
+        </div>
+        <div class="ticket-body">
+          <div class="meta-row" id="metaRow"></div>
+          <div class="rule-box">
+            <div class="rb-lbl">💰 赔偿规则速查</div>
+            <div id="rbComp">—</div>
+            <div class="rb-esc" id="rbEsc">—</div>
+          </div>
+
+          <div class="esc-panel" id="escPanel">
+            <div class="esc-top">
+              <span>🚨 升级处理标记</span>
+              <select id="escReason">
+                <option value="客户明确要求赔付">客户明确要求赔付</option>
+                <option value="订单金额较大（≥$100）">订单金额较大（≥$100）</option>
+                <option value="平台介入 / 投诉风险">平台介入 / 投诉风险</option>
+                <option value="超时未更新（>7天）">超时未更新（>7天）</option>
+                <option value="疑似丢件">疑似丢件</option>
+                <option value="客户情绪激动">客户情绪激动</option>
+              </select>
+              <button class="btn btn-red btn-sm" id="btnEsc" style="margin-left:auto;">标记升级</button>
+            </div>
+            <div class="esc-note" id="escNote">这条问题当前没有升级标记。遇到需要主管 / 物流商 / 平台介入的情况，点右侧按钮留痕。</div>
+          </div>
+
+          <div class="token-grid">
+            <div class="field"><label>客户称呼 {name}</label><input id="tkName" value="Sarah" maxlength="24"></div>
+            <div class="field"><label>订单号 {order}</label><input id="tkOrder" value="US88213045" maxlength="24"></div>
+            <div class="field"><label>商品名 {item}</label><input id="tkItem" value="Wireless Earbuds" maxlength="30"></div>
+            <div class="field"><label>延误 / 等待天数 {days}</label><input id="tkDays" value="6" maxlength="3" inputmode="numeric"></div>
+            <div class="field"><label>金额 USD {amount}</label><input id="tkAmount" value="12.50" maxlength="8" inputmode="decimal"></div>
+            <div class="field"><label>预计送达 {eta}</label><input id="tkEta" value="12月24日" maxlength="20"></div>
+          </div>
+
+          <div class="lang-row">
+            <button type="button" class="lang-tab active" data-lang="zh">中文</button>
+            <button type="button" class="lang-tab" data-lang="en">English</button>
+            <button type="button" class="lang-tab" data-lang="es">Español</button>
+            <button type="button" class="lang-tab" data-lang="bi">中英双语</button>
+            <span class="lang-hint" id="langHint">回复框可直接改，改完再复制</span>
+          </div>
+
+          <textarea id="replyBox" rows="6" spellcheck="false"></textarea>
+          <div class="reply-meta">
+            <span class="pill" id="pillLen">字数 --</span>
+            <span class="pill" id="pillLang">当前：中文</span>
+            <span class="pill" id="pillSla">建议首响：--</span>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnCopy">📋 复制这条回复</button>
+            <button class="btn btn-ghost" id="btnReset">↺ 恢复标准模板</button>
+            <button class="btn btn-ghost" id="btnNext">下一条问题 →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-pad">
+          <div class="sec-title"><span class="st-bar"></span>🚨 我的升级处理清单</div>
+          <div class="esc-list" id="escList"><div class="empty">暂无升级标记。在工单里点「标记升级」后会出现在这里，刷新页面也不会丢。</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-pad">
+          <div class="sec-title"><span class="st-bar"></span>📋 赔偿规则速查表（全部分类）</div>
+          <table class="rules-table">
+            <thead><tr><th>分类</th><th>常见情形 → 处理口径</th><th>必须升级</th></tr></thead>
+            <tbody id="rulesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 &nbsp;|&nbsp; 回复模板与赔偿口径请按你所在平台（Amazon / Shopify / TikTok Shop / 独立站等）的实际政策核对后使用。
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ====================== 分类 ====================== */
+  var CATS = [
+    {id:"log", name:"物流追踪", emoji:"📦", rule:"轨迹正常但久未更新：先安抚 + 说明国际段扫描规律，超过 7 天无更新即向物流商开查。", mustEsc:"超过 7 天无更新 / 显示签收但客户未收到"},
+    {id:"ret", name:"退换货", emoji:"🔁", rule:"签收 30 天内可退换（特殊类目除外），退回需保持原包装与吊牌；退款在仓库签收后 3–5 个工作日原路退回。", mustEsc:"超过退货期 / 高客单商品 / 客户要求退运费"},
+    {id:"cus", name:"关税清关", emoji:"🛃", rule:"DDP 预付关税由商家承担，DDU 由收件人承担；清关资料以实际申报为准，不代填低报。", mustEsc:"包裹被扣关 / 客户拒付关税 / 要求低报"},
+    {id:"dmg", name:"破损丢件", emoji:"💔", rule:"破损：48 小时内提供外箱 + 内物照片，补发或退款二选一；丢件：承运商核实 7–10 天无果后全额退款或补发。", mustEsc:"单件 ≥$100 / 客户要求额外赔偿 / 疑似丢件"},
+    {id:"pre", name:"售前下单", emoji:"🛒", rule:"尺码、材质、库存、支付与开票问题，按商品详情页与平台规则如实答复，不做超出售后的承诺。", mustEsc:"批量采购 / 定制需求 / 特殊开票"}
+  ];
+
+  /* ====================== 30 个高频问题 ====================== */
+  var ITEMS = [
+    /* ---------- 物流追踪 ---------- */
+    {id:"q01", cat:"log", risk:"中", sla:"2 小时内", kw:"物流 没更新 到哪了 tracking no update status",
+     q:"物流好几天没更新了，包裹到哪了？", eq:"Tracking hasn't updated for days — where is my package?",
+     comp:"无需赔付，先安抚 + 说明国际段扫描规律；超 7 天无更新再开查。", esc:"超过 7 天仍无任何更新",
+     r:{zh:"{name}您好，感谢您的耐心等待。订单 {order} 的包裹目前仍在运输途中，国际段受航班排期和清关交接影响，偶尔会有 2–3 天没有扫描记录的情况，这是正常的。我已经帮您登记跟进，一旦轨迹更新会第一时间通知您；如果未来 3 天仍没有更新，我会直接为您向物流商发起查询，请您放心。",
+        en:"Hi {name}, thanks for your patience. Your order {order} is still in transit. For international shipments it's normal to see 2–3 days without a scan update because of flight schedules and customs handovers. I've flagged your parcel for follow-up and will let you know as soon as it moves. If there's still no update in 3 days, I'll open an inquiry with the carrier for you.",
+        es:"Hola {name}, gracias por su paciencia. Su pedido {order} sigue en tránsito. En envíos internacionales es normal estar 2–3 días sin actualizaciones por los vuelos y el despacho de aduanas. Ya registré su paquete para seguimiento y le avisaré en cuanto haya movimiento. Si en 3 días no hay novedades, abriré una investigación con la transportista."}},
+    {id:"q02", cat:"log", risk:"高", sla:"2 小时内", kw:"签收 没收到 显示已签收 delivered not received missing",
+     q:"物流显示已签收，但我根本没收到包裹", eq:"Tracking says delivered but I never received it",
+     comp:"先核查签收方式；72 小时内仍找不到，可按丢件补发或全额退款。", esc:"客户否认签收 / 门口无照片 / 高客单",
+     r:{zh:"{name}您好，非常抱歉让您着急了。订单 {order} 显示已签收，我先帮您核实签收方式和签收人。麻烦您帮忙看看：家门口/快递柜/邻居或前台是否代收，以及是否收到了取件通知。如果 72 小时内仍然找不到，我会直接为您按丢件处理，补发或全额退款都可以，您放心。",
+        en:"Hi {name}, I'm sorry for the worry. Your order {order} shows as delivered, so I'm checking how and by whom it was signed for. Could you please check your doorstep, parcel locker, neighbours or front desk, and whether you received a pickup notice? If it still can't be found within 72 hours, I'll process it as a lost parcel — a reshipment or full refund, whichever you prefer.",
+        es:"Hola {name}, lamento mucho la preocupación. Su pedido {order} figura como entregado, así que estoy verificando cómo y quién lo recibió. ¿Podría revisar su puerta, taquilla, vecinos o recepción, y si recibió alguna notificación de recogida? Si en 72 horas no aparece, lo tramitaré como paquete perdido: reenvío o reembolso completo, usted elige."}},
+    {id:"q03", cat:"log", risk:"中", sla:"2 小时内", kw:"超时 太慢 还没到 late delayed slow",
+     q:"都超过预计时效 {days} 天了，怎么还没到？", eq:"It's past the estimated delivery time — why hasn't it arrived?",
+     comp:"超预计时效：赠送 $5 无门槛券或等额运费补偿（按平台规则）。", esc:"延误超 15 天 / 客户要求全额退",
+     r:{zh:"{name}您好，实在抱歉让您久等了。订单 {order} 已经超过预计时效 {days} 天，这确实给您添麻烦了。我已经把您的包裹标记为加急跟进，向物流商确认最新位置和预计送达时间 {eta}。为表歉意，我这边为您申请了一张 $5 无门槛券；如果包裹最终确认延误过久或丢失，您可以直接选择全额退款或补发。",
+        en:"Hi {name}, I'm really sorry for the wait. Order {order} is now {days} day(s) past the estimated delivery date, and I understand how frustrating that is. I've flagged your parcel for priority follow-up and asked the carrier to confirm its latest location and updated ETA of {eta}. As an apology I've added a $5 store credit to your account. If the parcel ends up being heavily delayed or lost, you can choose a full refund or a reshipment.",
+        es:"Hola {name}, lamento mucho la espera. El pedido {order} ya supera en {days} día(s) la fecha estimada de entrega. Marqué su paquete para seguimiento prioritario y pedí a la transportista confirmar su ubicación y nueva fecha estimada ({eta}). Como disculpa le añadí un cupón de $5 a su cuenta. Si el paquete se retrasa demasiado o se pierde, podrá elegir reembolso total o reenvío."}},
+    {id:"q04", cat:"log", risk:"中", sla:"4 小时内", kw:"改地址 地址错了 换地址 change address wrong address",
+     q:"地址填错了，还能改收货地址吗？", eq:"I entered the wrong address — can I change it?",
+     comp:"未发出前可免费改；已发出且拦截成功收 $8–15 改派费，拦截失败按退回处理。", esc:"已到目的国 / 已派送中",
+     r:{zh:"{name}您好，我马上帮您确认订单 {order} 的状态。如果包裹还没有发出，我可以直接帮您修改地址；如果已经发出，我会尽快向物流商提交改址申请，拦截成功的话可能会产生 $8–15 的改派费用，我会先跟您确认再操作。麻烦您把正确地址发我核对一下，新地址预计送达时间会更新为 {eta}。",
+        en:"Hi {name}, let me check the status of order {order} right away. If it hasn't shipped yet, I can update the address for you directly. If it's already on the way, I'll submit an address-change request to the carrier as soon as possible. If the interception succeeds there may be an $8–15 rerouting fee, and I'll confirm with you before proceeding. Could you send me the correct address to verify? The estimated delivery date would then be {eta}.",
+        es:"Hola {name}, voy a revisar de inmediato el estado del pedido {order}. Si aún no ha salido, puedo cambiar la dirección directamente. Si ya está en camino, enviaré una solicitud de cambio a la transportista lo antes posible. Si la interceptación se logra, podría aplicarse una tarifa de $8–15; se lo confirmaría antes de proceder. ¿Podría enviarme la dirección correcta para verificar? La fecha estimada pasaría a ser {eta}."}},
+    {id:"q05", cat:"cus", risk:"中", sla:"4 小时内", kw:"海关 清关 卡住 customs clearance stuck held",
+     q:"包裹卡在海关好几天了，是什么情况？", eq:"My package has been held in customs for days — what's going on?",
+     comp:"不赔付；协助补充清关资料，清关中延误不计入超时赔付。", esc:"海关要求补税 / 客户拒付 / 超 10 天",
+     r:{zh:"{name}您好，订单 {order} 目前处于目的国海关清关环节。国际包裹进入海关后通常需要 2–7 个工作日完成查验，遇到抽查或高峰期会再慢一些，这属于正常流程。我这边已经帮您记录了单号并持续跟进，如果需要您补充资料（如身份信息或商品说明），我会第一时间通知您，请您留意短信或邮箱。",
+        en:"Hi {name}, order {order} is currently in customs clearance in the destination country. International parcels usually need 2–7 business days for inspection after arriving at customs, and checks or peak periods can add more time — this is a normal part of the process. I've recorded your tracking number and am following it closely. If you need to provide any documents (such as ID or a product description), I'll let you know right away, so please keep an eye on your SMS and email.",
+        es:"Hola {name}, el pedido {order} se encuentra en despacho de aduanas en el país de destino. Los paquetes internacionales suelen tardar entre 2 y 7 días hábiles en la inspección, y las revisiones o temporadas altas pueden añadir más tiempo; es parte del proceso normal. Ya registré su número de seguimiento y lo estoy monitoreando. Si necesita aportar documentos (identificación o descripción del producto), se lo avisaré de inmediato; revise sus SMS y correos."}},
+    {id:"q06", cat:"log", risk:"中", sla:"2 小时内", kw:"取消订单 不要了 cancel order already shipped",
+     q:"我想取消订单，但已经发货了怎么办？", eq:"I want to cancel my order, but it has already shipped",
+     comp:"已发货：引导签收后走退货退款（未拆封可退），运费按退货规则承担。", esc:"定制商品 / 客户拒签",
+     r:{zh:"{name}您好，抱歉订单 {order} 已经发出，暂时无法直接取消。您可以这样处理：收到包裹后如果不想签收，可告知配送员拒收，包裹会原路退回；如果已签收，请在签收后 30 天内保持商品未拆封，联系我申请退货退款。退款会在仓库签收后 3–5 个工作日原路退回，给您带来不便非常抱歉。",
+        en:"Hi {name}, I'm sorry — order {order} has already shipped, so it can't be cancelled directly. Here's what you can do: if you don't want to keep it, you can refuse delivery with the courier and the parcel will be returned to us. If it has already been delivered, please keep it unopened and contact me within 30 days of delivery to request a return and refund. The refund will be issued to your original payment method within 3–5 business days after our warehouse receives it.",
+        es:"Hola {name}, lo siento: el pedido {order} ya fue enviado y no puede cancelarse directamente. Puede hacer lo siguiente: si no desea recibirlo, rechace la entrega con la transportista y el paquete volverá a nosotros. Si ya lo recibió, manténgalo sin abrir y contácteme dentro de los 30 días posteriores a la entrega para solicitar devolución y reembolso. El reembolso se emitirá en 3–5 días hábiles tras recibirlo en almacén."}},
+
+    /* ---------- 退换货 ---------- */
+    {id:"q07", cat:"ret", risk:"低", sla:"4 小时内", kw:"退货 退货流程 怎么退 return how to return",
+     q:"收到货了，怎么申请退货？", eq:"I received my order — how do I return it?",
+     comp:"30 天内原包装可退，退回运费：质量问题商家承担，个人原因买家承担。", esc:"高客单 / 定制商品",
+     r:{zh:"{name}您好，订单 {order} 支持签收后 30 天内无理由退货，请您保证商品未使用、原包装和吊牌完整。申请方式：直接回复我您的退货原因，我这边会为您登记并发送退货地址和退货编号。仓库签收核对无误后，退款会在 3–5 个工作日内原路退回。如果是质量问题，退回运费由我们承担，您先垫付后续一并报销。",
+        en:"Hi {name}, order {order} can be returned within 30 days of delivery as long as the item is unused and its original packaging and tags are intact. To start: just reply with your reason for return and I'll register it and send you the return address and RMA number. Once our warehouse receives and checks the item, your refund will be issued to the original payment method within 3–5 business days. If the issue is a quality problem, we cover the return shipping — you can pay it first and we'll reimburse you.",
+        es:"Hola {name}, el pedido {order} admite devolución dentro de los 30 días posteriores a la entrega, siempre que el producto no se haya usado y conserve su embalaje y etiquetas originales. Para iniciar: respóndame con el motivo de la devolución y le registraré el caso y enviaré la dirección y el número de devolución. Cuando el almacén lo reciba y verifique, el reembolso se emitirá en 3–5 días hábiles al método de pago original. Si el problema es de calidad, cubrimos el envío de devolución."}},
+    {id:"q08", cat:"ret", risk:"低", sla:"4 小时内", kw:"换货 尺码不合适 换尺码 exchange size swap",
+     q:"尺码不合适，可以换一个码吗？", eq:"The size doesn't fit — can I exchange it?",
+     comp:"未穿着未下水：免费换码 1 次（寄回运费买家承担，寄出商家承担）。", esc:"清仓 / 特殊商品 / 二次换货",
+     r:{zh:"{name}您好，没问题的。订单 {order} 的商品只要未穿着、未下水、吊牌完整，签收后 30 天内可以换码一次。麻烦您告诉我需要换的尺码，以及商品现在的照片，我这边登记后发您寄回地址和换货编号。寄回运费由您承担，我们寄出新尺码的运费由店铺承担，新包裹预计 {eta} 前发出。",
+        en:"Hi {name}, no problem. As long as the item in order {order} hasn't been worn or washed and the tags are intact, you can exchange it for another size once within 30 days of delivery. Please tell me the size you need and send a photo of the item, and I'll register it and send you the return address and exchange number. You cover the return shipping, and we cover shipping for the new item — it should ship before {eta}.",
+        es:"Hola {name}, no hay problema. Si el producto del pedido {order} no ha sido usado ni lavado y conserva sus etiquetas, puede cambiarlo de talla una vez dentro de los 30 días posteriores a la entrega. Indíqueme la talla que necesita y envíeme una foto del producto; le registraré el cambio y daré la dirección de devolución y el número de cambio. El envío de devolución corre por su cuenta y el nuevo envío por la nuestra; saldría antes de {eta}."}},
+    {id:"q09", cat:"ret", risk:"低", sla:"4 小时内", kw:"退货地址 寄回哪 return address where to send",
+     q:"退货地址是哪里？我要寄回哪个仓库？", eq:"What is the return address — which warehouse do I send it to?",
+     comp:"以工单提供的退货仓地址为准，勿使用包裹上的发件地址。", esc:"客户误寄发件地址",
+     r:{zh:"{name}您好，订单 {order} 的退货请寄往我们的退货仓（不要寄到快递面单上的发件地址，否则仓库无法签收）。退货地址和退货编号我会随这条回复一起发给您，请在包裹内附上一张纸条写明订单号 {order}。寄出后把物流单号发我，我会帮您盯签收并跟进退款。",
+        en:"Hi {name}, for order {order} please send the return to our returns warehouse — not to the sender address printed on the shipping label, or the warehouse won't be able to accept it. I'll include the return address and RMA number with this reply. Please put a note inside the parcel with your order number {order}. Once it's shipped, send me the tracking number and I'll track receipt and follow up on your refund.",
+        es:"Hola {name}, para el pedido {order} envíe la devolución a nuestro almacén de devoluciones, no a la dirección del remitente que aparece en la etiqueta, ya que el almacén no podría recibirla. Le envío junto con esta respuesta la dirección y el número de devolución. Incluya dentro del paquete una nota con el número de pedido {order}. Cuando lo envíe, mándeme el número de seguimiento y haré seguimiento hasta el reembolso."}},
+    {id:"q10", cat:"ret", risk:"中", sla:"2 小时内", kw:"退款 多久到账 什么时候退 refund how long when",
+     q:"退款什么时候能到账？", eq:"When will I receive my refund?",
+     comp:"仓库签收后 3–5 个工作日原路退回；信用卡 5–10 个工作日到账。", esc:"超过 10 个工作日未到账",
+     r:{zh:"{name}您好，您的退款进度是这样的：仓库签收退货并核对无误后，我们会在 1–2 个工作日内发起退款，款项原路退回，一般 3–5 个工作日到账；如果是信用卡或部分地区的支付方式，银行处理可能需要 5–10 个工作日。订单 {order} 目前已经为您登记，到账后您会收到支付渠道的短信或邮件通知。",
+        en:"Hi {name}, here's how your refund works: once our warehouse receives and checks the returned item, we initiate the refund within 1–2 business days. It goes back to your original payment method and usually arrives within 3–5 business days; for credit cards and some regional payment methods, your bank may take 5–10 business days. Order {order} has been registered, and you'll receive a notification from your payment provider once it's processed.",
+        es:"Hola {name}, así funciona su reembolso: cuando nuestro almacén reciba y verifique el producto devuelto, iniciaremos el reembolso en 1–2 días hábiles. Se emite al método de pago original y suele llegar en 3–5 días hábiles; en tarjetas de crédito y algunos métodos regionales, el banco puede tardar 5–10 días hábiles. El pedido {order} ya quedó registrado y recibirá una notificación de su medio de pago cuando se procese."}},
+    {id:"q11", cat:"ret", risk:"中", sla:"4 小时内", kw:"退货运费 运费 谁出 运费谁承担 return shipping cost who pays",
+     q:"退货运费谁承担？", eq:"Who pays for the return shipping?",
+     comp:"质量问题 / 发错货：商家承担（凭发票报销）；个人原因：买家承担。", esc:"客户要求商家承担非质量退货运费",
+     r:{zh:"{name}您好，退货运费按原因区分：如果是商品质量问题、发错货或破损，退货运费由我们承担，您先垫付并保留付款凭证，发我后我们报销；如果是个人原因（不喜欢、尺码拍错等），退回运费由您承担。订单 {order} 我先帮您登记，您把退货原因和物流单号发我即可。",
+        en:"Hi {name}, return shipping depends on the reason: if the item has a quality issue, was sent wrongly or arrived damaged, we cover the return shipping — just pay it first, keep the receipt and send it to me for reimbursement. If it's a personal reason (changed your mind, ordered the wrong size, etc.), the return shipping is on your side. I've registered order {order}; just send me the reason and the return tracking number.",
+        es:"Hola {name}, el envío de devolución depende del motivo: si hay un problema de calidad, se envió mal o llegó dañado, lo cubrimos nosotros: pague primero, guarde el recibo y envíemelo para reembolsarlo. Si es un motivo personal (no le gustó, talla equivocada, etc.), el envío corre por su cuenta. Ya registré el pedido {order}; solo envíeme el motivo y el número de seguimiento."}},
+    {id:"q12", cat:"ret", risk:"低", sla:"4 小时内", kw:"超过退货期 买了很久 还能退 past return window expired",
+     q:"已经买了超过 30 天了，还能退吗？", eq:"I bought this more than 30 days ago — can I still return it?",
+     comp:"超期原则上不退；质量问题（如功能故障）按保修政策处理。", esc:"客户坚持退款 / 平台介入",
+     r:{zh:"{name}您好，感谢您联系我。订单 {order} 已超过 30 天无理由退货期，原则上无法再按无理由退货办理，实在抱歉。不过如果是商品本身的质量或功能问题，我们仍有保修政策可以处理，麻烦您发一段视频或照片说明具体问题，我帮您核实后按质量问题流程处理。",
+        en:"Hi {name}, thanks for reaching out. Order {order} is past our 30-day change-of-mind return window, so unfortunately we can't process a no-reason return. However, if there's a quality or function issue with the product, our warranty policy still applies — please send a short video or photos showing the problem, and I'll check it and handle it under the quality process.",
+        es:"Hola {name}, gracias por escribirnos. El pedido {order} superó el plazo de 30 días para devoluciones por cambio de opinión, así que lamentablemente no podemos procesarlas. Sin embargo, si el producto tiene un problema de calidad o funcionamiento, sigue vigente nuestra garantía: envíe un video corto o fotos del problema y lo revisaré para gestionarlo como caso de calidad."}},
+
+    /* ---------- 关税清关 ---------- */
+    {id:"q13", cat:"cus", risk:"中", sla:"2 小时内", kw:"关税 会被税吗 要交税 customs duty tax duty",
+     q:"寄到我们这边会被收关税吗？", eq:"Will I have to pay customs duty on this order?",
+     comp:"DDU 订单关税由收件人承担；DDP 订单已在结账时预付，不再另收。", esc:"客户拒付关税 / 要求商家承担",
+     r:{zh:"{name}您好，关于订单 {order} 的关税：如果您的订单在结账时已包含「关税预付（DDP）」，包裹清关时不会再向您收取任何税费；如果是「关税到付（DDU）」，目的国海关可能会按当地政策对进口包裹征税，这部分由收件人承担，具体金额以海关通知为准。建议您留意清关短信，如需协助提供商品说明我可以随时帮您。",
+        en:"Hi {name}, about customs on order {order}: if your order included prepaid duties (DDP) at checkout, you won't be asked to pay any customs fees on delivery. If it was shipped duties-unpaid (DDU), your local customs may charge import duty according to local rules, and that cost is the recipient's responsibility — the exact amount is set by customs. Please watch for customs SMS messages, and I'm happy to help with a product description if needed.",
+        es:"Hola {name}, sobre los aranceles del pedido {order}: si al pagar se incluyeron aranceles prepagados (DDP), no le cobrarán ninguna tasa al recibirlo. Si se envió con aranceles por pagar (DDU), la aduana local podría aplicar aranceles de importación según sus normas, y ese costo corre a cargo del destinatario; el monto exacto lo fija la aduana. Esté atento a los SMS de aduanas y le ayudaré con la descripción del producto si lo necesita."}},
+    {id:"q14", cat:"cus", risk:"高", sla:"2 小时内", kw:"补税 缴税 交关税 怎么交 pay duty notice customs fee",
+     q:"收到短信说要交关税，怎么交？", eq:"I got a message saying I need to pay customs duty — how do I pay?",
+     comp:"引导通过海关官方渠道缴纳，商家不代收税款；保留缴费凭证。", esc:"客户拒付 / 要求商家垫付",
+     r:{zh:"{name}您好，订单 {order} 的关税需要由收件人向海关缴纳。请您通过海关官方通知里的渠道（官网、官方 App 或指定柜台）完成缴费，不要向任何个人账户转账。缴费后请保留凭证，金额为 $0–{amount} 区间以海关核定为准。如果短信来源可疑，请先发给我帮您核对，缴完税后包裹通常 1–3 个工作日放行。",
+        en:"Hi {name}, the customs duty for order {order} needs to be paid by the recipient directly to customs. Please use the official channel in the customs notice (official website, app or designated counter) — never transfer money to a personal account. Keep your receipt after paying; the amount is set by customs (up to about ${amount}). If the message looks suspicious, send it to me first so I can check it. After payment, the parcel usually clears within 1–3 business days.",
+        es:"Hola {name}, los aranceles del pedido {order} debe pagarlos el destinatario directamente a la aduana. Utilice el canal oficial indicado en la notificación (web oficial, app o ventanilla designada) y nunca transfiera dinero a cuentas personales. Guarde el recibo; el monto lo fija la aduana (hasta aprox. ${amount}). Si el mensaje le parece sospechoso, envíemelo primero para verificarlo. Tras el pago, el paquete suele liberarse en 1–3 días hábiles."}},
+    {id:"q15", cat:"cus", risk:"中", sla:"4 小时内", kw:"清关资料 税号 身份证 EORI VAT ID documents tax number",
+     q:"需要提供什么清关资料？税号 / 身份信息怎么给？", eq:"What documents do you need for customs — tax ID or ID card?",
+     comp:"按海关要求收集：收件人姓名、证件号/税号、商品说明；仅用于清关。", esc:"客户担心隐私 / 资料缺失",
+     r:{zh:"{name}您好，订单 {order} 清关可能需要您提供：收件人姓名、身份证件号或税号（如 VAT / EORI / CPF），部分国家还需要商品用途说明。这些资料仅用于本次清关申报，我们不会用于其他用途。麻烦您直接回复提供，我这边整理后提交给物流商；资料齐了通常 1–2 个工作日可以完成清关放行。",
+        en:"Hi {name}, to clear order {order}, customs may need: recipient name, ID number or tax ID (e.g. VAT / EORI / CPF), and in some countries a short note on the product's intended use. This information is used only for this customs declaration and never for anything else. Please reply with the details and I'll pass them to the carrier. Once we have everything, clearance usually takes 1–2 business days.",
+        es:"Hola {name}, para despachar el pedido {order}, la aduana podría solicitar: nombre del destinatario, número de identificación o identificación fiscal (VAT / EORI / CPF) y, en algunos países, una breve descripción del uso del producto. Estos datos se usan solo para esta declaración de aduanas. Respóndame con la información y la enviaré a la transportista. Con todo completo, el despacho suele tardar 1–2 días hábiles."}},
+    {id:"q16", cat:"cus", risk:"高", sla:"2 小时内", kw:"低报 少报 写低 申报价值 undervalue declare lower gift",
+     q:"能不能把申报价值写低一点，或少付点税？", eq:"Can you declare a lower value so I pay less tax?",
+     comp:"拒绝低报；按实际成交价申报，虚报后果由发件方承担。", esc:"客户坚持低报 / 要求改品名",
+     r:{zh:"{name}您好，非常抱歉，订单 {order} 的申报价值需要按实际成交金额如实填写，我们不能低报或虚报品名。这样做一方面是海关规定，另一方面一旦被查验，包裹可能被扣留、罚款甚至退运，最终还是会影响您的收货。我们可以帮您确认是否符合当地的免税额度政策，或者看看有没有更合适的物流渠道。",
+        en:"Hi {name}, I'm sorry, but the declared value on order {order} must match the actual amount paid — we can't under-declare or change the product name. That's required by customs, and if a parcel is inspected, under-declaring can lead to holds, fines or even return shipping, which would still delay your delivery. What I can do is check whether your order qualifies for your local duty-free threshold, or look at a more suitable shipping option.",
+        es:"Hola {name}, lo siento, pero el valor declarado del pedido {order} debe coincidir con el monto real pagado; no podemos declarar menos ni cambiar el nombre del producto. Lo exige la aduana y, si inspeccionan el paquete, una declaración falsa puede causar retenciones, multas o incluso devolución. Lo que sí puedo hacer es revisar si su pedido cumple el umbral libre de impuestos local o buscar una opción de envío más adecuada."}},
+    {id:"q17", cat:"cus", risk:"高", sla:"2 小时内", kw:"清关失败 退回 被退运 customs failed returned to sender",
+     q:"包裹因为清关失败被退回了，怎么办？", eq:"My parcel was returned to sender because customs clearance failed",
+     comp:"非商家原因退运：重发需客户承担二次运费；或扣减退运费用后退款。", esc:"退运原因归属不明 / 高客单",
+     r:{zh:"{name}您好，非常抱歉订单 {order} 在清关环节没能通过，包裹已经被退回。常见原因是未及时缴税、资料未补全或收件信息无法联系。我们有两种处理方式供您选择：一是等包裹退回仓库后为您重新发出，需要您承担二次运费；二是办理退款，退货运费从退款中扣除。您看哪种方便，我马上为您安排。",
+        en:"Hi {name}, I'm sorry that order {order} wasn't cleared by customs and is being returned. Typical causes are unpaid duty, missing documents or an unreachable recipient. We can handle it two ways: (1) once the parcel reaches our warehouse, we reship it — you'd cover the second shipping fee; or (2) we refund you, deducting the return shipping cost. Let me know which you prefer and I'll arrange it right away.",
+        es:"Hola {name}, lamento que el pedido {order} no pasara la aduana y esté siendo devuelto. Las causas habituales son aranceles sin pagar, documentos incompletos o un destinatario ilocalizable. Podemos hacerlo de dos formas: (1) cuando el paquete llegue a nuestro almacén lo reenviamos, cubriendo usted el segundo envío; o (2) le reembolsamos descontando el costo del envío de devolución. Dígame cuál prefiere y lo gestiono de inmediato."}},
+    {id:"q18", cat:"cus", risk:"低", sla:"4 小时内", kw:"关税能退吗 退税 duty refund refund duty tax back",
+     q:"我交了关税但不想要了，关税能退吗？", eq:"I paid duty but don't want the item — can the duty be refunded?",
+     comp:"关税由海关收取，商家无权退还；可协助提供退运证明，由客户向海关申请退税。", esc:"客户要求商家先垫付退税",
+     r:{zh:"{name}您好，关税是目的国海关依法收取的，商家这边无权直接退还，非常抱歉。如果订单 {order} 最终退货退运，部分国家允许收件人凭退运证明向海关申请退税。我们可以配合提供退货凭证和退运物流单号，具体能否退、怎么申请，需要以您当地海关的规定为准。",
+        en:"Hi {name}, customs duty is collected by your local customs authority, so unfortunately we're not able to refund it directly. If order {order} ends up being returned, some countries allow the recipient to apply for a duty refund from customs with proof of return. We can provide the return confirmation and return tracking number to support your application — whether it's approved and how to apply depends on your local customs rules.",
+        es:"Hola {name}, los aranceles los recauda la aduana local, por lo que no podemos reembolsarlos directamente. Si el pedido {order} termina devolviéndose, algunos países permiten al destinatario solicitar la devolución de aranceles a la aduana con comprobante de retorno. Podemos proporcionarle el comprobante de devolución y el número de seguimiento; la aprobación y el procedimiento dependen de las normas aduaneras locales."}},
+
+    /* ---------- 破损丢件 ---------- */
+    {id:"q19", cat:"dmg", risk:"高", sla:"2 小时内", kw:"破损 碎了 坏了 压坏 damaged broken cracked",
+     q:"收到的东西破损了，怎么办？", eq:"My item arrived damaged — what can I do?",
+     comp:"48 小时内提供外箱+内物照片，补发或退款二选一，无需退回破损品。", esc:"单件 ≥$100 / 客户要求额外赔偿",
+     r:{zh:"{name}您好，真的非常抱歉，订单 {order} 的商品在运输中破损了。麻烦您在 48 小时内提供两张照片：外箱照片（含面单）和破损商品照片，我这边核实后为您二选一处理：免费补发一件，或全额退款。破损商品不需要您退回，给您添麻烦了实在抱歉，我会同步向物流商反馈包装问题。",
+        en:"Hi {name}, I'm truly sorry that the item in order {order} arrived damaged. Please send two photos within 48 hours: the outer box with the shipping label, and the damaged item. Once I verify them, you can choose either a free replacement or a full refund. You don't need to return the damaged item. Again, I'm very sorry for the trouble — I'll also report the packaging issue to the carrier.",
+        es:"Hola {name}, lamento mucho que el producto del pedido {order} llegara dañado. Por favor envíe dos fotos en un plazo de 48 horas: la caja exterior con la etiqueta y el producto dañado. Tras verificarlas, puede elegir entre un reenvío gratuito o un reembolso completo. No necesita devolver el producto dañado. Lamento mucho las molestias; también informaré el problema de embalaje a la transportista."}},
+    {id:"q20", cat:"dmg", risk:"中", sla:"4 小时内", kw:"少件 漏发 缺配件 missing parts accessories",
+     q:"包裹里少了配件 / 少发了一件", eq:"Parts are missing from my parcel",
+     comp:"核实后免费补发缺少部分，无需退回；48 小时内提供开箱照片。", esc:"客户要求整单退款 / 多次漏发",
+     r:{zh:"{name}您好，抱歉订单 {order} 让您遇到少件的情况。麻烦您提供开箱照片或视频，说明缺少的是哪一件，我核实后马上为您免费补发，不需要您退回任何东西。补发包裹预计 {eta} 前发出。也会反馈给仓库复核打包流程，感谢您的耐心。",
+        en:"Hi {name}, sorry to hear that order {order} arrived with missing parts. Please send an unboxing photo or video showing what's missing. Once I confirm, I'll ship the missing item to you for free — nothing needs to be returned. The replacement should ship before {eta}. I'll also share this with our warehouse to double-check packing. Thanks for your patience.",
+        es:"Hola {name}, lamento que el pedido {order} haya llegado con piezas faltantes. Envíe una foto o video de la apertura indicando qué falta. Al confirmarlo, le enviaremos la pieza faltante sin costo; no necesita devolver nada. El reenvío saldría antes de {eta}. También lo comunicaré al almacén para revisar el embalaje. Gracias por su paciencia."}},
+    {id:"q21", cat:"dmg", risk:"中", sla:"2 小时内", kw:"发错货 发错 不是我买的 wrong item wrong color",
+     q:"发错货了，收到的不是我下单的款式", eq:"I received the wrong item — this isn't what I ordered",
+     comp:"发错货：寄回运费商家承担，免费换发正确商品或全额退款；错误商品可赠送。", esc:"高客单 / 客户要求保留错误商品并退款",
+     r:{zh:"{name}您好，非常抱歉订单 {order} 发错了款式，这是我们的失误。您可以选择：一是我们免费补发正确商品，寄回运费由我们承担，错误的那件您打电话让快递上门取即可；二是直接全额退款，错误商品您留着不用退回。您告诉我更倾向哪种，我马上为您登记处理。",
+        en:"Hi {name}, I'm very sorry that order {order} contains the wrong item — that's our mistake. You can choose: (1) we ship the correct item for free and cover the return shipping for the wrong one (just arrange a pickup with the courier), or (2) a full refund, and you can keep the wrong item without returning it. Tell me which you prefer and I'll register it right away.",
+        es:"Hola {name}, lamento mucho que el pedido {order} contenga el artículo equivocado; fue nuestro error. Puede elegir: (1) le enviamos el artículo correcto sin costo y cubrimos el envío de devolución del equivocado (solo solicite recogida a la transportista), o (2) reembolso completo y puede quedarse con el artículo equivocado. Dígame qué prefiere y lo registro de inmediato."}},
+    {id:"q22", cat:"dmg", risk:"高", sla:"2 小时内", kw:"丢件 丢了 不见了 怀疑丢 lost package missing parcel",
+     q:"包裹很久没动，是不是丢了？", eq:"Tracking hasn't moved in a long time — is my parcel lost?",
+     comp:"无更新超 10 天启动丢件调查，承运商 7–10 天无结果即补发或全额退款。", esc:"疑似丢件一律升级 / 单件 ≥$100",
+     r:{zh:"{name}您好，理解您的担心。订单 {order} 已经超过 {days} 天没有物流更新，我这边马上为您向物流商发起丢件调查，调查周期一般是 7–10 个工作日。为了不让您久等，我同时给您两个选择：现在直接为您补发一件，或等调查结果出来确认丢失后全额退款。您选一个，我马上安排。",
+        en:"Hi {name}, I understand your concern. Order {order} hasn't had any tracking update for {days} days, so I'm opening a lost-parcel investigation with the carrier right away; it usually takes 7–10 business days. So you don't have to wait, here are two options: I reship your order now, or you wait for the investigation and get a full refund once it's confirmed lost. Pick one and I'll get it moving.",
+        es:"Hola {name}, entiendo su preocupación. El pedido {order} lleva {days} días sin actualizaciones, así que abriré de inmediato una investigación por pérdida con la transportista; suele tardar 7–10 días hábiles. Para no hacerle esperar, le ofrezco dos opciones: le reenvío el pedido ahora, o esperamos el resultado y le reembolsamos el total si se confirma la pérdida. Elija una y lo gestiono."}},
+    {id:"q23", cat:"dmg", risk:"中", sla:"2 小时内", kw:"外包装完好 里面坏了 内物破损 box intact inner damaged",
+     q:"外包装是好的，但里面东西坏了", eq:"The outer box looks fine but the item inside is damaged",
+     comp:"同样按破损流程：48 小时内外箱+内物照片，补发或退款二选一。", esc:"单件 ≥$100 / 客户质疑二手或翻新",
+     r:{zh:"{name}您好，抱歉让您收到损坏的商品。外箱完好但内物破损，通常是运输途中的震动或挤压导致的，麻烦您 48 小时内拍一下外箱和商品的照片发我，我核实后同样按破损流程处理：免费补发或全额退款，破损商品不用退回。订单 {order} 我先帮您登记，也会反馈给仓库加强缓冲包装。",
+        en:"Hi {name}, I'm sorry the item arrived damaged. When the outer box looks fine but the item inside is broken, it's usually caused by shock or pressure during transit. Please send photos of the outer box and the item within 48 hours. Once verified, I'll handle it under our damage process: a free replacement or a full refund, with no need to return the damaged item. I've registered order {order} and will ask our warehouse to improve cushioning.",
+        es:"Hola {name}, lamento que el producto haya llegado dañado. Cuando la caja exterior está bien pero el interior está roto, suele deberse a golpes o presión durante el transporte. Envíe fotos de la caja y del producto en un plazo de 48 horas. Tras verificarlo, lo gestiono como daño: reenvío gratuito o reembolso completo, sin devolver el producto dañado. Registré el pedido {order} y pediré al almacén mejorar el embalaje amortiguador."}},
+    {id:"q24", cat:"dmg", risk:"高", sla:"2 小时内", kw:"丢件 怎么赔 赔偿 赔付 lost compensation claim",
+     q:"如果确实丢件了，你们怎么赔？", eq:"If the parcel is really lost, how do you compensate?",
+     comp:"确认丢失：全额退款或免费补发二选一（运费全免）；额外补偿需升级审批。", esc:"客户要求额外赔偿 / 平台介入",
+     r:{zh:"{name}您好，如果物流商调查确认订单 {order} 已经丢失，我们会按标准为您二选一：全额退款（原路退回 3–5 个工作日到账），或者免费补发一件（优先安排加急发出）。整个过程不需要您做任何操作，也不用承担任何费用。如果调查期间您愿意，我也可以先为您安排补发，不用等到调查结束。",
+        en:"Hi {name}, if the carrier's investigation confirms that order {order} is lost, you can choose either a full refund (back to your original payment method within 3–5 business days) or a free replacement shipped on priority. You won't need to do anything or pay any fees. If you'd like, I can also send the replacement now so you don't have to wait for the investigation to finish.",
+        es:"Hola {name}, si la investigación de la transportista confirma que el pedido {order} se perdió, podrá elegir entre un reembolso completo (al método de pago original en 3–5 días hábiles) o un reenvío gratuito con envío prioritario. No tendrá que hacer nada ni pagar ninguna tarifa. Si lo desea, puedo enviar el reemplazo ahora para que no espere el fin de la investigación."}},
+
+    /* ---------- 售前下单 ---------- */
+    {id:"q25", cat:"pre", risk:"低", sla:"1 小时内", kw:"尺码 多大 size chart fit which size",
+     q:"尺码怎么选？我身高体重该买哪个码？", eq:"How do I choose the right size?",
+     comp:"售前咨询不涉及赔付；建议按详情页尺码表 + 身高体重推荐，并提示可换码 1 次。", esc:"无",
+     r:{zh:"{name}您好，感谢您的咨询！这款 {item} 尺码偏标准，您可以对照商品详情页的尺码表（通常以胸围 / 腰围 / 衣长为主）。如果您方便告诉我身高、体重和平时穿的尺码，我可以帮您做更精准的推荐。另外我们有 30 天内一次免费换码服务，尺码不合适也不用担心。",
+        en:"Hi {name}, thanks for your interest! The {item} runs true to size — please check the size chart on the product page (chest, waist and length are the key numbers). If you share your height, weight and usual size, I can recommend more precisely. Just so you know, we offer one free size exchange within 30 days, so there's no need to worry if it's not a perfect fit.",
+        es:"Hola {name}, ¡gracias por su interés! El/la {item} tiene una talla estándar; consulte la tabla de tallas en la página del producto (pecho, cintura y largo son las medidas clave). Si me indica su altura, peso y talla habitual, puedo recomendarle con más precisión. Además ofrecemos un cambio de talla gratuito dentro de los 30 días, así que no se preocupe si no queda perfecto."}},
+    {id:"q26", cat:"pre", risk:"低", sla:"1 小时内", kw:"材质 成分 认证 安全 material certificate safety",
+     q:"这个是什么材质？有认证吗？", eq:"What material is it made of? Does it have certifications?",
+     comp:"售前咨询不涉及赔付；以详情页与检测报告为准，不夸大宣传。", esc:"客户要求提供检测报告原件",
+     r:{zh:"{name}您好，订单咨询的这款 {item} 材质和成分在商品详情页都有标注，主要信息我也可以直接发您。关于认证：如果详情页标注了 CE / FCC / RoHS 等，我们可提供对应批次的检测报告扫描件；如果您有特定的合规要求（例如儿童用品或食品接触类），麻烦告诉我具体标准，我帮您核实后再答复，避免给您错误信息。",
+        en:"Hi {name}, the materials and composition of the {item} are listed on the product page, and I'm happy to send you the key details directly. On certifications: if the page lists CE / FCC / RoHS, we can provide a scanned test report for the relevant batch. If you have specific compliance requirements (for example children's products or food-contact items), let me know the exact standard and I'll verify before answering so I don't give you wrong information.",
+        es:"Hola {name}, los materiales y la composición del/de la {item} aparecen en la página del producto y puedo enviarle los datos clave directamente. Sobre certificaciones: si la página indica CE / FCC / RoHS, podemos compartir un informe de pruebas escaneado del lote correspondiente. Si tiene requisitos específicos (por ejemplo productos infantiles o de contacto con alimentos), dígame la norma exacta y la verificaré antes de responder."}},
+    {id:"q27", cat:"pre", risk:"低", sla:"1 小时内", kw:"库存 补货 缺货 什么时候有货 restock back in stock sold out",
+     q:"这个没货了，什么时候补货？", eq:"This is sold out — when will it be back in stock?",
+     comp:"售前咨询不涉及赔付；可登记到货通知，不做具体到货日期承诺。", esc:"无",
+     r:{zh:"{name}您好，感谢您关注这款 {item}，目前确实暂时缺货了。新一批补货正在安排中，具体到货时间以仓库上架为准，我这边不便给您承诺确定日期。您可以在商品页点「到货通知」留下邮箱，有货会自动提醒您；或者我帮您登记一下，到货后第一时间通知您。同系列其他颜色和规格目前有现货，也可以看看。",
+        en:"Hi {name}, thanks for your interest in the {item} — it's temporarily out of stock. A new batch is being arranged, but the exact restock date depends on when the warehouse lists it, so I don't want to promise a fixed date. You can tap “Notify when back in stock” on the product page to leave your email; or I can register you and let you know as soon as it's available. Other colors and options in the same line are in stock right now.",
+        es:"Hola {name}, gracias por su interés en el/la {item}; está agotado temporalmente. Se está organizando un nuevo lote, pero la fecha exacta depende de cuándo el almacén lo publique, así que prefiero no prometer una fecha fija. Puede pulsar “Avisarme cuando vuelva” en la página del producto para dejar su correo, o yo le registro y le aviso en cuanto haya stock. Otros colores y opciones de la misma línea sí están disponibles."}},
+    {id:"q28", cat:"pre", risk:"低", sla:"1 小时内", kw:"支付方式 怎么付款 信用卡 PayPal payment pay credit card",
+     q:"支持哪些支付方式？", eq:"What payment methods do you accept?",
+     comp:"售前咨询不涉及赔付；以结账页显示的支付方式为准。", esc:"无",
+     r:{zh:"{name}您好，我们目前支持主流信用卡（Visa / Mastercard / American Express）、PayPal 以及部分地区的本地钱包支付，具体以您结账页面显示的方式为准。如果下单时遇到支付失败，常见原因是银行卡未开通境外支付或额度限制，您可以换一种方式或联系发卡行；订单 {order} 如需核对支付状态，我也可以帮您查询。",
+        en:"Hi {name}, we currently accept major credit cards (Visa / Mastercard / American Express), PayPal and some local wallets depending on your region — whatever appears at checkout is what's available for you. If a payment fails, the usual reason is that the card hasn't enabled international payments or has a limit; you can try another method or contact your bank. If you'd like me to check the payment status for order {order}, I can look it up for you.",
+        es:"Hola {name}, aceptamos tarjetas de crédito principales (Visa / Mastercard / American Express), PayPal y algunas billeteras locales según su región; lo que aparezca en el pago será lo disponible para usted. Si un pago falla, la causa habitual es que la tarjeta no tenga pagos internacionales activados o tenga un límite; pruebe otro método o consulte a su banco. Si quiere que revise el estado del pago del pedido {order}, lo consulto."}},
+    {id:"q29", cat:"pre", risk:"低", sla:"2 小时内", kw:"发票 收据 开票 invoice receipt tax invoice",
+     q:"可以开发票 / 提供收据吗？", eq:"Can I get an invoice or receipt?",
+     comp:"售前咨询不涉及赔付；可提供电子收据，税务发票按平台与地区规则办理。", esc:"企业抬头开票 / 特殊金额",
+     r:{zh:"{name}您好，订单 {order} 我们可以为您提供电子收据（PDF 版，含订单号、商品明细与金额），一般在发货后 1–2 个工作日发送到您的下单邮箱。如果您需要企业抬头的正式发票，麻烦提供抬头、税号和收件邮箱，我帮您确认是否符合当地开票条件后再答复您。",
+        en:"Hi {name}, for order {order} we can provide an electronic receipt (PDF with the order number, item details and amount), usually sent to your order email within 1–2 business days after shipping. If you need a formal invoice under a company name, please share the company name, tax ID and email address, and I'll confirm whether it's available for your region before getting back to you.",
+        es:"Hola {name}, para el pedido {order} podemos emitir un recibo electrónico (PDF con número de pedido, detalle de artículos y monto), que suele enviarse a su correo en 1–2 días hábiles tras el envío. Si necesita una factura formal a nombre de empresa, indíqueme la razón social, el número fiscal y el correo, y confirmaré si es posible en su región antes de responderle."}},
+    {id:"q30", cat:"pre", risk:"低", sla:"4 小时内", kw:"批发 批量 采购 折扣 团购 wholesale bulk discount B2B",
+     q:"想批量采购，有批发价吗？", eq:"I'd like to buy in bulk — do you offer wholesale pricing?",
+     comp:"售前咨询不涉及赔付；批量折扣需按数量审批，不口头承诺价格。", esc:"批量采购一律转交销售 / 主管",
+     r:{zh:"{name}您好，感谢您对 {item} 的批量采购意向！我们支持一定数量以上的批发合作，具体折扣根据数量和型号来定。方便告诉我您需要的数量、目标型号和收货国家或地区吗？我整理后转给负责批发的同事为您出正式报价，一般在 1 个工作日内回复您。",
+        en:"Hi {name}, thank you for your interest in buying the {item} in bulk! We do offer wholesale pricing above certain quantities, and the exact discount depends on the quantity and model. Could you share the quantity you need, the model you're after and the destination country or region? I'll pass the details to our wholesale team for a formal quote, usually within 1 business day.",
+        es:"Hola {name}, ¡gracias por su interés en comprar el/la {item} al por mayor! Ofrecemos precios mayoristas a partir de ciertas cantidades, y el descuento depende de la cantidad y el modelo. ¿Podría indicarme la cantidad que necesita, el modelo y el país o región de destino? Pasaré los datos a nuestro equipo mayorista para una cotización formal, normalmente en 1 día hábil."}}
+  ];
+
+  /* ====================== 状态与工具 ====================== */
+  var STORE_KEY = "w055_kefu_escalations_v1";
+  var state = {
+    cat: "all",
+    search: "",
+    curId: "q01",
+    lang: "zh",
+    draft: "",
+    escalations: {} // { qid: {reason, at} }
+  };
+  var LANG_NAMES = {zh:"中文", en:"English", es:"Español", bi:"中英双语"};
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function getItem(id){ for(var i=0;i<ITEMS.length;i++){ if(ITEMS[i].id===id) return ITEMS[i]; } return ITEMS[0]; }
+  function getCat(id){ for(var i=0;i<CATS.length;i++){ if(CATS[i].id===id) return CATS[i]; } return CATS[0]; }
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+  }
+  function copyText(text, okMsg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.left = "-9999px";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : "复制失败，请手动选中文本框复制");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    } else { fallback(); }
+  }
+  function loadEsc(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if(raw){ var o = JSON.parse(raw); if(o && typeof o === "object") state.escalations = o; }
+    } catch(e){ state.escalations = {}; }
+  }
+  function saveEsc(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state.escalations)); } catch(e){}
+  }
+  function todayLabel(){
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+  }
+
+  /* ====================== 模板填充 ====================== */
+  function tokenVals(){
+    return {
+      name: ($("tkName").value || "Customer").trim(),
+      order: ($("tkOrder").value || "—").trim(),
+      item: ($("tkItem").value || "your item").trim(),
+      days: ($("tkDays").value || "0").trim(),
+      amount: ($("tkAmount").value || "0").trim(),
+      eta: ($("tkEta").value || "soon").trim()
+    };
+  }
+  function fill(tpl){
+    var v = tokenVals();
+    return String(tpl)
+      .replace(/\{name\}/g, v.name)
+      .replace(/\{order\}/g, v.order)
+      .replace(/\{item\}/g, v.item)
+      .replace(/\{days\}/g, v.days)
+      .replace(/\{amount\}/g, v.amount)
+      .replace(/\{eta\}/g, v.eta);
+  }
+  function composeReply(item, lang){
+    if(lang === "bi") return fill(item.r.zh) + "\n\n" + fill(item.r.en);
+    return fill(item.r[lang] || item.r.zh);
+  }
+
+  /* ====================== 渲染：分类与列表 ====================== */
+  function renderCats(){
+    var counts = {all: ITEMS.length};
+    CATS.forEach(function(c){ counts[c.id] = 0; });
+    ITEMS.forEach(function(it){ counts[it.cat]++; });
+    var html = '<button type="button" class="cat-chip'+(state.cat==="all"?" active":"")+'" data-cat="all">全部 '+counts.all+'</button>';
+    CATS.forEach(function(c){
+      html += '<button type="button" class="cat-chip'+(state.cat===c.id?" active":"")+'" data-cat="'+c.id+'">'+c.emoji+' '+esc(c.name)+' '+counts[c.id]+'</button>';
+    });
+    $("catChips").innerHTML = html;
+  }
+  function filteredItems(){
+    var kw = state.search.trim().toLowerCase();
+    return ITEMS.filter(function(it){
+      if(state.cat !== "all" && it.cat !== state.cat) return false;
+      if(!kw) return true;
+      var hay = (it.id + " " + it.q + " " + it.eq + " " + it.kw + " " + getCat(it.cat).name).toLowerCase();
+      return hay.indexOf(kw) !== -1;
+    });
+  }
+  function renderList(){
+    var list = filteredItems();
+    $("listCount").textContent = "共 " + list.length + " 条" + (state.search ? "（搜索：" + state.search + "）" : "");
+    if(!list.length){
+      $("qList").innerHTML = '<div class="empty">没有找到匹配的问题，换个关键词试试，比如 refund / 关税 / 破损。</div>';
+      return;
+    }
+    var html = "";
+    list.forEach(function(it){
+      var c = getCat(it.cat);
+      var isEsc = !!state.escalations[it.id];
+      html += '<button type="button" class="q-item'+(it.id===state.curId?" active":"")+'" data-qid="'+it.id+'">'
+        + '<div class="q-top"><span class="q-id">'+it.id.toUpperCase()+'</span><span class="q-cat">'+c.emoji+' '+esc(c.name)+'</span>'+(isEsc?'<span class="q-esc">已升级</span>':'')+'</div>'
+        + '<div class="q-title">'+esc(it.q)+'</div>'
+        + '<div class="q-en">'+esc(it.eq)+'</div>'
+        + '</button>';
+    });
+    $("qList").innerHTML = html;
+  }
+  function bindCats(){
+    $("catChips").addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest(".cat-chip") : null;
+      if(!btn) return;
+      state.cat = btn.getAttribute("data-cat") || "all";
+      renderCats();
+      // 若当前选中问题不在筛选结果里，自动选第一条
+      var list = filteredItems();
+      if(list.length && !list.some(function(it){ return it.id === state.curId; })){
+        state.curId = list[0].id;
+        state.draft = "";
+        renderDetail(true);
+      }
+      renderList();
+    });
+    $("searchBox").addEventListener("input", function(){
+      state.search = $("searchBox").value || "";
+      var list = filteredItems();
+      if(list.length && !list.some(function(it){ return it.id === state.curId; })){
+        state.curId = list[0].id;
+        state.draft = "";
+        renderDetail(true);
+      }
+      renderList();
+    });
+  }
+  function bindList(){
+    $("qList").addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest(".q-item") : null;
+      if(!btn) return;
+      var qid = btn.getAttribute("data-qid");
+      if(!qid) return;
+      state.curId = qid;
+      state.draft = "";
+      renderDetail(true);
+      renderList();
+    });
+  }
+
+  /* ====================== 渲染：详情 ====================== */
+  function renderDetail(forceTemplate){
+    var it = getItem(state.curId);
+    var c = getCat(it.cat);
+    var isEsc = !!state.escalations[it.id];
+    $("thId").textContent = it.id.toUpperCase();
+    $("thCat").textContent = c.emoji + " " + c.name;
+    $("thTitle").textContent = it.q;
+    $("thEn").textContent = it.eq;
+    $("thEsc").style.display = isEsc ? "inline-block" : "none";
+
+    var riskCls = it.risk === "高" ? "b-risk-h" : (it.risk === "中" ? "b-risk-m" : "b-risk-l");
+    $("metaRow").innerHTML =
+      '<span class="badge '+riskCls+'">情绪风险：'+it.risk+'</span>'
+      + '<span class="badge b-sla">⏱ 建议首响：'+esc(it.sla)+'</span>'
+      + '<span class="badge b-comp">💰 赔付口径见下方</span>';
+    $("rbComp").textContent = it.comp;
+    $("rbEsc").textContent = "升级条件：" + it.esc + "；分类通用规则：" + c.rule;
+
+    // escalation panel
+    var panel = $("escPanel");
+    var note = $("escNote");
+    var btn = $("btnEsc");
+    if(isEsc){
+      panel.classList.add("on");
+      var rec = state.escalations[it.id];
+      $("escReason").value = rec.reason || "客户明确要求赔付";
+      note.textContent = "已于 " + (rec.at || "") + " 标记升级，原因：" + (rec.reason || "—") + "。记得在工单系统里同步建一条升级单。";
+      btn.textContent = "取消升级标记";
+      btn.className = "btn btn-ghost btn-sm";
+    } else {
+      panel.classList.remove("on");
+      note.textContent = "这条问题当前没有升级标记。遇到需要主管 / 物流商 / 平台介入的情况，点右侧按钮留痕。";
+      btn.textContent = "标记升级";
+      btn.className = "btn btn-red btn-sm";
+    }
+
+    // lang tabs
+    var tabs = document.querySelectorAll(".lang-tab");
+    for(var i=0;i<tabs.length;i++){
+      tabs[i].className = "lang-tab" + (tabs[i].getAttribute("data-lang") === state.lang ? " active" : "");
+    }
+    $("pillLang").textContent = "当前：" + LANG_NAMES[state.lang];
+    $("pillSla").textContent = "建议首响：" + it.sla;
+    $("langHint").textContent = state.lang === "bi" ? "中英双语，适合国际工单留档" : "回复框可直接改，改完再复制";
+
+    // reply text
+    if(forceTemplate || !state.draft){
+      state.draft = composeReply(it, state.lang);
+    }
+    $("replyBox").value = state.draft;
+    updateLenPill();
+  }
+  function updateLenPill(){
+    var txt = $("replyBox").value || "";
+    $("pillLen").textContent = "字数 " + txt.length;
+  }
+  function refillReply(){
+    var it = getItem(state.curId);
+    state.draft = composeReply(it, state.lang);
+    $("replyBox").value = state.draft;
+    updateLenPill();
+  }
+
+  /* ====================== 渲染：升级清单 & 规则表 ====================== */
+  function renderEscList(){
+    var keys = Object.keys(state.escalations);
+    $("hsEsc").textContent = keys.length;
+    var box = $("escList");
+    if(!keys.length){
+      box.innerHTML = '<div class="empty">暂无升级标记。在工单里点「标记升级」后会出现在这里，刷新页面也不会丢。</div>';
+      return;
+    }
+    keys.sort(function(a,b){ return (state.escalations[b].ts||0) - (state.escalations[a].ts||0); });
+    var html = "";
+    keys.forEach(function(qid){
+      var it = getItem(qid);
+      var rec = state.escalations[qid];
+      var c = getCat(it.cat);
+      html += '<div class="esc-item">'
+        + '<div class="ei-main">'
+        + '<div class="ei-title">'+it.id.toUpperCase()+' · '+esc(it.q)+'</div>'
+        + '<div class="ei-sub">'+c.emoji+' '+esc(c.name)+' · 原因：'+esc(rec.reason||"—")+' · '+esc(rec.at||"")+'</div>'
+        + '</div>'
+        + '<button type="button" class="btn btn-ghost btn-sm" data-esc-jump="'+it.id+'">查看</button>'
+        + '<button type="button" class="btn btn-danger btn-sm" data-esc-cancel="'+it.id+'">取消</button>'
+        + '</div>';
+    });
+    box.innerHTML = html;
+  }
+  function renderRules(){
+    var html = "";
+    CATS.forEach(function(c){
+      html += '<tr><td>'+c.emoji+' '+esc(c.name)+'</td><td>'+esc(c.rule)+'</td><td>'+esc(c.mustEsc)+'</td></tr>';
+    });
+    $("rulesBody").innerHTML = html;
+  }
+  function bindEscPanel(){
+    $("btnEsc").addEventListener("click", function(){
+      var qid = state.curId;
+      if(state.escalations[qid]){
+        delete state.escalations[qid];
+        saveEsc();
+        toast("已取消这条升级标记");
+      } else {
+        state.escalations[qid] = { reason: $("escReason").value, at: todayLabel(), ts: Date.now() };
+        saveEsc();
+        toast("已标记升级，并记录到下方升级清单");
+      }
+      renderDetail(false);
+      renderList();
+      renderEscList();
+    });
+    $("escReason").addEventListener("change", function(){
+      var qid = state.curId;
+      if(state.escalations[qid]){
+        state.escalations[qid].reason = $("escReason").value;
+        saveEsc();
+        renderEscList();
+        var note = $("escNote");
+        note.textContent = "已于 " + (state.escalations[qid].at || "") + " 标记升级，原因：" + state.escalations[qid].reason + "。记得在工单系统里同步建一条升级单。";
+      }
+    });
+    $("escList").addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest("button") : null;
+      if(!btn) return;
+      var jump = btn.getAttribute("data-esc-jump");
+      var cancel = btn.getAttribute("data-esc-cancel");
+      if(jump){
+        state.cat = "all"; state.search = "";
+        $("searchBox").value = "";
+        state.curId = jump; state.draft = "";
+        renderCats(); renderList(); renderDetail(true);
+        window.scrollTo({top: 0, behavior: "smooth"});
+      }
+      if(cancel){
+        delete state.escalations[cancel];
+        saveEsc();
+        renderDetail(false);
+        renderList();
+        renderEscList();
+        toast("已取消这条升级标记");
+      }
+    });
+  }
+
+  /* ====================== 事件绑定 ====================== */
+  function bindDetailEvents(){
+    // language tabs
+    var tabs = document.querySelectorAll(".lang-tab");
+    for(var i=0;i<tabs.length;i++){
+      tabs[i].addEventListener("click", function(){
+        state.lang = this.getAttribute("data-lang") || "zh";
+        state.draft = "";
+        renderDetail(true);
+      });
+    }
+    // token inputs
+    ["tkName","tkOrder","tkItem","tkDays","tkAmount","tkEta"].forEach(function(id){
+      $(id).addEventListener("input", function(){
+        refillReply();
+      });
+    });
+    $("replyBox").addEventListener("input", function(){
+      state.draft = $("replyBox").value;
+      updateLenPill();
+    });
+    $("btnCopy").addEventListener("click", function(){
+      var txt = ($("replyBox").value || "").trim();
+      if(!txt){ toast("回复内容是空的"); return; }
+      copyText(txt, "已复制，去工单/聊天窗口粘贴发送吧");
+    });
+    $("btnReset").addEventListener("click", function(){
+      state.draft = "";
+      renderDetail(true);
+      toast("已恢复标准模板");
+    });
+    $("btnNext").addEventListener("click", function(){
+      var list = filteredItems();
+      if(!list.length){ toast("当前筛选下没有下一条"); return; }
+      var idx = -1;
+      for(var i=0;i<list.length;i++){ if(list[i].id === state.curId){ idx = i; break; } }
+      var next = list[(idx + 1) % list.length];
+      state.curId = next.id;
+      state.draft = "";
+      renderDetail(true);
+      renderList();
+    });
+  }
+
+  /* ====================== 示例数据 ====================== */
+  function runDemo(){
+    state.cat = "all";
+    state.search = "";
+    $("searchBox").value = "";
+    state.curId = "q19";
+    state.lang = "zh";
+    state.draft = "";
+    $("tkName").value = "Sarah";
+    $("tkOrder").value = "US88213045";
+    $("tkItem").value = "Wireless Earbuds";
+    $("tkDays").value = "6";
+    $("tkAmount").value = "12.50";
+    $("tkEta").value = "12月24日";
+    var now = Date.now();
+    state.escalations = {
+      "q19": { reason: "客户明确要求赔付", at: todayLabel(), ts: now - 1000*60*25 },
+      "q14": { reason: "平台介入 / 投诉风险", at: todayLabel(), ts: now - 1000*60*90 },
+      "q22": { reason: "疑似丢件", at: todayLabel(), ts: now - 1000*60*60*5 }
+    };
+    saveEsc();
+    renderCats();
+    renderList();
+    renderDetail(true);
+    renderEscList();
+    toast("已填充示例数据：破损件工单 + 3 条升级标记");
+  }
+
+  /* ====================== 初始化 ====================== */
+  function init(){
+    loadEsc();
+    $("hsTotal").textContent = ITEMS.length;
+    renderCats();
+    renderList();
+    renderRules();
+    renderEscList();
+    renderDetail(true);
+    bindCats();
+    bindList();
+    bindEscPanel();
+    bindDetailEvents();
+    $("btnDemo").addEventListener("click", runDemo);
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
