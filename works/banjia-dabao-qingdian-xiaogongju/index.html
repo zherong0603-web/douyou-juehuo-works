@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>搬家打包清点工具 · 按房间建箱不怕丢东西｜豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--brown:#78350F;--brown2:#B45309;--brown3:#D97706;--card:#FEF6EA;--sky:#0284C7;--sky2:#0EA5E9;--sky3:#38BDF8;--ink:#2B1B0E;--sub:#7A6650;--line:#EAD9C2}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#FBF3E6 0%,#F7F8F4 45%,#E8F5FD 100%);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 18px 44px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:linear-gradient(135deg,#78350F,#D97706);color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(120,53,15,.28)}
+.brand h1{font-size:21px;font-weight:800;letter-spacing:.3px}
+.brand p{font-size:12.5px;color:var(--sub);margin-top:2px}
+.topbtns{display:flex;gap:8px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.2}
+.btn.primary{background:linear-gradient(135deg,#B45309,#D97706);color:#fff;box-shadow:0 4px 12px rgba(180,83,9,.28)}
+.btn.sky{background:linear-gradient(135deg,#0284C7,#38BDF8);color:#fff;box-shadow:0 4px 12px rgba(2,132,199,.25)}
+.btn.ghost{background:#fff;color:var(--brown2);border:1.5px solid #E6CFAF}
+.btn.small{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn.off{opacity:.5}
+.btn:active{opacity:.85}
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;margin-top:16px}
+.hero-main{background:linear-gradient(135deg,#5B2A0C 0%,#78350F 40%,#C2560A 100%);border-radius:22px;color:#fff;padding:24px 26px 22px;position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(120,53,15,.24)}
+.hero-main::after{content:"";position:absolute;right:-46px;top:-46px;width:190px;height:190px;border-radius:50%;background:rgba(125,211,252,.16)}
+.hero-main::before{content:"";position:absolute;right:70px;bottom:-70px;width:150px;height:150px;border-radius:50%;background:rgba(125,211,252,.1)}
+.pill{display:inline-block;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;letter-spacing:.4px;color:#E0F2FE}
+.hero-line{margin-top:12px;display:flex;align-items:baseline;gap:8px;position:relative;z-index:1}
+.hero-line #heroBig{font-size:52px;font-weight:800;line-height:1.05;letter-spacing:-1px}
+.hero-line small{font-size:16px;font-weight:600;opacity:.92}
+.hero-sub{font-size:14.5px;font-weight:700;margin-top:8px;position:relative;z-index:1}
+.hero-note{font-size:13px;opacity:.93;margin-top:4px;line-height:1.6;position:relative;z-index:1}
+.pbar{height:12px;background:rgba(255,255,255,.22);border-radius:999px;margin-top:14px;overflow:hidden;position:relative;z-index:1}
+.pfill{height:100%;width:0;background:linear-gradient(90deg,#7DD3FC,#38BDF8);border-radius:999px}
+.pmeta{display:flex;justify-content:space-between;font-size:12.5px;margin-top:6px;opacity:.92;position:relative;z-index:1}
+.hero-side{background:linear-gradient(135deg,#0369A1,#38BDF8);border-radius:22px;color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 10px 24px rgba(2,132,199,.22);position:relative;overflow:hidden}
+.hero-side::after{content:"";position:absolute;right:-36px;bottom:-36px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.16)}
+.side-t{font-size:12.5px;font-weight:700;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 11px;align-self:flex-start}
+.side-big{font-size:34px;font-weight:800;margin-top:12px;letter-spacing:1px;position:relative;z-index:1}
+.side-name{font-size:15px;font-weight:800;margin-top:2px;position:relative;z-index:1}
+.side-mn{font-size:12.5px;line-height:1.65;margin-top:8px;opacity:.95;position:relative;z-index:1}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px rgba(120,53,15,.05)}
+.kl{font-size:12.5px;color:var(--sub);font-weight:700}
+.kv{font-size:23px;font-weight:800;color:var(--brown2);margin:5px 0 2px;line-height:1.2}
+.ks{font-size:12.5px;color:var(--sub)}
+.sec{margin-top:22px}
+.sechead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.secno{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#0284C7,#38BDF8);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex:0 0 28px}
+.sechead h2{font-size:19px;font-weight:800}
+.sechint{font-size:12.5px;color:var(--sub);margin-left:auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 3px 14px rgba(120,53,15,.06)}
+.card h2{font-size:17px;font-weight:800;margin-bottom:4px}
+.desc{font-size:13px;color:var(--sub);line-height:1.65;margin-bottom:12px}
+#hintBox{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.al{padding:11px 14px;border-radius:12px;font-size:14px;line-height:1.65;border-left:4px solid}
+.al b{font-weight:800}
+.al.info{background:#EFF8FF;border-color:#38BDF8;color:#075985}
+.al.warn{background:#FFF7E6;border-color:#D97706;color:#7C2D12}
+.al.ok{background:#F0FDF4;border-color:#22C55E;color:#14532D}
+.rmgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:4px}
+.rmtile{border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--card);min-width:0}
+.rmtile.zero{opacity:.5;background:#FAF7F2}
+.rmtop{display:flex;align-items:center;gap:8px}
+.rmcode{width:24px;height:24px;flex:0 0 24px;border-radius:8px;background:var(--brown2);color:#fff;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.rmname{font-size:14.5px;font-weight:800}
+.rmn{font-size:12.5px;color:var(--sub);margin-top:6px;font-weight:700}
+.rmbar{height:8px;background:#E9DCC8;border-radius:999px;margin-top:6px;overflow:hidden}
+.rmfill{height:100%;background:linear-gradient(90deg,#0EA5E9,#38BDF8);border-radius:999px}
+.frow-a{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.2fr);gap:10px 12px;align-items:end;margin-bottom:10px}
+.frow-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-bottom:12px}
+.fcard .full{margin-bottom:10px}
+label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--sub);min-width:0}
+input,select{font-family:inherit;font-size:14px;padding:10px 11px;border-radius:11px;border:1.5px solid #E2D2BC;background:#FDF9F3;color:var(--ink);outline:none;width:100%;font-weight:600}
+input:focus,select:focus{border-color:#0EA5E9;background:#fff}
+.fchk{display:flex;align-items:center;padding-bottom:6px}
+.chk{flex-direction:row;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);font-weight:700;cursor:pointer;flex-direction:row}
+.chk input[type="checkbox"]{width:18px;height:18px;flex:0 0 18px;accent-color:#B45309;margin:0;padding:0}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.chip{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#FDEBD3;color:#92400E}
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ftab{border:1.5px solid #E2D2BC;background:#fff;color:var(--brown2);font-family:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ftab i{font-style:normal;font-size:11.5px;background:#F3E6D2;color:#7C4A1E;border-radius:999px;padding:1px 7px;font-weight:800}
+.ftab.on{background:linear-gradient(135deg,#0284C7,#38BDF8);border-color:#0284C7;color:#fff}
+.ftab.on i{background:rgba(255,255,255,.25);color:#fff}
+.bcard{border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px;background:#FFFDFA}
+.bcard[data-packed="1"]{background:linear-gradient(180deg,#FFF8EC,#FFFDFA);border-color:#E6CFAF}
+.bcard[data-unpacked="1"]{background:linear-gradient(180deg,#EFF8FF,#FBFDFF);border-color:#BAE6FD}
+.btop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bcode{font-size:16px;font-weight:800;letter-spacing:.5px;background:linear-gradient(135deg,#78350F,#D97706);color:#fff;border-radius:9px;padding:3px 10px}
+.broom{font-size:13px;font-weight:800;color:#075985;background:#E0F2FE;border-radius:999px;padding:3px 10px}
+.bflag{font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px}
+.bflag.frag{background:#FFEDD5;color:#C2410C}
+.bflag.st-open{background:#FEF3C7;color:#92400E}
+.bflag.st-packed{background:#FDE68A;color:#78350F}
+.bflag.st-unpacked{background:#DCFCE7;color:#166534}
+.bspacer{flex:1}
+.delbtn{border:0;background:#FFF1F2;color:#E11D48;font-family:inherit;font-weight:700;font-size:12.5px;border-radius:9px;padding:7px 11px;cursor:pointer}
+.bitems{font-size:13.5px;line-height:1.65;margin-top:9px;color:var(--ink);word-break:break-all}
+.bitems b{font-weight:800;color:var(--brown2)}
+.bcnt{font-size:11.5px;font-weight:800;color:var(--sub);background:#F5EBDD;border-radius:999px;padding:1px 8px;margin-left:4px}
+.bdest{font-size:12.5px;line-height:1.6;color:#075985;margin-top:4px}
+.bnote{font-size:12.5px;line-height:1.6;color:var(--sub);margin-top:2px}
+.empty{font-size:13.5px;color:var(--sub);text-align:center;padding:24px 10px;background:#FDF9F3;border:1px dashed #E2D2BC;border-radius:12px;line-height:1.7}
+.ecard textarea{width:100%;height:220px;border-radius:12px;border:1.5px solid #E2D2BC;background:#FDF9F3;padding:12px;font-size:12.5px;line-height:1.7;color:#4A2E14;font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical;margin:6px 0 10px}
+.ebtns{display:flex;gap:10px;flex-wrap:wrap}
+footer{text-align:center;font-size:12.5px;color:var(--sub);margin-top:26px;line-height:1.8;padding-top:14px;border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2B1B0E;color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;z-index:50;max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(43,27,14,.3)}
+#toast.show{opacity:1}
+@media(max-width:880px){
+.hero{grid-template-columns:1fr}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rmgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.frow-a{grid-template-columns:1fr}
+.frow-b{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+.kpis{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="logo">箱</span>
+      <div>
+        <h1>搬家打包清点工具</h1>
+        <p>按房间建箱 · 自动编号 · 封箱 / 拆箱一眼看清 · 本页由 豆包工作 制作</p>
+      </div>
+    </div>
+    <div class="topbtns">
+      <button id="btnDemo" class="btn ghost" onclick="fillDemo()">填充示例数据</button>
+      <button id="btnReset" class="btn ghost" onclick="resetAll()">重置</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <span class="pill" id="heroPill">小工具 · 搬家打包清点</span>
+      <div class="hero-line"><span id="heroBig">0 / 0</span><small>箱已封箱</small></div>
+      <div class="hero-sub" id="heroSub">未封箱 0 箱 · 已封箱 0 箱 · 已拆箱 0 箱 · 易碎 0 箱</div>
+      <div class="hero-note" id="heroNote">还没有箱子：在下面「添加打包箱」开始，编号会自动生成</div>
+      <div class="pbar"><div class="pfill" id="pFill"></div></div>
+      <div class="pmeta"><span id="pMetaL">打包进度 0%</span><span id="pMetaR">0 / 0 箱已封箱</span></div>
+    </div>
+    <div class="hero-side">
+      <span class="side-t">下一个箱子编号</span>
+      <div class="side-big" id="sideBig">A-01</div>
+      <div class="side-name" id="sideName">客厅 · 第 1 箱</div>
+      <div class="side-mn" id="sideMn">编号会按房间自动顺延，也可以在表单里手动改</div>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kl">总箱数</div><div class="kv" id="kTotal">0 箱</div><div class="ks" id="kTotalS">还没有箱子</div></div>
+    <div class="kpi"><div class="kl">已封箱</div><div class="kv" id="kPacked">0 箱</div><div class="ks" id="kPackedS">已封箱 · 0%</div></div>
+    <div class="kpi"><div class="kl">未封箱</div><div class="kv" id="kOpen">0 箱</div><div class="ks" id="kOpenS">搬家前记得全部封好</div></div>
+    <div class="kpi"><div class="kl">已拆箱</div><div class="kv" id="kUnpack">0 箱</div><div class="ks" id="kUnpackS">已拆箱 · 待拆 0 箱</div></div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><span class="secno">1</span><h2>打包进度与房间统计</h2><span class="sechint">每箱都有编号，搬到新家照着编号对就行</span></div>
+    <div id="hintBox"></div>
+    <div class="card">
+      <h2>各房间箱子数</h2>
+      <p class="desc">每个房间一个编号前缀（A 客厅、B 主卧、C 次卧……），箱数、已封箱数和进度条一目了然。</p>
+      <div class="rmgrid" id="roomStats"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><span class="secno">2</span><h2>添加打包箱</h2><span class="sechint">编号留空会自动生成 · 物品用顿号或逗号分隔</span></div>
+    <div class="card fcard">
+      <div class="frow-a">
+        <label>房间<select id="fRoom" onchange="onRoom(this.value)"></select></label>
+        <label>箱子编号<input type="text" id="fCode" maxlength="12" placeholder="如 A-01（自动生成）" onchange="onCode(this.value)"></label>
+        <div class="fchk"><label class="chk"><input type="checkbox" id="fFragile" onchange="onFragile(this.checked)"><span>易碎品（贴易碎标）</span></label></div>
+      </div>
+      <label class="full">箱内物品（用顿号或逗号分隔）<input type="text" id="fItems" maxlength="200" placeholder="如：路由器、遥控器、机顶盒" onchange="onItems(this.value)"></label>
+      <div class="frow-b">
+        <label>拆箱放到（新家位置）<input type="text" id="fDest" maxlength="30" placeholder="如：客厅电视柜" onchange="onDest(this.value)"></label>
+        <label>备注（选填）<input type="text" id="fNote" maxlength="60" placeholder="如：电源线单独装袋" onchange="onNote(this.value)"></label>
+      </div>
+      <button class="btn primary" id="btnAdd" onclick="addBox()">＋ 添加箱子</button>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><span class="secno">3</span><h2>箱子清单</h2><span class="sechint">封箱 / 拆箱逐箱勾选 · 可按状态筛选</span></div>
+    <div class="card">
+      <div class="cardhead"><h2>我的箱子</h2><span class="chip" id="listCount">共 0 箱</span></div>
+      <div class="filterbar" id="filterBar"></div>
+      <div id="boxList"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sechead"><span class="secno">4</span><h2>导出箱子清单</h2><span class="sechint">打印一份贴门口，或发给搬家师傅和室友</span></div>
+    <div class="card ecard">
+      <h2>搬家打包清点清单</h2>
+      <p class="desc">包含各房间箱子统计、每箱编号 / 房间 / 状态 / 物品 / 拆箱位置 / 备注，以及未封箱和易碎箱提醒。</p>
+      <textarea id="exportTxt" readonly></textarea>
+      <div class="ebtns">
+        <button class="btn primary" id="btnCopy" onclick="copyReport()">复制清单</button>
+        <button class="btn ghost" id="btnDownload" onclick="downloadReport()">下载 .txt</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+<div id="toast"></div>
+
+<script>
+var LS_KEY = 'w147_banjia_dabao_qingdian_xiaogongju_v1';
+var ROOMS = [
+  { name:'客厅', code:'A' },
+  { name:'主卧', code:'B' },
+  { name:'次卧', code:'C' },
+  { name:'厨房', code:'D' },
+  { name:'卫生间', code:'E' },
+  { name:'阳台', code:'F' },
+  { name:'书房', code:'G' },
+  { name:'杂物间', code:'H' }
+];
+var FILTERS = [
+  { k:'all', label:'全部' },
+  { k:'open', label:'未封箱' },
+  { k:'packed', label:'已封箱' },
+  { k:'wait', label:'待拆箱' },
+  { k:'fragile', label:'易碎' }
+];
+var FILTER = 'all';
+
+var ST = null;
+var _toastTimer = null;
+
+function $(id){ return document.getElementById(id); }
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function dateToStr(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function todayStr(){ return dateToStr(new Date()); }
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function toast(msg){
+  var el = $('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.className = 'show';
+  if(_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(function(){ el.className = ''; }, 2600);
+}
+
+function roomObj(name){
+  for(var i=0;i<ROOMS.length;i++){ if(ROOMS[i].name === name) return ROOMS[i]; }
+  return null;
+}
+
+function roomPrefix(name){
+  var r = roomObj(name);
+  return r ? r.code : 'A';
+}
+
+function filterObj(k){
+  for(var i=0;i<FILTERS.length;i++){ if(FILTERS[i].k === k) return FILTERS[i]; }
+  return null;
+}
+
+function parseItems(s){
+  var arr = String(s == null ? '' : s).split(/[、,，;；\n]+/);
+  var out = [];
+  for(var i=0;i<arr.length;i++){
+    var t = arr[i].trim().slice(0, 20);
+    if(t) out.push(t);
+  }
+  return out;
+}
+
+function codeExistsIn(boxes, code){
+  for(var i=0;i<boxes.length;i++){ if(String(boxes[i].code).toUpperCase() === code) return true; }
+  return false;
+}
+
+function suggestCodeIn(boxes, roomName){
+  var p = roomPrefix(roomName);
+  for(var n=1;n<=99;n++){
+    var c = p + '-' + pad2(n);
+    if(!codeExistsIn(boxes, c)) return c;
+  }
+  return p + '-99';
+}
+
+function suggestCode(roomName){
+  return suggestCodeIn(ST.boxes, roomName);
+}
+
+function emptyBox(){
+  return { steps:null };
+}
+
+function defaultState(){
+  return {
+    nextId: 1,
+    boxes: [],
+    form: { room:'客厅', code:'A-01', items:'', fragile:false, dest:'', note:'' }
+  };
+}
+
+function normalizeState(raw){
+  var st = defaultState();
+  if(!raw || typeof raw !== 'object') return st;
+  var boxes = [];
+  var seenId = {};
+  var seenCode = {};
+  var maxN = 0;
+  var i;
+  if(Object.prototype.toString.call(raw.boxes) === '[object Array]'){
+    for(i=0;i<raw.boxes.length;i++){
+      var r = raw.boxes[i];
+      if(!r || typeof r !== 'object') continue;
+      var id = String(r.id == null ? '' : r.id);
+      if(!/^[A-Za-z0-9_]+$/.test(id) || seenId[id]){
+        var k = i + 1;
+        do { id = 'b' + k; k++; } while(seenId[id]);
+      }
+      seenId[id] = true;
+      var room = roomObj(r.room) ? r.room : '客厅';
+      var code = String(r.code == null ? '' : r.code).trim().toUpperCase().slice(0, 12);
+      if(!code || seenCode[code]){
+        var base = code || roomPrefix(room);
+        var c = 1;
+        do { code = (base + '-' + c).slice(0, 12); c++; } while(seenCode[code]);
+      }
+      seenCode[code] = true;
+      var items = [];
+      if(Object.prototype.toString.call(r.items) === '[object Array]'){
+        for(var j=0;j<r.items.length && j<30;j++){
+          var it = String(r.items[j] == null ? '' : r.items[j]).trim().slice(0, 20);
+          if(it) items.push(it);
+        }
+      } else if(typeof r.items === 'string'){
+        items = parseItems(r.items).slice(0, 30);
+      }
+      var fragile = !!r.fragile;
+      var packed = !!r.packed;
+      boxes.push({
+        id: id,
+        code: code,
+        room: room,
+        items: items,
+        fragile: fragile,
+        packed: packed,
+        unpacked: packed && !!r.unpacked,
+        dest: typeof r.dest === 'string' ? r.dest.slice(0, 30) : '',
+        note: typeof r.note === 'string' ? r.note.slice(0, 60) : ''
+      });
+      var num = parseInt(id.replace(/\D+/g,''), 10);
+      if(isFinite(num) && num > maxN) maxN = num;
+    }
+  }
+  st.boxes = boxes;
+  var nid = Number(raw.nextId);
+  if(!isFinite(nid) || Math.floor(nid) !== nid || nid < 1) nid = 1;
+  st.nextId = Math.max(nid, maxN + 1, boxes.length + 1);
+  var f = (raw.form && typeof raw.form === 'object') ? raw.form : {};
+  var fRoom = roomObj(f.room) ? f.room : '客厅';
+  st.form = {
+    room: fRoom,
+    code: String(f.code == null ? '' : f.code).trim().toUpperCase().slice(0, 12),
+    items: typeof f.items === 'string' ? f.items.slice(0, 200) : '',
+    fragile: !!f.fragile,
+    dest: typeof f.dest === 'string' ? f.dest.slice(0, 30) : '',
+    note: typeof f.note === 'string' ? f.note.slice(0, 60) : ''
+  };
+  if(!st.form.code) st.form.code = suggestCodeIn(boxes, fRoom);
+  return st;
+}
+
+function save(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch(e){}
+}
+
+function load(){
+  var raw = null;
+  try { raw = JSON.parse(localStorage.getItem(LS_KEY)); } catch(e){ raw = null; }
+  return normalizeState(raw);
+}
+
+function boxById(id){
+  for(var i=0;i<ST.boxes.length;i++){ if(ST.boxes[i].id === id) return ST.boxes[i]; }
+  return null;
+}
+
+function boxFilter(b, k){
+  if(k === 'open') return !b.packed;
+  if(k === 'packed') return b.packed;
+  if(k === 'wait') return b.packed && !b.unpacked;
+  if(k === 'fragile') return b.fragile;
+  return true;
+}
+
+function summarize(){
+  var boxes = ST.boxes;
+  var total = boxes.length, packedN = 0, unpackedN = 0, fragileN = 0, openN = 0, waitUnpackN = 0;
+  var openCodes = [], waitCodes = [], fragCodes = [];
+  var i;
+  for(i=0;i<boxes.length;i++){
+    var b = boxes[i];
+    if(b.packed){ packedN++; if(b.unpacked){ unpackedN++; } else { waitUnpackN++; waitCodes.push(b.code); } }
+    else { openN++; openCodes.push(b.code); }
+    if(b.fragile){ fragileN++; fragCodes.push(b.code); }
+  }
+  var rooms = [];
+  var usedRooms = 0;
+  for(i=0;i<ROOMS.length;i++){
+    var rn = ROOMS[i].name;
+    var t = 0, p = 0;
+    for(var j=0;j<boxes.length;j++){
+      if(boxes[j].room === rn){ t++; if(boxes[j].packed) p++; }
+    }
+    if(t > 0) usedRooms++;
+    rooms.push({ name:rn, code:ROOMS[i].code, total:t, packed:p });
+  }
+  var pct = total > 0 ? Math.round(packedN / total * 100) : 0;
+  return {
+    total:total, packedN:packedN, openN:openN, unpackedN:unpackedN, waitUnpackN:waitUnpackN,
+    fragileN:fragileN, pct:pct, rooms:rooms, usedRooms:usedRooms,
+    openCodes:openCodes, waitCodes:waitCodes, fragCodes:fragCodes,
+    allPacked: total > 0 && packedN === total,
+    allDone: total > 0 && packedN === total && waitUnpackN === 0
+  };
+}
+
+function renderHero(S){
+  $('heroBig').textContent = S.packedN + ' / ' + S.total;
+  $('heroSub').textContent = '未封箱 ' + S.openN + ' 箱 · 已封箱 ' + S.packedN + ' 箱 · 已拆箱 ' + S.unpackedN + ' 箱 · 易碎 ' + S.fragileN + ' 箱';
+  var note;
+  if(S.total === 0){
+    note = '还没有箱子：在下面「添加打包箱」开始，编号会自动生成';
+  } else if(S.allDone){
+    note = '全部箱子已封箱并拆箱 🎉 共 ' + S.total + ' 箱，核对完物品就可以删掉记录啦';
+  } else if(S.allPacked){
+    note = '全部已封箱 ✓ 到新家后按编号逐箱拆，拆完点「已拆箱」，还有 ' + S.waitUnpackN + ' 箱待拆';
+  } else {
+    note = '还有 ' + S.openN + ' 箱没封箱：' + S.openCodes.slice(0, 3).join('、') + (S.openCodes.length > 3 ? ' 等' : '') + '。封好贴标签再装车';
+  }
+  $('heroNote').textContent = note;
+  $('pFill').style.width = S.pct + '%';
+  $('pMetaL').textContent = '打包进度 ' + S.pct + '%';
+  $('pMetaR').textContent = S.packedN + ' / ' + S.total + ' 箱已封箱';
+  var room = ST.form.room;
+  var rc = 0;
+  for(var i=0;i<ST.boxes.length;i++){ if(ST.boxes[i].room === room) rc++; }
+  $('sideBig').textContent = suggestCode(room);
+  $('sideName').textContent = room + ' · 第 ' + (rc + 1) + ' 箱';
+  $('sideMn').textContent = '编号会按房间自动顺延，也可以在左边表单里手动改';
+  $('kTotal').textContent = S.total + ' 箱';
+  $('kTotalS').textContent = S.total > 0 ? ('分布在 ' + S.usedRooms + ' 个房间') : '还没有箱子';
+  $('kPacked').textContent = S.packedN + ' 箱';
+  $('kPackedS').textContent = '已封箱 · ' + S.pct + '%';
+  $('kOpen').textContent = S.openN + ' 箱';
+  $('kOpenS').textContent = S.openN > 0 ? '未封箱，搬家前记得封好' : (S.total > 0 ? '全部已封箱 ✓' : '搬家前记得全部封好');
+  $('kUnpack').textContent = S.unpackedN + ' 箱';
+  $('kUnpackS').textContent = '已拆箱 · 待拆 ' + S.waitUnpackN + ' 箱';
+}
+
+function renderHints(S){
+  var out = [];
+  if(S.total === 0){
+    out.push('<div class="al info"><b>还没有箱子：</b>先选房间、填好物品清单，箱子编号会自动生成（如 客厅 A-01），添加后再逐箱封箱。</div>');
+  } else {
+    if(S.openN > 0){
+      out.push('<div class="al warn"><b>还有 ' + S.openN + ' 箱没封箱：</b>' + esc(S.openCodes.join('、')) + '。清点完物品、贴好编号和易碎标记再封箱装车。</div>');
+    } else if(S.total > 0 && S.waitUnpackN > 0){
+      out.push('<div class="al info"><b>全部已封箱 ✓：</b>到新家后按编号逐箱拆，拆完点「已拆箱」。目前还有 ' + S.waitUnpackN + ' 箱待拆：' + esc(S.waitCodes.slice(0, 4).join('、')) + (S.waitCodes.length > 4 ? ' 等' : '') + '。</div>');
+    }
+    if(S.fragileN > 0 && !S.allDone){
+      out.push('<div class="al info"><b>易碎箱有 ' + S.fragileN + ' 箱：</b>' + esc(S.fragCodes.join('、')) + '。装车放在最上面、别压重物，箱外贴「易碎」标签。</div>');
+    }
+    if(S.allDone){
+      out.push('<div class="al ok"><b>搬家完成 🎉：</b>共 ' + S.total + ' 箱已全部封箱并拆箱，最后按编号对一遍物品有没有遗漏。</div>');
+    } else if(S.allPacked && S.total >= 4){
+      out.push('<div class="al ok"><b>打包进度 100%：</b>共 ' + S.total + ' 箱全部封箱，可以约车出发了；搬完记得回来勾「已拆箱」。</div>');
+    }
+    if(S.total > 0 && S.packedN > 0 && !S.allPacked && S.packedN >= Math.ceil(S.total / 2)){
+      out.push('<div class="al ok"><b>已封 ' + S.packedN + ' / ' + S.total + ' 箱：</b>先把已封箱的贴上编号搬上车，剩下 ' + S.openN + ' 箱封完再走。</div>');
+    }
+  }
+  if(!out.length){
+    out.push('<div class="al info"><b>小提示：</b>按房间从里到外打包，常用的东西最后装箱，到新家最先能拆出来。</div>');
+  }
+  $('hintBox').innerHTML = out.join('');
+}
+
+function renderRooms(S){
+  var h = '';
+  for(var i=0;i<S.rooms.length;i++){
+    var r = S.rooms[i];
+    var p = r.total > 0 ? Math.round(r.packed / r.total * 100) : 0;
+    h += '<div class="rmtile' + (r.total === 0 ? ' zero' : '') + '" data-room="' + r.name + '" data-total="' + r.total + '">';
+    h += '<div class="rmtop"><span class="rmcode">' + r.code + '</span><span class="rmname">' + r.name + '</span></div>';
+    h += '<div class="rmn">' + (r.total > 0 ? (r.total + ' 箱 · 已封 ' + r.packed) : '0 箱') + '</div>';
+    h += '<div class="rmbar"><div class="rmfill" style="width:' + p + '%"></div></div>';
+    h += '</div>';
+  }
+  $('roomStats').innerHTML = h;
+}
+
+function renderFilterBar(S){
+  var h = '';
+  for(var i=0;i<FILTERS.length;i++){
+    var f = FILTERS[i];
+    var n = 0;
+    for(var j=0;j<ST.boxes.length;j++){ if(boxFilter(ST.boxes[j], f.k)) n++; }
+    h += '<button type="button" class="ftab' + (FILTER === f.k ? ' on' : '') + '" data-f="' + f.k + '" id="ft_' + f.k + '" onclick="setFilter(\'' + f.k + '\')">' + f.label + ' <i>' + n + '</i></button>';
+  }
+  $('filterBar').innerHTML = h;
+}
+
+function renderBoxes(){
+  var S = summarize();
+  $('listCount').textContent = '共 ' + S.total + ' 箱';
+  renderFilterBar(S);
+  var rows = [];
+  for(var i=0;i<ST.boxes.length;i++){ if(boxFilter(ST.boxes[i], FILTER)) rows.push(ST.boxes[i]); }
+  if(!rows.length){
+    $('boxList').innerHTML = ST.boxes.length === 0
+      ? '<div class="empty">还没有箱子：在上面填好房间和物品清单，点「添加箱子」，编号会自动生成。</div>'
+      : '<div class="empty">当前筛选「' + esc((filterObj(FILTER) || {label:'全部'}).label) + '」下没有箱子，换个筛选看看。</div>';
+    return;
+  }
+  var h = '';
+  for(i=0;i<rows.length;i++){
+    var b = rows[i];
+    var stCls = b.unpacked ? 'st-unpacked' : (b.packed ? 'st-packed' : 'st-open');
+    var stTxt = b.unpacked ? '已拆箱 ✓' : (b.packed ? '已封箱' : '未封箱');
+    h += '<div class="bcard" data-id="' + esc(b.id) + '" data-room="' + esc(b.room) + '" data-packed="' + (b.packed ? '1' : '0') + '" data-unpacked="' + (b.unpacked ? '1' : '0') + '" data-fragile="' + (b.fragile ? '1' : '0') + '">';
+    h += '<div class="btop">';
+    h += '<span class="bcode">' + esc(b.code) + '</span>';
+    h += '<span class="broom">' + esc(b.room) + '</span>';
+    if(b.fragile) h += '<span class="bflag frag">易碎 ⚠</span>';
+    h += '<span class="bflag ' + stCls + '">' + stTxt + '</span>';
+    h += '<span class="bspacer"></span>';
+    h += '<button type="button" class="btn small ' + (b.packed ? 'ghost' : 'primary') + '" id="pk_' + esc(b.id) + '" onclick="togglePacked(\'' + esc(b.id) + '\')">' + (b.packed ? '取消封箱' : '标记已封箱') + '</button>';
+    h += '<button type="button" class="btn small ' + (b.unpacked ? 'sky' : 'ghost') + (b.packed ? '' : ' off') + '" id="ub_' + esc(b.id) + '" onclick="toggleUnpacked(\'' + esc(b.id) + '\')">' + (b.unpacked ? '取消拆箱' : '已拆箱 ✓') + '</button>';
+    h += '<button type="button" class="delbtn" id="del_' + esc(b.id) + '" onclick="delBox(\'' + esc(b.id) + '\')">删除</button>';
+    h += '</div>';
+    h += '<div class="bitems"><b>物品：</b>' + esc(b.items.join('、')) + '<span class="bcnt">' + b.items.length + ' 件</span></div>';
+    if(b.dest) h += '<div class="bdest">拆箱放到：' + esc(b.dest) + '</div>';
+    if(b.note) h += '<div class="bnote">备注：' + esc(b.note) + '</div>';
+    h += '</div>';
+  }
+  $('boxList').innerHTML = h;
+}
+
+function buildReport(){
+  var S = summarize();
+  var L = [];
+  var i;
+  L.push('📦 搬家打包清点清单（豆包工作）');
+  L.push('导出日期：' + todayStr());
+  L.push('总箱数：' + S.total + ' 箱 ｜ 已封箱 ' + S.packedN + ' 箱（' + S.pct + '%）｜ 未封箱 ' + S.openN + ' 箱 ｜ 已拆箱 ' + S.unpackedN + ' 箱 ｜ 待拆箱 ' + S.waitUnpackN + ' 箱 ｜ 易碎 ' + S.fragileN + ' 箱');
+  L.push('');
+  L.push('【各房间箱子统计】');
+  var anyRoom = false;
+  for(i=0;i<S.rooms.length;i++){
+    var r = S.rooms[i];
+    if(r.total > 0){
+      L.push(r.name + '（' + r.code + '）：' + r.total + ' 箱 · 已封箱 ' + r.packed + ' 箱 · 未封箱 ' + (r.total - r.packed) + ' 箱');
+      anyRoom = true;
+    }
+  }
+  if(!anyRoom) L.push('（暂无箱子）');
+  L.push('');
+  L.push('【箱子清单】');
+  if(!ST.boxes.length){
+    L.push('（暂无箱子）');
+  } else {
+    for(i=0;i<ST.boxes.length;i++){
+      var b = ST.boxes[i];
+      var st = b.unpacked ? '已拆箱' : (b.packed ? '已封箱' : '未封箱');
+      L.push((i + 1) + '. ' + b.code + ' ｜ ' + b.room + ' ｜ ' + st + ' ｜ 易碎：' + (b.fragile ? '是 ⚠' : '否'));
+      L.push('   物品（' + b.items.length + ' 件）：' + b.items.join('、'));
+      if(b.dest) L.push('   拆箱位置：' + b.dest);
+      if(b.note) L.push('   备注：' + b.note);
+    }
+  }
+  L.push('');
+  L.push('【未封箱提醒】');
+  if(S.openN === 0){
+    L.push(ST.boxes.length ? '全部箱子均已封箱 ✓' : '（暂无箱子）');
+  } else {
+    for(i=0;i<ST.boxes.length;i++){
+      var ob = ST.boxes[i];
+      if(!ob.packed) L.push('- ' + ob.code + '（' + ob.room + '）：' + ob.items.join('、'));
+    }
+  }
+  L.push('');
+  L.push('【易碎箱提醒】');
+  if(S.fragileN === 0){
+    L.push('没有易碎箱');
+  } else {
+    var parts = [];
+    for(i=0;i<ST.boxes.length;i++){ if(ST.boxes[i].fragile) parts.push(ST.boxes[i].code + '（' + ST.boxes[i].room + '）'); }
+    L.push('- ' + parts.join('、') + '：装车放最上面，避免重压，箱外贴「易碎」标签');
+  }
+  L.push('');
+  L.push('—— 本页由 豆包工作 制作 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function renderExport(){
+  $('exportTxt').value = buildReport();
+}
+
+function renderAll(){
+  var S = summarize();
+  renderHero(S);
+  renderHints(S);
+  renderRooms(S);
+  renderBoxes();
+  renderExport();
+}
+
+function buildSelect(){
+  var h = '';
+  for(var i=0;i<ROOMS.length;i++){
+    h += '<option value="' + ROOMS[i].name + '">' + ROOMS[i].name + '（编号前缀 ' + ROOMS[i].code + '）</option>';
+  }
+  $('fRoom').innerHTML = h;
+}
+
+function syncForm(){
+  $('fRoom').value = ST.form.room;
+  $('fCode').value = ST.form.code || '';
+  $('fItems').value = ST.form.items || '';
+  $('fFragile').checked = !!ST.form.fragile;
+  $('fDest').value = ST.form.dest || '';
+  $('fNote').value = ST.form.note || '';
+}
+
+function onRoom(v){
+  if(!roomObj(v)){ toast('请选择有效的房间'); syncForm(); return; }
+  ST.form.room = v;
+  ST.form.code = suggestCode(v);
+  save();
+  syncForm();
+  renderHero(summarize());
+  renderHints(summarize());
+}
+
+function onCode(raw){
+  var v = String(raw == null ? '' : raw).trim().toUpperCase().slice(0, 12);
+  if(v === ''){
+    ST.form.code = '';
+    save();
+    syncForm();
+    return;
+  }
+  if(codeExistsIn(ST.boxes, v)){
+    toast('箱子编号已存在，请换一个');
+    ST.form.code = suggestCode(ST.form.room);
+    syncForm();
+    return;
+  }
+  ST.form.code = v;
+  save();
+  syncForm();
+}
+
+function onItems(raw){
+  ST.form.items = String(raw == null ? '' : raw).slice(0, 200);
+  save();
+}
+
+function onFragile(checked){
+  ST.form.fragile = !!checked;
+  save();
+}
+
+function onDest(raw){
+  ST.form.dest = String(raw == null ? '' : raw).slice(0, 30);
+  save();
+  var el = $('fDest');
+  if(el && el.value !== ST.form.dest) el.value = ST.form.dest;
+}
+
+function onNote(raw){
+  ST.form.note = String(raw == null ? '' : raw).slice(0, 60);
+  save();
+  var el = $('fNote');
+  if(el && el.value !== ST.form.note) el.value = ST.form.note;
+}
+
+function addBox(){
+  var room = ST.form.room;
+  if(!roomObj(room)){ toast('请选择房间'); return; }
+  var code = String(ST.form.code == null ? '' : ST.form.code).trim().toUpperCase().slice(0, 12);
+  if(code === '') code = suggestCode(room);
+  if(codeExistsIn(ST.boxes, code)){ toast('箱子编号已存在，请换一个'); return; }
+  if(code.length > 12){ toast('箱子编号不能超过 12 个字符'); return; }
+  var items = parseItems(ST.form.items);
+  if(!items.length){ toast('请填写箱内物品清单，用顿号或逗号分隔'); return; }
+  if(items.length > 30){ toast('一箱最多记 30 件物品，拆成两箱更清楚'); return; }
+  var box = {
+    id: 'b' + (ST.nextId++),
+    code: code,
+    room: room,
+    items: items,
+    fragile: !!ST.form.fragile,
+    packed: false,
+    unpacked: false,
+    dest: String(ST.form.dest || '').slice(0, 30),
+    note: String(ST.form.note || '').slice(0, 60)
+  };
+  ST.boxes.push(box);
+  ST.form.items = '';
+  ST.form.fragile = false;
+  ST.form.dest = '';
+  ST.form.note = '';
+  ST.form.code = suggestCode(room);
+  save();
+  syncForm();
+  renderAll();
+  toast('已添加箱子：' + room + ' ' + code + '（共 ' + ST.boxes.length + ' 箱）');
+}
+
+function togglePacked(id){
+  var b = boxById(id);
+  if(!b) return;
+  var S;
+  if(b.packed){
+    b.packed = false;
+    b.unpacked = false;
+    save();
+    renderAll();
+    toast('已取消封箱：' + b.room + ' ' + b.code);
+  } else {
+    b.packed = true;
+    b.unpacked = false;
+    save();
+    renderAll();
+    S = summarize();
+    if(S.allPacked){
+      toast('🎉 全部 ' + S.total + ' 箱已封箱！可以装车出发了');
+    } else {
+      toast('已封箱：' + b.room + ' ' + b.code + '（已封 ' + S.packedN + ' / ' + S.total + ' 箱）');
+    }
+  }
+}
+
+function toggleUnpacked(id){
+  var b = boxById(id);
+  if(!b) return;
+  if(!b.packed){
+    toast('先封箱再标记拆箱：这箱还没封箱');
+    return;
+  }
+  b.unpacked = !b.unpacked;
+  save();
+  renderAll();
+  var S = summarize();
+  if(b.unpacked){
+    toast('已拆箱：' + b.room + ' ' + b.code + '，物品已归位' + (S.allDone ? ' 🎉 全部拆完！' : '（待拆 ' + S.waitUnpackN + ' 箱）'));
+  } else {
+    toast('已取消拆箱：' + b.room + ' ' + b.code);
+  }
+}
+
+function delBox(id){
+  for(var i=0;i<ST.boxes.length;i++){
+    if(ST.boxes[i].id === id){
+      var code = ST.boxes[i].code;
+      ST.boxes.splice(i, 1);
+      if(!ST.form.items) ST.form.code = suggestCode(ST.form.room);
+      save();
+      syncForm();
+      renderAll();
+      toast('已删除箱子：' + code);
+      return;
+    }
+  }
+}
+
+function setFilter(f){
+  var fo = filterObj(f);
+  if(!fo) return;
+  FILTER = f;
+  var S = summarize();
+  var n = 0;
+  for(var i=0;i<ST.boxes.length;i++){ if(boxFilter(ST.boxes[i], f)) n++; }
+  renderBoxes();
+  toast('已筛选：' + fo.label + '（' + n + ' 箱）');
+}
+
+function fillDemo(){
+  var list = [
+    ['A-01','客厅',['路由器','遥控器','机顶盒'],false,true,true,'客厅电视柜','电源线单独装袋'],
+    ['A-02','客厅',['电视','游戏机'],true,true,false,'客厅电视柜','屏幕用气泡膜包好'],
+    ['A-03','客厅',['茶几上的杂物','靠垫'],false,false,false,'客厅储物间',''],
+    ['B-01','主卧',['四件套','换季衣服'],false,true,false,'主卧衣柜','衣服用真空压缩袋'],
+    ['B-02','主卧',['台灯','化妆镜'],true,false,false,'主卧梳妆台','镜面贴胶带固定'],
+    ['C-01','次卧',['书桌杂物','瑜伽垫'],false,false,false,'次卧书桌',''],
+    ['D-01','厨房',['锅具','碗碟'],true,true,false,'厨房橱柜','碗碟之间垫报纸'],
+    ['G-01','书房',['打印机','A4 纸'],false,true,true,'书房书桌','墨盒单独放']
+  ];
+  ST = defaultState();
+  ST.boxes = [];
+  for(var i=0;i<list.length;i++){
+    var r = list[i];
+    ST.boxes.push({ id:'b' + (i + 1), code:r[0], room:r[1], items:r[2], fragile:r[3], packed:r[4], unpacked:r[5], dest:r[6], note:r[7] });
+  }
+  ST.nextId = list.length + 1;
+  ST.form = { room:'客厅', code:suggestCode('客厅'), items:'', fragile:false, dest:'', note:'' };
+  FILTER = 'all';
+  save();
+  syncForm();
+  renderAll();
+  toast('已填充示例数据：8 个箱子 · 5 箱已封箱');
+}
+
+function resetAll(){
+  ST = defaultState();
+  FILTER = 'all';
+  save();
+  syncForm();
+  renderAll();
+  toast('已重置为初始状态');
+}
+
+function copyText(t){
+  var settled = false;
+  function done(ok){
+    if(settled) return;
+    settled = true;
+    toast(ok ? '已复制搬家打包清单 ✓' : '复制失败，请手动全选复制');
+  }
+  function legacy(){
+    if(settled) return;
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch(e){ ok = false; }
+    done(ok);
+  }
+  try {
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ legacy(); });
+      setTimeout(function(){ if(!settled) legacy(); }, 600);
+    } else {
+      legacy();
+    }
+  } catch(e){ legacy(); }
+}
+
+function copyReport(){
+  copyText(buildReport());
+}
+
+function downloadReport(){
+  try {
+    var blob = new Blob([buildReport()], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '搬家打包清单_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      URL.revokeObjectURL(url);
+      if(a.parentNode) a.parentNode.removeChild(a);
+    }, 900);
+    toast('已开始下载：搬家打包清单_' + todayStr() + '.txt');
+  } catch(e){
+    toast('下载失败，请改用「复制清单」');
+  }
+}
+
+function init(){
+  ST = load();
+  buildSelect();
+  syncForm();
+  save();
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
