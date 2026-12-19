@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>演唱会音乐节准备检查单 · 豆包工作</title>
+<style>
+:root{
+  --pri:#0891B2; --pri-d:#0E7490; --pri-dd:#155E75; --pri-l:#22D3EE; --bg:#ECFEFF; --card:#FFFFFF;
+  --ink:#102A33; --ink2:#3F5561; --ink3:#7D93A0; --line:#CDEBF1; --soft:#D9F5FA;
+  --yel:#FACC15; --yel-d:#A16207; --yel-bg:#FEFCE8; --ok:#15803D; --ok-bg:#ECFDF5; --bad:#B91C1C; --bad-bg:#FEF2F2;
+  --r:18px; --sh:0 6px 24px rgba(8,145,178,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 18px 44px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--pri-dd)}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#0891B2,#22D3EE);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 12px rgba(8,145,178,.3)}
+.badge{font-size:12px;color:var(--pri-dd);background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.hero-main{background:linear-gradient(135deg,#0E7490 0%,#0891B2 50%,#22D3EE 100%);color:#fff;border-radius:24px;padding:26px 26px 22px;position:relative;overflow:hidden;box-shadow:0 14px 36px rgba(8,145,178,.28)}
+.hero-main::after{content:"";position:absolute;right:-46px;top:-46px;width:200px;height:200px;border-radius:50%;background:rgba(250,204,21,.22)}
+.hero-main::before{content:"";position:absolute;right:86px;bottom:-70px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.1)}
+.pill{display:inline-block;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.22);margin-right:6px;margin-bottom:8px}
+.hero-main h1{font-size:27px;line-height:1.3;font-weight:800;letter-spacing:.3px;margin:4px 0 6px}
+.hero-main p.sub{font-size:13.5px;opacity:.93;max-width:570px;margin-bottom:13px}
+.ticket{position:relative;z-index:1;background:rgba(255,255,255,.14);border:1.5px dashed rgba(255,255,255,.5);border-radius:16px;padding:12px 16px 13px;margin-bottom:14px}
+.ticket-row{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.hero-big{font-size:32px;font-weight:900;letter-spacing:.3px;line-height:1.15}
+.hero-big small{font-size:15px;font-weight:700;opacity:.92}
+.hero-sub{font-size:13px;opacity:.95;margin-top:2px}
+.hero-bar{height:9px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-bottom:15px;position:relative;z-index:1}
+.hero-bar i{display:block;height:100%;background:var(--yel);border-radius:99px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.btn{border:none;cursor:pointer;font-size:13.5px;font-weight:700;padding:10px 15px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;font-family:inherit;background:#fff;color:var(--pri-dd);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.btn:hover{filter:brightness(.96)}
+.btn.ghost{background:rgba(255,255,255,.18);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.38)}
+.btn.ghost:hover{background:rgba(255,255,255,.28)}
+.btn.solid{background:var(--pri);color:#fff}
+.btn.dark{background:#102A33;color:#fff}
+.btn.yel{background:var(--yel);color:#422006}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:10px}
+.side{background:var(--card);border-radius:24px;padding:20px 20px 14px;border:1px solid var(--line);box-shadow:var(--sh)}
+.side h3{font-size:15px;font-weight:800;color:var(--pri-dd);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.tip{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px;color:var(--ink2)}
+.tip:last-child{border-bottom:none}
+.tip b{color:var(--ink)}
+.tip-ico{flex:0 0 auto;width:24px;height:24px;border-radius:8px;background:var(--soft);color:var(--pri-d);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border-radius:18px;padding:16px 16px 14px;border:1px solid var(--line);box-shadow:var(--sh)}
+.kpi .lb{font-size:12.5px;color:var(--ink3);margin-bottom:4px}
+.kpi .v{font-size:26px;font-weight:900;color:var(--ink);line-height:1.2;letter-spacing:-.3px}
+.kpi .v.cyan{color:var(--pri-d)}
+.kpi .v.ok{color:var(--ok)}
+.kpi .v.bad{color:var(--bad)}
+.kpi .s{font-size:12px;color:var(--ink3);margin-top:4px}
+.card{background:var(--card);border-radius:24px;padding:22px 24px;margin-bottom:16px;border:1px solid var(--line);box-shadow:var(--sh)}
+.card h2{font-size:17px;font-weight:800;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--pri);color:#fff;font-size:12.5px;font-weight:800}
+.card .desc{font-size:12.5px;color:var(--ink3);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+.field .hint{font-size:11.5px;color:var(--ink3);margin-top:4px}
+.inp{width:100%;border:1.5px solid var(--line);background:#F7FDFE;border-radius:12px;padding:11px 12px;font-size:15px;font-weight:700;color:var(--ink);font-family:inherit;outline:none}
+.inp:focus{border-color:var(--pri);background:#fff}
+.inp-wrap{position:relative}
+.inp-wrap .unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--ink3);pointer-events:none}
+.inp-wrap .inp{padding-right:44px}
+.seg{display:inline-flex;background:#E6FAFD;border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:none;background:transparent;padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);border-radius:9px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.seg button.on{background:var(--pri);color:#fff;box-shadow:0 2px 8px rgba(8,145,178,.3)}
+.alert{margin-top:14px;padding:11px 14px;border-radius:12px;font-size:13px;font-weight:600;display:none}
+.alert.show{display:block}
+.alert.warn{background:var(--yel-bg);color:var(--yel-d);border:1px solid #FDE68A}
+.alert.ok{background:var(--ok-bg);color:var(--ok);border:1px solid #BBF7D0}
+.alert.bad{background:var(--bad-bg);color:var(--bad);border:1px solid #FECACA}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+@media(max-width:760px){.timeline{grid-template-columns:repeat(2,1fr)}}
+.tnode{background:#F7FDFE;border:1px solid var(--line);border-radius:16px;padding:13px 14px}
+.tnode .tl{font-size:12px;color:var(--ink3);margin-bottom:2px}
+.tnode .tt{font-size:23px;font-weight:900;color:var(--pri-dd);line-height:1.2;font-variant-numeric:tabular-nums}
+.tnode .ts{font-size:12px;color:var(--ink2);margin-top:3px}
+.tnode.hl{background:#FEFCE8;border-color:#FDE68A}
+.tnode.hl .tt{color:var(--yel-d)}
+.prog{height:14px;background:#E6FAFD;border-radius:99px;overflow:hidden;margin:4px 0 8px;border:1px solid var(--line)}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#0891B2,#22D3EE);border-radius:99px}
+.prog.ok i{background:linear-gradient(90deg,#15803D,#4ADE80)}
+.gtabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.gtab{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;cursor:pointer;font-family:inherit;text-align:left;min-width:118px}
+.gtab .gn{font-size:13px;font-weight:800;color:var(--ink)}
+.gtab .gc{font-size:11.5px;color:var(--ink3);margin-top:1px}
+.gtab.on{border-color:var(--pri);background:#E6FAFD;box-shadow:0 3px 10px rgba(8,145,178,.14)}
+.gtab.done .gn{color:var(--ok)}
+.gtab.on.done .gn{color:var(--ok)}
+.listbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.listbar .li{font-size:12.5px;color:var(--ink3)}
+.items{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+@media(max-width:700px){.items{grid-template-columns:1fr}}
+.item{display:flex;align-items:flex-start;gap:10px;background:#F9FDFE;border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;cursor:pointer;user-select:none}
+.item:hover{border-color:var(--pri-l)}
+.item .box{flex:0 0 auto;width:22px;height:22px;border-radius:7px;border:2px solid #9AD9E5;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;font-weight:900;margin-top:1px}
+.item .tx{flex:1;min-width:0}
+.item .ti{font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.45}
+.item .td{font-size:11.5px;color:var(--ink3);margin-top:2px;line-height:1.5}
+.item.done{background:#F0FDF4;border-color:#BBF7D0}
+.item.done .box{background:var(--ok);border-color:var(--ok)}
+.item.done .ti{color:#166534;text-decoration:line-through;text-decoration-color:#86EFAC}
+.item.key{border-left:4px solid var(--yel)}
+.item.key.done{border-left-color:var(--ok)}
+.empty{padding:22px;text-align:center;color:var(--ink3);font-size:13px;border:1.5px dashed var(--line);border-radius:14px}
+.banlist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:700px){.banlist{grid-template-columns:1fr}}
+.ban{display:flex;gap:10px;background:#FEFCE8;border:1px solid #FDE68A;border-radius:13px;padding:10px 13px;font-size:12.5px;color:#713F12}
+.ban b{display:block;color:#422006;font-size:13px}
+.ban .bi{flex:0 0 auto;font-size:16px}
+.bank{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+@media(max-width:700px){.bank{grid-template-columns:1fr}}
+.bk{background:#F7FDFE;border:1px solid var(--line);border-radius:13px;padding:11px 13px;font-size:12.5px;color:var(--ink2)}
+.bk b{display:block;color:var(--pri-dd);font-size:13px;margin-bottom:2px}
+pre.report{background:#0B2B34;color:#CFF6FD;border-radius:16px;padding:16px 18px;font-size:12.5px;line-height:1.75;white-space:pre-wrap;word-break:break-all;font-family:"SF Mono",Menlo,Consolas,monospace;max-height:420px;overflow:auto}
+.rep-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.rep-head span{font-size:12px;color:var(--ink3)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#102A33;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;z-index:99;max-width:90vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1}
+.foot{text-align:center;font-size:12.5px;color:var(--ink3);padding:22px 0 6px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">🎤</div><span>豆包工作 · 演唱会音乐节准备检查单</span></div>
+    <div class="badge">数据只存在本机浏览器 · 不上传服务器</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-main">
+      <span class="pill">第一次看演出</span><span class="pill">27 项分组清单</span><span class="pill">倒推出门时间</span>
+      <h1>第一次看演唱会，<br>别在门口才发现没带东西</h1>
+      <p class="sub">把演出日期、开演时间和路程填进去，自动倒推几点出门、几点入场、散场赶不赶得上末班车；27 项物品按 5 组勾选，少带一样都标出来。</p>
+      <div class="ticket">
+        <div class="ticket-row">
+          <div>
+            <div class="hero-big" id="heroBig">0 / 27 项</div>
+            <div class="hero-sub" id="heroSub">还没有勾选任何一项：先定开演时间，再从第 1 组「证件票务」开始检查</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-bar"><i id="heroBar" style="width:0%"></i></div>
+      <div class="btns">
+        <button class="btn yel" id="btnDemo">✨ 填充示例</button>
+        <button class="btn ghost" id="btnReset">↺ 恢复默认</button>
+        <button class="btn ghost" id="btnCopy">📋 复制给同行朋友</button>
+        <button class="btn ghost" id="btnExport">⬇ 导出检查单 txt</button>
+      </div>
+    </div>
+    <div class="side">
+      <h3>🎫 第一次看演出最容易踩的 4 个坑</h3>
+      <div class="tip"><div class="tip-ico">1</div><div><b>只存了购票短信没存二维码</b><br>场馆信号差，二维码截图离线放相册最上面，再截一张购票人证件。</div></div>
+      <div class="tip"><div class="tip-ico">2</div><div><b>实名制一证一票</b><br>谁买票、谁入场，身份证原件必带，人脸核验过不了改签都麻烦。</div></div>
+      <div class="tip"><div class="tip-ico">3</div><div><b>瓶装水、自拍杆、专业相机常被拦</b><br>各场馆尺度不同，出门前翻一遍官方入场须知，别在白跑寄存。</div></div>
+      <div class="tip"><div class="tip-ico">4</div><div><b>散场才是真正的堵点</b><br>提前和朋友约好集合点，查好末班地铁；想打车就提前 15 分钟叫车。</div></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lb">🎒 准备进度</div><div class="v cyan" id="kProg">0 / 27</div><div class="s" id="kProgS">已准备 0 项 · 共 27 项</div></div>
+    <div class="kpi"><div class="lb">⬜ 还差几项</div><div class="v" id="kLeft">27 项</div><div class="s" id="kLeftS">—</div></div>
+    <div class="kpi"><div class="lb">🚪 建议出门</div><div class="v cyan" id="kLeave">17:00</div><div class="s" id="kLeaveS">—</div></div>
+    <div class="kpi"><div class="lb">🚇 散场末班车</div><div class="v" id="kEnd">22:00</div><div class="s" id="kEndS">—</div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">01</span>先定演出时间和路程</h2>
+    <div class="desc">改完时间，下面的倒推时间轴、出门提醒和散场末班车判断会跟着更新。</div>
+    <div class="grid">
+      <div class="field">
+        <label>演出日期</label>
+        <input class="inp" id="fDate" type="date" value="2026-12-31">
+        <div class="hint" id="dateHint">距开演还有 — 天</div>
+      </div>
+      <div class="field">
+        <label>开演时间</label>
+        <input class="inp" id="fStart" type="time" value="19:30">
+        <div class="hint">以票面时间为准，通常会比票面晚 10–20 分钟开场</div>
+      </div>
+      <div class="field">
+        <label>路上要多久（含步行、安检）</label>
+        <div class="inp-wrap"><input class="inp" id="fTravel" type="number" min="10" max="360" step="5" value="90"><span class="unit">分钟</span></div>
+        <div class="hint">从家到场馆门口，周末晚高峰建议多留 20 分钟</div>
+      </div>
+      <div class="field">
+        <label>提前多久到场馆（入场开放）</label>
+        <div class="inp-wrap"><input class="inp" id="fEarly" type="number" min="15" max="180" step="5" value="60"><span class="unit">分钟</span></div>
+        <div class="hint">大场馆一般提前 60–90 分钟开放入场，想买周边就再早点</div>
+      </div>
+      <div class="field">
+        <label>演出大概时长</label>
+        <div class="inp-wrap"><input class="inp" id="fDur" type="number" min="60" max="300" step="10" value="150"><span class="unit">分钟</span></div>
+        <div class="hint">按 150 分钟估，含安可；音乐节按实际场次调整</div>
+      </div>
+      <div class="field">
+        <label>场馆附近末班地铁 / 末班车</label>
+        <input class="inp" id="fLast" type="time" value="22:30">
+        <div class="hint">查一下场馆最近地铁站的末班时间，散场后步行到站约 15 分钟</div>
+      </div>
+    </div>
+    <div class="alert" id="alertBox"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">02</span>当天时间轴（按开演时间倒推）</h2>
+    <div class="desc">每个时间点都留了余量，照着走就不会因为排队安检、找座位错过开场。</div>
+    <div class="timeline">
+      <div class="tnode"><div class="tl">🚪 建议出门</div><div class="tt" id="tLeave">17:00</div><div class="ts" id="tLeaveS">—</div></div>
+      <div class="tnode"><div class="tl">🎫 到场 / 开始入场</div><div class="tt" id="tEnter">18:30</div><div class="ts" id="tEnterS">—</div></div>
+      <div class="tnode hl"><div class="tl">🎤 开演</div><div class="tt" id="tStart">19:30</div><div class="ts" id="tStartS">—</div></div>
+      <div class="tnode"><div class="tl">🌙 预计散场</div><div class="tt" id="tEnd">22:00</div><div class="ts" id="tEndS">—</div></div>
+    </div>
+    <div class="bank">
+      <div class="bk"><b>🎒 包里这几样先放好</b>身份证原件 · 手机充满电 · 充电宝（标识清晰、容量合规）· 折叠伞或一次性雨衣 · 纸巾湿巾</div>
+      <div class="bk"><b>🔁 出门前 3 分钟再对一遍</b>门票二维码截图在相册最前 · 充电宝在包里 · 应援物尺寸合规 · 和朋友约好散场集合点</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">03</span>27 项准备检查单（点一下就打勾）</h2>
+    <div class="desc">⭐ 带星的是没有就会进不去或很麻烦的关键项；勾选状态会自动保存在本机浏览器。</div>
+    <div class="prog" id="progWrap"><i id="progBar" style="width:0%"></i></div>
+    <div class="gtabs" id="groupTabs"></div>
+    <div class="listbar">
+      <div class="seg" id="filterSeg">
+        <button type="button" class="on" id="filt-all" data-filter="all">全部</button>
+        <button type="button" id="filt-todo" data-filter="todo">还没准备</button>
+        <button type="button" id="filt-done" data-filter="done">已准备</button>
+      </div>
+      <div class="li" id="listInfo"></div>
+    </div>
+    <div class="items" id="listBox"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">04</span>禁带物品与入场提醒</h2>
+    <div class="desc">照着票背面和主办方公众号的《入场须知》自查，不同场馆尺度差别很大。</div>
+    <div class="banlist">
+      <div class="ban"><div class="bi">🚫</div><div><b>瓶装水 / 饮料 / 酒精</b>多数场馆不让带玻璃瓶和开封饮料，带空水杯或进场买水。</div></div>
+      <div class="ban"><div class="bi">📷</div><div><b>专业相机 / 长焦 / 三脚架</b>微单、单反视场馆而定，长焦镜头、三脚架、稳定器基本都禁；手机正常拍。</div></div>
+      <div class="ban"><div class="bi">🪄</div><div><b>大灯牌 / 自拍杆 / 激光笔</b>灯牌尺寸常限 A4 以内、不发光字牌看当场规定；自拍杆、激光笔基本禁带。</div></div>
+      <div class="ban"><div class="bi">🎒</div><div><b>大包 / 行李箱 / 宠物</b>双肩包超过 A4 尺寸可能要寄存，寄存处散场排长队，尽量背随身小包。</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">05</span>我的准备检查单（可复制 / 导出）</h2>
+    <div class="rep-head"><span>复制后甩给同行朋友，出发前各自对照一遍</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm solid" id="btnCopy2" type="button">📋 复制文本</button><button class="btn sm dark" id="btnExport2" type="button">⬇ 导出 txt</button></div>
+    </div>
+    <pre class="report" id="reportPre"></pre>
+  </div>
+
+  <div class="foot">本页由 豆包工作 制作 · 豆有绝活投稿作品<br>豆包工作 · 演唱会音乐节准备检查单 ｜ 入场规定与禁带物品以当场主办方和场馆公告为准</div>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY='w182_yanchanghui_zhunbei_jianchadan_v1';
+var GROUPS=[
+  {id:'g1',name:'证件票务',icon:'🎫',color:'#0891B2'},
+  {id:'g2',name:'电子装备',icon:'🔋',color:'#0E7490'},
+  {id:'g3',name:'穿搭防护',icon:'👟',color:'#A16207'},
+  {id:'g4',name:'防暑防雨',icon:'☀️',color:'#0F766E'},
+  {id:'g5',name:'散场收尾',icon:'🌙',color:'#155E75'}
+];
+var ITEMS=[
+  {id:'i01',g:'g1',t:'身份证原件',d:'实名制一证一票，人脸核验要刷原件，放最容易拿的外层',key:true},
+  {id:'i02',g:'g1',t:'门票 / 电子票二维码截图',d:'提前截好存相册最前面，场馆里信号差打不开 App',key:true},
+  {id:'i03',g:'g1',t:'购票人姓名与证件号核对',d:'转赠票、朋友代买的票提前确认入场人信息',key:false},
+  {id:'i04',g:'g1',t:'学生证 / 优惠证件（如适用）',d:'学生票、老人票入场可能核对证件',key:false},
+  {id:'i05',g:'g1',t:'座位区域与入口编号记在备忘录',d:'写清看台/内场、几号门、几排几座，安检后少绕路',key:false},
+  {id:'i06',g:'g2',t:'手机充满电出门',d:'出发前 100%，路上别一直刷视频',key:true},
+  {id:'i07',g:'g2',t:'充电宝（容量合规、标识清晰）',d:'一般限 100Wh 以内（约 20000mAh），无标识的安检会收',key:true},
+  {id:'i08',g:'g2',t:'充电线 / 短数据线',d:'充电宝带线或提前配好短线，别到现场借不到',key:false},
+  {id:'i09',g:'g2',t:'少量现金和零钱',d:'买周边、寄存柜、信号差扫不了码时应急',key:false},
+  {id:'i10',g:'g2',t:'耳机',d:'路上听歌入状态，散场挤地铁也能打发时间',key:false},
+  {id:'i11',g:'g2',t:'相机按场馆规定确认',d:'先看入场须知是否允许微单；不允许就只带手机',key:false},
+  {id:'i12',g:'g3',t:'舒适好走的鞋',d:'站区几小时起步，散场还要走很远，别穿新鞋和高跟',key:true},
+  {id:'i13',g:'g3',t:'应援色穿搭 / 周边',d:'按官方应援色穿，拍照氛围感直接拉满',key:false},
+  {id:'i14',g:'g3',t:'薄外套（空调 / 夜间降温）',d:'场馆空调冷、散场已到深夜，一件薄外套很有用',key:false},
+  {id:'i15',g:'g3',t:'随身小包（符合尺寸要求）',d:'大多限 A4 以内；双肩大包可能要寄存，散场排队久',key:false},
+  {id:'i16',g:'g3',t:'应援棒 / 灯牌（先查尺寸规定）',d:'发光灯牌、超大横幅部分场馆会拦，提前看官方须知',key:false},
+  {id:'i17',g:'g4',t:'折叠伞或一次性雨衣',d:'户外场地下雨没遮挡；长柄伞多数不让带进场内',key:false},
+  {id:'i18',g:'g4',t:'防晒霜 / 遮阳帽',d:'音乐节户外全天暴晒，补涂比只涂一次管用',key:false},
+  {id:'i19',g:'g4',t:'小风扇 / 降温贴',d:'人多闷热，排队入场和站区都能救命',key:false},
+  {id:'i20',g:'g4',t:'润喉糖 / 保温杯（空杯）',d:'跟着唱两小时嗓子会哑，空杯可进场接水',key:false},
+  {id:'i21',g:'g4',t:'纸巾和湿巾',d:'擦手擦汗、擦座位、应急都用得上',key:false},
+  {id:'i22',g:'g4',t:'常用药（肠胃药、创可贴）',d:'外食加人多，备一点不占地方',key:false},
+  {id:'i23',g:'g5',t:'和朋友约好散场集合点',d:'散场人山人海信号差，提前定好出口或地铁站口',key:true},
+  {id:'i24',g:'g5',t:'确认末班地铁 / 打车方案',d:'散场前看一眼时间，赶不上地铁就提前叫车或拼车',key:true},
+  {id:'i25',g:'g5',t:'离场前检查座位周边物品',d:'手机、充电宝、外套、应援物，走前拍照留底',key:false},
+  {id:'i26',g:'g5',t:'到家给家人报平安',d:'太晚回家提前说一声，让家人放心',key:false},
+  {id:'i27',g:'g5',t:'演出照片视频备份',d:'回家当天备份到相册或云盘，别等手机丢了才后悔',key:false}
+];
+var DEF={v:1,date:'2026-12-31',start:'19:30',travel:90,early:60,dur:150,last:'22:30',checked:[],active:'g1',filter:'all'};
+var ST=JSON.parse(JSON.stringify(DEF));
+function pad2(n){return n<10?'0'+n:''+n}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function parseNum(v){if(v===null||v===undefined)return NaN;var s=String(v).trim();if(s==='')return NaN;var n=Number(s);return isFinite(n)?n:NaN}
+function clampInt(n,lo,hi,def){if(!isFinite(n))return def;n=Math.round(n);if(n<lo)return lo;if(n>hi)return hi;return n}
+function parseHM(s){if(typeof s!=='string')return NaN;var m=s.match(/^(\d{1,2}):(\d{2})$/);if(!m)return NaN;var h=Number(m[1]),mi=Number(m[2]);if(h<0||h>23||mi<0||mi>59)return NaN;return h*60+mi}
+function fmtMin(mins){var m=((Math.round(mins)%1440)+1440)%1440;return pad2(Math.floor(m/60))+':'+pad2(m%60)}
+function validDateStr(dateStr){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr||'');if(!m)return null;var y=Number(m[1]),mo=Number(m[2]),da=Number(m[3]);if(y<1990||y>2100||mo<1||mo>12||da<1||da>31)return null;var d=new Date(y,mo-1,da);if(isNaN(d.getTime())||d.getFullYear()!==y||d.getMonth()!==mo-1||d.getDate()!==da)return null;return d}
+function dayDiff(dateStr){var d=validDateStr(dateStr);if(!d)return NaN;var n=new Date();var t=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((d.getTime()-t.getTime())/86400000)}
+function groupById(id){for(var i=0;i<GROUPS.length;i++)if(GROUPS[i].id===id)return GROUPS[i];return GROUPS[0]}
+function itemById(id){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)return ITEMS[i];return null}
+function defaultState(){return JSON.parse(JSON.stringify(DEF))}
+function normalize(raw){
+  var s=defaultState();
+  if(!raw||typeof raw!=='object'||raw.v!==1)return s;
+  if(validDateStr(raw.date))s.date=raw.date;
+  if(!isNaN(parseHM(raw.start)))s.start=raw.start;
+  if(!isNaN(parseHM(raw.last)))s.last=raw.last;
+  s.travel=clampInt(parseNum(raw.travel),10,360,90);
+  s.early=clampInt(parseNum(raw.early),15,180,60);
+  s.dur=clampInt(parseNum(raw.dur),60,300,150);
+  var gid={};for(var i=0;i<GROUPS.length;i++)gid[GROUPS[i].id]=1;
+  if(gid[raw.active])s.active=raw.active;
+  if(raw.filter==='todo'||raw.filter==='done'||raw.filter==='all')s.filter=raw.filter;
+  var seen={};var arr=[];
+  if(Array.isArray(raw.checked)){
+    for(var j=0;j<raw.checked.length;j++){
+      var id=raw.checked[j];
+      if(itemById(id)&&!seen[id]){seen[id]=1;arr.push(id)}
+    }
+  }
+  s.checked=arr;
+  return s;
+}
+function loadRaw(){try{var t=localStorage.getItem(LS_KEY);if(!t)return null;return JSON.parse(t)}catch(e){return null}}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(ST))}catch(e){}}
+var toastTimer=null;
+function toast(msg){var el=document.getElementById('toastBox');if(!el)return;el.textContent=msg;el.className='toast show';if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.className='toast'},2600)}
+function isChecked(id){return ST.checked.indexOf(id)>=0}
+function calcTimes(){
+  var st=parseHM(ST.start);
+  var enter=st-ST.early;
+  var leave=enter-ST.travel;
+  var end=st+ST.dur;
+  var last=parseHM(ST.last);
+  return {start:st,enter:enter,leave:leave,end:end,last:last};
+}
+function stats(){
+  var done=0,i,gd={};
+  for(i=0;i<ITEMS.length;i++){if(isChecked(ITEMS[i].id)){done++;gd[ITEMS[i].g]=(gd[ITEMS[i].g]||0)+1}}
+  var keyLeft=[];
+  for(i=0;i<ITEMS.length;i++){if(ITEMS[i].key&&!isChecked(ITEMS[i].id))keyLeft.push(ITEMS[i].t)}
+  return {done:done,total:ITEMS.length,left:ITEMS.length-done,gd:gd,keyLeft:keyLeft};
+}
+function renderHero(){
+  var s=stats();var dd=dayDiff(ST.date);
+  document.getElementById('heroBig').innerHTML=''+s.done+' <small>/ '+s.total+' 项</small>';
+  var sub='';
+  if(s.done===0){sub='还没有勾选任何一项：先定开演时间，再从第 1 组「证件票务」开始检查'}
+  else if(s.left===0){sub='全部 '+s.total+' 项都准备好了，带上好心情出发吧！'}
+  else{sub='已准备 '+s.done+' 项，还差 '+s.left+' 项；'+(s.keyLeft.length?'关键项还缺：「'+s.keyLeft[0]+'」'+(s.keyLeft.length>1?' 等 '+s.keyLeft.length+' 项':'')+'':'关键项都已备齐')}
+  if(!isNaN(dd)){sub='距开演还有 '+dd+' 天 · '+sub}
+  document.getElementById('heroSub').textContent=sub;
+  var pct=Math.round(s.done/s.total*100);
+  document.getElementById('heroBar').style.width=(s.done===0?0:Math.max(4,pct))+'%';
+}
+function renderKPI(){
+  var s=stats();var tm=calcTimes();var dd=dayDiff(ST.date);
+  document.getElementById('kProg').textContent=s.done+' / '+s.total;
+  document.getElementById('kProgS').textContent='已准备 '+s.done+' 项 · 完成度 '+Math.round(s.done/s.total*100)+'%';
+  var kl=document.getElementById('kLeft');
+  kl.textContent=s.left+' 项';
+  kl.className='v'+(s.left===0?' ok':'');
+  document.getElementById('kLeftS').textContent=s.left===0?'全部准备好了':(s.keyLeft.length?'其中关键项 '+s.keyLeft.length+' 项没准备':'关键项已备齐');
+  document.getElementById('kLeave').textContent=fmtMin(tm.leave);
+  document.getElementById('kLeaveS').textContent='提前 '+ST.early+' 分钟到场馆 · 路上 '+ST.travel+' 分钟';
+  var ke=document.getElementById('kEnd');
+  ke.textContent=fmtMin(tm.end);
+  var walk=15;
+  var can=tm.end+walk<=tm.last;
+  ke.className='v '+(can?'ok':'bad');
+  if(can){document.getElementById('kEndS').textContent='末班车 '+fmtMin(tm.last)+'，散场后步行到站约 '+walk+' 分钟，赶得上'}
+  else{document.getElementById('kEndS').textContent='末班车 '+fmtMin(tm.last)+'，散场后大概率赶不上，提前约车'}
+  document.getElementById('dateHint').textContent=isNaN(dd)?'请选择演出日期':(dd>0?'距开演还有 '+dd+' 天':(dd===0?'就是今天开演，出发前再对一遍清单！':'演出日期已过 '+(-dd)+' 天'));
+}
+function renderTimeline(){
+  var tm=calcTimes();
+  document.getElementById('tLeave').textContent=fmtMin(tm.leave);
+  document.getElementById('tLeaveS').textContent='路上 '+ST.travel+' 分钟（含地铁/打车与步行）';
+  document.getElementById('tEnter').textContent=fmtMin(tm.enter);
+  document.getElementById('tEnterS').textContent='提前 '+ST.early+' 分钟到场：安检 + 找入口 + 买周边';
+  document.getElementById('tStart').textContent=fmtMin(tm.start);
+  document.getElementById('tStartS').textContent='建议提前 15 分钟入座，别卡点到';
+  document.getElementById('tEnd').textContent=fmtMin(tm.end);
+  document.getElementById('tEndS').textContent='按演出 '+ST.dur+' 分钟估算（含安可）';
+}
+function renderAlert(){
+  var box=document.getElementById('alertBox');var html='';var cls='alert show ';var tm=calcTimes();var s=stats();
+  var warn=0;
+  if(tm.leave<0){cls+='warn';html+='⚠️ 按现在的路程和提前量倒推，出门时间会落在前一天 24 点前（'+fmtMin(tm.leave)+' 前后），把「路上要多久」或「提前多久到」调小一点更稳妥。';warn=1}
+  if(!(tm.end+15<=tm.last)&&tm.end>tm.last-15){if(html)html+='<br>';cls+='bad';html+='🚇 预计 '+fmtMin(tm.end)+' 散场，步行到地铁站约 15 分钟，赶不上 '+fmtMin(tm.last)+' 的末班车。提前和朋友约好打车点，散场前 15 分钟就开始叫车。';warn=1}
+  if(s.done===0&&!warn){cls+='warn';html='📝 还没有开始勾检查单：先点下面的「✨ 填充示例」看看效果，再按自己的实际情况逐项核对。';warn=1}
+  if(s.done>0&&s.keyLeft.length>0){if(html)html+='<br>';cls+= (s.keyLeft.length>2?'bad':'warn');html+='⭐ 还有 '+s.keyLeft.length+' 个关键项没准备：'+s.keyLeft.join('、')+'。这几样没带可能进不去场馆。';warn=1}
+  if(!warn&&s.done>0&&s.left>0&&s.keyLeft.length===0){cls+='ok';html='✅ 关键项都已备齐，还剩 '+s.left+' 项细节可以慢慢来。'}
+  if(s.left===0){cls+='ok';html='🎉 27 项全部准备完成！出门前最后确认身份证、门票截图和充电宝，就可以出发了。'}
+  if(html){box.className=cls;box.innerHTML=html}else{box.className='alert';box.innerHTML=''}
+}
+function renderGroupTabs(){
+  var box=document.getElementById('groupTabs');var html='';var s=stats();
+  for(var i=0;i<GROUPS.length;i++){
+    var g=GROUPS[i];var tot=0,j;for(j=0;j<ITEMS.length;j++)if(ITEMS[j].g===g.id)tot++;
+    var dn=s.gd[g.id]||0;
+    html+='<button type="button" class="gtab'+(ST.active===g.id?' on':'')+(dn===tot?' done':'')+'" data-g="'+g.id+'"><div class="gn">'+g.icon+' '+esc(g.name)+'</div><div class="gc">'+dn+' / '+tot+' 项'+(dn===tot?' ✓ 已完成':'')+'</div></button>';
+  }
+  box.innerHTML=html;
+}
+function syncFilter(){
+  document.getElementById('filt-all').className=ST.filter==='all'?'on':'';
+  document.getElementById('filt-todo').className=ST.filter==='todo'?'on':'';
+  document.getElementById('filt-done').className=ST.filter==='done'?'on':'';
+}
+function renderList(){
+  var box=document.getElementById('listBox');var html='';var shown=0;var totalInGroup=0;
+  for(var i=0;i<ITEMS.length;i++){
+    var it=ITEMS[i];if(it.g!==ST.active)continue;totalInGroup++;
+    var ck=isChecked(it.id);
+    if(ST.filter==='todo'&&ck)continue;
+    if(ST.filter==='done'&&!ck)continue;
+    shown++;
+    html+='<div class="item'+(ck?' done':'')+(it.key?' key':'')+'" data-id="'+it.id+'"><div class="box">'+(ck?'✓':'')+'</div><div class="tx"><div class="ti">'+(it.key?'⭐ ':'')+esc(it.t)+'</div><div class="td">'+esc(it.d)+'</div></div></div>';
+  }
+  if(shown===0){html='<div class="empty">这一组按「'+(ST.filter==='todo'?'还没准备':ST.filter==='done'?'已准备':'全部')+'」筛选后没有内容，切一下筛选看看。</div>'}
+  box.innerHTML=html;
+  var g=groupById(ST.active);
+  var info='当前：'+g.icon+' '+g.name+' · 显示 '+shown+' / '+totalInGroup+' 项';
+  if(ST.filter==='todo')info+='（还没准备）';if(ST.filter==='done')info+='（已准备）';
+  document.getElementById('listInfo').textContent=info;
+}
+function renderProg(){
+  var s=stats();var pct=Math.round(s.done/s.total*100);
+  var w=document.getElementById('progWrap');w.className='prog'+(s.left===0?' ok':'');
+  document.getElementById('progBar').style.width=pct+'%';
+}
+function buildReport(){
+  var s=stats();var tm=calcTimes();var L=[];var dd=dayDiff(ST.date);
+  L.push('🎤 演唱会 / 音乐节准备检查单（豆包工作）');
+  L.push('生成日期：'+todayStr());
+  L.push('');
+  L.push('一、时间安排');
+  L.push('· 演出日期：'+ST.date+(isNaN(dd)?'':'（'+(dd>0?'距开演还有 '+dd+' 天':dd===0?'就是今天':'已过 '+(-dd)+' 天')+'）'));
+  L.push('· 开演时间：'+fmtMin(tm.start)+' · 预计散场：'+fmtMin(tm.end)+'（演出约 '+ST.dur+' 分钟）');
+  L.push('· 建议出门：'+fmtMin(tm.leave)+'（路上 '+ST.travel+' 分钟）');
+  L.push('· 到场 / 入场：'+fmtMin(tm.enter)+'（提前 '+ST.early+' 分钟）');
+  L.push('· 末班车：'+fmtMin(tm.last)+' → '+(tm.end+15<=tm.last?'散场后步行到站赶得上':'散场后大概率赶不上，提前安排打车/拼车'));
+  L.push('');
+  L.push('二、物品检查清单（已准备 '+s.done+' / '+s.total+' 项'+(s.left>0?'，还差 '+s.left+' 项':'')+'）');
+  for(var g=0;g<GROUPS.length;g++){
+    var gr=GROUPS[g];L.push('【'+gr.icon+' '+gr.name+'】');
+    for(var i=0;i<ITEMS.length;i++){
+      var it=ITEMS[i];if(it.g!==gr.id)continue;
+      L.push((isChecked(it.id)?'  ✅ ':'  ⬜ ')+it.t+(it.key?'（关键项）':'')+' — '+it.d);
+    }
+  }
+  L.push('');
+  L.push('三、禁带物品与入场提醒');
+  L.push('· 瓶装水 / 饮料 / 酒精：多数场馆不让带，可带空水杯进场接水。');
+  L.push('· 专业相机 / 长焦 / 三脚架 / 稳定器：视场馆规定，先翻官方《入场须知》。');
+  L.push('· 大灯牌 / 自拍杆 / 激光笔：基本禁带，灯牌尺寸常限 A4 以内。');
+  L.push('· 双肩大包超过 A4 可能要寄存，散场寄存处排队久，尽量带随身小包。');
+  L.push('· 实名制一证一票：身份证原件 + 购票人本人到场，转赠票提前确认入场信息。');
+  L.push('');
+  L.push('四、散场提醒');
+  L.push('· 提前和朋友约好集合点（出口或地铁站口），散场人多信号差。');
+  L.push('· 离场前检查座位周边：手机、充电宝、外套、应援物，走前拍照留底。');
+  L.push('· 太晚到家记得给家人报平安，演出照片当天备份。');
+  if(s.keyLeft.length){L.push('· ⭐ 还没准备的关键项：'+s.keyLeft.join('、'));}
+  L.push('');
+  L.push('本检查单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function renderReport(){document.getElementById('reportPre').textContent=buildReport()}
+function syncForm(){
+  setVal('fDate',ST.date);setVal('fStart',ST.start);setVal('fTravel',ST.travel);setVal('fEarly',ST.early);setVal('fDur',ST.dur);setVal('fLast',ST.last);
+}
+function setVal(id,v){var el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=v}
+function renderAll(){
+  renderHero();renderKPI();renderTimeline();renderAlert();renderGroupTabs();syncFilter();renderList();renderProg();renderReport();
+}
+function toggleItem(id){
+  var it=itemById(id);if(!it)return;
+  var idx=ST.checked.indexOf(id);
+  if(idx>=0){ST.checked.splice(idx,1)}else{ST.checked.push(id)}
+  save();renderAll();
+}
+function downloadText(name,text){
+  var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url)},200);
+}
+function legacyCopy(text){
+  var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){ok=false}document.body.removeChild(ta);return ok;
+}
+function copyPlan(){
+  var text=buildReport();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast('检查单已复制 ✓ 直接甩给同行朋友，各自对照带齐')},function(){if(legacyCopy(text)){toast('检查单已复制 ✓ 直接甩给同行朋友，各自对照带齐')}else{toast('复制失败，请改用「导出检查单 txt」')}});
+  }else{
+    if(legacyCopy(text)){toast('检查单已复制 ✓ 直接甩给同行朋友，各自对照带齐')}else{toast('复制失败，请改用「导出检查单 txt」')}
+  }
+}
+function exportTxt(){
+  var s=stats();
+  downloadText('演唱会准备检查单_'+ST.date+'.txt',buildReport());
+  toast('已导出检查单 txt（已准备 '+s.done+' / '+s.total+' 项）');
+}
+function fillDemo(){
+  ST.date='2026-12-31';ST.start='19:30';ST.travel=90;ST.early=60;ST.dur=150;ST.last='22:30';
+  ST.checked=['i01','i02','i03','i04','i05','i06','i07','i08','i09','i10','i11','i12','i13','i14'];
+  ST.active='g4';ST.filter='all';
+  save();syncForm();renderAll();
+  toast('已填充示例：2026-12-31 19:30 开演 · 已准备 14 / 27 项');
+}
+function resetAll(){
+  ST=defaultState();save();syncForm();renderAll();
+  toast('已恢复默认：19:30 开演 · 已准备 0 / 27 项');
+}
+function init(){
+  ST=normalize(loadRaw());
+  syncForm();
+  document.getElementById('fDate').addEventListener('change',function(e){
+    var v=e.target.value;if(validDateStr(v)){ST.date=v;save();renderAll()}
+  });
+  document.getElementById('fStart').addEventListener('change',function(e){
+    if(!isNaN(parseHM(e.target.value))){ST.start=e.target.value;save();renderAll()}else{e.target.value=ST.start}
+  });
+  document.getElementById('fLast').addEventListener('change',function(e){
+    if(!isNaN(parseHM(e.target.value))){ST.last=e.target.value;save();renderAll()}else{e.target.value=ST.last}
+  });
+  document.getElementById('fTravel').addEventListener('change',function(e){ST.travel=clampInt(parseNum(e.target.value),10,360,90);e.target.value=ST.travel;save();renderAll()});
+  document.getElementById('fEarly').addEventListener('change',function(e){ST.early=clampInt(parseNum(e.target.value),15,180,60);e.target.value=ST.early;save();renderAll()});
+  document.getElementById('fDur').addEventListener('change',function(e){ST.dur=clampInt(parseNum(e.target.value),60,300,150);e.target.value=ST.dur;save();renderAll()});
+  document.getElementById('groupTabs').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.gtab'):null;if(!b)return;
+    ST.active=b.getAttribute('data-g');save();renderGroupTabs();renderList();
+  });
+  document.getElementById('filterSeg').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+    ST.filter=b.getAttribute('data-filter');save();syncFilter();renderList();
+  });
+  document.getElementById('listBox').addEventListener('click',function(e){
+    var el=e.target.closest?e.target.closest('.item'):null;if(!el)return;
+    toggleItem(el.getAttribute('data-id'));
+  });
+  document.getElementById('btnDemo').addEventListener('click',fillDemo);
+  document.getElementById('btnReset').addEventListener('click',resetAll);
+  document.getElementById('btnCopy').addEventListener('click',copyPlan);
+  document.getElementById('btnCopy2').addEventListener('click',copyPlan);
+  document.getElementById('btnExport').addEventListener('click',exportTxt);
+  document.getElementById('btnExport2').addEventListener('click',exportTxt);
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
