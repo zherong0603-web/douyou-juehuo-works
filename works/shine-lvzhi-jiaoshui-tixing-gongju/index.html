@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>室内绿植浇水提醒小工具 · 豆包工作</title>
+<style>
+:root{
+  --bg:#F7F4E9; --paper:#FFFFFF; --cream:#FEF3C7; --cream2:#FFFBEB; --forest:#166534; --forestD:#14532D; --forestM:#15803D;
+  --leaf:#22C55E; --ink:#1B2A1E; --sub:#5E6E5F; --line:#E6E0CC; --soft:#FBF8EE;
+  --bad:#DC2626; --badL:#FEE2E2; --warn:#B45309; --warnL:#FEF3C7; --nowC:#B91C1C; --nowL:#FEE2E2; --soonC:#B45309; --okC:#166534; --okL:#DCFCE7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{padding:22px 16px 40px;background-image:radial-gradient(circle at 92% -5%,rgba(254,243,199,.9) 0,rgba(254,243,199,0) 42%),radial-gradient(circle at 0% 10%,rgba(220,252,231,.7) 0,rgba(220,252,231,0) 36%);background-attachment:fixed}
+.wrap{max-width:1320px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--forestM),var(--forestD));display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 16px rgba(22,101,52,.3)}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:.3px}
+.brand p{font-size:12px;color:var(--sub)}
+.local{font-size:12px;color:var(--forest);background:#DCFCE7;border:1px solid #A7E3BC;border-radius:999px;padding:6px 14px;font-weight:700}
+
+.hero{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+.hero-main{background:linear-gradient(160deg,#FFFFFF 0%,var(--cream2) 100%);border:1px solid #E8DFC2;border-radius:22px;padding:22px 24px;position:relative;overflow:hidden}
+.hero-main::after{content:"";position:absolute;right:-46px;top:-46px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.2),rgba(34,197,94,0) 70%)}
+.kicker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.kbadge{font-size:12px;font-weight:700;color:var(--forest);background:#ECFDF3;border:1px solid #B7E4C7;border-radius:999px;padding:4px 12px}
+.ktag{font-size:12px;font-weight:700;color:#78350F;background:var(--cream);border:1px solid #FCD34D;border-radius:999px;padding:4px 12px}
+.hero-main h2{font-size:25px;font-weight:900;letter-spacing:.3px;margin-bottom:8px;color:var(--forestD)}
+.lead{font-size:13.5px;color:var(--sub);max-width:640px;margin-bottom:14px}
+.bigrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.hero-big{font-size:50px;font-weight:900;color:var(--forest);line-height:1.05;letter-spacing:-.5px}
+.hero-sub{font-size:13.5px;font-weight:700;color:#92400E}
+.btns{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid #D8D2BC;background:#FFFFFF;color:var(--ink);border-radius:11px;padding:9px 15px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:hover{background:#F6F3E6}
+.btn.primary{background:var(--forest);border-color:var(--forest);color:#FFFFFF;box-shadow:0 5px 14px rgba(22,101,52,.28)}
+.btn.primary:hover{background:var(--forestM)}
+.btn.amber{background:#D97706;border-color:#D97706;color:#FFFFFF;box-shadow:0 5px 14px rgba(217,119,6,.28)}
+.btn.amber:hover{background:#EA8A0C}
+.btn.small{padding:6px 12px;font-size:12px;border-radius:9px}
+.btn.danger{color:var(--bad);border-color:#F3C4C4;background:#FFF8F8}
+.btn.danger:hover{background:var(--badL)}
+.btn:disabled{opacity:.5;cursor:default}
+
+.side{background:linear-gradient(150deg,var(--forestM) 0%,var(--forestD) 72%,#052E16 100%);border-radius:22px;padding:22px 24px;color:#FFFFFF;display:flex;flex-direction:column;justify-content:center;box-shadow:0 12px 28px rgba(20,83,45,.35);position:relative;overflow:hidden}
+.side::after{content:"";position:absolute;right:-46px;bottom:-46px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(254,243,199,.42),rgba(254,243,199,0) 70%)}
+.side-h{font-size:12px;letter-spacing:2px;color:#FDE68A;font-weight:700;margin-bottom:6px;position:relative;z-index:1}
+.side-big{font-size:42px;font-weight:900;line-height:1.1;margin-bottom:6px;position:relative;z-index:1;color:#FEF3C7}
+.side-sub{font-size:13px;color:#C7F0D6;margin-bottom:14px;position:relative;z-index:1}
+.side-tags{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.side-tags .tag{font-size:12px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:5px 12px;color:#FFFBEB}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi .kl{font-size:12px;color:var(--sub);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.kpi .kv{font-size:25px;font-weight:900;color:var(--ink);line-height:1.25}
+.kpi .ks{font-size:12px;color:var(--sub);margin-top:3px}
+.kpi.k1{border-top:3px solid var(--forest)}
+.kpi.k2{border-top:3px solid var(--bad)}
+.kpi.k2 .kv{color:var(--bad)}
+.kpi.k3{border-top:3px solid #D97706}
+.kpi.k4{border-top:3px solid #0D9488}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px 20px 20px;margin-bottom:16px;box-shadow:0 3px 10px rgba(27,42,30,.04)}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card-h .num{width:28px;height:28px;border-radius:9px;background:var(--forest);color:#FFFFFF;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.card-h h3{font-size:16px;font-weight:800;flex:1;min-width:160px}
+.card-h .hint{font-size:12px;color:var(--sub)}
+
+.today-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.today-item{display:flex;align-items:center;gap:12px;background:var(--cream2);border:1px solid #F3E3B5;border-left:4px solid #D97706;border-radius:14px;padding:12px 14px}
+.today-item.overdue{border-left-color:var(--bad);background:#FFF7F7;border-color:#F6D5D5}
+.ti-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.ti-body{flex:1;min-width:0}
+.ti-body b{display:block;font-size:14.5px;font-weight:800}
+.ti-body span{display:block;font-size:12px;color:var(--sub)}
+.today-empty{grid-column:1/-1;text-align:center;padding:22px 10px;color:var(--sub);font-size:13.5px;background:var(--soft);border:1px dashed #D8D2BC;border-radius:14px}
+
+.add-box{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.add-grid{display:grid;grid-template-columns:1.3fr 1fr 0.8fr 1fr auto;gap:10px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld span{font-size:12px;color:var(--sub);font-weight:600}
+.fld input,.fld select{width:100%;border:1px solid #D8D2BC;border-radius:10px;padding:8px 10px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#FFFFFF}
+.fld input:focus,.fld select:focus{outline:2px solid #A7D7B5;border-color:var(--forest)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fbtn{border:1px solid #D8D2BC;background:#FFFFFF;color:var(--sub);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.fbtn:hover{border-color:var(--forest);color:var(--forest)}
+.fbtn.active{background:var(--forest);border-color:var(--forest);color:#FFFFFF}
+
+.plant-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.plant{border:1px solid var(--line);border-radius:16px;padding:14px;background:#FFFFFF;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--okC)}
+.plant.s-overdue{border-top-color:var(--bad);background:#FFFBFB}
+.plant.s-today{border-top-color:#D97706;background:#FFFDF5}
+.plant.s-soon{border-top-color:#CA8A04}
+.p-head{display:flex;align-items:center;gap:10px}
+.p-ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none}
+.p-title{flex:1;min-width:0}
+.p-title b{display:block;font-size:15.5px;font-weight:900;line-height:1.3;word-break:break-all}
+.p-cat{font-size:12px;color:var(--sub)}
+.p-chips{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none}
+.p-chip{font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.p-chip.ok{background:var(--okL);color:var(--okC)}
+.p-chip.soon{background:#FEF9C3;color:#854D0E}
+.p-chip.today{background:#FFEDD5;color:#9A3412}
+.p-chip.overdue{background:var(--badL);color:var(--bad)}
+.p-warn{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;background:#FEF3C7;color:var(--warn);border:1px solid #FCD34D;white-space:nowrap}
+.p-dates{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.p-dates div{display:flex;flex-direction:column}
+.p-dates span{font-size:11px;color:var(--sub)}
+.p-dates b{font-size:13px;font-weight:800;color:var(--forestD)}
+.p-bar{height:9px;border-radius:99px;background:#ECE7D5;overflow:hidden}
+.p-bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--forestM),#F59E0B)}
+.plant.s-overdue .p-bar i{background:linear-gradient(90deg,#EF4444,#F97316)}
+.p-tips{font-size:12px;color:var(--sub);line-height:1.65;background:#F8FAF5;border:1px dashed #CFE3D2;border-radius:11px;padding:8px 11px}
+.p-edit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p-edit .fld input,.p-edit .fld select{padding:6px 8px;font-size:12.5px}
+.p-btns{display:flex;gap:8px;justify-content:space-between}
+.plant-empty{grid-column:1/-1;text-align:center;padding:26px 10px;color:var(--sub);font-size:13.5px;background:var(--soft);border:1px dashed #D8D2BC;border-radius:14px}
+
+.care-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.care-card{border:1px solid var(--line);border-radius:14px;padding:12px 13px;background:var(--cream2)}
+.care-card .ci{font-size:22px;margin-bottom:4px}
+.care-card b{display:block;font-size:13.5px;font-weight:900;margin-bottom:5px;color:var(--forestD)}
+.care-card p{font-size:12px;color:var(--sub);line-height:1.6;margin-bottom:4px}
+.care-card p strong{color:var(--ink)}
+.care-card .cnt{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:800;color:var(--forest);background:#DCFCE7;border-radius:999px;padding:2px 9px}
+.remind{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.remind h4{font-size:13px;font-weight:800;color:var(--forestD);margin-bottom:6px}
+.remind li{font-size:13px;color:var(--sub);line-height:1.75;margin-left:18px}
+
+.foot{text-align:center;padding:18px 10px 6px;color:var(--sub);font-size:12.5px}
+.foot-brand{font-weight:800;color:var(--forest);font-size:13px;margin-bottom:6px}
+.foot-sub{max-width:820px;margin:0 auto;line-height:1.6}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--forestD);color:#FFFFFF;padding:11px 20px;border-radius:12px;font-size:13.5px;font-weight:600;box-shadow:0 10px 26px rgba(20,83,45,.35);opacity:0;pointer-events:none;max-width:92vw;text-align:center;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1080px){ .care-grid{grid-template-columns:repeat(3,1fr)} .add-grid{grid-template-columns:1fr 1fr 1fr} }
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .today-list{grid-template-columns:1fr}
+  .plant-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .care-grid{grid-template-columns:1fr 1fr}
+  .add-grid{grid-template-columns:1fr 1fr}
+  .hero-big{font-size:40px}
+  .p-edit{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🪴</div>
+      <div>
+        <h1>室内绿植浇水提醒小工具</h1>
+        <p>绿萝、多肉、琴叶榕到底多久浇一次水？登记一次，该浇自动提醒</p>
+      </div>
+    </div>
+    <span class="local">🔒 数据只保存在本机浏览器 · 不上传服务器</span>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <div class="kicker"><span class="kbadge">豆包工作 · 室内绿植浇水提醒小工具</span><span class="ktag">PLANTS · 养护提醒</span></div>
+      <h2>绿萝、多肉、琴叶榕到底多久浇一次水？</h2>
+      <p class="lead">登记每盆植物的浇水周期和上次浇水日，自动算出下次该浇的日子：哪天该浇、哪盆已经渴了、哪盆最近浇多了，一眼看清，再也不用靠猜。</p>
+      <div class="bigrow">
+        <div class="hero-big" id="heroBig">1 盆</div>
+        <div class="hero-sub" id="heroSub">今天该浇水 1 盆（缺水 1 盆）· 快该浇 1 盆 · 状态良好 1 盆</div>
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="btnDemo" onclick="fillDemo()">✨ 填充示例花园</button>
+        <button class="btn" id="btnReset" onclick="resetAll()">↺ 恢复默认</button>
+        <button class="btn" id="btnCopy" onclick="copyReport()">📋 复制养护清单</button>
+        <button class="btn amber" id="btnExport" onclick="downloadReport()">⬇ 导出养护清单 txt</button>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="side-h">正在养护</div>
+      <div class="side-big" id="sideBig">3 盆</div>
+      <div class="side-sub" id="sideSub">正在养护的植物 · 平均浇水周期 10.3 天</div>
+      <div class="side-tags" id="sideTags"></div>
+    </aside>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi k1"><div class="kl">🪴 植物总数</div><div class="kv" id="kTotal">3 盆</div><div class="ks" id="kTotalS">正在养护的植物</div></div>
+    <div class="kpi k2"><div class="kl">💧 今天该浇</div><div class="kv" id="kDue">1 盆</div><div class="ks" id="kDueS">今天该浇 + 已缺水</div></div>
+    <div class="kpi k3"><div class="kl">⏰ 快该浇了</div><div class="kv" id="kSoon">1 盆</div><div class="ks" id="kSoonS">1–2 天内该浇</div></div>
+    <div class="kpi k4"><div class="kl">⚠️ 需重点关注</div><div class="kv" id="kRisk">1 盆</div><div class="ks" id="kRiskS">缺水或最近提前浇水</div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="num">01</span><h3>今天该浇水的植物</h3><span class="hint">按缺水程度排序 · 浇完点一下「已浇水」，下次日期自动顺延</span></div>
+    <div class="today-list" id="todayList"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="num">02</span><h3>我的植物</h3><span class="hint">每盆都能直接改名字、类别、周期和上次浇水日</span></div>
+    <div class="add-box">
+      <div class="add-grid">
+        <label class="fld"><span>植物名称（最多 12 字）</span><input type="text" id="fName" maxlength="12" placeholder="比如：绿萝"></label>
+        <label class="fld"><span>类别</span><select id="fCat"></select></label>
+        <label class="fld"><span>浇水周期（天）</span><input type="number" id="fCycle" min="1" max="90" step="1" value="7"></label>
+        <label class="fld"><span>上次浇水日</span><input type="date" id="fLast" max="2026-12-20"></label>
+        <button class="btn primary" id="btnAddPlant" onclick="addPlant()">＋ 添加植物</button>
+      </div>
+    </div>
+    <div class="filters" id="filterBar">
+      <button class="fbtn active" id="btnF_all" onclick="onFilter('all')">全部 (3)</button>
+      <button class="fbtn" id="btnF_due" onclick="onFilter('due')">今天该浇 (1)</button>
+      <button class="fbtn" id="btnF_soon" onclick="onFilter('soon')">快该浇 (1)</button>
+      <button class="fbtn" id="btnF_ok" onclick="onFilter('ok')">状态良好 (1)</button>
+    </div>
+    <div class="plant-grid" id="plantList"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="num">03</span><h3>各类植物养护要点</h3><span class="hint">按植物类别速查光照、浇水与最容易踩的坑</span></div>
+    <div class="care-grid" id="careBox"></div>
+    <div class="remind">
+      <h4>🌱 新手最不容易养死的 4 个习惯</h4>
+      <ul>
+        <li>浇水前先用手或筷子插进土里 2–3 cm，干了再浇，浇就浇透到盆底出水。</li>
+        <li>托盘里多余的积水 10 分钟内倒掉，绝大多数植物都是被「泡烂根」的。</li>
+        <li>刚换盆或刚买回家的植物先缓苗 1 周，别急着浇水施肥，放明亮通风处。</li>
+        <li>冬天多数植物生长变慢，浇水周期可以比平时拉长 3–5 天，宁干勿湿。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-brand">本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+    <div class="foot-sub">豆包工作 · 室内绿植浇水提醒小工具 —— 浇水周期与养护建议为常见经验参考，不同城市湿度、光照、盆土透气性不同，请结合盆土干湿灵活调整</div>
+  </footer>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY = 'w168_shine_lvzhi_jiaoshui_tixing_gongju_v1';
+var DAY_MS = 86400000;
+var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+var TODAY = todayStr();
+
+function parseYMD(s){
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  var p = s.split('-');
+  var y = +p[0], m = +p[1], d = +p[2];
+  var dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
+function fmtYMD(dt){ return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()); }
+function addDays(s, n){ var dt = parseYMD(s); if (!dt) return s; return fmtYMD(new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n)); }
+function dayDiff(a, b){ var da = parseYMD(a), db = parseYMD(b); if (!da || !db) return 0; return Math.round((da.getTime() - db.getTime()) / DAY_MS); }
+function dispMD(s){ var dt = parseYMD(s); if (!dt) return s; return (dt.getMonth() + 1) + '月' + dt.getDate() + '日'; }
+function dispDateWeek(s){ var dt = parseYMD(s); return (dt.getMonth() + 1) + '月' + dt.getDate() + '日 ' + WEEK[dt.getDay()]; }
+
+var PLANT_CATS = {
+  foliage:   { key: 'foliage',   name: '观叶绿植',      icon: '🌿', color: '#16A34A', bg: '#DCFCE7', cycle: 7,  light: '明亮散射光，避免夏天正午暴晒', water: '表土下 2cm 干了再浇透，忌盆底积水', avoid: '长期放阴暗角落、浇水只浇半截' },
+  succulent: { key: 'succulent', name: '多肉 / 仙人掌', icon: '🌵', color: '#B45309', bg: '#FEF3C7', cycle: 14, light: '每天 4–6 小时直射光，缺光容易徒长', water: '干透浇透，宁干勿湿，别往叶心浇水', avoid: '频繁浇水、闷湿不通风' },
+  orchid:    { key: 'orchid',    name: '兰花 / 蝴蝶兰', icon: '🌸', color: '#DB2777', bg: '#FCE7F3', cycle: 7,  light: '明亮散射光，忌阳光直射', water: '水苔发白变轻再浇，别浇到叶心', avoid: '盆内积水、空调出风口直吹' },
+  woody:     { key: 'woody',     name: '木本 / 大型绿植', icon: '🪴', color: '#92400E', bg: '#FEF3C7', cycle: 10, light: '靠窗明亮处，每隔两周转一次盆', water: '盆土表层干了就浇透，浇到盆底出水', avoid: '浇半截水、频繁挪动位置' },
+  herb:      { key: 'herb',      name: '香草 / 草本',   icon: '🌱', color: '#0D9488', bg: '#CCFBF1', cycle: 3,  light: '每天至少 4 小时日照，放南向窗台', water: '盆土微干就浇，保持湿润但不积水', avoid: '缺水打蔫、密闭不通风' }
+};
+var CAT_ORDER = ['foliage', 'succulent', 'orchid', 'woody', 'herb'];
+var NAME_MAX = 12, CYCLE_MIN = 1, CYCLE_MAX = 90, EARLY_MAX = 99, MAX_PLANTS = 30;
+var FILTERS = ['all', 'due', 'soon', 'ok'];
+
+var ST = null;
+
+function esc(s){
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function clamp(n, lo, hi){ return Math.min(hi, Math.max(lo, n)); }
+function round1(n){ return Math.round((Number(n) + Number.EPSILON) * 10) / 10; }
+function fmt1(n){ return (Math.round((Number(n) + Number.EPSILON) * 10) / 10).toFixed(1); }
+
+/* ---------- 默认 / 规范化 ---------- */
+function defaultPlants(){
+  return [
+    { id: 'p1', name: '绿萝', cat: 'foliage', cycle: 7, last: addDays(TODAY, -5), early: 0 },
+    { id: 'p2', name: '姬胧月', cat: 'succulent', cycle: 14, last: addDays(TODAY, -20), early: 0 },
+    { id: 'p3', name: '琴叶榕', cat: 'woody', cycle: 10, last: addDays(TODAY, -3), early: 0 }
+  ];
+}
+function defaultState(){
+  return { v: 1, plants: defaultPlants(), filter: 'all', seq: 3 };
+}
+function cleanPlant(o, i){
+  var cat = (o && typeof o.cat === 'string' && PLANT_CATS[o.cat]) ? o.cat : 'foliage';
+  var name = String(o && o.name !== null && o.name !== undefined ? o.name : '').trim().slice(0, NAME_MAX);
+  if (!name) name = '未命名植物';
+  var cyc = Number(o && o.cycle);
+  if (o && (o.cycle === '' || o.cycle === null || o.cycle === undefined) || !isFinite(cyc) || cyc < CYCLE_MIN || cyc > CYCLE_MAX || Math.abs(cyc - Math.round(cyc)) > 1e-9) cyc = PLANT_CATS[cat].cycle;
+  cyc = Math.round(cyc);
+  var last = (o && typeof o.last === 'string' && parseYMD(o.last) && o.last <= TODAY) ? o.last : TODAY;
+  var early = Number(o && o.early);
+  if (!isFinite(early) || early < 0) early = 0;
+  early = Math.min(EARLY_MAX, Math.floor(early));
+  return { id: 'p' + (i + 1), name: name, cat: cat, cycle: cyc, last: last, early: early };
+}
+function normalize(){
+  var def = defaultState();
+  var s = (ST && typeof ST === 'object' && ST.v === 1) ? ST : null;
+  if (!s){ ST = def; return; }
+  var arr = Array.isArray(s.plants) ? s.plants : [];
+  var clean = [];
+  arr.forEach(function(o){
+    if (!o || typeof o !== 'object') return;
+    if (clean.length >= MAX_PLANTS) return;
+    clean.push(cleanPlant(o, clean.length));
+  });
+  if (clean.length === 0){ ST = def; return; }
+  var flt = FILTERS.indexOf(s.filter) >= 0 ? s.filter : 'all';
+  ST = { v: 1, plants: clean, filter: flt, seq: clean.length };
+}
+function save(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+
+/* ---------- 计算 ---------- */
+function stateOf(daysLeft){
+  if (daysLeft < 0) return 'overdue';
+  if (daysLeft === 0) return 'today';
+  if (daysLeft <= 2) return 'soon';
+  return 'ok';
+}
+function computeAll(){
+  var list = ST.plants.map(function(p, idx){
+    var cat = PLANT_CATS[p.cat] || PLANT_CATS.foliage;
+    var next = addDays(p.last, p.cycle);
+    var daysLeft = dayDiff(next, TODAY);
+    var st = stateOf(daysLeft);
+    var elapsed = Math.max(0, dayDiff(TODAY, p.last));
+    var pct = Math.round(clamp(elapsed / p.cycle * 100, 0, 100));
+    return { p: p, idx: idx, cat: cat, next: next, daysLeft: daysLeft, state: st, elapsed: elapsed, pct: pct };
+  });
+  var due = 0, overdue = 0, todayN = 0, soon = 0, ok = 0, risk = 0, sumCycle = 0;
+  list.forEach(function(x){
+    if (x.daysLeft < 0) overdue++;
+    if (x.daysLeft === 0) todayN++;
+    if (x.daysLeft <= 0) due++;
+    if (x.state === 'soon') soon++;
+    if (x.state === 'ok') ok++;
+    if (x.state === 'overdue' || (x.p.early || 0) > 0) risk++;
+    sumCycle += x.p.cycle;
+  });
+  var avgCycle = list.length ? round1(sumCycle / list.length) : 0;
+  var todays = list.filter(function(x){ return x.daysLeft <= 0; }).sort(function(a, b){ return (a.daysLeft - b.daysLeft) || (a.idx - b.idx); });
+  return { list: list, due: due, overdue: overdue, todayN: todayN, soon: soon, ok: ok, risk: risk, avgCycle: avgCycle, todays: todays };
+}
+function dispName(p){ var s = String(p.name || '').trim(); return s || '未命名植物'; }
+function chipText(x){
+  if (x.state === 'overdue') return '💧 缺水 ' + (-x.daysLeft) + ' 天';
+  if (x.state === 'today') return '💧 今天该浇';
+  return (x.state === 'soon' ? '⏰ 还有 ' : '✅ 还有 ') + x.daysLeft + ' 天';
+}
+function stateText(x){
+  if (x.state === 'overdue') return '已缺水 ' + (-x.daysLeft) + ' 天';
+  if (x.state === 'today') return '今天该浇水';
+  if (x.state === 'soon') return x.daysLeft + ' 天后该浇';
+  return '状态良好';
+}
+function catOptionsHtml(selected){
+  return CAT_ORDER.map(function(k){
+    var c = PLANT_CATS[k];
+    return '<option value="' + k + '"' + (selected === k ? ' selected' : '') + '>' + c.icon + ' ' + esc(c.name) + '</option>';
+  }).join('');
+}
+
+/* ---------- 渲染 ---------- */
+function syncForm(){
+  var fc = document.getElementById('fCat');
+  if (fc && !fc.options.length) fc.innerHTML = catOptionsHtml('foliage');
+  var fl = document.getElementById('fLast');
+  if (fl){
+    fl.setAttribute('max', TODAY);
+    if (!fl.value) fl.value = TODAY;
+  }
+  var fcy = document.getElementById('fCycle');
+  if (fcy && !String(fcy.value).trim()) fcy.value = '7';
+}
+function renderToday(c){
+  var box = document.getElementById('todayList');
+  if (!c.todays.length){
+    box.innerHTML = '<div class="today-empty">🌿 今天没有该浇水的植物，继续保持 —— 可以去看看哪盆快该浇了</div>';
+    return;
+  }
+  box.innerHTML = c.todays.map(function(x){
+    var p = x.p, cat = x.cat;
+    return '<div class="today-item' + (x.state === 'overdue' ? ' overdue' : '') + '" id="todayItem_' + p.id + '">' +
+      '<span class="ti-ic" style="background:' + cat.bg + '">' + cat.icon + '</span>' +
+      '<div class="ti-body"><b>' + esc(dispName(p)) + '</b><span>' + esc(cat.name) + ' · 每 ' + p.cycle + ' 天 · 上次 ' + dispMD(p.last) + '</span></div>' +
+      '<span class="p-chip ' + x.state + '" id="todayChip_' + p.id + '">' + chipText(x) + '</span>' +
+      '<button class="btn primary small" id="btnToday_' + p.id + '" onclick="waterPlant(\'' + p.id + '\')">💧 已浇水</button></div>';
+  }).join('');
+}
+function plantCardHTML(x){
+  var p = x.p, cat = x.cat, id = p.id;
+  return '<div class="plant s-' + x.state + '" id="plant_' + id + '">' +
+    '<div class="p-head"><span class="p-ic" style="background:' + cat.bg + '">' + cat.icon + '</span>' +
+    '<div class="p-title"><b id="pName_' + id + '">' + esc(dispName(p)) + '</b><span class="p-cat" id="pCatTxt_' + id + '"></span></div>' +
+    '<div class="p-chips"><span class="p-chip ' + x.state + '" id="pChip_' + id + '">' + chipText(x) + '</span><span class="p-warn" id="pWarn_' + id + '" style="display:none">⚠️ 别浇多</span></div></div>' +
+    '<div class="p-dates"><div><span>上次浇水</span><b id="pLast_' + id + '"></b></div><div><span>下次浇水</span><b id="pNext_' + id + '"></b></div><div><span>状态</span><b id="pState_' + id + '"></b></div></div>' +
+    '<div class="p-bar"><i id="pBar_' + id + '"></i></div>' +
+    '<div class="p-tips" id="pTips_' + id + '"></div>' +
+    '<div class="p-edit">' +
+      '<label class="fld"><span>名称</span><input type="text" id="pNameIn_' + id + '" maxlength="12" oninput="onPlant(\'' + id + '\',\'name\',this)"></label>' +
+      '<label class="fld"><span>类别</span><select id="pCatIn_' + id + '" onchange="onPlant(\'' + id + '\',\'cat\',this)">' + catOptionsHtml(p.cat) + '</select></label>' +
+      '<label class="fld"><span>浇水周期（天）</span><input type="number" id="pCycleIn_' + id + '" min="1" max="90" step="1" oninput="onPlant(\'' + id + '\',\'cycle\',this)"></label>' +
+      '<label class="fld"><span>上次浇水日</span><input type="date" id="pLastIn_' + id + '" max="' + TODAY + '" onchange="onPlant(\'' + id + '\',\'last\',this)"></label>' +
+    '</div>' +
+    '<div class="p-btns"><button class="btn primary small" id="btnWater_' + id + '" onclick="waterPlant(\'' + id + '\')">💧 已浇水</button><button class="btn danger small" id="btnDelP_' + id + '" onclick="delPlant(\'' + id + '\')">删除</button></div>' +
+  '</div>';
+}
+function renderPlants(c){
+  c = c || computeAll();
+  var flt = ST.filter || 'all';
+  var show = c.list.filter(function(x){
+    if (flt === 'all') return true;
+    if (flt === 'due') return x.daysLeft <= 0;
+    if (flt === 'soon') return x.state === 'soon';
+    if (flt === 'ok') return x.state === 'ok';
+    return true;
+  });
+  var box = document.getElementById('plantList');
+  if (!show.length){
+    box.innerHTML = '<div class="plant-empty">🌱 这个筛选下暂时没有植物，换个筛选看看别的吧</div>';
+  } else {
+    box.innerHTML = show.map(plantCardHTML).join('');
+  }
+  c.list.forEach(function(x){
+    var id = x.p.id;
+    var el = document.getElementById('pNameIn_' + id); if (el && el.value !== x.p.name) el.value = x.p.name;
+    var ec = document.getElementById('pCatIn_' + id); if (ec && ec.value !== x.p.cat) ec.value = x.p.cat;
+    var ecy = document.getElementById('pCycleIn_' + id); if (ecy && String(ecy.value) !== String(x.p.cycle)) ecy.value = x.p.cycle;
+    var el2 = document.getElementById('pLastIn_' + id); if (el2 && el2.value !== x.p.last) el2.value = x.p.last;
+  });
+}
+function renderDerived(){
+  var c = computeAll();
+  document.getElementById('heroBig').textContent = c.due + ' 盆';
+  document.getElementById('heroSub').textContent = '今天该浇水 ' + c.due + ' 盆（缺水 ' + c.overdue + ' 盆）· 快该浇 ' + c.soon + ' 盆 · 状态良好 ' + c.ok + ' 盆';
+  document.getElementById('sideBig').textContent = c.list.length + ' 盆';
+  document.getElementById('sideSub').textContent = '正在养护的植物 · 平均浇水周期 ' + fmt1(c.avgCycle) + ' 天';
+  document.getElementById('sideTags').innerHTML =
+    '<span class="tag">💧 今天该浇 ' + c.due + ' 盆</span>' +
+    '<span class="tag">⚠️ 缺水 ' + c.overdue + ' 盆</span>' +
+    '<span class="tag">🌤️ 快该浇 ' + c.soon + ' 盆</span>';
+  document.getElementById('kTotal').textContent = c.list.length + ' 盆';
+  document.getElementById('kTotalS').textContent = '正在养护的植物';
+  document.getElementById('kDue').textContent = c.due + ' 盆';
+  document.getElementById('kDueS').textContent = '今天该浇 + 已缺水';
+  document.getElementById('kSoon').textContent = c.soon + ' 盆';
+  document.getElementById('kSoonS').textContent = '1–2 天内该浇';
+  document.getElementById('kRisk').textContent = c.risk + ' 盆';
+  document.getElementById('kRiskS').textContent = '缺水或最近提前浇水';
+
+  // 筛选按钮
+  var fmap = { all: '全部', due: '今天该浇', soon: '快该浇', ok: '状态良好' };
+  var fcnt = { all: c.list.length, due: c.due, soon: c.soon, ok: c.ok };
+  FILTERS.forEach(function(f){
+    var b = document.getElementById('btnF_' + f);
+    if (b){
+      b.textContent = fmap[f] + ' (' + fcnt[f] + ')';
+      b.className = 'fbtn' + ((ST.filter || 'all') === f ? ' active' : '');
+    }
+  });
+
+  renderToday(c);
+
+  c.list.forEach(function(x){
+    var id = x.p.id, p = x.p, cat = x.cat;
+    var card = document.getElementById('plant_' + id);
+    if (!card) return;
+    card.className = 'plant s-' + x.state;
+    var nm = document.getElementById('pName_' + id); if (nm) nm.textContent = dispName(p);
+    var ct = document.getElementById('pCatTxt_' + id); if (ct) ct.textContent = cat.icon + ' ' + cat.name + ' · 周期 ' + p.cycle + ' 天';
+    var ch = document.getElementById('pChip_' + id); if (ch){ ch.textContent = chipText(x); ch.className = 'p-chip ' + x.state; }
+    var wn = document.getElementById('pWarn_' + id);
+    if (wn){ wn.style.display = (p.early || 0) > 0 ? '' : 'none'; wn.textContent = '⚠️ 别浇多（提前浇过 ' + (p.early || 0) + ' 次）'; }
+    var pl = document.getElementById('pLast_' + id); if (pl) pl.textContent = dispMD(p.last);
+    var pn = document.getElementById('pNext_' + id); if (pn) pn.textContent = dispMD(x.next);
+    var ps = document.getElementById('pState_' + id); if (ps) ps.textContent = stateText(x);
+    var pb = document.getElementById('pBar_' + id); if (pb) pb.style.width = x.pct + '%';
+    var pt = document.getElementById('pTips_' + id);
+    if (pt) pt.innerHTML = '<div>☀️ <b>光照</b>：' + esc(cat.light) + '</div><div>💧 <b>浇水</b>：' + esc(cat.water) + '</div><div>⚠️ <b>忌</b>：' + esc(cat.avoid) + '</div>';
+  });
+
+  // 养护要点 + 每类盆数
+  var cntByCat = {};
+  c.list.forEach(function(x){ cntByCat[x.p.cat] = (cntByCat[x.p.cat] || 0) + 1; });
+  document.getElementById('careBox').innerHTML = CAT_ORDER.map(function(k){
+    var cat = PLANT_CATS[k];
+    return '<div class="care-card" style="border-top:3px solid ' + cat.color + '"><div class="ci">' + cat.icon + '</div><b>' + esc(cat.name) + '</b>' +
+      '<p><strong>光照：</strong>' + esc(cat.light) + '</p><p><strong>浇水：</strong>' + esc(cat.water) + '</p><p><strong>忌：</strong>' + esc(cat.avoid) + '</p>' +
+      '<span class="cnt">建议每 ' + cat.cycle + ' 天 · 在养 ' + (cntByCat[k] || 0) + ' 盆</span></div>';
+  }).join('');
+}
+function renderAll(){
+  syncForm();
+  renderPlants();
+  renderDerived();
+}
+
+/* ---------- 交互 ---------- */
+function toast(msg){
+  var t = document.getElementById('toastBox');
+  t.textContent = msg;
+  t.className = 'toast show';
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(function(){ t.className = 'toast'; }, 2600);
+}
+function onFilter(f){
+  if (FILTERS.indexOf(f) < 0) return;
+  ST.filter = f;
+  save();
+  renderPlants();
+  renderDerived();
+}
+function addPlant(){
+  var fName = document.getElementById('fName');
+  var fCat = document.getElementById('fCat');
+  var fCycle = document.getElementById('fCycle');
+  var fLast = document.getElementById('fLast');
+  var name = String(fName.value || '').trim().slice(0, NAME_MAX);
+  if (!name){ toast('请先填写植物名称（最多 12 字）'); return; }
+  if (ST.plants.length >= MAX_PLANTS){ toast('最多登记 ' + MAX_PLANTS + ' 盆植物，先删掉几盆再加'); return; }
+  var catKey = fCat.value;
+  if (!PLANT_CATS[catKey]){ toast('请选择有效的植物类别'); fCat.value = 'foliage'; return; }
+  var rawC = String(fCycle.value).trim();
+  var cyc = Number(rawC);
+  if (rawC === '' || !isFinite(cyc) || cyc < CYCLE_MIN || cyc > CYCLE_MAX || Math.abs(cyc - Math.round(cyc)) > 1e-9){
+    toast('浇水周期请填 1–90 之间的整数（天）');
+    return;
+  }
+  var last = String(fLast.value || '');
+  if (!parseYMD(last) || last > TODAY){
+    toast('上次浇水日期请填不晚于今天的有效日期（如 ' + TODAY + '）');
+    return;
+  }
+  ST.seq = Math.max(ST.seq || 0, ST.plants.length) + 1;
+  var np = { id: 'p' + ST.seq, name: name, cat: catKey, cycle: Math.round(cyc), last: last, early: 0 };
+  ST.plants.push(np);
+  ST.filter = 'all';
+  save();
+  fName.value = '';
+  fCycle.value = '7';
+  fLast.value = TODAY;
+  renderAll();
+  var next = addDays(last, np.cycle);
+  var dLeft = dayDiff(next, TODAY);
+  toast('已添加「' + name + '」：每 ' + np.cycle + ' 天浇一次 · 下次 ' + dispMD(next) + (dLeft < 0 ? '（已缺水 ' + (-dLeft) + ' 天）' : ''));
+}
+function onPlant(id, key, el){
+  var p = null;
+  ST.plants.forEach(function(x){ if (x.id === id) p = x; });
+  if (!p) return;
+  if (key === 'name'){
+    var v = String(el.value === null || el.value === undefined ? '' : el.value).slice(0, NAME_MAX);
+    if (v !== el.value) el.value = v;
+    p.name = v;
+  } else if (key === 'cat'){
+    if (!PLANT_CATS[el.value]){ toast('请选择有效的植物类别'); el.value = p.cat; return; }
+    p.cat = el.value;
+  } else if (key === 'cycle'){
+    var raw = String(el.value).trim();
+    var n = Number(raw);
+    if (raw === '' || !isFinite(n) || n < CYCLE_MIN || n > CYCLE_MAX || Math.abs(n - Math.round(n)) > 1e-9){
+      toast('浇水周期请填 1–90 之间的整数（天）');
+      el.value = p.cycle;
+      return;
+    }
+    p.cycle = Math.round(n);
+  } else if (key === 'last'){
+    var last = String(el.value || '');
+    if (!parseYMD(last) || last > TODAY){
+      toast('上次浇水日期请填不晚于今天的有效日期（如 ' + TODAY + '）');
+      el.value = p.last;
+      return;
+    }
+    p.last = last;
+    p.early = 0;
+  }
+  save();
+  renderDerived();
+}
+function waterPlant(id){
+  var p = null;
+  ST.plants.forEach(function(x){ if (x.id === id) p = x; });
+  if (!p){ toast('没找到这盆植物'); return; }
+  var nextBefore = addDays(p.last, p.cycle);
+  var dLeft = dayDiff(nextBefore, TODAY);
+  var nm = dispName(p);
+  if (dLeft > 2){
+    p.early = Math.min(EARLY_MAX, (p.early || 0) + 1);
+    p.last = TODAY;
+    save();
+    renderAll();
+    toast('「' + nm + '」还没到浇水日（还剩 ' + dLeft + ' 天）就浇了，容易积水烂根，下次等土干透再浇 ⚠️');
+  } else {
+    p.early = 0;
+    p.last = TODAY;
+    save();
+    renderAll();
+    var next = addDays(TODAY, p.cycle);
+    toast('「' + nm + '」已浇水 ✓ 下次：' + dispMD(next) + '（' + p.cycle + ' 天后）');
+  }
+}
+function delPlant(id){
+  if (ST.plants.length <= 1){ toast('至少留一盆植物吧，删光了就没得提醒了'); return; }
+  var idx = -1;
+  ST.plants.forEach(function(x, i){ if (x.id === id) idx = i; });
+  if (idx < 0){ toast('没找到这盆植物'); return; }
+  var nm = dispName(ST.plants[idx]);
+  ST.plants.splice(idx, 1);
+  ST.plants.forEach(function(x, i){ x.id = 'p' + (i + 1); });
+  ST.seq = ST.plants.length;
+  save();
+  renderAll();
+  toast('已删除「' + nm + '」');
+}
+function fillDemo(){
+  ST = {
+    v: 1, seq: 7, filter: 'all',
+    plants: [
+      { id: 'p1', name: '绿萝', cat: 'foliage', cycle: 7, last: addDays(TODAY, -8), early: 0 },
+      { id: 'p2', name: '姬胧月', cat: 'succulent', cycle: 14, last: addDays(TODAY, -14), early: 0 },
+      { id: 'p3', name: '琴叶榕', cat: 'woody', cycle: 10, last: addDays(TODAY, -9), early: 0 },
+      { id: 'p4', name: '蝴蝶兰', cat: 'orchid', cycle: 7, last: addDays(TODAY, -4), early: 0 },
+      { id: 'p5', name: '薄荷', cat: 'herb', cycle: 3, last: addDays(TODAY, -3), early: 1 },
+      { id: 'p6', name: '龟背竹', cat: 'foliage', cycle: 8, last: addDays(TODAY, -2), early: 0 },
+      { id: 'p7', name: '虹之玉', cat: 'succulent', cycle: 12, last: addDays(TODAY, -15), early: 0 }
+    ]
+  };
+  save();
+  renderAll();
+  var c = computeAll();
+  toast('已填充示例花园：' + c.list.length + ' 盆植物 · 今天该浇 ' + c.due + ' 盆（缺水 ' + c.overdue + ' 盆）· 风险 ' + c.risk + ' 盆');
+}
+function resetAll(){
+  ST = defaultState();
+  save();
+  renderAll();
+  var c = computeAll();
+  toast('已恢复默认：' + c.list.length + ' 盆植物 · 今天该浇 ' + c.due + ' 盆（缺水 ' + c.overdue + ' 盆）');
+}
+
+/* ---------- 导出清单 ---------- */
+function buildReport(){
+  var c = computeAll();
+  var L = [];
+  L.push('🌿 室内绿植浇水养护清单（豆包工作）');
+  L.push('生成日期：' + TODAY);
+  L.push('');
+  L.push('■ 一、今天该浇水（' + c.todays.length + ' 盆）');
+  if (!c.todays.length){
+    L.push('· 今天没有该浇水的植物，继续保持 🌿');
+  } else {
+    c.todays.forEach(function(x){
+      var tag = x.state === 'overdue' ? '缺水 ' + (-x.daysLeft) + ' 天' : '今天该浇';
+      L.push('· [' + tag + '] ' + dispName(x.p) + '（' + x.cat.name + ' · 每 ' + x.p.cycle + ' 天）· 上次 ' + dispMD(x.p.last));
+    });
+  }
+  L.push('');
+  function rState(x){
+    if (x.state === 'overdue') return '已缺水 ' + (-x.daysLeft) + ' 天';
+    if (x.state === 'today') return '今天该浇';
+    return '还有 ' + x.daysLeft + ' 天';
+  }
+  L.push('■ 二、全部植物（' + c.list.length + ' 盆）');
+  CAT_ORDER.forEach(function(k){
+    var cat = PLANT_CATS[k];
+    var items = c.list.filter(function(x){ return x.p.cat === k; });
+    if (!items.length) return;
+    L.push('【' + cat.icon + ' ' + cat.name + '】');
+    items.forEach(function(x){
+      L.push('· ' + dispName(x.p) + '：每 ' + x.p.cycle + ' 天 · 上次 ' + dispMD(x.p.last) + ' · 下次 ' + dispMD(x.next) + ' · ' + rState(x) + ((x.p.early || 0) > 0 ? ' · ⚠️ 最近提前浇过水' : ''));
+    });
+  });
+  L.push('');
+  var risks = [];
+  c.list.forEach(function(x){
+    if (x.state === 'overdue') risks.push('· ' + dispName(x.p) + '：已缺水 ' + (-x.daysLeft) + ' 天，摸一下土干了就赶紧浇透');
+    else if ((x.p.early || 0) > 0) risks.push('· ' + dispName(x.p) + '：最近有提前浇水记录，注意别浇多，等土干透再浇');
+  });
+  L.push('■ 三、需要重点关注（' + risks.length + ' 盆）');
+  if (!risks.length) L.push('· 暂时没有需要重点关注的植物，保持得不错 🌱');
+  else risks.forEach(function(t){ L.push(t); });
+  L.push('');
+  L.push('■ 四、各类植物养护要点');
+  CAT_ORDER.forEach(function(k){
+    var cat = PLANT_CATS[k];
+    L.push('【' + cat.icon + ' ' + cat.name + '】光照：' + cat.light + ' ｜ 浇水：' + cat.water + ' ｜ 忌：' + cat.avoid);
+  });
+  L.push('');
+  L.push('■ 五、小提醒');
+  L.push('· 浇水前先用手指或筷子插进土里 2–3 cm，干了再浇，浇就浇透到盆底出水');
+  L.push('· 托盘里多余的积水 10 分钟内倒掉，避免烂根');
+  L.push('· 刚换盆或新买的植物先缓苗 1 周，别急着浇水和施肥');
+  L.push('· 冬天多数植物生长慢，浇水周期可以比平时拉长 3–5 天');
+  L.push('');
+  L.push('本清单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function copyText(text, okMsg, failMsg){
+  function fallback(){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : failMsg);
+    } catch (e) { toast(failMsg); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    var settled = false;
+    var guard = setTimeout(function(){ if (!settled){ settled = true; fallback(); } }, 600);
+    navigator.clipboard.writeText(text).then(function(){
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
+      toast(okMsg);
+    }).catch(function(){
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
+      fallback();
+    });
+  } else {
+    fallback();
+  }
+}
+function copyReport(){
+  copyText(buildReport(), '养护清单已复制 ✓ 可直接粘贴到微信或备忘录', '复制失败，请改用「导出养护清单 txt」');
+}
+function downloadReport(){
+  var c = computeAll();
+  var text = buildReport();
+  var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '绿植浇水养护清单_' + TODAY + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  toast('已导出养护清单 txt（今天该浇 ' + c.due + ' 盆）');
+}
+
+/* ---------- 启动 ---------- */
+function init(){
+  var raw = null;
+  try { raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { raw = null; }
+  ST = raw;
+  normalize();
+  syncForm();
+  save();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
