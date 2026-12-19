@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每月固定账单缴费看板 · 豆包工作</title>
+<style>
+:root{
+  --brand:#4F46E5; --brand-d:#4338CA; --brand-l:#818CF8; --brand-bg:#EEF2FF; --brand-soft:#E0E7FF;
+  --ink:#1E1B4B; --ink2:#4B5563; --ink3:#6B7280; --line:#E5E7EB; --card:#FFFFFF;
+  --ok:#15803D; --ok-bg:#F0FDF4; --warn:#B45309; --warn-bg:#FEF3C7; --bad:#B91C1C; --bad-bg:#FEF2F2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--brand-bg);color:var(--ink);line-height:1.65;font-size:15px}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13px;color:var(--ink2);gap:8px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+.logo i{display:inline-flex;width:26px;height:26px;border-radius:7px;background:var(--brand);color:#fff;align-items:center;justify-content:center;font-style:normal;font-size:14px}
+.savehint{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--ok)}
+.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-bottom:16px}
+.hcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.badge{display:inline-block;background:var(--brand);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-right:6px}
+.badge.light{background:var(--brand-soft);color:var(--brand-d)}
+h1{font-size:25px;line-height:1.3;margin:10px 0 8px;letter-spacing:-.3px}
+.sub{color:var(--ink2);font-size:14px;margin-bottom:12px}
+.big{font-size:42px;font-weight:800;color:var(--brand-d);letter-spacing:-1px;line-height:1.1}
+.bigsub{color:var(--ink2);font-size:13.5px;margin:4px 0 12px}
+.pbar{height:10px;background:#EEF2FF;border-radius:99px;overflow:hidden;border:1px solid var(--brand-soft)}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand-l),var(--brand));border-radius:99px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--brand);background:var(--brand-bg)}
+.btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.pri:hover{background:var(--brand-d)}
+.btn.ghost{color:var(--ink2)}
+.hright{background:linear-gradient(160deg,#312E81,#4338CA 55%,#6366F1);color:#fff;border:none}
+.hright h3{font-size:17px;margin-bottom:10px}
+.hright ol{list-style:none;display:flex;flex-direction:column;gap:9px}
+.hright li{font-size:13.5px;opacity:.96;padding-left:22px;position:relative}
+.hright li b{display:block;font-size:14px}
+.hright li::before{content:attr(data-n);position:absolute;left:0;top:2px;width:17px;height:17px;border-radius:50%;background:rgba(255,255,255,.25);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.hchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.hchips span{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:3px solid var(--brand)}
+.kpi.green{border-top-color:#16A34A}
+.kpi.amber{border-top-color:#D97706}
+.kpi.slate{border-top-color:#64748B}
+.kpi .lb{font-size:12px;color:var(--ink3);font-weight:600}
+.kpi .vl{font-size:24px;font-weight:800;margin:3px 0 2px;letter-spacing:-.5px;word-break:break-all}
+.kpi .ds{font-size:12px;color:var(--ink2)}
+.alert{background:var(--bad-bg);border:1px solid #FECACA;color:var(--bad);border-radius:12px;padding:11px 14px;font-size:13.5px;font-weight:600;margin-bottom:14px;display:none}
+.alert.show{display:block}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.sechead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.sechead h2{font-size:18px;display:flex;align-items:center;gap:8px}
+.sechead h2 .n{background:var(--brand);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px}
+.sechead .hint{font-size:12.5px;color:var(--ink3)}
+.formrow{display:grid;grid-template-columns:1.3fr 1fr 0.8fr auto;gap:10px;align-items:end}
+.fld label{display:block;font-size:12.5px;color:var(--ink2);font-weight:600;margin-bottom:5px}
+input[type=text],input[type=number],input[type=date],select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14.5px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.seg{display:inline-flex;background:#F3F4F6;border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:none;background:transparent;border-radius:8px;padding:7px 12px;font-size:13.5px;cursor:pointer;color:var(--ink2);font-weight:600}
+.seg button.on{background:var(--brand);color:#fff}
+.catrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.catrow .cl{font-size:12.5px;color:var(--ink2);font-weight:600;margin-right:2px}
+.catbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;color:var(--ink2);font-weight:600}
+.catbtn.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-d)}
+.listhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.listhead .cnt{font-size:12.5px;color:var(--ink3)}
+.bill{display:grid;grid-template-columns:52px 1fr auto auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.bill.paid{background:#F9FAFB;border-color:#E5E7EB}
+.bill.paid .bnm{color:var(--ink3);text-decoration:line-through}
+.bill.over{border-color:#FCA5A5;background:#FFFAFA}
+.daybox{width:50px;height:50px;border-radius:12px;background:var(--brand-bg);border:1px solid var(--brand-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.daybox b{font-size:19px;color:var(--brand-d)}
+.daybox span{font-size:10.5px;color:var(--ink3)}
+.bill.paid .daybox{background:#F3F4F6;border-color:#E5E7EB}
+.bnm{font-weight:700;font-size:15px}
+.bmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:3px;font-size:12px;color:var(--ink2)}
+.ctag{background:var(--brand-bg);color:var(--brand-d);border-radius:999px;padding:1px 8px;font-weight:600;font-size:11.5px}
+.pill{border-radius:999px;padding:1px 9px;font-weight:700;font-size:11.5px}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.today{background:var(--warn-bg);color:var(--warn)}
+.pill.soon{background:var(--brand-bg);color:var(--brand-d)}
+.pill.over{background:var(--bad-bg);color:var(--bad)}
+.bamt{font-size:19px;font-weight:800;letter-spacing:-.3px;text-align:right;white-space:nowrap}
+.bill.paid .bamt{color:var(--ink3)}
+.bact{display:flex;gap:6px;align-items:center}
+.paybtn{border:1px solid var(--brand);background:#fff;color:var(--brand-d);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.paybtn.on{background:var(--ok-bg);border-color:#86EFAC;color:var(--ok)}
+.delbtn{border:1px solid var(--line);background:#fff;color:var(--ink3);border-radius:999px;padding:6px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.delbtn:hover{border-color:#FCA5A5;color:var(--bad)}
+.empty{text-align:center;color:var(--ink3);font-size:13.5px;padding:26px 10px;border:1px dashed var(--line);border-radius:12px}
+.catbars{display:flex;flex-direction:column;gap:10px}
+.cbrow{display:grid;grid-template-columns:120px 1fr 150px;gap:10px;align-items:center;font-size:13px}
+.cbrow .cbn{font-weight:600;color:var(--ink)}
+.cbtrack{height:12px;background:#F3F4F6;border-radius:99px;overflow:hidden}
+.cbtrack i{display:block;height:100%;border-radius:99px}
+.cbval{text-align:right;color:var(--ink2);white-space:nowrap}
+.report{background:#111827;color:#F9FAFB;border-radius:14px;padding:16px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
+.foot{text-align:center;color:var(--ink3);font-size:12.5px;margin-top:22px;line-height:1.9}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#1E1B4B;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;z-index:99;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.formrow{grid-template-columns:1fr 1fr}.bill{grid-template-columns:46px 1fr;row-gap:8px}.bamt{text-align:left}.cbrow{grid-template-columns:96px 1fr 130px}}
+@media (max-width:560px){.formrow{grid-template-columns:1fr}h1{font-size:22px}.big{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo"><i>豆</i>豆包工作 · 每月固定账单缴费看板</div>
+    <div class="savehint">数据只存在本机浏览器 · 换月自动重置「已缴」</div>
+  </div>
+
+  <div class="hero">
+    <div class="hcard">
+      <div><span class="badge">缴费看板</span><span class="badge light">固定支出</span><span class="badge light" id="ymBadge">2026 年 12 月</span></div>
+      <h1>每月固定要交的钱，<br>一眼看完别忘缴</h1>
+      <div class="sub">房租、水电网、话费、宽带、会员、保险……把每一笔的金额和缴费日录进来，今天离哪笔最近、有没有逾期、这个月一共要交多少，全在这张看板里。</div>
+      <div class="big" id="heroBig">¥0</div>
+      <div class="bigsub" id="heroSub">还没有账单：在下面添加第一笔固定支出（房租、宽带、会员……）</div>
+      <div class="pbar"><i id="heroBar" style="width:0%"></i></div>
+      <div class="btns">
+        <button class="btn pri" id="btnDemo">✦ 填充示例</button>
+        <button class="btn ghost" id="btnReset">↺ 恢复默认</button>
+        <button class="btn" id="btnCopy">⧉ 复制本月账单</button>
+        <button class="btn" id="btnExport">⇩ 导出账单 txt</button>
+      </div>
+    </div>
+    <div class="hcard hright">
+      <h3>固定账单不漏缴的 4 个小习惯</h3>
+      <ol>
+        <li data-n="1"><b>大额先缴</b>发薪日第二天就把房租、保费这些大额缴掉，零头不慌。</li>
+        <li data-n="2"><b>缴费日错开</b>5 号、10 号、15 号……别让所有账单挤在同一天。</li>
+        <li data-n="3"><b>订阅每季清一次</b>连续 2 个月没用到的会员，当月就取消。</li>
+        <li data-n="4"><b>月初来点一遍</b>换月后看板自动清空「已缴」，月初逐个打卡。</li>
+      </ol>
+      <div class="hchips"><span>自动算到期天数</span><span>逾期红色提醒</span><span>分类占比条形图</span></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lb">本月应缴合计</div><div class="vl" id="kTotal">¥0</div><div class="ds" id="kTotalS">还没有账单，先在下面添加</div></div>
+    <div class="kpi green"><div class="lb">本月已缴</div><div class="vl" id="kPaid">¥0</div><div class="ds" id="kPaidS">0 / 0 笔</div></div>
+    <div class="kpi amber"><div class="lb">本月待缴</div><div class="vl" id="kLeft">¥0</div><div class="ds" id="kLeftS">0 笔待缴</div></div>
+    <div class="kpi slate"><div class="lb">最近一笔待缴</div><div class="vl" id="kNext">—</div><div class="ds" id="kNextS">先添加账单</div></div>
+  </div>
+
+  <div class="alert" id="alertBox"></div>
+
+  <div class="sec">
+    <div class="sechead">
+      <h2><span class="n">01</span>添加一笔固定账单</h2>
+      <span class="hint">每月固定要交的钱都记进来：名称、金额、每月几号交</span>
+    </div>
+    <div class="formrow">
+      <div class="fld"><label for="bName">账单名称</label><input type="text" id="bName" maxlength="12" placeholder="如 房租"></div>
+      <div class="fld"><label for="bAmount">每月金额（元）</label><input type="number" id="bAmount" min="0" step="0.01" placeholder="如 4500"></div>
+      <div class="fld"><label for="bDay">每月缴费日（1–31 号）</label><input type="number" id="bDay" min="1" max="31" step="1" placeholder="如 5"></div>
+      <div><button class="btn pri" id="btnAdd">+ 添加账单</button></div>
+    </div>
+    <div class="catrow" id="seg-bcat">
+      <span class="cl">分类：</span>
+      <button type="button" class="catbtn on" data-val="home">🏠 房租房贷</button>
+      <button type="button" class="catbtn" data-val="util">💡 水电燃气</button>
+      <button type="button" class="catbtn" data-val="tel">📶 通讯宽带</button>
+      <button type="button" class="catbtn" data-val="ins">🛡️ 保险</button>
+      <button type="button" class="catbtn" data-val="sub">📺 订阅会员</button>
+      <button type="button" class="catbtn" data-val="other">📦 其他</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead">
+      <h2><span class="n">02</span>本月账单明细</h2>
+      <div class="seg" id="seg-filter">
+        <button type="button" data-val="all" class="on">全部 0</button>
+        <button type="button" data-val="todo">待缴 0</button>
+        <button type="button" data-val="paid">已缴 0</button>
+      </div>
+    </div>
+    <div class="listhead"><span class="cnt" id="listInfo">按每月缴费日从早到晚排：0 笔</span></div>
+    <div id="listBox"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead">
+      <h2><span class="n">03</span>钱都花在哪：分类占比</h2>
+      <span class="hint" id="catHint">添加账单后自动生成</span>
+    </div>
+    <div class="catbars" id="catBox"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead">
+      <h2><span class="n">04</span>本月账单（可复制 / 导出）</h2>
+      <span class="hint">发到家庭群，一起对一下这个月要交的钱</span>
+    </div>
+    <div class="report" id="reportPre"></div>
+  </div>
+
+  <div class="foot" id="footLine">
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    豆包工作 · 每月固定账单缴费看板 · 仅作个人记账参考，缴费金额以各账单实际出账为准
+  </div>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+// ===== 数据 =====
+var LS_KEY = 'w179_meiyue_guding_zhangdan_jiaofei_kanban_v1';
+var CATS = [
+  {id:'home', name:'房租房贷', icon:'🏠', color:'#4F46E5'},
+  {id:'util', name:'水电燃气', icon:'💡', color:'#0EA5E9'},
+  {id:'tel',  name:'通讯宽带', icon:'📶', color:'#8B5CF6'},
+  {id:'ins',  name:'保险',     icon:'🛡️', color:'#059669'},
+  {id:'sub',  name:'订阅会员', icon:'📺', color:'#D97706'},
+  {id:'other',name:'其他',     icon:'📦', color:'#64748B'}
+];
+var TIPS = [
+  '发薪日第二天就把房租、保费这些大额账单缴掉，剩下的零头不慌。',
+  '把缴费日分散开：5 号、10 号、15 号……别全挤在月底。',
+  '订阅会员每季度盘一次，连续 2 个月没用就取消。',
+  '换月后看板会自动清空「已缴」标记，记得月初来逐个点一遍。'
+];
+var DEMO_BILLS = [
+  {name:'房租', amount:4500, day:5, cat:'home'},
+  {name:'水电网费', amount:260, day:10, cat:'util'},
+  {name:'手机话费', amount:59, day:15, cat:'tel'},
+  {name:'宽带', amount:80, day:18, cat:'tel'},
+  {name:'视频会员', amount:25, day:20, cat:'sub'},
+  {name:'音乐会员', amount:15, day:22, cat:'sub'},
+  {name:'意外险', amount:39, day:25, cat:'ins'}
+];
+
+// ===== 工具函数 =====
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function pad2(n){return String(n).padStart(2,'0');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function parseNum(v,def){var n=parseFloat(String(v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:def;}
+function curYm(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1);}
+function daysInMonth(y,m){return new Date(y,m,0).getDate();}
+function fmtMoney(n){
+  n=Math.round(Number(n)*100)/100; if(!isFinite(n))n=0;
+  var neg=n<0; n=Math.abs(n);
+  var cents=Math.round(n*100);
+  var s=(cents%100===0)?String(Math.round(cents/100)):(cents/100).toFixed(2);
+  var p=s.split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return (neg?'-':'')+'¥'+p.join('.');
+}
+function catById(id){for(var i=0;i<CATS.length;i++){if(CATS[i].id===id)return CATS[i];}return CATS[CATS.length-1];}
+function billById(id){for(var i=0;i<ST.bills.length;i++){if(ST.bills[i].id===id)return ST.bills[i];}return null;}
+function isPaid(id){return ST.paid.indexOf(id)>=0;}
+
+// ===== 状态 =====
+function defaultState(){return {v:1, ym:curYm(), bills:[], paid:[], bseq:0, filter:'all', bcat:'home'};}
+function normalize(raw){
+  var cur=curYm(); var st=defaultState(); st.ym=cur;
+  if(!raw||typeof raw!=='object')return st;
+  var maxSeq=0, seenName={}, seenId={};
+  if(Array.isArray(raw.bills)){
+    for(var i=0;i<raw.bills.length&&st.bills.length<20;i++){
+      var b=raw.bills[i]; if(!b||typeof b!=='object')continue;
+      var amt=Number(b.amount); if(!isFinite(amt)||amt<0.01||amt>999999)continue;
+      amt=Math.round(amt*100)/100;
+      var dayNum=Number(b.day); if(!isFinite(dayNum)||Math.floor(dayNum)!==dayNum||dayNum<1||dayNum>31)continue;
+      var day=dayNum;
+      var nm=String(b.name==null?'':b.name).trim().slice(0,12); if(!nm)nm='账单 '+(st.bills.length+1);
+      if(seenName[nm])continue; seenName[nm]=1;
+      var id=String(b.id==null?'':b.id); var m=/^b(\d+)$/.exec(id); var seq=m?parseInt(m[1],10):0;
+      if(!id||seenId[id]){seq=maxSeq+1; id='b'+seq;}
+      if(seq>maxSeq)maxSeq=seq;
+      seenId[id]=1;
+      var cat=(function(v){for(var k=0;k<CATS.length;k++){if(CATS[k].id===v)return v;}return 'other';})(b.cat);
+      st.bills.push({id:id, name:nm, amount:amt, day:day, cat:cat});
+    }
+  }
+  var cs=Math.floor(Number(raw.bseq)); if(!isFinite(cs)||cs<0)cs=0;
+  st.bseq=Math.max(cs,maxSeq);
+  if(raw.ym===cur&&Array.isArray(raw.paid)){
+    for(var j=0;j<raw.paid.length;j++){var pid=raw.paid[j]; if(typeof pid==='string'&&seenId[pid]&&st.paid.indexOf(pid)<0)st.paid.push(pid);}
+  }
+  st.filter=(raw.filter==='todo'||raw.filter==='paid')?raw.filter:'all';
+  st.bcat=(function(v){for(var k=0;k<CATS.length;k++){if(CATS[k].id===v)return v;}return 'home';})(raw.bcat);
+  return st;
+}
+function loadRaw(){try{var s=localStorage.getItem(LS_KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(ST));}catch(e){}}
+var ST=normalize(loadRaw());
+
+// ===== 提示条 =====
+var toastTimer=null;
+function toast(msg){var el=document.getElementById('toastBox');if(!el)return;el.textContent=msg;el.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},2600);}
+
+// ===== 计算 =====
+function daysToDue(b){
+  var now=new Date(); var y=now.getFullYear(), m=now.getMonth();
+  var dim=daysInMonth(y,m+1); var dd=Math.min(b.day,dim);
+  var today=new Date(y,m,now.getDate());
+  var target=new Date(y,m,dd);
+  return Math.round((target-today)/86400000);
+}
+function sortedBills(){
+  var arr=ST.bills.slice();
+  arr.sort(function(a,b){return a.day-b.day||b.amount-a.amount||(a.id<b.id?-1:1);});
+  return arr;
+}
+function stats(){
+  var total=0, paidAmt=0, paidCnt=0, todoAmt=0, todoCnt=0, overCnt=0, overAmt=0, unpaid=[];
+  for(var i=0;i<ST.bills.length;i++){
+    var b=ST.bills[i]; total+=b.amount;
+    if(isPaid(b.id)){paidAmt+=b.amount; paidCnt++;}
+    else{todoAmt+=b.amount; todoCnt++; var df=daysToDue(b); if(df<0){overCnt++; overAmt+=b.amount;} unpaid.push({b:b, df:df});}
+  }
+  var pct=total>0?Math.round(paidAmt/total*100):0;
+  var due=unpaid.length?Math.round(total/31*30)/30:0;
+  return {total:total, paidAmt:paidAmt, paidCnt:paidCnt, todoAmt:todoAmt, todoCnt:todoCnt, overCnt:overCnt, overAmt:overAmt, unpaid:unpaid, pct:pct, avgDay:total>0?Math.round(total/30):0};
+}
+function nextDue(){
+  var st=stats(); if(!st.unpaid.length)return null;
+  var up=[], over=[];
+  for(var i=0;i<st.unpaid.length;i++){ if(st.unpaid[i].df>=0)up.push(st.unpaid[i]); else over.push(st.unpaid[i]); }
+  if(up.length){up.sort(function(a,b){return a.df-b.df||a.b.day-b.b.day;}); return up[0];}
+  over.sort(function(a,b){return b.df-a.df;});
+  return over[0];
+}
+function dueText(df){
+  if(df===0)return '今天到期';
+  if(df>0)return '还有 '+df+' 天';
+  return '已过 '+(-df)+' 天';
+}
+function billStatus(b){
+  if(isPaid(b.id))return {cls:'ok', txt:'已缴 ✓'};
+  var df=daysToDue(b);
+  if(df===0)return {cls:'today', txt:'今天到期', df:df};
+  if(df>0)return {cls:'soon', txt:'还有 '+df+' 天', df:df};
+  return {cls:'over', txt:'已过 '+(-df)+' 天', df:df};
+}
+
+// ===== 渲染 =====
+function renderHero(){
+  var s=stats();
+  document.getElementById('ymBadge').textContent=ST.ym.slice(0,4)+' 年 '+parseInt(ST.ym.slice(5),10)+' 月';
+  document.getElementById('heroBig').textContent=fmtMoney(s.total);
+  document.getElementById('heroBar').style.width=s.pct+'%';
+  var sub='';
+  if(ST.bills.length===0)sub='还没有账单：在下面添加第一笔固定支出（房租、宽带、会员……）';
+  else if(s.todoCnt===0)sub='本月 '+ST.bills.length+' 笔固定支出全部缴清 ✓ 合计 '+fmtMoney(s.total);
+  else{
+    var nd=nextDue();
+    sub='本月 '+ST.bills.length+' 笔固定支出 · 已缴 '+s.paidCnt+' 笔 · 待缴 '+s.todoCnt+' 笔 · 最近：'+nd.b.name+'（'+dueText(nd.df)+'）';
+    if(s.overCnt>0)sub+=' · 逾期 '+s.overCnt+' 笔';
+  }
+  document.getElementById('heroSub').textContent=sub;
+}
+function renderKPI(){
+  var s=stats();
+  document.getElementById('kTotal').textContent=fmtMoney(s.total);
+  document.getElementById('kTotalS').textContent=ST.bills.length? (ST.bills.length+' 笔固定支出 · 平均每天 '+fmtMoney(s.avgDay)) : '还没有账单，先在下面添加';
+  document.getElementById('kPaid').textContent=fmtMoney(s.paidAmt);
+  document.getElementById('kPaidS').textContent=s.paidCnt+' / '+ST.bills.length+' 笔 · 已缴 '+s.pct+'%';
+  document.getElementById('kLeft').textContent=fmtMoney(s.todoAmt);
+  document.getElementById('kLeftS').textContent=s.todoCnt? (s.todoCnt+' 笔待缴'+(s.overCnt?(' · 其中 '+s.overCnt+' 笔已逾期'):'')) : (ST.bills.length? '本月全部缴清 🎉' : '0 笔待缴');
+  var nd=nextDue();
+  if(!nd){document.getElementById('kNext').textContent=(ST.bills.length?'全部缴清 🎉':'—');document.getElementById('kNextS').textContent=(ST.bills.length?'本月没有待缴账单了':'先添加账单');}
+  else{document.getElementById('kNext').textContent=nd.b.name;document.getElementById('kNextS').textContent='每月 '+nd.b.day+' 号 · '+dueText(nd.df)+' · '+fmtMoney(nd.b.amount);}
+}
+function renderAlert(){
+  var el=document.getElementById('alertBox'); if(!el)return;
+  var s=stats(); var list=[];
+  for(var i=0;i<s.unpaid.length;i++){var u=s.unpaid[i]; if(u.df<0)list.push(u.b.name+'（每月 '+u.b.day+' 号，已过 '+(-u.df)+' 天）');}
+  if(list.length){el.textContent='⚠️ 有 '+list.length+' 笔已过缴费日还没缴：'+list.join('、')+'，尽快处理免得影响征信或断网。';el.classList.add('show');}
+  else{el.textContent='';el.classList.remove('show');}
+}
+function renderFilter(){
+  var wrap=document.getElementById('seg-filter'); if(!wrap)return;
+  var s=stats(); var n=ST.bills.length;
+  var bs=wrap.querySelectorAll('button');
+  for(var i=0;i<bs.length;i++){
+    var v=bs[i].getAttribute('data-val');
+    bs[i].classList.toggle('on', v===ST.filter);
+    if(v==='all')bs[i].textContent='全部 '+n;
+    else if(v==='todo')bs[i].textContent='待缴 '+s.todoCnt;
+    else bs[i].textContent='已缴 '+s.paidCnt;
+  }
+}
+function renderList(){
+  renderFilter();
+  var box=document.getElementById('listBox'); if(!box)return;
+  var arr=sortedBills(); var html=''; var shown=0;
+  if(arr.length===0){
+    box.innerHTML='<div class="empty">还没有账单：在上面填「账单名称、金额、每月几号」，点「+ 添加账单」。</div>';
+    document.getElementById('listInfo').textContent='按每月缴费日从早到晚排：0 笔';
+    return;
+  }
+  for(var i=0;i<arr.length;i++){
+    var b=arr[i]; var paid=isPaid(b.id); var st=billStatus(b);
+    if(ST.filter==='todo'&&paid)continue;
+    if(ST.filter==='paid'&&!paid)continue;
+    shown++;
+    var c=catById(b.cat);
+    html+='<div class="bill'+(paid?' paid':'')+(st.cls==='over'?' over':'')+'" id="bill_'+b.id+'">';
+    html+='<div class="daybox"><b>'+b.day+'</b><span>号缴</span></div>';
+    html+='<div><div class="bnm">'+esc(b.name)+'</div><div class="bmeta"><span class="ctag">'+c.icon+' '+esc(c.name)+'</span><span>每月 '+b.day+' 号</span><span class="pill '+st.cls+'">'+st.txt+'</span></div></div>';
+    html+='<div class="bamt">'+fmtMoney(b.amount)+'</div>';
+    html+='<div class="bact"><button type="button" class="paybtn'+(paid?' on':'')+'" id="btnPay_'+b.id+'" onclick="togglePaid(\''+b.id+'\')">'+(paid?'已缴 ✓':'记一笔已缴')+'</button><button type="button" class="delbtn" id="btnDel_'+b.id+'" onclick="delBill(\''+b.id+'\')">删除</button></div>';
+    html+='</div>';
+  }
+  if(shown===0)html='<div class="empty">这个筛选下没有账单：切回「全部」看看吧。</div>';
+  box.innerHTML=html;
+  document.getElementById('listInfo').textContent='按每月缴费日从早到晚排：'+(ST.filter==='all'?('共 '+arr.length+' 笔'):('显示 '+shown+' / '+arr.length+' 笔'));
+}
+function renderCats(){
+  var box=document.getElementById('catBox'); if(!box)return;
+  var hint=document.getElementById('catHint');
+  var s=stats();
+  if(ST.bills.length===0){box.innerHTML='<div class="empty">添加账单后自动生成分类占比</div>';hint.textContent='添加账单后自动生成';return;}
+  var map={}, maxAmt=0, maxBill=null;
+  for(var i=0;i<ST.bills.length;i++){
+    var b=ST.bills[i]; if(!map[b.cat])map[b.cat]={amt:0,cnt:0}; map[b.cat].amt+=b.amount; map[b.cat].cnt++;
+    if(b.amount>maxAmt){maxAmt=b.amount;maxBill=b;}
+  }
+  var arr=[]; for(var k in map){if(map.hasOwnProperty(k))arr.push({cat:k,amt:map[k].amt,cnt:map[k].cnt});}
+  arr.sort(function(a,b){return b.amt-a.amt;});
+  var html='';
+  for(var j=0;j<arr.length;j++){
+    var c=catById(arr[j].cat); var pct=s.total>0?Math.round(arr[j].amt/s.total*100):0;
+    html+='<div class="cbrow" id="cb_'+c.id+'"><div class="cbn">'+c.icon+' '+esc(c.name)+'</div><div class="cbtrack"><i style="width:'+pct+'%;background:'+c.color+'"></i></div><div class="cbval">'+fmtMoney(arr[j].amt)+' · '+pct+'% · '+arr[j].cnt+' 笔</div></div>';
+  }
+  box.innerHTML=html;
+  hint.textContent='最大单笔：'+(maxBill?maxBill.name+' '+fmtMoney(maxBill.amount)+'（占 '+(s.total>0?Math.round(maxBill.amount/s.total*100):0)+'%）':'—');
+}
+
+// ===== 报告 =====
+function buildReport(){
+  var s=stats(); var L=[];
+  L.push('🧾 每月固定账单缴费看板（豆包工作）');
+  L.push('月份：'+ST.ym+'（生成日期：'+todayStr()+'）');
+  L.push('');
+  L.push('一、本月概览');
+  L.push('· 应缴合计：'+fmtMoney(s.total)+'（'+ST.bills.length+' 笔）');
+  L.push('· 已缴：'+fmtMoney(s.paidAmt)+'（'+s.paidCnt+' 笔 · '+s.pct+'%）');
+  L.push('· 待缴：'+fmtMoney(s.todoAmt)+'（'+s.todoCnt+' 笔）');
+  var nd=nextDue();
+  if(nd)L.push('· 最近待缴：'+nd.b.name+' '+fmtMoney(nd.b.amount)+'（每月 '+nd.b.day+' 号 · '+dueText(nd.df)+'）');
+  else L.push('· 最近待缴：'+(ST.bills.length?'无，本月全部缴清':'暂无账单'));
+  if(s.overCnt>0){
+    var ovs=[]; for(var o=0;o<s.unpaid.length;o++){if(s.unpaid[o].df<0)ovs.push(s.unpaid[o].b.name+'（已过 '+(-s.unpaid[o].df)+' 天）');}
+    L.push('· 逾期提醒：'+ovs.join('、'));
+  }
+  L.push('');
+  L.push('二、账单明细（按缴费日排序）');
+  if(ST.bills.length===0)L.push('· 暂无账单');
+  var arr=sortedBills();
+  for(var i=0;i<arr.length;i++){
+    var b=arr[i]; var st=billStatus(b); var c=catById(b.cat);
+    L.push('· ['+(isPaid(b.id)?'✓':' ')+'] '+b.day+' 号 · '+b.name+' · '+c.name+' · '+fmtMoney(b.amount)+' · '+st.txt);
+  }
+  L.push('');
+  L.push('三、分类占比');
+  if(ST.bills.length===0)L.push('· 暂无数据');
+  else{
+    var map={}; for(var k=0;k<ST.bills.length;k++){var bb=ST.bills[k]; if(!map[bb.cat])map[bb.cat]={amt:0,cnt:0}; map[bb.cat].amt+=bb.amount; map[bb.cat].cnt++;}
+    var ca=[]; for(var kk in map){if(map.hasOwnProperty(kk))ca.push({cat:kk,amt:map[kk].amt,cnt:map[kk].cnt});}
+    ca.sort(function(a,b){return b.amt-a.amt;});
+    for(var j=0;j<ca.length;j++){
+      var cc=catById(ca[j].cat);
+      L.push('· '+cc.name+'：'+fmtMoney(ca[j].amt)+'（'+(s.total>0?Math.round(ca[j].amt/s.total*100):0)+'%）· '+ca[j].cnt+' 笔');
+    }
+  }
+  L.push('');
+  L.push('四、省心建议');
+  for(var t=0;t<TIPS.length;t++){L.push((t+1)+'. '+TIPS[t]);}
+  L.push('');
+  L.push('本账单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function renderReport(){
+  var el=document.getElementById('reportPre'); if(el)el.textContent=buildReport();
+}
+
+// ===== 导出 / 复制 =====
+function downloadText(name,text){
+  var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){try{document.body.removeChild(a);URL.revokeObjectURL(url);}catch(e){}},200);
+}
+function exportTxt(){
+  var s=stats();
+  downloadText('每月固定账单_'+ST.ym+'.txt',buildReport());
+  toast('已导出账单 txt（'+ST.bills.length+' 笔 · 待缴 '+fmtMoney(s.todoAmt)+'）');
+}
+function legacyCopy(text){
+  try{
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    var ok=document.execCommand('copy'); document.body.removeChild(ta); return ok;
+  }catch(e){return false;}
+}
+function copyText(text,cb){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    try{navigator.clipboard.writeText(text).then(function(){if(cb)cb(true);},function(){if(cb)cb(legacyCopy(text));});return;}catch(e){}
+  }
+  if(cb)cb(legacyCopy(text));
+}
+function copyPlan(){
+  copyText(buildReport(),function(ok){
+    toast(ok?'本月账单已复制 ✓ 可直接粘贴到家庭群，一起对一下这个月要交的钱':'复制失败，请改用「导出账单 txt」');
+  });
+}
+
+// ===== 表单与操作 =====
+function syncForm(){
+  var bs=document.querySelectorAll('#seg-bcat button');
+  for(var i=0;i<bs.length;i++){bs[i].classList.toggle('on', bs[i].getAttribute('data-val')===ST.bcat);}
+}
+function onBCat(val){
+  for(var k=0;k<CATS.length;k++){if(CATS[k].id===val){ST.bcat=val;break;}}
+  save(); syncForm();
+}
+function addBill(){
+  var nEl=document.getElementById('bName'), aEl=document.getElementById('bAmount'), dEl=document.getElementById('bDay');
+  var name=String(nEl&&nEl.value!=null?nEl.value:'').trim();
+  if(!name||name.length>12){toast('请填写账单名称（1–12 个字），如「房租」');return;}
+  var amt=parseNum(aEl?aEl.value:'',NaN);
+  if(!isFinite(amt)||amt<0.01||amt>999999){toast('金额请填 0.01–999999 之间的数字（元 / 每月）');return;}
+  amt=Math.round(amt*100)/100;
+  var dayRaw=String(dEl&&dEl.value!=null?dEl.value:'').trim();
+  var day=Number(dayRaw);
+  if(dayRaw===''||!isFinite(day)||Math.floor(day)!==day||day<1||day>31){toast('缴费日请填 1–31 之间的整数（每月几号）');return;}
+  for(var i=0;i<ST.bills.length;i++){if(ST.bills[i].name===name){toast('已经有叫「'+name+'」的账单了，换个名称区分一下');return;}}
+  if(ST.bills.length>=20){toast('最多记 20 笔固定账单，先删掉几笔再加');return;}
+  ST.bseq++;
+  var bill={id:'b'+ST.bseq, name:name, amount:amt, day:day, cat:ST.bcat};
+  ST.bills.push(bill);
+  if(nEl)nEl.value=''; if(aEl)aEl.value=''; if(dEl)dEl.value='';
+  save(); renderAll();
+  var df=daysToDue(bill);
+  toast('已添加「'+name+'」· '+fmtMoney(amt)+' · 每月 '+day+' 号 · '+catById(bill.cat).name+'（'+dueText(df)+'）');
+}
+function delBill(id){
+  var b=billById(id); if(!b)return;
+  ST.bills=ST.bills.filter(function(x){return x.id!==id;});
+  ST.paid=ST.paid.filter(function(x){return x!==id;});
+  save(); renderAll();
+  toast('已删除账单「'+b.name+'」');
+}
+function togglePaid(id){
+  var b=billById(id); if(!b)return;
+  var idx=ST.paid.indexOf(id);
+  if(idx>=0){ST.paid.splice(idx,1); toast('已撤销：'+b.name+' 本月改为待缴');}
+  else{ST.paid.push(id); toast('已缴：'+b.name+' '+fmtMoney(b.amount)+' ✓');}
+  save(); renderAll();
+}
+function onFilter(val){
+  if(val!=='all'&&val!=='todo'&&val!=='paid')return;
+  ST.filter=val; save(); renderList();
+}
+
+// ===== 示例 / 重置 =====
+function fillDemo(){
+  ST=defaultState();
+  ST.bills=[]; ST.bseq=0;
+  for(var i=0;i<DEMO_BILLS.length;i++){
+    var d=DEMO_BILLS[i]; ST.bseq++;
+    ST.bills.push({id:'b'+ST.bseq, name:d.name, amount:d.amount, day:d.day, cat:d.cat});
+  }
+  ST.paid=['b1','b2','b3']; ST.filter='all'; ST.bcat='home';
+  save(); renderAll();
+  toast('已填充示例：'+ST.bills.length+' 笔固定账单 · 合计 '+fmtMoney(stats().total)+' · 已缴 3 笔');
+}
+function resetAll(){
+  ST=defaultState();
+  save(); renderAll();
+  toast('已恢复默认：0 笔账单 · 本月待缴 ¥0');
+}
+
+// ===== 总渲染 =====
+function renderAll(){
+  syncForm();
+  renderHero();
+  renderKPI();
+  renderAlert();
+  renderList();
+  renderCats();
+  renderReport();
+}
+function init(){
+  ST=normalize(loadRaw());
+  save();
+  renderAll();
+
+  var b=document.getElementById('btnDemo'); if(b)b.addEventListener('click',fillDemo);
+  b=document.getElementById('btnReset'); if(b)b.addEventListener('click',resetAll);
+  b=document.getElementById('btnCopy'); if(b)b.addEventListener('click',copyPlan);
+  b=document.getElementById('btnExport'); if(b)b.addEventListener('click',exportTxt);
+  b=document.getElementById('btnAdd'); if(b)b.addEventListener('click',addBill);
+
+  var cats=document.querySelectorAll('#seg-bcat button');
+  for(var i=0;i<cats.length;i++){(function(btn){btn.addEventListener('click',function(){onBCat(btn.getAttribute('data-val'));});})(cats[i]);}
+
+  var fs=document.querySelectorAll('#seg-filter button');
+  for(var j=0;j<fs.length;j++){(function(btn){btn.addEventListener('click',function(){onFilter(btn.getAttribute('data-val'));});})(fs[j]);}
+
+  var nEl=document.getElementById('bName');
+  if(nEl)nEl.addEventListener('keydown',function(e){if(e.key==='Enter')addBill();});
+}
+init();
+</script>
+</body>
+</html>
