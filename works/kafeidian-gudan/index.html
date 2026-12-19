@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>咖啡店主 · 出杯与原材料工作台 · 豆有绝活</title>
+<style>
+:root{--bg:#f7f1e8;--card:#fffdf9;--line:#e6d9c6;--ink:#3b2a1d;--sub:#93806c;--coffee:#6b4428;--coffee2:#a8794f;--cream:#f3e8d8;--red:#c4493c;--red2:#fbe9e6;--warn:#c2841c;--warn2:#fdf3de;--ok:#3f8a5c;--ok2:#e6f4ea}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:13px}
+.kick{color:var(--coffee2);font-weight:800;letter-spacing:2.5px;font-size:12px}
+h1{margin:4px 0;font-size:30px;font-weight:750}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 15px;text-align:center;min-width:92px}
+.st b{display:block;font-size:21px;font-family:ui-monospace,Menlo,monospace;color:var(--coffee)}
+.st span{font-size:11.5px;color:var(--sub)}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}
+@media(max-width:920px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:12px}
+.card h2{margin:0 0 9px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--coffee2);display:inline-block}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+.drink{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:8px;background:#fcf8f2;flex-wrap:wrap}
+.drink .ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#6b4428,#c79060);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex:none}
+.drink .info{flex:1;min-width:150px}
+.drink .nm{font-weight:750}
+.drink .rc{color:var(--sub);font-size:12px}
+.drink .nums{text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--sub);min-width:96px}
+.drink .nums b{color:var(--coffee);font-size:14px}
+.sale{display:flex;align-items:center;gap:4px}
+.sale button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--coffee);font-weight:800;cursor:pointer;font-size:14px;padding:0}
+.sale input{width:42px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 2px;font:inherit;font-size:13px;font-weight:700}
+.stock{display:flex;align-items:center;gap:8px;border-bottom:1px dashed var(--line);padding:7px 2px;font-size:13px;flex-wrap:wrap}
+.stock:last-child{border:0}
+.stock .sn{font-weight:700;width:72px}
+.stock input{width:70px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 6px;font:inherit;font-size:12.5px}
+.stock .use{color:var(--sub);font-size:12px;flex:1;min-width:110px}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700}
+.pill.ok{background:var(--ok2);color:var(--ok)}.pill.warn{background:var(--warn2);color:var(--warn)}.pill.bad{background:var(--red2);color:var(--red)}
+.total{border-top:2px solid var(--line);margin-top:8px;padding-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13px}
+.total b{font-family:ui-monospace,Menlo,monospace}
+.alerts{display:flex;flex-direction:column;gap:6px}
+.alert{padding:7px 10px;border-radius:9px;font-size:12.5px}
+.alert.bad{background:var(--red2);color:#8f2c22;border:1px solid #f0c3bd}
+.alert.warn{background:var(--warn2);color:#8a5d10;border:1px solid #f0d9a8}
+.alert.ok{background:var(--ok2);color:#2c6442;border:1px solid #bfe0cb}
+button.ghost{background:transparent;color:var(--coffee);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:12.5px}
+button.ghost.sm{padding:3px 8px;font-size:11.5px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#3b2a1d;color:#fff;padding:7px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-size:12.5px}
+.toast.show{opacity:1}
+footer{text-align:center;color:var(--sub);font-size:12px;margin-top:20px}
+footer b{color:var(--coffee)}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div><div class="kick">ESPRESSO BAR · CUP & INVENTORY</div><h1>出杯与原材料工作台</h1>
+      <p>今天卖了多少杯，用了多少豆子多少奶，剩下够不够明天——一杯一杯算清楚。</p></div>
+    <div class="stats">
+      <div class="st"><b id="s-cups">0</b><span>今日杯数</span></div>
+      <div class="st"><b id="s-rev">¥0</b><span>今日营收</span></div>
+      <div class="st"><b id="s-margin">¥0</b><span>今日毛利</span></div>
+      <div class="st"><b id="s-left">0</b><span>豆子还能做(杯)</span></div>
+    </div>
+  </div>
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>饮品配方卡 & 今日出杯 <small>点 +/- 记杯数，成本毛利实时算</small></h2>
+        <div id="drinks"></div>
+        <div class="total" id="totals"></div>
+        <div style="margin-top:8px"><button class="ghost sm" onclick="resetSales()">今日杯数清零</button> <button class="ghost sm" onclick="resetDemo()">恢复演示数据</button></div>
+      </div>
+      <div class="card">
+        <h2>今日原料消耗（按出杯自动换算）</h2>
+        <div id="usage"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>原料库存 <small>改库存数字自动重算预警</small></h2>
+        <div id="stocks"></div>
+        <div style="margin-top:6px;font-size:12px;color:var(--sub)">预警逻辑：还能撑 &lt;1 天=红（明天不够卖），&lt;3 天=黄，其余=绿。</div>
+      </div>
+      <div class="card">
+        <h2>库存预警 & 采购建议</h2>
+        <div class="alerts" id="alerts"></div>
+      </div>
+      <div class="card">
+        <h2>单杯毛利排行</h2>
+        <div id="rank" style="font-size:13px"></div>
+      </div>
+    </div>
+  </div>
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 · 数据保存在本机浏览器</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const K="coffee_bar_v1";
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1400)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]))}
+// 配方单位：豆 g / 奶 ml / 椰乳 ml / 糖浆 g / 杯 个
+const DEMO={
+ drinks:[
+  {id:"amer",name:"美式",icon:"☕",price:22,beans:18,milk:0,coconut:0,syrup:0,cup:1,sales:38},
+  {id:"latte",name:"拿铁",icon:"🥛",price:28,beans:18,milk:200,coconut:0,syrup:0,cup:1,sales:52},
+  {id:"coco",name:"生椰拿铁",icon:"🥥",price:32,beans:18,milk:80,coconut:120,syrup:8,cup:1,sales:41},
+  {id:"flat",name:"澳白",icon:"🤍",price:30,beans:20,milk:140,coconut:0,syrup:0,cup:1,sales:17},
+  {id:"osman",name:"桂花拿铁",icon:"🌼",price:34,beans:18,milk:180,coconut:0,syrup:22,cup:1,sales:12}
+ ],
+ stock:{beans:1500,milk:9500,coconut:2800,syrup:480,cup:180}, // g / ml / ml / g / 个
+ price:{beans:0.22,milk:0.012,coconut:0.03,syrup:0.04,cup:0.45} // 每 g / ml / ml / g / 个 成本（元）
+};
+let S=JSON.parse(localStorage.getItem(K)||"null")||JSON.parse(JSON.stringify(DEMO));
+function save(){localStorage.setItem(K,JSON.stringify(S))}
+function costOf(d){return d.beans*S.price.beans+d.milk*S.price.milk+d.coconut*S.price.coconut+d.syrup*S.price.syrup+d.cup*S.price.cup}
+function renderDrinks(){
+  const box=document.getElementById("drinks");box.innerHTML="";
+  S.drinks.forEach((d,i)=>{
+    const c=costOf(d),profit=d.price-c,rate=d.price?Math.round(profit/d.price*100):0;
+    const el=document.createElement("div");el.className="drink";
+    el.innerHTML=`<div class="ic">${d.icon||"☕"}</div><div class="info"><div class="nm">${esc(d.name)}</div>
+      <div class="rc">豆 ${d.beans}g${d.milk?" · 奶 "+d.milk+"ml":""}${d.coconut?" · 椰乳 "+d.coconut+"ml":""}${d.syrup?" · 糖浆 "+d.syrup+"g":""} · 杯 1 个</div></div>
+      <div class="nums">成本 <b>¥${c.toFixed(2)}</b><br>毛利 <b>¥${profit.toFixed(2)}</b> (${rate}%)</div>
+      <div class="nos" style="font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:16px">¥${d.price}</div>
+      <div class="sale"><button onclick="inc(${i},-1)">−</button><input type="number" min="0" value="${d.sales}" onchange="setSale(${i},this.value)"><button onclick="inc(${i},1)">+</button></div>`;
+    box.appendChild(el);
+  });
+}
+function inc(i,d){S.drinks[i].sales=Math.max(0,(Number(S.drinks[i].sales)||0)+d);save();renderAll()}
+function setSale(i,v){S.drinks[i].sales=Math.max(0,Number(v)||0);save();renderAll()}
+function totals(){
+  let cups=0,rev=0,cost=0;
+  S.drinks.forEach(d=>{const n=Number(d.sales)||0;cups+=n;rev+=n*d.price;cost+=n*costOf(d)});
+  return {cups,rev,cost,margin:rev-cost};
+}
+function usage(){
+  const u={beans:0,milk:0,coconut:0,syrup:0,cup:0};
+  S.drinks.forEach(d=>{const n=Number(d.sales)||0;u.beans+=n*d.beans;u.milk+=n*d.milk;u.coconut+=n*d.coconut;u.syrup+=n*d.syrup;u.cup+=n*d.cup});
+  return u;
+}
+function renderUsage(){
+  const u=usage();const box=document.getElementById("usage");
+  const rows=[["咖啡豆","beans","g",1],["牛奶","milk","ml",1000],["椰乳","coconut","ml",1000],["糖浆","syrup","g",1],["杯子","cup","个",1]];
+  box.innerHTML=rows.map(([nm,k,unit,div])=>{
+    const left=S.stock[k]-u[k];const fmt=v=>div>1?(v/div).toFixed(2)+" L":Math.round(v)+" "+unit;
+    return `<div class="stock" style="border:0;padding:4px 2px"><span class="sn">${nm}</span><span class="use">今日用掉 <b>${fmt(u[k])}</b> · 库存剩 ${fmt(left)}</span></div>`;
+  }).join("");
+}
+function renderStocks(){
+  const u=usage();const box=document.getElementById("stocks");box.innerHTML="";
+  const rows=[["咖啡豆","beans","g",150],["牛奶","milk","ml",1000],["椰乳","coconut","ml",500],["糖浆","syrup","g",100],["杯子","cup","个",50]];
+  rows.forEach(([nm,k,unit,step])=>{
+    const left=Math.max(0,S.stock[k]-u[k]);
+    // 按今天用量估算还能撑几天（若今日还没销量，按每杯均值粗估）
+    const perDay=u[k]>0?u[k]:S.drinks.reduce((a,d)=>a+(Number(d.sales)||0)*d[k],0)||1;
+    const days=left/perDay;
+    const cls=days<1?"bad":days<3?"warn":"ok";
+    const clsTxt=days<1?"明天不够卖":days<3?"快用完了":"充足";
+    const el=document.createElement("div");el.className="stock";
+    el.innerHTML=`<span class="sn">${nm}</span><input type="number" step="${step}" value="${S.stock[k]}" onchange="setStock('${k}',this.value)"><span class="use">剩余可撑 <b>${days.toFixed(1)}</b> 天<span class="pill ${cls}" style="margin-left:6px">${clsTxt}</span></span>`;
+    box.appendChild(el);
+  });
+}
+function setStock(k,v){S.stock[k]=Math.max(0,Number(v)||0);save();renderAll()}
+function renderAlerts(){
+  const u=usage();const box=document.getElementById("alerts");let html="";
+  const rows=[["咖啡豆","beans","g","包(1kg)"],["牛奶","milk","ml","箱(12L)"],["椰乳","coconut","ml","箱(12L)"],["糖浆","syrup","g","瓶(1kg)"],["杯子","cup","个","包(50个)"]];
+  let any=false;
+  rows.forEach(([nm,k,unit,pack])=>{
+    const left=Math.max(0,S.stock[k]-u[k]);
+    const perDay=u[k]>0?u[k]:1;
+    const days=left/perDay;
+    if(days<3){any=true;const cls=days<1?"bad":"warn";
+      box.innerHTML+=`<div class="alert ${cls}">${days<1?"🔴":"🟠"} <b>${nm}</b> 还能撑 ${days.toFixed(1)} 天（剩 ${Math.round(k==="milk"||k==="coconut"?left/1000:left)} ${k==="milk"||k==="coconut"?"L":unit}），建议今天补货。</div>`;
+    }
+  });
+  if(!any) box.innerHTML=`<div class="alert ok">🟢 所有原料都能撑 3 天以上，明天正常出杯没问题。</div>`;
+}
+function renderRank(){
+  const arr=S.drinks.map(d=>({name:d.name,profit:d.price-costOf(d),rate:Math.round((d.price-costOf(d))/d.price*100),sales:Number(d.sales)||0})).sort((a,b)=>b.profit-a.profit);
+  document.getElementById("rank").innerHTML=arr.map((x,i)=>`<div style="display:flex;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)"><span style="width:18px;color:var(--sub)">${i+1}</span><span style="flex:1">${esc(x.name)}</span><span style="font-family:ui-monospace,Menlo,monospace">毛利 <b>¥${x.profit.toFixed(1)}</b> / ${x.rate}%</span><span style="color:var(--sub);font-family:ui-monospace,Menlo,monospace;width:60px;text-align:right">×${x.sales}</span></div>`).join("");
+}
+function renderTotals(){
+  const t=totals();const u=usage();
+  document.getElementById("s-cups").textContent=t.cups;
+  document.getElementById("s-rev").textContent="¥"+t.rev;
+  document.getElementById("s-margin").textContent="¥"+Math.round(t.margin);
+  const beanLeft=Math.max(0,S.stock.beans-u.beans);
+  const avgBeans=S.drinks.reduce((a,d)=>a+(Number(d.sales)||0)*d.beans,0)/Math.max(1,t.cups)||18;
+  document.getElementById("s-left").textContent=Math.floor(beanLeft/avgBeans);
+  document.getElementById("totals").innerHTML=`<span>今日杯数 <b>${t.cups}</b> 杯</span><span>营收 <b>¥${t.rev}</b></span><span>原料成本 <b>¥${t.cost.toFixed(1)}</b></span><span>毛利 <b style="color:var(--ok)">¥${t.margin.toFixed(1)}</b>（${t.rev?Math.round(t.margin/t.rev*100):0}%）</span>`;
+}
+function resetSales(){if(!confirm("把今日杯数全部清零？"))return;S.drinks.forEach(d=>d.sales=0);save();renderAll();toast("今日杯数已清零")}
+function resetDemo(){S=JSON.parse(JSON.stringify(DEMO));save();renderAll();toast("已恢复演示数据")}
+function renderAll(){renderDrinks();renderUsage();renderStocks();renderAlerts();renderRank();renderTotals()}
+renderAll();
+</script></body></html>
