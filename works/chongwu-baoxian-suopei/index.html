@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宠物就医理赔材料清单器 · 看病花了多少能报多少 · 豆有绝活</title>
+<style>
+:root{--bg:#f2f8fd;--card:#ffffff;--line:#d6e6f5;--blue:#2f7fd4;--blue2:#7db6ec;--blue3:#e6f1fc;--ink:#1f3247;--sub:#7b93a9;--ok:#1f9b72;--ok2:#e3f5ee;--warn:#c98b1c;--warn2:#fbf2dd;--red:#d25555;--red2:#fce8e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;background-image:radial-gradient(circle at 12% 8%,rgba(125,182,236,.16) 0 26px,transparent 27px),radial-gradient(circle at 92% 30%,rgba(125,182,236,.12) 0 18px,transparent 19px)}
+.wrap{max-width:1220px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--blue);padding-bottom:12px}
+.kick{color:var(--blue);font-weight:800;letter-spacing:3px;font-size:12px}
+h1{margin:4px 0;font-size:30px;font-weight:800;color:#174a85}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:9px;padding:6px 12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button.p{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}
+@media(max-width:940px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(47,127,212,.05)}
+.card h2{margin:0 0 10px;font-size:15px;color:#174a85;display:flex;align-items:center;gap:8px}
+.card h2:before{content:"🐾";font-size:14px}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 4px;border-bottom:1px dashed var(--line);text-align:left}
+th{color:var(--sub);font-size:11.5px;font-weight:600}
+td.num,th.num{text-align:right;font-family:ui-monospace,Menlo,monospace}
+td input[type=text],td input[type=number],td select{width:100%;border:1px solid var(--line);border-radius:7px;padding:4px 6px;font:inherit;font-size:12.5px;background:#fbfdff;outline:none;color:var(--ink)}
+td input[type=number]{text-align:right;font-weight:700}
+td.c{text-align:center}
+.inp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+@media(max-width:720px){.inp{grid-template-columns:1fr 1fr}}
+.inp label{font-size:12px;color:var(--sub);display:block;margin-bottom:3px}
+.inp input{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-weight:700;text-align:right;outline:none}
+.inp input:focus{border-color:var(--blue)}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+@media(max-width:720px){.res{grid-template-columns:1fr}}
+.rcell{border-radius:12px;padding:11px 13px;color:#fff}
+.rcell.a{background:linear-gradient(135deg,#2f7fd4,#5aa0e6)}
+.rcell.b{background:linear-gradient(135deg,#7b93a9,#9fb2c4)}
+.rcell.c{background:linear-gradient(135deg,#1f9b72,#4bbf95)}
+.rcell .l{font-size:12px;opacity:.88}
+.rcell .v{font-size:25px;font-weight:800;font-family:ui-monospace,Menlo,monospace}
+.rcell .s{font-size:11.5px;opacity:.85}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+@media(max-width:720px){.checks{grid-template-columns:1fr}}
+.ck{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fbfdff;cursor:pointer;font-size:13px}
+.ck.on{background:var(--ok2);border-color:#b9e3d2;color:#1a5b48}
+.ck .bx{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--blue2);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex:none;background:#fff}
+.ck.on .bx{background:var(--ok);border-color:var(--ok)}
+.prog{height:10px;border-radius:5px;background:#e6eef6;overflow:hidden;margin:9px 0 6px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue2),var(--blue));border-radius:5px;transition:width .3s}
+.steps{display:flex;gap:6px;margin:4px 0 10px}
+.step{flex:1;text-align:center;font-size:12px;border:1px solid var(--line);border-radius:9px;padding:7px 3px;background:#fbfdff;cursor:pointer;color:var(--sub)}
+.step.done{background:var(--blue3);border-color:#b8d6f3;color:#174a85}
+.step.now{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.timeline{font-size:12.5px;color:var(--sub);line-height:1.8}
+.timeline b{color:var(--ink)}
+.tip{font-size:12px;color:var(--sub);line-height:1.7}
+.miss{background:var(--red2);border:1px solid #f2c3c3;color:#8c2f2f;border-radius:9px;padding:7px 10px;font-size:12.5px;margin-top:8px}
+.ready{background:var(--ok2);border:1px solid #b9e3d2;color:#1a5b48;border-radius:9px;padding:7px 10px;font-size:12.5px;margin-top:8px}
+footer{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#174a85;color:#fff;padding:8px 16px;border-radius:9px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kick">PET CLAIM · 豆有绝活</div>
+      <h1>宠物就医理赔材料清单器</h1>
+      <p>宠物看病花了多少、保险能报多少、还缺哪张材料，一张页面全对清。</p>
+    </div>
+    <div class="tools">
+      <button class="p" id="btnDemo">填充示例数据</button>
+      <button id="btnClear">清空重来</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>① 费用项目 <small>勾选“在保障范围”才算进可赔费用</small></h2>
+        <table>
+          <thead><tr><th>项目</th><th>类别</th><th class="num">金额(元)</th><th class="c">保障内</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btnAdd">＋ 添加一项</button>
+          <span class="tip" style="align-self:center">常见项：挂号/诊查、血常规、生化、X光/B超、输液、药品、手术、住院</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>② 免赔额与赔付比例 <small>照保单填，不照宣传页填</small></h2>
+        <div class="inp">
+          <div><label>单次免赔额（元）</label><input type="number" id="deductible" min="0" step="10"></div>
+          <div><label>赔付比例（%）</label><input type="number" id="ratio" min="0" max="100" step="1"></div>
+          <div><label>单次赔付上限（元）</label><input type="number" id="cap" min="0" step="100"></div>
+        </div>
+        <div class="res">
+          <div class="rcell a"><div class="l">保障内费用合计</div><div class="v" id="vElig">¥0</div><div class="s" id="sElig"></div></div>
+          <div class="rcell c"><div class="l">预计能报</div><div class="v" id="vPay">¥0</div><div class="s" id="sPay"></div></div>
+          <div class="rcell b"><div class="l">自己还要掏</div><div class="v" id="vOwn">¥0</div><div class="s" id="sOwn"></div></div>
+        </div>
+        <div class="tip" id="calcNote" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>③ 材料清单 <small id="ckCount">0/10</small></h2>
+        <div class="prog"><i id="ckBar" style="width:0%"></i></div>
+        <div class="checks" id="checks"></div>
+        <div id="missBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>④ 理赔进度 <small>点一下阶段即可推进并记时间</small></h2>
+        <div class="steps" id="steps"></div>
+        <div class="timeline" id="timeline"></div>
+        <div style="margin-top:8px"><input type="text" id="note" placeholder="备注：例如 12-19 已上传发票，等待审核" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:inherit;font-size:12.5px;outline:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本页由 豆包工作 制作 · 豆有绝活投稿作品</span>
+    <span>报销金额按你填的免赔额/比例/上限估算，以保单条款与保险公司核定为准；数据只存本机</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY="pet_claim_v1";
+var CATS=["挂号诊查","检查化验","药品","治疗输液","手术","住院","其他"];
+var MATERIALS=[
+ "医院发票（原件/电子发票）",
+ "费用明细清单",
+ "宠物病历/门诊记录",
+ "诊断证明或检查报告",
+ "宠物与主人合照（部分公司要）",
+ "保单号 / 投保人信息",
+ "主人身份证正反面",
+ "收款银行卡",
+ "免疫/疫苗记录",
+ "宠物的芯片号或耳标号"
+];
+var STAGES=["待提交","已提交","资料审核中","已收到补件通知","已到账"];
+function blank(){
+  return {items:[{n:"",c:"挂号诊查",a:0,ok:true}],deductible:200,ratio:70,cap:2000,
+    checks:{},stage:0,logs:[],note:""};
+}
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&r.items)return r;}catch(e){}return blank();}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function fm(n){n=Math.round(n||0);return (n<0?"-":"")+"¥"+Math.abs(n).toLocaleString("zh-CN");}
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("show");},1500);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function nowStr(){var d=new Date();function p(n){return n<10?"0"+n:""+n;}return (d.getMonth()+1)+"-"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes());}
+
+function renderItems(){
+  var tb=document.getElementById("tbody");tb.innerHTML="";
+  S.items.forEach(function(it,i){
+    var tr=document.createElement("tr");
+    var opts=CATS.map(function(c){return '<option'+(c===it.c?' selected':'')+'>'+c+'</option>';}).join("");
+    tr.innerHTML='<td><input type="text" data-i="'+i+'" data-f="n" value="'+esc(it.n)+'" placeholder="例如 血常规"></td>'+
+      '<td><select data-i="'+i+'" data-f="c" style="width:86px">'+opts+'</select></td>'+
+      '<td class="num"><input type="number" min="0" step="10" data-i="'+i+'" data-f="a" value="'+it.a+'"></td>'+
+      '<td class="c"><input type="checkbox" data-i="'+i+'" data-f="ok" '+(it.ok?'checked':'')+'></td>'+
+      '<td class="c"><button data-del="'+i+'" style="padding:2px 8px">✕</button></td>';
+    tb.appendChild(tr);
+  });
+  if(!S.items.length) tb.innerHTML='<tr><td colspan="5" class="tip">还没有费用项，点下方「添加一项」。</td></tr>';
+}
+function calc(){
+  var elig=0,all=0;
+  S.items.forEach(function(it){var a=Math.max(0,+it.a||0);all+=a;if(it.ok)elig+=a;});
+  var ded=Math.max(0,+S.deductible||0),ratio=Math.min(100,Math.max(0,+S.ratio||0)),cap=Math.max(0,+S.cap||0);
+  var afterDed=Math.max(0,elig-ded);
+  var raw=afterDed*ratio/100;
+  var pay=cap>0?Math.min(raw,cap):raw;
+  pay=Math.round(pay);
+  document.getElementById("vElig").textContent=fm(elig);
+  document.getElementById("sElig").textContent="总花费 "+fm(all)+" · 不在保障内 "+fm(all-elig);
+  document.getElementById("vPay").textContent=fm(pay);
+  document.getElementById("sPay").textContent=((elig>0?pay/elig*100:0).toFixed(0))+"% 的实际报销率";
+  document.getElementById("vOwn").textContent=fm(all-pay);
+  document.getElementById("sOwn").textContent="自付 = 总花费 − 预计能报";
+  var note='算法：(保障内 '+fm(elig)+' − 免赔额 '+fm(ded)+') × '+ratio+'% = '+fm(raw)+(cap>0&&raw>cap?'，超过上限 '+fm(cap)+' 按上限赔':(!cap?'（未设上限）':'。'));
+  if(elig<=ded&&elig>0) note='保障内费用还没超过免赔额 '+fm(ded)+'，这次预计报不了，攒够再去报或换理赔次数更少的保单。';
+  document.getElementById("calcNote").textContent=note;
+}
+function renderChecks(){
+  var box=document.getElementById("checks");box.innerHTML="";
+  var n=0;
+  MATERIALS.forEach(function(m,i){
+    var on=!!S.checks[i];if(on)n++;
+    var d=document.createElement("div");d.className="ck"+(on?" on":"");
+    d.setAttribute("data-i",i);
+    d.innerHTML='<span class="bx">'+(on?"✓":"")+'</span><span>'+m+'</span>';
+    box.appendChild(d);
+  });
+  document.getElementById("ckCount").textContent=n+"/"+MATERIALS.length;
+  document.getElementById("ckBar").style.width=(n/MATERIALS.length*100)+"%";
+  var miss=[];MATERIALS.forEach(function(m,i){if(!S.checks[i])miss.push(m);});
+  var mb=document.getElementById("missBox");
+  if(miss.length===0) mb.innerHTML='<div class="ready">材料齐了，可以提交理赔。</div>';
+  else mb.innerHTML='<div class="miss">还缺 '+miss.length+' 项：'+miss.join("、")+'</div>';
+}
+function renderStage(){
+  var st=document.getElementById("steps");st.innerHTML="";
+  STAGES.forEach(function(name,i){
+    var b=document.createElement("div");b.className="step"+(i<S.stage?" done":(i===S.stage?" now":""));
+    b.textContent=(i<S.stage?"✓ ":"")+name;
+    b.addEventListener("click",function(){
+      S.stage=i;
+      var note=document.getElementById("note").value.trim();
+      S.logs.unshift({t:nowStr(),s:name,n:note});
+      document.getElementById("note").value="";S.note="";
+      save();renderStage();toast("已推进到："+name);
+    });
+    st.appendChild(b);
+  });
+  var tl=document.getElementById("timeline");
+  if(!S.logs.length){tl.innerHTML='<span class="tip">还没有记录。点上面的阶段开始记录进度。</span>';}
+  else tl.innerHTML=S.logs.map(function(l){return '<div><b>'+l.t+'</b> · '+l.s+(l.n?'：'+esc(l.n):'')+'</div>';}).join("");
+}
+function renderAll(){renderItems();calc();renderChecks();renderStage();
+  document.getElementById("deductible").value=S.deductible;
+  document.getElementById("ratio").value=S.ratio;
+  document.getElementById("cap").value=S.cap;
+}
+document.getElementById("tbody").addEventListener("input",function(e){
+  var t=e.target,i=t.getAttribute("data-i");if(i===null)return;i=+i;var f=t.getAttribute("data-f");
+  if(f==="ok"){S.items[i].ok=t.checked;renderChecks();}
+  else if(f==="a"){S.items[i].a=Math.max(0,+t.value||0);}
+  else S.items[i][f]=t.value;
+  save();calc();
+});
+document.getElementById("tbody").addEventListener("click",function(e){
+  var b=e.target.closest("[data-del]");if(!b)return;
+  S.items.splice(+b.getAttribute("data-del"),1);save();renderAll();
+});
+document.getElementById("btnAdd").addEventListener("click",function(){
+  S.items.push({n:"",c:"检查化验",a:0,ok:true});save();renderAll();
+});
+["deductible","ratio","cap"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",function(){S[id]=Math.max(0,+this.value||0);save();calc();});
+});
+document.getElementById("checks").addEventListener("click",function(e){
+  var c=e.target.closest(".ck");if(!c)return;
+  var i=+c.getAttribute("data-i");S.checks[i]=!S.checks[i];save();renderChecks();
+});
+document.getElementById("note").addEventListener("input",function(){S.note=this.value;save();});
+document.getElementById("btnDemo").addEventListener("click",function(){
+  S.items=[
+    {n:"挂号诊查",c:"挂号诊查",a:60,ok:true},
+    {n:"血常规 + 生化",c:"检查化验",a:480,ok:true},
+    {n:"腹部 B 超",c:"检查化验",a:320,ok:true},
+    {n:"输液 3 天",c:"治疗输液",a:540,ok:true},
+    {n:"处方药（胰腺炎）",c:"药品",a:260,ok:true},
+    {n:"住院观察 2 天",c:"住院",a:800,ok:true},
+    {n:"处方粮（不在保障内）",c:"其他",a:320,ok:false}
+  ];
+  S.deductible=200;S.ratio=70;S.cap=2000;
+  S.checks={0:1,1:1,2:1,4:1,5:1,6:1};
+  S.stage=1;
+  S.logs=[{t:"12-19 10:20",s:"已提交",n:"提交发票+明细+病历+诊断证明"}];
+  save();renderAll();toast("已填入示例：宠物胰腺炎住院理赔");
+});
+document.getElementById("btnClear").addEventListener("click",function(){
+  S=blank();save();renderAll();document.getElementById("note").value="";toast("已清空");
+});
+document.getElementById("note").value=S.note||"";
+renderAll();
+})();
+</script>
+</body></html>
