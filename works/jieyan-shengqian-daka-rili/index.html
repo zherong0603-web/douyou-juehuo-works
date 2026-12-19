@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>戒烟省钱打卡日历 · 豆包工作</title>
+<style>
+:root{
+  --bg:#120826; --bg2:#1C0F3F; --card:#231546; --card2:#2C1B59; --line:#3D2B76; --line2:#4E3A92;
+  --ink:#F4F0FF; --sub:#B5A8DC; --purple:#4C1D95; --purpleD:#2E1065; --purpleL:#7C3AED;
+  --lime:#A3E635; --limeD:#365314; --pink:#FB7185; --pinkD:#4C0519; --gold:#FBBF24; --sky:#38BDF8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:radial-gradient(circle at 15% 0%,#2A1560 0%,#120826 55%) no-repeat,#120826;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh}
+body{padding:22px 16px 40px}
+.wrap{max-width:1320px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--purpleL),var(--purple));display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 18px rgba(124,58,237,.45)}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:.3px}
+.brand p{font-size:12px;color:var(--sub)}
+.local{font-size:12px;color:var(--lime);background:rgba(163,230,53,.1);border:1px solid rgba(163,230,53,.35);border-radius:999px;padding:6px 14px;font-weight:700}
+
+.hero{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+.hero-main{background:linear-gradient(160deg,#2C1A5C 0%,#1C0F3F 100%);border:1px solid var(--line2);border-radius:22px;padding:22px 24px;position:relative;overflow:hidden}
+.hero-main::after{content:"";position:absolute;right:-50px;top:-50px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(163,230,53,.22),rgba(163,230,53,0) 70%)}
+.kicker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.kbadge{font-size:12px;font-weight:700;color:var(--lime);background:rgba(163,230,53,.1);border:1px solid rgba(163,230,53,.35);border-radius:999px;padding:4px 12px}
+.ktag{font-size:12px;font-weight:700;color:#FDE68A;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.4);border-radius:999px;padding:4px 12px}
+.hero-main h2{font-size:26px;font-weight:900;letter-spacing:.5px;margin-bottom:8px;color:#FFFFFF}
+.lead{font-size:13.5px;color:var(--sub);max-width:640px;margin-bottom:14px}
+.bigrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.hero-big{font-size:52px;font-weight:900;color:var(--lime);line-height:1.05;letter-spacing:-.5px;text-shadow:0 0 26px rgba(163,230,53,.35)}
+.hero-sub{font-size:13.5px;font-weight:600;color:#DDD3FF}
+.btns{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);border-radius:11px;padding:9px 15px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.primary{background:var(--lime);border-color:var(--lime);color:#1A2E05;box-shadow:0 6px 18px rgba(163,230,53,.32)}
+.btn.primary:hover{background:#B9F04D}
+.btn.purple{background:var(--purpleL);border-color:var(--purpleL);color:#FFFFFF;box-shadow:0 6px 16px rgba(124,58,237,.4)}
+.btn.purple:hover{background:#8B5CF6}
+.btn.small{padding:6px 12px;font-size:12px;border-radius:9px}
+.btn.danger{color:#FFC2CC;border-color:rgba(251,113,133,.45);background:rgba(251,113,133,.1)}
+.btn.danger:hover{background:rgba(251,113,133,.2)}
+
+.side{background:linear-gradient(150deg,var(--purple) 0%,var(--purpleD) 70%,#1E0B45 100%);border-radius:22px;padding:22px 24px;color:#FFFFFF;display:flex;flex-direction:column;justify-content:center;box-shadow:0 12px 30px rgba(46,16,101,.55);position:relative;overflow:hidden;border:1px solid #5B21B6}
+.side::after{content:"";position:absolute;right:-46px;bottom:-46px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(163,230,53,.4),rgba(163,230,53,0) 70%)}
+.side-h{font-size:12px;letter-spacing:2px;color:#D9F99D;font-weight:700;margin-bottom:6px;position:relative;z-index:1}
+.side-big{font-size:44px;font-weight:900;line-height:1.1;margin-bottom:6px;color:var(--lime);position:relative;z-index:1}
+.side-sub{font-size:12.5px;color:#D8CCFF;margin-bottom:14px;position:relative;z-index:1}
+.side-tags{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.side-tags .tag{font-size:12px;font-weight:700;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px;color:#F5F3FF}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi .kl{font-size:12px;color:var(--sub);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.kpi .kv{font-size:24px;font-weight:900;color:var(--ink);line-height:1.25}
+.kpi .ks{font-size:12px;color:var(--sub);margin-top:3px}
+.kpi.k1{border-top:3px solid var(--lime)}
+.kpi.k1 .kv{color:var(--lime)}
+.kpi.k2{border-top:3px solid var(--purpleL)}
+.kpi.k3{border-top:3px solid var(--gold)}
+.kpi.k4{border-top:3px solid var(--sky)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px 20px;margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card-h .num{width:28px;height:28px;border-radius:9px;background:var(--lime);color:#1A2E05;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.card-h h3{font-size:16px;font-weight:800;flex:1;min-width:160px}
+.card-h .hint{font-size:12px;color:var(--sub)}
+
+.check-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+.today-box{background:var(--card2);border:1px solid var(--line2);border-radius:16px;padding:16px}
+.today-date{font-size:13px;font-weight:700;color:var(--lime);margin-bottom:10px}
+.check-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cbtn{flex:1;min-width:150px;border-radius:14px;padding:16px 12px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;border:2px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);line-height:1.35}
+.cbtn small{display:block;font-size:11.5px;font-weight:600;color:var(--sub);margin-top:3px}
+.cbtn.clean{border-color:var(--lime);background:rgba(163,230,53,.12);color:var(--lime)}
+.cbtn.clean:hover{background:rgba(163,230,53,.2)}
+.cbtn.clean.active{background:var(--lime);color:#1A2E05}
+.cbtn.clean.active small{color:#365314}
+.cbtn.slip{border-color:rgba(251,113,133,.55);color:#FFC2CC;background:rgba(251,113,133,.08)}
+.cbtn.slip:hover{background:rgba(251,113,133,.16)}
+.cbtn.slip.active{background:var(--pink);color:#3B0712}
+.cbtn.slip.active small{color:#7F1D1D}
+.cbtn:disabled{opacity:.55;cursor:default}
+.extra-btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}
+.today-note{font-size:12.5px;color:var(--sub);margin-top:10px;line-height:1.6}
+
+.setting-box{background:var(--card2);border:1px solid var(--line2);border-radius:16px;padding:16px}
+.setting-box h4{font-size:13px;font-weight:800;color:#DDD3FF;margin-bottom:10px}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.fld span{font-size:12px;color:var(--sub);font-weight:600}
+.fld input{width:100%;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;font-size:14px;font-family:inherit;color:var(--ink);background:#180D36}
+.fld input:focus{outline:2px solid rgba(163,230,53,.5);border-color:var(--lime)}
+.fld2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini-stat{display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub);padding:6px 0;border-bottom:1px dashed var(--line)}
+.mini-stat b{color:var(--ink);font-weight:800}
+.mini-stat:last-child{border-bottom:none}
+
+.cal-summary{font-size:13px;color:var(--sub);margin-bottom:12px}
+.cal-summary b{color:var(--lime)}
+.cal-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
+.cal-cell{position:relative;border-radius:12px;border:1px solid var(--line);background:#180D36;padding:8px 6px 6px;text-align:center;cursor:pointer;font-family:inherit;color:var(--sub);min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.cal-cell:hover{border-color:var(--lime)}
+.cal-cell .cd{font-size:14px;font-weight:800;color:#DDD3FF}
+.cal-cell .cw{font-size:10.5px;color:var(--sub)}
+.cal-cell .cs{font-size:11px;font-weight:800;height:15px;line-height:15px}
+.cal-cell.clean{background:rgba(163,230,53,.16);border-color:rgba(163,230,53,.55)}
+.cal-cell.clean .cd{color:var(--lime)}
+.cal-cell.clean .cs{color:var(--lime)}
+.cal-cell.slip{background:rgba(251,113,133,.16);border-color:rgba(251,113,133,.6)}
+.cal-cell.slip .cd{color:#FFB3BF}
+.cal-cell.slip .cs{color:#FFB3BF}
+.cal-cell.today{box-shadow:0 0 0 2px var(--gold)}
+.cal-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:12px}
+.cal-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.cal-legend .l1{background:rgba(163,230,53,.6)}
+.cal-legend .l2{background:rgba(251,113,133,.7)}
+.cal-legend .l3{background:#2A1B52;border:1px solid var(--line)}
+
+.two{display:grid;grid-template-columns:1fr 1.05fr;gap:18px;align-items:start}
+.money-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.money-cell{background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:10px 12px}
+.money-cell span{display:block;font-size:11.5px;color:var(--sub)}
+.money-cell b{font-size:17px;font-weight:900;color:var(--lime)}
+.money-cell.p b{color:#DDD3FF}
+.money-cell.g b{color:var(--gold)}
+.goal-box{background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:14px}
+.goal-box h4{font-size:13px;font-weight:800;color:#DDD3FF;margin-bottom:10px}
+.goal-track{height:14px;border-radius:99px;background:#170C33;border:1px solid var(--line);overflow:hidden;margin:12px 0 8px}
+.goal-track i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--purpleL),var(--lime))}
+.goal-text{font-size:13px;font-weight:700;color:#EDE9FE;line-height:1.5}
+
+.ms-list{display:flex;flex-direction:column;gap:8px}
+.ms{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:10px 12px}
+.ms .dot{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;background:rgba(255,255,255,.06);color:var(--sub);border:1px solid var(--line2)}
+.ms .ms-body{flex:1;min-width:0}
+.ms .ms-name{font-size:13.5px;font-weight:800;color:#DDD3FF}
+.ms .ms-desc{font-size:12px;color:var(--sub);line-height:1.45}
+.ms .ms-state{font-size:12px;font-weight:800;flex:none;color:var(--sub);text-align:right}
+.ms.done{border-color:rgba(163,230,53,.5);background:rgba(163,230,53,.08)}
+.ms.done .dot{background:var(--lime);color:#1A2E05;border-color:var(--lime)}
+.ms.done .ms-name{color:var(--lime)}
+.ms.done .ms-state{color:var(--lime)}
+.ms.next{border-color:var(--gold);box-shadow:0 0 0 1px rgba(251,191,36,.35)}
+.ms.next .ms-state{color:var(--gold)}
+
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tip{background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:12px 14px}
+.tip .ti{font-size:20px;margin-bottom:4px}
+.tip b{display:block;font-size:13.5px;color:#F5F3FF;margin-bottom:3px}
+.tip p{font-size:12.5px;color:var(--sub);line-height:1.55}
+
+.foot{text-align:center;padding:18px 10px 6px;color:var(--sub);font-size:12.5px}
+.foot-brand{font-weight:800;color:var(--lime);font-size:13px;margin-bottom:6px}
+.foot-sub{max-width:820px;margin:0 auto;line-height:1.6}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0F0724;border:1px solid var(--lime);color:#F4F0FF;padding:11px 20px;border-radius:12px;font-size:13.5px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.55);opacity:0;pointer-events:none;max-width:92vw;text-align:center;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .check-grid{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .tips{grid-template-columns:1fr 1fr}
+  .cal-grid{grid-template-columns:repeat(6,1fr)}
+}
+@media (max-width:640px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .tips{grid-template-columns:1fr}
+  .money-grid{grid-template-columns:1fr}
+  .hero-big{font-size:42px}
+  .cal-grid{grid-template-columns:repeat(5,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🚭</div>
+      <div>
+        <h1>戒烟省钱打卡日历</h1>
+        <p>每天点一下 · 看着无烟天数往上涨 · 省下的烟钱越攒越多</p>
+      </div>
+    </div>
+    <span class="local">🔒 数据只保存在本机浏览器 · 不上传服务器</span>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <div class="kicker"><span class="kbadge">豆包工作 · 戒烟省钱打卡日历</span><span class="ktag">QUIT · 每天打卡</span></div>
+      <h2>戒烟光靠意志力太难？</h2>
+      <p class="lead">每天点一下打卡，自动统计连续无烟天数与最长纪录，按烟价换算省下的烟钱和少抽的烟，还能看到身体恢复走到哪一步。烟瘾来袭时，记一笔、看一眼里程碑，再撑 10 分钟。</p>
+      <div class="bigrow">
+        <div class="hero-big" id="heroBig">0 天</div>
+        <div class="hero-sub" id="heroSub">最长纪录 0 天 · 累计无烟 0 天 · 复吸 0 次</div>
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="btnDemo" onclick="fillDemo()">✨ 填充示例</button>
+        <button class="btn" id="btnReset" onclick="resetAll()">↺ 恢复默认</button>
+        <button class="btn" id="btnCopy" onclick="copyReport()">📋 复制成绩单</button>
+        <button class="btn purple" id="btnExport" onclick="downloadReport()">⬇ 导出成绩单 txt</button>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="side-h">已经省下的烟钱</div>
+      <div class="side-big" id="sideBig">¥0</div>
+      <div class="side-sub" id="sideSub">已少抽 0 支烟 · 每包 ¥25 · 每天 20 支</div>
+      <div class="side-tags" id="sideTags"></div>
+    </aside>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi k1"><div class="kl">🟢 累计无烟</div><div class="kv" id="kClean">0 天</div><div class="ks" id="kCleanS">累计无烟日（近 30 天 0 天）</div></div>
+    <div class="kpi k2"><div class="kl">🏆 最长连续纪录</div><div class="kv" id="kLongest">0 天</div><div class="ks" id="kLongestS">最长连续无烟纪录</div></div>
+    <div class="kpi k3"><div class="kl">💪 扛过烟瘾</div><div class="kv" id="kCraving">0 次</div><div class="ks" id="kCravingS">记录并扛过的烟瘾次数</div></div>
+    <div class="kpi k4"><div class="kl">🚬 少抽香烟</div><div class="kv" id="kSticks">0 支</div><div class="ks" id="kSticksS">按每天 20 支少抽的烟</div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="num">01</span><h3>今日打卡</h3><span class="hint">每天只能记录一次 · 点已打过的按钮可撤销</span></div>
+    <div class="check-grid">
+      <div class="today-box">
+        <div class="today-date" id="todayInfo">今天是 12月20日 周日 · 今天还没打卡</div>
+        <div class="check-btns">
+          <button class="cbtn clean" id="btnClean" onclick="checkClean()">🟢 今天无烟，打卡<small>坚持一天，省一天烟钱</small></button>
+          <button class="cbtn slip" id="btnSlip" onclick="checkSlip()">记录复吸<small>别自责，明天重新算起</small></button>
+        </div>
+        <div class="extra-btns">
+          <button class="btn" id="btnCraving" onclick="addCraving()">🤺 烟瘾来袭，我扛过去了（+1）</button>
+          <button class="btn" id="btnUndo" onclick="undoToday()">↩ 撤销今日打卡</button>
+        </div>
+        <div class="today-note" id="todayNote">戒烟平均要试 6–9 次才成功，复吸不是失败，是下一次的练习。</div>
+      </div>
+      <div class="setting-box">
+        <h4>⚙️ 我的烟价与烟量（用来算省了多少钱）</h4>
+        <div class="fld2">
+          <label class="fld"><span>每包烟价格（元）</span><input type="number" id="fPrice" min="1" max="999" step="0.5" oninput="onSetting('price',this)"></label>
+          <label class="fld"><span>原来每天抽（支）</span><input type="number" id="fPerDay" min="1" max="100" step="1" oninput="onSetting('perDay',this)"></label>
+        </div>
+        <div class="mini-stat"><span>每天省下</span><b id="dailyCost">¥25</b></div>
+        <div class="mini-stat"><span>每月约省（按 30 天）</span><b id="monthlyCost">¥750</b></div>
+        <div class="mini-stat"><span>每年约省（按 365 天）</span><b id="yearlyCost">¥9,125</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="num">02</span><h3>近 30 天打卡日历</h3><span class="hint">点任意格子可切换：未记 → 无烟日 → 复吸日 → 清除</span></div>
+    <div class="cal-summary" id="calSummary">近 30 天：无烟 0 天 · 复吸 0 天 · 未记录 30 天</div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend"><span><i class="l1"></i>无烟日</span><span><i class="l2"></i>复吸日</span><span><i class="l3"></i>未记录</span><span>🟡 金边 = 今天</span></div>
+  </section>
+
+  <section class="card two">
+    <div>
+      <div class="card-h"><span class="num">03</span><h3>省下的烟钱与省钱目标</h3></div>
+      <div class="money-grid">
+        <div class="money-cell"><span>累计省下</span><b id="mSaved">¥0</b></div>
+        <div class="money-cell p"><span>少抽香烟</span><b id="mSticks">0 支</b></div>
+        <div class="money-cell g"><span>无烟天数</span><b id="mDays">0 天</b></div>
+      </div>
+      <div class="goal-box">
+        <h4>🎯 给自己定个省钱目标</h4>
+        <div class="fld2">
+          <label class="fld"><span>想买什么（最多 16 字）</span><input type="text" id="tName" maxlength="16" oninput="onTarget('name',this)" placeholder="比如：一双跑步鞋"></label>
+          <label class="fld"><span>目标金额（元）</span><input type="number" id="tAmount" min="0" max="999999" step="10" oninput="onTarget('amount',this)" placeholder="比如：800"></label>
+        </div>
+        <div class="goal-track"><i id="goalFill"></i></div>
+        <div class="goal-text" id="goalText">还没有设置省钱目标 · 填个想买的东西激励自己</div>
+      </div>
+    </div>
+    <div>
+      <div class="card-h"><span class="num">04</span><h3>身体恢复里程碑</h3><span class="hint" id="msHint">按连续无烟时长推算</span></div>
+      <div class="ms-list" id="milestoneList"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="num">05</span><h3>烟瘾来袭时，试试这 6 件事</h3><span class="hint">烟瘾高峰通常只持续 3–5 分钟</span></div>
+    <div class="tips">
+      <div class="tip"><div class="ti">🌬️</div><b>4-7-8 呼吸</b><p>鼻子吸气 4 秒、屏住 7 秒、嘴慢慢呼气 8 秒，重复 4 轮，心率会跟着慢下来。</p></div>
+      <div class="tip"><div class="ti">💧</div><b>马上喝一大杯温水</b><p>让口腔和胃先忙起来，顺便帮身体把烟瘾的焦躁代谢掉。</p></div>
+      <div class="tip"><div class="ti">🪥</div><b>去刷牙或嚼无糖口香糖</b><p>嘴里清爽的时候，烟味会变得很难抽，冲动直接减半。</p></div>
+      <div class="tip"><div class="ti">🚶</div><b>离开当前场景走 5 分钟</b><p>饭后、开车、加班后是烟瘾高发点，站起来换个环境最管用。</p></div>
+      <div class="tip"><div class="ti">💰</div><b>打开这份成绩单看一眼</b><p>看看已经省下的钱、少抽的烟和亮起来的里程碑，别让前面的坚持白费。</p></div>
+      <div class="tip"><div class="ti">⏳</div><b>告诉自己：再撑 10 分钟</b><p>烟瘾不是命令，只是一阵浪。点一下「烟瘾来袭」，记下来就已经赢了一次。</p></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-brand">本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+    <div class="foot-sub">豆包工作 · 戒烟省钱打卡日历 —— 省钱金额按你填写的烟价与每天支数估算，身体恢复时间线为常见科普参考，不替代医生建议；戒烟困难可前往医院戒烟门诊</div>
+  </footer>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY = 'w167_jieyan_shengqian_daka_rili_v1';
+var DAY_MS = 86400000;
+var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+var TODAY = todayStr();
+
+function parseYMD(s){
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  var p = s.split('-');
+  var y = +p[0], m = +p[1], d = +p[2];
+  var dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
+function fmtYMD(dt){ return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()); }
+function addDays(s, n){ var dt = parseYMD(s); if (!dt) return s; return fmtYMD(new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n)); }
+function dayDiff(a, b){ var da = parseYMD(a), db = parseYMD(b); if (!da || !db) return 0; return Math.round((da.getTime() - db.getTime()) / DAY_MS); }
+function dispDateWeek(s){ var dt = parseYMD(s); return (dt.getMonth() + 1) + '月' + dt.getDate() + '日 ' + WEEK[dt.getDay()]; }
+function dispMD(s){ var dt = parseYMD(s); return (dt.getMonth() + 1) + '月' + dt.getDate() + '日'; }
+
+var MILESTONES = [
+  { h: 0.333, name: '20 分钟', desc: '心率与血压开始回落，身体已经在感谢你' },
+  { h: 8, name: '8 小时', desc: '血里的一氧化碳降到一半，氧气运输恢复' },
+  { h: 24, name: '24 小时', desc: '心脏病发作的风险开始下降' },
+  { h: 48, name: '48 小时', desc: '嗅觉和味觉明显变灵敏，饭更香了' },
+  { h: 72, name: '72 小时', desc: '支气管放松，呼吸更顺畅、精力更足' },
+  { h: 336, name: '2 周', desc: '血液循环改善，肺功能开始提升' },
+  { h: 720, name: '1 个月', desc: '咳嗽、气短和乏力明显减少' },
+  { h: 2160, name: '3 个月', desc: '肺功能可提升约 10%，运动不容易喘' },
+  { h: 8760, name: '1 年', desc: '冠心病风险降到吸烟者的一半' }
+];
+var DEFAULT_PRICE = 25, DEFAULT_PERDAY = 20;
+
+var ST = null;
+
+function esc(s){
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function clamp(n, lo, hi){ return Math.min(hi, Math.max(lo, n)); }
+function round1(n){ return Math.round((Number(n) + Number.EPSILON) * 10) / 10; }
+function round2(n){ return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+function fmt1(n){ return (Math.round((Number(n) + Number.EPSILON) * 10) / 10).toFixed(1); }
+function fmtInt(n){ return String(Math.round(Number(n))); }
+function fmtMoney(n){
+  var neg = n < 0;
+  n = Math.abs(round2(n));
+  var s = n.toFixed(2).replace(/\.?0+$/, '');
+  var p = s.split('.');
+  p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + p.join('.');
+}
+function money(n){ return '¥' + fmtMoney(n); }
+
+/* ---------- 默认 / 规范化 ---------- */
+function defaultState(){
+  return { v: 1, price: DEFAULT_PRICE, perDay: DEFAULT_PERDAY, logs: {}, target: { name: '', amount: 0 } };
+}
+function normalize(){
+  var def = defaultState();
+  var s = (ST && typeof ST === 'object' && ST.v === 1) ? ST : null;
+  if (!s){ ST = def; return; }
+  var price = Number(s.price);
+  if (!isFinite(price) || price < 1 || price > 999) price = DEFAULT_PRICE;
+  price = round1(price);
+  var perDay = Number(s.perDay);
+  if (!isFinite(perDay) || perDay < 1 || perDay > 100) perDay = DEFAULT_PERDAY;
+  perDay = Math.round(perDay);
+  var logs = {};
+  if (s.logs && typeof s.logs === 'object' && !Array.isArray(s.logs)){
+    Object.keys(s.logs).forEach(function(k){
+      if (!parseYMD(k) || k > TODAY) return;
+      var e = s.logs[k];
+      if (!e || typeof e !== 'object') return;
+      var st = (e.s === 'clean' || e.s === 'slip') ? e.s : null;
+      var c = Number(e.c);
+      if (!isFinite(c) || c < 0) c = 0;
+      c = Math.min(99, Math.floor(c));
+      if (st || c > 0) logs[k] = { s: st, c: c };
+    });
+  }
+  var t = (s.target && typeof s.target === 'object') ? s.target : {};
+  var tname = String(t.name === null || t.name === undefined ? '' : t.name).trim().slice(0, 16);
+  var tamt = Number(t.amount);
+  if (t.amount === '' || t.amount === null || t.amount === undefined || !isFinite(tamt) || tamt < 0 || tamt > 999999) tamt = 0;
+  ST = { v: 1, price: price, perDay: perDay, logs: logs, target: { name: tname, amount: Math.round(tamt) } };
+}
+function save(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+
+/* ---------- 统计 ---------- */
+function computeStats(){
+  var clean = 0, slip = 0, craving = 0, clean30 = 0, slip30 = 0, none30 = 0;
+  var start30 = addDays(TODAY, -29);
+  Object.keys(ST.logs).forEach(function(d){
+    var e = ST.logs[d];
+    if (e.s === 'clean') clean++;
+    else if (e.s === 'slip') slip++;
+    craving += e.c || 0;
+  });
+  for (var i = 0; i < 30; i++){
+    var d = addDays(start30, i);
+    var e = ST.logs[d];
+    if (e && e.s === 'clean') clean30++;
+    else if (e && e.s === 'slip') slip30++;
+    else none30++;
+  }
+  // 最长连续无烟
+  var dates = Object.keys(ST.logs).filter(function(d){ return ST.logs[d].s === 'clean' || ST.logs[d].s === 'slip'; }).sort();
+  var longest = 0, cur = 0, prev = null;
+  dates.forEach(function(d){
+    if (ST.logs[d].s === 'clean'){
+      if (prev && dayDiff(d, prev) === 1) cur++; else cur = 1;
+      if (cur > longest) longest = cur;
+    } else {
+      cur = 0;
+    }
+    prev = d;
+  });
+  // 当前连续：今天复吸则为 0；今天无烟从今天数；今天没记从昨天往前数
+  var streak = 0;
+  var todayLog = ST.logs[TODAY];
+  if (!todayLog || todayLog.s !== 'slip'){
+    var anchor = (todayLog && todayLog.s === 'clean') ? TODAY : addDays(TODAY, -1);
+    var dd = anchor;
+    while (ST.logs[dd] && ST.logs[dd].s === 'clean'){ streak++; dd = addDays(dd, -1); }
+  }
+  var dailyCost = round2(ST.price / 20 * ST.perDay);
+  var saved = round2(clean * dailyCost);
+  var sticks = clean * ST.perDay;
+  var hours = streak * 24;
+  var reached = 0;
+  MILESTONES.forEach(function(m){ if (hours >= m.h) reached++; });
+  return { clean: clean, slip: slip, craving: craving, clean30: clean30, slip30: slip30, none30: none30,
+    longest: longest, streak: streak, dailyCost: dailyCost, saved: saved, sticks: sticks, hours: hours, reached: reached };
+}
+function remainText(m, hours){
+  var diff = m.h - hours;
+  if (diff <= 0) return '';
+  if (m.h < 1) return '还差 ' + Math.ceil(diff * 60) + ' 分钟';
+  if (diff < 24) return '还差 ' + Math.ceil(diff) + ' 小时';
+  return '还差 ' + Math.ceil(diff / 24) + ' 天';
+}
+function todayStatusText(){
+  var tl = ST.logs[TODAY];
+  if (tl && tl.s === 'clean') return '今天已打卡：无烟日 ✓';
+  if (tl && tl.s === 'slip') return '今天已记录：复吸日，明天重新开始';
+  return '今天还没打卡';
+}
+function goalInfo(st){
+  var amt = ST.target.amount;
+  if (amt <= 0) return { has: false, pct: 0, done: false };
+  var pct = Math.min(100, Math.round(st.saved / amt * 1000) / 10);
+  return { has: true, pct: pct, done: st.saved >= amt };
+}
+
+/* ---------- 渲染 ---------- */
+function syncForm(){
+  var fp = document.getElementById('fPrice'); if (fp) fp.value = ST.price;
+  var fd = document.getElementById('fPerDay'); if (fd) fd.value = ST.perDay;
+  var tn = document.getElementById('tName'); if (tn) tn.value = ST.target.name;
+  var ta = document.getElementById('tAmount'); if (ta) ta.value = ST.target.amount > 0 ? ST.target.amount : '';
+}
+function renderDerived(){
+  var st = computeStats();
+  document.getElementById('heroBig').textContent = st.streak + ' 天';
+  document.getElementById('heroSub').textContent = '最长纪录 ' + st.longest + ' 天 · 累计无烟 ' + st.clean + ' 天 · 复吸 ' + st.slip + ' 次';
+  document.getElementById('sideBig').textContent = money(st.saved);
+  document.getElementById('sideSub').textContent = '已少抽 ' + st.sticks + ' 支烟 · 每包 ' + money(ST.price) + ' · 每天 ' + ST.perDay + ' 支';
+  var gi = goalInfo(st);
+  document.getElementById('sideTags').innerHTML =
+    '<span class="tag">🟢 无烟日 ' + st.clean + ' 天</span>' +
+    '<span class="tag">💪 扛过烟瘾 ' + st.craving + ' 次</span>' +
+    '<span class="tag">🎯 目标 ' + (gi.has ? fmt1(gi.pct) + '%' : '未设置') + '</span>';
+  document.getElementById('kClean').textContent = st.clean + ' 天';
+  document.getElementById('kCleanS').textContent = '累计无烟日（近 30 天 ' + st.clean30 + ' 天）';
+  document.getElementById('kLongest').textContent = st.longest + ' 天';
+  document.getElementById('kCraving').textContent = st.craving + ' 次';
+  document.getElementById('kSticks').textContent = st.sticks + ' 支';
+  document.getElementById('kSticksS').textContent = '按每天 ' + ST.perDay + ' 支少抽的烟';
+
+  var tl = ST.logs[TODAY];
+  document.getElementById('todayInfo').textContent = '今天是 ' + dispDateWeek(TODAY) + ' · ' + todayStatusText();
+  var bc = document.getElementById('btnClean'), bs = document.getElementById('btnSlip');
+  bc.className = 'cbtn clean' + (tl && tl.s === 'clean' ? ' active' : '');
+  bc.innerHTML = (tl && tl.s === 'clean' ? '✓ 今天已打卡无烟' : '🟢 今天无烟，打卡') + '<small>' + (tl && tl.s === 'clean' ? '点一下可撤销今天的打卡' : '坚持一天，省一天烟钱') + '</small>';
+  bs.className = 'cbtn slip' + (tl && tl.s === 'slip' ? ' active' : '');
+  bs.innerHTML = (tl && tl.s === 'slip' ? '✓ 今天已记录复吸' : '记录复吸') + '<small>' + (tl && tl.s === 'slip' ? '点一下可撤销今天的记录' : '别自责，明天重新算起') + '</small>';
+  document.getElementById('todayNote').textContent = (tl && (tl.c || 0) > 0) ? ('今天已经扛过 ' + tl.c + ' 次烟瘾 💪 烟瘾高峰通常只持续 3–5 分钟，再撑一会儿就过去了。') : '戒烟平均要试 6–9 次才成功，复吸不是失败，是下一次的练习。';
+
+  document.getElementById('dailyCost').textContent = money(st.dailyCost);
+  document.getElementById('monthlyCost').textContent = money(round2(st.dailyCost * 30));
+  document.getElementById('yearlyCost').textContent = money(round2(st.dailyCost * 365));
+
+  // 日历
+  var start30 = addDays(TODAY, -29);
+  var html = '';
+  for (var i = 0; i < 30; i++){
+    var d = addDays(start30, i);
+    var dt = parseYMD(d);
+    var e = ST.logs[d];
+    var s = (e && (e.s === 'clean' || e.s === 'slip')) ? e.s : '';
+    var cls = 'cal-cell ' + (s || 'none') + (d === TODAY ? ' today' : '');
+    var mark = s === 'clean' ? '✓' : (s === 'slip' ? '✕' : '');
+    html += '<button type="button" class="' + cls + '" id="cal_' + d + '" onclick="cycleCell(\'' + d + '\')" title="' + d + '">' +
+      '<span class="cd">' + dt.getDate() + '</span><span class="cw">' + (d === TODAY ? '今天' : WEEK[dt.getDay()]) + '</span><span class="cs">' + mark + '</span></button>';
+  }
+  document.getElementById('calGrid').innerHTML = html;
+  document.getElementById('calSummary').innerHTML = '<b>近 30 天</b>：无烟 ' + st.clean30 + ' 天 · 复吸 ' + st.slip30 + ' 天 · 未记录 ' + st.none30 + ' 天';
+
+  // 省钱数字
+  document.getElementById('mSaved').textContent = money(st.saved);
+  document.getElementById('mSticks').textContent = st.sticks + ' 支';
+  document.getElementById('mDays').textContent = st.clean + ' 天';
+  var gf = document.getElementById('goalFill');
+  gf.style.width = gi.has ? gi.pct + '%' : '0%';
+  var gt;
+  if (!gi.has){
+    gt = '还没有设置省钱目标 · 填个想买的东西激励自己';
+  } else {
+    gt = '已攒 ' + money(st.saved) + ' / 目标 ' + money(ST.target.amount) + '（' + fmt1(gi.pct) + '%）';
+    if (gi.done) gt += ' 🎉 目标达成！';
+  }
+  document.getElementById('goalText').textContent = gt;
+
+  // 里程碑
+  var msHtml = '';
+  var nextIdx = -1;
+  for (var j = 0; j < MILESTONES.length; j++){ if (st.hours < MILESTONES[j].h){ nextIdx = j; break; } }
+  MILESTONES.forEach(function(m, idx){
+    var done = st.hours >= m.h;
+    var isNext = idx === nextIdx;
+    msHtml += '<div class="ms' + (done ? ' done' : '') + (isNext ? ' next' : '') + '">' +
+      '<div class="dot">' + (done ? '✓' : (idx + 1)) + '</div>' +
+      '<div class="ms-body"><div class="ms-name">' + esc(m.name) + '</div><div class="ms-desc">' + esc(m.desc) + '</div></div>' +
+      '<div class="ms-state">' + (done ? '已达成' : remainText(m, st.hours)) + '</div></div>';
+  });
+  document.getElementById('milestoneList').innerHTML = msHtml;
+  document.getElementById('msHint').textContent = '连续无烟已累计 ' + fmt1(st.hours) + ' 小时 · 达成 ' + st.reached + ' / ' + MILESTONES.length + ' 个';
+}
+
+function renderAll(){
+  syncForm();
+  renderDerived();
+}
+
+/* ---------- 交互 ---------- */
+function toast(msg){
+  var t = document.getElementById('toastBox');
+  t.textContent = msg;
+  t.className = 'toast show';
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(function(){ t.className = 'toast'; }, 2600);
+}
+function onSetting(key, el){
+  var raw = String(el.value).trim();
+  var n = Number(raw);
+  if (key === 'price'){
+    if (raw === '' || !isFinite(n) || n < 1 || n > 999){
+      toast('烟价请填 1–999 之间的数字（元/包）');
+      el.value = ST.price;
+      return;
+    }
+    ST.price = round1(n);
+    if (String(ST.price) !== raw) el.value = ST.price;
+  } else if (key === 'perDay'){
+    if (raw === '' || !isFinite(n) || n < 1 || n > 100 || Math.abs(n - Math.round(n)) > 1e-9){
+      toast('每天吸烟量请填 1–100 之间的整数（支）');
+      el.value = ST.perDay;
+      return;
+    }
+    ST.perDay = Math.round(n);
+    if (String(ST.perDay) !== raw) el.value = ST.perDay;
+  }
+  save();
+  renderDerived();
+}
+function onTarget(key, el){
+  if (key === 'name'){
+    var v = String(el.value).slice(0, 16);
+    if (v !== el.value) el.value = v;
+    ST.target.name = v.trim();
+  } else if (key === 'amount'){
+    var raw = String(el.value).trim();
+    if (raw === ''){
+      ST.target.amount = 0;
+    } else {
+      var n = Number(raw);
+      if (!isFinite(n) || n < 0 || n > 999999){
+        toast('目标金额请填 0–999999 之间的数字（元）');
+        el.value = ST.target.amount > 0 ? ST.target.amount : '';
+        return;
+      }
+      ST.target.amount = Math.round(n);
+    }
+  }
+  save();
+  renderDerived();
+}
+function ensureLog(date){
+  if (!ST.logs[date]) ST.logs[date] = { s: null, c: 0 };
+  if (typeof ST.logs[date].c !== 'number') ST.logs[date].c = 0;
+  return ST.logs[date];
+}
+function checkClean(){
+  var tl = ST.logs[TODAY];
+  if (tl && tl.s === 'clean'){ toast('今天已经打过无烟卡啦 ✓ 明天继续保持'); return; }
+  ensureLog(TODAY).s = 'clean';
+  save();
+  renderDerived();
+  var st = computeStats();
+  toast('今天无烟打卡成功 ✓ 连续无烟 ' + st.streak + ' 天 · 累计省下 ' + money(st.saved));
+}
+function checkSlip(){
+  var tl = ST.logs[TODAY];
+  if (tl && tl.s === 'slip'){ toast('今天已经记录过复吸了 · 明天重新开始'); return; }
+  ensureLog(TODAY).s = 'slip';
+  save();
+  renderDerived();
+  toast('已记录复吸，别自责 —— 戒烟平均要试 6–9 次，明天重新算起');
+}
+function undoToday(){
+  var tl = ST.logs[TODAY];
+  if (!tl || !tl.s){ toast('今天还没有打卡记录可以撤销'); return; }
+  var was = tl.s;
+  tl.s = null;
+  if (!tl.c) delete ST.logs[TODAY];
+  save();
+  renderDerived();
+  toast('已撤销今天的「' + (was === 'clean' ? '无烟日' : '复吸日') + '」打卡');
+}
+function addCraving(){
+  var e = ensureLog(TODAY);
+  e.c = Math.min(99, (e.c || 0) + 1);
+  save();
+  renderDerived();
+  var st = computeStats();
+  toast('扛过一次烟瘾 💪 今天已记录 ' + e.c + ' 次 · 累计扛过 ' + st.craving + ' 次');
+}
+function cycleCell(date){
+  if (!parseYMD(date) || date > TODAY) return;
+  var e = ST.logs[date];
+  var cur = e ? e.s : null;
+  var next = cur === 'clean' ? 'slip' : (cur === 'slip' ? null : 'clean');
+  if (next === null){
+    if (e){ e.s = null; if (!e.c) delete ST.logs[date]; }
+  } else {
+    ensureLog(date).s = next;
+  }
+  save();
+  renderDerived();
+  if (next === 'clean') toast('已把 ' + dispMD(date) + ' 标记为无烟日 ✓');
+  else if (next === 'slip') toast('已把 ' + dispMD(date) + ' 标记为复吸日');
+  else toast('已清除 ' + dispMD(date) + ' 的记录');
+}
+function fillDemo(){
+  var d = defaultState();
+  d.price = 25; d.perDay = 20;
+  d.target = { name: '一双跑步鞋', amount: 800 };
+  var cleanDates = [];
+  // 11-24..11-27 (4)
+  ['2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'].forEach(function(x){ cleanDates.push(x); });
+  // 11-29..12-03 (5)
+  ['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03'].forEach(function(x){ cleanDates.push(x); });
+  // 12-09..12-20 (12)
+  for (var i = 0; i < 12; i++) cleanDates.push(addDays(TODAY, -11 + i));
+  cleanDates.forEach(function(x){ d.logs[x] = { s: 'clean', c: 0 }; });
+  ['2026-11-28', '2026-12-04', '2026-12-08'].forEach(function(x){ d.logs[x] = { s: 'slip', c: 0 }; });
+  var cravings = { '2026-11-25': 1, '2026-12-02': 2, '2026-12-06': 4, '2026-12-11': 2, '2026-12-13': 1, '2026-12-15': 3, '2026-12-17': 2, '2026-12-19': 1 };
+  Object.keys(cravings).forEach(function(x){ if (d.logs[x]) d.logs[x].c = cravings[x]; else d.logs[x] = { s: null, c: cravings[x] }; });
+  d.logs[TODAY].c = 2;
+  ST = d;
+  save();
+  renderAll();
+  var st = computeStats();
+  toast('已填充示例打卡：连续无烟 ' + st.streak + ' 天 · 累计 ' + st.clean + ' 天 · 省下 ' + money(st.saved) + ' · 少抽 ' + st.sticks + ' 支');
+}
+function resetAll(){
+  ST = defaultState();
+  save();
+  renderAll();
+  toast('已恢复默认：还没有打卡记录 · 省下 ¥0');
+}
+
+/* ---------- 成绩单 ---------- */
+function buildReport(){
+  var st = computeStats();
+  var gi = goalInfo(st);
+  var L = [];
+  L.push('🚭 戒烟省钱打卡成绩单（豆包工作）');
+  L.push('生成日期：' + TODAY);
+  L.push('');
+  L.push('■ 一、我的成绩');
+  L.push('· 当前连续无烟：' + st.streak + ' 天（最长纪录 ' + st.longest + ' 天）');
+  L.push('· 累计无烟：' + st.clean + ' 天 · 复吸：' + st.slip + ' 次 · 扛过烟瘾：' + st.craving + ' 次');
+  L.push('· 少抽香烟：' + st.sticks + ' 支');
+  L.push('· 省下烟钱：' + money(st.saved) + '（' + money(ST.price) + '/包 · 原每天 ' + ST.perDay + ' 支 · 每天省 ' + money(st.dailyCost) + '）');
+  L.push('');
+  L.push('■ 二、省钱目标');
+  if (!gi.has){
+    L.push('· 还没有设置省钱目标');
+  } else {
+    L.push('· 目标：' + (ST.target.name || '未命名目标') + ' ' + money(ST.target.amount));
+    if (gi.done){
+      L.push('· 已攒 ' + money(st.saved) + '（100.0%）🎉 已达成目标');
+    } else {
+      L.push('· 已攒 ' + money(st.saved) + '（' + fmt1(gi.pct) + '%），还差 ' + money(ST.target.amount - st.saved));
+    }
+  }
+  L.push('');
+  L.push('■ 三、身体恢复里程碑');
+  MILESTONES.forEach(function(m){
+    var done = st.hours >= m.h;
+    L.push('· [' + (done ? '✓' : ' ') + '] ' + m.name + '：' + m.desc + (done ? '' : '（' + remainText(m, st.hours) + '）'));
+  });
+  L.push('');
+  L.push('■ 四、今日状态');
+  L.push('· 今天是 ' + dispDateWeek(TODAY) + ' · ' + todayStatusText());
+  L.push('');
+  L.push('■ 五、烟瘾来袭时，试试这 6 件事');
+  L.push('· 4-7-8 呼吸：吸气 4 秒、屏息 7 秒、缓慢呼气 8 秒，重复 4 轮');
+  L.push('· 马上喝一大杯温水，让口腔和胃先忙起来');
+  L.push('· 去刷牙或嚼一颗无糖口香糖，烟味会变难抽');
+  L.push('· 离开当前场景走 5 分钟，烟瘾高峰通常只持续几分钟');
+  L.push('· 打开这份成绩单看看已经省下的钱和少抽的烟');
+  L.push('· 告诉自己：再撑 10 分钟，冲动就会过去');
+  L.push('');
+  L.push('本成绩单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function copyText(text, okMsg, failMsg){
+  function fallback(){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : failMsg);
+    } catch (e) { toast(failMsg); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    var settled = false;
+    var guard = setTimeout(function(){ if (!settled){ settled = true; fallback(); } }, 600);
+    navigator.clipboard.writeText(text).then(function(){
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
+      toast(okMsg);
+    }).catch(function(){
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
+      fallback();
+    });
+  } else {
+    fallback();
+  }
+}
+function copyReport(){
+  copyText(buildReport(), '戒烟成绩单已复制 ✓ 可直接粘贴给家人或发朋友圈', '复制失败，请改用「导出成绩单 txt」');
+}
+function downloadReport(){
+  var st = computeStats();
+  var text = buildReport();
+  var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '戒烟省钱打卡成绩单_' + TODAY + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  toast('已导出戒烟成绩单 txt（连续无烟 ' + st.streak + ' 天 · 省下 ' + money(st.saved) + '）');
+}
+
+/* ---------- 启动 ---------- */
+function init(){
+  var raw = null;
+  try { raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { raw = null; }
+  ST = raw;
+  normalize();
+  syncForm();
+  save();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
