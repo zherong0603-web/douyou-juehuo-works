@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自由职业者报税台账工作台 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#14110f; --panel:#1f1a16; --panel2:#29221c; --panel3:#332a22;
+  --line:#3d332a; --ink:#f4ebdf; --muted:#b9a894; --soft:#8e7d6b;
+  --coffee:#c08552; --coffee-l:#e6bb8e; --coffee-d:#8f5c30;
+  --gold:#e8b05a; --green:#84c99f; --red:#ea8f7d; --blue:#8bb6cc;
+  --shadow:0 4px 16px rgba(0,0,0,.35);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:radial-gradient(1200px 500px at 85% -10%,rgba(192,133,82,.18),transparent 60%),var(--bg);color:var(--ink);line-height:1.55;font-size:14px;min-height:100vh}
+.wrap{max-width:1220px;margin:0 auto;padding:18px 16px 40px}
+/* hero */
+.hero{background:linear-gradient(135deg,#241a12 0%,#3a2718 55%,#5b3c22 100%);border-radius:20px;padding:24px 26px 22px;color:#fbf1e3;position:relative;overflow:hidden;border:1px solid #4d3623;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.hero::after{content:"";position:absolute;right:-40px;top:-55px;width:220px;height:220px;border-radius:50%;border:22px solid rgba(230,187,142,.13)}
+.hero::before{content:"";position:absolute;right:130px;bottom:-90px;width:200px;height:200px;border-radius:50%;border:18px solid rgba(230,187,142,.08)}
+.hero-tag{display:inline-block;background:rgba(230,187,142,.14);border:1px solid rgba(230,187,142,.35);color:var(--coffee-l);padding:3px 12px;border-radius:99px;font-size:12px;letter-spacing:.5px}
+.hero h1{font-size:28px;font-weight:800;margin:10px 0 6px;letter-spacing:.5px;position:relative;z-index:1}
+.hero p{font-size:14px;color:#d9c7b2;max-width:680px;position:relative;z-index:1}
+.hero-acts{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.btn-hero{border:none;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-demo{background:linear-gradient(135deg,#e6bb8e,#c08552);color:#2a1a0c;box-shadow:0 4px 14px rgba(192,133,82,.35)}
+.btn-demo:hover{filter:brightness(1.06)}
+.btn-reset{background:rgba(255,255,255,.08);color:#f4ebdf;border:1px solid rgba(244,235,223,.3)}
+.btn-reset:hover{background:rgba(255,255,255,.15)}
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;box-shadow:var(--shadow);min-width:0;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--coffee)}
+.kpi.k-green::before{background:var(--green)}
+.kpi.k-gold::before{background:var(--gold)}
+.kpi.k-red::before{background:var(--red)}
+.kpi.k-blue::before{background:var(--blue)}
+.kpi-l{font-size:12px;color:var(--muted)}
+.kpi-v{font-size:22px;font-weight:800;margin:2px 0 1px;color:var(--coffee-l);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.kpi.k-green .kpi-v{color:var(--green)}
+.kpi.k-gold .kpi-v{color:var(--gold)}
+.kpi.k-red .kpi-v{color:var(--red)}
+.kpi.k-blue .kpi-v{color:var(--blue)}
+.kpi-s{font-size:11.5px;color:var(--soft);line-height:1.45}
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:14px;margin-top:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px 16px 15px;box-shadow:var(--shadow);min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;flex-wrap:wrap}
+.card-t{font-size:16px;font-weight:800;color:var(--coffee-l);display:flex;align-items:center;gap:8px}
+.card-t .dot{width:8px;height:8px;border-radius:2px;background:var(--coffee);display:inline-block;transform:rotate(45deg)}
+.card-sub{font-size:12px;color:var(--soft)}
+.stat-chip{font-size:12px;color:var(--coffee-l);background:rgba(192,133,82,.14);border:1px solid rgba(192,133,82,.35);border-radius:99px;padding:1px 10px;font-weight:700}
+/* forms */
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld label{font-size:11.5px;color:var(--muted);font-weight:600}
+.fld input,.fld select{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#17130f;width:100%;outline:none}
+.fld input:focus,.fld select:focus{border-color:var(--coffee);background:#120f0c}
+.fld input::placeholder{color:#6e6052}
+.f-inc{flex:1 1 110px}
+.f-date{flex:0 0 132px}
+.f-type{flex:0 0 120px}
+.f-amt{flex:0 0 104px}
+.f-cat{flex:0 0 112px}
+.f-cat2{flex:0 0 112px}
+.btn-add{border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;height:34px}
+.btn-add.in{background:var(--coffee);color:#241708}
+.btn-add.in:hover{background:var(--coffee-l)}
+.btn-add.ex{background:#3f3226;color:var(--coffee-l);border:1px solid #5b4632}
+.btn-add.ex:hover{background:#4a3b2c}
+/* rows */
+.rlist{margin-top:11px;max-height:330px;overflow:auto}
+.rrow{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:9px;background:var(--panel2);border:1px solid #342b22;margin-bottom:6px;min-width:0}
+.rrow:last-child{margin-bottom:0}
+.rdot{flex:0 0 8px;height:8px;border-radius:50%;background:var(--coffee)}
+.rdot.d-exp{background:var(--blue)}
+.rdate{flex:0 0 78px;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+.rmain{flex:1 1 auto;min-width:0}
+.rtitle{font-weight:700;font-size:13.5px;word-break:break-all}
+.rtitle .rtag{font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.rtag.t1{background:rgba(192,133,82,.2);color:var(--coffee-l)}
+.rtag.t2{background:rgba(132,201,159,.16);color:var(--green)}
+.rtag.t3{background:rgba(139,182,204,.16);color:var(--blue)}
+.rtag.t0{background:rgba(232,176,90,.16);color:var(--gold)}
+.rnote{font-size:11.5px;color:var(--soft);word-break:break-all}
+.ramt{flex:0 0 auto;font-weight:800;font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--green);white-space:nowrap}
+.ramt.exp{color:var(--blue)}
+.btn-del{border:none;background:none;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;padding:2px 4px;flex:0 0 auto}
+.btn-del:hover{text-decoration:underline}
+.empty{background:#191511;border:1px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--soft);font-size:13px}
+.empty-sub{font-size:12px;color:#6e6052;margin-top:3px}
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:5px;height:130px;padding:10px 8px 4px;background:#17130f;border:1px solid var(--line);border-radius:11px;margin-top:11px}
+.mcol{flex:1 1 0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;min-width:0;gap:3px}
+.mbar{background:linear-gradient(180deg,#e6bb8e,#a56c3a);border-radius:3px 3px 0 0;min-height:2px;width:100%}
+.mlbl{font-size:10px;color:var(--soft);text-align:center;white-space:nowrap}
+/* category bars */
+.catrow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;min-width:0}
+.catname{flex:0 0 78px;color:var(--muted)}
+.catbar{flex:1 1 auto;height:9px;background:#17130f;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.catfill{display:block;height:100%;background:linear-gradient(90deg,#8bb6cc,#5d93ad);border-radius:99px;width:0%}
+.catamt{flex:0 0 auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.catpct{flex:0 0 38px;text-align:right;color:var(--soft);font-size:11.5px;font-variant-numeric:tabular-nums}
+/* tax panel */
+.modes{display:flex;gap:6px}
+.btn-mode{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:9px;padding:6px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-mode.on{background:var(--coffee);border-color:var(--coffee);color:#241708}
+.ded-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px;margin-top:4px}
+.sec-t{font-size:12px;color:var(--muted);font-weight:700;margin:10px 0 6px;letter-spacing:.3px}
+.jy-note{background:#1a1511;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.jy-note b{color:var(--coffee-l)}
+.tax-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:9px}
+.tax-table td{padding:6px 4px;border-bottom:1px dashed #332a22}
+.tax-table tr:last-child td{border-bottom:none}
+.tax-table td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tax-table tr.sum td{color:var(--coffee-l);font-weight:800}
+.tax-table tr.final td{color:var(--gold);font-weight:800;font-size:14px;border-top:1px solid var(--line);border-bottom:none;padding-top:9px}
+.tax-table tr.final.refund td{color:var(--green)}
+.tax-table tr.neg td:last-child{color:var(--red)}
+.tax-status{margin-top:10px;border-radius:10px;padding:9px 12px;font-size:12.5px;background:rgba(232,176,90,.1);border:1px solid rgba(232,176,90,.35);color:#f2d6a6}
+.rate-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.rate-box{background:#17130f;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0}
+.rate-t{font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:5px}
+.rate-tbl{width:100%;border-collapse:collapse;font-size:10.5px;color:var(--soft)}
+.rate-tbl td{padding:2px 2px}
+.rate-tbl td:last-child{text-align:right;white-space:nowrap}
+.rate-tbl tr.on td{color:var(--coffee-l);font-weight:800}
+/* export */
+.exp-area{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;font-size:11.5px;line-height:1.7;color:#d6c7b4;background:#17130f;resize:vertical;min-height:240px;white-space:pre;overflow:auto}
+.exp-acts{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.btn-act{border:1px solid var(--coffee);background:transparent;color:var(--coffee-l);border-radius:9px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-act:hover{background:rgba(192,133,82,.12)}
+.btn-act.primary{background:var(--coffee);color:#241708}
+.btn-act.primary:hover{background:var(--coffee-l)}
+/* tips */
+.tips{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.tip{background:#1a1511;border-left:3px solid var(--coffee);border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.tip b{color:var(--coffee-l)}
+.foot-note{margin-top:14px;text-align:center;color:var(--soft);font-size:12px;line-height:1.8}
+.foot-note strong{color:var(--coffee-l)}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:#f1e3d0;color:#2a1a0c;padding:10px 20px;border-radius:99px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:none;z-index:99;max-width:86vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:980px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .ded-grid{grid-template-columns:minmax(0,1fr)}
+  .rate-wrap{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .hero h1{font-size:22px}
+  .f-date,.f-type,.f-amt{flex:1 1 120px}
+  .rdate{flex:0 0 auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="hero-tag">豆包工作 · 自由职业者财税工具</span>
+    <h1>自由职业者报税台账工作台</h1>
+    <p>一年接了多少单、能抵多少支出、大致要交多少税，一张台账算明白：收入逐笔记账 + 可抵扣支出分类 + 综合所得 / 经营所得两种口径个税估算 + 年度汇总一键导出。</p>
+    <div class="hero-acts">
+      <button type="button" class="btn-hero btn-demo" id="btnDemo" onclick="fillDemo()">🎬 填充示例数据</button>
+      <button type="button" class="btn-hero btn-reset" id="btnReset" onclick="resetAll()">清空重来</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi k-green">
+      <div class="kpi-l">年度收入</div>
+      <div class="kpi-v" id="kvIncome">¥0.00</div>
+      <div class="kpi-s" id="ksIncome">0 笔收入</div>
+    </div>
+    <div class="kpi k-blue">
+      <div class="kpi-l">可抵扣支出</div>
+      <div class="kpi-v" id="kvExpense">¥0.00</div>
+      <div class="kpi-s" id="ksExpense">0 笔 · 按票据入账</div>
+    </div>
+    <div class="kpi k-gold">
+      <div class="kpi-l">应纳税所得额</div>
+      <div class="kpi-v" id="kvTaxable">¥0.00</div>
+      <div class="kpi-s" id="ksTaxable">计税方式：综合所得</div>
+    </div>
+    <div class="kpi k-red">
+      <div class="kpi-l">预估个税</div>
+      <div class="kpi-v" id="kvTax">¥0.00</div>
+      <div class="kpi-s" id="ksTax">税率 0% · 占收入 0.0%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-l">全年到手（估）</div>
+      <div class="kpi-v" id="kvNet">¥0.00</div>
+      <div class="kpi-s" id="ksNet">收入 − 支出 − 预估个税</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="col">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>收入台账</div>
+          <div class="stat-chip" id="incStat">共 0 笔 · 合计 ¥0.00</div>
+        </div>
+        <div class="frow">
+          <div class="fld f-date"><label for="iDate">收款日期</label><input id="iDate" type="date"></div>
+          <div class="fld f-inc" style="flex:1 1 120px"><label for="iClient">客户 / 付款方</label><input id="iClient" type="text" placeholder="例：星河文化"></div>
+          <div class="fld f-type"><label for="iType">收入类型</label><select id="iType"><option value="劳务报酬">劳务报酬</option><option value="稿酬">稿酬</option><option value="特许权使用费">特许权使用费</option></select></div>
+          <div class="fld f-inc"><label for="iNote">项目说明（选填）</label><input id="iNote" type="text" placeholder="例：年货节文案"></div>
+          <div class="fld f-amt"><label for="iAmount">金额（元）</label><input id="iAmount" type="number" min="0" step="100" placeholder="8000"></div>
+          <button type="button" class="btn-add in" id="btnAddIncome" onclick="addIncome()">＋ 记收入</button>
+        </div>
+        <div class="rlist" id="incList"></div>
+        <div class="chart" id="incChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>可抵扣支出</div>
+          <div class="stat-chip" id="expStat">共 0 笔 · 合计 ¥0.00</div>
+        </div>
+        <div class="frow">
+          <div class="fld f-date"><label for="eDate">支出日期</label><input id="eDate" type="date"></div>
+          <div class="fld f-cat"><label for="eCat">支出类别</label><select id="eCat"><option value="设备器材">设备器材</option><option value="软件订阅">软件订阅</option><option value="办公房租">办公房租</option><option value="差旅交通">差旅交通</option><option value="推广营销">推广营销</option><option value="学习培训">学习培训</option><option value="外包服务">外包服务</option><option value="其他">其他</option></select></div>
+          <div class="fld f-inc"><label for="eNote">支出说明</label><input id="eNote" type="text" placeholder="例：剪辑用显示器"></div>
+          <div class="fld f-amt"><label for="eAmount">金额（元）</label><input id="eAmount" type="number" min="0" step="10" placeholder="1299"></div>
+          <button type="button" class="btn-add ex" id="btnAddExpense" onclick="addExpense()">＋ 记支出</button>
+        </div>
+        <div class="rlist" id="expList"></div>
+        <div class="sec-t">支出分类汇总</div>
+        <div id="expCats"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>报税小贴士</div>
+          <div class="card-sub">记好台账，汇算不慌</div>
+        </div>
+        <div class="tips">
+          <div class="tip"><b>① 综合所得年度汇算</b>：次年 3 月 1 日—6 月 30 日在「个人所得税」App 办理，劳务报酬、稿酬、特许权使用费都并入综合所得，平时被预扣多了可以退。</div>
+          <div class="tip"><b>② 经营所得汇算</b>：个体户、个人独资企业、工作室按经营所得计税，次年 3 月 31 日前办理，成本费用可凭票据据实扣除。</div>
+          <div class="tip"><b>③ 劳务报酬预扣规则</b>：单次收入 ≤4000 元减 800 元、&gt;4000 元减 20% 后按 20%–40% 预扣，所以单笔大额到账时被扣得多，年度汇算通常会退一部分。</div>
+          <div class="tip"><b>④ 哪些支出记得留票</b>：设备器材、软件订阅、办公房租、差旅、推广费、课程培训、外包服务费，发票抬头写本人或工作室名称，合同/转账记录一并留存 5 年。</div>
+          <div class="tip"><b>⑤ 别漏掉的扣除</b>：每年 6 万元减除费用、自缴社保公积金、住房租金/房贷利息/赡养老人/子女教育等专项附加扣除、个人养老金（每年最高 12000 元）。</div>
+          <div class="tip"><b>⑥ 多平台收入要合并</b>：不同平台、不同客户打来的劳务报酬都要计入，平台代扣过税款的以个税 App「收入纳税明细」为准核对。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>个税估算</div>
+          <div class="modes">
+            <button type="button" class="btn-mode on" id="btnModeZh" onclick="setMode('zh')">综合所得</button>
+            <button type="button" class="btn-mode" id="btnModeJy" onclick="setMode('jy')">经营所得</button>
+          </div>
+        </div>
+        <div id="zhFields">
+          <div class="sec-t">年度扣除项（综合所得）</div>
+          <div class="ded-grid">
+            <div class="fld"><label for="fSocial">专项扣除 · 自缴社保公积金（全年）</label><input id="fSocial" type="number" min="0" step="100" placeholder="例：9600" oninput="dedEdit('social',this.value)"></div>
+            <div class="fld"><label for="fSpecial">专项附加扣除（全年）</label><input id="fSpecial" type="number" min="0" step="100" placeholder="房租/房贷/赡养老人等" oninput="dedEdit('special',this.value)"></div>
+            <div class="fld"><label for="fOther">其他扣除（个人养老金等）</label><input id="fOther" type="number" min="0" step="100" placeholder="例：12000" oninput="dedEdit('other',this.value)"></div>
+            <div class="fld"><label for="fPrepaid">已预缴税额（全年）</label><input id="fPrepaid" type="number" min="0" step="50" placeholder="个税 App 可查" oninput="dedEdit('prepaid',this.value)"></div>
+          </div>
+        </div>
+        <div id="jyFields" style="display:none">
+          <div class="jy-note">经营所得口径：<b>全年收入总额 − 可抵扣支出（左侧支出台账合计）− 投资者减除费用 ¥60,000</b> 为应纳税所得额，按 5%–35% 五级超额累进税率计算。记得把房租、设备、外包等票据补齐。</div>
+          <div class="ded-grid" style="grid-template-columns:minmax(0,1fr);margin-top:9px">
+            <div class="fld"><label for="fPrepaidJy">已预缴税额（全年）</label><input id="fPrepaidJy" type="number" min="0" step="50" placeholder="个税 App 可查" oninput="dedEdit('prepaid',this.value)"></div>
+          </div>
+        </div>
+        <table class="tax-table" id="taxDetail"></table>
+        <div class="tax-status" id="taxStatus"></div>
+        <div class="rate-wrap">
+          <div class="rate-box">
+            <div class="rate-t">综合所得税率表（年度）</div>
+            <table class="rate-tbl" id="rateZong">
+              <tr id="rz1"><td>≤3.6 万</td><td>3%</td></tr>
+              <tr id="rz2"><td>3.6–14.4 万</td><td>10% · 速算 2520</td></tr>
+              <tr id="rz3"><td>14.4–30 万</td><td>20% · 速算 16920</td></tr>
+              <tr id="rz4"><td>30–42 万</td><td>25% · 速算 31920</td></tr>
+              <tr id="rz5"><td>42–66 万</td><td>30% · 速算 52920</td></tr>
+              <tr id="rz6"><td>66–96 万</td><td>35% · 速算 85920</td></tr>
+              <tr id="rz7"><td>&gt;96 万</td><td>45% · 速算 181920</td></tr>
+            </table>
+          </div>
+          <div class="rate-box">
+            <div class="rate-t">经营所得税率表（年度）</div>
+            <table class="rate-tbl" id="rateJy">
+              <tr id="rj1"><td>≤3 万</td><td>5%</td></tr>
+              <tr id="rj2"><td>3–9 万</td><td>10% · 速算 1500</td></tr>
+              <tr id="rj3"><td>9–30 万</td><td>20% · 速算 10500</td></tr>
+              <tr id="rj4"><td>30–50 万</td><td>30% · 速算 40500</td></tr>
+              <tr id="rj5"><td>&gt;50 万</td><td>35% · 速算 65500</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>年度汇总导出</div>
+          <div class="card-sub">收入 / 支出 / 分类汇总 / 个税估算，一页存档</div>
+        </div>
+        <textarea id="exportText" class="exp-area" readonly></textarea>
+        <div class="exp-acts">
+          <button type="button" class="btn-act primary" id="btnCopy" onclick="copyExport()">📋 复制年度台账</button>
+          <button type="button" class="btn-act" id="btnDownload" onclick="downloadExport()">⬇ 下载 TXT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-note">
+    <strong>自由职业者报税台账工作台</strong> · 数据只保存在本机浏览器；个税估算按现行综合所得/经营所得税率表测算，仅供参考，请以「个人所得税」App 年度汇算结果为准<br>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const LS_KEY = 'w117_ziyou_zhiye_baoshui_taizhang_v1';
+const YEAR = 2026;
+
+const INCOME_TYPES = ['劳务报酬', '稿酬', '特许权使用费'];
+const EXP_CATS = ['设备器材', '软件订阅', '办公房租', '差旅交通', '推广营销', '学习培训', '外包服务', '其他'];
+
+const RATE_ZONG = [
+  { cap:36000, r:0.03, q:0 },
+  { cap:144000, r:0.10, q:2520 },
+  { cap:300000, r:0.20, q:16920 },
+  { cap:420000, r:0.25, q:31920 },
+  { cap:660000, r:0.30, q:52920 },
+  { cap:960000, r:0.35, q:85920 },
+  { cap:Infinity, r:0.45, q:181920 }
+];
+const RATE_JY = [
+  { cap:30000, r:0.05, q:0 },
+  { cap:90000, r:0.10, q:1500 },
+  { cap:300000, r:0.20, q:10500 },
+  { cap:500000, r:0.30, q:40500 },
+  { cap:Infinity, r:0.35, q:65500 }
+];
+
+function defState(){
+  return {
+    seq: 0,
+    mode: 'zh',
+    incomes: [],
+    expenses: [],
+    ded: { social:'', special:'', other:'', prepaid:'' }
+  };
+}
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw){
+      const s = JSON.parse(raw);
+      const d = defState();
+      d.seq = s.seq || 0;
+      d.mode = (s.mode === 'jy') ? 'jy' : 'zh';
+      d.incomes = s.incomes || [];
+      d.expenses = s.expenses || [];
+      d.ded = Object.assign(d.ded, s.ded || {});
+      return d;
+    }
+  } catch(e){}
+  return defState();
+}
+
+let state = loadState();
+
+function save(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
+}
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function num(v){
+  const n = parseFloat(v);
+  return isNaN(n) ? 0 : n;
+}
+
+function fmtNum(n){
+  const neg = n < 0;
+  const s = Math.abs(Number(n) || 0).toFixed(2);
+  const p = s.split('.');
+  p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + p[0] + '.' + p[1];
+}
+
+function money(n){
+  return '¥' + fmtNum(n);
+}
+
+function pctLabel(r){
+  return Math.round(r * 100) + '%';
+}
+
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2500);
+}
+
+/* ---------- model ---------- */
+function findRate(table, taxable){
+  for (let i = 0; i < table.length; i++){
+    if (taxable <= table[i].cap) return { idx:i, r:table[i].r, q:table[i].q };
+  }
+  const l = table[table.length - 1];
+  return { idx:table.length - 1, r:l.r, q:l.q };
+}
+
+function calc(){
+  const byType = { '劳务报酬':0, '稿酬':0, '特许权使用费':0 };
+  let incomeTotal = 0;
+  state.incomes.forEach(function(x){
+    const a = num(x.amount);
+    incomeTotal += a;
+    if (byType[x.type] === undefined) byType[x.type] = 0;
+    byType[x.type] += a;
+  });
+  let expTotal = 0;
+  state.expenses.forEach(function(x){ expTotal += num(x.amount); });
+
+  const zongIncomeAmt = byType['劳务报酬'] * 0.8 + byType['稿酬'] * 0.56 + byType['特许权使用费'] * 0.8;
+  const dedBasic = 60000;
+  const social = num(state.ded.social);
+  const special = num(state.ded.special);
+  const other = num(state.ded.other);
+  const prepaid = num(state.ded.prepaid);
+  const mode = state.mode === 'jy' ? 'jy' : 'zh';
+
+  let taxable = 0;
+  if (mode === 'zh'){
+    taxable = Math.max(0, zongIncomeAmt - dedBasic - social - special - other);
+  } else {
+    taxable = Math.max(0, incomeTotal - expTotal - dedBasic);
+  }
+  const rt = findRate(mode === 'zh' ? RATE_ZONG : RATE_JY, taxable);
+  const tax = taxable > 0 ? Math.round((taxable * rt.r - rt.q) * 100) / 100 : 0;
+  const diff = Math.round((tax - prepaid) * 100) / 100;
+  const net = incomeTotal - expTotal - tax;
+  return {
+    incomeTotal:incomeTotal, byType:byType, expTotal:expTotal, zongIncomeAmt:zongIncomeAmt,
+    dedBasic:dedBasic, social:social, special:special, other:other, prepaid:prepaid, mode:mode,
+    taxable:taxable, rate:rt.r, quick:rt.q, rateIdx:rt.idx, tax:tax, diff:diff, net:net
+  };
+}
+
+function settleText(diff){
+  if (diff > 0.004) return '应补税 ' + money(diff);
+  if (diff < -0.004) return '应退税 ' + money(-diff);
+  return '无需补退';
+}
+
+function monthlyIncome(){
+  const arr = [0,0,0,0,0,0,0,0,0,0,0,0];
+  state.incomes.forEach(function(x){
+    const p = String(x.date || '').split('-');
+    const m = parseInt(p[1], 10);
+    if (m >= 1 && m <= 12) arr[m - 1] += num(x.amount);
+  });
+  return arr;
+}
+
+function catExpense(){
+  const map = {};
+  state.expenses.forEach(function(x){
+    const c = x.cat || '其他';
+    if (map[c] === undefined) map[c] = 0;
+    map[c] += num(x.amount);
+  });
+  const arr = [];
+  EXP_CATS.forEach(function(c){ if (map[c]) arr.push({ cat:c, amount:map[c] }); });
+  arr.sort(function(a, b){ return b.amount - a.amount; });
+  return arr;
+}
+
+function sortedIncomes(){
+  return state.incomes.slice().sort(function(a, b){
+    if (a.date === b.date) return 0;
+    return a.date < b.date ? -1 : 1;
+  });
+}
+
+function sortedExpenses(){
+  return state.expenses.slice().sort(function(a, b){
+    if (a.date === b.date) return 0;
+    return a.date < b.date ? -1 : 1;
+  });
+}
+
+/* ---------- edits ---------- */
+function dedEdit(k, v){
+  state.ded[k] = v;
+  save();
+  if (k === 'prepaid'){
+    const a = document.getElementById('fPrepaid');
+    const b = document.getElementById('fPrepaidJy');
+    if (a && a.value !== v) a.value = v;
+    if (b && b.value !== v) b.value = v;
+  }
+  renderKPI();
+  renderTax();
+  renderExport();
+}
+
+function setMode(mode){
+  state.mode = (mode === 'jy') ? 'jy' : 'zh';
+  save();
+  renderAll();
+  toast(state.mode === 'jy' ? '已切换为「经营所得」计税口径' : '已切换为「综合所得」计税口径');
+}
+
+function addIncome(){
+  const dEl = document.getElementById('iDate');
+  const cEl = document.getElementById('iClient');
+  const tEl = document.getElementById('iType');
+  const nEl = document.getElementById('iNote');
+  const aEl = document.getElementById('iAmount');
+  const client = (cEl.value || '').trim();
+  const amount = (aEl.value || '').trim();
+  const date = (dEl.value || '').trim();
+  if (!date){ toast('请先选择收款日期'); return; }
+  if (!client){ toast('请填写客户或付款方名称'); return; }
+  if (amount === '' || isNaN(parseFloat(amount)) || parseFloat(amount) <= 0){ toast('请填写大于 0 的收入金额'); return; }
+  state.incomes.push({
+    id: 'i' + (state.seq++),
+    date: date,
+    client: client,
+    type: tEl.value || '劳务报酬',
+    note: (nEl.value || '').trim(),
+    amount: String(Math.round(parseFloat(amount) * 100) / 100)
+  });
+  cEl.value = '';
+  nEl.value = '';
+  aEl.value = '';
+  dEl.value = '';
+  save();
+  renderAll();
+  toast('已记一笔收入：' + client + ' ' + money(parseFloat(amount)));
+}
+
+function delIncome(id){
+  state.incomes = state.incomes.filter(function(x){ return x.id !== id; });
+  save();
+  renderAll();
+  toast('已删除这笔收入');
+}
+
+function addExpense(){
+  const dEl = document.getElementById('eDate');
+  const cEl = document.getElementById('eCat');
+  const nEl = document.getElementById('eNote');
+  const aEl = document.getElementById('eAmount');
+  const note = (nEl.value || '').trim();
+  const amount = (aEl.value || '').trim();
+  const date = (dEl.value || '').trim();
+  if (!date){ toast('请先选择支出日期'); return; }
+  if (!note){ toast('请填写支出说明，方便以后报销和核对'); return; }
+  if (amount === '' || isNaN(parseFloat(amount)) || parseFloat(amount) <= 0){ toast('请填写大于 0 的支出金额'); return; }
+  const cat = cEl.value || '其他';
+  state.expenses.push({
+    id: 'e' + (state.seq++),
+    date: date,
+    cat: cat,
+    note: note,
+    amount: String(Math.round(parseFloat(amount) * 100) / 100)
+  });
+  nEl.value = '';
+  aEl.value = '';
+  dEl.value = '';
+  save();
+  renderAll();
+  toast('已记一笔支出：' + cat + ' ' + money(parseFloat(amount)));
+}
+
+function delExpense(id){
+  state.expenses = state.expenses.filter(function(x){ return x.id !== id; });
+  save();
+  renderAll();
+  toast('已删除这笔支出');
+}
+
+/* ---------- render ---------- */
+function renderKPI(){
+  const c = calc();
+  document.getElementById('kvIncome').textContent = money(c.incomeTotal);
+  document.getElementById('ksIncome').textContent = state.incomes.length + ' 笔收入';
+  document.getElementById('kvExpense').textContent = money(c.expTotal);
+  document.getElementById('ksExpense').textContent = state.expenses.length + ' 笔 · ' + (c.mode === 'jy' ? '经营所得下可全额税前扣除' : '综合所得下按收入额法定扣除');
+  document.getElementById('kvTaxable').textContent = money(c.taxable);
+  document.getElementById('ksTaxable').textContent = '计税方式：' + (c.mode === 'jy' ? '经营所得' : '综合所得');
+  document.getElementById('kvTax').textContent = money(c.tax);
+  const eff = c.incomeTotal > 0 ? (c.tax / c.incomeTotal * 100).toFixed(1) + '%' : '0.0%';
+  document.getElementById('ksTax').textContent = '税率 ' + (c.taxable > 0 ? pctLabel(c.rate) : '0%') + ' · 占收入 ' + eff;
+  document.getElementById('kvNet').textContent = money(c.net);
+  document.getElementById('ksNet').textContent = '收入 − 支出 − 预估个税';
+}
+
+function renderIncome(){
+  const list = document.getElementById('incList');
+  const rows = sortedIncomes();
+  document.getElementById('incStat').textContent = '共 ' + state.incomes.length + ' 笔 · 合计 ' + money(calc().incomeTotal);
+  if (!rows.length){
+    list.innerHTML = '<div class="empty">还没有收入记录<div class="empty-sub">在上面记下第一笔收款，KPI 和个税估算会实时更新</div></div>';
+  } else {
+    let h = '';
+    rows.forEach(function(x){
+      const ti = INCOME_TYPES.indexOf(x.type);
+      const tcls = ti === 0 ? 't1' : (ti === 1 ? 't2' : (ti === 2 ? 't3' : 't0'));
+      h += '<div class="rrow" id="inc_' + x.id + '">';
+      h += '<span class="rdot"></span>';
+      h += '<span class="rdate">' + esc(x.date) + '</span>';
+      h += '<div class="rmain"><div class="rtitle">' + esc(x.client) + '<span class="rtag ' + tcls + '">' + esc(x.type) + '</span></div>';
+      if (x.note) h += '<div class="rnote">' + esc(x.note) + '</div>';
+      h += '</div>';
+      h += '<span class="ramt">+' + money(num(x.amount)) + '</span>';
+      h += '<button type="button" class="btn-del" id="idel_' + x.id + '" onclick="delIncome(\'' + x.id + '\')">删除</button>';
+      h += '</div>';
+    });
+    list.innerHTML = h;
+  }
+  const arr = monthlyIncome();
+  let mx = 0;
+  arr.forEach(function(v){ if (v > mx) mx = v; });
+  let ch = '';
+  for (let m = 1; m <= 12; m++){
+    const v = arr[m - 1];
+    const pct = mx > 0 ? Math.round(v / mx * 100) : 0;
+    ch += '<div class="mcol"><div class="mbar" id="mb_' + m + '" style="height:' + pct + '%" title="' + m + ' 月：' + money(v) + '"></div><div class="mlbl">' + m + '月</div></div>';
+  }
+  document.getElementById('incChart').innerHTML = ch;
+}
+
+function renderExpense(){
+  const list = document.getElementById('expList');
+  const rows = sortedExpenses();
+  const c = calc();
+  document.getElementById('expStat').textContent = '共 ' + state.expenses.length + ' 笔 · 合计 ' + money(c.expTotal);
+  if (!rows.length){
+    list.innerHTML = '<div class="empty">还没有支出记录<div class="empty-sub">设备、软件、房租、差旅、培训……记得留好发票再入账</div></div>';
+  } else {
+    let h = '';
+    rows.forEach(function(x){
+      h += '<div class="rrow" id="exp_' + x.id + '">';
+      h += '<span class="rdot d-exp"></span>';
+      h += '<span class="rdate">' + esc(x.date) + '</span>';
+      h += '<div class="rmain"><div class="rtitle">' + esc(x.note) + '<span class="rtag t3">' + esc(x.cat) + '</span></div></div>';
+      h += '<span class="ramt exp">−' + money(num(x.amount)) + '</span>';
+      h += '<button type="button" class="btn-del" id="edel_' + x.id + '" onclick="delExpense(\'' + x.id + '\')">删除</button>';
+      h += '</div>';
+    });
+    list.innerHTML = h;
+  }
+  const cats = catExpense();
+  let ch = '';
+  if (!cats.length){
+    ch = '<div class="empty" style="padding:10px">暂无支出分类数据</div>';
+  } else {
+    cats.forEach(function(it){
+      const pct = c.expTotal > 0 ? Math.round(it.amount / c.expTotal * 100) : 0;
+      ch += '<div class="catrow" id="cat_' + esc(it.cat) + '"><span class="catname">' + esc(it.cat) + '</span><span class="catbar"><span class="catfill" style="width:' + pct + '%"></span></span><span class="catamt">' + money(it.amount) + '</span><span class="catpct">' + pct + '%</span></div>';
+    });
+  }
+  document.getElementById('expCats').innerHTML = ch;
+}
+
+function renderTax(){
+  const c = calc();
+  const zh = c.mode === 'zh';
+  document.getElementById('btnModeZh').className = 'btn-mode' + (zh ? ' on' : '');
+  document.getElementById('btnModeJy').className = 'btn-mode' + (zh ? '' : ' on');
+  document.getElementById('zhFields').style.display = zh ? '' : 'none';
+  document.getElementById('jyFields').style.display = zh ? 'none' : '';
+  const a = document.getElementById('fPrepaid');
+  const b = document.getElementById('fPrepaidJy');
+  if (a && document.activeElement !== a) a.value = state.ded.prepaid || '';
+  if (b && document.activeElement !== b) b.value = state.ded.prepaid || '';
+
+  const rows = [];
+  if (zh){
+    rows.push(['综合所得收入额', money(c.zongIncomeAmt) + '（劳务×80% + 稿酬×56% + 特许权×80%）', '']);
+    rows.push(['减除费用', '−' + money(c.dedBasic), 'neg']);
+    rows.push(['专项扣除（自缴社保公积金）', '−' + money(c.social), 'neg']);
+    rows.push(['专项附加扣除', '−' + money(c.special), 'neg']);
+    rows.push(['其他扣除', '−' + money(c.other), 'neg']);
+    rows.push(['应纳税所得额', money(c.taxable), 'sum']);
+    rows.push(['适用税率 / 速算扣除数', (c.taxable > 0 ? pctLabel(c.rate) : '0%') + ' / ' + money(c.taxable > 0 ? c.quick : 0), '']);
+    rows.push(['年度应纳税额', money(c.tax), 'sum']);
+    rows.push(['已预缴税额', '−' + money(c.prepaid), 'neg']);
+    rows.push(['汇算结果', settleText(c.diff), 'final' + (c.diff < -0.004 ? ' refund' : '')]);
+  } else {
+    rows.push(['全年收入总额', money(c.incomeTotal), '']);
+    rows.push(['可抵扣支出', '−' + money(c.expTotal), 'neg']);
+    rows.push(['投资者减除费用', '−' + money(c.dedBasic), 'neg']);
+    rows.push(['应纳税所得额', money(c.taxable), 'sum']);
+    rows.push(['适用税率 / 速算扣除数', (c.taxable > 0 ? pctLabel(c.rate) : '0%') + ' / ' + money(c.taxable > 0 ? c.quick : 0), '']);
+    rows.push(['年度应纳税额', money(c.tax), 'sum']);
+    rows.push(['已预缴税额', '−' + money(c.prepaid), 'neg']);
+    rows.push(['汇算结果', settleText(c.diff), 'final' + (c.diff < -0.004 ? ' refund' : '')]);
+  }
+  rows.push(['全年到手（收入 − 支出 − 预估个税）', money(c.net), 'sum']);
+
+  let h = '';
+  rows.forEach(function(r){
+    h += '<tr class="' + r[2] + '"><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>';
+  });
+  document.getElementById('taxDetail').innerHTML = h;
+
+  let st = '';
+  if (c.tax <= 0 && c.prepaid > 0){
+    st = '预估应纳税额为 ¥0.00，已预缴 ' + money(c.prepaid) + '，年度汇算时可以申请退回。';
+  } else if (c.tax <= 0){
+    st = '按当前数据估算无需缴税；继续记好台账，年度汇算以「个人所得税」App 为准。';
+  } else if (c.diff > 0.004){
+    st = '预计需要补税 ' + money(c.diff) + '，记得在年度汇算时预留这笔钱。';
+  } else if (c.diff < -0.004){
+    st = '预计可以退税 ' + money(-c.diff) + '，年度汇算时在「个人所得税」App 申请即可。';
+  } else {
+    st = '已预缴税额与应纳税额一致，无需补退。';
+  }
+  document.getElementById('taxStatus').textContent = st;
+
+  // 高亮当前税率档
+  const zt = document.getElementById('rateZong').querySelectorAll('tr');
+  for (let i = 0; i < zt.length; i++) zt[i].className = (zh && c.taxable > 0 && i === c.rateIdx) ? 'on' : '';
+  const jt = document.getElementById('rateJy').querySelectorAll('tr');
+  for (let i = 0; i < jt.length; i++) jt[i].className = (!zh && c.taxable > 0 && i === c.rateIdx) ? 'on' : '';
+}
+
+function buildExport(){
+  const c = calc();
+  const L = [];
+  L.push('━━ 自由职业者报税台账 · ' + YEAR + ' 年度 ━━');
+  L.push('生成日期：' + fmtToday() + '　由 豆包工作 生成');
+  L.push('');
+  L.push('【一、收入台账】共 ' + state.incomes.length + ' 笔 · 合计 ' + money(c.incomeTotal));
+  if (!state.incomes.length) L.push('（无）');
+  sortedIncomes().forEach(function(x, i){
+    L.push(' ' + (i + 1) + '. ' + x.date + '｜' + x.client + '｜' + x.type + (x.note ? '｜' + x.note : '') + '｜' + money(num(x.amount)));
+  });
+  L.push('');
+  L.push('【二、可抵扣支出】共 ' + state.expenses.length + ' 笔 · 合计 ' + money(c.expTotal));
+  if (!state.expenses.length) L.push('（无）');
+  sortedExpenses().forEach(function(x, i){
+    L.push(' ' + (i + 1) + '. ' + x.date + '｜' + x.cat + '｜' + x.note + '｜' + money(num(x.amount)));
+  });
+  L.push('');
+  L.push('【三、支出分类汇总】');
+  const cats = catExpense();
+  if (!cats.length) L.push('（无）');
+  cats.forEach(function(it){
+    const pct = c.expTotal > 0 ? Math.round(it.amount / c.expTotal * 100) : 0;
+    L.push(' - ' + it.cat + ' ' + money(it.amount) + '（' + pct + '%）');
+  });
+  L.push('');
+  L.push('【四、月度收入】');
+  const arr = monthlyIncome();
+  let mLines = [];
+  for (let m = 1; m <= 12; m++) mLines.push(m + ' 月 ' + money(arr[m - 1]));
+  L.push(' ' + mLines.slice(0, 6).join('　'));
+  L.push(' ' + mLines.slice(6).join('　'));
+  L.push('');
+  if (c.mode === 'zh'){
+    L.push('【五、个税估算（综合所得）】');
+    L.push('· 综合所得收入额：' + money(c.zongIncomeAmt) + '（劳务×80% + 稿酬×56% + 特许权×80%）');
+    L.push('· 减除费用：−' + money(c.dedBasic));
+    L.push('· 专项扣除（社保公积金）：−' + money(c.social));
+    L.push('· 专项附加扣除：−' + money(c.special));
+    L.push('· 其他扣除：−' + money(c.other));
+    L.push('· 应纳税所得额：' + money(c.taxable));
+    L.push('· 适用税率：' + (c.taxable > 0 ? pctLabel(c.rate) : '0%') + '　速算扣除数：' + money(c.taxable > 0 ? c.quick : 0));
+    L.push('· 年度应纳税额：' + money(c.tax));
+    L.push('· 已预缴税额：' + money(c.prepaid));
+    L.push('· 汇算结果：' + settleText(c.diff));
+    L.push('· 全年到手（收入 − 支出 − 预估个税）：' + money(c.net));
+  } else {
+    L.push('【五、个税估算（经营所得）】');
+    L.push('· 全年收入总额：' + money(c.incomeTotal));
+    L.push('· 可抵扣支出：−' + money(c.expTotal));
+    L.push('· 投资者减除费用：−' + money(c.dedBasic));
+    L.push('· 应纳税所得额：' + money(c.taxable));
+    L.push('· 适用税率：' + (c.taxable > 0 ? pctLabel(c.rate) : '0%') + '　速算扣除数：' + money(c.taxable > 0 ? c.quick : 0));
+    L.push('· 年度应纳税额：' + money(c.tax));
+    L.push('· 已预缴税额：' + money(c.prepaid));
+    L.push('· 汇算结果：' + settleText(c.diff));
+    L.push('· 全年到手（收入 − 支出 − 预估个税）：' + money(c.net));
+  }
+  L.push('');
+  L.push('【六、口径说明】');
+  L.push('· 综合所得：劳务报酬×80%、稿酬×80%×70%、特许权使用费×80% 计入收入额，减除 6 万元及各项扣除后按 3%–45% 税率表计税，年度汇算期为次年 3 月 1 日—6 月 30 日。');
+  L.push('· 经营所得：收入总额 − 成本费用 − 6 万元减除费用后按 5%–35% 税率表计税，汇算期为次年 3 月 31 日前。');
+  L.push('—— 本台账由 豆包工作 生成，估算仅供参考，请以「个人所得税」App 年度汇算为准 ——');
+  return L.join('\n');
+}
+
+function fmtToday(){
+  const d = new Date();
+  const m = ('0' + (d.getMonth() + 1)).slice(-2);
+  const dd = ('0' + d.getDate()).slice(-2);
+  return d.getFullYear() + '-' + m + '-' + dd;
+}
+
+function renderExport(){
+  document.getElementById('exportText').value = buildExport();
+}
+
+function renderAll(){
+  renderKPI();
+  renderIncome();
+  renderExpense();
+  renderTax();
+  renderExport();
+}
+
+function syncInputs(){
+  document.getElementById('fSocial').value = state.ded.social || '';
+  document.getElementById('fSpecial').value = state.ded.special || '';
+  document.getElementById('fOther').value = state.ded.other || '';
+  document.getElementById('fPrepaid').value = state.ded.prepaid || '';
+  document.getElementById('fPrepaidJy').value = state.ded.prepaid || '';
+}
+
+/* ---------- actions ---------- */
+function fillDemo(){
+  state = defState();
+  state.seq = 20;
+  state.mode = 'zh';
+  state.incomes = [
+    { id:'i0', date:'2026-01-15', client:'星河文化', type:'劳务报酬', note:'年货节系列文案', amount:'12000' },
+    { id:'i1', date:'2026-02-08', client:'青禾教育', type:'劳务报酬', note:'课程详情页文案', amount:'9000' },
+    { id:'i2', date:'2026-03-12', client:'星野咖啡', type:'劳务报酬', note:'小红书投放方案', amount:'15000' },
+    { id:'i3', date:'2026-04-20', client:'读客文化', type:'稿酬', note:'书评专栏 2 篇', amount:'2400' },
+    { id:'i4', date:'2026-06-05', client:'青禾教育', type:'劳务报酬', note:'暑期班投放诊断', amount:'10000' },
+    { id:'i5', date:'2026-08-18', client:'星野咖啡', type:'劳务报酬', note:'中秋新品推广', amount:'14000' },
+    { id:'i6', date:'2026-09-05', client:'星野咖啡', type:'劳务报酬', note:'年度内容框架', amount:'48000' },
+    { id:'i7', date:'2026-10-09', client:'远洲科技', type:'特许权使用费', note:'课程授权使用', amount:'6000' },
+    { id:'i8', date:'2026-11-11', client:'星河文化', type:'劳务报酬', note:'双十一直播脚本', amount:'24000' },
+    { id:'i9', date:'2026-12-10', client:'青禾教育', type:'劳务报酬', note:'年终复盘与明年规划', amount:'13000' }
+  ];
+  state.expenses = [
+    { id:'e0', date:'2026-01-20', cat:'设备器材', note:'剪辑用显示器', amount:'1299' },
+    { id:'e1', date:'2026-01-25', cat:'软件订阅', note:'剪辑+设计软件年费', amount:'1588' },
+    { id:'e2', date:'2026-03-02', cat:'学习培训', note:'投放课程', amount:'699' },
+    { id:'e3', date:'2026-05-18', cat:'差旅交通', note:'客户提案往返高铁', amount:'486' },
+    { id:'e4', date:'2026-07-06', cat:'设备器材', note:'无线麦克风', amount:'899' },
+    { id:'e5', date:'2026-10-15', cat:'推广营销', note:'作品集域名与素材', amount:'360' },
+    { id:'e6', date:'2026-12-01', cat:'外包服务', note:'字幕剪辑外包', amount:'1200' }
+  ];
+  state.ded = { social:'9600', special:'12000', other:'0', prepaid:'1200' };
+  save();
+  syncInputs();
+  renderAll();
+  toast('已填充示例数据：10 笔收入 · 7 笔支出 · 预估个税 ¥1,534.40 · 应补税 ¥334.40');
+}
+
+function resetAll(){
+  state = defState();
+  save();
+  syncInputs();
+  renderAll();
+  toast('已清空台账数据');
+}
+
+function copyExport(){
+  const ta = document.getElementById('exportText');
+  ta.value = buildExport();
+  let ok = false;
+  try {
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    ok = document.execCommand('copy');
+  } catch(e){ ok = false; }
+  if (ok){
+    if (window.getSelection){ try { window.getSelection().removeAllRanges(); } catch(e){} }
+    toast('已复制年度台账，可直接粘贴存档');
+  } else if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(function(){
+      toast('已复制年度台账，可直接粘贴存档');
+    }, function(){
+      toast('复制失败，请点进文本框全选后手动复制');
+    });
+  } else {
+    toast('复制失败，请点进文本框全选后手动复制');
+  }
+}
+
+function downloadExport(){
+  const text = buildExport();
+  try {
+    const blob = new Blob([text], { type:'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '自由职业者报税台账_' + YEAR + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+    toast('已开始下载 TXT 年度台账');
+  } catch(e){
+    toast('当前环境不支持下载，请先用「复制年度台账」');
+  }
+}
+
+function init(){
+  syncInputs();
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
