@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>练字进度打卡 · 书法每日打卡、字帖进度、用时统计与每周回顾｜豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC","Microsoft YaHei",serif;background:linear-gradient(180deg,#efe5d0 0%,#ece1cb 420px,#e9dec6 100%);color:#292524;font-size:14px;line-height:1.65;letter-spacing:.3px}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 20px 40px}
+.hero{position:relative;overflow:hidden;border-radius:20px;background:linear-gradient(135deg,#fbf7ea 0%,#f5eedd 60%,#efe3c8 100%);border:2px solid #292524;padding:26px 30px 24px;display:flex;justify-content:space-between;gap:20px;align-items:flex-start;box-shadow:0 8px 24px rgba(60,45,20,.12)}
+.hero:before{content:"";position:absolute;right:150px;top:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(41,37,36,.07) 0%,rgba(41,37,36,.03) 45%,rgba(41,37,36,0) 70%)}
+.hero:after{content:"";position:absolute;right:-70px;bottom:-110px;width:260px;height:260px;border-radius:50%;border:26px solid rgba(41,37,36,.05)}
+.hleft{position:relative;z-index:1;max-width:820px;min-width:0}
+.badge{display:inline-block;background:#292524;color:#f5eedd;font-size:12px;padding:4px 12px;border-radius:4px;font-weight:700;letter-spacing:2px}
+.htop{display:flex;align-items:center;gap:16px;margin-top:12px}
+.seal{width:58px;height:58px;border-radius:10px;background:#b91c1c;color:#fff8ee;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Kaiti SC","STKaiti","Songti SC",serif;font-size:21px;font-weight:800;line-height:1.05;letter-spacing:0;flex-shrink:0;box-shadow:0 3px 0 #7f1d1d}
+h1{font-family:"Kaiti SC","STKaiti","Songti SC",serif;font-size:36px;font-weight:800;color:#1c1917;letter-spacing:5px;line-height:1.2}
+.hsub{margin-top:10px;color:#57534e;font-size:14px;max-width:780px}
+.hbtns{position:relative;z-index:1;display:flex;gap:10px;flex-shrink:0}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:14px;border-radius:8px;padding:11px 20px;letter-spacing:1px}
+.btn.demo{background:#b91c1c;color:#fff8ee;box-shadow:0 4px 0 #7f1d1d}
+.btn.demo:active{transform:translateY(2px);box-shadow:0 2px 0 #7f1d1d}
+.btn.ghost{background:transparent;color:#292524;border:2px solid #292524}
+.btn.sm{padding:6px 13px;font-size:12px}
+.btn.pri{background:#1c1917;color:#f5eedd;box-shadow:0 3px 0 #57534e}
+.btn.pri:active{transform:translateY(2px);box-shadow:0 1px 0 #57534e}
+.btn.soft{background:#f5eedd;color:#292524;border:1.5px solid #292524}
+#kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.kpi{background:#fbf7ec;border:1.5px solid #d5c8ab;border-radius:16px;padding:16px 18px;min-width:0;box-shadow:0 4px 12px rgba(80,60,20,.06)}
+.kpi.hi{background:linear-gradient(135deg,#1c1917,#3b3530);border-color:#1c1917}
+.kpi .kl{font-size:12.5px;color:#8a7a5e;font-weight:700;letter-spacing:2px}
+.kpi.hi .kl{color:#d6b98c}
+.kpi .kv{font-size:31px;font-weight:800;color:#1c1917;margin-top:2px;line-height:1.25}
+.kpi.hi .kv{color:#f8f2e3}
+.kpi .ku{font-size:14px;font-weight:700;color:#8a7a5e}
+.kpi.hi .ku{color:#d6b98c}
+.kpi .ks{font-size:12px;color:#8a7a5e;margin-top:4px;word-break:break-word}
+.kpi.hi .ks{color:#d8ccb4}
+.kbar{height:8px;border-radius:99px;background:#e4d9c0;overflow:hidden;margin-top:8px}
+.kbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1c1917,#57534e)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;margin-top:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:#fbf7ec;border:1.5px solid #d5c8ab;border-radius:16px;padding:18px 20px 20px;min-width:0;box-shadow:0 4px 12px rgba(80,60,20,.06)}
+.ct{display:flex;align-items:center;gap:10px;font-family:"Kaiti SC","STKaiti","Songti SC",serif;font-size:19px;font-weight:800;color:#1c1917;letter-spacing:2px}
+.cn{width:28px;height:28px;border-radius:6px;background:#1c1917;color:#f5eedd;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;letter-spacing:0}
+.cn.red{background:#b91c1c}
+.cs{font-size:12.5px;color:#8a7a5e;margin:6px 0 12px}
+.today{display:flex;align-items:center;gap:12px;border-radius:12px;padding:12px 14px;background:#f5eedd;border:1.5px dashed #a89a7c;margin-bottom:14px}
+.today.done{background:#f3ead4;border:1.5px solid #292524}
+.tdico{width:40px;height:40px;border-radius:8px;background:#b91c1c;color:#fff8ee;display:flex;align-items:center;justify-content:center;font-family:"Kaiti SC","STKaiti",serif;font-size:20px;font-weight:800;flex-shrink:0}
+.tdmain{flex:1;min-width:0}
+.tdt{font-weight:800;font-size:14.5px;color:#1c1917}
+.tds{font-size:12.5px;color:#6b6355;margin-top:2px;word-break:break-word}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}
+.fld{min-width:0}
+.fld.w2{grid-column:span 2}
+label.lb{display:block;font-size:12px;font-weight:700;color:#8a7a5e;margin-bottom:4px;letter-spacing:1px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;font-family:inherit;font-size:13.5px;color:#292524;background:#fdfaf2;border:1.5px solid #cfc1a3;border-radius:8px;padding:8px 11px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#292524;background:#fffdf7}
+textarea{resize:vertical;min-height:58px;line-height:1.5}
+.act{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bsum{font-size:12px;color:#8a7a5e}
+.cpitem{border:1.5px solid #d9cdb2;border-radius:12px;padding:11px 14px 10px;margin-bottom:10px;background:#fdfaf2}
+.cpitem.on{border-color:#1c1917;border-left:5px solid #b91c1c;background:#fffdf6}
+.cp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spill{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:4px;background:#292524;color:#f5eedd;letter-spacing:1px;flex-shrink:0}
+.spill.s行{background:#1c1917}
+.cp-name{font-weight:800;font-size:14.5px;color:#1c1917;min-width:0}
+.cp-author{font-size:12px;color:#8a7a5e;font-weight:600;margin-left:2px}
+.cur-tag{display:inline-block;font-size:11px;font-weight:800;background:#b91c1c;color:#fff8ee;padding:1px 8px;border-radius:4px;margin-left:4px;letter-spacing:1px}
+.cp-top .sp{flex:1}
+.btnmini{border:1.2px solid #292524;background:transparent;color:#292524;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 9px;flex-shrink:0}
+.cp-bar{height:9px;border-radius:99px;background:#e4d9c0;overflow:hidden;margin:8px 0 5px}
+.cp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1c1917,#57534e)}
+.cpitem.on .cp-bar i{background:linear-gradient(90deg,#7f1d1d,#b91c1c)}
+.cp-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#6b6355;flex-wrap:wrap}
+.st-pill{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px}
+.st-0{background:#e4d9c0;color:#6b6355}
+.st-1{background:#fef3c7;color:#92400e}
+.st-2{background:#dcfce7;color:#166534}
+.xdel{border:none;background:none;cursor:pointer;font-family:inherit;font-size:12px;color:#a89a7c;padding:4px 4px;flex-shrink:0}
+.xdel:hover{color:#b91c1c}
+.tip{display:flex;gap:9px;font-size:13px;color:#57534e;padding:5px 0;line-height:1.7}
+.tip b{color:#1c1917}
+.tdot{flex-shrink:0;color:#b91c1c;font-weight:800;font-family:"Kaiti SC","STKaiti",serif}
+.empty{font-size:13px;color:#8a7a5e;background:#f5eedd;border:1.5px dashed #c9bda3;border-radius:10px;padding:14px;text-align:center}
+.wr-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.wr-range{font-size:12.5px;color:#6b6355;font-weight:700}
+.wr-tag{font-size:11.5px;font-weight:700;background:#1c1917;color:#f5eedd;padding:2px 9px;border-radius:99px}
+.wr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.wr-cell{background:#fdfaf2;border:1.5px solid #d9cdb2;border-radius:10px;padding:8px 6px;text-align:center;min-width:0}
+.wr-cell b{display:block;font-size:20px;font-weight:800;color:#1c1917;line-height:1.3}
+.wr-cell span{display:block;font-size:11.5px;color:#8a7a5e}
+.bars{display:flex;gap:6px;align-items:flex-end;height:118px}
+.barcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;height:100%}
+.bval{font-size:10.5px;font-weight:700;color:#6b6355;height:16px;line-height:16px}
+.barwrap{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.barwrap i{display:block;width:68%;max-width:26px;border-radius:4px 4px 1px 1px}
+.barwrap i.on{background:#292524}
+.barwrap i.off{background:#e4d9c0}
+.barcol.mk .barwrap i.on{background:#b91c1c}
+.barcol.mk .bwd{color:#b91c1c;font-weight:800}
+.barcol.fu .bwd{color:#b8ab90}
+.bwd{font-size:11.5px;color:#8a7a5e;height:19px;line-height:19px}
+.wr-cmp{margin-top:8px;font-size:12.5px;color:#57534e;background:#f5eedd;border-radius:10px;padding:8px 11px}
+.wr-cmp b{color:#b91c1c}
+.wr-say{margin-top:8px;font-family:"Kaiti SC","STKaiti","Songti SC",serif;font-size:15px;color:#1c1917;line-height:1.7;border-left:4px solid #b91c1c;padding-left:10px}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed #d9cdb2;font-size:13.5px;color:#6b6355}
+.srow b{color:#1c1917;font-weight:800}
+.sbox{margin-top:12px;background:#f5eedd;border:1.5px solid #d9cdb2;border-radius:12px;padding:11px 13px}
+.stitle{font-size:12.5px;font-weight:800;color:#1c1917;margin-bottom:8px;letter-spacing:1px}
+.sbrow{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.sbrow:last-child{margin-bottom:0}
+.sbl{width:52px;font-size:12.5px;font-weight:700;color:#1c1917;flex-shrink:0}
+.sbtrack{flex:1;height:10px;border-radius:99px;background:#e4d9c0;overflow:hidden;min-width:0}
+.sbtrack i{display:block;height:100%;border-radius:99px;background:#292524}
+.sbv{width:104px;text-align:right;font-size:11.5px;color:#6b6355;flex-shrink:0}
+.rlist{max-height:320px;overflow:auto;margin-top:2px}
+.ritem{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #d9cdb2}
+.ritem:last-child{border-bottom:none}
+.rdate{width:46px;flex-shrink:0;text-align:center;background:#f5eedd;border-radius:8px;padding:3px 0;border:1px solid #d9cdb2}
+.rdate b{display:block;font-size:13px;color:#1c1917;line-height:1.3}
+.rdate span{display:block;font-size:10px;color:#8a7a5e;line-height:1.2}
+.rmain{flex:1;min-width:0}
+.rt{font-weight:800;font-size:13.5px;color:#1c1917}
+.rs{font-size:12px;color:#6b6355;word-break:break-word}
+.foot{margin-top:22px;text-align:center;font-size:12.5px;color:#8a7a5e;letter-spacing:1px;line-height:1.9}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c1917;color:#f5eedd;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;z-index:99;letter-spacing:1px;max-width:80%;text-align:center}
+#toast.show{opacity:1}
+@media (max-width:1000px){.cols{grid-template-columns:1fr}#kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{flex-direction:column}.hbtns{flex-wrap:wrap}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hleft">
+      <span class="badge">豆有绝活 · 投稿作品 · 打卡表</span>
+      <div class="htop"><div class="seal"><span>练</span><span>字</span></div><h1>练字进度打卡</h1></div>
+      <div class="hsub">豆包工作为书法爱好者准备的练字记录本：每天临了哪本帖、写了哪几个字、用了多少分钟，点一下打卡就记下来；字帖临到第几页、本周练了几天、比上周多练了多少，都会自动算好。铺纸、提笔、打卡，进步看得见。</div>
+    </div>
+    <div class="hbtns">
+      <button class="btn demo" id="btnDemo" onclick="demoData()">填充示例数据</button>
+      <button class="btn ghost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div id="kpis"></div>
+
+  <div class="cols">
+    <div class="col">
+      <div class="card">
+        <div class="ct"><span class="cn">一</span>今日练字打卡</div>
+        <div class="cs">临完一遍，选好字帖、填上字数与用时，点“完成打卡”。同一天重复打卡会更新当天记录。</div>
+        <div id="todayBox"></div>
+        <div class="fgrid">
+          <div class="fld"><label class="lb">日期</label><input type="date" id="cDate"></div>
+          <div class="fld"><label class="lb">临的字帖</label><select id="cCopy"></select></div>
+          <div class="fld"><label class="lb">练字数（字）</label><input type="number" id="cChars" value="20" min="1" max="500"></div>
+          <div class="fld"><label class="lb">用时（分钟）</label><input type="number" id="cMin" value="30" min="1" max="300"></div>
+          <div class="fld w2"><label class="lb">今天临写的字（选填）</label><input type="text" id="cContent" maxlength="40" placeholder="如：永 和 九 年 岁 在"></div>
+          <div class="fld w2"><label class="lb">一句话心得（选填）</label><input type="text" id="cNote" maxlength="40" placeholder="如：捺画收笔还要再稳一点"></div>
+        </div>
+        <div class="act"><button class="btn pri" onclick="onCheckin()">完成打卡</button><span class="bsum">每天 20–30 分钟，短时高频最见效</span></div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="cn">二</span>字帖进度</div>
+        <div class="cs">把正在临的字帖放进来，打卡字数会自动累计到对应字帖；点“设为正在临”切换当前主攻的字帖。</div>
+        <div id="copyList"></div>
+        <div class="fgrid" style="margin-top:10px;grid-template-columns:1.4fr 1fr .9fr .8fr">
+          <div class="fld"><label class="lb">字帖名称</label><input type="text" id="pName" maxlength="30" placeholder="如：九成宫醴泉铭"></div>
+          <div class="fld"><label class="lb">书家（选填）</label><input type="text" id="pAuthor" maxlength="20" placeholder="如：欧阳询"></div>
+          <div class="fld"><label class="lb">书体</label><select id="pStyle"><option value="楷书">楷书</option><option value="行书">行书</option><option value="隶书">隶书</option><option value="篆书">篆书</option><option value="小楷">小楷</option></select></div>
+          <div class="fld"><label class="lb">全帖字数</label><input type="number" id="pTotal" value="300" min="1" max="20000"></div>
+        </div>
+        <div class="act"><button class="btn soft" onclick="addCopy()">＋ 加入字帖</button></div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="cn">三</span>练字小贴士</div>
+        <div class="cs">豆包工作整理的 5 条临帖经验，不必全做，挑一两条先坚持。</div>
+        <div class="tip"><span class="tdot">一、</span><span><b>先读帖再下笔</b>：看清起笔、行笔、收笔的方向和轻重，再落第一笔，比埋头抄十遍有用。</span></div>
+        <div class="tip"><span class="tdot">二、</span><span><b>单字精临胜过通临</b>：一天把 3–5 个字写像，比从头抄到尾收获大；通临时再回到这本字帖累计字数。</span></div>
+        <div class="tip"><span class="tdot">三、</span><span><b>每次 20–30 分钟就够</b>：手累了容易写走形，短时高频比周末一次写三小时更容易进步。</span></div>
+        <div class="tip"><span class="tdot">四、</span><span><b>写完在纸角落款记日期</b>：写上日期和字帖名，过一个月翻出来对比，进步一目了然。</span></div>
+        <div class="tip"><span class="tdot">五、</span><span><b>对帖找差距</b>：把作业和字帖并排放，只圈出最不像的一笔，下次专门练它，这就是“一个字一个字地过关”。</span></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="ct"><span class="cn red">甲</span>本周回顾</div>
+        <div class="cs">周一至周日的练字情况，自动和上周对比，每周日晚上看一眼就够。</div>
+        <div id="weekBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="cn red">乙</span>用时统计</div>
+        <div class="cs">按打卡记录实时计算，数据只保存在本机浏览器里。</div>
+        <div id="statList"></div>
+        <div class="sbox">
+          <div class="stitle">各书体用时分布（分钟）</div>
+          <div id="styleBars"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="cn red">丙</span>打卡记录</div>
+        <div class="cs" id="recSum"></div>
+        <div class="rlist" id="recList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">本页由 豆包工作 制作 · 豆有绝活投稿作品<br>练字进度打卡 · 数据保存在你的浏览器本地（localStorage），换设备或清缓存不会同步。</div>
+</div>
+<div id="toast"></div>
+
+<script>
+var STORE = 'w101_shufa_lianzi_daka_v1';
+var WD7 = ['一', '二', '三', '四', '五', '六', '日'];
+var STYLE_ORDER = ['楷书', '行书', '隶书', '篆书', '小楷', '自由练习'];
+var state = {activeId:'', copies:[], checkins:[], cseq:100};
+
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function today(){ return ymd(new Date()); }
+function parseYmd(s){ var p = String(s).split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12, 0, 0); }
+function addDays(s, n){ var d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); }
+function dayDiff(a, b){ return Math.round((parseYmd(b) - parseYmd(a)) / 86400000); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function rfix(n, m){
+  var k = Math.pow(10, m || 0);
+  return Math.round((Number(n) || 0) * k + 1e-7) / k;
+}
+function pct1(x){ return rfix(x * 100, 1).toFixed(1); }
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+function load(){
+  try {
+    var raw = localStorage.getItem(STORE);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (!o || typeof o !== 'object') return;
+    state.activeId = o.activeId || '';
+    state.copies = o.copies || [];
+    state.checkins = o.checkins || [];
+    state.cseq = Number(o.cseq) || 100;
+  } catch (e) {}
+}
+var tmo = null;
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show';
+  if (tmo) clearTimeout(tmo);
+  tmo = setTimeout(function(){ el.className = ''; }, 1900);
+}
+function copyById(id){
+  for (var i = 0; i < state.copies.length; i++){ if (state.copies[i].id === id) return state.copies[i]; }
+  return null;
+}
+function copyName(id){
+  var c = copyById(id);
+  return c ? ('《' + c.name + '》') : '自由练习';
+}
+function streakInfo(){
+  var set = {};
+  for (var i = 0; i < state.checkins.length; i++){ set[state.checkins[i].date] = 1; }
+  var t = today();
+  var cur = set[t] ? t : addDays(t, -1);
+  var s = 0;
+  while (set[cur]){ s++; cur = addDays(cur, -1); }
+  var arr = Object.keys(set).sort();
+  var mx = 0, run = 0, prev = '';
+  for (var j = 0; j < arr.length; j++){
+    if (prev && dayDiff(prev, arr[j]) === 1){ run++; } else { run = 1; }
+    if (run > mx) mx = run;
+    prev = arr[j];
+  }
+  return {cur:s, max:mx, today:!!set[t]};
+}
+function compute(){
+  var t = today();
+  var mon = t.slice(0, 7);
+  var dow = (parseYmd(t).getDay() + 6) % 7;
+  var weekStart = addDays(t, -dow);
+  var weekEnd = addDays(weekStart, 6);
+  var prevStart = addDays(weekStart, -7);
+  var prevEnd = addDays(weekStart, -1);
+  var st = streakInfo();
+  var byDate = {}, byCopy = {}, byStyle = {};
+  var totalCnt = 0, totalMin = 0, totalChars = 0;
+  var monthCnt = 0, monthMin = 0, monthChars = 0;
+  var weekCnt = 0, weekMin = 0, weekChars = 0;
+  var prevCnt = 0, prevMin = 0, prevChars = 0;
+  for (var i = 0; i < state.checkins.length; i++){
+    var c = state.checkins[i];
+    var mins = Number(c.minutes) || 0;
+    var ch = Number(c.chars) || 0;
+    byDate[c.date] = c;
+    totalCnt++; totalMin += mins; totalChars += ch;
+    var cp = copyById(c.copyId);
+    if (c.copyId && cp){
+      if (!byCopy[c.copyId]) byCopy[c.copyId] = {cnt:0, min:0, chars:0};
+      byCopy[c.copyId].cnt++;
+      byCopy[c.copyId].min += mins;
+      byCopy[c.copyId].chars += ch;
+    }
+    var stn = cp ? cp.style : '自由练习';
+    if (!byStyle[stn]) byStyle[stn] = {cnt:0, min:0, chars:0};
+    byStyle[stn].cnt++;
+    byStyle[stn].min += mins;
+    byStyle[stn].chars += ch;
+    if (String(c.date).slice(0, 7) === mon){ monthCnt++; monthMin += mins; monthChars += ch; }
+    if (c.date >= weekStart && c.date <= weekEnd){ weekCnt++; weekMin += mins; weekChars += ch; }
+    if (c.date >= prevStart && c.date <= prevEnd){ prevCnt++; prevMin += mins; prevChars += ch; }
+  }
+  var week7 = [];
+  var max7 = 0;
+  for (i = 0; i < 7; i++){
+    var d = addDays(weekStart, i);
+    var cc = byDate[d];
+    var m = cc ? (Number(cc.minutes) || 0) : 0;
+    if (m > max7) max7 = m;
+    week7.push({date:d, wd:WD7[i], m:m, chars: cc ? (Number(cc.chars) || 0) : 0, mark:d === t, future:d > t});
+  }
+  var dayElapsed = Number(t.slice(8, 10));
+  var active = copyById(state.activeId);
+  var aDone = (active && byCopy[state.activeId]) ? byCopy[state.activeId].chars : 0;
+  var aTotal = active ? (Number(active.total) || 0) : 0;
+  var aPct = aTotal > 0 ? Math.min(1, aDone / aTotal) : 0;
+  var cmpPct = prevMin > 0 ? rfix(Math.abs(weekMin - prevMin) / prevMin * 100, 1) : 0;
+  return {
+    t:t, mon:mon, st:st, byDate:byDate, byCopy:byCopy, byStyle:byStyle,
+    totalCnt:totalCnt, totalMin:totalMin, totalChars:totalChars,
+    monthCnt:monthCnt, monthMin:monthMin, monthChars:monthChars,
+    weekCnt:weekCnt, weekMin:weekMin, weekChars:weekChars,
+    prevCnt:prevCnt, prevMin:prevMin, prevChars:prevChars,
+    weekStart:weekStart, weekEnd:weekEnd, dow:dow, week7:week7, max7:max7,
+    avg: totalCnt ? totalMin / totalCnt : 0,
+    monthAvg: monthCnt ? monthMin / monthCnt : 0,
+    dayElapsed:dayElapsed,
+    dailyAvg: dayElapsed > 0 ? monthMin / dayElapsed : 0,
+    active:active, activeDone:aDone, activeTotal:aTotal, activePct:aPct, cmpPct:cmpPct
+  };
+}
+function weekCmpText(c){
+  if (c.weekMin === 0 && c.prevMin === 0) return '本周和上周都还没有练字记录';
+  if (c.prevMin === 0) return '上周暂无记录，本周开了个好头';
+  var d = c.weekMin - c.prevMin;
+  if (d === 0) return '与上周持平（上周 ' + c.prevMin + ' 分钟）';
+  if (d > 0) return '比上周多 ' + d + ' 分钟（+' + pct1(Math.abs(d) / c.prevMin) + '%）';
+  return '比上周少 ' + (-d) + ' 分钟（-' + pct1(Math.abs(d) / c.prevMin) + '%）';
+}
+function weekSay(c){
+  if (c.weekCnt === 0) return '本周还没有练字记录，今天铺开纸写 20 分钟，就是好的开始。';
+  var s = '本周练了 ' + c.weekCnt + ' 天、共 ' + c.weekMin + ' 分钟、' + c.weekChars + ' 字';
+  if (c.prevMin > 0){
+    var d = c.weekMin - c.prevMin;
+    s += (d > 0 ? '，比上周多 ' + d + ' 分钟' : (d < 0 ? '，比上周少 ' + (-d) + ' 分钟' : '，与上周持平'));
+  }
+  s += '。';
+  if (c.weekCnt >= 5) s += '出勤很稳，继续保持这个节奏。';
+  else if (c.weekCnt >= 3) s += '节奏不错，周末再补一次更好。';
+  else s += '下周争取练到 4 天以上。';
+  return s;
+}
+function renderKPIs(c){
+  var h = '';
+  h += '<div class="kpi hi"><div class="kl">连续练字</div><div class="kv">' + c.st.cur + '<span class="ku"> 天</span></div><div class="ks">最长连续 ' + c.st.max + ' 天 · ' + (c.st.today ? '今天已打卡，继续保持' : '今天还没打卡，写完来盖章') + '</div></div>';
+  h += '<div class="kpi"><div class="kl">当前字帖进度</div>';
+  if (c.active){
+    h += '<div class="kv">' + pct1(c.activePct) + '<span class="ku">%</span></div><div class="kbar"><i style="width:' + rfix(c.activePct * 100, 1) + '%"></i></div><div class="ks">《' + esc(c.active.name) + '》已练 ' + c.activeDone + ' / ' + c.activeTotal + ' 字 · ' + c.active.style + '</div>';
+  } else {
+    h += '<div class="kv">未选<span class="ku"> 字帖</span></div><div class="kbar"><i style="width:0%"></i></div><div class="ks">在字帖进度里点“设为正在临”选一本开始</div>';
+  }
+  h += '</div>';
+  h += '<div class="kpi"><div class="kl">本周练字</div><div class="kv">' + c.weekCnt + '<span class="ku"> 天</span></div><div class="ks">共 ' + c.weekMin + ' 分钟 · ' + c.weekChars + ' 字 · ' + weekCmpText(c) + '</div></div>';
+  h += '<div class="kpi"><div class="kl">本月用时</div><div class="kv">' + c.monthMin + '<span class="ku"> 分钟</span></div><div class="ks">本月打卡 ' + c.monthCnt + ' 次 · 练字 ' + c.monthChars + ' 字 · 日均 ' + rfix(c.dailyAvg, 1).toFixed(1) + ' 分钟</div></div>';
+  document.getElementById('kpis').innerHTML = h;
+}
+function renderToday(c){
+  var box = document.getElementById('todayBox');
+  var t = c.t;
+  var cur = c.byDate[t];
+  var h = '';
+  if (cur){
+    var cp = copyById(cur.copyId);
+    h += '<div class="today done"><div class="tdico">墨</div><div class="tdmain"><div class="tdt">今天（' + t.slice(5) + '）已打卡</div><div class="tds">临' + esc(cp ? ('《' + cp.name + '》') : '自由练习') + ' · ' + (Number(cur.chars) || 0) + ' 字 · ' + (Number(cur.minutes) || 0) + ' 分钟' + (cur.content ? ' · 「' + esc(cur.content) + '」' : '') + (cur.note ? ' · 心得：' + esc(cur.note) : '') + '</div></div><button class="btn ghost sm" onclick="removeCheckin(\'' + t + '\')">取消今日打卡</button></div>';
+  } else {
+    h += '<div class="today"><div class="tdico">笔</div><div class="tdmain"><div class="tdt">今天（' + t.slice(5) + '）还没有练字打卡</div><div class="tds">临完今天的字，在下面选好字帖、填上字数和用时，点“完成打卡”。</div></div></div>';
+  }
+  box.innerHTML = h;
+}
+function copyOptions(){
+  var arr = state.copies;
+  var h = '';
+  for (var i = 0; i < arr.length; i++){
+    h += '<option value="' + arr[i].id + '">《' + esc(arr[i].name) + '》· ' + esc(arr[i].style) + '</option>';
+  }
+  return h;
+}
+function refreshCopySelect(){
+  var cb = document.getElementById('cCopy');
+  if (!cb) return;
+  var cv = cb.value;
+  cb.innerHTML = '<option value="">自由练习（不指定字帖）</option>' + copyOptions();
+  cb.value = cv;
+  if (cb.selectedIndex < 0) cb.value = '';
+}
+function copyStatus(done, total){
+  if (done <= 0) return {cls:'st-0', txt:'未开始'};
+  if (total > 0 && done >= total) return {cls:'st-2', txt:'已通临'};
+  return {cls:'st-1', txt:'临习中'};
+}
+function renderCopies(c){
+  var h = '';
+  if (!state.copies.length){
+    h = '<div class="empty">还没有字帖，把正在临的字帖加进来，打卡的字数会自动累计到对应的字帖。</div>';
+  }
+  for (var i = 0; i < state.copies.length; i++){
+    var cp = state.copies[i];
+    var done = c.byCopy[cp.id] ? c.byCopy[cp.id].chars : 0;
+    var total = Number(cp.total) || 0;
+    var pct = total > 0 ? Math.min(1, done / total) : 0;
+    var on = cp.id === state.activeId;
+    var st = copyStatus(done, total);
+    h += '<div class="cpitem' + (on ? ' on' : '') + '">';
+    h += '<div class="cp-top"><span class="spill">' + esc(cp.style) + '</span><div class="cp-name">《' + esc(cp.name) + '》<span class="cp-author">' + esc(cp.author || '书家未填') + '</span>' + (on ? '<span class="cur-tag">正在临</span>' : '') + '</div><span class="sp"></span>';
+    if (!on) h += '<button class="btnmini" onclick="setActive(\'' + cp.id + '\')">设为正在临</button>';
+    h += '<button class="xdel" onclick="delCopy(\'' + cp.id + '\')">删除</button></div>';
+    h += '<div class="cp-bar"><i style="width:' + rfix(pct * 100, 1) + '%"></i></div>';
+    h += '<div class="cp-meta"><span>已练 ' + done + ' / ' + total + ' 字 · 完成度 ' + pct1(pct) + '%</span><span class="st-pill ' + st.cls + '">' + st.txt + '</span></div>';
+    h += '</div>';
+  }
+  document.getElementById('copyList').innerHTML = h;
+}
+function renderWeek(c){
+  var h = '';
+  h += '<div class="wr-head"><span class="wr-range">本周 ' + c.weekStart.slice(5) + ' 至 ' + c.weekEnd.slice(5) + '</span><span class="wr-tag">本周已过 ' + (c.dow + 1) + ' 天</span></div>';
+  h += '<div class="wr-grid"><div class="wr-cell"><b>' + c.weekCnt + ' 天</b><span>打卡天数</span></div><div class="wr-cell"><b>' + c.weekMin + ' 分钟</b><span>练字用时</span></div><div class="wr-cell"><b>' + c.weekChars + ' 字</b><span>临写字数</span></div></div>';
+  h += '<div class="bars">';
+  var mx = c.max7 > 0 ? c.max7 : 1;
+  for (var i = 0; i < c.week7.length; i++){
+    var x = c.week7[i];
+    var hp = x.m > 0 ? Math.max(8, Math.round(x.m / mx * 100)) : 3;
+    h += '<div class="barcol' + (x.mark ? ' mk' : '') + (x.future ? ' fu' : '') + '"><div class="bval">' + (x.m > 0 ? x.m : '') + '</div><div class="barwrap"><i class="' + (x.m > 0 ? 'on' : 'off') + '" style="height:' + hp + '%"></i></div><div class="bwd">' + x.wd + '</div></div>';
+  }
+  h += '</div>';
+  h += '<div class="wr-cmp">上周（' + c.weekStart.slice(5) + ' 前一周）打卡 ' + c.prevCnt + ' 天 · ' + c.prevMin + ' 分钟 · ' + c.prevChars + ' 字<br>本周<b>' + weekCmpText(c) + '</b></div>';
+  h += '<div class="wr-say">' + esc(weekSay(c)) + '</div>';
+  document.getElementById('weekBox').innerHTML = h;
+}
+function renderStats(c){
+  var h = '';
+  h += '<div class="srow"><span>累计打卡</span><b>' + c.totalCnt + ' 次</b></div>';
+  h += '<div class="srow"><span>累计练字用时</span><b>' + c.totalMin + ' 分钟（' + rfix(c.totalMin / 60, 1).toFixed(1) + ' 小时）</b></div>';
+  h += '<div class="srow"><span>累计临写字数</span><b>' + c.totalChars + ' 字</b></div>';
+  h += '<div class="srow"><span>平均每次</span><b>' + rfix(c.avg, 1).toFixed(1) + ' 分钟</b></div>';
+  h += '<div class="srow"><span>本月打卡 / 用时</span><b>' + c.monthCnt + ' 次 · ' + c.monthMin + ' 分钟</b></div>';
+  h += '<div class="srow"><span>本月日均用时</span><b>' + rfix(c.dailyAvg, 1).toFixed(1) + ' 分钟 / 天</b></div>';
+  h += '<div class="srow"><span>最长连续</span><b>' + c.st.max + ' 天</b></div>';
+  document.getElementById('statList').innerHTML = h;
+  var bh = '';
+  var any = false;
+  for (var i = 0; i < STYLE_ORDER.length; i++){
+    var s = STYLE_ORDER[i];
+    var it = c.byStyle[s];
+    if (!it || it.min <= 0) continue;
+    any = true;
+    var pct = c.totalMin > 0 ? rfix(it.min / c.totalMin * 100, 1) : 0;
+    bh += '<div class="sbrow"><span class="sbl">' + s + '</span><div class="sbtrack"><i style="width:' + pct + '%"></i></div><span class="sbv">' + it.min + ' 分钟 · ' + pct.toFixed(1) + '%</span></div>';
+  }
+  if (!any) bh = '<div class="empty" style="padding:10px">还没有练字记录，完成第一次打卡后这里会显示各书体的用时分布。</div>';
+  document.getElementById('styleBars').innerHTML = bh;
+}
+function renderRecords(c){
+  var arr = state.checkins.slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; });
+  var h = '';
+  if (!arr.length){ h = '<div class="empty">还没有打卡记录。</div>'; }
+  for (var i = 0; i < arr.length; i++){
+    var ck = arr[i];
+    h += '<div class="ritem"><div class="rdate"><b>' + ck.date.slice(5) + '</b><span>' + ck.date.slice(0, 4) + '</span></div><div class="rmain"><div class="rt">' + esc(copyName(ck.copyId)) + '</div><div class="rs">' + (Number(ck.chars) || 0) + ' 字 · ' + (Number(ck.minutes) || 0) + ' 分钟' + (ck.content ? ' · 「' + esc(ck.content) + '」' : '') + (ck.note ? ' · ' + esc(ck.note) : '') + '</div></div><button class="xdel" onclick="removeCheckin(\'' + ck.date + '\')">删除</button></div>';
+  }
+  document.getElementById('recList').innerHTML = h;
+  document.getElementById('recSum').textContent = '累计 ' + c.totalCnt + ' 次打卡 · 累计 ' + c.totalMin + ' 分钟 · ' + c.totalChars + ' 字';
+}
+function render(){
+  refreshCopySelect();
+  var c = compute();
+  renderKPIs(c);
+  renderToday(c);
+  renderCopies(c);
+  renderWeek(c);
+  renderStats(c);
+  renderRecords(c);
+}
+function onCheckin(){
+  var date = document.getElementById('cDate').value;
+  if (!date){ toast('请选择日期'); return; }
+  var copyId = document.getElementById('cCopy').value;
+  if (!copyById(copyId)) copyId = '';
+  var chars = Number(document.getElementById('cChars').value);
+  var mins = Number(document.getElementById('cMin').value);
+  if (!(mins > 0)){ toast('请填写练字用时（分钟）'); return; }
+  if (!(chars > 0)){ toast('请填写练字数'); return; }
+  if (mins > 300) mins = 300;
+  if (chars > 500) chars = 500;
+  mins = Math.round(mins);
+  chars = Math.round(chars);
+  var content = document.getElementById('cContent').value.trim();
+  var note = document.getElementById('cNote').value.trim();
+  var rep = false;
+  for (var i = 0; i < state.checkins.length; i++){
+    if (state.checkins[i].date === date){
+      state.checkins[i].copyId = copyId;
+      state.checkins[i].chars = chars;
+      state.checkins[i].minutes = mins;
+      state.checkins[i].content = content;
+      state.checkins[i].note = note;
+      rep = true;
+      break;
+    }
+  }
+  if (!rep) state.checkins.push({date:date, copyId:copyId, chars:chars, minutes:mins, content:content, note:note});
+  save();
+  document.getElementById('cNote').value = '';
+  render();
+  toast(rep ? ('已更新 ' + date.slice(5) + ' 的练字打卡') : '打卡成功，今天的字没有白写');
+}
+function removeCheckin(date){
+  var arr = [];
+  for (var i = 0; i < state.checkins.length; i++){ if (state.checkins[i].date !== date) arr.push(state.checkins[i]); }
+  state.checkins = arr;
+  save();
+  render();
+  toast('已取消 ' + String(date).slice(5) + ' 的打卡');
+}
+function addCopy(){
+  var name = document.getElementById('pName').value.trim();
+  if (!name){ toast('请填写字帖名称'); return; }
+  for (var i = 0; i < state.copies.length; i++){
+    if (state.copies[i].name === name){ toast('字帖列表里已经有《' + name + '》了'); return; }
+  }
+  var author = document.getElementById('pAuthor').value.trim();
+  var style = document.getElementById('pStyle').value;
+  var found = false;
+  for (i = 0; i < STYLE_ORDER.length; i++){ if (STYLE_ORDER[i] === style) found = true; }
+  if (!found) style = '楷书';
+  var total = Number(document.getElementById('pTotal').value);
+  if (!(total > 0)) total = 300;
+  if (total > 20000) total = 20000;
+  total = Math.round(total);
+  var id = 'c' + (state.cseq++);
+  state.copies.push({id:id, name:name, author:author, style:style, total:total});
+  if (!state.activeId || !copyById(state.activeId)) state.activeId = id;
+  save();
+  document.getElementById('pName').value = '';
+  document.getElementById('pAuthor').value = '';
+  document.getElementById('pStyle').value = '楷书';
+  document.getElementById('pTotal').value = '300';
+  render();
+  document.getElementById('cCopy').value = id;
+  toast('已加入字帖：《' + name + '》');
+}
+function setActive(id){
+  var cp = copyById(id);
+  if (!cp) return;
+  state.activeId = id;
+  save();
+  render();
+  toast('《' + cp.name + '》已设为正在临的字帖');
+}
+function delCopy(id){
+  var cp = copyById(id);
+  var arr = [];
+  for (var i = 0; i < state.copies.length; i++){ if (state.copies[i].id !== id) arr.push(state.copies[i]); }
+  state.copies = arr;
+  if (state.activeId === id) state.activeId = arr.length ? arr[0].id : '';
+  save();
+  render();
+  toast(cp ? ('已删除字帖《' + cp.name + '》，相关打卡记录仍保留') : '已删除');
+}
+function demoData(){
+  var t = today();
+  state.copies = [
+    {id:'c100', name:'九成宫醴泉铭', author:'欧阳询', style:'楷书', total:360},
+    {id:'c101', name:'兰亭集序', author:'王羲之', style:'行书', total:324},
+    {id:'c102', name:'曹全碑', author:'佚名', style:'隶书', total:240}
+  ];
+  state.activeId = 'c100';
+  var plan = [
+    [0, 'c100', 24, 35, '永 和 九 年 岁 在', '重点体会永字八法的捺画'],
+    [-1, 'c100', 20, 30, '癸 丑 暮 春 之 初', ''],
+    [-2, 'c100', 18, 28, '宫 殿 盘 郁 瞻 望', '竖钩还不够稳'],
+    [-3, 'c101', 16, 25, '天 朗 气 清 惠 风', '行书的连带还没写顺'],
+    [-4, 'c100', 20, 30, '之 于 也 者 矣 乎', ''],
+    [-5, 'c100', 15, 22, '泉 水 清 澈 映 带', ''],
+    [-6, 'c101', 32, 40, '群 贤 毕 至 少 长', ''],
+    [-7, 'c102', 22, 28, '曹 全 碑 君 讳', ''],
+    [-8, 'c101', 20, 26, '永 和 九 年 岁 在', ''],
+    [-10, 'c100', 18, 25, '而 不 知 其 所', ''],
+    [-11, 'c100', 16, 22, '平 原 无 极', ''],
+    [-14, 'c102', 24, 30, '先 盖 周 之', ''],
+    [-15, 'c100', 18, 24, '惟 精 惟 一', ''],
+    [-16, 'c101', 18, 24, '仰 观 宇 宙 之 大', '']
+  ];
+  state.checkins = [];
+  for (var i = 0; i < plan.length; i++){
+    state.checkins.push({date:addDays(t, plan[i][0]), copyId:plan[i][1], chars:plan[i][2], minutes:plan[i][3], content:plan[i][4], note:plan[i][5]});
+  }
+  state.cseq = 103;
+  document.getElementById('cDate').value = t;
+  document.getElementById('cChars').value = 20;
+  document.getElementById('cMin').value = 30;
+  document.getElementById('cNote').value = '';
+  document.getElementById('cContent').value = '';
+  document.getElementById('pName').value = '';
+  document.getElementById('pAuthor').value = '';
+  document.getElementById('pStyle').value = '楷书';
+  document.getElementById('pTotal').value = '300';
+  save();
+  render();
+  document.getElementById('cCopy').value = 'c100';
+  toast('已填充示例数据，可直接体验全部功能');
+}
+function resetAll(){
+  state = {activeId:'', copies:[], checkins:[], cseq:100};
+  var t = today();
+  document.getElementById('cDate').value = t;
+  document.getElementById('cChars').value = 20;
+  document.getElementById('cMin').value = 30;
+  document.getElementById('cNote').value = '';
+  document.getElementById('cContent').value = '';
+  document.getElementById('pName').value = '';
+  document.getElementById('pAuthor').value = '';
+  document.getElementById('pStyle').value = '楷书';
+  document.getElementById('pTotal').value = '300';
+  save();
+  render();
+  document.getElementById('cCopy').value = '';
+  toast('已恢复默认，记录已清空');
+}
+function init(){
+  load();
+  document.getElementById('cDate').value = today();
+  render();
+}
+init();
+</script>
+</body>
+</html>
