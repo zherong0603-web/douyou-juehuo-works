@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨境物流费用拆解器 · 豆包工作</title>
+<style>
+:root{
+  --bg:#eff5fb;--white:#ffffff;--navy:#0d2f55;--blue:#1565c0;--blue2:#0b4a8f;--blue-soft:#e3effc;
+  --orange:#f26a1b;--orange2:#d5560b;--orange-soft:#fff0e3;--line:#d3e1ef;--ink:#132a42;--muted:#64809b;
+  --green:#14875a;--green-soft:#e2f5ec;--red:#d3382f;--red-soft:#fde9e7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.hero{background:linear-gradient(120deg,#0a2547 0%,#0d3a6b 55%,#1565c0 100%);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-30px;bottom:-70px;width:300px;height:220px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 22px,transparent 22px 44px);border-top:6px solid rgba(242,106,27,.75);transform:skewX(-8deg)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 22px}
+.hero-in{padding:26px 0 24px;position:relative;z-index:1}
+.badge{display:inline-block;font-size:12px;letter-spacing:2px;border:1px solid rgba(255,255,255,.5);border-radius:4px;padding:3px 11px;margin-bottom:10px;color:#ffe1c7}
+.hero h1{font-size:38px;letter-spacing:1.5px;font-weight:800}
+.hero h1 span{color:#ffb36b}
+.hero p{margin-top:8px;font-size:14.5px;color:#cfe2f7;max-width:820px}
+.hero-actions{position:absolute;right:22px;bottom:24px;display:flex;gap:10px}
+.btn{border:none;border-radius:9px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .08s}
+.btn:active{transform:translateY(1px)}
+.btn-o{background:linear-gradient(180deg,#ffb067,#f26a1b);color:#fff;box-shadow:0 3px 0 #b04808}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 3px 0 #093b73}
+.btn-line{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.btn-sm{padding:4px 11px;font-size:12.5px;border-radius:7px;box-shadow:none}
+main{max-width:1320px;margin:0 auto;padding:20px 22px 44px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 0 rgba(13,47,85,.05)}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.secno{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:var(--orange);color:#fff;font-weight:800;font-size:14px;flex:none;font-family:system-ui,sans-serif}
+.card-h h2{font-size:18.5px}
+.card-h .sub{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:960px){.grid2,.grid3{grid-template-columns:1fr}.hero-actions{position:static;margin-top:14px}}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:12px;color:var(--muted);font-weight:600}
+.f label b{color:var(--orange2)}
+input[type=number],input[type=text],select{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--ink);background:#fff;outline:none;width:100%}
+input:focus,select:focus{border-color:var(--blue)}
+input.unit{padding-right:34px}
+.uin{position:relative}
+.uin span{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);pointer-events:none}
+.modes{display:flex;gap:8px;margin-bottom:12px}
+.mode{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;font-family:inherit;text-align:left;color:var(--ink)}
+.mode b{display:block;font-size:15px}
+.mode small{font-size:12px;color:var(--muted)}
+.mode.on{border-color:var(--orange);background:var(--orange-soft);box-shadow:0 0 0 1px var(--orange)}
+.mode.on b{color:var(--orange2)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:960px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:linear-gradient(180deg,#f7fbff,#e9f3fd);border:1px solid #c9dff4;border-radius:11px;padding:10px 12px}
+.kpi.hot{background:linear-gradient(180deg,#fff5ea,#ffe9d3);border-color:#f4c69c}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:23px;font-weight:800;color:var(--navy);line-height:1.3}
+.kpi.hot .v{color:var(--orange2)}
+.kpi .v small{font-size:12px;font-weight:600;color:var(--muted)}
+.kpi .n{font-size:11.5px;color:var(--muted)}
+.stack{display:flex;height:26px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:6px 0 8px}
+.stack i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#3e5871}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend em{font-style:normal;width:11px;height:11px;border-radius:3px;display:inline-block}
+table.bd{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+table.bd th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1.5px solid var(--line)}
+table.bd td{padding:6px 8px;border-bottom:1px solid #edf3f9}
+table.bd td:nth-child(2),table.bd td:nth-child(3),table.bd td:nth-child(4){text-align:right;font-variant-numeric:tabular-nums}
+table.bd th:nth-child(2),table.bd th:nth-child(3),table.bd th:nth-child(4){text-align:right}
+table.bd tr.tot td{font-weight:800;border-top:2px solid var(--line);background:#f7fbff}
+table.bd tr.sub td{color:var(--muted);font-size:12.5px}
+table.bd tr.off td{color:#b3c3d3}
+.fee{display:grid;grid-template-columns:28px 1.3fr 1fr 1fr;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px dashed var(--line);font-size:13.5px}
+.fee input[type=checkbox]{width:17px;height:17px;accent-color:var(--orange)}
+.fee .nm b{display:block}
+.fee .nm small{color:var(--muted);font-size:11.5px}
+.fee.off .nm,.fee.off .amt{opacity:.4}
+.fee .val{display:flex;gap:4px;align-items:center}
+.fee .val input{padding:4px 7px;font-size:13px;text-align:right;min-width:0}
+.fee .val span{font-size:12px;color:var(--muted);white-space:nowrap}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:960px){.cmp{grid-template-columns:1fr}}
+.plan{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfdff;position:relative}
+.plan.best{border-color:var(--green);background:#f4fbf7}
+.plan .ph{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.plan .ph b{font-size:16px}
+.plan .tag{font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;background:var(--green-soft);color:var(--green)}
+.plan .tag.slow{background:var(--blue-soft);color:var(--blue)}
+.plan .big{font-size:26px;font-weight:800;color:var(--navy);line-height:1.3}
+.plan .big small{font-size:12px;color:var(--muted);font-weight:600}
+.plan ul{list-style:none;margin-top:6px;font-size:13px}
+.plan li{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dotted var(--line)}
+.plan li span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+.note{background:var(--orange-soft);border-left:5px solid var(--orange);border-radius:0 9px 9px 0;padding:9px 12px;font-size:13px;color:#7a3a06;margin-top:10px}
+.mini{font-size:12.5px;color:var(--muted);margin-top:4px}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--blue-soft);color:var(--blue2);margin-right:4px;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(16px);background:#132a42;color:#fff;padding:8px 18px;border-radius:99px;font-size:13.5px;opacity:0;pointer-events:none;transition:all .22s;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 10px 34px}
+footer b{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap hero-in">
+    <div class="badge">CROSS-BORDER LOGISTICS COST BREAKDOWN · 豆有绝活</div>
+    <h1>跨境物流<span>费用拆解器</span></h1>
+    <p>用豆包工作做的一票货算账台：头程海运 vs 空运、目的国仓储、尾程派送、燃油/旺季/关税/退货等附加费，把每一分钱拆开，算到单件到岸成本和占货值比例。</p>
+    <div class="hero-actions">
+      <button class="btn btn-o" id="btnDemo">填充示例数据</button>
+      <button class="btn btn-ghost" id="btnClear">重置为空</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="card">
+    <div class="card-h"><span class="secno">1</span><h2>货品与目的国</h2><span class="sub">改任意数字，下面全部自动重算并保存在本机</span></div>
+    <div class="grid3">
+      <div class="f"><label>品名 / SKU</label><input type="text" id="pName" value=""></div>
+      <div class="f"><label>目的国 / 站点</label>
+        <select id="pCountry">
+          <option value="美国">美国（关税按申报货值估算）</option>
+          <option value="英国">英国</option>
+          <option value="德国">德国</option>
+          <option value="加拿大">加拿大</option>
+          <option value="日本">日本</option>
+          <option value="澳大利亚">澳大利亚</option>
+        </select>
+      </div>
+      <div class="f"><label>汇率（1 美元 ≈ 人民币）</label><div class="uin"><input type="number" id="fx" value="7.2" step="0.01"><span>CNY/USD</span></div></div>
+      <div class="f"><label>箱数</label><div class="uin"><input type="number" id="cases" value="100"><span>箱</span></div></div>
+      <div class="f"><label>每箱件数</label><div class="uin"><input type="number" id="perCase" value="20"><span>件/箱</span></div></div>
+      <div class="f"><label>单件申报货值</label><div class="uin"><input type="number" id="valUsd" value="18" step="0.1"><span>USD</span></div></div>
+      <div class="f"><label>外箱长</label><div class="uin"><input type="number" id="cL" value="50"><span>cm</span></div></div>
+      <div class="f"><label>外箱宽</label><div class="uin"><input type="number" id="cW" value="40"><span>cm</span></div></div>
+      <div class="f"><label>外箱高</label><div class="uin"><input type="number" id="cH" value="35"><span>cm</span></div></div>
+      <div class="f"><label>单箱毛重</label><div class="uin"><input type="number" id="gwBox" value="12" step="0.1"><span>kg</span></div></div>
+    </div>
+    <div class="mini" id="derivedLine"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">2</span><h2>头程：海运 / 空运对比</h2><span class="sub">先选主方案，再用下方对比看另一种方案贵多少、快几天</span></div>
+    <div class="modes">
+      <button class="mode on" data-mode="sea" id="modeSea"><b>🚢 海运为主方案</b><small>按立方（CBM）计费，适合常规补货</small></button>
+      <button class="mode" data-mode="air" id="modeAir"><b>✈️ 空运为主方案</b><small>按计费重（kg）计费，适合断货急救</small></button>
+    </div>
+    <div class="grid2">
+      <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#f8fbfe">
+        <div style="font-weight:700;color:var(--blue2);margin-bottom:8px">🚢 海运报价</div>
+        <div class="grid2">
+          <div class="f"><label>海运单价（含基本运费）</label><div class="uin"><input type="number" id="seaRate" value="850" step="10"><span>¥/CBM</span></div></div>
+          <div class="f"><label>海运时效（开船到入仓）</label><div class="uin"><input type="number" id="seaDays" value="32"><span>天</span></div></div>
+        </div>
+      </div>
+      <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fffaf5">
+        <div style="font-weight:700;color:var(--orange2);margin-bottom:8px">✈️ 空运报价</div>
+        <div class="grid2">
+          <div class="f"><label>空运单价（含基本运费）</label><div class="uin"><input type="number" id="airRate" value="38" step="1"><span>¥/kg</span></div></div>
+          <div class="f"><label>空运时效（起飞到入仓）</label><div class="uin"><input type="number" id="airDays" value="7"><span>天</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div id="firstLegBox" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">3</span><h2>仓储费与尾程派送费</h2><span class="sub">仓储按月折算，尾程按「单件计费重」算，取实重与体积重较大者</span></div>
+    <div class="grid3">
+      <div class="f"><label>海外仓仓储单价</label><div class="uin"><input type="number" id="stRate" value="180" step="10"><span>¥/CBM/月</span></div></div>
+      <div class="f"><label>预计平均在库天数</label><div class="uin"><input type="number" id="stDays" value="45"><span>天</span></div></div>
+      <div class="f"><label>入库上架 / 贴标操作费</label><div class="uin"><input type="number" id="inFee" value="1.2" step="0.1"><span>¥/件</span></div></div>
+      <div class="f"><label>尾程配送单价</label><div class="uin"><input type="number" id="lastRate" value="28" step="1"><span>¥/kg</span></div></div>
+      <div class="f"><label>尾程单件操作费</label><div class="uin"><input type="number" id="lastFee" value="6" step="0.5"><span>¥/件</span></div></div>
+      <div class="f"><label>尾程体积重系数（cm³/kg）</label>
+        <select id="lastDim"><option value="5000">5000（快递 / 尾程常用）</option><option value="6000">6000（空运常用）</option><option value="8000">8000（部分专线）</option></select>
+      </div>
+    </div>
+    <div class="mini" id="lastLine"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">4</span><h2>附加费清单</h2><span class="sub">勾上的才计入成本；不勾的视为已包含在报价里或本票不涉及</span></div>
+    <div id="feeList"></div>
+    <div class="note">💡 附加费是跨境物流里最容易「算漏」的部分：海运费看着便宜，一票货加上燃油、旺季、报关、关税、退货预留，单件成本往往比报价高 30%–60%。不确定的项先按 0 或保守值估，别按 0 当成不会发生。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">5</span><h2>到岸成本拆解结果</h2><span class="sub" id="resSub"></span></div>
+    <div class="kpis">
+      <div class="kpi hot"><div class="k">单件到岸成本（含货值）</div><div class="v" id="kUnitAll">–</div><div class="n" id="kUnitAllUsd"></div></div>
+      <div class="kpi"><div class="k">单件物流+税费（不含货值）</div><div class="v" id="kUnitLog">–</div><div class="n" id="kLogPct"></div></div>
+      <div class="kpi"><div class="k">一票总到岸成本</div><div class="v" id="kTotal">–</div><div class="n" id="kTotalNote"></div></div>
+      <div class="kpi"><div class="k">头程占物流成本</div><div class="v" id="kFirst">–</div><div class="n" id="kFirstNote"></div></div>
+      <div class="kpi"><div class="k">单件头程</div><div class="v" id="kFirstUnit">–</div><div class="n" id="kFirstUnitNote"></div></div>
+    </div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:2px">一票总成本构成（含货值）</div>
+    <div class="stack" id="stack"></div>
+    <div class="legend" id="stackLegend"></div>
+    <div class="grid2" style="margin-top:14px">
+      <div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:2px">逐项拆解</div>
+        <table class="bd" id="bdTable"></table>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px">海运 vs 空运：两种方案整票对比</div>
+        <div class="cmp" id="cmpBox"></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-line btn-sm" id="btnCopyRes">复制测算结果</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="kuajing_wuliu_v1";
+function $(id){return document.getElementById(id);}
+
+/* 附加费定义：key, 名称, 说明, 启用, 数值, 单位, 计算方式 */
+var FEEDEF=[
+ {k:"fuel",n:"燃油附加费",d:"按头程基本运费的比例收，海空不同",on:true,v:12,u:"% of 头程"},
+ {k:"pss",n:"旺季附加费 PSS",d:"黑五/圣诞/春节前常见，按计费重量收",on:true,v:2,u:"¥/kg"},
+ {k:"customs",n:"报关 / 清关文件费",d:"按票收，一票货一次",on:true,v:350,u:"¥/票"},
+ {k:"duty",n:"关税",d:"按申报货值 × 关税率估算，不同品类和原产地不同",on:true,v:7.5,u:"% 货值"},
+ {k:"vat",n:"进口 VAT / 销售税预留",d:"按货值粗估，可抵扣或由平台代扣时可不勾",on:false,v:0,u:"% 货值"},
+ {k:"over",n:"超长 / 超重附加费",d:"单箱超 22kg 或最长边超 120cm 时常见",on:false,v:35,u:"¥/箱"},
+ {k:"remote",n:"偏远地区附加费",d:"尾程地址偏远，按件收",on:false,v:9,u:"¥/件"},
+ {k:"ret",n:"退货处理预留",d:"退货率 × 单件退货处理成本（弃置/退回/换标）",on:true,v:3,u:"% 退货率 × 30 元"}
+];
+var S={mode:"sea"};
+function defState(){return {pName:"",country:"美国",fx:7.2,cases:100,perCase:20,valUsd:18,cL:50,cW:40,cH:35,gwBox:12,seaRate:850,seaDays:32,airRate:38,airDays:7,stRate:180,stDays:45,inFee:1.2,lastRate:28,lastFee:6,lastDim:5000,fees:{}};}
+function initFees(){if(!S.fees)S.fees={};FEEDEF.forEach(function(f){if(!S.fees[f.k])S.fees[f.k]={on:f.on,v:f.v};});}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    var o=raw?JSON.parse(raw):null;
+    if(o&&typeof o==="object"){
+      Object.keys(o).forEach(function(k){if(k!=="fees")S[k]=o[k];});
+      S.mode=o.mode==="air"?"air":"sea";
+      if(o.fees)S.fees=o.fees;
+    }
+  }catch(e){}
+  initFees();
+  if(!S.fees.ret)S.fees.ret={on:true,v:3};
+}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on");},1500);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function n(v){v=parseFloat(v);return isFinite(v)?v:0;}
+function fmt(v,d){d=d==null?0:d;return (Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d});}
+
+/* ---------- 读取表单 ---------- */
+var NUMIDS=["fx","cases","perCase","valUsd","cL","cW","cH","gwBox","seaRate","seaDays","airRate","airDays","stRate","stDays","inFee","lastRate","lastFee"];
+function readForm(){
+  S.pName=$("pName").value;S.country=$("pCountry").value;S.lastDim=parseInt($("lastDim").value,10)||5000;
+  NUMIDS.forEach(function(id){S[id]=n($(id).value);});
+  save();
+  return S;
+}
+function writeForm(){
+  $("pName").value=S.pName||"";$("pCountry").value=S.country||"美国";$("lastDim").value=String(S.lastDim||5000);
+  NUMIDS.forEach(function(id){$(id).value=S[id];});
+}
+
+/* ---------- 计算 ---------- */
+function calc(){
+  var p=readForm(),r={};
+  r.units=p.cases*p.perCase;
+  r.cbmPerCase=p.cL*p.cW*p.cH/1000000;
+  r.cbm=r.cbmPerCase*p.cases;
+  r.gw=p.gwBox*p.cases;
+  r.vwAir=r.cbm/0.006;            /* 1 CBM = 166.7kg (6000 系数) */
+  r.chgAir=Math.max(r.gw,r.vwAir);
+  r.unitGw=p.perCase>0?p.gwBox/p.perCase:0;
+  r.unitVw=p.perCase>0?r.cbmPerCase/(p.lastDim/1000000)/p.perCase:0;
+  r.unitChg=Math.max(r.unitGw,r.unitVw);
+  r.seaFreight=r.cbm*p.seaRate;
+  r.airFreight=r.chgAir*p.airRate;
+  r.storage=r.cbm*p.stRate*p.stDays/30;
+  r.inbound=r.units*p.inFee;
+  r.last=r.units*(r.unitChg*p.lastRate+p.lastFee);
+  r.goodsVal=r.units*p.valUsd;
+  r.goodsValCny=r.goodsVal*p.fx;
+  r.fuelBase=r.seaFreight;       /* 先按海运；对比时另算 */
+  r.fees=calcFees("sea",r);
+  r.firstSea=r.seaFreight;
+  r.firstAir=r.airFreight;
+  return r;
+}
+function calcFees(mode,r){
+  var p=S.mode?S:p,out={},first=mode==="sea"?r.seaFreight:r.airFreight;
+  var weightBase=mode==="sea"?r.gw:r.chgAir;
+  FEEDEF.forEach(function(f){
+    var st=S.fees[f.k]||{on:false,v:0},amt=0;
+    if(st.on){
+      var v=n(st.v);
+      if(f.k==="fuel")amt=first*v/100;
+      else if(f.k==="pss")amt=weightBase*v;
+      else if(f.k==="customs")amt=v;
+      else if(f.k==="duty")amt=r.goodsValCny*v/100;
+      else if(f.k==="vat")amt=r.goodsValCny*v/100;
+      else if(f.k==="over")amt=r.cases*v;
+      else if(f.k==="remote")amt=r.units*v;
+      else if(f.k==="ret")amt=r.units*(v/100)*30;
+    }
+    out[f.k]=amt;
+  });
+  return out;
+}
+function sumObj(o){var s=0;Object.keys(o).forEach(function(k){s+=o[k];});return s;}
+
+/* ---------- 渲染 ---------- */
+function renderModes(){
+  $("modeSea").className="mode"+(S.mode==="sea"?" on":"");
+  $("modeAir").className="mode"+(S.mode==="air"?" on":"");
+}
+function renderFees(){
+  var h="";
+  FEEDEF.forEach(function(f){
+    var st=S.fees[f.k]||{on:false,v:0};
+    h+='<div class="fee'+(st.on?"":" off")+'" data-fee="'+f.k+'"><input type="checkbox" data-fon="'+f.k+'"'+(st.on?" checked":"")+'><div class="nm"><b>'+f.n+'</b><small>'+f.d+'</small></div><div class="val"><input type="number" step="0.1" data-fv="'+f.k+'" value="'+st.v+'"><span>'+f.u+'</span></div><div class="amt" id="amt_'+f.k+'" style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums">—</div></div>';
+  });
+  $("feeList").innerHTML=h;
+  $("feeList").querySelectorAll("[data-fon]").forEach(function(cb){
+    cb.onchange=function(){var k=cb.getAttribute("data-fon");S.fees[k]={on:cb.checked,v:n(S.fees[k].v)};save();renderFees();renderAll();};
+  });
+  $("feeList").querySelectorAll("[data-fv]").forEach(function(inp){
+    inp.oninput=function(){var k=inp.getAttribute("data-fv");S.fees[k]={on:!!S.fees[k].on,v:n(inp.value)};save();renderAll();};
+  });
+}
+
+function renderAll(){
+  var r=calc(),p=readForm();
+  renderModes();
+  /* 派生信息 */
+  $("derivedLine").innerHTML='本票共 <b>'+fmt(r.units)+'</b> 件 · 总体积 <b>'+fmt(r.cbm,2)+' CBM</b> · 总毛重 <b>'+fmt(r.gw,1)+' kg</b> · 空运体积重 '+fmt(r.vwAir,1)+' kg（计费重 '+fmt(r.chgAir,1)+' kg）· 单箱体积 '+fmt(r.cbmPerCase*1000,1)+' L';
+  var modeName=S.mode==="sea"?"海运":"空运";
+  var first=S.mode==="sea"?r.seaFreight:r.airFreight;
+  var days=S.mode==="sea"?p.seaDays:p.airDays;
+
+  /* 头程对比 box */
+  var seaUnit=r.units>0?r.seaFreight/r.units:0,airUnit=r.units>0?r.airFreight/r.units:0;
+  var diff=Math.abs(r.airFreight-r.seaFreight),diffUnit=r.units>0?diff/r.units:0;
+  var cheap=S.seaFreight<=r.airFreight?"海运":"空运";
+  var h='<div class="grid3">';
+  h+='<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><div class="mini">🚢 海运头程</div><div style="font-size:20px;font-weight:800;color:var(--navy)">¥'+fmt(r.seaFreight)+'</div><div class="mini">合 ¥'+fmt(seaUnit,2)+'/件 · '+p.seaDays+' 天</div></div>';
+  h+='<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><div class="mini">✈️ 空运头程</div><div style="font-size:20px;font-weight:800;color:var(--orange2)">¥'+fmt(r.airFreight)+'</div><div class="mini">合 ¥'+fmt(airUnit,2)+'/件 · '+p.airDays+' 天</div></div>';
+  h+='<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#f4fbf7"><div class="mini">差额（'+cheap+'更省）</div><div style="font-size:20px;font-weight:800;color:var(--green)">省 ¥'+fmt(diff)+'</div><div class="mini">每件差 ¥'+fmt(diffUnit,2)+'，时效差 '+Math.abs(p.seaDays-p.airDays)+' 天</div></div>';
+  h+='</div>';
+  /* 对比条 */
+  var maxF=Math.max(r.seaFreight,r.airFreight,1);
+  h+='<div style="margin-top:10px;font-size:12.5px;color:var(--muted)">头程运费对比</div>';
+  h+='<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:4px"><span style="width:44px">🚢 海运</span><div style="flex:1;background:#e8f0f8;border-radius:99px;height:14px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(r.seaFreight/maxF*100)+'%;background:var(--blue)"></i></div><span style="width:96px;text-align:right;font-weight:700">¥'+fmt(r.seaFreight)+'</span></div>';
+  h+='<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:4px"><span style="width:44px">✈️ 空运</span><div style="flex:1;background:#f6ece3;border-radius:99px;height:14px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(r.airFreight/maxF*100)+'%;background:var(--orange)"></i></div><span style="width:96px;text-align:right;font-weight:700">¥'+fmt(r.airFreight)+'</span></div>';
+  h+='<div class="mini" style="margin-top:8px">空运头程是海运的 <b>'+(r.seaFreight>0?fmt(r.airFreight/r.seaFreight,2):"—")+' 倍</b>；若一箱货断货停售一天损失超过 ¥'+fmt(r.units>0?diffUnit*p.perCase:0)+'，空运急救就可能划算——用「每箱每天毛利」和「时效差」自己权衡。</div>';
+  $("firstLegBox").innerHTML=h;
+  $("lastLine").innerHTML='单件实重 <b>'+fmt(r.unitGw,2)+' kg</b> · 单件体积重 '+fmt(r.unitVw,2)+' kg（系数 '+p.lastDim+'）→ 尾程按 <b>'+fmt(r.unitChg,2)+' kg/件</b> 计费；尾程合计 <b>¥'+fmt(r.last)+'</b>，入库上架合计 ¥'+fmt(r.inbound)+'。';
+
+  /* 主方案附加费金额（更新 feeList 右侧） */
+  var feesMain=calcFees(S.mode,r);
+  FEEDEF.forEach(function(f){
+    var el=$("amt_"+f.k);if(el)el.textContent=S.fees[f.k].on?("¥"+fmt(feesMain[f.k],feesMain[f.k]<100?1:0)):"—";
+  });
+
+  /* 主方案汇总 */
+  var feesSum=sumObj(feesMain);
+  var feeOnlyOther=feesSum-(S.fees.fuel.on?feesMain.fuel:0);
+  var logCost=first+r.storage+r.last+r.inbound+feesSum;
+  var total=logCost+r.goodsValCny;
+  var unitAll=r.units>0?total/r.units:0;
+  var unitLog=r.units>0?logCost/r.units:0;
+  var logPct=r.goodsValCny>0?logCost/r.goodsValCny*100:0;
+
+  $("kUnitAll").innerHTML='¥'+fmt(unitAll,2);
+  $("kUnitAllUsd").textContent='≈ $'+(p.fx>0?fmt(unitAll/p.fx,2):"—")+' · 单件货值 $'+fmt(p.valUsd,2);
+  $("kUnitLog").innerHTML='¥'+fmt(unitLog,2);
+  $("kLogPct").textContent='占货值 '+fmt(logPct,1)+'% · 一票 ¥'+fmt(logCost);
+  $("kTotal").innerHTML='¥'+fmt(total);
+  $("kTotalNote").textContent='货值 ¥'+fmt(r.goodsValCny)+' + 物流税费 ¥'+fmt(logCost);
+  $("kFirst").innerHTML=fmt(logCost>0?first/logCost*100:0,1)+'<small>%</small>';
+  $("kFirstNote").textContent='头程 ¥'+fmt(first)+' / 物流税费 ¥'+fmt(logCost);
+  $("kFirstUnit").innerHTML='¥'+fmt(r.units>0?first/r.units:0,2);
+  $("kFirstUnitNote").textContent=(S.mode==="sea"?"海运":"空运")+' '+days+' 天 · '+fmt(r.units)+' 件';
+
+  /* 堆叠条 */
+  var parts=[
+   {n:"头程",v:first,c:"#1565c0"},
+   {n:"仓储+入库",v:r.storage+r.inbound,c:"#5b9bd5"},
+   {n:"尾程",v:r.last,c:"#f26a1b"},
+   {n:"燃油",v:S.fees.fuel.on?feesMain.fuel:0,c:"#ffb067"},
+   {n:"其他附加费",v:feeOnlyOther,c:"#d3382f"},
+   {n:"货值",v:r.goodsValCny,c:"#0d2f55"}
+  ];
+  var st='',lg='';
+  parts.forEach(function(x){
+    var pct=total>0?x.v/total*100:0;
+    st+='<i style="width:'+pct+'%;background:'+x.c+'" title="'+x.n+'"></i>';
+    lg+='<span><em style="background:'+x.c+'"></em>'+x.n+' '+fmt(pct,1)+'%（¥'+fmt(x.v)+'）</span>';
+  });
+  $("stack").innerHTML=st;$("stackLegend").innerHTML=lg;
+
+  /* 逐项拆解表 */
+  var rows=[
+   ["货品采购成本（申报货值）",r.units+" 件 × $"+fmt(p.valUsd,2)+" × "+fmt(p.fx,2),r.goodsValCny,unitAll,false],
+   ["头程运费（"+(S.mode==="sea"?"海运 "+fmt(r.cbm,2)+" CBM × ¥"+fmt(p.seaRate)+"/CBM":"空运 "+fmt(r.chgAir,1)+" kg × ¥"+fmt(p.airRate)+"/kg")+"）",(S.mode==="sea"?"计费 "+fmt(r.cbm,2)+" CBM":"计费重 max("+fmt(r.gw,1)+","+fmt(r.vwAir,1)+")"),first,r.units>0?first/r.units:0,true],
+   ["海外仓仓储费",fmt(r.cbm,2)+" CBM × ¥"+fmt(p.stRate)+"/CBM/月 × "+p.stDays+"天",r.storage,r.units>0?r.storage/r.units:0,true],
+   ["入库上架 / 贴标",r.units+" 件 × ¥"+fmt(p.inFee,2),r.inbound,r.units>0?r.inbound/r.units:0,true],
+   ["尾程派送费",fmt(r.unitChg,2)+" kg/件 × ¥"+fmt(p.lastRate)+"/kg + ¥"+fmt(p.lastFee,2)+"/件",r.last,r.units>0?r.last/r.units:0,true],
+   ["燃油附加费",S.fees.fuel.on?fmt(n(S.fees.fuel.v),1)+"% × 头程":"未勾选",S.fees.fuel.on?feesMain.fuel:0,r.units>0?(S.fees.fuel.on?feesMain.fuel:0)/r.units:0,true],
+   ["旺季附加费 PSS",S.fees.pss.on?"¥"+fmt(n(S.fees.pss.v),1)+"/kg × "+((S.mode==="sea"?"实重 ":"计费重 ")+fmt(S.mode==="sea"?r.gw:r.chgAir,1)+" kg"):"未勾选",S.fees.pss.on?feesMain.pss:0,r.units>0?(S.fees.pss.on?feesMain.pss:0)/r.units:0,true],
+   ["报关 / 清关文件费",S.fees.customs.on?"¥"+fmt(n(S.fees.customs.v))+" / 票":"未勾选",S.fees.customs.on?feesMain.customs:0,r.units>0?(S.fees.customs.on?feesMain.customs:0)/r.units:0,true],
+   ["关税",S.fees.duty.on?fmt(n(S.fees.duty.v),1)+"% × 货值":"未勾选",S.fees.duty.on?feesMain.duty:0,r.units>0?(S.fees.duty.on?feesMain.duty:0)/r.units:0,true],
+   ["进口 VAT / 销售税预留",S.fees.vat.on?fmt(n(S.fees.vat.v),1)+"% × 货值":"未勾选",S.fees.vat.on?feesMain.vat:0,r.units>0?(S.fees.vat.on?feesMain.vat:0)/r.units:0,true],
+   ["超长 / 超重附加费",S.fees.over.on?"¥"+fmt(n(S.fees.over.v),1)+"/箱 × "+p.cases+" 箱":"未勾选",S.fees.over.on?feesMain.over:0,r.units>0?(S.fees.over.on?feesMain.over:0)/r.units:0,true],
+   ["偏远地区附加费",S.fees.remote.on?"¥"+fmt(n(S.fees.remote.v),1)+"/件 × "+r.units+" 件":"未勾选",S.fees.remote.on?feesMain.remote:0,r.units>0?(S.fees.remote.on?feesMain.remote:0)/r.units:0,true],
+   ["退货处理预留",S.fees.ret.on?fmt(n(S.fees.ret.v),1)+"% × "+r.units+" 件 × ¥30":"未勾选",S.fees.ret.on?feesMain.ret:0,r.units>0?(S.fees.ret.on?feesMain.ret:0)/r.units:0,true]
+  ];
+  var th='<thead><tr><th>项目</th><th>怎么算的</th><th>整票(元)</th><th>单件(元)</th></tr></thead><tbody>';
+  rows.forEach(function(x){
+    th+='<tr'+(x[4]?"":" class=\"sub\"")+'><td>'+x[0]+'</td><td style="text-align:left;color:var(--muted);font-size:12px">'+x[1]+'</td><td>'+fmt(x[2])+'</td><td>'+fmt(x[3],2)+'</td></tr>';
+  });
+  th+='<tr class="tot"><td>到岸成本合计（含货值）</td><td></td><td>'+fmt(total)+'</td><td>'+fmt(unitAll,2)+'</td></tr>';
+  th+='<tr class="tot"><td>其中：物流 + 税费（不含货值）</td><td>占货值 '+fmt(logPct,1)+'%</td><td>'+fmt(logCost)+'</td><td>'+fmt(unitLog,2)+'</td></tr></tbody>';
+  $("bdTable").innerHTML=th;
+
+  /* 方案对比 */
+  function plan(mode,label,icon,days,firstAmt){
+    var fm=calcFees(mode,r),fs=sumObj(fm);
+    var log=firstAmt+r.storage+r.last+r.inbound+fs;
+    var tot=log+r.goodsValCny;
+    return {mode:mode,label:label,icon:icon,days:days,first:firstAmt,storage:r.storage+r.inbound,last:r.last,fees:fs,log:log,tot:tot,unit:r.units>0?tot/r.units:0,unitLog:r.units>0?log/r.units:0};
+  }
+  var sea=plan("sea","海运方案","🚢",p.seaDays,r.seaFreight);
+  var air=plan("air","空运方案","✈️",p.airDays,r.airFreight);
+  var lowTot=Math.min(sea.tot,air.tot);
+  function planHtml(x){
+    var best=x.tot===lowTot;
+    var h='<div class="plan'+(best?" best":"")+'"><div class="ph"><b>'+x.icon+' '+x.label+'</b>'+(best?'<span class="tag">总成本更低</span>':'<span class="tag slow">快 '+(x.mode==="air"?Math.abs(p.seaDays-p.airDays):0)+' 天</span>')+(x.mode===S.mode?'<span class="chip">当前主方案</span>':"")+'</div>';
+    h+='<div class="big">¥'+fmt(x.unit,2)+'<small> /件（含货值）</small></div>';
+    h+='<ul><li><span>头程（'+x.days+' 天）</span><span>¥'+fmt(x.first)+'</span></li><li><span>仓储 + 入库</span><span>¥'+fmt(x.storage)+'</span></li><li><span>尾程派送</span><span>¥'+fmt(x.last)+'</span></li><li><span>附加费合计</span><span>¥'+fmt(x.fees)+'</span></li><li><span>物流+税费单件</span><span>¥'+fmt(x.unitLog,2)+'</span></li><li style="font-weight:800"><span>整票总成本</span><span>¥'+fmt(x.tot)+'</span></li></ul></div>';
+    return h;
+  }
+  var cmp=planHtml(sea)+planHtml(air);
+  var gap=Math.abs(air.tot-sea.tot);
+  var cmpNote='<div class="note" style="grid-column:1/-1">两方案总成本相差 <b>¥'+fmt(gap)+'</b>（单件差 ¥'+fmt(r.units>0?gap/r.units:0,2)+'）；空运比海运快 <b>'+Math.abs(p.seaDays-p.airDays)+' 天</b>。'+(air.tot>sea.tot?'空运多花的钱 = 用钱买时间，适合新品测款、断货救急、旺季补货。':'当前参数下空运反而更便宜，检查一下空运单价或体积重是否填对。')+'</div>';
+  $("cmpBox").innerHTML=cmp+cmpNote;
+  $("resSub").textContent=(p.pName?p.pName+" · ":"")+p.country+" · 主方案"+(S.mode==="sea"?"海运":"空运")+" · "+fmt(r.units)+" 件 · "+fmt(r.cbm,2)+" CBM";
+  window.__r=r;window.__feesMain=feesMain;window.__total=total;window.__unitAll=unitAll;window.__unitLog=unitLog;window.__logCost=logCost;window.__b=bdText;
+  function bdText(){return "";}
+}
+
+/* ---------- 复制结果 ---------- */
+function resultText(){
+  var r=window.__r,p=readForm(),fm=window.__feesMain;
+  if(!r)return "";
+  var L=["【跨境物流费用拆解】"+(p.pName?p.pName+" · ":"")+p.country+" · 主方案："+(S.mode==="sea"?"海运":"空运"),
+   "货品："+r.units+" 件（"+p.cases+" 箱 × "+p.perCase+" 件/箱），"+fmt(r.cbm,2)+" CBM，毛重 "+fmt(r.gw,1)+" kg",
+   "货值：$"+fmt(r.units*p.valUsd,0)+" ≈ ¥"+fmt(r.goodsValCny),
+   "头程："+(S.mode==="sea"?("海运 "+fmt(r.cbm,2)+" CBM × ¥"+fmt(p.seaRate)+" = ¥"+fmt(r.seaFreight)):("空运 "+fmt(r.chgAir,1)+" kg × ¥"+fmt(p.airRate)+" = ¥"+fmt(r.airFreight))),
+   "仓储+入库：¥"+fmt(r.storage)+" + ¥"+fmt(r.inbound),
+   "尾程：¥"+fmt(r.last),
+   "附加费合计：¥"+fmt(sumObj(fm))];
+  FEEDEF.forEach(function(f){if(S.fees[f.k].on)L.push("  - "+f.n+"：¥"+fmt(fm[f.k],1));});
+  L.push("物流+税费合计：¥"+fmt(window.__logCost)+"（占货值 "+(r.goodsValCny>0?fmt(window.__logCost/r.goodsValCny*100,1):"0")+"%）");
+  L.push("单件到岸成本：¥"+fmt(window.__unitAll,2)+"（含货值）/ ¥"+fmt(window.__unitLog,2)+"（不含货值）");
+  L.push("整票总到岸成本：¥"+fmt(window.__total));
+  L.push("—— 由 豆包工作「跨境物流费用拆解器」估算，实际以货代报价单为准");
+  return L.join("\n");
+}
+function copyText(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("已复制到剪贴板");},function(){fb(txt);});}else fb(txt);
+}
+function fb(txt){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("已复制到剪贴板");}catch(e){toast("复制失败");}document.body.removeChild(ta);}
+
+/* ---------- 事件 ---------- */
+["pName","pCountry","lastDim"].forEach(function(id){$(id).oninput=$(id).onchange=function(){readForm();renderAll();};});
+NUMIDS.forEach(function(id){$(id).oninput=function(){readForm();renderAll();};});
+$("modeSea").onclick=function(){S.mode="sea";save();renderAll();};
+$("modeAir").onclick=function(){S.mode="air";save();renderAll();};
+$("btnCopyRes").onclick=function(){copyText(resultText());};
+
+/* ---------- 示例 / 重置 ---------- */
+function demo(){
+  var d=defState();
+  d.pName="圣诞氛围灯串（SKU-LED-20）";d.country="美国";d.fx=7.2;d.cases=100;d.perCase=20;d.valUsd=18;
+  d.cL=50;d.cW=40;d.cH=35;d.gwBox=12;
+  d.seaRate=850;d.seaDays=32;d.airRate=38;d.airDays=7;
+  d.stRate=180;d.stDays=45;d.inFee=1.2;d.lastRate=28;d.lastFee=6;d.lastDim=5000;
+  S=d;S.mode="sea";S.fees={};
+  FEEDEF.forEach(function(f){S.fees[f.k]={on:f.on,v:f.v};});
+  save();writeForm();renderFees();renderAll();
+  toast("已填入示例：2000 件氛围灯发美国仓，海运为主方案");
+}
+$("btnDemo").onclick=function(){demo();};
+$("btnClear").onclick=function(){
+  var d=defState();d.pName="";d.fees={};S=d;S.mode="sea";initFees();save();writeForm();renderFees();renderAll();toast("已重置为默认数值");
+};
+
+load();writeForm();renderFees();renderAll();
+})();
+</script>
+</body>
+</html>
