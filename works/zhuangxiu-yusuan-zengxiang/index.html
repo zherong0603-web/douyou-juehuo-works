@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装修预算与增项跟踪台 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f1f0ec;color:#33373a;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 18px 40px}
+.hero{background:linear-gradient(135deg,#555b60,#868d92);border-radius:22px;padding:24px 28px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 10px 26px rgba(70,75,80,.28)}
+.heroL{display:flex;gap:16px;align-items:center}
+.logo{width:62px;height:62px;border-radius:18px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
+.hero h1{font-size:26px;letter-spacing:1px}
+.hero .sub{font-size:13px;opacity:.92;margin-top:4px}
+.badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 10px;font-size:12px;margin-left:8px;vertical-align:middle}
+.heroR{display:flex;gap:10px}
+.btnD{background:#c08a5a;color:#fff;border:none;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer}
+.btnD:hover{background:#ad7949}
+.btnG{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:12px;padding:10px 16px;font-size:14px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.kpi{background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 4px 14px rgba(70,75,80,.08)}
+.kpi .lb{font-size:13px;color:#858b90}
+.kpi .vl{font-size:27px;font-weight:800;color:#3f464b;margin-top:2px}
+.kpi .vl small{font-size:13px;font-weight:600;color:#959ba0;margin-left:4px}
+.vl.good{color:#3f7d55}
+.vl.bad{color:#c0533a}
+.vl.wood{color:#a9713f}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;margin-top:16px;align-items:start}
+.main > *{min-width:0}
+.card{background:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 4px 16px rgba(70,75,80,.08)}
+.card + .card{margin-top:16px}
+.cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cardHead h2{font-size:17px;color:#3f464b}
+.hint{font-size:12px;color:#959ba0}
+.pillMuted{background:#efede8;color:#6b6f72;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:#858b90;font-weight:700;text-align:left;padding:6px 6px;border-bottom:2px solid #e9e5de;white-space:nowrap}
+th.r,td.r{text-align:right}
+td{padding:8px 6px;border-bottom:1px solid #f1eee8;font-size:13.5px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.catName{font-weight:700;color:#3f464b;white-space:nowrap}
+.bInp{width:92px;border:1.5px solid #dedad2;border-radius:8px;padding:5px 8px;font-size:13px;text-align:right;outline:none;background:#fcfbf9;color:#3f464b;font-weight:700}
+.bInp:focus{border-color:#c08a5a;background:#fff}
+.num{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.num.neg{color:#3f7d55}
+.num.over{color:#c0533a}
+.chip{border-radius:6px;padding:2px 7px;font-size:11.5px;font-weight:700;white-space:nowrap;display:inline-block}
+.cOk{background:#e8f3ec;color:#2f7d4f}
+.cOver{background:#fce6e0;color:#c0533a}
+.cFlat{background:#eceae5;color:#6b6f72}
+.cWood{background:#f7ead9;color:#a9713f}
+.cGray{background:#eceae5;color:#6b6f72}
+.barCell{width:120px}
+.bar{height:7px;border-radius:6px;background:#eceae5;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:#c08a5a}
+.bar i.over{background:#d96b52}
+.barTx{font-size:11px;color:#959ba0;margin-top:2px}
+tr.totalRow td{border-top:2px solid #e9e5de;font-weight:800;color:#3f464b;padding-top:10px}
+tr.totalRow .bInp{background:#f3f1ec;border-color:#d5d0c7}
+.thSub{font-size:11px;color:#959ba0;font-weight:600}
+/* add form */
+.frmRow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
+.fld label{display:block;font-size:12px;color:#858b90;margin-bottom:3px;font-weight:700}
+.fld input,.fld select{width:100%;border:1.5px solid #dedad2;border-radius:9px;padding:8px 9px;font-size:13px;outline:none;background:#fff;color:#33373a}
+.fld input:focus,.fld select:focus{border-color:#c08a5a}
+.btnP{background:#c08a5a;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btnP:hover{background:#ad7949}
+.btnWide{width:100%}
+.msg{font-size:12.5px;margin-top:8px;color:#a9713f;min-height:18px;font-weight:600}
+.msg.err{color:#c0533a}
+.addList{max-height:420px;overflow-y:auto;margin-top:12px;padding-right:2px}
+.addRow{background:#faf8f4;border-radius:11px;padding:9px 10px;margin-bottom:7px;border-left:4px solid #d9b28b}
+.addRow.pending{border-left-color:#e0b25a;background:#fdf8ee}
+.addRow.minus{border-left-color:#6faa84}
+.addTop{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.addItem{font-size:13.5px;font-weight:700;color:#3f464b;flex:1;min-width:0}
+.addAmt{font-size:14px;font-weight:800;color:#a9713f;white-space:nowrap}
+.addAmt.minus{color:#3f7d55}
+.addMeta{font-size:11.5px;color:#8b9094;margin-top:3px}
+.addNote{font-size:12px;color:#70767a;margin-top:3px}
+.addBtns{display:flex;gap:6px;margin-top:7px;justify-content:flex-end}
+.mini{border:none;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer}
+.mOk{background:#e8f3ec;color:#2f7d4f}
+.mWait{background:#fdf0d8;color:#a86a12}
+.mDel{background:#f0ede7;color:#7a8084}
+.empty{font-size:13px;color:#959ba0;padding:10px 4px}
+/* alerts */
+.alerts .alRow{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border-radius:11px;margin-bottom:7px;font-size:12.5px;background:#faf8f4;border-left:4px solid #d9d4cb;color:#3f464b;line-height:1.5}
+.alRow.over{background:#fdf1ed;border-left-color:#d96b52}
+.alRow.warn{background:#fdf8ee;border-left-color:#e0b25a}
+.alRow.ok{background:#f0f7f2;border-left-color:#6faa84}
+.alRow b{font-weight:800}
+/* payment */
+.payTop{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.payChip{background:#f5f3ee;border-radius:10px;padding:6px 12px;font-size:12.5px;color:#4b5155;font-weight:700}
+.payChip b{font-size:15px;color:#3f464b}
+.payChip.red b{color:#c0533a}
+.payChip.green b{color:#3f7d55}
+.ctBox{display:flex;align-items:center;gap:8px;margin-left:auto}
+.ctBox label{font-size:12px;color:#858b90;font-weight:700}
+.ctBox input{width:120px;border:1.5px solid #dedad2;border-radius:9px;padding:6px 9px;font-size:13.5px;font-weight:800;text-align:right;outline:none;color:#3f464b;background:#fcfbf9}
+.payRow{display:grid;grid-template-columns:34px 1.3fr 70px 120px 150px 1fr;gap:10px;align-items:center;padding:10px 10px;border-radius:12px;background:#faf8f4;margin-bottom:7px}
+.payRow.paid{background:#f1f7f3}
+.payRow.next{background:#fdf6ec;box-shadow:inset 3px 0 0 #c08a5a}
+.chk{width:22px;height:22px;cursor:pointer;accent-color:#6faa84}
+.payName{font-size:14px;font-weight:800;color:#3f464b}
+.payRow.paid .payName{color:#4d7a5f}
+.payPct{font-size:12.5px;color:#70767a;font-weight:700}
+.payAmt{font-size:14.5px;font-weight:800;color:#a9713f;font-variant-numeric:tabular-nums}
+.payRow.paid .payAmt{color:#4d7a5f}
+.payDue{border:1.5px solid #dedad2;border-radius:8px;padding:5px 7px;font-size:12.5px;outline:none;background:#fff;color:#3f464b;width:100%}
+.payState{font-size:12px;font-weight:700;color:#858b90}
+.payState.green{color:#2f7d4f}
+.payState.red{color:#c0533a}
+.payState.orange{color:#b06c14}
+.payNote{font-size:11.5px;color:#959ba0;display:block}
+.tips{margin-top:16px}
+.tips ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tips li{background:#faf8f4;border-radius:12px;padding:11px 13px;font-size:13px;color:#54595d}
+.tips li b{color:#3f464b}
+footer{text-align:center;font-size:12.5px;color:#959ba0;margin-top:22px}
+@media(max-width:1040px){.main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.tips ul{grid-template-columns:1fr}.payRow{grid-template-columns:30px 1.2fr 56px 100px 140px 1fr;gap:6px}}
+@media(max-width:720px){.payRow{grid-template-columns:30px 1fr 1fr;row-gap:6px}.payRow .payDue{grid-column:2 / span 2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="heroL">
+      <div class="logo">🏠</div>
+      <div>
+        <h1>装修预算与增项跟踪台<span class="badge">本页由 豆包工作 制作</span></h1>
+        <div class="sub">分类预算、增项记录、付款节点、决算对比，一眼看到有没有超 · 豆包工作 制作，打开就能用</div>
+      </div>
+    </div>
+    <div class="heroR">
+      <button class="btnD" id="btnDemo" onclick="demo()">填充示例数据</button>
+      <button class="btnG" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lb">预算上限合计</div><div class="vl"><span id="kBudget">0</span></div></div>
+    <div class="kpi"><div class="lb">预计决算（合同内 + 净增项）</div><div class="vl wood"><span id="kFinal">0</span></div></div>
+    <div class="kpi"><div class="lb" id="kDiffLb">预计结余</div><div class="vl good"><span id="kDiff">0</span></div></div>
+    <div class="kpi"><div class="lb">待确认增项</div><div class="vl"><span id="kPending">0</span><small id="kPendingN">0 笔</small></div></div>
+  </div>
+
+  <div class="main">
+    <div>
+      <div class="card">
+        <div class="cardHead"><h2>分类预算表</h2><span class="hint">合同内金额与预算上限都可点击修改，失焦后自动重算决算</span></div>
+        <div id="budgetTable"></div>
+      </div>
+      <div class="card">
+        <div class="cardHead"><h2>付款节点</h2><span class="hint">勾选表示已付款，金额按合同总价的百分比自动算</span></div>
+        <div class="payTop">
+          <span class="payChip green">已付 <b id="kPaid">¥0</b></span>
+          <span class="payChip red">未付 <b id="kUnpaid">¥0</b></span>
+          <span class="payChip" id="kNext">下一笔：暂无</span>
+          <span class="ctBox"><label>合同总价 ¥</label><input id="cContract" type="number" min="0" step="100" onchange="setContract(this.value)"></span>
+        </div>
+        <div id="payList"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="cardHead"><h2>增项记录</h2><span class="pillMuted" id="addCount">0 笔</span></div>
+        <div class="frmRow">
+          <div class="fld"><label>所属分类</label><select id="nCat"></select></div>
+          <div class="fld"><label>金额（元，减项填负数）</label><input id="nAmt" type="number" step="50" placeholder="例如 1500"></div>
+        </div>
+        <div class="frmRow">
+          <div class="fld"><label>增项内容</label><input id="nItem" maxlength="24" placeholder="例如 阳台增加洗衣机水位"></div>
+          <div class="fld"><label>日期</label><input id="nDate" type="date"></div>
+        </div>
+        <div class="frmRow" style="grid-template-columns:1fr">
+          <div class="fld"><label>备注（选填）</label><input id="nNote" maxlength="40" placeholder="例如 原报价不含，现场新增"></div>
+        </div>
+        <button class="btnP btnWide" id="btnAdd" onclick="addItem()">＋ 记一笔增项</button>
+        <div class="msg" id="addMsg"></div>
+        <div class="addList" id="addList"></div>
+      </div>
+      <div class="card">
+        <div class="cardHead"><h2>超支与待确认提醒</h2><span class="pillMuted" id="alertCount">0 条</span></div>
+        <div class="alerts" id="alerts"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card tips">
+    <div class="cardHead"><h2>装修控预算 3 个小经验</h2></div>
+    <ul>
+      <li><b>增项只认书面：</b>每笔增项当场记下日期、金额和原因，口头答应的先标「待确认」，确认后再改状态，决算时不会扯皮。</li>
+      <li><b>留 5%–10% 预备金：</b>拆改、水电最常出增项，预算表里给这两项留出余量，超支提醒就不会到中后期才亮红灯。</li>
+      <li><b>付款跟验收挂钩：</b>水电、泥木每验收一项再付下一笔，付款节点里记好计划日期，逾期未验收就暂缓付款。</li>
+    </ul>
+  </div>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+
+<script>
+var CATS = [
+  {id:'c1', name:'拆改工程'},
+  {id:'c2', name:'水电改造'},
+  {id:'c3', name:'泥瓦工程'},
+  {id:'c4', name:'木作工程'},
+  {id:'c5', name:'油漆墙面'},
+  {id:'c6', name:'主材采购'},
+  {id:'c7', name:'家具软装'},
+  {id:'c8', name:'家电设备'}
+];
+var STORE_KEY = 'w088_zhuangxiu_v1';
+
+var DEMO_BASE = {c1:12800, c2:19500, c3:23600, c4:23800, c5:11800, c6:59300, c7:46200, c8:26000};
+var DEMO_BUDGETS = {c1:14000, c2:21000, c3:25000, c4:25000, c5:12000, c6:60000, c7:48000, c8:28000};
+var DEMO_CONTRACT = 223000;
+
+var DEMO_ADDS = [
+  {id:'a1', cat:'c2', item:'阳台增加洗衣机上下水位', amt:1800, date:'2026-11-26', note:'原报价不含阳台水路，现场新增', status:'已确认'},
+  {id:'a2', cat:'c3', item:'卫生间墙面找平加厚', amt:1200, date:'2026-11-28', note:'原墙平整度不够，需加厚找平', status:'已确认'},
+  {id:'a3', cat:'c4', item:'阳台吊柜改开放格', amt:2600, date:'2026-12-02', note:'现场沟通改为开放格，增加见光板', status:'已确认'},
+  {id:'a4', cat:'c6', item:'瓷砖升级通体大理石纹', amt:4200, date:'2026-12-05', note:'客厅地砖改款，差价另计', status:'待确认'},
+  {id:'a5', cat:'c6', item:'窗台石加做两处', amt:3000, date:'2026-12-08', note:'卧室两处飘窗加做窗台石', status:'待确认'},
+  {id:'a6', cat:'c1', item:'次卧门洞移位', amt:900, date:'2026-11-20', note:'门洞右移 20 厘米，避开柜体', status:'已确认'},
+  {id:'a7', cat:'c7', item:'取消定制边柜与玄关柜（减项）', amt:-4500, date:'2026-12-10', note:'改为成品采购，合同内项目取消', status:'已确认'},
+  {id:'a8', cat:'c7', item:'书桌改成品采购（减项）', amt:-3200, date:'2026-12-12', note:'书桌由定制改为成品，待商家确认退款', status:'待确认'},
+  {id:'a9', cat:'c8', item:'中央空调改分体式（减项）', amt:-9000, date:'2026-12-12', note:'客厅改分体空调，设备差价退回', status:'已确认'}
+];
+
+var DEMO_PAYS = [
+  {id:'p1', name:'开工首付', pct:30, due:'2026-11-08', paid:true, paidDate:'2026-11-08'},
+  {id:'p2', name:'水电验收', pct:30, due:'2026-12-05', paid:true, paidDate:'2026-12-06'},
+  {id:'p3', name:'泥木验收', pct:30, due:'2026-12-28', paid:false, paidDate:''},
+  {id:'p4', name:'竣工尾款', pct:10, due:'2027-01-25', paid:false, paidDate:''}
+];
+
+function defaultPays(){
+  return [
+    {id:'p1', name:'开工首付', pct:30, due:'', paid:false, paidDate:''},
+    {id:'p2', name:'水电验收', pct:30, due:'', paid:false, paidDate:''},
+    {id:'p3', name:'泥木验收', pct:30, due:'', paid:false, paidDate:''},
+    {id:'p4', name:'竣工尾款', pct:10, due:'', paid:false, paidDate:''}
+  ];
+}
+
+var state = {base:{}, budgets:{}, adds:[], contract:0, pays:defaultPays(), seq:5000};
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return false;
+    var o = JSON.parse(raw);
+    if(!o || typeof o !== 'object' || !o.budgets || !Array.isArray(o.adds) || !Array.isArray(o.pays)) return false;
+    state.budgets = o.budgets;
+    state.base = o.base || {};
+    state.adds = o.adds;
+    state.contract = o.contract || 0;
+    state.pays = o.pays;
+    state.seq = o.seq || 5000;
+    return true;
+  }catch(e){ return false; }
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function fmt(n){
+  var v = Math.round(Number(n)||0);
+  var neg = v < 0;
+  var s = String(Math.abs(v));
+  var out = '';
+  while(s.length > 3){
+    out = ',' + s.slice(-3) + out;
+    s = s.slice(0, -3);
+  }
+  out = s + out;
+  return (neg ? '-' : '') + '¥' + out;
+}
+function catName(id){
+  for(var i=0;i<CATS.length;i++){ if(CATS[i].id===id) return CATS[i].name; }
+  return '其他';
+}
+function pad2(n){ return n<10?'0'+n:''+n; }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+}
+function daysTo(dateStr){
+  if(!dateStr) return null;
+  var p = dateStr.split('-');
+  if(p.length!==3) return null;
+  var y = parseInt(p[0],10), m = parseInt(p[1],10), d = parseInt(p[2],10);
+  if(!y || !m || !d) return null;
+  var target = new Date(y, m-1, d);
+  var now = new Date();
+  var today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target.getTime() - today0.getTime()) / 86400000);
+}
+function setMsg(text, isErr){
+  var el = document.getElementById('addMsg');
+  el.textContent = text || '';
+  el.className = 'msg' + (isErr ? ' err' : '');
+}
+function syncForm(){
+  var inp = document.getElementById('cContract');
+  if(inp) inp.value = state.contract ? state.contract : '';
+}
+
+function demo(){
+  state.budgets = {};
+  state.base = {};
+  for(var i=0;i<CATS.length;i++){
+    state.budgets[CATS[i].id] = DEMO_BUDGETS[CATS[i].id] || 0;
+    state.base[CATS[i].id] = DEMO_BASE[CATS[i].id] || 0;
+  }
+  state.adds = [];
+  for(i=0;i<DEMO_ADDS.length;i++){
+    var a = DEMO_ADDS[i];
+    state.adds.push({id:a.id, cat:a.cat, item:a.item, amt:a.amt, date:a.date, note:a.note, status:a.status});
+  }
+  state.contract = DEMO_CONTRACT;
+  state.pays = [];
+  for(i=0;i<DEMO_PAYS.length;i++){
+    var p = DEMO_PAYS[i];
+    state.pays.push({id:p.id, name:p.name, pct:p.pct, due:p.due, paid:p.paid, paidDate:p.paidDate});
+  }
+  state.seq = 5000;
+  save();
+  syncForm();
+  setMsg('已填入示例数据：合同内 ¥223,000、预算上限 ¥233,000，9 笔增项（含 3 笔待确认），4 个付款节点；水电、木作、主材预算偏紧，已亮超支提醒。');
+  render();
+}
+
+function resetAll(){
+  state.budgets = {};
+  state.base = {};
+  for(var i=0;i<CATS.length;i++){ state.budgets[CATS[i].id] = 0; state.base[CATS[i].id] = 0; }
+  state.adds = [];
+  state.contract = 0;
+  state.pays = defaultPays();
+  state.seq = 5000;
+  save();
+  syncForm();
+  setMsg('已恢复默认空表，可以先点「填充示例数据」或直接填写各项预算。');
+  render();
+}
+
+function setBase(id, val){
+  var n = Number(val);
+  if(isNaN(n) || n < 0) n = 0;
+  state.base[id] = Math.round(n);
+  save();
+  render();
+}
+
+function setBudget(id, val){
+  var n = Number(val);
+  if(isNaN(n) || n < 0) n = 0;
+  state.budgets[id] = Math.round(n);
+  save();
+  render();
+}
+
+function setContract(val){
+  var n = Number(val);
+  if(isNaN(n) || n < 0) n = 0;
+  state.contract = Math.round(n);
+  save();
+  syncForm();
+  render();
+}
+
+function addItem(){
+  var cat = document.getElementById('nCat').value;
+  var item = document.getElementById('nItem').value.replace(/^\s+|\s+$/g,'');
+  var amtRaw = document.getElementById('nAmt').value;
+  var amt = Number(amtRaw);
+  var date = document.getElementById('nDate').value || todayStr();
+  var note = document.getElementById('nNote').value.replace(/^\s+|\s+$/g,'');
+  if(!item){ setMsg('请填写增项内容，例如「阳台增加洗衣机水位」。', true); document.getElementById('nItem').focus(); return; }
+  if(amtRaw === '' || isNaN(amt) || amt === 0){ setMsg('请填写金额；减项请填负数，例如 -800。', true); document.getElementById('nAmt').focus(); return; }
+  amt = Math.round(amt);
+  state.adds.push({id:'a'+(state.seq++), cat:cat, item:item, amt:amt, date:date, note:note, status:'待确认'});
+  save();
+  document.getElementById('nItem').value = '';
+  document.getElementById('nAmt').value = '';
+  document.getElementById('nNote').value = '';
+  render();
+  setMsg('已记入「'+catName(cat)+'」：'+(amt>0?'增项 ':'减项 ')+fmt(Math.abs(amt))+'，状态为待确认，确认后点「标记已确认」。');
+}
+
+function toggleStatus(id){
+  for(var i=0;i<state.adds.length;i++){
+    if(state.adds[i].id===id){
+      state.adds[i].status = state.adds[i].status === '已确认' ? '待确认' : '已确认';
+    }
+  }
+  save();
+  render();
+}
+
+function delItem(id){
+  var t = null;
+  for(var i=0;i<state.adds.length;i++){ if(state.adds[i].id===id) t = state.adds[i]; }
+  state.adds = state.adds.filter(function(a){ return a.id!==id; });
+  save();
+  render();
+  if(t) setMsg('已删除记录：'+t.item+'（'+fmt(t.amt)+'）。');
+}
+
+function togglePaid(id, checked){
+  for(var i=0;i<state.pays.length;i++){
+    if(state.pays[i].id===id){
+      state.pays[i].paid = !!checked;
+      state.pays[i].paidDate = checked ? todayStr() : '';
+    }
+  }
+  save();
+  render();
+}
+
+function setPayDue(id, val){
+  for(var i=0;i<state.pays.length;i++){
+    if(state.pays[i].id===id) state.pays[i].due = val;
+  }
+  save();
+  render();
+}
+
+function render(){
+  var i, j;
+  // ---- per category sums ----
+  var sumAdds = {}, catCount = {};
+  for(i=0;i<CATS.length;i++){ sumAdds[CATS[i].id] = 0; catCount[CATS[i].id] = 0; }
+  var totalAdds = 0, pendingAmt = 0, pendingN = 0;
+  for(i=0;i<state.adds.length;i++){
+    var a = state.adds[i];
+    if(sumAdds[a.cat] === undefined){ sumAdds[a.cat] = 0; }
+    sumAdds[a.cat] += a.amt;
+    catCount[a.cat] = (catCount[a.cat]||0) + 1;
+    totalAdds += a.amt;
+    if(a.status !== '已确认'){ pendingAmt += a.amt; pendingN++; }
+  }
+  var totalBudget = 0, totalBase = 0;
+  for(i=0;i<CATS.length;i++){
+    totalBudget += (state.budgets[CATS[i].id] || 0);
+    totalBase += (state.base[CATS[i].id] || 0);
+  }
+  var finalAmt = totalBase + totalAdds;
+  var diff = totalBudget - finalAmt; // positive = 结余
+
+  document.getElementById('kBudget').textContent = fmt(totalBudget);
+  document.getElementById('kFinal').textContent = fmt(finalAmt);
+  var diffEl = document.getElementById('kDiff');
+  var diffLb = document.getElementById('kDiffLb');
+  diffEl.textContent = fmt(Math.abs(diff));
+  if(diff < 0){
+    diffLb.textContent = '预计超支';
+    diffEl.parentNode.className = 'vl bad';
+  }else if(diff === 0 && totalBudget > 0){
+    diffLb.textContent = '预算持平';
+    diffEl.parentNode.className = 'vl';
+  }else{
+    diffLb.textContent = '预计结余';
+    diffEl.parentNode.className = 'vl good';
+  }
+  document.getElementById('kPending').textContent = fmt(pendingAmt);
+  document.getElementById('kPendingN').textContent = pendingN + ' 笔';
+
+  // ---- budget table ----
+  var th = '<table><thead><tr>'
+    + '<th>分类</th><th class="r">合同内（可改）</th><th class="r">预算上限（可改）</th><th class="r">已记增项</th><th class="r">预计合计</th><th class="r">较预算</th><th>用掉预算比例</th>'
+    + '</tr></thead><tbody>';
+  for(i=0;i<CATS.length;i++){
+    var c = CATS[i];
+    var bs = state.base[c.id] || 0;
+    var b = state.budgets[c.id] || 0;
+    var ad = sumAdds[c.id] || 0;
+    var plan = bs + ad;
+    var d = b - plan;
+    var ratio = b > 0 ? Math.round(plan / b * 100) : (plan > 0 ? 999 : 0);
+    var chip, barCls = '';
+    if(b === 0 && plan === 0){ chip = '<span class="chip cFlat">未设预算</span>'; }
+    else if(plan > b){ chip = '<span class="chip cOver">超支 '+fmt(plan-b)+'</span>'; barCls = ' class="over"'; }
+    else if(plan === b){ chip = '<span class="chip cFlat">持平</span>'; }
+    else { chip = '<span class="chip cOk">结余 '+fmt(d)+'</span>'; }
+    var w = b > 0 ? Math.round(plan/b*100) : (plan>0?100:0);
+    if(w > 100) w = 100;
+    if(w < 0) w = 0;
+    th += '<tr>'
+      + '<td class="catName">'+esc(c.name)+(catCount[c.id]?' <span class="thSub">'+catCount[c.id]+' 笔</span>':'')+'</td>'
+      + '<td class="r"><input class="bInp" type="number" min="0" step="100" value="'+(bs||0)+'" onchange="setBase(\''+c.id+'\',this.value)"></td>'
+      + '<td class="r"><input class="bInp" type="number" min="0" step="100" value="'+(b||0)+'" onchange="setBudget(\''+c.id+'\',this.value)"></td>'
+      + '<td class="r num'+(ad<0?' neg':'')+'">'+(ad===0?'—':(ad>0?'+':'')+fmt(ad))+'</td>'
+      + '<td class="r num'+(plan>b?' over':'')+'">'+fmt(plan)+'</td>'
+      + '<td class="r">'+chip+'</td>'
+      + '<td class="barCell"><div class="bar"><i'+barCls+' style="width:'+w+'%"></i></div><div class="barTx">'+(b>0?('占预算 '+ratio+'%'):'—')+'</div></td>'
+      + '</tr>';
+  }
+  var totalChip;
+  if(finalAmt > totalBudget){ totalChip = '<span class="chip cOver">超支 '+fmt(finalAmt-totalBudget)+'</span>'; }
+  else if(finalAmt === totalBudget && totalBudget > 0){ totalChip = '<span class="chip cFlat">持平</span>'; }
+  else { totalChip = '<span class="chip cOk">结余 '+fmt(totalBudget-finalAmt)+'</span>'; }
+  var tw = totalBudget > 0 ? Math.round(finalAmt/totalBudget*100) : 0;
+  if(tw > 100) tw = 100;
+  th += '<tr class="totalRow">'
+    + '<td>合计（'+CATS.length+' 类）</td>'
+    + '<td class="r">'+fmt(totalBase)+'</td>'
+    + '<td class="r">'+fmt(totalBudget)+'</td>'
+    + '<td class="r num'+(totalAdds<0?' neg':'')+'">'+(totalAdds===0?'—':(totalAdds>0?'+':'')+fmt(totalAdds))+'</td>'
+    + '<td class="r num'+(finalAmt>totalBudget?' over':'')+'">'+fmt(finalAmt)+'</td>'
+    + '<td class="r">'+totalChip+'</td>'
+    + '<td class="barCell"><div class="bar"><i'+(finalAmt>totalBudget?' class="over"':'')+' style="width:'+tw+'%"></i></div><div class="barTx">'+(totalBudget>0?('预计决算占预算 '+Math.round(finalAmt/totalBudget*100)+'%'):'—')+'</div></td>'
+    + '</tr></tbody></table>';
+  document.getElementById('budgetTable').innerHTML = th;
+
+  // ---- add list ----
+  document.getElementById('addCount').textContent = state.adds.length + ' 笔';
+  var lh = '';
+  var rows = state.adds.slice().reverse();
+  if(!rows.length){
+    lh = '<div class="empty">还没有增项记录。上方填写分类、内容、金额即可记一笔；减项（如取消项目、换更省的方案）金额填负数。</div>';
+  }
+  for(i=0;i<rows.length;i++){
+    var it = rows[i];
+    var isMinus = it.amt < 0;
+    var isPending = it.status !== '已确认';
+    lh += '<div class="addRow'+(isPending?' pending':'')+(isMinus?' minus':'')+'">'
+      + '<div class="addTop"><span class="addItem">'+esc(it.item)+'</span><span class="addAmt'+(isMinus?' minus':'')+'">'+(it.amt>0?'+':'-')+fmt(Math.abs(it.amt))+'</span></div>'
+      + '<div class="addMeta">'+esc(catName(it.cat))+' · '+esc(it.date)+' · <span class="chip '+(isPending?'cWood':'cOk')+'">'+esc(it.status)+'</span></div>'
+      + (it.note ? '<div class="addNote">'+esc(it.note)+'</div>' : '')
+      + '<div class="addBtns">'
+      + '<button class="mini '+(isPending?'mOk':'mWait')+'" onclick="toggleStatus(\''+it.id+'\')">'+(isPending?'标记已确认':'改回待确认')+'</button>'
+      + '<button class="mini mDel" onclick="delItem(\''+it.id+'\')">删除</button>'
+      + '</div></div>';
+  }
+  document.getElementById('addList').innerHTML = lh;
+
+  // ---- alerts ----
+  var alerts = [];
+  for(i=0;i<CATS.length;i++){
+    var cc = CATS[i];
+    var cb = state.budgets[cc.id] || 0;
+    var cp = (state.base[cc.id] || 0) + (sumAdds[cc.id] || 0);
+    if(cp > cb){
+      alerts.push({kind:'over', html:'<b>'+esc(cc.name)+'</b> 预计超支 <b>'+fmt(cp-cb)+'</b>：预算上限 '+fmt(cb)+' → 预计 '+fmt(cp)+'，看看这笔增项能不能谈价或换方案。'});
+    }
+  }
+  if(pendingN > 0){
+    alerts.push({kind:'warn', html:'还有 <b>'+pendingN+' 笔</b>待确认增项，净额 <b>'+fmt(pendingAmt)+'</b>；确认后点「标记已确认」，决算数字才作数。'});
+  }
+  if(!alerts.length){
+    if(totalBudget === 0 && state.adds.length === 0){
+      alerts.push({kind:'', html:'还没有预算数据。点右上角「填充示例数据」一键体验，或直接在左侧分类预算表里填写金额。'});
+    }else{
+      alerts.push({kind:'ok', html:'各分类均在预算内，也没有待确认的增项，继续保持。'});
+    }
+  }
+  var ah = '';
+  for(i=0;i<alerts.length;i++){
+    var ic = alerts[i].kind === 'over' ? '🔴' : (alerts[i].kind === 'warn' ? '🟠' : (alerts[i].kind === 'ok' ? '🟢' : '📝'));
+    ah += '<div class="alRow '+alerts[i].kind+'"><span>'+ic+'</span><span>'+alerts[i].html+'</span></div>';
+  }
+  document.getElementById('alerts').innerHTML = ah;
+  document.getElementById('alertCount').textContent = alerts.filter(function(x){return x.kind==='over'||x.kind==='warn';}).length + ' 条';
+
+  // ---- payment ----
+  var contract = state.contract || 0;
+  var paidAmt = 0, unpaidAmt = 0, nextPay = null;
+  for(i=0;i<state.pays.length;i++){
+    var p = state.pays[i];
+    var amt = Math.round(contract * p.pct / 100);
+    if(p.paid){ paidAmt += amt; }
+    else {
+      unpaidAmt += amt;
+      if(!nextPay) nextPay = {p:p, amt:amt, d:daysTo(p.due)};
+    }
+  }
+  var paidPct = 0;
+  for(i=0;i<state.pays.length;i++){ if(state.pays[i].paid) paidPct += state.pays[i].pct; }
+  document.getElementById('kPaid').textContent = fmt(paidAmt) + '（' + paidPct + '%）';
+  document.getElementById('kUnpaid').textContent = fmt(unpaidAmt);
+  var kNext = document.getElementById('kNext');
+  if(nextPay){
+    var dTxt = '';
+    if(nextPay.d === null){ dTxt = '未填计划日期'; }
+    else if(nextPay.d < 0){ dTxt = '已逾期 '+(-nextPay.d)+' 天'; }
+    else if(nextPay.d === 0){ dTxt = '今天到期'; }
+    else { dTxt = '还有 '+nextPay.d+' 天'; }
+    kNext.innerHTML = '下一笔：'+esc(nextPay.p.name)+' '+fmt(nextPay.amt)+' · '+esc(dTxt);
+  }else{
+    kNext.innerHTML = state.pays.length ? '全部节点已付清 🎉' : '下一笔：暂无';
+  }
+
+  var ph = '';
+  if(!state.pays.length){
+    ph = '<div class="empty">暂无付款节点。</div>';
+  }
+  for(i=0;i<state.pays.length;i++){
+    var pp = state.pays[i];
+    var pa = Math.round(contract * pp.pct / 100);
+    var dd = daysTo(pp.due);
+    var stCls = '', stTxt = '';
+    if(pp.paid){
+      stCls = 'green';
+      stTxt = '已付款' + (pp.paidDate ? ' · '+pp.paidDate : '');
+    }else if(pp.due === '' || dd === null){
+      stCls = ''; stTxt = '待付款 · 未填计划日期';
+    }else if(dd < 0){
+      stCls = 'red'; stTxt = '待付款 · 计划日已过 '+(-dd)+' 天';
+    }else if(dd === 0){
+      stCls = 'orange'; stTxt = '待付款 · 今天到期';
+    }else if(dd <= 7){
+      stCls = 'orange'; stTxt = '待付款 · 还有 '+dd+' 天';
+    }else{
+      stCls = ''; stTxt = '待付款 · 还有 '+dd+' 天';
+    }
+    var isNext = (nextPay && nextPay.p.id === pp.id);
+    ph += '<div class="payRow'+(pp.paid?' paid':'')+(isNext?' next':'')+'">'
+      + '<input class="chk" type="checkbox" '+(pp.paid?'checked':'')+' onchange="togglePaid(\''+pp.id+'\',this.checked)" title="勾选表示已付款">'
+      + '<div><div class="payName">'+esc(pp.name)+'</div><div class="payPct">占合同 '+pp.pct+'%</div></div>'
+      + '<span class="payPct">'+(isNext?'下一笔':'')+'</span>'
+      + '<span class="payAmt">'+fmt(pa)+'</span>'
+      + '<input class="payDue" type="date" value="'+esc(pp.due)+'" onchange="setPayDue(\''+pp.id+'\',this.value)">'
+      + '<div><span class="payState '+stCls+'">'+esc(stTxt)+'</span></div>'
+      + '</div>';
+  }
+  document.getElementById('payList').innerHTML = ph;
+}
+
+function initStatic(){
+  var sel = document.getElementById('nCat');
+  var h = '';
+  for(var i=0;i<CATS.length;i++){ h += '<option value="'+CATS[i].id+'">'+esc(CATS[i].name)+'</option>'; }
+  sel.innerHTML = h;
+  var nd = document.getElementById('nDate');
+  if(nd && !nd.value) nd.value = todayStr();
+}
+
+initStatic();
+if(!loadState()){
+  state.budgets = {};
+  state.base = {};
+  for(var i=0;i<CATS.length;i++){ state.budgets[CATS[i].id] = 0; state.base[CATS[i].id] = 0; }
+  state.pays = defaultPays();
+}
+syncForm();
+render();
+</script>
+</body>
+</html>
