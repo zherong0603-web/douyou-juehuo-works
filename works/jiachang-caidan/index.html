@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家宴菜单搭配器 · 豆包工作</title>
+<style>
+:root{
+  --red:#b8231f;--red-deep:#8c1512;--red-soft:#fbe9e3;--gold:#c9973b;
+  --cream:#fdf7ea;--cream2:#f8eed8;--ink:#2c211b;--muted:#8a7768;--line:#eadfc9;
+  --green:#3f7d4e;--green-soft:#e4f1e3;--white:#fffdf8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:var(--cream);color:var(--ink);line-height:1.55;
+  background-image:radial-gradient(rgba(184,35,31,.045) 1px,transparent 1px);background-size:18px 18px;
+}
+.hero{background:linear-gradient(135deg,#8c1512 0%,#b8231f 55%,#d0472b 100%);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:280px;height:280px;border:2px solid rgba(255,220,160,.28);border-radius:50%}
+.hero::before{content:"";position:absolute;right:20px;top:20px;width:170px;height:170px;border:2px dashed rgba(255,220,160,.22);border-radius:50%}
+.wrap{max-width:1280px;margin:0 auto;padding:0 22px}
+.hero-in{padding:26px 0 24px;position:relative;z-index:1}
+.badge{display:inline-block;font-size:12px;letter-spacing:2px;border:1px solid rgba(255,225,170,.6);color:#ffe6b8;border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.hero h1{font-size:38px;letter-spacing:2px;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+.hero h1 span{background:linear-gradient(transparent 62%,rgba(255,214,120,.55) 62%);padding:0 4px}
+.hero p{margin-top:8px;color:#ffe9d6;font-size:14.5px;max-width:760px}
+.hero-actions{position:absolute;right:22px;bottom:24px;display:flex;gap:10px;z-index:2}
+.btn{border:none;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn-gold{background:linear-gradient(180deg,#ffd98a,#f0b64c);color:#5b2a00;box-shadow:0 3px 0 #b9822b}
+.btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45)}
+.btn-red{background:var(--red);color:#fff;box-shadow:0 3px 0 #7a100e}
+.btn-line{background:var(--white);color:var(--red);border:1px solid var(--red)}
+.btn-sm{padding:5px 11px;font-size:12.5px;border-radius:8px;box-shadow:none}
+main{max-width:1280px;margin:0 auto;padding:22px 22px 40px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:18px;box-shadow:0 2px 0 rgba(140,21,18,.05)}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.secno{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:14px;flex:none}
+.card-h h2{font-size:19px;letter-spacing:.5px}
+.card-h .sub{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}.hero-actions{position:static;margin-top:14px}}
+.field{margin-bottom:14px}
+.field>label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.stepper{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.stepper button{width:38px;height:38px;border:none;background:var(--cream2);color:var(--red);font-size:20px;font-weight:800;cursor:pointer}
+.stepper input{width:62px;height:38px;border:none;text-align:center;font-size:18px;font-weight:800;color:var(--ink);font-family:inherit;background:#fff}
+select,input[type=number]{font-family:inherit}
+.sel{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;background:#fff;color:var(--ink);min-width:150px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font-size:13.5px;cursor:pointer;user-select:none;color:#5c4a3d;transition:all .12s}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.chip.on.warn{background:#6b5e55;border-color:#6b5e55}
+.chip small{opacity:.7;margin-left:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:linear-gradient(180deg,#fff8ea,#fbeed6);border:1px solid #efd9b0;border-radius:12px;padding:10px 12px}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:21px;font-weight:800;color:var(--red-deep);line-height:1.3}
+.kpi .v small{font-size:12px;font-weight:600;color:var(--muted)}
+.kpi .n{font-size:11.5px;color:var(--muted);margin-top:1px}
+.menu-group{margin-bottom:12px}
+.menu-group h3{font-size:14px;color:var(--red-deep);border-left:4px solid var(--gold);padding-left:8px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.menu-group h3 em{font-style:normal;font-size:12px;color:var(--muted);font-weight:400}
+.dish{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:7px;background:#fffefb}
+.dish .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+.dish .dn{font-weight:700;font-size:15px}
+.dish .dm{font-size:12px;color:var(--muted);margin-top:1px}
+.dish .sp{font-size:11.5px;padding:1px 7px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.sp0{background:var(--green-soft);color:var(--green)}
+.sp1{background:#fff1d6;color:#a06a00}
+.sp2{background:#fde2dc;color:var(--red)}
+.dish .cost{margin-left:auto;font-size:13px;color:var(--red);font-weight:700;white-space:nowrap}
+.dish .acts{display:flex;gap:5px;margin-left:8px}
+.empty{color:var(--muted);font-size:13.5px;padding:14px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.tl{position:relative;padding-left:22px}
+.tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--gold),#f0dcc0)}
+.tl-slot{position:relative;margin-bottom:14px}
+.tl-slot::before{content:"";position:absolute;left:-19px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid var(--cream)}
+.tl-slot h4{font-size:14.5px;color:var(--red-deep);display:flex;align-items:center;gap:8px}
+.tl-slot h4 small{font-weight:400;color:var(--muted);font-size:12px}
+.tk{display:flex;align-items:flex-start;gap:8px;padding:5px 8px;border-radius:8px;margin-top:4px;font-size:13.5px;cursor:pointer}
+.tk:hover{background:#fdf6e8}
+.tk input{margin-top:4px;accent-color:var(--red)}
+.tk.done span{text-decoration:line-through;color:#b3a595}
+.tk .who{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap;padding-left:8px}
+.buy-cat{margin-bottom:12px}
+.buy-cat h4{font-size:13.5px;color:#6e4a1c;background:var(--cream2);display:inline-block;padding:2px 10px;border-radius:8px;margin-bottom:5px}
+.buy{display:grid;grid-template-columns:24px 1.4fr 1fr 62px 74px;gap:8px;align-items:center;padding:5px 8px;border-bottom:1px dashed var(--line);font-size:13.5px}
+.buy .q{font-weight:800;color:var(--red);text-align:right}
+.buy .u{color:var(--muted);font-size:12px}
+.buy.done .nm{text-decoration:line-through;color:#b9aa9a}
+.buy input{accent-color:var(--green);width:16px;height:16px}
+.tip{background:#fdf4e0;border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:10px 14px;font-size:13.5px;margin-top:10px;color:#5d4632}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:900px){.rules{grid-template-columns:1fr}}
+.rule{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fffef9}
+.rule b{color:var(--red-deep);display:block;margin-bottom:4px;font-size:14px}
+.rule span{font-size:13px;color:#5c4a3d}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:#2c211b;color:#fff;padding:9px 18px;border-radius:99px;font-size:13.5px;opacity:0;pointer-events:none;transition:all .25s;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 10px 34px}
+footer b{color:var(--red)}
+.seal{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;background:var(--red);color:#fff;font-weight:800;font-size:13px;line-height:1.1;text-align:center;letter-spacing:1px;border:2px solid #fff;box-shadow:0 0 0 2px var(--red);margin-right:4px}
+.warnbox{background:var(--red-soft);border:1px solid #f1c3b9;color:#8c1512;border-radius:10px;padding:8px 12px;font-size:13px;margin-top:8px}
+.okbox{background:var(--green-soft);border:1px solid #c5dfc4;color:#2f663d;border-radius:10px;padding:8px 12px;font-size:13px;margin-top:8px}
+.bar{height:10px;border-radius:99px;background:#f0e5d2;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#d0472b,#f0b64c)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap hero-in">
+    <div class="badge">BANQUET MENU PLANNER · 豆有绝活</div>
+    <h1>家宴<span>菜单搭配器</span></h1>
+    <p>用豆包工作做的请客小账台：填人数、口味和忌口，一键排完几凉几热几汤、荤素怎么搭、提前几天备什么菜、要买多少食材。数据只存在本机浏览器。</p>
+    <div class="hero-actions">
+      <button class="btn btn-gold" id="btnDemo">填充示例数据</button>
+      <button class="btn btn-ghost" id="btnClear">清空重来</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="card">
+    <div class="card-h"><span class="secno">1</span><h2>设宴参数</h2><span class="sub">选好之后点「生成菜单」，不满意可以单道「换一道」</span></div>
+    <div class="grid2">
+      <div>
+        <div class="field">
+          <label>用餐人数</label>
+          <div class="row" style="align-items:center">
+            <div class="stepper">
+              <button id="pMinus" type="button">−</button>
+              <input id="persons" type="number" min="2" max="30" value="6">
+              <button id="pPlus" type="button">＋</button>
+            </div>
+            <span style="font-size:13px;color:var(--muted);padding-bottom:8px">位</span>
+            <div style="padding-bottom:8px">
+              <select id="occasion" class="sel">
+                <option value="家常聚餐">家常聚餐</option>
+                <option value="年夜饭">年夜饭</option>
+                <option value="生日宴">生日宴</option>
+                <option value="接风/送行">接风/送行</option>
+                <option value="待客正式宴">待客正式宴</option>
+              </select>
+            </div>
+            <div style="padding-bottom:8px">
+              <label style="font-size:12px;color:var(--muted);display:block">人均食材预算(元)</label>
+              <input id="budget" type="number" class="sel" style="min-width:90px;width:100px" value="50" min="10" max="500">
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>想要的口味（可多选，最多 3 个）</label>
+          <div class="chips" id="tastes"></div>
+        </div>
+        <div class="field">
+          <label>忌口与限制（可多选）</label>
+          <div class="chips" id="avoids"></div>
+        </div>
+        <div class="field">
+          <label>其他情况</label>
+          <div class="chips" id="flags">
+            <span class="chip" data-flag="kids">有老人 / 小孩</span>
+            <span class="chip" data-flag="veggie">有素食朋友</span>
+            <span class="chip" data-flag="fancy">要有一道压轴硬菜</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div id="planHint" style="background:linear-gradient(180deg,#fff8ea,#fbeed6);border:1px solid #efd9b0;border-radius:14px;padding:14px 16px">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:6px">按人数推荐的结构</div>
+          <div id="planNums" style="font-size:15px;font-weight:700;color:var(--red-deep);line-height:1.8"></div>
+          <div class="legend"><span><i style="background:var(--red)"></i>荤菜</span><span><i style="background:var(--gold)"></i>半荤</span><span><i style="background:var(--green)"></i>素菜</span><span><i style="background:#8d7b6a"></i>汤/主食/甜点</span></div>
+          <div id="planAdvice" class="tip" style="margin-top:10px"></div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-red" id="btnGen" style="padding:12px 26px;font-size:15px">生成菜单</button>
+          <button class="btn btn-line" id="btnCopyMenu">复制菜单文字版</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">2</span><h2>菜单总览</h2><span class="sub" id="menuSub">还没有生成菜单</span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">菜品总数</div><div class="v" id="kpiTotal">0<small> 道</small></div><div class="n" id="kpiStruct">凉 0 · 热 0 · 汤 0</div></div>
+      <div class="kpi"><div class="k">荤素比</div><div class="v" id="kpiMeat">–</div><div class="n" id="kpiMeatNote">荤 : 素</div></div>
+      <div class="kpi"><div class="k">辣度分布</div><div class="v" id="kpiSpicy" style="font-size:16px">–</div><div class="n">不辣 / 微辣 / 辣</div></div>
+      <div class="kpi"><div class="k">估算食材成本</div><div class="v" id="kpiCost">0<small> 元</small></div><div class="n" id="kpiPer">人均 0 元</div></div>
+      <div class="kpi"><div class="k">菜量体检</div><div class="v" id="kpiScore" style="font-size:16px">–</div><div class="n" id="kpiScoreNote">点击生成后计算</div></div>
+    </div>
+    <div id="menuBox"><div class="empty">先在第 1 步选好人数和口味，点「生成菜单」；也可以直接点右上角「填充示例数据」看 10 人家庭宴的效果。</div></div>
+    <div id="menuWarn"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">3</span><h2>备菜时间轴</h2><span class="sub">按「提前 3 天 → 开席前 30 分钟」排好，勾选即存</span></div>
+    <div id="tlBox"><div class="empty">生成菜单后，这里会自动拆出每道菜的备菜步骤。</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">4</span><h2>采购清单</h2><span class="sub" id="buySub">按菜品自动合并同类食材，份量随人数放大</span></div>
+    <div class="grid2">
+      <div id="buyBox"><div class="empty">生成菜单后自动汇总采购清单。</div></div>
+      <div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn btn-line btn-sm" id="btnCopyBuy">复制采购清单</button>
+          <button class="btn btn-line btn-sm" id="btnDlBuy">下载清单 .txt</button>
+          <button class="btn btn-line btn-sm" id="btnUncheckBuy">清空已买勾选</button>
+        </div>
+        <div id="buyStat"></div>
+        <div class="tip" id="buyTip">采购小贴士：肉类和海鲜尽量当天早上买；干货、冻品、饮料可提前 2–3 天网购或囤好；青菜最后买，避免压坏。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">5</span><h2>家宴搭配公式</h2><span class="sub">这套规则写在页面里，换口味也不会乱</span></div>
+    <div class="rules">
+      <div class="rule"><b>① 数量跟着人数走</b><span>4 人以内「2 凉 3 热 1 汤」；5–8 人「3 凉 5 热 1 汤」；9–12 人「4 凉 7 热 2 汤」；13 人以上每多 3 人加 1 凉 1 热。菜量宁多 1 道，别让桌上见盘底。</span></div>
+      <div class="rule"><b>② 热菜荤素 4 : 3 : 3</b><span>热菜里约四成荤菜撑场面、三成半荤提鲜味、三成纯素解腻。有老人小孩时，至少一半热菜不辣，并且留一道软烂的炖菜和一道甜口。</span></div>
+      <div class="rule"><b>③ 时间往前倒着排</b><span>卤味、腌肉、泡发放 D-3 到 D-1；炖菜和汤开席前 4 小时先上锅；凉菜开席前 1 小时拌；清蒸鱼和快炒青菜留到最后 30 分钟，保证上桌是热的。</span></div>
+      <div class="rule"><b>④ 忌口做硬过滤</b><span>选了忌口，含对应食材的菜直接不进候选池，而不是「尽量少点」。全素朋友同桌时，素菜和豆制品汤会额外加配一道，保证有菜可吃。</span></div>
+      <div class="rule"><b>⑤ 成本按人头缩放</b><span>每道菜的参考成本按 4 人份估，人数越多份量按比例放大；页面给的只是菜场参考价，实际以当地时价为准。</span></div>
+      <div class="rule"><b>⑥ 换一道不换全局</b><span>某一类（比如「凉菜」）里点「换一道」，只会从同一类、同样避开忌口的候选菜里替换，不会打乱整桌的荤素配比。</span></div>
+    </div>
+  </div>
+</main>
+
+<footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="jiayan_menu_v1";
+function $(id){return document.getElementById(id);}
+
+/* ---------- 菜品库 ---------- */
+/* c: 凉/荤/半/素/汤/主/甜 ; sp: 0不辣 1微辣 2辣 ; tags 口味 ; bad 忌口 ; p 4人份参考成本 ; ing:[名, 每人克数或份, 单位, 分类] ; prep:[[时段, 事项]] */
+var CATNAME={凉:"凉菜",荤:"热菜·荤",半:"热菜·半荤",素:"热菜·素",汤:"汤羹",主:"主食",甜:"甜点/果盘"};
+var CATCOLOR={凉:"#c9973b",荤:"#b8231f",半:"#d0793a",素:"#3f7d4e",汤:"#8d7b6a",主:"#a6855a",甜:"#d0537a"};
+var SLOTS=["D-3","D-2","D-1","当天上午","开席前4h","开席前2h","开席前1h","开席前30m"];
+var SLOTMETA={
+ "D-3":["提前 3 天","买干货、冻品；能提前腌的肉先腌上"],
+ "D-2":["提前 2 天","卤牛肉、泡发木耳银耳、炖一锅高汤分装冷冻"],
+ "D-1":["提前 1 天","买生鲜肉菜；解冻、焯水、切配、腌制、煮鸡冰镇"],
+ "当天上午":["当天上午","提早点上炖菜；蔬菜摘洗；甜品、汤羹先做"],
+ "开席前4h":["开席前 4 小时","炖菜、煲汤、甜羹小火慢炖，最占时间的先上锅"],
+ "开席前2h":["开席前 2 小时","红烧类收汁、蒸菜备料、冷盘卤味切片摆盘"],
+ "开席前1h":["开席前 1 小时","凉菜拌制；青菜、配料全部切好装盘"],
+ "开席前30m":["开席前 30 分钟","蒸鱼、快炒青菜、炸物出锅、水果切盘，趁热上桌"]
+};
+var DB=[
+ /* 凉菜 */
+ ["口水鸡","凉",2,["辣","浓香"],["花生"],48,[["鸡腿肉",180,"g","肉禽蛋"],["花生",8,"g","干货调料"],["红油调料",10,"g","干货调料"]],[["D-1","煮鸡腿、冰镇后斩块"],["开席前1h","调红油料汁"]]],
+ ["凉拌木耳","凉",0,["清淡","酸甜"],[],16,[["干木耳",8,"g","干货调料"],["小米辣",5,"g","蔬菜"],["蒜",8,"g","蔬菜"]],[["D-2","泡发木耳"],["开席前1h","焯水、拌汁"]]],
+ ["蒜泥白肉","凉",1,["辣","浓香"],["猪"],42,[["五花肉",120,"g","肉禽蛋"],["黄瓜",60,"g","蔬菜"],["蒜",15,"g","蔬菜"]],[["D-1","煮五花肉、冷藏后切薄片"],["开席前30m","调蒜泥汁淋上"]]],
+ ["拍黄瓜","凉",0,["清淡","酸甜"],[],10,[["黄瓜",140,"g","蔬菜"],["蒜",10,"g","蔬菜"]],[["开席前1h","拍切、调味"]]],
+ ["卤牛肉","凉",1,["浓香","辣"],["牛"],68,[["牛腱",120,"g","肉禽蛋"],["卤料包",4,"g","干货调料"]],[["D-2","卤好冷藏入味"],["当天上午","切片摆盘"]]],
+ ["夫妻肺片","凉",2,["辣","浓香"],["牛","花生"],58,[["牛腱",110,"g","肉禽蛋"],["花生",10,"g","干货调料"],["红油调料",10,"g","干货调料"]],[["D-2","卤牛肉"],["开席前30m","拌红油、撒花生碎"]]],
+ ["凉拌三丝","凉",0,["清淡","酸甜"],[],14,[["海带丝",60,"g","蔬菜"],["胡萝卜",50,"g","蔬菜"],["粉丝",30,"g","干货调料"]],[["D-1","切丝、焯水、冷藏"],["开席前1h","拌三丝"]]],
+ ["盐水毛豆","凉",0,["清淡","咸鲜"],[],14,[["毛豆",150,"g","蔬菜"]],[["当天上午","剪角、煮盐水毛豆"]]],
+ ["白切鸡","凉",0,["清淡","鲜香"],[],55,[["三黄鸡",220,"g","肉禽蛋"],["姜",10,"g","蔬菜"],["葱",10,"g","蔬菜"]],[["当天上午","煮鸡冰镇"],["开席前1h","斩件配姜葱蘸料"]]],
+ ["皮蛋豆腐","凉",0,["清淡","咸鲜"],["蛋","豆制品"],14,[["皮蛋",50,"g","肉禽蛋"],["内脂豆腐",120,"g","豆制品"],["小葱",8,"g","蔬菜"]],[["开席前1h","摆盘淋酱油"]]],
+ ["香卤鸡爪","凉",1,["浓香","辣"],[],32,[["鸡爪",120,"g","肉禽蛋"],["卤料包",4,"g","干货调料"]],[["D-2","卤鸡爪浸泡入味"]]],
+ /* 热荤 */
+ ["番茄炖牛腩","荤",0,["酸甜","浓香"],["牛"],78,[["牛腩",170,"g","肉禽蛋"],["番茄",150,"g","蔬菜"],["洋葱",40,"g","蔬菜"]],[["D-1","牛腩切块焯水"],["开席前4h","番茄牛腩小火慢炖"]]],
+ ["红烧肉","荤",0,["浓香"],["猪"],58,[["五花肉",170,"g","肉禽蛋"],["冰糖",15,"g","干货调料"],["葱姜",15,"g","蔬菜"]],[["D-1","五花肉焯水、煸炒上色"],["开席前2h","加糖色炖煮收汁"]]],
+ ["可乐鸡翅","荤",0,["甜","浓香"],[],44,[["鸡翅中",160,"g","肉禽蛋"],["可乐",120,"ml","干货调料"],["姜",10,"g","蔬菜"]],[["D-1","鸡翅划刀腌制"],["开席前2h","焖烧收汁"]]],
+ ["清蒸鲈鱼","荤",0,["清淡","鲜香"],["海鲜"],56,[["鲈鱼",1.2,"条","水产"],["葱姜",15,"g","蔬菜"],["蒸鱼豉油",15,"ml","干货调料"]],[["当天上午","买鱼、处理干净"],["开席前30m","上锅蒸 8 分钟、淋热油"]]],
+ ["香辣虾","荤",2,["辣","浓香"],["海鲜"],72,[["基围虾",180,"g","水产"],["干辣椒",10,"g","干货调料"],["姜蒜",15,"g","蔬菜"]],[["D-1","虾剪须开背、冷藏"],["开席前1h","爆香炒虾"]]],
+ ["宫保鸡丁","荤",1,["辣","酸甜"],["花生"],38,[["鸡胸肉",140,"g","肉禽蛋"],["花生",20,"g","干货调料"],["大葱",20,"g","蔬菜"]],[["当天上午","鸡胸切丁、腌味"],["开席前30m","快炒、撒花生"]]],
+ ["水煮牛肉","荤",2,["辣","浓香"],["牛"],72,[["牛里脊",160,"g","肉禽蛋"],["豆芽",120,"g","蔬菜"],["干辣椒花椒",15,"g","干货调料"]],[["当天上午","牛肉切片、上浆"],["开席前30m","烫牛肉、泼热油"]]],
+ ["糖醋排骨","荤",0,["酸甜"],["猪"],62,[["肋排",180,"g","肉禽蛋"],["姜",10,"g","蔬菜"],["冰糖",15,"g","干货调料"]],[["D-1","排骨焯水腌制"],["开席前1h","炸香、调糖醋汁收汁"]]],
+ ["啤酒鸭","荤",1,["辣","浓香"],[],62,[["鸭肉",200,"g","肉禽蛋"],["啤酒",120,"ml","干货调料"],["青椒",40,"g","蔬菜"]],[["D-1","鸭肉切块焯水"],["开席前2h","啤酒焖鸭"]]],
+ ["孜然羊肉","荤",2,["辣","浓香"],["羊"],78,[["羊腿肉",160,"g","肉禽蛋"],["洋葱",60,"g","蔬菜"],["孜然调料",8,"g","干货调料"]],[["开席前1h","羊肉切片腌制"],["开席前30m","大火爆炒、撒孜然"]]],
+ ["红烧狮子头","荤",0,["浓香"],["猪","蛋"],52,[["猪肉末",160,"g","肉禽蛋"],["马蹄",40,"g","蔬菜"],["鸡蛋",20,"g","肉禽蛋"]],[["D-1","肉末打馅、团成丸子"],["开席前2h","煎定型后红烧"]]],
+ ["白灼虾","荤",0,["清淡","鲜香"],["海鲜"],70,[["基围虾",180,"g","水产"],["姜",10,"g","蔬菜"],["小葱",8,"g","蔬菜"]],[["当天上午","买活虾"],["开席前30m","沸水白灼、配蘸汁"]]],
+ ["剁椒鱼头","荤",2,["辣","鲜香"],["海鲜"],68,[["鱼头",1.2,"个","水产"],["剁椒",45,"g","干货调料"],["姜葱",15,"g","蔬菜"]],[["D-1","鱼头洗净腌制"],["开席前30m","铺剁椒大火蒸"]]],
+ ["回锅肉","荤",1,["辣","浓香"],["猪"],42,[["五花肉",140,"g","肉禽蛋"],["青蒜",60,"g","蔬菜"],["豆瓣酱",12,"g","干货调料"]],[["D-1","五花肉煮至七成熟切片"],["开席前30m","煸炒回锅"]]],
+ ["清炖狮子头汤 skip","__skip",0,[],[],0,[],[]],
+ /* 热半荤 */
+ ["青椒肉丝","半",1,["辣","浓香"],["猪"],30,[["猪里脊",90,"g","肉禽蛋"],["青椒",120,"g","蔬菜"]],[["当天上午","肉丝上浆、青椒切丝"],["开席前30m","大火快炒"]]],
+ ["鱼香肉丝","半",1,["辣","酸甜"],["猪"],32,[["猪里脊",90,"g","肉禽蛋"],["干木耳",5,"g","干货调料"],["胡萝卜",50,"g","蔬菜"]],[["D-2","泡发木耳"],["开席前30m","调鱼香汁、快炒"]]],
+ ["虾仁滑蛋","半",0,["清淡","鲜香"],["海鲜","蛋"],44,[["虾仁",80,"g","水产"],["鸡蛋",90,"g","肉禽蛋"],["小葱",6,"g","蔬菜"]],[["当天上午","虾仁解冻上浆"],["开席前30m","滑蛋炒虾仁"]]],
+ ["麻婆豆腐","半",2,["辣","浓香"],["牛"],26,[["嫩豆腐",180,"g","豆制品"],["牛肉末",40,"g","肉禽蛋"],["豆瓣酱",15,"g","干货调料"]],[["开席前1h","豆腐切块焯水"],["开席前30m","炒肉末、烧豆腐勾芡"]]],
+ ["西红柿炒鸡蛋","半",0,["酸甜","清淡"],["蛋"],18,[["番茄",120,"g","蔬菜"],["鸡蛋",90,"g","肉禽蛋"],["小葱",5,"g","蔬菜"]],[["开席前30m","炒蛋、下番茄出汁"]]],
+ ["蒜苔炒肉","半",1,["辣","浓香"],["猪"],32,[["蒜苔",120,"g","蔬菜"],["猪肉",80,"g","肉禽蛋"]],[["当天上午","蒜苔切段、肉切丝"],["开席前30m","快炒"]]],
+ ["西芹百合炒腰果","半",0,["清淡"],["坚果"],36,[["西芹",120,"g","蔬菜"],["鲜百合",60,"g","蔬菜"],["腰果",25,"g","干货调料"]],[["当天上午","西芹切段、百合掰瓣"],["开席前30m","快炒、撒腰果"]]],
+ ["干煸四季豆","半",1,["辣","浓香"],["猪"],26,[["四季豆",140,"g","蔬菜"],["猪肉末",50,"g","肉禽蛋"]],[["当天上午","四季豆掐头去筋"],["开席前1h","煸至虎皮、下肉末"]]],
+ ["韭菜炒河虾","半",0,["鲜香"],["海鲜"],40,[["河虾",80,"g","水产"],["韭菜",100,"g","蔬菜"]],[["开席前30m","大火快炒"]]],
+ ["木须肉","半",0,["咸鲜"],["猪","蛋"],30,[["猪里脊",70,"g","肉禽蛋"],["鸡蛋",60,"g","肉禽蛋"],["干木耳",5,"g","干货调料"],["黄瓜",60,"g","蔬菜"]],[["D-2","泡发木耳"],["开席前30m","炒蛋、炒肉片合炒"]]],
+ ["咸蛋黄焗南瓜","半",0,["咸鲜","甜"],["蛋"],24,[["南瓜",160,"g","蔬菜"],["咸蛋黄",40,"g","肉禽蛋"]],[["当天上午","南瓜切条"],["开席前1h","焗至外酥"]]],
+ /* 热素 */
+ ["蒜蓉西兰花","素",0,["清淡"],["蒜"],18,[["西兰花",150,"g","蔬菜"],["蒜",15,"g","蔬菜"]],[["当天上午","西兰花掰小朵、盐水泡"],["开席前30m","焯水后蒜蓉快炒"]]],
+ ["地三鲜","素",0,["浓香"],[],18,[["茄子",120,"g","蔬菜"],["土豆",100,"g","蔬菜"],["青椒",50,"g","蔬菜"]],[["开席前1h","茄子土豆切块过油"],["开席前30m","合炒勾芡"]]],
+ ["清炒时蔬","素",0,["清淡"],[],12,[["应季青菜",180,"g","蔬菜"],["蒜",8,"g","蔬菜"]],[["当天上午","青菜洗净沥干"],["开席前30m","蒜蓉快炒"]]],
+ ["手撕包菜","素",1,["辣"],[],14,[["包菜",160,"g","蔬菜"],["干辣椒",5,"g","干货调料"],["蒜",8,"g","蔬菜"]],[["当天上午","包菜手撕洗净"],["开席前30m","大火呛炒"]]],
+ ["香菇油菜","素",0,["清淡","鲜香"],[],16,[["鲜香菇",80,"g","蔬菜"],["油菜",140,"g","蔬菜"]],[["当天上午","香菇切片、油菜洗净"],["开席前30m","香菇勾芡、油菜焯水摆盘"]]],
+ ["干锅花菜","素",1,["辣","浓香"],["猪"],22,[["有机花菜",150,"g","蔬菜"],["五花肉",40,"g","肉禽蛋"],["干辣椒",6,"g","干货调料"]],[["当天上午","花菜掰小朵"],["开席前1h","干锅煸香"]]],
+ ["上汤娃娃菜","素",0,["清淡","鲜香"],["蛋"],20,[["娃娃菜",180,"g","蔬菜"],["皮蛋",30,"g","肉禽蛋"],["蒜",10,"g","蔬菜"]],[["开席前1h","蒜瓣煎黄、加高汤煨娃娃菜"]]],
+ ["醋溜土豆丝","素",0,["酸甜"],[],12,[["土豆",160,"g","蔬菜"],["青椒",20,"g","蔬菜"]],[["当天上午","土豆切丝泡水"],["开席前30m","大火醋溜"]]],
+ ["蚝油生菜","素",0,["清淡"],["海鲜"],12,[["生菜",160,"g","蔬菜"],["蒜",10,"g","蔬菜"]],[["开席前30m","焯水淋蚝油蒜汁"]]],
+ ["红烧冬瓜","素",0,["清淡","浓香"],[],12,[["冬瓜",180,"g","蔬菜"],["小葱",6,"g","蔬菜"]],[["开席前1h","冬瓜切块煎后红烧"]]],
+ /* 汤 */
+ ["番茄蛋汤","汤",0,["酸甜","清淡"],["蛋"],14,[["番茄",80,"g","蔬菜"],["鸡蛋",40,"g","肉禽蛋"],["小葱",5,"g","蔬菜"]],[["开席前30m","番茄炒出汁加水、淋蛋花"]]],
+ ["玉米排骨汤","汤",0,["清淡","鲜香"],["猪"],40,[["肋排",120,"g","肉禽蛋"],["玉米",100,"g","蔬菜"],["姜",8,"g","蔬菜"]],[["当天上午","排骨焯水"],["开席前4h","砂锅慢煲玉米排骨汤"]]],
+ ["冬瓜丸子汤","汤",0,["清淡"],["猪"],26,[["冬瓜",120,"g","蔬菜"],["猪肉末",60,"g","肉禽蛋"],["姜",6,"g","蔬菜"]],[["开席前1h","肉末打馅挤丸子"],["开席前30m","下冬瓜煮丸子汤"]]],
+ ["酸辣汤","汤",1,["辣","酸甜"],["蛋"],18,[["嫩豆腐",60,"g","豆制品"],["干木耳",5,"g","干货调料"],["鸡蛋",30,"g","肉禽蛋"],["醋",10,"ml","干货调料"]],[["D-2","泡发木耳"],["开席前30m","煮酸辣汤、勾芡淋蛋"]]],
+ ["山药鸡汤","汤",0,["清淡","鲜香"],[],52,[["土鸡",150,"g","肉禽蛋"],["山药",100,"g","蔬菜"],["姜",8,"g","蔬菜"]],[["当天上午","鸡块焯水"],["开席前4h","砂锅煲山药鸡汤"]]],
+ ["菌菇豆腐汤","汤",0,["清淡","鲜香"],[],20,[["鲜菌菇",100,"g","蔬菜"],["嫩豆腐",100,"g","豆制品"],["小葱",5,"g","蔬菜"]],[["开席前1h","菌菇煸香加开水"],["开席前30m","下豆腐煮汤"]]],
+ ["老鸭笋干汤","汤",0,["鲜香"],[],50,[["鸭肉",150,"g","肉禽蛋"],["笋干",30,"g","干货调料"],["姜",8,"g","蔬菜"]],[["D-2","泡发笋干"],["开席前4h","老鸭笋干慢炖"]]],
+ ["紫菜蛋花汤","汤",0,["清淡"],["蛋","海鲜"],10,[["紫菜",10,"g","干货调料"],["鸡蛋",30,"g","肉禽蛋"],["小葱",4,"g","蔬菜"]],[["开席前30m","开水冲紫菜淋蛋花"]]],
+ /* 主食 */
+ ["八宝饭","主",0,["甜"],[],26,[["糯米",80,"g","主食"],["蜜枣",20,"g","干货调料"],["豆沙",30,"g","干货调料"]],[["D-1","糯米泡一夜"],["当天上午","装碗上锅蒸 40 分钟"]]],
+ ["扬州炒饭","主",0,["咸鲜"],["蛋","海鲜"],28,[["米饭",200,"g","主食"],["鸡蛋",60,"g","肉禽蛋"],["虾仁",40,"g","水产"],["火腿",30,"g","肉禽蛋"]],[["当天上午","备好隔夜饭、切丁"],["开席前30m","大火炒饭"]]],
+ ["手工水饺","主",0,["咸鲜"],["猪"],36,[["饺子皮",120,"g","主食"],["猪肉末",80,"g","肉禽蛋"],["白菜",80,"g","蔬菜"]],[["D-1","调馅、包好冷冻"],["开席前30m","下锅煮饺子"]]],
+ ["葱油拌面","主",0,["咸鲜"],[],16,[["面条",150,"g","主食"],["小葱",40,"g","蔬菜"],["生抽",15,"ml","干货调料"]],[["开席前1h","熬葱油"],["开席前30m","煮面拌葱油"]]],
+ ["杂粮饭","主",0,["清淡"],[],10,[["大米",100,"g","主食"],["糙米",30,"g","主食"]],[["当天上午","淘米浸泡、电饭煲预约"]]],
+ ["奶香小馒头","主",0,["甜"],[],14,[["面粉",100,"g","主食"],["牛奶",60,"ml","肉禽蛋"]],[["当天上午","发面整形"],["开席前1h","上锅蒸馒头"]]],
+ ["红糖发糕","主",0,["甜"],[],12,[["面粉",100,"g","主食"],["红糖",25,"g","干货调料"]],[["当天上午","调糊发酵"],["开席前1h","大火蒸 25 分钟"]]],
+ /* 甜 */
+ ["银耳莲子羹","甜",0,["甜","清淡"],[],18,[["银耳",15,"g","干货调料"],["莲子",20,"g","干货调料"],["冰糖",15,"g","干货调料"]],[["D-2","泡发银耳莲子"],["开席前4h","小火炖银耳羹"]]],
+ ["酒酿圆子","甜",0,["甜"],[],16,[["酒酿",100,"g","干货调料"],["小圆子",80,"g","主食"],["枸杞",5,"g","干货调料"]],[["开席前30m","煮酒酿圆子"]]],
+ ["水果拼盘","甜",0,["甜","清淡"],[],30,[["应季水果",220,"g","蔬菜"]],[["当天上午","买水果"],["开席前30m","切盘摆造型"]]],
+ ["桂花山药","甜",0,["甜","清淡"],[],18,[["山药",120,"g","蔬菜"],["桂花蜜",20,"g","干货调料"]],[["开席前1h","山药蒸熟切条"],["开席前30m","淋桂花蜜"]]],
+ ["红糖糍粑","甜",0,["甜"],[],16,[["糍粑",120,"g","主食"],["红糖",20,"g","干货调料"],["黄豆粉",10,"g","干货调料"]],[["开席前30m","煎糍粑、淋红糖浆"]]]
+].filter(function(d){return d[1]!=="__skip";}).map(function(d,i){
+  return {id:i,n:d[0],c:d[1],sp:d[2],tags:d[3],bad:d[4],p:d[5],ing:d[6].map(function(x){return {n:x[0],q:x[1],u:x[2],cat:x[3]};}),prep:d[7]};
+});
+
+var TASTES=["咸鲜","香辣","酸甜","清淡","浓香"];
+var AVOIDS=[["猪","不吃猪肉"],["牛","不吃牛肉"],["羊","不吃羊肉"],["海鲜","海鲜过敏"],["蛋","不吃蛋"],["花生","坚果/花生过敏"],["辣","不吃辣"],["全素","全素（不碰肉蛋水产）"]];
+
+/* ---------- 状态 ---------- */
+var S={persons:6,occasion:"家常聚餐",budget:50,tastes:[],avoids:[],flags:{},menu:[],checks:{},bought:{}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);if(!raw)return;
+    var o=JSON.parse(raw);
+    if(o&&typeof o==="object"){
+      S.persons=o.persons||6;S.occasion=o.occasion||"家常聚餐";S.budget=o.budget||50;
+      S.tastes=Array.isArray(o.tastes)?o.tastes:[];S.avoids=Array.isArray(o.avoids)?o.avoids:[];
+      S.flags=o.flags||{};S.menu=Array.isArray(o.menu)?o.menu:[];S.checks=o.checks||{};S.bought=o.bought||{};
+    }
+  }catch(e){}
+}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on");},1500);}
+
+/* ---------- 结构规则 ---------- */
+function structure(n){
+  var liang,re,ban,su,tang,zhu,tian;
+  if(n<=4){liang=2;re=1;ban=1;su=1;tang=1;zhu=1;tian=1;}
+  else if(n<=8){liang=3;re=2;ban=1;su=2;tang=1;zhu=1;tian=1;}
+  else if(n<=12){liang=4;re=3;ban=2;su=2;tang=2;zhu=1;tian=1;}
+  else{var extra=Math.ceil((n-12)/3);liang=4+extra;re=3+Math.ceil(extra/2);ban=2+Math.floor(extra/2);su=2+Math.ceil(extra/2);tang=2;zhu=2;tian=1;}
+  return {liang:liang,re:re,ban:ban,su:su,tang:tang,zhu:zhu,tian:tian};
+}
+function planAdvice(n,occ){
+  var a=[];
+  if(n<=4)a.push("人少，重点放在 3 道热菜不重样，凉菜可以有一道是提前卤好的省时间。");
+  else if(n<=8)a.push("一桌刚好坐得下，建议 1 道炖菜 + 1 道快炒撑场面，其余留给素菜解腻。");
+  else if(n<=12)a.push("两桌菜量，汤建议一荤一素，热菜里至少留 2 道不辣的照顾口味淡的人。");
+  else a.push("人数较多，建议分两轮上菜：先上凉菜和炖菜，快炒类留在开席后再下锅。");
+  if(occ==="年夜饭")a.push("年夜饭讲究口彩：留一道鱼（年年有余，别吃完）、一道丸子或饺子（团圆），再加一道甜品。");
+  if(occ==="生日宴")a.push("生日宴记得最后留一道甜点或长寿面，采购清单里可自行加一个蛋糕；热菜里安排一道带「甜」口的菜讨喜。");
+  if(occ==="待客正式宴")a.push("待客宴凉菜可以多一道卤味，热菜上菜顺序按「清淡→浓香→辣→素→汤」走。");
+  if(occ==="接风/送行")a.push("接风宴来一道热汤（山药鸡汤、老鸭汤都不错），寓意暖胃接风。");
+  return a.join(" ");
+}
+
+/* ---------- 生成 ---------- */
+function blocked(d){
+  if(S.avoids.indexOf("全素")>=0){
+    for(var i=0;i<d.ing.length;i++){if(d.ing[i].cat==="肉禽蛋"||d.ing[i].cat==="水产")return true;}
+  }
+  if(S.avoids.indexOf("辣")>=0&&d.sp>0)return true;
+  for(var j=0;j<d.bad.length;j++){if(S.avoids.indexOf(d.bad[j])>=0)return true;}
+  return false;
+}
+function score(d){
+  var s=0;
+  for(var i=0;i<S.tastes.length;i++){if(d.tags.indexOf(S.tastes[i])>=0)s+=3;}
+  if(S.flags.kids){if(d.sp===0)s+=2;else if(d.sp===2)s-=2;}
+  if(S.flags.veggie&&d.c==="素")s+=1.5;
+  if(S.flags.fancy&&d.c==="荤")s+=1;
+  return s;
+}
+function pickCandidates(cat){
+  return DB.filter(function(d){return d.c===cat&&!blocked(d);});
+}
+function pickOne(cat,used,preferTop){
+  var list=pickCandidates(cat).filter(function(d){return used.indexOf(d.id)<0;});
+  if(!list.length)return null;
+  list.sort(function(a,b){return score(b)-score(a);});
+  var pool=list.slice(0,Math.min(3,list.length));
+  if(preferTop)pool=list.slice(0,Math.min(2,list.length));
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function generate(){
+  S.persons=Math.max(2,Math.min(30,parseInt(S.persons,10)||6));
+  var st=structure(S.persons);
+  var used=[],menu=[];
+  function take(cat,k){for(var i=0;i<k;i++){var d=pickOne(cat,used);if(!d)break;used.push(d.id);menu.push(d.id);}}
+  take("凉",st.liang);
+  for(var i=0;i<st.re;i++){var d=pickOne("荤",used,i===0&&S.flags.fancy);if(!d)break;used.push(d.id);menu.push(d.id);}
+  take("半",st.ban);take("素",st.su);
+  for(var t=0;t<st.tang;t++){
+    var list=pickCandidates("汤").filter(function(x){return used.indexOf(x.id)<0;});
+    if(!list.length)break;
+    var pick=list.sort(function(a,b){return score(b)-score(a);})[0];
+    if(t>0){var saved=pick;pick=list[Math.floor(Math.random()*list.length)];if(!pick)pick=saved;}
+    used.push(pick.id);menu.push(pick.id);
+  }
+  take("主",st.zhu);take("甜",st.tian);
+  S.menu=menu;
+  S.checks={};
+  save();renderAll();
+  toast("已按 "+(S.persons)+" 人生成 "+menu.length+" 道菜");
+}
+function reroll(idx){
+  var old=S.menu[idx];if(old==null)return;
+  var d0=byId(old);if(!d0)return;
+  var list=pickCandidates(d0.c).filter(function(x){return S.menu.indexOf(x.id)<0;});
+  if(!list.length){toast("这一类的候选菜都被忌口挡住了，没有可换的");return;}
+  list.sort(function(a,b){return score(b)-score(a);});
+  var pool=list.slice(0,Math.min(3,list.length));
+  var nd=pool[Math.floor(Math.random()*pool.length)];
+  S.menu[idx]=nd.id;save();renderAll();toast("换成了「"+nd.n+"」");
+}
+var IDMAP={};DB.forEach(function(d){IDMAP[d.id]=d;});
+function byId(id){return IDMAP[id]||null;}
+
+/* ---------- 成本与体检 ---------- */
+function scale(n){return Math.max(0.75,Math.min(3.2,n/4));}
+function totalCost(menu,n){
+  var s=0;menu.forEach(function(id){var d=byId(id);if(d)s+=d.p*scale(n);});
+  return Math.round(s);
+}
+function checkup(menu){
+  var st=structure(S.persons),issues=[],score=100;
+  var cnt={凉:0,荤:0,半:0,素:0,汤:0,主:0,甜:0},spicy2=0,nospicy=0;
+  menu.forEach(function(id){var d=byId(id);if(!d)return;cnt[d.c]++;if(d.sp===2)spicy2++;if(d.sp===0)nospicy++;});
+  var hot=cnt.荤+cnt.半+cnt.素;
+  if(cnt.凉<st.liang){issues.push("凉菜少 "+(st.liang-cnt.凉)+" 道，开席前桌上会空");score-=8;}
+  if(hot<st.re+st.ban+st.su){issues.push("热菜比推荐少 "+(st.re+st.ban+st.su-hot)+" 道，人多可能不够吃");score-=10;}
+  if(cnt.汤<st.tang){issues.push("汤羹少 "+(st.tang-cnt.汤)+" 道");score-=8;}
+  if(cnt.素===0&&hot>0){issues.push("一道纯素都没有，桌上有老人或女生会觉得腻");score-=12;}
+  if(cnt.荤===0){issues.push("没有整道荤菜撑场面");score-=12;}
+  if(cnt.甜===0){issues.push("缺一道甜点或果盘收尾");score-=5;}
+  if(cnt.主===0){issues.push("没有主食，男宾可能吃不饱");score-=8;}
+  if(S.flags.kids&&nospicy<Math.ceil(hot/2)){issues.push("有老人小孩，但不辣的热菜不到一半（现在 "+(nospicy-0)+" 道含凉菜）");score-=8;}
+  if(spicy2>Math.max(2,Math.ceil(hot*0.4))){issues.push("重辣菜偏多（"+spicy2+" 道），注意搭配解辣饮品");score-=6;}
+  if(menu.length<=S.persons-1&&menu.length>0){issues.push("菜的道数不比人数多，建议再加 1–2 道");score-=8;}
+  score=Math.max(20,score);
+  return {score:score,issues:issues,cnt:cnt,hot:hot};
+}
+
+/* ---------- 渲染 ---------- */
+function renderChips(){
+  var t=$("tastes");t.innerHTML="";
+  TASTES.forEach(function(x){
+    var s=document.createElement("span");s.className="chip"+(S.tastes.indexOf(x)>=0?" on":"");s.textContent=x;
+    s.onclick=function(){
+      var i=S.tastes.indexOf(x);
+      if(i>=0)S.tastes.splice(i,1);
+      else{if(S.tastes.length>=3){toast("口味最多选 3 个，先取消一个");return;}S.tastes.push(x);}
+      save();renderChips();renderHint();
+    };
+    t.appendChild(s);
+  });
+  var a=$("avoids");a.innerHTML="";
+  AVOIDS.forEach(function(pair){
+    var s=document.createElement("span");s.className="chip"+(S.avoids.indexOf(pair[0])>=0?" on warn":"");s.textContent=pair[1];
+    s.onclick=function(){
+      var i=S.avoids.indexOf(pair[0]);
+      if(i>=0)S.avoids.splice(i,1);else S.avoids.push(pair[0]);
+      save();renderChips();
+    };
+    a.appendChild(s);
+  });
+  Array.prototype.forEach.call($("flags").children,function(el){
+    var f=el.getAttribute("data-flag");el.className="chip"+(S.flags[f]?" on":"");
+    el.onclick=function(){S.flags[f]=!S.flags[f];save();renderChips();};
+  });
+}
+function renderHint(){
+  var st=structure(S.persons);
+  var hot=st.re+st.ban+st.su;
+  $("planNums").innerHTML="凉菜 "+st.liang+" 道 ＋ 热菜 "+hot+" 道（荤 "+st.re+" · 半荤 "+st.ban+" · 素 "+st.su+"）<br>汤 "+st.tang+" 道 ＋ 主食 "+st.zhu+" 道 ＋ 甜点/果盘 "+st.tian+" 道 ＝ 共 "+(st.liang+hot+st.tang+st.zhu+st.tian)+" 道";
+  $("planAdvice").textContent=planAdvice(S.persons,S.occasion);
+}
+function renderMenu(){
+  var box=$("menuBox"),menu=S.menu;
+  if(!menu.length){
+    box.innerHTML='<div class="empty">先在第 1 步选好人数和口味，点「生成菜单」；也可以直接点右上角「填充示例数据」看 10 人家庭宴的效果。</div>';
+    $("menuSub").textContent="还没有生成菜单";
+    $("menuWarn").innerHTML="";
+    $("kpiTotal").innerHTML='0<small> 道</small>';$("kpiStruct").textContent="凉 0 · 热 0 · 汤 0";
+    $("kpiMeat").textContent="–";$("kpiSpicy").textContent="–";$("kpiCost").innerHTML='0<small> 元</small>';$("kpiPer").textContent="人均 0 元";
+    $("kpiScore").textContent="–";$("kpiScoreNote").textContent="点击生成后计算";
+    return;
+  }
+  var n=S.persons,groups={凉:[],荤:[],半:[],素:[],汤:[],主:[],甜:[]},cnt={凉:0,荤:0,半:0,素:0,汤:0,主:0,甜:0},sp=[0,0,0];
+  menu.forEach(function(id,i){var d=byId(id);if(!d)return;groups[d.c].push({d:d,i:i});cnt[d.c]++;sp[d.sp]++;});
+  var hot=cnt.荤+cnt.半+cnt.素;
+  var cost=totalCost(menu,n),per=Math.round(cost/n);
+  var ck=checkup(menu);
+  $("kpiTotal").innerHTML=menu.length+'<small> 道</small>';
+  $("kpiStruct").textContent="凉 "+cnt.凉+" · 热 "+hot+" · 汤 "+cnt.汤;
+  $("kpiMeat").textContent=(cnt.荤+cnt.半)+" : "+cnt.素;
+  $("kpiMeatNote").textContent="含半荤，热菜里纯荤 "+cnt.荤+" 道";
+  $("kpiSpicy").textContent=sp[0]+" / "+sp[1]+" / "+sp[2];
+  $("kpiCost").innerHTML=cost+'<small> 元</small>';
+  $("kpiPer").textContent="人均 "+per+" 元（预算 "+(S.budget||0)+" 元）";
+  $("kpiScore").textContent=ck.score+" 分";
+  $("kpiScoreNote").textContent=ck.score>=90?"结构很稳，可以直接开买":(ck.score>=70?"基本可用，看下面提示微调":"有明显缺口，建议换菜或补菜");
+
+  var html="";
+  ["凉","荤","半","素","汤","主","甜"].forEach(function(c){
+    if(!groups[c].length)return;
+    html+='<div class="menu-group"><h3>'+CATNAME[c]+'<em>'+groups[c].length+' 道</em></h3>';
+    groups[c].forEach(function(g){
+      var d=g.d;
+      var spTxt=d.sp===0?"不辣":(d.sp===1?"微辣":"辣");
+      var ingTxt=d.ing.map(function(x){return x.n;}).join("、");
+      html+='<div class="dish"><span class="dot" style="background:'+CATCOLOR[c]+'"></span><div style="min-width:0"><div class="dn">'+d.n+'<span class="sp sp'+d.sp+'">'+spTxt+'</span></div><div class="dm">'+ingTxt+'</div></div><div class="cost">约 '+Math.round(d.p*scale(n))+' 元</div><div class="acts"><button class="btn btn-line btn-sm" data-reroll="'+g.i+'">换一道</button><button class="btn btn-line btn-sm" data-del="'+g.i+'">去掉</button></div></div>';
+    });
+    html+='</div>';
+  });
+  box.innerHTML=html;
+  box.querySelectorAll("[data-reroll]").forEach(function(b){b.onclick=function(){reroll(parseInt(b.getAttribute("data-reroll"),10));};});
+  box.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){var i=parseInt(b.getAttribute("data-del"),10);S.menu.splice(i,1);save();renderAll();toast("已去掉这道菜");};});
+
+  $("menuSub").textContent=S.occasion+" · "+n+" 人 · "+menu.length+" 道菜 · 约 "+cost+" 元";
+  var w='<div class="okbox">体检得分 '+ck.score+' 分：结构、荤素、辣度、汤和甜点都按「'+n+' 人」的推荐配比检查过了。</div>';
+  if(ck.issues.length){
+    w='<div class="warnbox"><b>还可以再调一调：</b><br>· '+ck.issues.join("<br>· ")+'</div>';
+  }
+  if(per>(S.budget||0)&&S.budget){
+    w+='<div class="warnbox" style="margin-top:8px">人均估算 '+per+' 元，超出预算 '+S.budget+' 元 '+(per-S.budget)+' 元：可以把 1–2 道硬菜换成半荤或素菜，或者把海鲜类换成时令淡水鱼。</div>';
+  }
+  $("menuWarn").innerHTML=w;
+}
+function renderTimeline(){
+  var box=$("tlBox");
+  if(!S.menu.length){box.innerHTML='<div class="empty">生成菜单后，这里会自动拆出每道菜的备菜步骤。</div>';return;}
+  var slots={};SLOTS.forEach(function(k){slots[k]=[];});
+  S.menu.forEach(function(id){
+    var d=byId(id);if(!d)return;
+    d.prep.forEach(function(p){
+      if(!slots[p[0]])slots[p[0]]=[];
+      slots[p[0]].push({t:p[1],who:d.n});
+    });
+  });
+  var html='<div class="tl">',total=0,done=0;
+  SLOTS.forEach(function(k){
+    if(!slots[k].length)return;
+    var meta=SLOTMETA[k];
+    html+='<div class="tl-slot"><h4>'+meta[0]+'<small>'+meta[1]+'</small></h4>';
+    slots[k].forEach(function(it,idx){
+      var key=k+"|"+it.who+"|"+it.t;
+      var ok=!!S.checks[key];total++;if(ok)done++;
+      html+='<label class="tk'+(ok?" done":"")+'"><input type="checkbox" data-ck="'+key.replace(/"/g,"&quot;")+'"'+(ok?" checked":"")+'><span>'+it.t+'</span><span class="who">'+it.who+'</span></label>';
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+  html='<div style="font-size:13px;color:var(--muted);margin-bottom:10px">共 '+total+' 个备菜节点，已完成 <b style="color:var(--red)">'+done+'</b> 个</div>'+html;
+  box.innerHTML=html;
+  box.querySelectorAll("[data-ck]").forEach(function(cb){
+    cb.onchange=function(){S.checks[cb.getAttribute("data-ck")]=cb.checked;save();renderTimeline();};
+  });
+}
+function buyList(){
+  var n=S.persons,agg={};
+  S.menu.forEach(function(id){
+    var d=byId(id);if(!d)return;
+    d.ing.forEach(function(x){
+      var key=x.n;
+      if(!agg[key])agg[key]={n:x.n,u:x.u,cat:x.cat,q:0};
+      agg[key].q+=x.q*n;
+    });
+  });
+  var cats={},order=[];
+  Object.keys(agg).forEach(function(k){
+    var it=agg[k];
+    var q=it.u==="g"?Math.ceil(it.q/10)*10:(it.u==="ml"?Math.ceil(it.q/50)*50:Math.ceil(it.q*10)/10);
+    it.q=q;
+    if(!cats[it.cat]){cats[it.cat]=[];order.push(it.cat);}
+    cats[it.cat].push(it);
+  });
+  var ord=["肉禽蛋","水产","蔬菜","豆制品","主食","干货调料"];
+  order.sort(function(a,b){return ord.indexOf(a)-ord.indexOf(b);});
+  order.forEach(function(c){cats[c].sort(function(a,b){return a.n.localeCompare(b.n,"zh");});});
+  return {cats:cats,order:order};
+}
+function fmtQ(it){
+  if(it.u==="g")return it.q>=1000?(it.q/1000).toFixed(1)+" kg":it.q+" g";
+  if(it.u==="ml")return it.q>=1000?(it.q/1000).toFixed(1)+" L":it.q+" ml";
+  return it.q+it.u;
+}
+function renderBuy(){
+  var box=$("buyBox"),stat=$("buyStat");
+  if(!S.menu.length){box.innerHTML='<div class="empty">生成菜单后自动汇总采购清单。</div>';stat.innerHTML="";$("buySub").textContent="按菜品自动合并同类食材，份量随人数放大";return;}
+  var res=buyList(),html="",totalItems=0,bought=0;
+  res.order.forEach(function(c){
+    html+='<div class="buy-cat"><h4>'+c+'</h4>';
+    res.cats[c].forEach(function(it){
+      var key=it.n,ok=!!S.bought[key];totalItems++;if(ok)bought++;
+      html+='<div class="buy'+(ok?" done":"")+'"><input type="checkbox" data-buy="'+key+'"'+(ok?" checked":"")+'><span class="nm">'+it.n+'</span><span class="u">'+it.cat+'</span><span class="u"></span><span class="q">'+fmtQ(it)+'</span></div>';
+    });
+    html+='</div>';
+  });
+  box.innerHTML=html;
+  box.querySelectorAll("[data-buy]").forEach(function(cb){
+    cb.onchange=function(){S.bought[cb.getAttribute("data-buy")]=cb.checked;save();renderBuy();};
+  });
+  var pct=totalItems?Math.round(bought/totalItems*100):0;
+  stat.innerHTML='<div style="font-size:13px;color:var(--muted)">已买 '+bought+' / '+totalItems+' 项，完成 '+pct+'%</div><div class="bar"><i style="width:'+pct+'%"></i></div>';
+  $("buySub").textContent="按 "+S.persons+" 人份合并汇总，共 "+totalItems+" 项食材";
+}
+function renderAll(){renderHint();renderMenu();renderTimeline();renderBuy();}
+
+/* ---------- 复制 / 下载 ---------- */
+function copyText(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){toast("已复制到剪贴板");},function(){fallbackCopy(txt);});
+  }else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");toast("已复制到剪贴板");}catch(e){toast("复制失败，请手动选中");}
+  document.body.removeChild(ta);
+}
+function menuText(){
+  var n=S.persons,lines=["【家宴菜单】"+S.occasion+" · "+n+" 人 · 共 "+S.menu.length+" 道菜（豆包工作 家宴菜单搭配器 生成）",""];
+  var g={凉:[],荤:[],半:[],素:[],汤:[],主:[],甜:[]};
+  S.menu.forEach(function(id){var d=byId(id);if(d)g[d.c].push(d.n+(d.sp===0?"":(d.sp===1?"(微辣)":"(辣)")));});
+  ["凉","荤","半","素","汤","主","甜"].forEach(function(c){if(g[c].length)lines.push(CATNAME[c]+"："+g[c].join("、"));});
+  lines.push("");lines.push("估算食材成本：约 "+totalCost(S.menu,n)+" 元（人均 "+Math.round(totalCost(S.menu,n)/n)+" 元）");
+  lines.push("口味："+(S.tastes.length?S.tastes.join("/"):"不限")+"；忌口："+(S.avoids.length?S.avoids.map(function(a){for(var i=0;i<AVOIDS.length;i++)if(AVOIDS[i][0]===a)return AVOIDS[i][1];return a;}).join("、"):"无"));
+  return lines.join("\n");
+}
+function buyText(){
+  var res=buyList(),lines=["【采购清单】"+S.persons+" 人份 · "+S.occasion+"（豆包工作 家宴菜单搭配器）",""];
+  res.order.forEach(function(c){
+    lines.push("◆ "+c);
+    res.cats[c].forEach(function(it){lines.push((S.bought[it.n]?"[已买] ":"[ ] ")+it.n+"  "+fmtQ(it));});
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+function download(name,txt){
+  var blob=new Blob([txt],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a);},300);
+}
+
+/* ---------- 事件 ---------- */
+function syncInputs(){
+  $("persons").value=S.persons;$("occasion").value=S.occasion;$("budget").value=S.budget;
+}
+$("pMinus").onclick=function(){S.persons=Math.max(2,(parseInt($("persons").value,10)||6)-1);syncInputs();save();renderHint();};
+$("pPlus").onclick=function(){S.persons=Math.min(30,(parseInt($("persons").value,10)||6)+1);syncInputs();save();renderHint();};
+$("persons").onchange=function(){S.persons=Math.max(2,Math.min(30,parseInt(this.value,10)||6));syncInputs();save();renderHint();};
+$("occasion").onchange=function(){S.occasion=this.value;save();renderHint();};
+$("budget").onchange=function(){S.budget=Math.max(10,parseInt(this.value,10)||50);save();renderMenu();};
+$("btnGen").onclick=function(){generate();};
+$("btnCopyMenu").onclick=function(){if(!S.menu.length){toast("先点「生成菜单」");return;}copyText(menuText());};
+$("btnCopyBuy").onclick=function(){if(!S.menu.length){toast("先点「生成菜单」");return;}copyText(buyText());};
+$("btnDlBuy").onclick=function(){if(!S.menu.length){toast("先点「生成菜单」");return;}download("采购清单.txt",buyText());toast("已下载 采购清单.txt");};
+$("btnUncheckBuy").onclick=function(){S.bought={};save();renderBuy();toast("已清空勾选");};
+$("btnDemo").onclick=function(){
+  S.persons=10;S.occasion="家常聚餐";S.budget=110;
+  S.tastes=["咸鲜","酸甜"];S.avoids=["羊"];S.flags={kids:true,veggie:false,fancy:true};
+  S.bought={};
+  syncInputs();renderChips();generate();
+  toast("已填入 10 人家庭聚餐示例");
+};
+$("btnClear").onclick=function(){
+  S={persons:6,occasion:"家常聚餐",budget:50,tastes:[],avoids:[],flags:{},menu:[],checks:{},bought:{}};
+  save();syncInputs();renderChips();renderAll();toast("已清空");
+};
+
+/* ---------- 启动 ---------- */
+load();syncInputs();renderChips();renderAll();
+})();
+</script>
+</body>
+</html>
