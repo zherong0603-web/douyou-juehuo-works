@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社区团购开团看板 · 豆有绝活投稿作品</title>
+<style>
+:root{
+  --tomato:#e0533c; --tomato-d:#b8392a; --tomato-l:#fbe0d8;
+  --amber:#e39a2d; --amber-l:#fdefd2; --olive:#5c7a52; --olive-l:#e4eedf;
+  --bg:#fdf4df; --card:#fffdf6; --ink:#35251d; --muted:#8b7466; --line:#ecdfc6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px}
+.wrap{max-width:1200px;margin:0 auto;padding:22px 18px 60px}
+.hero{background:linear-gradient(135deg,#b8392a 0%,#e0533c 55%,#ee7a52 100%);color:#fff;border-radius:22px;padding:30px 30px 26px;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(184,57,42,.22)}
+.hero::after{content:"";position:absolute;right:-50px;top:-70px;width:250px;height:250px;border-radius:50%;background:rgba(255,255,255,.09)}
+.hero::before{content:"";position:absolute;right:140px;bottom:-100px;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.07)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;position:relative;z-index:1}
+.badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;font-size:12.5px;padding:4px 12px;border-radius:999px;letter-spacing:.3px}
+.badge.ghost{background:transparent}
+.hero h1{margin:0 0 8px;font-size:32px;line-height:1.25;letter-spacing:.5px;position:relative;z-index:1}
+.hero .sub{margin:0 0 18px;font-size:15px;opacity:.95;max-width:740px;position:relative;z-index:1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{border:none;border-radius:999px;padding:10px 22px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1.3}
+.btn-yellow{background:#ffd977;color:#5a3600;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.btn-yellow:hover{background:#ffe39a}
+.btn-ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55)}
+.btn-ghost:hover{background:rgba(255,255,255,.26)}
+.btn-tomato{background:var(--tomato);color:#fff}
+.btn-tomato:hover{background:var(--tomato-d)}
+.btn-line{background:#fff;color:var(--tomato-d);border:1px solid #e7c7b9}
+.btn-line:hover{background:#fff5f0}
+.btn-sm{padding:6px 14px;font-size:13px}
+.hero .tip{margin:14px 0 0;font-size:12.5px;opacity:.82;position:relative;z-index:1}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0;box-shadow:0 2px 8px rgba(80,40,20,.05)}
+.kpi .k{font-size:12.5px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-size:25px;font-weight:700;line-height:1.25;color:var(--tomato-d);word-break:break-all}
+.kpi .v.bad{color:#b45309}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.kpi.bad{border-color:#f0b46a;background:#fff8ea}
+.kpi.win{background:linear-gradient(160deg,#e0533c,#c2402c);border-color:#c2402c;color:#fff}
+.kpi.win .k,.kpi.win .s{color:rgba(255,255,255,.88)}
+.kpi.win .v{color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px 22px;margin-bottom:16px;box-shadow:0 3px 12px rgba(80,40,20,.05);min-width:0}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head h2{margin:0;font-size:18px;color:var(--tomato-d);letter-spacing:.3px}
+.tag{display:inline-block;font-size:12px;background:var(--tomato-l);color:var(--tomato-d);padding:3px 11px;border-radius:999px;white-space:nowrap}
+.tag.amber{background:var(--amber-l);color:#92400e}
+.tag.olive{background:var(--olive-l);color:#3f5a37}
+.week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.day{border:1px solid var(--line);border-radius:12px;padding:8px 8px 10px;min-width:0;background:#fffcf2;min-height:96px}
+.day.today{border-color:var(--tomato);background:#fff2ec;box-shadow:0 0 0 2px rgba(224,83,60,.12)}
+.day .dh{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:12.5px;color:var(--muted);margin-bottom:6px;border-bottom:1px dashed #eddfc9;padding-bottom:5px}
+.day .dh b{color:var(--ink);font-size:13.5px}
+.day.today .dh b{color:var(--tomato-d)}
+.dchips{display:flex;flex-direction:column;gap:5px}
+.dchips .none{color:#cdbfa8;font-size:12px}
+.chip{display:block;font-size:11.5px;line-height:1.4;padding:3px 6px;border-radius:7px;background:var(--tomato-l);color:var(--tomato-d);word-break:break-all;border-left:3px solid var(--tomato)}
+.chip.st_closed{background:var(--amber-l);color:#92400e;border-left-color:var(--amber)}
+.chip.st_arrived{background:var(--olive-l);color:#3f5a37;border-left-color:var(--olive)}
+.chip.st_done{background:#eceee6;color:#7a7d6e;border-left-color:#aab09a}
+.week-hint{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.addform{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr auto;gap:10px;align-items:end;background:#fdf6e4;border:1px dashed #e3cfa6;border-radius:14px;padding:12px 14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:12.5px;color:var(--muted)}
+.field input,.field select{width:100%;border:1px solid #dccdb0;border-radius:9px;padding:8px 10px;font-size:14.5px;font-family:inherit;background:#fffef9;color:var(--ink);min-width:0}
+.field input:focus,.field select:focus{outline:none;border-color:var(--tomato);box-shadow:0 0 0 3px rgba(224,83,60,.14)}
+.addform .btn{height:38px;white-space:nowrap}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kcol{background:#faf3e2;border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px;min-width:0}
+.kcol .kh{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13.5px;font-weight:700;margin-bottom:8px;padding:0 2px}
+.kcol .kh .n{font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--muted)}
+.kcol.k-open{border-top:4px solid var(--tomato)}
+.kcol.k-closed{border-top:4px solid var(--amber)}
+.kcol.k-arrived{border-top:4px solid var(--olive)}
+.kcol.k-done{border-top:4px solid #a9ad9a}
+.kcol.k-open .kh{color:var(--tomato-d)}
+.kcol.k-closed .kh{color:#92400e}
+.kcol.k-arrived .kh{color:#3f5a37}
+.kcol.k-done .kh{color:#6d7162}
+.gcard{background:#fff;border:1px solid #ecdfc8;border-radius:11px;padding:10px 10px 9px;margin-bottom:8px;min-width:0;box-shadow:0 1px 3px rgba(90,50,20,.05)}
+.gcard:last-child{margin-bottom:0}
+.gcard.st_arrived{border-color:#b9cfa8;background:#fbfdf7}
+.gcard.st_done{opacity:.86}
+.gname{font-size:14px;font-weight:700;line-height:1.4;word-break:break-all;margin-bottom:3px}
+.gmeta{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.gmeta b{color:var(--tomato-d);font-size:13.5px}
+.gmeta2{font-size:12px;color:var(--muted);margin-top:2px}
+.cprog{font-size:12px;color:#3f5a37;font-weight:700;margin:7px 0 4px}
+.crow{display:flex;align-items:center;gap:7px;font-size:12.5px;padding:3px 0;color:var(--ink)}
+.crow.on span{color:#8b9a83;text-decoration:line-through}
+.mini{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid #c7b99e;background:#fff;cursor:pointer;font-size:12px;line-height:1;color:#fff;padding:0;font-family:inherit}
+.mini-on{background:var(--olive);border-color:var(--olive)}
+.gacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.empty{font-size:12.5px;color:#b7a98f;padding:10px 4px;text-align:center;line-height:1.6}
+.svcform{display:grid;grid-template-columns:1fr 1.4fr 1fr 0.9fr 1.6fr auto;gap:10px;align-items:end;background:#fdf6e4;border:1px dashed #e3cfa6;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.sv-sum{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.srow{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff;min-width:0;flex-wrap:wrap}
+.srow.done{background:#f6f8f0;border-color:#dfe6d3}
+.srow.done .s-title{color:#8a907e;text-decoration:line-through}
+.s-main{flex:1 1 260px;min-width:0}
+.s-title{font-size:14px;font-weight:700;line-height:1.45;word-break:break-all}
+.s-meta{font-size:12.5px;color:var(--muted);margin-top:2px;word-break:break-all}
+.s-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.s-amt{font-size:15px;font-weight:700;color:var(--tomato-d)}
+.srow.done .s-amt{color:#8a907e}
+.pill{display:inline-block;font-size:11.5px;padding:1px 9px;border-radius:999px;white-space:nowrap;margin-right:5px}
+.pill.wait{background:#fde8c8;color:#93430f}
+.pill.ok{background:var(--olive-l);color:#3f5a37}
+.pill.type{background:var(--tomato-l);color:var(--tomato-d)}
+.sbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.exp-actions{display:flex;gap:10px;flex-wrap:wrap}
+#exportText{width:100%;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;color:#3a2c24;background:#fdf9ee;resize:vertical;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:18px 0 6px;line-height:1.9}
+footer b{color:var(--tomato-d)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#3a2118;color:#fff;padding:10px 20px;border-radius:999px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.24);z-index:99;max-width:88vw;text-align:center;opacity:0;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:980px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .board{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .addform{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .svcform{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero h1{font-size:25px}
+}
+@media (max-width:640px){
+  .week-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .board{grid-template-columns:minmax(0,1fr)}
+  .wrap{padding:12px 10px 40px}
+  .card{padding:16px 13px 16px}
+  .hero{padding:22px 18px 20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badges"><span class="badge">豆有绝活 · 社区团购团长</span><span class="badge ghost">看板</span><span class="badge ghost">豆包工作 出品</span></div>
+    <h1>社区团购开团看板</h1>
+    <p class="sub">每个团的开团、截单、到货、分货、售后全流程，一个看板盯住不漏单。</p>
+    <div class="actions">
+      <button id="btnDemo" class="btn btn-yellow" onclick="fillDemo()">填充示例数据</button>
+      <button id="btnReset" class="btn btn-ghost" onclick="resetAll()">清空重置</button>
+    </div>
+    <p class="tip">数据只保存在本机浏览器 · 本页由 豆包工作 制作</p>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi win" id="kpiWeek"><div class="k">本周截单</div><div class="v" id="kvWeek">0 场</div><div class="s" id="ksWeek">还没有排期</div></div>
+    <div class="kpi" id="kpiOpen"><div class="k">正在开团</div><div class="v" id="kvOpen">0 个</div><div class="s" id="ksOpen">还没有开团的商品</div></div>
+    <div class="kpi" id="kpiArrived"><div class="k">到货待分货</div><div class="v" id="kvArrived">0 个</div><div class="s" id="ksArrived">没有待分货的团品</div></div>
+    <div class="kpi" id="kpiSales"><div class="k">预计流水</div><div class="v" id="kvSales">¥0</div><div class="s" id="ksSales">全部团品标价 × 份数</div></div>
+    <div class="kpi" id="kpiAfter"><div class="k">售后登记</div><div class="v" id="kvAfter">0 条</div><div class="s" id="ksAfter">还没有售后记录</div></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>① 本周开团排期</h2><span class="tag">周一至周日 · 按截单日排</span></div>
+    <div class="week-strip" id="weekStrip"></div>
+    <p class="week-hint" id="weekHint"></p>
+    <div class="addform">
+      <div class="field"><label for="gName">团品名称</label><input id="gName" type="text" placeholder="例如：赣南脐橙 10 斤装"></div>
+      <div class="field"><label for="gPrice">单价（元）</label><input id="gPrice" type="number" min="0" step="0.1" placeholder="39.9"></div>
+      <div class="field"><label for="gQty">成团份数</label><input id="gQty" type="number" min="1" step="1" placeholder="30"></div>
+      <div class="field"><label for="gDue">截单日期</label><input id="gDue" type="date"></div>
+      <button id="btnAddGroup" class="btn btn-tomato" onclick="addGroup()">添加开团</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>② 团品看板</h2><span class="tag amber">拖动状态不靠手改 · 一键推进</span></div>
+    <div class="board">
+      <div class="kcol k-open"><div class="kh"><span>开团中</span><span class="n" id="cntOpen">0</span></div><div id="colOpen"></div></div>
+      <div class="kcol k-closed"><div class="kh"><span>已截单 · 待发货</span><span class="n" id="cntClosed">0</span></div><div id="colClosed"></div></div>
+      <div class="kcol k-arrived"><div class="kh"><span>到货 · 分货打卡</span><span class="n" id="cntArrived">0</span></div><div id="colArrived"></div></div>
+      <div class="kcol k-done"><div class="kh"><span>已分完</span><span class="n" id="cntDone">0</span></div><div id="colDone"></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>③ 售后与退款登记</h2><span class="tag" id="svTag">0 条</span></div>
+    <div class="svcform">
+      <div class="field"><label for="sName">团员昵称</label><input id="sName" type="text" placeholder="例如：小王"></div>
+      <div class="field"><label for="sItem">关联团品</label><input id="sItem" type="text" placeholder="例如：赣南脐橙 10 斤装"></div>
+      <div class="field"><label for="sType">处理方式</label><select id="sType"><option value="仅退款">仅退款</option><option value="退货退款">退货退款</option><option value="补发">补发</option><option value="换货">换货</option></select></div>
+      <div class="field"><label for="sAmount">退款/补偿金额</label><input id="sAmount" type="number" min="0" step="0.1" placeholder="0"></div>
+      <div class="field"><label for="sReason">原因</label><input id="sReason" type="text" placeholder="例如：有 2 个压坏"></div>
+      <button id="btnAddService" class="btn btn-tomato" onclick="addService()">登记售后</button>
+    </div>
+    <p class="sv-sum" id="svSummary"></p>
+    <div id="svList"></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>④ 开团日报导出</h2>
+      <div class="exp-actions">
+        <button id="btnCopy" class="btn btn-tomato btn-sm" onclick="copyExport()">复制日报</button>
+        <button id="btnDownload" class="btn btn-line btn-sm" onclick="downloadExport()">下载 TXT</button>
+      </div>
+    </div>
+    <textarea id="exportText" readonly></textarea>
+  </section>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>流水与退款为团长自填的估算数据，请以实际收款、退款记录为准</footer>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+var KEY = 'w125_shequ_tuangou_tuanzhang_kaituan_kanban_v1';
+var STEPS = ['到货清点数量', '按订单分装打包', '通知团员到点自提', '核对尾款与售后'];
+var STATUS_NAME = {open:'开团中', closed:'已截单待发货', arrived:'到货待分货', done:'已分完'};
+var DAY_NAMES = ['周一','周二','周三','周四','周五','周六','周日'];
+let state = {groups:[], services:[], seq:100};
+
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function ds(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayStr(){ return ds(new Date()); }
+function addDays(n){ var d = new Date(); d.setDate(d.getDate() + n); return ds(d); }
+function addDaysD(d, n){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+function parseDs(s){
+  var p = String(s || '').split('-');
+  if (p.length !== 3) return null;
+  var d = new Date(+p[0], +p[1] - 1, +p[2]);
+  if (isNaN(d.getTime())) return null;
+  return d;
+}
+function dayDiff(dueStr){
+  var d = parseDs(dueStr);
+  if (!d) return 0;
+  var t = parseDs(todayStr());
+  return Math.round((d.getTime() - t.getTime()) / 86400000);
+}
+function relDue(due){
+  var n = dayDiff(due);
+  if (n === 0) return '今天截单';
+  if (n > 0) return '还有 ' + n + ' 天截单';
+  return '已截单 ' + (-n) + ' 天';
+}
+function weekMonday(d){
+  var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  var wd = (x.getDay() + 6) % 7;
+  x.setDate(x.getDate() - wd);
+  return x;
+}
+function money(n){
+  if (typeof n !== 'number' || !isFinite(n)) n = 0;
+  var neg = n < 0 ? -1 : 1;
+  var a = Math.abs(n);
+  var r = Math.round(a * 100) / 100;
+  var s = r.toFixed(Math.abs(r - Math.round(r)) < 0.005 ? 0 : 2);
+  var parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg < 0 ? '-¥' : '¥') + parts.join('.');
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (!o || !Array.isArray(o.groups)) return;
+    var gs = [], svs = [];
+    o.groups.forEach(function(g){
+      if (!g || typeof g.id !== 'string' || typeof g.name !== 'string') return;
+      var st = STATUS_NAME[g.status] ? g.status : 'open';
+      var ck = [];
+      for (var i = 0; i < STEPS.length; i++) ck.push(!!(g.checks && g.checks[i]));
+      gs.push({id:g.id, name:g.name, price:(+g.price || 0), qty:Math.max(1, Math.round(+g.qty || 1)), due:typeof g.due === 'string' ? g.due : todayStr(), status:st, checks:ck});
+    });
+    if (Array.isArray(o.services)){
+      o.services.forEach(function(s){
+        if (!s || typeof s.id !== 'string') return;
+        svs.push({id:s.id, name:String(s.name || ''), item:String(s.item || ''), type:String(s.type || '仅退款'), amount:(+s.amount || 0), reason:String(s.reason || ''), date:typeof s.date === 'string' ? s.date : todayStr(), done:!!s.done});
+      });
+    }
+    state = {groups:gs, services:svs, seq:(+o.seq || 100)};
+  } catch(e){}
+}
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast on';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = 'toast'; }, 2600);
+}
+function findGroup(id){
+  for (var i = 0; i < state.groups.length; i++) if (state.groups[i].id === id) return state.groups[i];
+  return null;
+}
+function findService(id){
+  for (var i = 0; i < state.services.length; i++) if (state.services[i].id === id) return state.services[i];
+  return null;
+}
+
+/* ---------- 操作 ---------- */
+function addGroup(){
+  var name = document.getElementById('gName').value.trim();
+  var priceRaw = document.getElementById('gPrice').value.trim();
+  var qtyRaw = document.getElementById('gQty').value.trim();
+  var due = document.getElementById('gDue').value;
+  var price = parseFloat(priceRaw), qty = parseFloat(qtyRaw);
+  if (!name){ toast('请填写团品名称'); return; }
+  if (priceRaw === '' || isNaN(price) || price <= 0){ toast('请填写单价'); return; }
+  if (qtyRaw === '' || isNaN(qty) || qty < 1){ toast('请填写成团份数'); return; }
+  if (!due || !parseDs(due)){ toast('请选择截单日期'); return; }
+  var g = {id:'g' + (state.seq++), name:name.slice(0, 40), price:Math.round(price * 100) / 100, qty:Math.round(qty), due:due, status:'open', checks:[false,false,false,false]};
+  state.groups.push(g);
+  document.getElementById('gName').value = '';
+  document.getElementById('gPrice').value = '';
+  document.getElementById('gQty').value = '';
+  save(); render();
+  toast('已添加开团：' + g.name + ' · ' + money(g.price) + ' × ' + g.qty + ' 份，截单 ' + g.due);
+}
+function advance(id){
+  var g = findGroup(id);
+  if (!g) return;
+  if (g.status === 'open'){
+    g.status = 'closed';
+    save(); render();
+    toast('已截单：' + g.name + ' · 共 ' + g.qty + ' 份 · ' + money(g.price * g.qty));
+  } else if (g.status === 'closed'){
+    g.status = 'arrived';
+    g.checks = [false,false,false,false];
+    save(); render();
+    toast('已确认到货：' + g.name + '，请在卡片里逐项分货打卡');
+  } else if (g.status === 'arrived'){
+    toast('到货后逐项完成分货打卡，4 项齐了自动移入「已分完」');
+  }
+}
+function toggleCheck(id, i){
+  var g = findGroup(id);
+  if (!g || g.status !== 'arrived') return;
+  if (i < 0 || i >= STEPS.length) return;
+  g.checks[i] = !g.checks[i];
+  if (g.checks.every(function(x){ return !!x; })){
+    g.status = 'done';
+    save(); render();
+    toast('分货完成：' + g.name + ' 已移入已完成 ✓');
+    return;
+  }
+  save(); render();
+  toast(g.checks[i] ? ('已打卡：' + STEPS[i]) : ('已取消打卡：' + STEPS[i]));
+}
+function delGroup(id){
+  var g = findGroup(id);
+  if (!g) return;
+  state.groups = state.groups.filter(function(x){ return x.id !== id; });
+  save(); render();
+  toast('已删除团品：' + g.name);
+}
+function addService(){
+  var name = document.getElementById('sName').value.trim();
+  var item = document.getElementById('sItem').value.trim();
+  var type = document.getElementById('sType').value;
+  var amtRaw = document.getElementById('sAmount').value.trim();
+  var reason = document.getElementById('sReason').value.trim();
+  var amount = parseFloat(amtRaw);
+  if (!name){ toast('请填写团员昵称'); return; }
+  if (!item){ toast('请填写关联团品'); return; }
+  if (amtRaw === '' || isNaN(amount) || amount < 0){ toast('请填写退款/补偿金额（没有可填 0）'); return; }
+  var s = {id:'sv' + (state.seq++), name:name.slice(0, 30), item:item.slice(0, 40), type:type || '仅退款', amount:Math.round(amount * 100) / 100, reason:(reason || '未填写原因').slice(0, 80), date:todayStr(), done:false};
+  state.services.unshift(s);
+  document.getElementById('sName').value = '';
+  document.getElementById('sItem').value = '';
+  document.getElementById('sAmount').value = '';
+  document.getElementById('sReason').value = '';
+  document.getElementById('sType').value = '仅退款';
+  save(); render();
+  toast('已登记售后：' + s.name + ' · ' + s.type + ' ' + money(s.amount));
+}
+function toggleService(id){
+  var s = findService(id);
+  if (!s) return;
+  s.done = !s.done;
+  save(); render();
+  toast(s.done ? ('已标记处理完成：' + s.name + ' · ' + s.type) : ('已重新打开售后单：' + s.name));
+}
+function delService(id){
+  var s = findService(id);
+  if (!s) return;
+  state.services = state.services.filter(function(x){ return x.id !== id; });
+  save(); render();
+  toast('已删除售后记录：' + s.name + ' · ' + s.type);
+}
+
+/* ---------- 渲染 ---------- */
+function weekInfo(){
+  var mon = weekMonday(new Date());
+  var today = todayStr();
+  var keys = [];
+  for (var i = 0; i < 7; i++) keys.push(ds(addDaysD(mon, i)));
+  var list = state.groups.filter(function(g){ return keys.indexOf(g.due) >= 0; });
+  list.sort(function(a, b){
+    if (a.due !== b.due) return a.due < b.due ? -1 : 1;
+    return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+  });
+  var amt = 0;
+  list.forEach(function(g){ amt += g.price * g.qty; });
+  return {mon:mon, keys:keys, today:today, list:list, amt:amt};
+}
+function renderWeek(){
+  var w = weekInfo();
+  var html = '';
+  for (var i = 0; i < 7; i++){
+    var k = w.keys[i];
+    var items = [];
+    for (var j = 0; j < w.list.length; j++) if (w.list[j].due === k) items.push(w.list[j]);
+    html += '<div class="day' + (k === w.today ? ' today' : '') + '" id="day_' + k + '"><div class="dh"><b>' + DAY_NAMES[i] + '</b><span>' + k.slice(5) + '</span></div><div class="dchips">';
+    if (!items.length){
+      html += '<span class="none">—</span>';
+    } else {
+      for (var m = 0; m < items.length; m++){
+        html += '<span class="chip st_' + items[m].status + '">' + esc(items[m].name) + ' · ' + items[m].qty + ' 份</span>';
+      }
+    }
+    html += '</div></div>';
+  }
+  document.getElementById('weekStrip').innerHTML = html;
+  var range = w.keys[0].slice(5) + ' 至 ' + w.keys[6].slice(5);
+  document.getElementById('weekHint').textContent = w.list.length
+    ? '本周（' + range + '）共 ' + w.list.length + ' 场截单 · 预计流水 ' + money(w.amt) + ' · 今天 ' + w.today.slice(5) + '（' + DAY_NAMES[(parseDs(w.today).getDay() + 6) % 7] + '）'
+    : '本周（' + range + '）还没有排期，点上面的「添加开团」排上一场吧';
+}
+function groupCard(g){
+  var amt = g.price * g.qty;
+  var h = '<div class="gcard st_' + g.status + '" id="grp_' + g.id + '">';
+  h += '<div class="gname">' + esc(g.name) + '</div>';
+  h += '<div class="gmeta"><span>' + money(g.price) + ' × ' + g.qty + ' 份</span><b>' + money(amt) + '</b></div>';
+  h += '<div class="gmeta2">截单 ' + g.due + '（' + relDue(g.due) + '）</div>';
+  if (g.status === 'arrived'){
+    var dn = 0;
+    for (var z = 0; z < STEPS.length; z++) if (g.checks[z]) dn++;
+    h += '<div class="cprog">分货打卡 ' + dn + '/' + STEPS.length + ' 项</div>';
+    for (var i = 0; i < STEPS.length; i++){
+      h += '<div class="crow' + (g.checks[i] ? ' on' : '') + '" id="chk_' + g.id + '_' + i + '">'
+        + '<button class="mini' + (g.checks[i] ? ' mini-on' : '') + '" id="chkb_' + g.id + '_' + i + '" onclick="toggleCheck(\'' + g.id + '\',' + i + ')">' + (g.checks[i] ? '✓' : '') + '</button>'
+        + '<span>' + STEPS[i] + '</span></div>';
+    }
+  }
+  h += '<div class="gacts">';
+  if (g.status === 'open') h += '<button class="btn btn-tomato btn-sm" id="adv_' + g.id + '" onclick="advance(\'' + g.id + '\')">截单</button>';
+  else if (g.status === 'closed') h += '<button class="btn btn-tomato btn-sm" id="adv_' + g.id + '" onclick="advance(\'' + g.id + '\')">确认到货</button>';
+  h += '<button class="btn btn-line btn-sm" id="del_' + g.id + '" onclick="delGroup(\'' + g.id + '\')">删除</button>';
+  h += '</div></div>';
+  return h;
+}
+function renderBoard(){
+  var cols = {open:[], closed:[], arrived:[], done:[]};
+  state.groups.forEach(function(g){ if (cols[g.status]) cols[g.status].push(g); });
+  function sortDue(arr, desc){
+    arr.sort(function(a, b){
+      if (a.due !== b.due) return (desc ? -1 : 1) * (a.due < b.due ? -1 : 1);
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+  }
+  sortDue(cols.open, false); sortDue(cols.closed, false); sortDue(cols.arrived, false); sortDue(cols.done, true);
+  var emptyText = {
+    open:'还没有开团的商品，先在上面「添加开团」。',
+    closed:'截单后的团品会停在这里，等到货。',
+    arrived:'到货的团品在这里逐项分货打卡。',
+    done:'4 项分货都打卡完，会自动移到这里。'
+  };
+  ['open','closed','arrived','done'].forEach(function(k){
+    var cap = k.charAt(0).toUpperCase() + k.slice(1);
+    var arr = cols[k];
+    var h = '';
+    if (!arr.length) h = '<div class="empty">' + emptyText[k] + '</div>';
+    else arr.forEach(function(g){ h += groupCard(g); });
+    document.getElementById('col' + cap).innerHTML = h;
+    document.getElementById('cnt' + cap).textContent = arr.length;
+  });
+}
+function renderServices(){
+  var wait = 0, doneN = 0, refund = 0;
+  state.services.forEach(function(s){
+    if (s.done) doneN++; else wait++;
+    refund += s.amount;
+  });
+  var total = state.services.length;
+  document.getElementById('svTag').textContent = total + ' 条';
+  document.getElementById('svSummary').textContent = total
+    ? '共 ' + total + ' 条 · 待处理 ' + wait + ' 条 · 已处理 ' + doneN + ' 条 · 退款/补偿金额合计 ' + money(refund)
+    : '还没有售后记录。团员反馈坏果、漏发、少件，第一时间登记在这里，处理完打个勾。';
+  var h = '';
+  if (!total){
+    h = '<div class="empty">暂时没有售后，继续保持 ✓</div>';
+  } else {
+    state.services.forEach(function(s){
+      h += '<div class="srow' + (s.done ? ' done' : '') + '" id="sv_' + s.id + '">'
+        + '<div class="s-main"><div class="s-title">' + esc(s.name) + ' · ' + esc(s.item) + '</div>'
+        + '<div class="s-meta">' + esc(s.reason) + ' · ' + s.date + '</div></div>'
+        + '<div class="s-side"><div><span class="pill type">' + esc(s.type) + '</span><span class="pill ' + (s.done ? 'ok' : 'wait') + '" id="svst_' + s.id + '">' + (s.done ? '已处理' : '待处理') + '</span></div>'
+        + '<div class="s-amt">' + money(s.amount) + '</div>'
+        + '<div class="sbtns"><button class="btn btn-line btn-sm" id="svdone_' + s.id + '" onclick="toggleService(\'' + s.id + '\')">' + (s.done ? '重新打开' : '标记已处理') + '</button>'
+        + '<button class="btn btn-line btn-sm" id="svdel_' + s.id + '" onclick="delService(\'' + s.id + '\')">删除</button></div></div></div>';
+    });
+  }
+  document.getElementById('svList').innerHTML = h;
+}
+function renderKpi(){
+  var wk = weekInfo();
+  var openN = 0, closedN = 0, arrN = 0, doneN = 0, sales = 0, arrTotal = 0, arrDone = 0;
+  state.groups.forEach(function(g){
+    sales += g.price * g.qty;
+    if (g.status === 'open') openN++;
+    else if (g.status === 'closed') closedN++;
+    else if (g.status === 'arrived'){
+      arrN++;
+      arrTotal += STEPS.length;
+      for (var i = 0; i < STEPS.length; i++) if (g.checks[i]) arrDone++;
+    } else if (g.status === 'done') doneN++;
+  });
+  document.getElementById('kvWeek').textContent = wk.list.length + ' 场';
+  document.getElementById('ksWeek').textContent = wk.list.length
+    ? '本周（' + wk.keys[0].slice(5) + ' 至 ' + wk.keys[6].slice(5) + '）截单 · 预计流水 ' + money(wk.amt)
+    : '本周（' + wk.keys[0].slice(5) + ' 至 ' + wk.keys[6].slice(5) + '）还没有排期';
+  document.getElementById('kvOpen').textContent = openN + ' 个';
+  document.getElementById('ksOpen').textContent = openN
+    ? '正在开团 · 还没截单' + (closedN ? ' · 已截单待发货 ' + closedN + ' 个' : '')
+    : '还没有开团的商品';
+  document.getElementById('kvArrived').textContent = arrN + ' 个';
+  document.getElementById('ksArrived').textContent = arrN
+    ? '到货待分货 · 分货打卡 ' + arrDone + '/' + arrTotal + ' 项'
+    : '没有待分货的团品';
+  document.getElementById('kpiArrived').className = 'kpi' + (arrN ? ' bad' : '');
+  document.getElementById('kvSales').textContent = money(sales);
+  var cnt = state.groups.length;
+  document.getElementById('ksSales').textContent = cnt
+    ? '全部 ' + cnt + ' 个团品标价 × 份数 · 已分完 ' + doneN + ' 个'
+    : '全部团品标价 × 份数';
+  var wait = 0, refund = 0;
+  state.services.forEach(function(s){ if (!s.done) wait++; refund += s.amount; });
+  document.getElementById('kvAfter').textContent = state.services.length + ' 条';
+  document.getElementById('ksAfter').textContent = state.services.length
+    ? '待处理 ' + wait + ' 条 · 退款/补偿合计 ' + money(refund)
+    : '还没有售后记录';
+  document.getElementById('kpiAfter').className = 'kpi' + (wait ? ' bad' : '');
+}
+function render(){
+  renderWeek();
+  renderBoard();
+  renderServices();
+  renderKpi();
+  document.getElementById('exportText').value = buildReport();
+}
+
+/* ---------- 导出 ---------- */
+function buildReport(){
+  var today = todayStr();
+  var wk = weekInfo();
+  var gs = state.groups;
+  var openL = [], closedL = [], arrL = [], doneL = [];
+  gs.forEach(function(g){
+    if (g.status === 'open') openL.push(g);
+    else if (g.status === 'closed') closedL.push(g);
+    else if (g.status === 'arrived') arrL.push(g);
+    else doneL.push(g);
+  });
+  function byDue(a, b){ return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0); }
+  openL.sort(byDue); closedL.sort(byDue); arrL.sort(byDue); doneL.sort(byDue);
+  var sales = 0, arrTotal = 0, arrDone = 0;
+  gs.forEach(function(g){
+    sales += g.price * g.qty;
+    if (g.status === 'arrived'){
+      arrTotal += STEPS.length;
+      for (var i = 0; i < STEPS.length; i++) if (g.checks[i]) arrDone++;
+    }
+  });
+  var wait = 0, doneN = 0, refund = 0;
+  state.services.forEach(function(s){
+    if (s.done) doneN++; else wait++;
+    refund += s.amount;
+  });
+  var L = [];
+  L.push('════ 社区团购开团日报 ════');
+  L.push('日期：' + today + '（' + DAY_NAMES[(parseDs(today).getDay() + 6) % 7] + '）');
+  L.push('');
+  L.push('【一、今日概览】');
+  L.push('  本周截单：' + wk.list.length + ' 场 · 预计流水 ' + money(wk.amt));
+  L.push('  团品状态：开团中 ' + openL.length + ' 个 · 已截单待发货 ' + closedL.length + ' 个 · 到货待分货 ' + arrL.length + ' 个 · 已分完 ' + doneL.length + ' 个');
+  L.push('  分货打卡进度：' + arrDone + '/' + arrTotal + ' 项');
+  L.push('  预计流水合计：' + money(sales) + '（共 ' + gs.length + ' 个团品）');
+  L.push('  售后登记：' + state.services.length + ' 条 · 待处理 ' + wait + ' 条 · 已处理 ' + doneN + ' 条 · 退款/补偿合计 ' + money(refund));
+  L.push('');
+  L.push('【二、本周开团排期】（' + wk.keys[0].slice(5) + ' 至 ' + wk.keys[6].slice(5) + '）');
+  if (!wk.list.length){
+    L.push('  （本周还没有排期）');
+  } else {
+    wk.list.forEach(function(g){
+      var dt = parseDs(g.due);
+      var wd = DAY_NAMES[(dt.getDay() + 6) % 7];
+      L.push('  · ' + g.due.slice(5) + ' ' + wd + '　' + g.name + '　' + money(g.price) + ' × ' + g.qty + ' 份 = ' + money(g.price * g.qty) + '　' + STATUS_NAME[g.status] + '（' + relDue(g.due) + '）');
+    });
+  }
+  L.push('');
+  L.push('【三、团品状态一览】');
+  function block(title, arr){
+    L.push('  ▍' + title + '（' + arr.length + '）');
+    if (!arr.length){ L.push('    （无）'); return; }
+    arr.forEach(function(g){
+      var line = '    · ' + g.name + '　' + money(g.price) + ' × ' + g.qty + ' 份 = ' + money(g.price * g.qty) + '　截单 ' + g.due + '（' + relDue(g.due) + '）';
+      if (g.status === 'arrived'){
+        var k = 0;
+        for (var i = 0; i < STEPS.length; i++) if (g.checks[i]) k++;
+        line += '　分货打卡 ' + k + '/' + STEPS.length;
+      }
+      L.push(line);
+      if (g.status === 'arrived'){
+        for (var j = 0; j < STEPS.length; j++){
+          L.push('        ' + (g.checks[j] ? '✓' : '○') + ' ' + STEPS[j]);
+        }
+      }
+    });
+  }
+  block('开团中', openL);
+  block('已截单待发货', closedL);
+  block('到货待分货', arrL);
+  block('已分完', doneL);
+  L.push('');
+  L.push('【四、售后与退款登记】（共 ' + state.services.length + ' 条）');
+  if (!state.services.length){
+    L.push('  （还没有售后记录）');
+  } else {
+    state.services.forEach(function(s){
+      L.push('  · [' + (s.done ? '已处理' : '待处理') + '] ' + s.type + ' ' + money(s.amount) + '　' + s.name + ' · ' + s.item + '　原因：' + s.reason + '｜' + s.date);
+    });
+  }
+  L.push('');
+  L.push('【五、提醒】');
+  var tm = addDays(1);
+  var dueTomorrow = gs.filter(function(g){ return g.status === 'open' && g.due === tm; });
+  var dueToday = gs.filter(function(g){ return g.status === 'open' && g.due === today; });
+  var undone = [];
+  arrL.forEach(function(g){
+    var k = 0;
+    for (var i = 0; i < STEPS.length; i++) if (g.checks[i]) k++;
+    if (k < STEPS.length) undone.push(g);
+  });
+  if (dueToday.length) L.push('  · 今天要截单：' + dueToday.map(function(g){ return g.name + '（' + g.qty + ' 份）'; }).join('、') + '，记得在群里提醒接龙。');
+  if (dueTomorrow.length) L.push('  · 明天要截单：' + dueTomorrow.map(function(g){ return g.name + '（' + g.qty + ' 份）'; }).join('、') + '。');
+  if (undone.length) L.push('  · 到货还没分完：' + undone.map(function(g){ return g.name; }).join('、') + '，先把分货打卡打齐。');
+  if (wait > 0) L.push('  · 还有 ' + wait + ' 条售后待处理，合计 ' + money(refund) + '，处理完记得标记已处理。');
+  if (!dueToday.length && !dueTomorrow.length && !undone.length && wait === 0) L.push('  · 排期、分货、售后都清空了，安心休息，明天再开新团。');
+  L.push('');
+  L.push('生成日期：' + today + ' · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function copyExport(){
+  var text = document.getElementById('exportText').value;
+  function done(){ toast('已复制开团日报，可以直接粘贴发到团长群'); }
+  function fallback(){
+    try {
+      var ta = document.getElementById('exportText');
+      ta.focus(); ta.select();
+      document.execCommand('copy');
+      done();
+    } catch(e){ toast('复制失败，请手动全选文本框内容复制'); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else { fallback(); }
+}
+function downloadExport(){
+  var text = document.getElementById('exportText').value;
+  try {
+    var blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '社区团购开团日报_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+  } catch(e){}
+  toast('已开始下载 TXT 开团日报');
+}
+function resetForms(){
+  ['gName','gPrice','gQty'].forEach(function(id){ document.getElementById(id).value = ''; });
+  document.getElementById('gDue').value = addDays(2);
+  ['sName','sItem','sAmount','sReason'].forEach(function(id){ document.getElementById(id).value = ''; });
+  document.getElementById('sType').value = '仅退款';
+}
+function fillDemo(){
+  state = {
+    groups:[
+      {id:'g101', name:'赣南脐橙 10 斤装', price:39.9, qty:32, due:todayStr(), status:'open', checks:[false,false,false,false]},
+      {id:'g102', name:'云南蓝莓 4 盒装', price:49.9, qty:18, due:addDays(-2), status:'closed', checks:[false,false,false,false]},
+      {id:'g103', name:'东北秋木耳 250g', price:19.9, qty:40, due:addDays(-4), status:'arrived', checks:[true,true,false,false]},
+      {id:'g104', name:'海南金钻凤梨 2 个装', price:29.9, qty:25, due:addDays(-6), status:'done', checks:[true,true,true,true]},
+      {id:'g105', name:'现烤蛋黄酥 12 枚', price:45, qty:20, due:addDays(2), status:'open', checks:[false,false,false,false]},
+      {id:'g106', name:'五常大米 5kg', price:59, qty:15, due:addDays(5), status:'closed', checks:[false,false,false,false]}
+    ],
+    services:[
+      {id:'sv101', name:'小王', item:'赣南脐橙 10 斤装', type:'仅退款', amount:9.9, reason:'有 2 个压坏', date:addDays(-1), done:false},
+      {id:'sv102', name:'李姐', item:'云南蓝莓 4 盒装', type:'补发', amount:0, reason:'有一盒偏软，补发一盒', date:addDays(-3), done:true},
+      {id:'sv103', name:'张阿姨', item:'东北秋木耳 250g', type:'仅退款', amount:19.9, reason:'包装破损', date:todayStr(), done:false}
+    ],
+    seq:107
+  };
+  resetForms();
+  save(); render();
+  var wk = weekInfo();
+  toast('已填充示例数据：6 个团品 · 本周截单 ' + wk.list.length + ' 场 · 售后 3 条（2 条待处理）');
+}
+function resetAll(){
+  state = {groups:[], services:[], seq:100};
+  resetForms();
+  save(); render();
+  toast('已清空全部团品与售后记录');
+}
+function init(){
+  load();
+  if (!document.getElementById('gDue').value) document.getElementById('gDue').value = addDays(2);
+  render();
+}
+init();
+</script>
+</body>
+</html>
