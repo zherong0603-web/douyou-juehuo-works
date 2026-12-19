@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>课程上线检查台 · 14 天倒计时 + 定价毛利 + 详情页检查单 · 豆有绝活</title>
+<style>
+:root{--bg:#f5f2ff;--card:#ffffff;--line:#e4dcfb;--p:#5b3fd6;--p2:#7c5cf0;--p3:#ece6ff;--y:#ffd84d;--y2:#fff3b8;--ink:#241c44;--sub:#7d76a0;--ok:#1f9b6c;--ok2:#e2f5ec;--warn:#9a6a00;--no:#b8aee0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--p);padding-bottom:12px}
+.kick{color:var(--p);font-weight:800;letter-spacing:3px;font-size:12px}
+h1{margin:4px 0;font-size:29px;font-weight:800;color:var(--p)}
+h1 span{color:var(--ink)}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+button{font:inherit;cursor:pointer;border-radius:9px;padding:6px 12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button.p{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}
+button.y{background:var(--y);border-color:#e9c234;color:#3a2c00;font-weight:700}
+.cols{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-top:14px}
+@media(max-width:980px){.cols{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(91,63,214,.06)}
+.card h2{margin:0 0 10px;font-size:15px;color:var(--p);display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--y);box-shadow:0 0 0 1px #e2bd27 inset}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+.cd{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:linear-gradient(120deg,#5b3fd6,#7c5cf0);border-radius:14px;padding:12px 16px;color:#fff;margin-bottom:12px}
+.cd .big{font-size:34px;font-weight:800;font-family:ui-monospace,Menlo,monospace;line-height:1}
+.cd .lb{font-size:12px;opacity:.85}
+.cd input{border:0;border-radius:8px;padding:5px 8px;font:inherit;font-weight:700;color:#3a2c00;background:var(--y)}
+.cd .grow{flex:1}
+.bar{height:9px;border-radius:9px;background:#eee9ff;overflow:hidden;margin:5px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--p2));border-radius:9px}
+.stage{margin-bottom:10px}
+.stage h3{margin:0 0 5px;font-size:12.5px;color:var(--p);letter-spacing:.5px;background:var(--y2);display:inline-block;padding:1px 9px;border-radius:7px}
+.task{display:flex;gap:8px;align-items:flex-start;padding:4px 2px;font-size:13.3px;border-bottom:1px dashed var(--line);cursor:pointer}
+.task input{margin-top:3px;accent-color:var(--p);width:15px;height:15px}
+.task.done span{color:var(--sub);text-decoration:line-through}
+.task em{font-style:normal;font-size:11px;color:var(--p2);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;background:var(--p3)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:700px){.f2,.f3{grid-template-columns:1fr}}
+.fld label{display:block;font-size:11.5px;color:var(--sub);margin-bottom:2px}
+.fld input,.fld select{width:100%;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:13.5px;outline:none;background:#fffdf9;color:var(--ink)}
+.fld input:focus{border-color:var(--p2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--p3);border-radius:11px;padding:8px 10px}
+.kpi .k{font-size:11.5px;color:var(--sub)}
+.kpi .v{font-size:20px;font-weight:800;font-family:ui-monospace,Menlo,monospace;color:var(--p)}
+.kpi .u{font-size:11px;color:var(--sub);font-weight:400}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tier{border:1px solid var(--line);border-radius:11px;padding:8px;background:#fffdf9;text-align:center}
+.tier b{display:block;font-size:12px;color:var(--sub);font-weight:600}
+.tier .pr{font-size:19px;font-weight:800;color:var(--p);font-family:ui-monospace,Menlo,monospace}
+.tier small{font-size:11px;color:var(--sub)}
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media(max-width:700px){.mods{grid-template-columns:repeat(2,1fr)}}
+.mod{border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:12.5px;cursor:pointer;display:flex;gap:6px;align-items:center;background:#fffdf9;user-select:none}
+.mod .bx{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--no);display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;flex:none}
+.mod.on{background:var(--p3);border-color:#c9bbf5}
+.mod.on .bx{background:var(--p);border-color:var(--p)}
+.mod.miss{border-color:#e5c24a;background:#fffaea}
+.prgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:700px){.prgrid{grid-template-columns:1fr}}
+.prrow{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:5px 8px;font-size:12.5px;background:#fffdf9}
+.prrow input[type=checkbox]{accent-color:var(--p)}
+.prrow .d{font-weight:800;color:var(--p);min-width:40px}
+.prrow .c{flex:1}
+.prrow select{border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px;padding:2px 4px;background:#fff}
+.hint{font-size:12px;color:var(--sub);line-height:1.7}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--p);color:#fff;padding:8px 16px;border-radius:9px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+footer{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kick">COURSE LAUNCH KIT · 豆有绝活</div>
+      <h1>课程上线<span>检查台</span></h1>
+      <p>录课 → 剪辑 → 定价 → 详情页 → 上架 → 预热 → 开售，按上线前 14 天一步步勾。</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="y" id="btnDemo">填充示例数据</button>
+      <button id="btnReset">清空勾选</button>
+    </div>
+  </div>
+
+  <div class="cd">
+    <div><div class="lb">距上线</div><div class="big" id="cdNum">D-14</div></div>
+    <div style="width:1px;height:34px;background:rgba(255,255,255,.35)"></div>
+    <div><div class="lb">上线日期</div><input type="date" id="launchDate"></div>
+    <div><div class="lb">课程名</div><input id="courseName" style="width:220px" placeholder="如：21 天做出你的第一门课"></div>
+    <div class="grow">
+      <div class="lb">上线准备进度 <b id="progTxt">0 / 0</b></div>
+      <div class="bar" style="background:rgba(255,255,255,.3)"><i id="progBar" style="width:0%;background:var(--y)"></i></div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h2>① 上线 14 天倒计时清单 <small>勾一项进度前进一格</small></h2>
+        <div id="stages"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>② 定价与毛利估算 <small>填数字自动算</small></h2>
+        <div class="f3">
+          <div class="fld"><label>课程定价（元）</label><input type="number" id="price" value="499"></div>
+          <div class="fld"><label>平台抽成（%）</label><input type="number" id="plat" value="10"></div>
+          <div class="fld"><label>渠道分销（%）</label><input type="number" id="dist" value="0"></div>
+        </div>
+        <div class="f3">
+          <div class="fld"><label>讲师/协作分成（%）</label><input type="number" id="share" value="0"></div>
+          <div class="fld"><label>优惠券面额（元）</label><input type="number" id="coupon" value="0"></div>
+          <div class="fld"><label>退款率（%）</label><input type="number" id="refund" value="5"></div>
+        </div>
+        <div class="f3">
+          <div class="fld"><label>录课固定成本（元）</label><input type="number" id="fixCost" value="1500"></div>
+          <div class="fld"><label>每单推广成本（元）</label><input type="number" id="adCost" value="80"></div>
+          <div class="fld"><label>目标净利润（元）</label><input type="number" id="goal" value="20000"></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">实付均价</div><div class="v" id="kPay">—<span class="u"> 元</span></div></div>
+          <div class="kpi"><div class="k">单课毛利</div><div class="v" id="kGm">—<span class="u"> 元</span></div></div>
+          <div class="kpi"><div class="k">毛利率</div><div class="v" id="kRate">—<span class="u"> %</span></div></div>
+          <div class="kpi"><div class="k">保本销量</div><div class="v" id="kBe">—<span class="u"> 单</span></div></div>
+        </div>
+        <div class="kpis" style="grid-template-columns:1fr 1fr">
+          <div class="kpi" style="background:var(--y2)"><div class="k">达成目标利润需卖</div><div class="v" id="kGoal" style="color:#6b5200">—<span class="u"> 单</span></div></div>
+          <div class="kpi" style="background:var(--y2)"><div class="k">单日需卖（按上线后 14 天）</div><div class="v" id="kDay" style="color:#6b5200">—<span class="u"> 单/天</span></div></div>
+        </div>
+        <div class="tiers">
+          <div class="tier"><b>早鸟价（前 48h）</b><div class="pr" id="tEarly">—</div><small>9 折 + 赠 1 节加餐</small></div>
+          <div class="tier"><b>双人拼团</b><div class="pr" id="tGroup">—</div><small>各减 50，拉新利器</small></div>
+          <div class="tier"><b>正价（恢复期）</b><div class="pr" id="tFull">—</div><small>含 1 次 1v1 答疑</small></div>
+        </div>
+        <div class="hint" id="priceHint" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <h2>③ 详情页模块检查 <small id="modCnt"></small></h2>
+        <div class="mods" id="mods"></div>
+        <div class="bar" style="margin-top:9px"><i id="modBar"></i></div>
+        <div class="hint" id="modHint" style="margin-top:4px"></div>
+      </div>
+
+      <div class="card">
+        <h2>④ 预热内容排期 <small>上线前 7 天，一天一条</small></h2>
+        <div class="f2">
+          <div class="fld"><label>主阵地</label><select id="chan"><option>小红书</option><option>公众号</option><option>视频号</option><option>抖音</option><option>朋友圈 + 社群</option></select></div>
+          <div class="fld"><label>核心卖点（一句话）</label><input id="usp" value="0 基础 14 天，跟着做完就能上线"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="p" id="btnPlan">生成预热排期</button><button id="btnCopyPlan">复制排期</button></div>
+        <div class="prgrid" id="plan"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本页由 豆包工作 制作 · 豆有绝活投稿作品</span>
+    <span>数据只存本机浏览器；毛利估算为简化模型，未含税费与人力成本</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY="course_launch_v1";
+var STAGES=[
+ {name:"D-14 ~ D-11 · 录课与打磨",tasks:[
+   ["确定课程承诺：学完能做出什么可展示的成果","D-14"],
+   ["拆出 4–8 节大纲，每节只讲 1 个知识点","D-14"],
+   ["写逐字稿或提词卡，标出重点与案例位置","D-12"],
+   ["录完第一遍，回听并补录卡壳片段","D-11"]
+ ]},
+ {name:"D-10 ~ D-7 · 剪辑与定价",tasks:[
+   ["粗剪：去掉口癖和空白，加字幕","D-10"],
+   ["统一片头片尾与章节卡，检查音画同步","D-9"],
+   ["完成定价与早鸟方案（见右侧毛利估算）","D-8"],
+   ["设置优惠券 / 拼团 / 分销比例","D-7"]
+ ]},
+ {name:"D-6 ~ D-3 · 详情页与上架",tasks:[
+   ["写详情页标题与承诺（含结果 + 时间 + 人群）","D-6"],
+   ["补齐详情页 12 个模块（见下方检查）","D-5"],
+   ["剪 60 秒试听片段或精华切片","D-4"],
+   ["课程上传到平台，设置章节与试看","D-3"],
+   ["手机端自测购买流程与观看体验","D-3"]
+ ]},
+ {name:"D-2 ~ D-1 · 预热",tasks:[
+   ["发布开售预告，埋钩子（免费资料 / 直播答疑）","D-2"],
+   ["建好咨询群，准备自动回复话术","D-2"],
+   ["预约开售前一小时提醒，检查支付链接","D-1"]
+ ]},
+ {name:"D-Day · 开售",tasks:[
+   ["早鸟价开售，同步发首条战报文案","当天"],
+   ["开售 48 小时复盘数据：点击 / 下单 / 退款","当天"]
+ ]}
+];
+var MODS=["标题承诺（结果+时间）","痛点场景共鸣","讲师背书与案例","课程大纲章节","试听 / 精华片段","学员评价（真实截图）","交付物清单（模板/资料）","适合人群","不适合人群","价格锚点与对比","限时权益（早鸟/赠品）","常见问题 FAQ"];
+var STATE={checks:{},mods:{},date:"",name:"",usp:"",chan:"小红书",plan:[]};
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r){STATE=Object.assign(STATE,r);}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(STATE));}catch(e){}}
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("show");},1500);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function dstr(d){function p(x){return x<10?"0"+x:""+x;}return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+function parseDate(s){var m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s||"");if(!m)return null;return new Date(+m[1],+m[2]-1,+m[3]);}
+
+function renderTasks(){
+  var box=document.getElementById("stages");box.innerHTML="";
+  var total=0,done=0;
+  STAGES.forEach(function(st,si){
+    var d=document.createElement("div");d.className="stage";
+    var doneS=0;
+    st.tasks.forEach(function(t,ti){total++;if(STATE.checks[si+"-"+ti]){done++;doneS++;}});
+    var h=document.createElement("h3");h.textContent=st.name+"　"+doneS+"/"+st.tasks.length;d.appendChild(h);
+    st.tasks.forEach(function(t,ti){
+      var id=si+"-"+ti;var on=!!STATE.checks[id];
+      var r=document.createElement("div");r.className="task"+(on?" done":"");
+      r.innerHTML='<input type="checkbox" '+(on?"checked":"")+'><span>'+esc(t[0])+'<em>'+t[1]+'</em></span>';
+      r.addEventListener("click",function(e){
+        if(e.target.tagName!=="INPUT")e.preventDefault();
+        STATE.checks[id]=!STATE.checks[id];save();renderTasks();
+      });
+      d.appendChild(r);
+    });
+    box.appendChild(d);
+  });
+  var pct=total?Math.round(done/total*100):0;
+  document.getElementById("progTxt").textContent=done+" / "+total+"（"+pct+"%）";
+  document.getElementById("progBar").style.width=pct+"%";
+}
+function renderCountdown(){
+  var ld=parseDate(STATE.date);
+  var el=document.getElementById("cdNum");
+  if(!ld){el.textContent="D-?";return;}
+  var now=new Date();var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var diff=Math.round((ld-today)/86400000);
+  if(diff>0)el.textContent="D-"+diff;
+  else if(diff===0)el.textContent="开售日";
+  else el.textContent="已开售 +"+(-diff)+"天";
+}
+function money(n){if(!isFinite(n))return "—";return (Math.round(n*10)/10).toLocaleString("zh-CN");}
+function calc(){
+  var price=+document.getElementById("price").value||0;
+  var plat=+document.getElementById("plat").value||0;
+  var dist=+document.getElementById("dist").value||0;
+  var share=+document.getElementById("share").value||0;
+  var coupon=+document.getElementById("coupon").value||0;
+  var refund=+document.getElementById("refund").value||0;
+  var fix=+document.getElementById("fixCost").value||0;
+  var ad=+document.getElementById("adCost").value||0;
+  var goal=+document.getElementById("goal").value||0;
+  var pay=Math.max(0,price-coupon);
+  var gm=pay*(1-plat/100-dist/100-share/100)*(1-refund/100)-ad;
+  var gmNet=pay*(1-plat/100-dist/100-share/100)-ad; // 不含退款视角，仅辅助
+  var rate=pay>0?gm/pay*100:0;
+  var be=gm>0?Math.ceil(fix/gm):Infinity;
+  var need=gm>0?Math.ceil((fix+goal)/gm):Infinity;
+  var perDay=gm>0?Math.ceil((fix+goal)/gm/14):Infinity;
+  document.getElementById("kPay").innerHTML=money(pay)+'<span class="u"> 元</span>';
+  document.getElementById("kGm").innerHTML=(gm>=0?"":"-")+money(Math.abs(gm))+'<span class="u"> 元</span>';
+  document.getElementById("kRate").innerHTML=money(rate)+'<span class="u"> %</span>';
+  document.getElementById("kBe").innerHTML=(isFinite(be)?be:"—")+'<span class="u"> 单</span>';
+  document.getElementById("kGoal").innerHTML=(isFinite(need)?need:"—")+'<span class="u"> 单</span>';
+  document.getElementById("kDay").innerHTML=(isFinite(perDay)?perDay:"—")+'<span class="u"> 单/天</span>';
+  document.getElementById("tEarly").textContent="¥"+money(Math.round(price*0.9));
+  document.getElementById("tGroup").textContent="¥"+money(Math.max(0,price-50));
+  document.getElementById("tFull").textContent="¥"+money(price);
+  var h="";
+  if(gm<=0){h='<span style="color:#b3261e;font-weight:700">当前单课毛利为负或为 0：先砍抽成/推广成本，或把定价提到 '+money(Math.max(1,Math.ceil((fix>0?fix:1)/1))) +' 以上再算。</span>';}
+  else{
+    var beText=Math.round(diffPct(goal+fix,gm));
+    h="按当前参数：每卖 1 单净赚约 ¥"+money(gm)+"；卖出 "+be+" 单覆盖录课成本，卖出 "+need+" 单可拿到目标净利 ¥"+money(goal)+"。";
+    if(price>0&&rate<40)h+=' <b style="color:#9a6a00">毛利率低于 40%，建议压缩抽成或提高客单价。</b>';
+    if(rate>=70)h+=' <b style="color:#1f9b6c">毛利率健康（≥70%）。</b>';
+  }
+  if(coupon>price*0.5)h+=' 优惠券超过定价一半，注意别把价格锚点打穿。';
+  document.getElementById("priceHint").innerHTML=h;
+}
+function diffPct(a,b){return a/b;}
+function renderMods(){
+  var box=document.getElementById("mods");box.innerHTML="";
+  var cnt=0;MODS.forEach(function(m,i){if(STATE.mods[i])cnt++;});
+  MODS.forEach(function(m,i){
+    var on=!!STATE.mods[i];
+    var d=document.createElement("div");d.className="mod"+(on?" on":"");
+    d.innerHTML='<span class="bx">'+(on?"✓":"")+'</span><span>'+esc(m)+'</span>';
+    d.addEventListener("click",function(){STATE.mods[i]=!STATE.mods[i];save();renderMods();});
+    box.appendChild(d);
+  });
+  var pct=Math.round(cnt/MODS.length*100);
+  document.getElementById("modCnt").textContent=cnt+" / "+MODS.length+" 已就绪";
+  document.getElementById("modBar").style.width=pct+"%";
+  var miss=[];MODS.forEach(function(m,i){if(!STATE.mods[i])miss.push(m);});
+  document.getElementById("modHint").innerHTML=cnt===MODS.length?"12 个模块齐全：标题承诺 + 大纲 + 评价 + FAQ，转化率最稳。":("还缺 "+miss.length+" 项：<b>"+esc(miss.slice(0,5).join("、"))+"</b>"+(miss.length>5?" 等":"")+"。先补「标题承诺 / 课程大纲 / 学员评价 / FAQ」这四件最影响下单的。");
+}
+var PLAN_TPL=[
+ {d:-7,n:"悬疑预告",t:function(c,u){return "「我花了 14 天做了一门"+c+"」——只发成绩单，不放链接，评论区扣 1 领早鸟提醒";}},
+ {d:-6,n:"痛点共鸣",t:function(c,u){return "把"+c+"之前最卡的那一步说出来：为什么很多人做了 3 天就放弃？"+u;}},
+ {d:-5,n:"干货切片",t:function(c,u){return "免费放出一节精华：从"+c+"里截 60 秒最能打的片段，结尾留一句「完整版 D-2 开售」";}},
+ {d:-4,n:"清单/模板",t:function(c,u){return "送一份可直接抄的清单或模板，引导私信关键词领取，顺便进咨询群";}},
+ {d:-3,n:"学员/过程证言",t:function(c,u){return "晒过程截图：课程大纲、录课花絮或内测反馈，用真实感替代硬广";}},
+ {d:-2,n:"正式官宣",t:function(c,u){return "公布开售时间 + 早鸟价 + 赠品，置顶购买路径；"+u;}},
+ {d:-1,n:"倒计时提醒",t:function(c,u){return "「明晚 8 点开售，前 48 小时早鸟价」+ 常见疑问 3 问 3 答，附支付说明";}}
+];
+function renderPlan(){
+  var box=document.getElementById("plan");box.innerHTML="";
+  if(!STATE.plan.length){box.innerHTML='<div class="hint">填好主阵地和卖点，点「生成预热排期」。</div>';return;}
+  STATE.plan.forEach(function(p,i){
+    var r=document.createElement("div");r.className="prrow";
+    r.innerHTML='<input type="checkbox" '+(p.done?"checked":"")+'><span class="d">'+esc(p.d)+'</span><span class="c"><b>'+esc(p.n)+'</b> · '+esc(p.c)+'<div style="color:#7d76a0;font-size:12px">'+esc(p.t)+'</div></span>';
+    r.querySelector("input").addEventListener("change",function(e){STATE.plan[i].done=e.target.checked;save();});
+    box.appendChild(r);
+  });
+}
+function genPlan(){
+  var c=document.getElementById("courseName").value.trim()||"这门课";
+  var chan=document.getElementById("chan").value;STATE.chan=chan;STATE.usp=document.getElementById("usp").value.trim();save();
+  var ld=parseDate(STATE.date);
+  STATE.plan=PLAN_TPL.map(function(x){
+    var dt=ld?addDays(ld,x.d):null;
+    var ds=(x.d===0?"D-Day":"D"+x.d)+(dt?"（"+(dt.getMonth()+1)+"/"+dt.getDate()+"）":"");
+    return {d:ds,n:x.n,c:chan,t:x.t(c,STATE.usp),done:false};
+  });
+  save();renderPlan();toast("已生成 7 条预热排期（按上线日倒推）");
+}
+function refresh(){renderTasks();renderCountdown();calc();renderMods();renderPlan();}
+document.getElementById("launchDate").addEventListener("change",function(e){STATE.date=e.target.value;save();renderCountdown();});
+document.getElementById("courseName").addEventListener("input",function(e){STATE.name=e.target.value;save();});
+["price","plat","dist","share","coupon","refund","fixCost","adCost","goal"].forEach(function(id){document.getElementById(id).addEventListener("input",calc);});
+document.getElementById("btnPlan").addEventListener("click",genPlan);
+document.getElementById("btnCopyPlan").addEventListener("click",function(){
+  if(!STATE.plan.length)genPlan();
+  var txt=STATE.plan.map(function(p){return p.d+"｜"+p.n+"｜"+p.c+"\n   "+p.t;}).join("\n");
+  function fb(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("已复制排期");}catch(e){toast("复制失败");}document.body.removeChild(ta);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("已复制排期");},fb);}else fb();
+});
+document.getElementById("btnDemo").addEventListener("click",function(){
+  var ld=addDays(new Date(),10);
+  STATE.date=dstr(ld);
+  STATE.name="21 天做出你的第一门课";
+  document.getElementById("launchDate").value=STATE.date;
+  document.getElementById("courseName").value=STATE.name;
+  document.getElementById("usp").value="0 基础 14 天，跟着做完就能上线";
+  document.getElementById("chan").value="小红书";
+  STATE.checks={};
+  // 前两个阶段全勾，第三阶段勾前 2 项，其余空 → 进度条可见且留有缺口
+  for(var i=0;i<2;i++){for(var j=0;j<STAGES[i].tasks.length;j++)STATE.checks[i+"-"+j]=true;}
+  STATE.checks["2-0"]=true;STATE.checks["2-1"]=true;
+  STATE.mods={};MODS.forEach(function(m,i){if([0,1,2,3,4,5,6,7,9,11].indexOf(i)>=0)STATE.mods[i]=true;});
+  document.getElementById("price").value=499;
+  document.getElementById("plat").value=10;
+  document.getElementById("dist").value=0;
+  document.getElementById("share").value=0;
+  document.getElementById("coupon").value=50;
+  document.getElementById("refund").value=5;
+  document.getElementById("fixCost").value=1500;
+  document.getElementById("adCost").value=80;
+  document.getElementById("goal").value=20000;
+  STATE.plan=[];save();
+  refresh();genPlan();
+  toast("示例：上线日 "+STATE.date+"，进度 11/19，缺 2 项详情页模块");
+});
+document.getElementById("btnReset").addEventListener("click",function(){
+  STATE.checks={};STATE.mods={};STATE.plan=[];save();refresh();toast("已清空勾选与排期");
+});
+load();
+document.getElementById("launchDate").value=STATE.date||dstr(addDays(new Date(),14));
+document.getElementById("courseName").value=STATE.name||"";
+document.getElementById("usp").value=STATE.usp||"0 基础 14 天，跟着做完就能上线";
+document.getElementById("chan").value=STATE.chan||"小红书";
+refresh();
+})();
+</script>
+</body></html>
