@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新房收房验房时间轴 · 豆包工作</title>
+<style>
+:root{
+  --main:#92400E; --deep:#78350F; --bg:#FFFBF2; --card:#FFFFFF; --soft:#FEF3C7;
+  --line:#F3E3C3; --muted:#8B6B4A; --ok:#15803D; --okbg:#DCFCE7; --warn:#B45309; --warnbg:#FEF3C7; --bad:#B91C1C; --badbg:#FEE2E2;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--deep);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.6;font-size:15px}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:linear-gradient(135deg,#92400E 0%,#B45309 55%,#D97706 100%);color:#fff;border-radius:22px;padding:22px 22px 20px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;box-shadow:0 10px 26px rgba(146,64,14,.22)}
+.ring{width:132px;height:132px;flex:0 0 132px;position:relative}
+.ring svg{width:132px;height:132px;display:block}
+.ring .bgc{fill:none;stroke:rgba(255,255,255,.25);stroke-width:12}
+.ring .fgc{fill:none;stroke:#FFE9A8;stroke-width:12;stroke-linecap:round;stroke-dasharray:263.89;stroke-dashoffset:263.89}
+.ring .in{position:absolute;left:0;top:0;width:132px;height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct{font-size:30px;font-weight:800;line-height:1}
+.ring .lb{font-size:11px;opacity:.9;margin-top:3px}
+.hero-main{flex:1 1 260px;min-width:220px}
+.hero-main h1{margin:0 0 6px;font-size:24px;line-height:1.3;letter-spacing:.5px}
+.hero-sub{font-size:13.5px;opacity:.95}
+.hero-tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:2px 10px;border-radius:999px;font-size:12px;margin-bottom:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 4px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 10px;text-align:center}
+.kpi b{display:block;font-size:20px;color:var(--main);line-height:1.25}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;margin:14px 0 4px;font-size:14px;border:1px solid transparent}
+.alert.warn{background:var(--warnbg);border-color:#FDE68A;color:#78350F}
+.alert.ok{background:var(--okbg);border-color:#BBF7D0;color:#14532D}
+.alert.bad{background:var(--badbg);border-color:#FECACA;color:#7F1D1D}
+.alert .ic{font-size:18px;line-height:1.3}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;margin-top:18px;box-shadow:0 4px 14px rgba(146,64,14,.05)}
+.sec-h{display:flex;align-items:center;gap:9px;margin:0 0 4px}
+.sec-h .n{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--main);color:#fff;font-weight:700;font-size:14px;align-items:center;justify-content:center;flex:0 0 26px}
+.sec-h h2{margin:0;font-size:18px}
+.sec-d{font-size:13px;color:var(--muted);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:12.5px;color:var(--main);font-weight:600}
+.fld input,.fld select{border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14.5px;background:#FFFDF8;color:var(--deep);outline:none;font-family:inherit;width:100%}
+.fld input:focus,.fld select:focus{border-color:var(--main);background:#fff}
+.fld .hint{font-size:11.5px;color:var(--muted)}
+.tl{position:relative;padding-left:34px;margin-top:8px}
+.tl:before{content:"";position:absolute;left:13px;top:10px;bottom:14px;width:3px;background:var(--line);border-radius:3px}
+.node{position:relative;background:#FFFDF8;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px 12px 12px;margin-bottom:10px}
+.node.done{background:var(--okbg);border-color:#A7F3D0}
+.node .dot{position:absolute;left:-31px;top:14px;width:24px;height:24px;border-radius:50%;background:#fff;border:2.5px solid #D6B98C;color:var(--muted);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.node.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.node .nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
+.node .nh .idx{font-size:12px;font-weight:700;color:var(--main);background:var(--soft);border-radius:6px;padding:1px 7px}
+.node .nh .tt{font-weight:700;font-size:15.5px;flex:1 1 auto}
+.node .nh .wh{font-size:12px;color:var(--muted)}
+.node .nd{font-size:13.5px;color:#5B4630;margin:7px 0 0}
+.node .nbtn{border:1.5px solid var(--main);background:#fff;color:var(--main);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.node.done .nbtn{background:var(--ok);border-color:var(--ok);color:#fff}
+.node .pts{margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:#5B4630}
+.node .pts li{padding:2px 0 2px 16px;position:relative}
+.node .pts li:before{content:"·";position:absolute;left:4px;color:var(--main);font-weight:900}
+.grp{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#FFFDF8}
+.grp-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.grp-h .gi{font-size:18px}
+.grp-h .gn{font-weight:700;font-size:15px;flex:1}
+.grp-h .gc{font-size:12px;font-weight:700;color:var(--main);background:var(--soft);border-radius:999px;padding:1px 9px}
+.grp.full .gc{background:var(--okbg);color:var(--ok)}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:7px 6px;border-radius:9px;cursor:pointer;font-size:14px}
+.chk:hover{background:#FFF7E0}
+.chk .box{flex:0 0 20px;width:20px;height:20px;border-radius:6px;border:2px solid #D6B98C;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;font-weight:900}
+.chk.on .box{background:var(--ok);border-color:var(--ok)}
+.chk.on .tx{color:var(--muted);text-decoration:line-through}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row .fld{flex:1 1 150px}
+.btn{border:none;border-radius:11px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.p{background:var(--main);color:#fff}
+.btn.p:hover{background:var(--deep)}
+.btn.o{background:#fff;color:var(--main);border:1.5px solid var(--main)}
+.btn.g{background:var(--soft);color:var(--deep);border:1.5px solid var(--line)}
+.btn.s{padding:7px 12px;font-size:12.5px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.issue{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;background:#FFFDF8}
+.issue.fixed{background:var(--okbg);border-color:#A7F3D0}
+.issue .im{flex:1;min-width:0}
+.issue .loc{font-weight:700;font-size:14px}
+.issue .desc{font-size:13px;color:#5B4630}
+.issue .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.bdg{font-size:11px;border-radius:999px;padding:1px 8px;font-weight:700}
+.bdg.must{background:var(--badbg);color:var(--bad)}
+.bdg.talk{background:var(--soft);color:var(--main)}
+.bdg.fx{background:#fff;color:var(--ok);border:1px solid #86EFAC}
+.bdg.nf{background:#fff;color:var(--warn);border:1px solid #FCD34D}
+.issue .ops{display:flex;gap:6px;flex:0 0 auto}
+.issue .ops button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer;color:var(--main);font-weight:700;font-family:inherit}
+.issue .ops button.del{color:var(--bad);border-color:#FECACA}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:14px 6px;border:1.5px dashed var(--line);border-radius:12px}
+.sumline{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.pill{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;color:var(--deep)}
+.pill.r{background:var(--badbg);border-color:#FECACA;color:var(--bad)}
+.pill.g{background:var(--okbg);border-color:#BBF7D0;color:var(--ok)}
+.fee-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.fbox{border:1.5px solid var(--line);border-radius:13px;padding:10px 12px;background:#FFFDF8}
+.fbox .fl{font-size:12px;color:var(--muted)}
+.fbox .fv{font-size:19px;font-weight:800;color:var(--main);line-height:1.3}
+.fbox .fs{font-size:11.5px;color:var(--muted)}
+.fbox.total{background:var(--main);border-color:var(--main);color:#fff}
+.fbox.total .fl,.fbox.total .fs{color:#FFE9A8}
+.fbox.total .fv{color:#fff}
+.areabox{margin-top:10px;border-radius:13px;padding:11px 13px;font-size:13.5px;background:#FFF7E0;border:1.5px solid var(--line)}
+.areabox.ok{background:var(--okbg);border-color:#A7F3D0}
+.areabox.warn{background:var(--warnbg);border-color:#FDE68A}
+.areabox.bad{background:var(--badbg);border-color:#FECACA}
+.note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.55}
+pre.report{background:#2E1C0C;color:#FFEFC9;border-radius:14px;padding:14px;font-size:12.8px;line-height:1.7;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto;font-family:"PingFang SC","Menlo",monospace;margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2E1C0C;color:#FFEFC9;padding:10px 18px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;z-index:99;max-width:88vw;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.9}
+footer b{color:var(--main)}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.hero{padding:16px}.hero-main h1{font-size:20px}.ring,.ring svg{width:108px;height:108px;flex-basis:108px}.ring .in{width:108px;height:108px}.ring .pct{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <div class="ring">
+    <svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"></circle><circle class="fgc" id="heroRing" cx="50" cy="50" r="42" transform="rotate(-90 50 50)"></circle></svg>
+    <div class="in"><div class="pct" id="heroPct">0%</div><div class="lb">收房进度</div></div>
+  </div>
+  <div class="hero-main">
+    <span class="hero-tag">🏠 豆包工作 · 收房不踩坑</span>
+    <h1>新房收房验房时间轴</h1>
+    <div class="hero-sub" id="heroSub">填上通知日期和计划验房日期，七步走完再签字</div>
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><b id="kStep">0/7</b><span>已完成节点</span><small id="kStepS">从收到通知开始</small></div>
+  <div class="kpi"><b id="kChk">0/24</b><span>验房清单</span><small id="kChkS">现场逐项打勾</small></div>
+  <div class="kpi"><b id="kIssue">0</b><span>待整改问题</span><small id="kIssueS">必改 0 项</small></div>
+  <div class="kpi"><b id="kDay">—</b><span>距计划验房</span><small id="kDayS">先填日期</small></div>
+</div>
+
+<div class="alert ok" id="alertBox"><span class="ic" id="alertIc">💡</span><span id="alertText">先在下面填上收房通知日期和计划验房日期，时间轴会自动帮你算倒计时。</span></div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">1</span><h2>我的收房信息</h2></div>
+  <p class="sec-d">收房通知上的日期、你约好的验房日、房子是毛坯还是精装——只存在你自己的浏览器里。</p>
+  <div class="grid">
+    <div class="fld"><label for="fNotice">收到收房通知的日期</label><input type="date" id="fNotice"></div>
+    <div class="fld"><label for="fInspect">计划现场验房 / 收房日期</label><input type="date" id="fInspect"></div>
+    <div class="fld"><label for="fHouse">房屋类型</label><select id="fHouse"><option value="rough">毛坯房</option><option value="fine">精装房</option></select><span class="hint">精装房要多验厨卫和设备</span></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">2</span><h2>七步收房时间轴</h2></div>
+  <p class="sec-d">顺序千万别乱：<b>先验房、把问题写进整改单、整改复验完，再签字收房</b>。每走完一步点一下「完成」。</p>
+  <div class="tl" id="tl"></div>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">3</span><h2>现场验房清单（24 项）</h2></div>
+  <p class="sec-d">六大类照着走一遍，打勾即完成。<b>发现的问题拍照＋贴标签</b>，马上记到下面的问题清单里。</p>
+  <div id="chkWrap"></div>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">4</span><h2>问题整改单</h2></div>
+  <p class="sec-d">口头承诺不算数：把每个问题写清楚（哪儿、什么问题、要不要必须改），交给开发商或物业签字留底。</p>
+  <div class="row">
+    <div class="fld"><label for="fLoc">问题位置</label><input type="text" id="fLoc" placeholder="例如：主卧东墙 / 厨房窗扇" maxlength="30"></div>
+    <div class="fld" style="flex:2 1 220px"><label for="fDesc">问题描述</label><input type="text" id="fDesc" placeholder="例如：两处空鼓，最大约 30cm" maxlength="60"></div>
+    <div class="fld" style="flex:0 1 130px"><label for="fLevel">严重程度</label><select id="fLevel"><option value="must">必改</option><option value="talk">可谈</option></select></div>
+    <div class="fld" style="flex:0 0 auto"><button class="btn p" id="btnAddIssue" type="button">＋ 添加问题</button></div>
+  </div>
+  <div class="sumline" id="issueSum"></div>
+  <div id="issueList" style="margin-top:8px"></div>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">5</span><h2>收房费用速算 & 面积差</h2></div>
+  <p class="sec-d">收房当天通常要带这几笔钱：契税、住宅专项维修基金、首年物业费。各地费率不同，下面每一项都可以改成你当地的标准。</p>
+  <div class="grid">
+    <div class="fld"><label for="fArea">建筑面积（㎡）</label><input type="number" id="fArea" step="0.01" inputmode="decimal" value="0"></div>
+    <div class="fld"><label for="fPrice">成交单价（元/㎡）</label><input type="number" id="fPrice" step="100" inputmode="numeric" value="0"></div>
+    <div class="fld"><label for="fOrder">契税套次档位</label><select id="fOrder"><option value="first">家庭首套</option><option value="second">家庭二套</option><option value="third">三套及以上</option></select><span class="hint" id="deedHint"></span></div>
+    <div class="fld"><label for="fFund">维修基金（元/㎡）</label><input type="number" id="fFund" step="1" inputmode="numeric" value="60"><span class="hint">以当地标准为准，可改</span></div>
+    <div class="fld"><label for="fProp">物业费（元/㎡·月）</label><input type="number" id="fProp" step="0.1" inputmode="decimal" value="2.8"></div>
+    <div class="fld"><label for="fMonths">预交物业费月数</label><input type="number" id="fMonths" step="1" inputmode="numeric" value="12"></div>
+    <div class="fld"><label for="fContract">合同面积（㎡）</label><input type="number" id="fContract" step="0.01" inputmode="decimal" value="0"><span class="hint">用于算面积差</span></div>
+    <div class="fld"><label for="fMeasure">实测 / 产权登记面积（㎡）</label><input type="number" id="fMeasure" step="0.01" inputmode="decimal" value="0"></div>
+  </div>
+  <div class="fee-out">
+    <div class="fbox"><div class="fl">契税</div><div class="fv" id="feeDeed">¥0</div><div class="fs" id="feeDeedS">—</div></div>
+    <div class="fbox"><div class="fl">住宅专项维修基金</div><div class="fv" id="feeFund">¥0</div><div class="fs" id="feeFundS">—</div></div>
+    <div class="fbox"><div class="fl">首年物业费</div><div class="fv" id="feeProp">¥0</div><div class="fs" id="feePropS">—</div></div>
+    <div class="fbox total"><div class="fl">收房当天带钱合计</div><div class="fv" id="feeTotal">¥0</div><div class="fs">不含面积差补款</div></div>
+  </div>
+  <div class="areabox" id="areaBox">填上合同面积和实测面积，帮你算面积差该补还是该退。</div>
+  <div class="note">契税口径（2024 年 12 月起）：家庭首套 ≤140㎡ 按 1%、＞140㎡ 按 1.5%；二套 ≤140㎡ 按 1%、＞140㎡ 按 2%；三套及以上按 3%。具体以当地税务部门核定为准。维修基金、物业费仅为预估。</div>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">6</span><h2>一键生成收房清单（可复制 / 导出）</h2></div>
+  <p class="sec-d">把时间轴进度、验房勾选结果、整改单和费用估算整理成一份纯文本，发给家人或带去收房现场。</p>
+  <div class="btns">
+    <button class="btn p" id="btnCopy" type="button">📋 复制收房清单</button>
+    <button class="btn o" id="btnExport" type="button">⬇️ 导出清单 txt</button>
+    <button class="btn g" id="btnDemo" type="button">✨ 填充示例</button>
+    <button class="btn g" id="btnReset" type="button">↺ 清空重来</button>
+  </div>
+  <pre class="report" id="reportPre"></pre>
+</div>
+
+<footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>数据只保存在你自己的浏览器本地（localStorage），关掉页面再打开还在</footer>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "w193_xinfang_shoufang_shijianzhou_v1";
+  var TODAY = (function(){ var d = new Date(); return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()); })();
+  function p2(n){ return (n<10?"0":"")+n; }
+  function pad(n){ return (n<10?"0":"")+n; }
+  function round2(n){ var s = n<0?-1:1; return Math.round((n + s*Math.abs(n)*Number.EPSILON)*100)/100; }
+  function fmtMoney(n){
+    if(!isFinite(n)) n = 0;
+    var neg = n < 0; n = Math.abs(round2(n));
+    var s = Math.round(n*100)/100;
+    var parts = s.toFixed(2).split(".");
+    var intp = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    var dec = parts[1];
+    var out = dec === "00" ? intp : intp + "." + dec;
+    return (neg?"-":"") + "¥" + out;
+  }
+  function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function clamp(v,a,b){ return Math.min(b,Math.max(a,v)); }
+  function parseDate(str){
+    if(!str) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+    if(!m) return null;
+    var d = new Date(+m[1], +m[2]-1, +m[3]);
+    if(d.getFullYear()!==+m[1] || d.getMonth()!==+m[2]-1 || d.getDate()!==+m[3]) return null;
+    return d;
+  }
+  function daysTo(str){
+    var d = parseDate(str); if(!d) return null;
+    var t = parseDate(TODAY);
+    return Math.round((d.getTime() - t.getTime()) / 86400000);
+  }
+  function cnDate(str){
+    var d = parseDate(str); if(!d) return "";
+    return d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日";
+  }
+
+  var NODES = [
+    {id:"n1", title:"收到收房通知", when:"收房前 2–4 周", desc:"拿到《收房通知书》先核对：收房时间、地点、需要带的资料，以及是否要求先交费再验房。", pts:["核对通知上的楼栋、房号、面积是否和购房合同一致","准备好身份证、购房合同、付款凭证、结婚证/户口本等原件","提前电话确认是否需要预约、可否带验房师进场"]},
+    {id:"n2", title:"验房前准备", when:"验房前 3–7 天", desc:"工具备齐、功课做足，验房当天才不会走马观花。", pts:["工具：卷尺、空鼓锤、手电筒、验电笔/充电器、水桶、记号笔、便利贴、手机（拍照录像）","决定是否请专业验房师：精装房和首次收房建议请，提前预约","把下面 24 项验房清单看一遍，打印或存手机里"]},
+    {id:"n3", title:"现场验房", when:"收房当天（先验后签）", desc:"记住顺序：先看房，再签字。对照验房清单逐项检查，发现问题当场拍照、贴标签定位。", pts:["进门先看《竣工验收备案表》《住宅质量保证书》《住宅使用说明书》是否齐全","按 24 项清单逐项过，空鼓、渗水、门窗、水电重点看","每个问题拍远景＋近景，用便利贴写上编号贴在现场"]},
+    {id:"n4", title:"问题登记", when:"验房当天", desc:"把所有问题写进《房屋交接验收表》或开发商的整改单，写清位置、问题、是否影响入住。", pts:["口头承诺不算数，必须落到纸面或开发商官方工单里","必改项尽量当场书面确认整改期限","整张整改单拍照留底，自己保留一份"]},
+    {id:"n5", title:"提交整改", when:"验房后 1–3 天内", desc:"把整改单交给开发商或物业，明确整改完成时间和复验时间，留下对接人联系方式。", pts:["问清由谁负责整改、预计多久完成、复验怎么约","涉及面积差、费用争议的，先书面提出再谈签字","整改期间不要签《房屋交接书》"]},
+    {id:"n6", title:"复验销项", when:"约定整改到期后", desc:"到期逐项复验，修好的销项，没修好的继续挂在整改单上再约时间。", pts:["带着原来的整改单逐项核对，必要时拍修好后的照片","仍不合格的继续书面催告，不要因为“先拿钥匙”就放弃","急入住可以先领钥匙，但要书面写明未销项问题的整改责任"]},
+    {id:"n7", title:"签字收房", when:"整改基本完成后", desc:"确认整改基本完成、面积差和费用核对无误后，再签《房屋交接书》，领钥匙和资料。", pts:["核对钥匙数量、门禁卡、水电燃气表读数并拍照","收好《住宅质量保证书》《住宅使用说明书》、保修联系方式","办理水电气过户/开户、物业交割，保留所有收据和交接单"]}
+  ];
+
+  var CHK_GROUPS = [
+    {key:"g1", icon:"🚪", name:"入户门", items:[
+      {id:"c1", t:"入户门开关顺畅，锁芯、锁点、猫眼、门铃/门禁对讲机正常"},
+      {id:"c2", t:"门框与墙体密封严实，门扇无划痕、磕碰、变形"},
+      {id:"c3", t:"闭门器、门吸位置合理，门扇不会自己回弹关不上"},
+      {id:"c4", t:"门牌号、楼栋单元、房号和合同一致；走廊消防设施齐全"}
+    ]},
+    {key:"g2", icon:"⚡", name:"水电", items:[
+      {id:"c5", t:"所有插座带充电器逐一点测通电，开关控制对应灯具正确"},
+      {id:"c6", t:"配电箱回路标识清晰，按漏电保护测试键能正常跳闸"},
+      {id:"c7", t:"各龙头水压正常，冷热水方向正确，台盆/浴缸排水通畅"},
+      {id:"c8", t:"地漏下水无异味、不堵塞；水表、电表读数已记录"},
+      {id:"c9", t:"网线、电视、燃气表位置核对无误；燃气开通另行预约"}
+    ]},
+    {key:"g3", icon:"🧱", name:"墙地面", items:[
+      {id:"c10", t:"墙面用空鼓锤轻敲，空鼓面积过大（单处超 20×20cm）要标记"},
+      {id:"c11", t:"墙面、顶面、地面无裂缝、起砂、水渍、渗漏痕迹"},
+      {id:"c12", t:"地面平整、墙地面垂直，阴阳角方正（2 米靠尺或弹珠初测）"},
+      {id:"c13", t:"踢脚线、石膏线严密无脱缝；层高与合同一致"}
+    ]},
+    {key:"g4", icon:"🪟", name:"门窗", items:[
+      {id:"c14", t:"窗户开合顺畅，锁扣、把手严密，密封胶条完整无老化"},
+      {id:"c15", t:"玻璃无划痕、气泡、裂纹，带有 3C 标志"},
+      {id:"c16", t:"窗台、窗框周边无渗水痕迹，外窗排水孔通畅"},
+      {id:"c17", t:"阳台推拉门、纱窗、护栏牢固，栏杆高度符合规范"}
+    ]},
+    {key:"g5", icon:"🚿", name:"卫生间闭水", items:[
+      {id:"c18", t:"闭水试验做满 24–48 小时，到楼下住户顶面查看有无渗漏"},
+      {id:"c19", t:"淋浴区防水高度、墙砖空鼓与地面坡度（泼水看是否倒流）"},
+      {id:"c20", t:"马桶、台盆、地漏排水通畅，角阀、软管接口不渗水"},
+      {id:"c21", t:"排气道、浴霸预留口、等电位端子箱、防水插座齐全"}
+    ]},
+    {key:"g6", icon:"🛋️", name:"精装与设备（精装房重点）", items:[
+      {id:"c22", t:"木地板/地砖无空鼓、色差、翘边，接缝平整"},
+      {id:"c23", t:"橱柜、衣柜、室内门开合顺畅，五金件、封边无缺损"},
+      {id:"c24", t:"空调、地暖、新风、热水器、烟机灶具通电试用，核对品牌型号与合同一致"}
+    ]}
+  ];
+
+  var ALL_CHK = [];
+  CHK_GROUPS.forEach(function(g){ g.items.forEach(function(it){ ALL_CHK.push(it.id); }); });
+
+  var ORDER_RATE = function(order, area){
+    if(order === "third") return {rate:3, label:"三套及以上 3%"};
+    if(area <= 140) return {rate:1, label:(order==="first"?"首套":"二套")+" ≤140㎡ 1%"};
+    return order === "first" ? {rate:1.5, label:"首套 ＞140㎡ 1.5%"} : {rate:2, label:"二套 ＞140㎡ 2%"};
+  };
+
+  function defState(){
+    var nodes = {}; NODES.forEach(function(n){ nodes[n.id] = false; });
+    var checks = {}; ALL_CHK.forEach(function(id){ checks[id] = false; });
+    return {v:1, noticeDate:"", inspectDate:"", house:"rough", nodes:nodes, checks:checks, issues:[], fee:{area:0, price:0, order:"first", fund:60, prop:2.8, months:12, contract:0, measure:0}};
+  }
+  function load(){
+    var s = defState();
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(!raw) return s;
+      var o = JSON.parse(raw);
+      if(!o || typeof o !== "object") return s;
+      s.noticeDate = typeof o.noticeDate === "string" ? o.noticeDate : "";
+      s.inspectDate = typeof o.inspectDate === "string" ? o.inspectDate : "";
+      s.house = (o.house === "fine") ? "fine" : "rough";
+      if(o.nodes) NODES.forEach(function(n){ s.nodes[n.id] = !!o.nodes[n.id]; });
+      if(o.checks) ALL_CHK.forEach(function(id){ s.checks[id] = !!o.checks[id]; });
+      if(Array.isArray(o.issues)) s.issues = o.issues.filter(function(x){ return x && typeof x === "object"; }).map(function(x){
+        return {id:String(x.id||("i"+Math.random().toString(36).slice(2,8))), loc:String(x.loc||"").slice(0,40), desc:String(x.desc||"").slice(0,80), level:(x.level==="talk"?"talk":"must"), fixed:!!x.fixed};
+      });
+      if(o.fee && typeof o.fee === "object"){
+        s.fee.area = clamp(num(o.fee.area),0,100000);
+        s.fee.price = clamp(num(o.fee.price),0,1000000);
+        s.fee.order = (o.fee.order==="second"||o.fee.order==="third") ? o.fee.order : "first";
+        s.fee.fund = clamp(num(o.fee.fund),0,10000);
+        s.fee.prop = clamp(num(o.fee.prop),0,1000);
+        s.fee.months = clamp(Math.round(num(o.fee.months)),1,60);
+        s.fee.contract = clamp(num(o.fee.contract),0,100000);
+        s.fee.measure = clamp(num(o.fee.measure),0,100000);
+      }
+    }catch(e){ return s; }
+    return s;
+  }
+  var ST = load();
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById("toastBox");
+    el.textContent = msg; el.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+  function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){} }
+
+  function calc(){
+    var nDone = 0; NODES.forEach(function(n){ if(ST.nodes[n.id]) nDone++; });
+    var cDone = 0; ALL_CHK.forEach(function(id){ if(ST.checks[id]) cDone++; });
+    var pct = Math.round(nDone / NODES.length * 100);
+    var nIssue = ST.issues.length;
+    var mustAll = 0, mustUnfixed = 0, fixedAll = 0, talkUnfixed = 0;
+    ST.issues.forEach(function(it){
+      if(it.fixed) fixedAll++;
+      if(it.level === "must"){ mustAll++; if(!it.fixed) mustUnfixed++; }
+      else if(!it.fixed) talkUnfixed++;
+    });
+    var un = nIssue - fixedAll;
+    var dLeft = daysTo(ST.inspectDate);
+    return {nDone:nDone, cDone:cDone, pct:pct, nIssue:nIssue, mustAll:mustAll, mustUnfixed:mustUnfixed, fixedAll:fixedAll, talkUnfixed:talkUnfixed, un:un, dLeft:dLeft};
+  }
+
+  function calcFee(){
+    var f = ST.fee;
+    var area = f.area, price = f.price;
+    var totalPrice = round2(area * price);
+    var or = ORDER_RATE(f.order, area);
+    var deed = round2(totalPrice * or.rate / 100);
+    var fund = round2(area * f.fund);
+    var prop = round2(area * f.prop * f.months);
+    var sum = round2(deed + fund + prop);
+    var a = {totalPrice:totalPrice, or:or, deed:deed, fund:fund, prop:prop, sum:sum};
+    if(f.contract > 0 && f.measure > 0 && price > 0){
+      var diff = round2(f.measure - f.contract);
+      var absd = Math.abs(diff);
+      var base = Math.min(absd, round2(f.contract * 0.03));
+      var beyond = round2(Math.max(0, absd - f.contract * 0.03));
+      if(diff > 0){
+        var pay = round2(base * price);
+        a.settle = {type:"pay", diff:diff, pct:round2(diff / f.contract * 100), base:base, beyond:beyond, amount:pay, note: beyond > 0 ? "超出 3% 的部分由开发商承担，你只需补 3% 以内的差价。" : "误差在 3% 以内，据实补差价。"};
+      }else if(diff < 0){
+        var refund = round2(base * price + beyond * price * 2);
+        a.settle = {type:"refund", diff:diff, pct:round2(absd / f.contract * 100), base:base, beyond:beyond, amount:refund, note: beyond > 0 ? "缩水超过 3%：3% 以内部分开发商原价返还，超出 3% 部分双倍返还（也可选择退房）。" : "误差在 3% 以内，据实退还差价。"};
+      }else{
+        a.settle = {type:"same", diff:0, pct:0, base:0, beyond:0, amount:0, note:"实测面积与合同一致，无面积差补退款。"};
+      }
+    }else{
+      a.settle = null;
+    }
+    return a;
+  }
+
+  function renderHero(){
+    var c = calc();
+    document.getElementById("heroPct").textContent = c.pct + "%";
+    document.getElementById("heroRing").setAttribute("stroke-dashoffset", (263.89 * (1 - c.pct/100)).toFixed(2));
+    var sub = "已完成 " + c.nDone + " / 7 个节点 · 验房清单 " + c.cDone + " / 24 项";
+    if(c.dLeft !== null){
+      sub += " · " + (c.dLeft > 0 ? "距计划验房还有 " + c.dLeft + " 天" : (c.dLeft === 0 ? "今天就是计划验房日" : "计划验房日已过 " + (-c.dLeft) + " 天"));
+    }
+    document.getElementById("heroSub").textContent = sub;
+
+    document.getElementById("kStep").textContent = c.nDone + "/7";
+    var nextNode = null; for(var i=0;i<NODES.length;i++){ if(!ST.nodes[NODES[i].id]){ nextNode = NODES[i]; break; } }
+    document.getElementById("kStepS").textContent = nextNode ? ("下一步：" + nextNode.title) : "七步全部完成";
+    document.getElementById("kChk").textContent = c.cDone + "/24";
+    document.getElementById("kChkS").textContent = "完成度 " + Math.round(c.cDone/24*100) + "%";
+    document.getElementById("kIssue").textContent = String(c.un);
+    document.getElementById("kIssueS").textContent = "必改未整改 " + c.mustUnfixed + " 项";
+    if(c.dLeft === null){ document.getElementById("kDay").textContent = "—"; document.getElementById("kDayS").textContent = "先填计划验房日期"; }
+    else if(c.dLeft > 0){ document.getElementById("kDay").textContent = c.dLeft + " 天"; document.getElementById("kDayS").textContent = "计划 " + ST.inspectDate; }
+    else if(c.dLeft === 0){ document.getElementById("kDay").textContent = "今天"; document.getElementById("kDayS").textContent = "计划 " + ST.inspectDate; }
+    else { document.getElementById("kDay").textContent = "已过" + (-c.dLeft) + "天"; document.getElementById("kDayS").textContent = "计划 " + ST.inspectDate; }
+
+    var box = document.getElementById("alertBox");
+    var ic = document.getElementById("alertIc");
+    var tx = document.getElementById("alertText");
+    box.className = "alert ok"; ic.textContent = "💡";
+    if(c.nDone === 0){
+      box.className = "alert warn"; ic.textContent = "⚠️";
+      tx.textContent = "还没开始：先在时间轴第 1 步打勾——收到收房通知，把通知日期和计划验房日期填上，倒计时会自动算出来。";
+    }else if(c.mustUnfixed > 0){
+      box.className = "alert bad"; ic.textContent = "🛑";
+      tx.textContent = "还有 " + c.mustUnfixed + " 项必改问题没整改：先别急着签字收房，把整改单交给开发商并约好复验时间。";
+    }else if(c.nDone === 7){
+      box.className = "alert ok"; ic.textContent = "🎉";
+      tx.textContent = "七个节点全部走完 ✓ 签字收房完成，记得保管好《房屋交接书》、保修书和水电气过户资料，保修期内有问题及时报修。";
+    }else if(c.dLeft !== null && c.dLeft >= 0 && c.dLeft <= 7 && c.cDone < 24){
+      box.className = "alert warn"; ic.textContent = "📌";
+      tx.textContent = "距离现场验房还有 " + c.dLeft + " 天：验房清单已勾 " + c.cDone + " / 24 项，把工具备齐（卷尺、空鼓锤、手电、充电器、记号笔），验房当天先看房再签字。";
+    }else{
+      tx.textContent = "时间轴走到第 " + (c.nDone + 1) + " 步「" + nextNode.title + "」：按节点里的要点一项项做，完成后打勾。验房清单已勾 " + c.cDone + " / 24 项。";
+    }
+    renderReport();
+  }
+
+  function renderTL(){
+    var html = "";
+    NODES.forEach(function(n, i){
+      var done = !!ST.nodes[n.id];
+      html += '<div class="node' + (done ? " done" : "") + '" data-node="' + n.id + '">'
+        + '<div class="dot">' + (done ? "✓" : (i+1)) + '</div>'
+        + '<div class="nh"><span class="idx">第 ' + (i+1) + ' 步</span><span class="tt">' + esc(n.title) + '</span><span class="wh">' + esc(n.when) + '</span></div>'
+        + '<div class="nd">' + esc(n.desc) + '</div>'
+        + '<ul class="pts">' + n.pts.map(function(p){ return '<li>' + esc(p) + '</li>'; }).join("") + '</ul>'
+        + '<div style="margin-top:9px"><button class="nbtn" type="button" data-toggle-node="' + n.id + '">' + (done ? "✓ 已完成（点此取消）" : "标记为已完成") + '</button></div>'
+        + '</div>';
+    });
+    document.getElementById("tl").innerHTML = html;
+  }
+
+  function renderChk(){
+    var html = "";
+    CHK_GROUPS.forEach(function(g){
+      var dn = 0; g.items.forEach(function(it){ if(ST.checks[it.id]) dn++; });
+      html += '<div class="grp' + (dn === g.items.length ? " full" : "") + '">'
+        + '<div class="grp-h"><span class="gi">' + g.icon + '</span><span class="gn">' + esc(g.name) + '</span><span class="gc">' + dn + ' / ' + g.items.length + '</span></div>';
+      g.items.forEach(function(it){
+        var on = !!ST.checks[it.id];
+        html += '<div class="chk' + (on ? " on" : "") + '" data-chk="' + it.id + '" role="checkbox" aria-checked="' + on + '"><span class="box">' + (on ? "✓" : "") + '</span><span class="tx">' + esc(it.t) + '</span></div>';
+      });
+      html += '</div>';
+    });
+    document.getElementById("chkWrap").innerHTML = html;
+  }
+
+  function renderIssues(){
+    var c = calc();
+    var sum = '<span class="pill">共 ' + c.nIssue + ' 项</span><span class="pill r">必改 ' + c.mustAll + ' 项（未整改 ' + c.mustUnfixed + '）</span><span class="pill g">已整改 ' + c.fixedAll + ' 项</span><span class="pill">待整改 ' + c.un + ' 项</span>';
+    document.getElementById("issueSum").innerHTML = sum;
+    if(ST.issues.length === 0){
+      document.getElementById("issueList").innerHTML = '<div class="empty">还没有登记问题。验房时发现空鼓、渗水、门窗关不严，就在上面写一条，别忘了“必改”和“可谈”要分开。</div>';
+      return;
+    }
+    var html = "";
+    ST.issues.forEach(function(it, idx){
+      html += '<div class="issue' + (it.fixed ? " fixed" : "") + '" data-issue="' + esc(it.id) + '">'
+        + '<div class="im"><div class="loc">' + (idx+1) + '. ' + esc(it.loc || "（未写位置）") + '</div>'
+        + '<div class="desc">' + esc(it.desc) + '</div>'
+        + '<div class="meta"><span class="bdg ' + it.level + '">' + (it.level === "must" ? "必改" : "可谈") + '</span><span class="bdg ' + (it.fixed ? "fx" : "nf") + '">' + (it.fixed ? "已整改 ✓" : "未整改") + '</span></div></div>'
+        + '<div class="ops"><button type="button" data-fix="' + esc(it.id) + '">' + (it.fixed ? "撤销" : "标为已改") + '</button><button type="button" class="del" data-del-issue="' + esc(it.id) + '">删除</button></div>'
+        + '</div>';
+    });
+    document.getElementById("issueList").innerHTML = html;
+  }
+
+  function renderFee(){
+    var a = calcFee();
+    document.getElementById("feeDeed").textContent = fmtMoney(a.deed);
+    document.getElementById("feeDeedS").textContent = "总价 " + fmtMoney(a.totalPrice) + " × " + a.or.rate + "%（" + a.or.label + "）";
+    document.getElementById("feeFund").textContent = fmtMoney(a.fund);
+    document.getElementById("feeFundS").textContent = ST.fee.area + " ㎡ × " + ST.fee.fund + " 元/㎡";
+    document.getElementById("feeProp").textContent = fmtMoney(a.prop);
+    document.getElementById("feePropS").textContent = ST.fee.area + " ㎡ × " + ST.fee.prop + " 元 × " + ST.fee.months + " 个月";
+    document.getElementById("feeTotal").textContent = fmtMoney(a.sum);
+    document.getElementById("deedHint").textContent = "当前：" + a.or.label;
+    var box = document.getElementById("areaBox");
+    if(!a.settle){
+      box.className = "areabox";
+      box.innerHTML = "填上<b>合同面积</b>、<b>实测面积</b>和<b>成交单价</b>，帮你算面积差该补还是该退（3% 是分界线）。";
+    }else{
+      var s = a.settle;
+      if(s.type === "same"){
+        box.className = "areabox ok";
+        box.innerHTML = "📐 实测面积与合同一致（" + ST.fee.contract + " ㎡），<b>无面积差补退款</b>。";
+      }else if(s.type === "pay"){
+        box.className = s.beyond > 0 ? "areabox warn" : "areabox ok";
+        box.innerHTML = "📐 实测比合同多 <b>" + s.diff + " ㎡</b>（误差比 " + s.pct + "%）：按合同单价需<b>补交 " + fmtMoney(s.amount) + "</b>。" + esc(s.note) + (s.beyond > 0 ? "（超出 3% 的 " + s.beyond + " ㎡ 由开发商承担）" : "");
+      }else{
+        box.className = s.beyond > 0 ? "areabox bad" : "areabox ok";
+        box.innerHTML = "📐 实测比合同少 <b>" + Math.abs(s.diff) + " ㎡</b>（误差比 " + s.pct + "%）：开发商应<b>退还 " + fmtMoney(s.amount) + "</b>。" + esc(s.note);
+      }
+    }
+  }
+
+  function buildReport(){
+    var c = calc();
+    var a = calcFee();
+    var L = [];
+    L.push("🏠 新房收房验房清单（豆包工作）");
+    L.push("生成日期：" + TODAY);
+    L.push("");
+    L.push("一、收房信息");
+    L.push("   收房通知日期：" + (ST.noticeDate ? ST.noticeDate + "（" + cnDate(ST.noticeDate) + "）" : "（未填写）"));
+    L.push("   计划验房日期：" + (ST.inspectDate ? ST.inspectDate + (c.dLeft !== null ? "（" + (c.dLeft > 0 ? "还有 " + c.dLeft + " 天" : (c.dLeft === 0 ? "就是今天" : "已过 " + (-c.dLeft) + " 天")) + "）" : "") : "（未填写）"));
+    L.push("   房屋类型：" + (ST.house === "fine" ? "精装房" : "毛坯房"));
+    L.push("");
+    L.push("二、七步收房时间轴（已完成 " + c.nDone + " / 7）");
+    NODES.forEach(function(n, i){ L.push("   [" + (ST.nodes[n.id] ? "✓" : " ") + "] 第" + (i+1) + "步 " + n.title + "（" + n.when + "）"); });
+    L.push("");
+    L.push("三、现场验房清单（已勾 " + c.cDone + " / 24 项）");
+    CHK_GROUPS.forEach(function(g){
+      var dn = 0; g.items.forEach(function(it){ if(ST.checks[it.id]) dn++; });
+      L.push("   【" + g.name + "】" + dn + " / " + g.items.length);
+      g.items.forEach(function(it){ L.push("     [" + (ST.checks[it.id] ? "✓" : " ") + "] " + it.t); });
+    });
+    L.push("");
+    L.push("四、问题整改单（共 " + c.nIssue + " 项 · 必改 " + c.mustAll + " 项 · 已整改 " + c.fixedAll + " 项 · 未整改 " + c.un + " 项）");
+    if(ST.issues.length === 0) L.push("   （暂无登记问题）");
+    ST.issues.forEach(function(it, i){
+      L.push("   " + (i+1) + ". [" + (it.level === "must" ? "必改" : "可谈") + " · " + (it.fixed ? "已整改" : "未整改") + "] " + it.loc + "：" + it.desc);
+    });
+    L.push("");
+    L.push("五、收房费用速算");
+    L.push("   建筑面积：" + ST.fee.area + " ㎡ · 单价：" + ST.fee.price + " 元/㎡（总价 " + fmtMoney(a.totalPrice) + "）");
+    L.push("   契税：" + fmtMoney(a.deed) + "（" + a.or.label + "）");
+    L.push("   住宅专项维修基金：" + fmtMoney(a.fund) + "（" + ST.fee.fund + " 元/㎡）");
+    L.push("   首年物业费：" + fmtMoney(a.prop) + "（" + ST.fee.prop + " 元/㎡·月 × " + ST.fee.months + " 个月）");
+    L.push("   合计需带：" + fmtMoney(a.sum));
+    if(a.settle){
+      var s = a.settle;
+      if(s.type === "same") L.push("   面积差：实测与合同一致，无补退款");
+      else if(s.type === "pay") L.push("   面积差：实测多 " + s.diff + " ㎡（" + s.pct + "%），需补 " + fmtMoney(s.amount) + (s.beyond > 0 ? "（超出 3% 的 " + s.beyond + " ㎡ 由开发商承担）" : ""));
+      else L.push("   面积差：实测少 " + Math.abs(s.diff) + " ㎡（" + s.pct + "%），开发商应退 " + fmtMoney(s.amount) + (s.beyond > 0 ? "（含超出 3% 部分双倍返还）" : ""));
+    }else{
+      L.push("   面积差：（尚未填写合同面积/实测面积/单价）");
+    }
+    L.push("");
+    L.push("提醒：先验房、再签字；任何问题落到书面整改单里，复验销项后再签《房屋交接书》。");
+    L.push("本清单由 豆包工作 生成 · 豆有绝活投稿作品");
+    return L.join("\n");
+  }
+  function renderReport(){ document.getElementById("reportPre").textContent = buildReport(); }
+
+  function syncInputs(){
+    document.getElementById("fNotice").value = ST.noticeDate || "";
+    document.getElementById("fInspect").value = ST.inspectDate || "";
+    document.getElementById("fHouse").value = ST.house;
+    document.getElementById("fArea").value = ST.fee.area;
+    document.getElementById("fPrice").value = ST.fee.price;
+    document.getElementById("fOrder").value = ST.fee.order;
+    document.getElementById("fFund").value = ST.fee.fund;
+    document.getElementById("fProp").value = ST.fee.prop;
+    document.getElementById("fMonths").value = ST.fee.months;
+    document.getElementById("fContract").value = ST.fee.contract;
+    document.getElementById("fMeasure").value = ST.fee.measure;
+  }
+  function renderAll(){ renderHero(); renderTL(); renderChk(); renderIssues(); renderFee(); syncInputs(); }
+
+  // 事件：时间轴
+  document.getElementById("tl").addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-toggle-node]") : null;
+    if(!b) return;
+    var id = b.getAttribute("data-toggle-node");
+    ST.nodes[id] = !ST.nodes[id];
+    var nm = ""; NODES.forEach(function(n){ if(n.id === id) nm = n.title; });
+    save(); renderHero(); renderTL(); renderIssues();
+    toast(ST.nodes[id] ? "已完成节点：" + nm : "已取消节点：" + nm);
+  });
+  // 事件：验房清单
+  document.getElementById("chkWrap").addEventListener("click", function(e){
+    var it = e.target.closest ? e.target.closest("[data-chk]") : null;
+    if(!it) return;
+    var id = it.getAttribute("data-chk");
+    ST.checks[id] = !ST.checks[id];
+    save(); renderHero(); renderChk();
+    var c = calc();
+    if(c.cDone === 24) toast("24 项验房清单全部勾完 ✓ 发现问题别忘了记到整改单");
+  });
+
+  // 事件：问题清单
+  function addIssue(){
+    var loc = document.getElementById("fLoc").value.trim();
+    var desc = document.getElementById("fDesc").value.trim();
+    var level = document.getElementById("fLevel").value === "talk" ? "talk" : "must";
+    if(!loc){ toast("先写问题在哪：比如「主卧东墙」或「厨房窗扇」"); return; }
+    if(!desc){ toast("先描述一下是什么问题：比如「两处空鼓，最大约 30cm」"); return; }
+    var it = {id:"i"+Date.now().toString(36)+Math.floor(Math.random()*1000), loc:loc.slice(0,40), desc:desc.slice(0,80), level:level, fixed:false};
+    ST.issues.push(it);
+    save();
+    document.getElementById("fLoc").value = ""; document.getElementById("fDesc").value = "";
+    renderHero(); renderIssues(); renderReport();
+    toast("已记录问题：" + it.loc + "（" + (level === "must" ? "必改" : "可谈") + "）");
+  }
+  document.getElementById("btnAddIssue").addEventListener("click", addIssue);
+  document.getElementById("fDesc").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addIssue(); } });
+  document.getElementById("issueList").addEventListener("click", function(e){
+    var t = e.target;
+    if(!t || !t.getAttribute) return;
+    var fid = t.getAttribute("data-fix");
+    var did = t.getAttribute("data-del-issue");
+    if(fid){
+      for(var i=0;i<ST.issues.length;i++){
+        if(ST.issues[i].id === fid){
+          ST.issues[i].fixed = !ST.issues[i].fixed;
+          save(); renderHero(); renderIssues(); renderReport();
+          toast(ST.issues[i].fixed ? "已标为已整改：" + ST.issues[i].loc : "已撤销整改标记：" + ST.issues[i].loc);
+          var c = calc();
+          if(c.mustUnfixed === 0 && c.nIssue > 0 && c.fixedAll === c.nIssue) toast("整改单上的问题全部销项 ✓ 可以约时间签字收房了");
+          break;
+        }
+      }
+    }else if(did){
+      for(var j=0;j<ST.issues.length;j++){
+        if(ST.issues[j].id === did){
+          var nm = ST.issues[j].loc; ST.issues.splice(j,1);
+          save(); renderHero(); renderIssues(); renderReport();
+          toast("已删除问题：" + nm);
+          break;
+        }
+      }
+    }
+  });
+
+  // 事件：基础信息
+  document.getElementById("fNotice").addEventListener("change", function(){
+    if(this.value && !parseDate(this.value)){ this.value = ST.noticeDate || ""; return; }
+    ST.noticeDate = this.value; save(); renderHero(); renderReport();
+  });
+  document.getElementById("fInspect").addEventListener("change", function(){
+    if(this.value && !parseDate(this.value)){ this.value = ST.inspectDate || ""; return; }
+    ST.inspectDate = this.value; save(); renderHero(); renderReport();
+  });
+  document.getElementById("fHouse").addEventListener("change", function(){ ST.house = this.value === "fine" ? "fine" : "rough"; save(); renderReport(); toast("房屋类型：" + (ST.house === "fine" ? "精装房" : "毛坯房")); });
+
+  // 事件：费用
+  var FEE_FIELDS = [
+    {id:"fArea", key:"area", min:0, max:100000, label:"建筑面积", int:false},
+    {id:"fPrice", key:"price", min:0, max:1000000, label:"成交单价", int:false},
+    {id:"fFund", key:"fund", min:0, max:10000, label:"维修基金", int:false},
+    {id:"fProp", key:"prop", min:0, max:1000, label:"物业费", int:false},
+    {id:"fMonths", key:"months", min:1, max:60, label:"物业费月数", int:true},
+    {id:"fContract", key:"contract", min:0, max:100000, label:"合同面积", int:false},
+    {id:"fMeasure", key:"measure", min:0, max:100000, label:"实测面积", int:false}
+  ];
+  FEE_FIELDS.forEach(function(fd){
+    var el = document.getElementById(fd.id);
+    el.addEventListener("input", function(){
+      var v = num(this.value);
+      if(v < fd.min) v = fd.min; if(v > fd.max) v = fd.max;
+      if(fd.int) v = Math.round(v);
+      ST.fee[fd.key] = v;
+      renderHero(); renderFee(); syncInputs();
+    });
+    el.addEventListener("change", function(){
+      var v = num(this.value);
+      if(v < fd.min || v > fd.max){
+        v = clamp(v, fd.min, fd.max); if(fd.int) v = Math.round(v);
+        ST.fee[fd.key] = v; this.value = v;
+        renderHero(); renderFee(); renderReport();
+        toast("已调整到合理范围：" + fd.label + " " + v);
+      }else{
+        if(fd.int) v = Math.round(v);
+        ST.fee[fd.key] = v; this.value = v;
+        renderHero(); renderFee(); renderReport();
+      }
+    });
+  });
+  document.getElementById("fOrder").addEventListener("change", function(){
+    ST.fee.order = (this.value === "second" || this.value === "third") ? this.value : "first";
+    save(); renderHero(); renderFee(); renderReport();
+    toast("契税档位已切换：" + ORDER_RATE(ST.fee.order, ST.fee.area).label);
+  });
+
+  // 复制
+  function copyText(text, okMsg, failMsg){
+    function fallback(){
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.top = "0";
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        var ok = false;
+        try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+        document.body.removeChild(ta);
+        if(ok) toast(okMsg); else toast(failMsg);
+      }catch(e){ toast(failMsg); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    }else{ fallback(); }
+  }
+  document.getElementById("btnCopy").addEventListener("click", function(){
+    copyText(buildReport(), "收房清单已复制 ✓ 可以直接发给家人或带去收房现场", "复制失败，请改用「导出清单 txt」");
+  });
+  document.getElementById("btnExport").addEventListener("click", function(){
+    var txt = buildReport();
+    try{
+      var blob = new Blob([txt], {type:"text/plain;charset=utf-8"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "新房收房验房清单_" + TODAY + ".txt";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
+      toast("已导出收房清单 txt（共 " + txt.length + " 字）");
+    }catch(e){ toast("导出失败，请改用「复制收房清单」"); }
+  });
+
+  // 示例 / 重置
+  document.getElementById("btnDemo").addEventListener("click", function(){
+    ST.noticeDate = "2026-12-18"; ST.inspectDate = "2026-12-27"; ST.house = "fine";
+    NODES.forEach(function(n, i){ ST.nodes[n.id] = i < 3; });
+    ALL_CHK.forEach(function(id, i){ ST.checks[id] = i < 16; });
+    ST.issues = [
+      {id:"d1", loc:"主卧东墙", desc:"两处空鼓，最大约 30cm，需凿除重抹", level:"must", fixed:false},
+      {id:"d2", loc:"厨房窗扇", desc:"关不严，锁点错位，需要调校或更换锁座", level:"must", fixed:false},
+      {id:"d3", loc:"次卧地板", desc:"门后一处划痕，约 10cm", level:"talk", fixed:true}
+    ];
+    ST.fee = {area:98.5, price:32000, order:"first", fund:60, prop:2.8, months:12, contract:98.2, measure:98.9};
+    save(); renderAll();
+    toast("已填充示例：收房倒计时 · 第 3 步现场验房 · 清单 16/24 · 3 个问题 · 费用已估算");
+  });
+  document.getElementById("btnReset").addEventListener("click", function(){
+    ST = defState();
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    document.getElementById("fLoc").value = ""; document.getElementById("fDesc").value = ""; document.getElementById("fLevel").value = "must";
+    renderAll();
+    toast("已恢复默认：所有记录已清空，从填收房通知日期开始吧");
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
