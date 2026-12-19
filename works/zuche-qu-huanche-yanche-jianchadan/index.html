@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>租车取还车验车检查单 · 豆包工作</title>
+<style>
+  :root{
+    --teal:#0D9488; --teal-d:#115E59; --teal-l:#CCFBF1; --bg:#F0FDFA; --ink:#123B38; --mute:#5F807C;
+    --line:#D5EDE8; --card:#FFFFFF; --amber:#D97706; --bad:#DC2626; --ok:#059669;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1180px; margin:0 auto; padding:22px 20px 40px;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; gap:10px;}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:800; font-size:17px;}
+  .brand .logo{width:36px; height:36px; border-radius:10px; background:var(--teal); color:#fff; display:flex; align-items:center; justify-content:center; font-size:19px;}
+  .pill{background:#fff; border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:12px; color:var(--mute); white-space:nowrap;}
+  /* HERO */
+  .hero{display:grid; grid-template-columns:1.45fr 1fr; gap:16px; margin-bottom:14px;}
+  .hero-main{background:#fff; border-radius:22px; padding:24px 26px; border:1px solid var(--line); box-shadow:0 10px 26px rgba(13,148,136,.08);}
+  .eyebrow{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
+  .tag{display:inline-block; background:var(--teal-l); color:var(--teal-d); font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px;}
+  .tag.gold{background:#FEF3C7; color:#92400E;}
+  h1{font-size:27px; line-height:1.3; letter-spacing:-.3px; margin-bottom:8px;}
+  .lead{color:#3F605D; font-size:14px; margin-bottom:14px; max-width:580px;}
+  .hero-big{font-size:42px; font-weight:900; color:var(--teal-d); letter-spacing:-1px; line-height:1.15;}
+  .hero-sub{font-size:13.5px; color:#3F605D; margin:4px 0 16px;}
+  .btn-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .btn{border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:12px; padding:9px 14px; font-size:13.5px; font-weight:700; cursor:pointer; font-family:inherit;}
+  .btn:hover{border-color:var(--teal); color:var(--teal-d);}
+  .btn.primary{background:var(--teal); border-color:var(--teal); color:#fff;}
+  .btn.primary:hover{background:#0F766E; color:#fff;}
+  .btn.dark{background:var(--teal-d); border-color:var(--teal-d); color:#fff;}
+  .btn.dark:hover{background:#0B4844; color:#fff;}
+  .hero-side{background:linear-gradient(155deg,#115E59 0%,#0D9488 60%,#14B8A6 100%); color:#fff; border-radius:22px; padding:22px 22px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 12px 26px rgba(13,148,136,.24); min-height:236px;}
+  .side-k{font-size:12px; opacity:.88; font-weight:800; letter-spacing:.5px;}
+  .side-title{font-size:19px; font-weight:900; margin:8px 0 8px;}
+  .side-list{list-style:none; margin-bottom:10px;}
+  .side-list li{font-size:13px; padding:4px 0 4px 22px; position:relative; opacity:.97;}
+  .side-list li:before{content:"⚠️"; position:absolute; left:0; top:4px; font-size:12px;}
+  .side-tags{display:flex; gap:6px; flex-wrap:wrap;}
+  .side-tag{background:rgba(255,255,255,.18); border-radius:999px; padding:4px 10px; font-size:12px; font-weight:700;}
+  /* KPI */
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px;}
+  .kpi{background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px; border-left:5px solid var(--teal);}
+  .kpi:nth-child(2){border-left-color:#6366F1;}
+  .kpi:nth-child(3){border-left-color:var(--bad);}
+  .kpi:nth-child(4){border-left-color:var(--amber);}
+  .kpi-k{font-size:12px; color:var(--mute); font-weight:700;}
+  .kpi-v{font-size:25px; font-weight:900; line-height:1.25;}
+  .kpi-s{font-size:12px; color:var(--mute);}
+  /* CARDS */
+  .card{background:#fff; border:1px solid var(--line); border-radius:20px; padding:18px 20px; margin-bottom:16px; box-shadow:0 4px 14px rgba(18,59,56,.04);}
+  .card-h{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap;}
+  .card-t{display:flex; align-items:center; gap:10px; font-size:17px; font-weight:900;}
+  .num{display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:9px; background:var(--teal); color:#fff; font-size:13px; font-weight:900; flex:none;}
+  .card-hint{font-size:12.5px; color:var(--mute);}
+  /* PHASE */
+  .phase-row{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;}
+  .ptab{border:1.5px solid var(--line); background:#fff; color:#3F605D; border-radius:999px; padding:8px 15px; font-size:13.5px; font-weight:800; cursor:pointer; font-family:inherit;}
+  .ptab:hover{border-color:var(--teal);}
+  .ptab.active{background:var(--teal); border-color:var(--teal); color:#fff;}
+  .prog-wrap{display:flex; align-items:center; gap:12px; margin-bottom:12px;}
+  .prog{flex:1; height:12px; background:#E6F7F4; border-radius:999px; overflow:hidden;}
+  .prog-fill{height:100%; background:var(--teal); border-radius:999px;}
+  .prog-info{font-size:12.5px; color:#3F605D; font-weight:700; white-space:nowrap;}
+  .grp{margin-bottom:12px; border:1px solid var(--line); border-radius:14px; overflow:hidden;}
+  .grp-h{background:#E6F7F4; padding:8px 14px; font-size:13.5px; font-weight:900; color:var(--teal-d); display:flex; justify-content:space-between; align-items:center;}
+  .grp-h small{font-weight:700; color:var(--mute); font-size:12px;}
+  .chk-row{display:flex; align-items:center; gap:10px; padding:9px 14px; border-top:1px solid #EEF7F5; flex-wrap:wrap;}
+  .chk-row.s-ok{background:#F3FCF9;}
+  .chk-row.s-bad{background:#FFF5F5;}
+  .chk-text{flex:1; min-width:220px; font-size:13.5px;}
+  .chk-row.s-bad .chk-text{color:#991B1B; font-weight:700;}
+  .chk-btns{display:flex; gap:6px; flex:none;}
+  .cbtn{border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:5px 11px; font-size:12.5px; font-weight:800; cursor:pointer; font-family:inherit; color:#3F605D;}
+  .cbtn.ok:hover{border-color:var(--ok); color:var(--ok);}
+  .cbtn.bad:hover{border-color:var(--bad); color:var(--bad);}
+  .cbtn.ok.active{background:#D1FAE5; border-color:var(--ok); color:#047857;}
+  .cbtn.bad.active{background:#FEE2E2; border-color:var(--bad); color:#B91C1C;}
+  .note-row{width:100%; padding:2px 0 2px 0;}
+  .note-row input{width:100%; border:1.5px solid #FCA5A5; background:#fff; border-radius:9px; padding:6px 10px; font-size:13px; font-family:inherit; color:#7F1D1D; outline:none;}
+  .note-row input:focus{border-color:var(--bad);}
+  /* DAMAGE */
+  .dmg-form{display:grid; grid-template-columns:1fr 1.6fr .9fr auto; gap:8px; align-items:end; background:#FFFBEB; border:1px solid #FDE68A; border-radius:14px; padding:12px; margin-bottom:12px;}
+  .fld{display:flex; flex-direction:column; gap:3px;}
+  .fld label{font-size:11.5px; font-weight:800; color:#92400E;}
+  input[type=text],input[type=number],select{border:1.5px solid var(--line); border-radius:10px; padding:8px 10px; font-size:13.5px; font-family:inherit; background:#fff; color:var(--ink); outline:none; width:100%;}
+  input:focus, select:focus{border-color:var(--teal);}
+  .dmg-item{display:flex; align-items:flex-start; gap:10px; border:1px solid #FECACA; background:#FFF7F7; border-radius:12px; padding:10px 12px; margin-bottom:8px;}
+  .dmg-tag{font-size:11.5px; font-weight:900; border-radius:999px; padding:2px 9px; white-space:nowrap; margin-top:2px;}
+  .dmg-tag.pickup{background:#CCFBF1; color:var(--teal-d);}
+  .dmg-tag.ret{background:#FEE2E2; color:#B91C1C;}
+  .dmg-body{flex:1; font-size:13.5px;}
+  .dmg-body b{font-weight:900;}
+  .link-del{border:none; background:transparent; color:#C4A5AC; font-size:12px; cursor:pointer; font-family:inherit; padding:2px 4px;}
+  .link-del:hover{color:#B91C1C;}
+  .empty-box{text-align:center; padding:20px 12px; color:var(--mute); font-size:13.5px; background:#F8FEFD; border:1px dashed var(--line); border-radius:14px;}
+  /* CALC */
+  .calc-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:12px;}
+  .cbox{background:#F8FEFD; border:1px solid var(--line); border-radius:14px; padding:10px 12px;}
+  .cbox-k{font-size:12px; color:var(--mute); font-weight:700;}
+  .cbox-v{font-size:19px; font-weight:900; line-height:1.3; color:var(--teal-d); word-break:break-all;}
+  .cbox.small .cbox-v{font-size:16px;}
+  .calc-form{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:12px;}
+  .calc-note{font-size:12.5px; color:var(--mute);}
+  /* PHOTO TIPS */
+  .angle-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px;}
+  .angle{background:#F8FEFD; border:1px solid var(--line); border-radius:14px; padding:12px; font-size:13px;}
+  .angle .an{font-size:11px; font-weight:900; color:#fff; background:var(--teal); border-radius:6px; padding:1px 7px; margin-right:6px;}
+  .angle b{display:block; font-size:13.5px; margin-bottom:2px;}
+  .tips{display:grid; grid-template-columns:repeat(2,1fr); gap:8px;}
+  .tip{font-size:13px; padding:8px 12px; background:#E6F7F4; border-radius:10px; color:var(--teal-d); font-weight:700;}
+  /* REPORT */
+  .report-box{background:#0B2E2B; color:#CCFBF1; border-radius:14px; padding:16px; font-family:"SF Mono",Menlo,Consolas,monospace; font-size:12.5px; line-height:1.75; white-space:pre-wrap; word-break:break-word; max-height:380px; overflow:auto;}
+  .foot{margin-top:22px; text-align:center; font-size:12.5px; color:var(--mute); line-height:1.9;}
+  #toastBox{position:fixed; left:50%; bottom:34px; transform:translateX(-50%); background:var(--teal-d); color:#fff; padding:11px 20px; border-radius:999px; font-size:13.5px; font-weight:700; box-shadow:0 10px 30px rgba(17,94,89,.35); opacity:0; pointer-events:none; max-width:90vw; text-align:center; z-index:99;}
+  #toastBox.on{opacity:1;}
+  @media (max-width:920px){
+    .hero{grid-template-columns:1fr;}
+    .kpis{grid-template-columns:repeat(2,1fr);}
+    .dmg-form{grid-template-columns:1fr 1fr;}
+    .calc-grid{grid-template-columns:repeat(2,1fr);}
+    .calc-form{grid-template-columns:repeat(2,1fr);}
+    .angle-grid{grid-template-columns:repeat(2,1fr);}
+    .tips{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><div class="logo">🚗</div><span>租车取还车验车检查单</span></div>
+    <div class="pill">🔒 数据只保存在本机浏览器 · 不上传服务器</div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-main">
+      <div class="eyebrow">
+        <span class="tag">豆包工作 · 租车取还车验车检查单</span>
+        <span class="tag gold">第一次租车 · 照着点不踩坑</span>
+      </div>
+      <h1>第一次租车？取车还车照着这张单子点一遍</h1>
+      <p class="lead">取车绕车 5 分钟拍全、油量里程记清楚、旧划痕一处不漏登记；还车前补油、验车、拿回验车单逐项确认。每项点「正常 / 有问题」，有问题就写备注，还车被扣钱这种事基本轮不到你。</p>
+      <div class="hero-big" id="heroBig">0 / 42 项</div>
+      <div class="hero-sub" id="heroSub">取车 0 / 29 · 还车 0 / 13 · 有问题 0 项 · 登记损伤 0 处</div>
+      <div class="btn-row">
+        <button class="btn primary" id="btnDemo" type="button" onclick="fillDemo()">✨ 填充示例</button>
+        <button class="btn" id="btnReset" type="button" onclick="resetAll()">↺ 恢复默认</button>
+        <button class="btn" id="btnCopy" type="button" onclick="copyReport()">📋 复制检查单</button>
+        <button class="btn dark" id="btnExport" type="button" onclick="downloadReport()">⬇️ 导出检查单 txt</button>
+      </div>
+    </div>
+    <aside class="hero-side">
+      <div>
+        <div class="side-k">还车时最容易被扣钱的 3 件事</div>
+        <div class="side-title">先记住，再签字</div>
+        <ul class="side-list">
+          <li>还车没拍油量 / 电量仪表盘，补油费说多少是多少</li>
+          <li>取车时旧划痕没拍照、没让店员在验车单上标注</li>
+          <li>超时还车没提前报备，直接按整天或高额小时费计</li>
+        </ul>
+      </div>
+      <div class="side-tags" id="sideTags">
+        <span class="side-tag">📸 取车先绕车拍 8 张</span>
+        <span class="side-tag">⛽ 满油取还先看合同</span>
+        <span class="side-tag">🧾 还车拿回验车单</span>
+      </div>
+    </aside>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kpi-k">取车检查</div><div class="kpi-v" id="kPick">0 / 29</div><div class="kpi-s" id="kPickS">取车检查 · 正常 0 · 有问题 0</div></div>
+    <div class="kpi"><div class="kpi-k">还车检查</div><div class="kpi-v" id="kRet">0 / 13</div><div class="kpi-s" id="kRetS">还车检查 · 正常 0 · 有问题 0</div></div>
+    <div class="kpi"><div class="kpi-k">有问题项</div><div class="kpi-v" id="kIssue">0 项</div><div class="kpi-s" id="kIssueS">标记了「有问题」的检查项</div></div>
+    <div class="kpi"><div class="kpi-k">登记损伤</div><div class="kpi-v" id="kDmg">0 处</div><div class="kpi-s" id="kDmgS">已登记损伤 / 划痕</div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">
+      <div class="card-t"><span class="num">01</span>逐项检查清单</div>
+      <div class="card-hint">点「✓ 正常」或「! 有问题」；再点一次取消。有问题的项记得写备注、拍照留证</div>
+    </div>
+    <div class="phase-row" id="phaseTabs"></div>
+    <div class="prog-wrap"><div class="prog"><div class="prog-fill" id="phaseFill" style="width:0%"></div></div><div class="prog-info" id="phaseInfo">已检查 0 / 29 项 · 正常 0 · 有问题 0</div></div>
+    <div id="phaseBox"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">
+      <div class="card-t"><span class="num">02</span>损伤 / 划痕登记</div>
+      <div class="card-hint">取车时发现的旧伤一定要登记 + 拍照 + 让店员在验车单上签字，还车时对着看</div>
+    </div>
+    <div class="dmg-form">
+      <div class="fld"><label for="dPart">损伤部位（最多 12 字）</label><input id="dPart" type="text" maxlength="12" placeholder="比如：右后门"></div>
+      <div class="fld"><label for="dDesc">损伤描述（最多 40 字）</label><input id="dDesc" type="text" maxlength="40" placeholder="比如：15cm 旧划痕，已拍照留证"></div>
+      <div class="fld"><label for="dWhen">发现时间</label><select id="dWhen"><option value="pickup">取车时已登记</option><option value="return">还车时发现</option></select></div>
+      <div class="fld"><label>&nbsp;</label><button class="btn primary" id="btnAddDmg" type="button" onclick="addDamage()">＋ 登记损伤</button></div>
+    </div>
+    <div id="dmgList"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">
+      <div class="card-t"><span class="num">03</span>里程 · 油费 · 超时费速算</div>
+      <div class="card-hint">取车时把仪表盘油量和总里程记进来，还车前一算就知道要补多少油、大概花多少钱</div>
+    </div>
+    <div class="calc-grid">
+      <div class="cbox"><div class="cbox-k">预估行驶里程</div><div class="cbox-v" id="kKm">0 km</div></div>
+      <div class="cbox"><div class="cbox-k">预估耗油</div><div class="cbox-v" id="kFuel">0 L</div></div>
+      <div class="cbox"><div class="cbox-k">预估油费</div><div class="cbox-v" id="kFuelCost">¥0.00</div></div>
+      <div class="cbox small"><div class="cbox-k">满油取还 · 还车前需补油</div><div class="cbox-v" id="kRefill">0 L / ¥0.00</div></div>
+      <div class="cbox small"><div class="cbox-k">预估总花费</div><div class="cbox-v" id="kTotal">¥0.00</div></div>
+    </div>
+    <div class="calc-form">
+      <div class="fld"><label for="cFuelPickup">取车油量 / 电量（%）</label><input id="cFuelPickup" type="number" min="0" max="100" step="1" onchange="onCalc('fuelPickup', this)"></div>
+      <div class="fld"><label for="cFuelReturn">计划还车油量 / 电量（%）</label><input id="cFuelReturn" type="number" min="0" max="100" step="1" onchange="onCalc('fuelReturn', this)"></div>
+      <div class="fld"><label for="cTank">油箱容量（升）</label><input id="cTank" type="number" min="20" max="150" step="1" onchange="onCalc('tank', this)"></div>
+      <div class="fld"><label for="cPrice">油价（元 / 升）</label><input id="cPrice" type="number" min="0" max="20" step="0.01" onchange="onCalc('price', this)"></div>
+      <div class="fld"><label for="cP100">百公里油耗（升）</label><input id="cP100" type="number" min="0" max="30" step="0.1" onchange="onCalc('p100', this)"></div>
+      <div class="fld"><label for="cKmStart">取车里程（km）</label><input id="cKmStart" type="number" min="0" max="999999" step="1" onchange="onCalc('kmStart', this)"></div>
+      <div class="fld"><label for="cKmEnd">计划还车里程（km）</label><input id="cKmEnd" type="number" min="0" max="999999" step="1" onchange="onCalc('kmEnd', this)"></div>
+      <div class="fld"><label for="cDayRent">日租金（元 / 天）</label><input id="cDayRent" type="number" min="0" max="9999" step="1" onchange="onCalc('dayRent', this)"></div>
+      <div class="fld"><label for="cDays">租车天数（1–30）</label><input id="cDays" type="number" min="1" max="30" step="1" onchange="onCalc('days', this)"></div>
+      <div class="fld"><label for="cOtHours">预计超时（小时）</label><input id="cOtHours" type="number" min="0" max="48" step="0.5" onchange="onCalc('otHours', this)"></div>
+      <div class="fld"><label for="cOtRate">超时费（元 / 小时）</label><input id="cOtRate" type="number" min="0" max="500" step="1" onchange="onCalc('otRate', this)"></div>
+    </div>
+    <div class="calc-note" id="calcLine">租金 ¥260.00 + 油费 ¥0.00 + 超时费 ¥0.00 = 预估总花费 ¥260.00（不含异地还车费、保险加购等合同外费用）</div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">
+      <div class="card-t"><span class="num">04</span>取车必拍 8 个角度 · 还车避坑提醒</div>
+      <div class="card-hint">拍照和视频是还车时最硬的证据，取车、还车都按同一套角度拍</div>
+    </div>
+    <div class="angle-grid" id="angleGrid"></div>
+    <div class="tips" id="tipsBox"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">
+      <div class="card-t"><span class="num">05</span>检查单预览</div>
+      <div class="card-hint">随勾选、损伤登记和速算实时更新，可直接复制或导出 txt 存档</div>
+    </div>
+    <pre class="report-box" id="reportBox">—</pre>
+  </section>
+
+  <div class="foot">
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    租车取还车验车检查单 · 具体费用与理赔以租车合同和门店验车单为准，本页速算仅供参考
+  </div>
+</div>
+
+<div id="toastBox"></div>
+
+<script>
+/* ================= 基础工具 ================= */
+var LS_KEY = 'w171_zuche_qu_huanche_yanche_jianchadan_v1';
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function round2(n){ return Math.round((Number(n) + 1e-9) * 100) / 100; }
+function fmtMoney(n){
+  var v = round2(n); var neg = v < 0; if (neg) v = -v;
+  var s = v.toFixed(2); var parts = s.split('.');
+  var ip = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-¥' : '¥') + ip + '.' + parts[1];
+}
+function fmtNum(n){ var v = Math.round((Number(n) + 1e-9) * 100) / 100; return String(v); }
+var _toastTimer = null;
+function toast(msg){
+  var t = document.getElementById('toastBox');
+  if (!t) return;
+  t.textContent = msg;
+  t.className = 'on';
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(function(){ t.className = ''; }, 2600);
+}
+function legacyCopy(txt){
+  var ta = document.createElement('textarea');
+  ta.value = txt; ta.setAttribute('readonly', 'readonly');
+  ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+  document.body.appendChild(ta); ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+function copyText(txt, onOk, onFail){
+  var settled = false;
+  function ok(){ if (settled) return; settled = true; if (onOk) onOk(); }
+  function fail(){ if (settled) return; settled = true; if (onFail) onFail(); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      navigator.clipboard.writeText(txt).then(ok, function(){
+        var done = false;
+        try { done = legacyCopy(txt); } catch (e) { done = false; }
+        if (done) ok(); else fail();
+      });
+      return;
+    } catch (e) {}
+  }
+  var done2 = false;
+  try { done2 = legacyCopy(txt); } catch (e2) { done2 = false; }
+  if (done2) ok(); else fail();
+}
+function downloadText(name, content){
+  var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 600);
+}
+
+/* ================= 数据：检查项 ================= */
+var GROUPS_PICKUP = [
+  { name:'A 证件与订单', items:[
+    '驾照原件 + 身份证（与订单一致、都在有效期内）',
+    '核对订单：车型、车牌、取还车时间与门店地址',
+    '押金 / 免押资格已确认（信用卡预授权或信用免押）并截图留证'
+  ]},
+  { name:'B 绕车外观（按顺序走一圈）', items:[
+    '车头：前保险杠、格栅、引擎盖（45° 俯拍）',
+    '前挡风玻璃与车顶（裂纹、石子坑、划痕）',
+    '左侧：左车门、左后视镜、左流水槽',
+    '右侧：右车门、右后视镜、右流水槽',
+    '车尾：后保险杠、后备箱盖、尾灯（45° 俯拍）',
+    '后挡风玻璃与车顶后部',
+    '四个轮毂与轮胎侧面（划痕、鼓包、裂纹）',
+    '车门下沿、门槛与底盘边角（蹲下拍）'
+  ]},
+  { name:'C 轮胎与随车工具', items:[
+    '备胎或补胎工具是否齐全（不少车没有备胎）',
+    '千斤顶、扳手、三角警示牌',
+    '反光背心、拖车钩',
+    '胎压正常（无瘪胎，仪表无胎压报警）'
+  ]},
+  { name:'D 油量 / 电量与里程', items:[
+    '拍仪表盘：油量 / 电量 + 续航 + 总里程（一张全拍清）',
+    '油量 / 电量与合同约定一致（如满油取满油还）',
+    '确认油品标号（92 / 95 号）并写进租车单',
+    '取车里程已记到下面「费用速算」里'
+  ]},
+  { name:'E 内饰与功能', items:[
+    '座椅、脚垫、顶棚无烟烫、无大片污渍',
+    '空调制冷 / 制热、雨刮、灯光、喇叭、车窗升降',
+    '仪表盘无故障灯（发动机、ABS、胎压、机油）',
+    '蓝牙 / CarPlay / 车载导航可用',
+    '后备箱、遮物帘、随车收纳完好',
+    '钥匙数量（通常 2 把）与遥控是否正常'
+  ]},
+  { name:'F 保险与应急', items:[
+    '保险方案已确认（交强险 + 三者险 + 车损险 / 不计免赔）',
+    '存下门店 24 小时救援电话与门店定位',
+    '清楚事故处理流程：先拍照 → 报警 / 报保险 → 通知门店',
+    '确认还车要求：满油？清洁费标准？能否延迟还车？'
+  ]}
+];
+var GROUPS_RETURN = [
+  { name:'A 还车前准备', items:[
+    '油量 / 电量补回取车水平（保留加油小票或充电截图）',
+    '车内垃圾清空、座椅复位、脚垫归位',
+    '按合同要求洗车或确认不会收清洁费',
+    '行李与随身物品：后备箱、手套箱、座椅缝隙、门板兜'
+  ]},
+  { name:'B 还车现场', items:[
+    '拍还车时仪表盘（油量 / 电量 + 总里程）',
+    '按取车同角度绕车拍一圈照片或 30 秒视频',
+    '对照取车照片，确认旧划痕没有被扩大、没有新增',
+    '和工作人员一起验车，并在《验车单》上签字确认',
+    '确认还车时间是否超出约定（超时费提前沟通）'
+  ]},
+  { name:'C 结算与凭证', items:[
+    '确认押金退还时间与预授权解冻时间',
+    '确认违章押金金额与违章查询方式',
+    '拿回押金收据 / 电子还车单，并截图保存',
+    '核对费用明细：油费、超时费、异地还车费、清洁费'
+  ]}
+];
+var CHECK = {};   /* id -> {id, phase, group, text} */
+var PHASES = ['pickup', 'return'];
+var PHASE_LABEL = { pickup:'取车检查', 'return':'还车检查' };
+(function buildCheck(){
+  var n = 0;
+  for (var i = 0; i < GROUPS_PICKUP.length; i++) {
+    for (var j = 0; j < GROUPS_PICKUP[i].items.length; j++) {
+      n++; var id = 'pk' + n;
+      CHECK[id] = { id:id, phase:'pickup', group:GROUPS_PICKUP[i].name, text:GROUPS_PICKUP[i].items[j] };
+    }
+  }
+  n = 0;
+  for (var a = 0; a < GROUPS_RETURN.length; a++) {
+    for (var b = 0; b < GROUPS_RETURN[a].items.length; b++) {
+      n++; var id2 = 'rt' + n;
+      CHECK[id2] = { id:id2, phase:'return', group:GROUPS_RETURN[a].name, text:GROUPS_RETURN[a].items[b] };
+    }
+  }
+})();
+var PHASE_IDS = { pickup:[], 'return':[] };
+(function(){
+  var keys = Object.keys(CHECK);
+  for (var i = 0; i < keys.length; i++) PHASE_IDS[CHECK[keys[i]].phase].push(keys[i]);
+})();
+var COUNT_PICK = PHASE_IDS.pickup.length;   /* 29 */
+var COUNT_RET = PHASE_IDS['return'].length; /* 13 */
+var COUNT_ALL = COUNT_PICK + COUNT_RET;      /* 42 */
+
+/* ================= 数据：计算默认 & 拍照角度 & 避坑 ================= */
+var CALC_RANGE = {
+  fuelPickup:[0, 100, true], fuelReturn:[0, 100, true], tank:[20, 150, false], price:[0, 20, false],
+  p100:[0, 30, false], kmStart:[0, 999999, true], kmEnd:[0, 999999, true], dayRent:[0, 9999, false],
+  days:[1, 30, true], otHours:[0, 48, false], otRate:[0, 500, false]
+};
+var CALC_DEFAULT = { fuelPickup:100, fuelReturn:100, tank:50, price:7.8, p100:7.5, kmStart:0, kmEnd:0, dayRent:260, days:1, otHours:0, otRate:60 };
+var CALC_FIELDS = ['fuelPickup','fuelReturn','tank','price','p100','kmStart','kmEnd','dayRent','days','otHours','otRate'];
+var CALC_MSG = {
+  fuelPickup:'取车油量请填 0–100 之间的整数（%）', fuelReturn:'还车油量请填 0–100 之间的整数（%）',
+  tank:'油箱容量请填 20–150 之间的数字（升）', price:'油价请填 0–20 之间的数字（元/升）',
+  p100:'百公里油耗请填 0–30 之间的数字（升）', kmStart:'取车里程请填 0–999999 之间的整数（km）',
+  kmEnd:'还车里程请填 0–999999 之间的整数（km）', dayRent:'日租金请填 0–9999 之间的数字（元）',
+  days:'租车天数请填 1–30 之间的整数', otHours:'预计超时请填 0–48 之间的数字（小时）', otRate:'超时费标准请填 0–500 之间的数字（元/小时）'
+};
+var ANGLES = [
+  { n:'01', t:'车头 45° 俯拍', d:'前保险杠、格栅、引擎盖，蹲低一点把边角拍全' },
+  { n:'02', t:'前挡 + 车顶', d:'挡风玻璃裂纹、石子坑，车顶划痕一起拍' },
+  { n:'03', t:'左侧车身', d:'左前后门、后视镜、门槛，平行拍' },
+  { n:'04', t:'右侧车身', d:'右前后门、后视镜、门槛，平行拍' },
+  { n:'05', t:'车尾 45° 俯拍', d:'后保险杠、后备箱盖、尾灯' },
+  { n:'06', t:'四个轮毂近照', d:'每个轮毂和轮胎侧面各拍一张' },
+  { n:'07', t:'内饰 + 后备箱', d:'座椅、顶棚、后备箱与随车工具' },
+  { n:'08', t:'仪表盘特写', d:'油量 / 电量、续航、总里程要一张拍清' }
+];
+var TIPS = [
+  '① 取车先别急着开走：绕车一圈拍视频 + 8 张照片，再签验车单',
+  '② 旧划痕当场指给店员看，要求写进验车单并双方签字',
+  '③ 仪表盘油量、电量、总里程取车和还车各拍一张，带时间水印更稳',
+  '④ 满油取还：还车前加满并留小票；预付油费则尽量把油用到接近取车量',
+  '⑤ 还车验完车再走，拿回验车单 / 电子还车单，确认押金解冻时间',
+  '⑥ 事故或剐蹭：先拍照保留现场，再报保险和门店，别私下挪车私了'
+];
+
+/* ================= 状态 ================= */
+function defaultState(){
+  return { v:1, phase:'pickup', checks:{}, damages:[], calc:JSON.parse(JSON.stringify(CALC_DEFAULT)), dseq:0 };
+}
+var ST = defaultState();
+
+function clampCalc(key, raw){
+  var rg = CALC_RANGE[key]; if (!rg) return CALC_DEFAULT[key];
+  var n = Number(raw);
+  if (!isFinite(n)) return CALC_DEFAULT[key];
+  if (rg[2]) n = Math.round(n);
+  else n = Math.round(n * 100) / 100;
+  if (n < rg[0]) n = rg[0]; if (n > rg[1]) n = rg[1];
+  return n;
+}
+function normalize(){
+  var d = defaultState();
+  if (!ST || typeof ST !== 'object' || ST.v !== 1) ST = d;
+  var out = d;
+  if (ST.phase === 'pickup' || ST.phase === 'return') out.phase = ST.phase;
+  var checks = {};
+  if (ST.checks && typeof ST.checks === 'object') {
+    for (var i = 0; i < PHASE_IDS.pickup.length; i++) { var k = PHASE_IDS.pickup[i]; var c = ST.checks[k]; if (c && (c.s === 1 || c.s === 2)) checks[k] = { s:c.s, n: (typeof c.n === 'string') ? c.n.slice(0, 40) : '' }; }
+    for (var j = 0; j < PHASE_IDS['return'].length; j++) { var k2 = PHASE_IDS['return'][j]; var c2 = ST.checks[k2]; if (c2 && (c2.s === 1 || c2.s === 2)) checks[k2] = { s:c2.s, n: (typeof c2.n === 'string') ? c2.n.slice(0, 40) : '' }; }
+  }
+  out.checks = checks;
+  var dmgs = [], seen = {}, maxD = 0;
+  if (Object.prototype.toString.call(ST.damages) === '[object Array]') {
+    for (var a = 0; a < ST.damages.length && dmgs.length < 40; a++) {
+      var g = ST.damages[a]; if (!g || typeof g !== 'object') continue;
+      var part = (typeof g.part === 'string') ? g.part.slice(0, 12) : '';
+      var desc = (typeof g.desc === 'string') ? g.desc.slice(0, 40) : '';
+      if (!part.trim() || !desc.trim()) continue;
+      var did = (typeof g.id === 'string' && /^d\d+$/.test(g.id) && !seen[g.id]) ? g.id : null;
+      if (!did) { var q = 1; while (seen['d' + q]) q++; did = 'd' + q; }
+      seen[did] = 1;
+      var dn = parseInt(did.slice(1), 10) || 0; if (dn > maxD) maxD = dn;
+      dmgs.push({ id:did, part:part, desc:desc, when: g.when === 'return' ? 'return' : 'pickup' });
+    }
+  }
+  out.damages = dmgs;
+  out.dseq = Math.max((typeof ST.dseq === 'number' && isFinite(ST.dseq) && ST.dseq > 0) ? Math.floor(ST.dseq) : 0, maxD);
+  var calc = {};
+  var src = (ST.calc && typeof ST.calc === 'object') ? ST.calc : {};
+  for (var m = 0; m < CALC_FIELDS.length; m++) { var key = CALC_FIELDS[m]; calc[key] = (src[key] === undefined || src[key] === null || src[key] === '') ? CALC_DEFAULT[key] : clampCalc(key, src[key]); }
+  out.calc = calc;
+  ST = out;
+}
+function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {} }
+function chkOf(id){ return CHECK[id] ? (ST.checks[id] || { s:0, n:'' }) : { s:0, n:'' }; }
+
+/* ================= 计算 ================= */
+function phaseStats(phase){
+  var ids = PHASE_IDS[phase], done = 0, ok = 0, bad = 0;
+  for (var i = 0; i < ids.length; i++) {
+    var c = ST.checks[ids[i]];
+    if (!c || !c.s) continue;
+    done++;
+    if (c.s === 1) ok++; else bad++;
+  }
+  return { total:ids.length, done:done, ok:ok, bad:bad, left:ids.length - done };
+}
+function allStats(){
+  var p = phaseStats('pickup'), r = phaseStats('return');
+  return { p:p, r:r, done:p.done + r.done, total:COUNT_ALL, bad:p.bad + r.bad, dmg:ST.damages.length };
+}
+function computeCalc(){
+  var c = ST.calc;
+  var km = Math.max(0, c.kmEnd - c.kmStart);
+  var liters = round2(km * c.p100 / 100);
+  var fuelCost = round2(liters * c.price);
+  var refillL = round2(Math.max(0, c.tank * (c.fuelPickup - c.fuelReturn) / 100));
+  var refillCost = round2(refillL * c.price);
+  var overtimeCost = round2(c.otHours * c.otRate);
+  var rentCost = round2(c.dayRent * c.days);
+  var total = round2(rentCost + fuelCost + overtimeCost);
+  return { km:km, liters:liters, fuelCost:fuelCost, refillL:refillL, refillCost:refillCost, overtimeCost:overtimeCost, rentCost:rentCost, total:total };
+}
+
+/* ================= 渲染 ================= */
+function syncForm(){
+  for (var i = 0; i < CALC_FIELDS.length; i++) {
+    var key = CALC_FIELDS[i]; var el = document.getElementById('c' + key.charAt(0).toUpperCase() + key.slice(1));
+    if (el) el.value = String(ST.calc[key]);
+  }
+}
+function renderHero(){
+  var a = allStats();
+  document.getElementById('heroBig').textContent = a.done + ' / ' + a.total + ' 项';
+  document.getElementById('heroSub').textContent = '取车 ' + a.p.done + ' / ' + a.p.total + ' · 还车 ' + a.r.done + ' / ' + a.r.total + ' · 有问题 ' + a.bad + ' 项 · 登记损伤 ' + a.dmg + ' 处';
+  document.getElementById('kPick').textContent = a.p.done + ' / ' + a.p.total;
+  document.getElementById('kPickS').textContent = '取车检查 · 正常 ' + a.p.ok + ' · 有问题 ' + a.p.bad;
+  document.getElementById('kRet').textContent = a.r.done + ' / ' + a.r.total;
+  document.getElementById('kRetS').textContent = '还车检查 · 正常 ' + a.r.ok + ' · 有问题 ' + a.r.bad;
+  document.getElementById('kIssue').textContent = a.bad + ' 项';
+  document.getElementById('kDmg').textContent = a.dmg + ' 处';
+}
+function renderPhaseTabs(){
+  var p = phaseStats('pickup'), r = phaseStats('return');
+  var h = '';
+  h += '<button type="button" class="ptab' + (ST.phase === 'pickup' ? ' active' : '') + '" id="btnPhase_pickup" onclick="setPhase(\'pickup\')">🚗 取车检查 · 已查 ' + p.done + '/' + p.total + '</button>';
+  h += '<button type="button" class="ptab' + (ST.phase === 'return' ? ' active' : '') + '" id="btnPhase_return" onclick="setPhase(\'return\')">🔁 还车检查 · 已查 ' + r.done + '/' + r.total + '</button>';
+  document.getElementById('phaseTabs').innerHTML = h;
+}
+function renderPhase(){
+  var phase = ST.phase;
+  var st = phaseStats(phase);
+  document.getElementById('phaseFill').style.width = Math.round(st.done / st.total * 100) + '%';
+  document.getElementById('phaseInfo').textContent = '已检查 ' + st.done + ' / ' + st.total + ' 项 · 正常 ' + st.ok + ' · 有问题 ' + st.bad;
+  var groups = phase === 'pickup' ? GROUPS_PICKUP : GROUPS_RETURN;
+  var prefix = phase === 'pickup' ? 'pk' : 'rt';
+  var gflat = []; for (var g = 0; g < groups.length; g++) for (var t = 0; t < groups[g].items.length; t++) gflat.push({ group:groups[g].name, text:groups[g].items[t] });
+  var h = '', n = 0;
+  for (var i = 0; i < groups.length; i++) {
+    var grp = groups[i], gDone = 0, gBad = 0;
+    var rowsHtml = '';
+    for (var j = 0; j < grp.items.length; j++) {
+      n++; var id = prefix + n; var c = chkOf(id);
+      if (c.s) gDone++; if (c.s === 2) gBad++;
+      var cls = 'chk-row' + (c.s === 1 ? ' s-ok' : (c.s === 2 ? ' s-bad' : ''));
+      rowsHtml += '<div class="' + cls + '" id="item_' + id + '"><span class="chk-text">' + esc(grp.items[j]) + '</span>'
+        + '<div class="chk-btns"><button type="button" class="cbtn ok' + (c.s === 1 ? ' active' : '') + '" id="btnOk_' + id + '" onclick="setCheck(\'' + id + '\',1)">✓ 正常</button>'
+        + '<button type="button" class="cbtn bad' + (c.s === 2 ? ' active' : '') + '" id="btnIssue_' + id + '" onclick="setCheck(\'' + id + '\',2)">! 有问题</button></div>';
+      if (c.s === 2) {
+        rowsHtml += '<div class="note-row"><input type="text" id="note_' + id + '" maxlength="40" placeholder="备注：损伤位置 / 店员怎么说的（最多 40 字）" value="' + esc(c.n) + '" oninput="onNote(\'' + id + '\', this.value)"></div>';
+      }
+      rowsHtml += '</div>';
+    }
+    h += '<div class="grp"><div class="grp-h"><span>' + esc(grp.name) + '</span><small>已查 ' + gDone + ' / ' + grp.items.length + (gBad ? ' · 有问题 ' + gBad : '') + '</small></div>' + rowsHtml + '</div>';
+  }
+  document.getElementById('phaseBox').innerHTML = h;
+}
+function renderDamages(){
+  var box = document.getElementById('dmgList');
+  if (!ST.damages.length) {
+    box.innerHTML = '<div class="empty-box">🔍 还没有登记损伤 · 取车时发现旧划痕，马上在上面登记 + 拍照</div>';
+    return;
+  }
+  var h = '';
+  for (var i = 0; i < ST.damages.length; i++) {
+    var g = ST.damages[i];
+    var tg = g.when === 'pickup' ? '<span class="dmg-tag pickup">取车已登记 · 免责</span>' : '<span class="dmg-tag ret">还车时发现</span>';
+    h += '<div class="dmg-item" id="dmg_' + g.id + '">' + tg + '<div class="dmg-body"><b>' + esc(g.part) + '</b>：' + esc(g.desc) + '</div><button type="button" class="link-del" id="btnDelDmg_' + g.id + '" onclick="delDamage(\'' + g.id + '\')">删除</button></div>';
+  }
+  box.innerHTML = h;
+}
+function renderCalc(){
+  var r = computeCalc();
+  document.getElementById('kKm').textContent = fmtNum(r.km) + ' km';
+  document.getElementById('kFuel').textContent = fmtNum(r.liters) + ' L';
+  document.getElementById('kFuelCost').textContent = fmtMoney(r.fuelCost);
+  document.getElementById('kRefill').textContent = fmtNum(r.refillL) + ' L / ' + fmtMoney(r.refillCost);
+  document.getElementById('kTotal').textContent = fmtMoney(r.total);
+  document.getElementById('calcLine').textContent = '租金 ' + fmtMoney(r.rentCost) + '（' + fmtMoney(ST.calc.dayRent) + '/天 × ' + ST.calc.days + ' 天） + 油费 ' + fmtMoney(r.fuelCost) + ' + 超时费 ' + fmtMoney(r.overtimeCost) + '（' + fmtNum(ST.calc.otHours) + ' 小时 × ' + fmtMoney(ST.calc.otRate) + '/小时） = 预估总花费 ' + fmtMoney(r.total) + '（不含异地还车费、保险加购等合同外费用）';
+}
+function renderStatic(){
+  var h = '';
+  for (var i = 0; i < ANGLES.length; i++) h += '<div class="angle" id="angle_' + (i + 1) + '"><b><span class="an">' + ANGLES[i].n + '</span>' + esc(ANGLES[i].t) + '</b>' + esc(ANGLES[i].d) + '</div>';
+  document.getElementById('angleGrid').innerHTML = h;
+  var t = '';
+  for (var j = 0; j < TIPS.length; j++) t += '<div class="tip" id="tip_' + j + '">' + esc(TIPS[j]) + '</div>';
+  document.getElementById('tipsBox').innerHTML = t;
+}
+function renderReport(){
+  var box = document.getElementById('reportBox');
+  if (box) box.textContent = buildReport();
+}
+function renderAll(){
+  syncForm();
+  renderHero();
+  renderPhaseTabs();
+  renderPhase();
+  renderDamages();
+  renderCalc();
+  renderStatic();
+  renderReport();
+}
+
+/* ================= 交互 ================= */
+function setPhase(ph){
+  if (ph !== 'pickup' && ph !== 'return') return;
+  ST.phase = ph; save(); renderAll();
+}
+function setCheck(id, val){
+  if (!CHECK[id]) return;
+  var cur = ST.checks[id] || { s:0, n:'' };
+  var ns = (cur.s === val) ? 0 : val;
+  if (ns === 0) { delete ST.checks[id]; }
+  else { ST.checks[id] = { s:ns, n: cur.n || '' }; }
+  save(); renderAll();
+  if (ns === 2) toast('已标记为「有问题」· 记得拍照 + 让店员在验车单上签字');
+  else if (ns === 1 && val === 1 && cur.s === 2) toast('已改为「正常」· 记得把备注和照片也处理掉');
+}
+function onNote(id, v){
+  if (!CHECK[id]) return;
+  var cur = ST.checks[id]; if (!cur) return;
+  cur.n = String(v == null ? '' : v).slice(0, 40);
+  save(); renderReport();
+}
+function addDamage(){
+  var pe = document.getElementById('dPart'), de = document.getElementById('dDesc'), we = document.getElementById('dWhen');
+  var part = String(pe.value || '').slice(0, 12);
+  if (!part.trim()) { toast('请填写损伤部位（如 前保险杠，最多 12 字）'); return; }
+  var desc = String(de.value || '').slice(0, 40);
+  if (!desc.trim()) { toast('请描述一下损伤情况（最多 40 字）'); return; }
+  var when = we.value === 'return' ? 'return' : 'pickup';
+  ST.dseq++;
+  var id = 'd' + ST.dseq;
+  ST.damages.push({ id:id, part:part.trim(), desc:desc.trim(), when:when });
+  save(); renderAll();
+  pe.value = ''; de.value = ''; we.value = 'pickup';
+  toast('已登记损伤：' + part.trim() + ' · ' + desc.trim() + (when === 'pickup' ? '（取车时已登记，还车免责）' : '（还车时发现）'));
+}
+function delDamage(id){
+  var idx = -1;
+  for (var i = 0; i < ST.damages.length; i++) if (ST.damages[i].id === id) idx = i;
+  if (idx < 0) return;
+  var nm = ST.damages[idx].part;
+  ST.damages.splice(idx, 1);
+  save(); renderAll();
+  toast('已删除损伤记录「' + nm + '」');
+}
+function onCalc(key, fe){
+  if (!CALC_RANGE[key]) return;
+  var raw = String(fe.value == null ? '' : fe.value).trim();
+  var n = raw === '' ? NaN : Number(raw);
+  var rg = CALC_RANGE[key];
+  var bad = !isFinite(n) || n < rg[0] || n > rg[1] || (rg[2] && Math.round(n) !== n);
+  if (bad) {
+    toast(CALC_MSG[key] || '请输入有效数字');
+    fe.value = String(ST.calc[key]);
+    return;
+  }
+  ST.calc[key] = rg[2] ? Math.round(n) : Math.round(n * 100) / 100;
+  save(); renderAll();
+}
+
+/* ================= 示例 / 重置 ================= */
+function fillDemo(){
+  var checks = {};
+  for (var i = 1; i <= COUNT_PICK; i++) checks['pk' + i] = { s:1, n:'' };
+  checks['pk5'] = { s:2, n:'挡风玻璃右下角有个小石子坑，已让店员在验车单上标注' };
+  checks['pk7'] = { s:2, n:'右后门有一条 15cm 旧划痕，已拍照并签字确认' };
+  checks['rt1'] = { s:1, n:'' };
+  checks['rt2'] = { s:1, n:'' };
+  checks['rt3'] = { s:1, n:'' };
+  ST = {
+    v:1, phase:'pickup', checks:checks,
+    damages:[
+      { id:'d1', part:'前挡风玻璃', desc:'右下角小石子坑约 5mm，店员已签字', when:'pickup' },
+      { id:'d2', part:'右后门', desc:'15cm 旧划痕，已拍照留证', when:'pickup' }
+    ],
+    calc:{ fuelPickup:100, fuelReturn:60, tank:50, price:7.8, p100:7.5, kmStart:12000, kmEnd:12480, dayRent:260, days:3, otHours:2, otRate:60 },
+    dseq:2
+  };
+  normalize(); save(); renderAll();
+  toast('已填充示例：取车 29 / 29 项（有问题 2 项）· 损伤 2 处 · 预估总花费 ¥1,180.80');
+}
+function resetAll(){
+  ST = defaultState();
+  save(); renderAll();
+  toast('已恢复默认：检查项全部清空 · 损伤 0 处');
+}
+
+/* ================= 报告 ================= */
+function markOf(c){ return c && c.s === 1 ? '✓' : (c && c.s === 2 ? '!' : ' '); }
+function buildReport(){
+  var a = allStats();
+  var r = computeCalc();
+  var L = [];
+  L.push('🚗 租车取还车验车检查单（豆包工作）');
+  L.push('生成日期：' + todayStr());
+  L.push('');
+  L.push('■ 一、检查进度');
+  L.push('· 取车检查：已查 ' + a.p.done + ' / ' + a.p.total + ' 项（正常 ' + a.p.ok + ' · 有问题 ' + a.p.bad + '）');
+  L.push('· 还车检查：已查 ' + a.r.done + ' / ' + a.r.total + ' 项（正常 ' + a.r.ok + ' · 有问题 ' + a.r.bad + '）');
+  L.push('· 登记损伤 / 划痕：' + a.dmg + ' 处');
+  L.push('');
+  var phases = ['pickup', 'return'];
+  var secTitles = { pickup:'■ 二、取车检查清单', 'return':'■ 三、还车检查清单' };
+  for (var p = 0; p < phases.length; p++) {
+    var ph = phases[p], st = phaseStats(ph);
+    var groups = ph === 'pickup' ? GROUPS_PICKUP : GROUPS_RETURN;
+    var prefix = ph === 'pickup' ? 'pk' : 'rt';
+    L.push(secTitles[ph] + '（未查 ' + st.left + ' / ' + st.total + ' 项）');
+    var n = 0;
+    for (var g = 0; g < groups.length; g++) {
+      L.push('【' + groups[g].name + '】');
+      for (var t = 0; t < groups[g].items.length; t++) {
+        n++; var id = prefix + n; var c = chkOf(id);
+        var line = '· [' + markOf(c) + '] ' + groups[g].items[t];
+        if (c.s === 2) line += '（备注：' + (c.n && c.n.trim() ? c.n.trim() : '未填写') + '）';
+        L.push(line);
+      }
+    }
+    L.push('');
+  }
+  L.push('■ 四、损伤 / 划痕登记（' + a.dmg + ' 处）');
+  if (!ST.damages.length) L.push('· 暂无登记 · 取车发现旧伤请当场拍照 + 让店员写进验车单');
+  else {
+    for (var d = 0; d < ST.damages.length; d++) {
+      var dm = ST.damages[d];
+      L.push('· ' + dm.part + '：' + dm.desc + (dm.when === 'pickup' ? '（取车时已登记，还车免责）' : '（还车时发现）'));
+    }
+  }
+  L.push('');
+  L.push('■ 五、费用速算（预估）');
+  L.push('· 行驶里程 ' + fmtNum(r.km) + ' km · 耗油 ' + fmtNum(r.liters) + ' L · 油费 ' + fmtMoney(r.fuelCost) + '（' + ST.calc.p100 + ' L/100km × ' + fmtMoney(ST.calc.price) + '/L）');
+  L.push('· 租金 ' + fmtMoney(r.rentCost) + '（' + fmtMoney(ST.calc.dayRent) + '/天 × ' + ST.calc.days + ' 天） · 超时费 ' + fmtMoney(r.overtimeCost) + '（' + fmtNum(ST.calc.otHours) + ' 小时 × ' + fmtMoney(ST.calc.otRate) + '/小时）');
+  L.push('· 取车 ' + ST.calc.fuelPickup + '% → 还车 ' + ST.calc.fuelReturn + '%：满油取还时还车前需补油 ' + fmtNum(r.refillL) + ' L（约 ' + fmtMoney(r.refillCost) + '）');
+  L.push('· 预估总花费 ' + fmtMoney(r.total) + '（不含异地还车费、保险加购等合同外费用）');
+  L.push('');
+  L.push('■ 六、取车必拍 8 个角度');
+  for (var i = 0; i < ANGLES.length; i++) L.push('· ' + ANGLES[i].n + ' ' + ANGLES[i].t + '：' + ANGLES[i].d);
+  L.push('');
+  L.push('■ 七、还车避坑提醒');
+  for (var k = 0; k < TIPS.length; k++) L.push(TIPS[k]);
+  L.push('');
+  L.push('——————');
+  L.push('本检查单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function copyReport(){
+  copyText(buildReport(), function(){
+    toast('验车检查单已复制 ✓ 可直接粘贴到微信或备忘录');
+  }, function(){
+    toast('复制失败，请改用「导出验车检查单 txt」');
+  });
+}
+function downloadReport(){
+  var a = allStats();
+  var name = '租车验车检查单_' + todayStr() + '.txt';
+  downloadText(name, buildReport());
+  toast('已导出验车检查单 txt（已查 ' + a.done + ' / ' + a.total + ' 项 · 有问题 ' + a.bad + ' 项）');
+}
+
+/* ================= 初始化 ================= */
+function init(){
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (raw) { ST = JSON.parse(raw); } else { ST = defaultState(); }
+  } catch (e) { ST = defaultState(); }
+  normalize();
+  syncForm();
+  save();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
