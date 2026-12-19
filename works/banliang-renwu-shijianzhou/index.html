@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>伴娘任务时间轴 · 用豆包工作搭的伴娘伴郎婚礼任务清单</title>
+<style>
+:root{--purple:#7c6bc4;--purple2:#9d8fd6;--deep:#4a3d86;--ink:#33304a;--sub:#8a86a0;--line:#e9e3f4;--bg:#f6f2fb;--cream:#fdfbf6;--rose:#d98fa8}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#f3ecfa 0%,#faf6f0 55%,#f6f2fb 100%);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+.page{max-width:1180px;margin:0 auto;padding:22px 18px 10px}
+.hero{background:linear-gradient(135deg,#5b4aa6 0%,#7c6bc4 55%,#a99bde 100%);color:#fff;border-radius:24px;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:0 14px 30px rgba(91,74,166,.22)}
+.heroL{display:flex;align-items:center;gap:18px;min-width:260px;flex:1}
+.heroIcon{width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;font-size:32px;flex:none}
+.hero h1{font-size:26px;margin:0;letter-spacing:.4px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);padding:3px 11px;border-radius:999px;font-size:12px;font-weight:500}
+.tagline{margin:6px 0 0;font-size:13.5px;color:rgba(255,255,255,.85)}
+.heroBtns{display:flex;gap:10px;flex-wrap:wrap}
+#btnDemo{background:#fff7ef;color:#5b4aa6;font-weight:800;padding:12px 22px;border-radius:14px;border:none;cursor:pointer;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.16);font-family:inherit}
+#btnDemo:hover{background:#fff}
+.btnGhost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4);padding:12px 18px;border-radius:14px;cursor:pointer;font-size:14px;font-family:inherit}
+.btnGhost:hover{background:rgba(255,255,255,.2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.kpi{background:var(--cream);border-radius:18px;padding:15px 18px;box-shadow:0 6px 16px rgba(91,74,166,.07);border-top:3px solid #e2daf4}
+.kpi .lb{font-size:12.5px;color:var(--sub);font-weight:600;letter-spacing:.3px}
+.kpi .val{font-size:29px;font-weight:800;color:var(--deep);margin-top:4px;line-height:1.2}
+.kpi .val .unit{font-size:13px;font-weight:600;color:var(--sub);margin-left:4px}
+.grid{display:grid;grid-template-columns:1.35fr .65fr;gap:16px;margin-top:16px;align-items:start}
+.card{background:var(--cream);border-radius:20px;padding:20px 22px;box-shadow:0 6px 18px rgba(91,74,166,.07);border:1px solid #f0eaf8}
+.cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cardHead h2{font-size:17px;margin:0;color:var(--deep);letter-spacing:.3px}
+.tag{font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:999px;background:#ebe5f8;color:var(--purple);letter-spacing:.3px}
+.tag.rose{background:#fbe9ee;color:#b0587a}
+.frmRow{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:8px}
+.frmF label{display:block;font-size:12px;color:var(--sub);font-weight:700;margin-bottom:4px}
+.frmF input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#faf8fd;font-family:inherit;color:var(--ink);font-weight:600}
+.frmF input:focus{outline:none;border-color:var(--purple2);background:#fff}
+.cdChip{display:inline-flex;align-items:center;gap:6px;background:#efe9fb;color:#5b4aa6;font-weight:800;font-size:13px;padding:5px 13px;border-radius:999px;margin-top:10px}
+.cdChip.hot{background:#fde9ef;color:#b0587a}
+.secHead{display:flex;align-items:center;gap:8px;margin:18px 0 6px}
+.secIco{width:28px;height:28px;border-radius:9px;background:#ebe5f8;display:grid;place-items:center;font-size:15px;flex:none}
+.secName{font-weight:800;font-size:15.5px;color:#5b4aa6;letter-spacing:.3px}
+.secCnt{margin-left:auto;font-size:12px;font-weight:700;color:#8a86a0;background:#f3effa;padding:2px 10px;border-radius:999px}
+.secCnt.done{background:#e4f4e6;color:#3f7d4c}
+.tlNode{display:grid;grid-template-columns:72px 22px 1fr;gap:8px;align-items:stretch}
+.tlTime{text-align:right;font-weight:800;font-size:14px;color:#6a5ab5;padding-top:14px;letter-spacing:.3px}
+.tlDot{position:relative;display:flex;justify-content:center;padding-top:16px}
+.tlDot::before{content:'';position:absolute;top:0;bottom:-4px;left:50%;margin-left:-1px;width:2px;background:#e3dcf3}
+.tlDot i{width:13px;height:13px;border-radius:50%;background:var(--purple);border:2.5px solid var(--cream);box-shadow:0 0 0 2px #cfc5ec;z-index:1;margin-top:2px}
+.tlDot.soft i{background:#fff;box-shadow:0 0 0 2px #cfc5ec}
+.tlCard{background:#fff;border:1px solid #ece6f7;border-radius:14px;padding:8px 12px 9px;margin-bottom:12px;box-shadow:0 3px 10px rgba(91,74,166,.05)}
+.tlSub{font-size:12px;font-weight:800;color:#a09ac0;letter-spacing:.4px;padding:2px 0 3px}
+.tk{display:flex;align-items:center;gap:9px;padding:5px 0;border-top:1px dashed #f0ebf8}
+.tk:first-of-type{border-top:none}
+.tk .box{width:20px;height:20px;border-radius:7px;border:1.5px solid #c2b8e4;background:#fff;display:grid;place-items:center;flex:none;cursor:pointer;color:transparent;font-size:12px;font-weight:800}
+.tk.on .box{background:var(--purple);border-color:var(--purple);color:#fff}
+.tkTxt{flex:1;font-size:13.6px;color:#3a3652;line-height:1.55}
+.tk.on .tkTxt{color:#a8a3bd;text-decoration:line-through;text-decoration-color:#cfc9e3}
+.whoBtn{border:none;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;letter-spacing:.2px}
+.w0{background:#f9e3ec;color:#b0587a}
+.w1{background:#e2f0f6;color:#2c6f8f}
+.w2{background:#efe5fb;color:#6a4fb8}
+.w3{background:#e5efe2;color:#4a7a4a}
+.w4{background:#f6ead9;color:#9a6a1c}
+.whoTip{font-size:12px;color:#9d98b3;margin-top:6px;line-height:1.6}
+/* right column */
+.ctRow{display:grid;grid-template-columns:68px .72fr 1.5fr 26px;gap:6px;align-items:center;margin-top:7px}
+.ctRow input{padding:7px 8px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#faf8fd;font-family:inherit;color:var(--ink);width:100%;min-width:0}
+.ctRow input:focus{outline:none;border-color:var(--purple2);background:#fff}
+.ctRow input.ctR{font-weight:700;color:#5b4aa6}
+.ctX{border:none;background:#f3effa;color:#9a94b5;border-radius:8px;width:26px;height:28px;cursor:pointer;font-size:15px;line-height:1;font-family:inherit}
+.ctX:hover{background:#fbe3e9;color:#b0587a}
+.btnAdd{margin-top:10px;width:100%;border:1px dashed #c9bdea;background:#faf7fe;color:#6a5ab5;border-radius:11px;padding:9px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit}
+.btnAdd:hover{background:#f1ebfc}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pill{background:#efeaf9;color:#5b4aa6;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700}
+.pill.zero{background:#f2f2f4;color:#9a9ab0}
+.remCard{margin-top:16px}
+.remList{margin:0;padding:0;list-style:none}
+.remList li{display:flex;gap:9px;padding:8px 0;border-top:1px dashed #ece5f5;font-size:13.2px;color:#4c4866;line-height:1.6}
+.remList li:first-child{border-top:none}
+.remList b{flex:none}
+.foot{text-align:center;color:#9591ab;font-size:13px;padding:22px 0 10px;line-height:1.9}
+.foot b{color:var(--purple)}
+@media(max-width:920px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+  .frmRow{grid-template-columns:1fr}
+  .tlNode{grid-template-columns:58px 18px 1fr;gap:6px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="heroL">
+      <div class="heroIcon">🎀</div>
+      <div>
+        <h1>伴娘任务时间轴 <span class="badge">本页由 豆包工作 制作</span></h1>
+        <p class="tagline">从婚前到当天，每个时间点该做什么、谁负责，一条线看清楚 · 本页由 豆包工作 制作，点开就能用</p>
+      </div>
+    </div>
+    <div class="heroBtns">
+      <button id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btnGhost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="lb">距婚礼倒计时</div><div class="val" id="kCount">—</div></div>
+    <div class="kpi"><div class="lb">任务完成进度</div><div class="val" id="kProg">0<span class="unit">%</span></div></div>
+    <div class="kpi"><div class="lb">待办任务</div><div class="val" id="kTodo">27<span class="unit">项</span></div></div>
+    <div class="kpi"><div class="lb">应急联系人</div><div class="val" id="kContacts">0<span class="unit">人</span></div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="cardHead"><h2>婚礼信息 &amp; 任务时间轴</h2><span class="tag">点负责人徽章可轮换分工</span></div>
+      <div class="frmRow">
+        <div class="frmF"><label>婚礼日期</label><input id="fDate" type="date" onchange="setField('date',this.value)"></div>
+        <div class="frmF"><label>婚礼地点 / 集合点</label><input id="fPlace" type="text" onchange="setField('place',this.value)" placeholder="例如：滨江花园酒店 3 楼宴会厅"></div>
+      </div>
+      <div class="cdChip" id="cdChip">💜 填上婚礼日期，这里会显示倒计时</div>
+      <div id="axisWrap"></div>
+    </section>
+
+    <div>
+      <section class="card">
+        <div class="cardHead"><h2>应急联系人</h2><span class="tag rose">当天存进手机</span></div>
+        <div id="ctList"></div>
+        <button class="btnAdd" onclick="addCt()">＋ 添加联系人</button>
+        <div class="whoTip">把婚礼管家、化妆师、摄影师、酒店对接人的电话提前存好；当天手机开铃声，别静音。</div>
+      </section>
+
+      <section class="card" style="margin-top:16px">
+        <div class="cardHead"><h2>负责人待办分工</h2><span class="tag">还没做完的</span></div>
+        <div class="pills" id="whoPills"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card remCard">
+    <div class="cardHead"><h2>婚礼当天伴娘伴郎 4 个小提醒</h2><span class="tag rose">温柔又靠谱</span></div>
+    <ul class="remList">
+      <li><b>🎒</b><span><b>随身应急包：</b>纸巾、湿巾、吸油纸、口红、创可贴、别针、双面胶、小剪刀、充电宝——装一个小包交给主伴娘背。</span></li>
+      <li><b>🥿</b><span><b>备一双平底鞋：</b>仪式结束就换上，敬酒和送客要走很多路，穿高跟硬撑一天最难受。</span></li>
+      <li><b>⏱️</b><span><b>帮新人盯时间：</b>堵门别超 20 分钟，仪式前 10 分钟提醒化妆师收尾，流程表拍照存在手机里。</span></li>
+      <li><b>💧</b><span><b>挡酒要机智：</b>提前和酒店打好招呼，给新人准备温水或葡萄汁，敬酒时主动帮忙端杯、递水。</span></li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <div><b>伴娘任务时间轴</b> · 勾选、分工与联系人只保存在你本机浏览器（localStorage），不会上传</div>
+    <div>本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+  </footer>
+</div>
+
+<script>
+var WHO_ORDER = ['伴娘团','伴郎团','主伴娘','主伴郎','新人'];
+var TASKS = {
+  p1:{t:'建群拉齐伴娘伴郎团，确认各自到场时间', who:'主伴娘'},
+  p2:{t:'确认伴娘服 / 伴郎服尺码与领取方式', who:'伴娘团'},
+  p3:{t:'陪新人确认流程单与入场顺序', who:'主伴娘'},
+  p4:{t:'准备接亲游戏与道具清单', who:'伴娘团'},
+  p5:{t:'拿婚礼当天流程表，和管家对一遍时间', who:'主伴娘'},
+  p6:{t:'取伴娘服 / 伴郎服并试穿，备好舒服的鞋', who:'伴娘团'},
+  p7:{t:'红包 / 喜糖 / 小礼物分装', who:'伴郎团'},
+  p8:{t:'确认当天妆造时间与地址，提前发到群里', who:'主伴娘'},
+  p9:{t:'手机充满电、带充电宝，整理应急包', who:'主伴娘'},
+  p10:{t:'和新郎新娘再对一遍关键节点与暗号', who:'主伴娘'},
+  p11:{t:'早睡！定好 2 个闹钟', who:'伴娘团'},
+  d1:{t:'按时到集合点，先吃好早饭', who:'伴娘团'},
+  d2:{t:'到场签到，协助整理房间与物品', who:'伴娘团'},
+  d3:{t:'把婚戒 / 红包 / 流程表交给主伴娘保管', who:'主伴娘'},
+  d4:{t:'协助摄影师拍晨袍与花絮', who:'伴娘团'},
+  d5:{t:'堵门游戏主持与计时（别超过 20 分钟）', who:'伴娘团'},
+  d6:{t:'堵门红包和婚鞋藏好，再备一双平底鞋', who:'伴娘团'},
+  d7:{t:'检查新娘随身包：纸巾、口红、创可贴、充电宝', who:'主伴娘'},
+  d8:{t:'迎宾站位，引导亲友签到入座', who:'伴郎团'},
+  d9:{t:'仪式上递戒指、接捧花、整理裙摆', who:'主伴娘'},
+  d10:{t:'仪式中留意新人情绪与手捧花', who:'伴娘团'},
+  d11:{t:'帮新人挡酒、递温水、准备替换的饮料', who:'伴郎团'},
+  d12:{t:'席间照顾长辈与小朋友', who:'伴娘团'},
+  d13:{t:'陪同敬酒，准备敬酒顺序清单', who:'伴郎团'},
+  d14:{t:'送客并分发喜糖', who:'伴娘团'},
+  d15:{t:'清点物品，帮忙带回礼与尾款', who:'主伴郎'},
+  d16:{t:'把当天照片花絮先备份到共享相册', who:'主伴娘'}
+};
+var PRE = [
+  {t:'T-7', sub:'婚前 7 天', keys:['p1','p2']},
+  {t:'T-5', sub:'婚前 5 天', keys:['p3','p4']},
+  {t:'T-3', sub:'婚前 3 天', keys:['p5','p6','p7']},
+  {t:'T-2', sub:'婚前 2 天', keys:['p8','p9']},
+  {t:'T-1', sub:'婚礼前 1 天', keys:['p10','p11']}
+];
+var DAY = [
+  {t:'06:30', sub:'起床出发', keys:['d1']},
+  {t:'07:30', sub:'到场集合', keys:['d2','d3']},
+  {t:'08:00', sub:'化妆 · 晨袍', keys:['d4']},
+  {t:'09:30', sub:'接亲 · 堵门', keys:['d5','d6']},
+  {t:'10:30', sub:'出门上车', keys:['d7']},
+  {t:'11:30', sub:'迎宾 · 彩排', keys:['d8']},
+  {t:'12:00', sub:'仪式', keys:['d9','d10']},
+  {t:'12:40', sub:'午宴', keys:['d11','d12']},
+  {t:'14:00', sub:'敬酒 · 送客', keys:['d13','d14']},
+  {t:'15:30', sub:'收尾', keys:['d15','d16']}
+];
+var ALL_KEYS = Object.keys(TASKS);
+var KEY = 'w085_banliang_v1';
+
+function defContacts(){ return [{r:'婚礼管家',n:'',p:''},{r:'化妆师',n:'',p:''},{r:'摄影师',n:'',p:''},{r:'酒店对接',n:'',p:''}]; }
+function defaultState(){ return {date:'', place:'', done:{}, who:{}, contacts:defContacts()}; }
+function demoState(){
+  var done = {};
+  ['p1','p2','p3','p4','p5','p6','p7','p8','p9'].forEach(function(k){ done[k] = true; });
+  return {
+    date:'2026-12-26',
+    place:'滨江花园酒店 3 楼宴会厅',
+    done:done,
+    who:{},
+    contacts:[
+      {r:'婚礼管家', n:'小鹿', p:'13800000001'},
+      {r:'化妆师', n:'安琪', p:'13800000002'},
+      {r:'摄影师', n:'阿哲', p:'13800000003'},
+      {r:'酒店对接', n:'王经理', p:'13800000004'}
+    ]
+  };
+}
+var state = load();
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return defaultState();
+    var s = JSON.parse(raw);
+    if(!s || typeof s !== 'object') return defaultState();
+    if(!s.done) s.done = {};
+    if(!s.who) s.who = {};
+    if(!s.contacts) s.contacts = defContacts();
+    if(s.date === undefined) s.date = '';
+    if(s.place === undefined) s.place = '';
+    return s;
+  }catch(e){ return defaultState(); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+
+function whoOf(k){ return state.who[k] || TASKS[k].who; }
+function whoIdx(name){ var i = WHO_ORDER.indexOf(name); return i < 0 ? 0 : i; }
+
+function daysTo(dateStr){
+  if(!dateStr) return null;
+  var parts = dateStr.split('-');
+  if(parts.length !== 3) return null;
+  var target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  if(isNaN(target.getTime())) return null;
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target.getTime() - today.getTime()) / 86400000);
+}
+
+function render(){
+  syncForm();
+  renderAxis();
+  renderContacts();
+  renderWhoPills();
+  renderKpis();
+}
+function syncForm(){
+  var a = document.getElementById('fDate'); if(a) a.value = state.date || '';
+  var b = document.getElementById('fPlace'); if(b) b.value = state.place || '';
+}
+function renderKpis(){
+  var total = ALL_KEYS.length, done = 0;
+  ALL_KEYS.forEach(function(k){ if(state.done[k]) done++; });
+  var days = daysTo(state.date);
+  var kc = document.getElementById('kCount');
+  if(days === null) kc.innerHTML = '—';
+  else if(days > 0) kc.innerHTML = days + '<span class="unit">天</span>';
+  else if(days === 0) kc.innerHTML = '<span style="font-size:22px;color:#b0587a">就是今天 🎉</span>';
+  else kc.innerHTML = '<span style="font-size:20px">已过 ' + Math.abs(days) + ' 天</span>';
+  document.getElementById('kProg').innerHTML = Math.round(done / total * 100) + '<span class="unit">%</span>';
+  document.getElementById('kTodo').innerHTML = (total - done) + '<span class="unit">项</span>';
+  document.getElementById('kContacts').innerHTML = state.contacts.length + '<span class="unit">人</span>';
+
+  var chip = document.getElementById('cdChip');
+  if(days === null){
+    chip.className = 'cdChip';
+    chip.textContent = '💜 填上婚礼日期，这里会显示倒计时';
+  } else if(days > 0){
+    chip.className = 'cdChip' + (days <= 3 ? ' hot' : '');
+    chip.textContent = '💜 距婚礼还有 ' + days + ' 天 · 已完成 ' + done + ' / ' + total + ' 项' + (days <= 3 ? '，进入冲刺啦！' : '');
+  } else if(days === 0){
+    chip.className = 'cdChip hot';
+    chip.textContent = '🎉 今天就是婚礼！深呼吸，照着时间轴走，没问题的 · 已完成 ' + done + ' / ' + total + ' 项';
+  } else {
+    chip.className = 'cdChip';
+    chip.textContent = '婚礼已过去 ' + Math.abs(days) + ' 天 · 辛苦了，已完成 ' + done + ' / ' + total + ' 项';
+  }
+}
+function taskRow(k){
+  var t = TASKS[k];
+  var on = !!state.done[k];
+  var w = whoOf(k);
+  var wi = whoIdx(w);
+  var html = '<div class="tk' + (on ? ' on' : '') + '">';
+  html += '<span class="box" onclick="toggleTask(\'' + k + '\')">✓</span>';
+  html += '<span class="tkTxt">' + t.t + '</span>';
+  html += '<button class="whoBtn w' + wi + '" title="点击轮换负责人" onclick="cycleWho(\'' + k + '\')">' + w + '</button>';
+  html += '</div>';
+  return html;
+}
+function renderAxis(){
+  var html = '';
+  html += '<div class="secHead"><span class="secIco">📅</span><span class="secName">婚前准备 · 倒计时</span><span class="secCnt" id="preCnt"></span></div>';
+  var preDone = 0, preAll = 0;
+  PRE.forEach(function(node){
+    html += '<div class="tlNode"><div class="tlTime">' + node.t + '</div><div class="tlDot"><i></i></div><div class="tlCard">';
+    html += '<div class="tlSub">' + node.sub + '</div>';
+    node.keys.forEach(function(k){ html += taskRow(k); preAll++; if(state.done[k]) preDone++; });
+    html += '</div></div>';
+  });
+  html += '<div class="secHead"><span class="secIco">💒</span><span class="secName">婚礼当天 · 时间轴</span><span class="secCnt" id="dayCnt"></span></div>';
+  var dayDone = 0, dayAll = 0;
+  DAY.forEach(function(node){
+    html += '<div class="tlNode"><div class="tlTime">' + node.t + '</div><div class="tlDot soft"><i></i></div><div class="tlCard">';
+    html += '<div class="tlSub">' + node.sub + '</div>';
+    node.keys.forEach(function(k){ html += taskRow(k); dayAll++; if(state.done[k]) dayDone++; });
+    html += '</div></div>';
+  });
+  document.getElementById('axisWrap').innerHTML = html;
+  var pc = document.getElementById('preCnt');
+  pc.textContent = preDone + ' / ' + preAll;
+  pc.className = 'secCnt' + (preDone === preAll ? ' done' : '');
+  var dc = document.getElementById('dayCnt');
+  dc.textContent = dayDone + ' / ' + dayAll;
+  dc.className = 'secCnt' + (dayDone === dayAll ? ' done' : '');
+}
+function renderContacts(){
+  var html = '';
+  state.contacts.forEach(function(c, i){
+    html += '<div class="ctRow">';
+    html += '<input class="ctR" value="' + esc(c.r) + '" onchange="setCt(' + i + ',\'r\',this.value)" placeholder="角色">';
+    html += '<input class="ctN" value="' + esc(c.n) + '" onchange="setCt(' + i + ',\'n\',this.value)" placeholder="姓名">';
+    html += '<input class="ctP" value="' + esc(c.p) + '" onchange="setCt(' + i + ',\'p\',this.value)" placeholder="电话">';
+    html += '<button class="ctX" title="删除" onclick="delCt(' + i + ')">×</button>';
+    html += '</div>';
+  });
+  if(!state.contacts.length) html = '<div class="whoTip" style="margin-top:2px">还没有联系人，点下方按钮添加。</div>';
+  document.getElementById('ctList').innerHTML = html;
+}
+function renderWhoPills(){
+  var left = {}, doneCnt = {};
+  WHO_ORDER.forEach(function(w){ left[w] = 0; doneCnt[w] = 0; });
+  ALL_KEYS.forEach(function(k){
+    var w = whoOf(k);
+    if(state.done[k]) doneCnt[w]++; else left[w]++;
+  });
+  var html = '';
+  var anyLeft = false;
+  WHO_ORDER.forEach(function(w){
+    if(left[w] === 0){
+      html += '<span class="pill zero">' + w + '：全部完成' + (doneCnt[w] ? '（' + doneCnt[w] + ' 项）' : '') + '</span>';
+    } else {
+      anyLeft = true;
+      html += '<span class="pill">' + w + '：还剩 ' + left[w] + ' 项</span>';
+    }
+  });
+  if(!anyLeft) html = '<span class="pill" style="background:#e4f4e6;color:#3f7d4c">🎉 全部任务都已完成，安心去参加婚礼吧！</span>' + html;
+  document.getElementById('whoPills').innerHTML = html;
+}
+
+function toggleTask(k){ state.done[k] = !state.done[k]; save(); render(); }
+function cycleWho(k){
+  var cur = whoOf(k);
+  var next = WHO_ORDER[(whoIdx(cur) + 1) % WHO_ORDER.length];
+  state.who[k] = next;
+  save();
+  render();
+}
+function setField(f, v){ state[f] = v; save(); renderKpis(); }
+function setCt(i, f, v){ if(!state.contacts[i]) return; state.contacts[i][f] = v; save(); }
+function addCt(){ state.contacts.push({r:'', n:'', p:''}); save(); renderContacts(); renderKpis(); }
+function delCt(i){ state.contacts.splice(i, 1); save(); renderContacts(); renderKpis(); }
+function fillDemo(){
+  state = demoState();
+  save();
+  render();
+}
+function resetAll(){
+  state = defaultState();
+  save();
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
