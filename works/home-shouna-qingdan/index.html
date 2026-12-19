@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>衣橱换季整理清单 · 用豆包工作搭的居家换季检查单</title>
+<style>
+:root{--cream:#faf6ee;--cream2:#f3ecdd;--mist:#7c9cb8;--deep:#4f7396;--navy:#2f4f6b;--ink:#3a4a5c;--sub:#8a97a5;--line:#e3e9ef;--sage:#8fa98f;--rose:#c98f8f}
+*{box-sizing:border-box}
+body{margin:0;background:#f4efe4;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+.page{max-width:1180px;margin:0 auto;padding:22px 18px 10px}
+.hero{background:linear-gradient(135deg,#fdfaf3 0%,#f1f6fa 60%,#e3edf6 100%);border:1px solid #e2e9f0;border-radius:26px;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:0 12px 30px rgba(79,115,150,.10)}
+.heroL{display:flex;align-items:center;gap:18px;min-width:260px;flex:1}
+.heroIcon{width:66px;height:66px;border-radius:20px;background:#dbe7f1;display:grid;place-items:center;font-size:33px;flex:none}
+.hero h1{font-size:27px;margin:0;color:var(--navy);letter-spacing:.6px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-weight:800}
+.badge{display:inline-block;background:#e6eef6;color:var(--deep);padding:3px 11px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.3px}
+.tagline{margin:6px 0 0;font-size:13.5px;color:#6f8194}
+.heroBtns{display:flex;gap:10px;flex-wrap:wrap}
+#btnDemo{background:var(--deep);color:#fff;font-weight:700;padding:12px 22px;border-radius:14px;border:none;cursor:pointer;font-size:15px;box-shadow:0 5px 14px rgba(79,115,150,.3);font-family:inherit}
+#btnDemo:hover{background:#446689}
+.btnGhost{background:#fff;color:var(--deep);border:1px solid #c3d3e1;padding:12px 18px;border-radius:14px;cursor:pointer;font-size:14px;font-family:inherit;font-weight:600}
+.btnGhost:hover{background:#f2f7fb}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.kpi{background:#fffdf9;border-radius:18px;padding:15px 18px;box-shadow:0 6px 16px rgba(79,115,150,.07);border-bottom:3px solid #e6edf3}
+.kpi .lb{font-size:12.5px;color:var(--sub);font-weight:600;letter-spacing:.3px}
+.kpi .val{font-size:29px;font-weight:800;color:var(--navy);margin-top:4px;line-height:1.2}
+.kpi .val .unit{font-size:13px;font-weight:600;color:var(--sub);margin-left:4px}
+.grid{display:grid;grid-template-columns:1.06fr .94fr;gap:16px;margin-top:16px;align-items:start}
+.card{background:#fffdf9;border-radius:20px;padding:20px 22px;box-shadow:0 6px 18px rgba(79,115,150,.07);border:1px solid #eef2f6}
+.cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cardHead h2{font-size:17.5px;margin:0;color:var(--navy);letter-spacing:.4px}
+.tag{font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:999px;background:#e4eef7;color:var(--deep);letter-spacing:.3px}
+.progWrap{margin-top:10px;display:flex;align-items:center;gap:12px}
+.progBar{flex:1;height:10px;background:#e8eef3;border-radius:999px;overflow:hidden}
+.progBar i{display:block;height:100%;background:linear-gradient(90deg,#9dbad3,#4f7396);border-radius:999px}
+.progTxt{font-size:13px;font-weight:800;color:var(--deep);white-space:nowrap}
+.grp{margin-top:18px}
+.grpHead{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.grpNo{width:26px;height:26px;border-radius:9px;background:#e4eef7;color:var(--deep);font-weight:800;display:grid;place-items:center;font-size:13px;flex:none}
+.grpName{font-weight:800;font-size:15px;color:var(--navy)}
+.grpCnt{margin-left:auto;font-size:12px;font-weight:700;color:#7d8fa0;background:#f2f5f8;padding:2px 9px;border-radius:999px}
+.grpCnt.done{background:#e3f0e6;color:#5b7d64}
+.item{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:12px;cursor:pointer;margin-top:5px;background:#faf8f3;border:1px solid #f0ece3}
+.item:hover{background:#f4f8fb;border-color:#e0eaf3}
+.cb{width:21px;height:21px;border-radius:7px;border:1.5px solid #b7c8d8;background:#fff;display:grid;place-items:center;flex:none;margin-top:1px;color:transparent;font-size:13px;font-weight:800}
+.item.on .cb{background:var(--deep);border-color:var(--deep);color:#fff}
+.itxt{font-size:13.8px;line-height:1.6;color:#40505f}
+.item.on .itxt{color:#90a0ae;text-decoration:line-through;text-decoration-color:#c1ccd6}
+/* right column */
+.catRow{display:grid;grid-template-columns:1.35fr 86px 86px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.catRow:first-child{border-top:none}
+.cName{font-weight:700;font-size:14px;color:var(--navy)}
+.cEg{font-size:11.5px;color:var(--sub);margin-top:1px}
+.catRow input{width:100%;padding:8px 6px;border:1px solid var(--line);border-radius:10px;font-size:14px;text-align:center;background:#f7fafc;font-family:inherit;color:var(--ink);font-weight:700}
+.catRow input:focus{outline:none;border-color:var(--deep);background:#fff}
+.catHead{display:grid;grid-template-columns:1.35fr 86px 86px;gap:8px;font-size:12px;color:var(--sub);font-weight:700;padding-bottom:4px}
+.catHead span:not(:first-child){text-align:center}
+.catSum{margin-top:10px;background:#f1f6fa;border-radius:14px;padding:12px 14px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.catSum .s{flex:1;min-width:82px}
+.catSum b{display:block;font-size:22px;color:var(--navy);font-weight:800;line-height:1.15}
+.catSum span{font-size:12px;color:var(--sub)}
+.catSum b.sage{color:#5f8a6a}
+.catSum b.rose{color:#b87575}
+.noteBox{margin-top:12px;font-size:12.5px;color:#7a8a99;background:#faf6ee;border:1px dashed #e2d9c5;border-radius:12px;padding:9px 12px;line-height:1.7}
+/* before after */
+.baTable{margin-top:8px}
+.baHead,.baRow{display:grid;grid-template-columns:1.5fr 108px 108px 1.3fr;gap:10px;align-items:center}
+.baHead{font-size:12px;color:var(--sub);font-weight:700;padding:0 4px 6px}
+.baRow{padding:9px 4px;border-top:1px solid var(--line)}
+.baName{font-size:14px;font-weight:700;color:var(--navy)}
+.baName small{display:block;font-weight:500;color:var(--sub);font-size:11.5px}
+.baRow input{width:100%;padding:8px 6px;border:1px solid var(--line);border-radius:10px;font-size:14px;text-align:center;background:#f7fafc;font-family:inherit;color:var(--ink);font-weight:700}
+.baRow input:focus{outline:none;border-color:var(--deep);background:#fff}
+.baDelta{font-size:13px;font-weight:700;color:#8a97a5}
+.baDelta.good{color:#4f8a63}
+.baDelta.bad{color:#b87575}
+.baDelta.flat{color:var(--sub)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{background:#eef4f9;color:var(--deep);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600}
+.pill.good{background:#e5f1e8;color:#4c7a5c}
+.pill.flat{background:#f1efe9;color:#8a7f68}
+.tipsCard{margin-top:16px}
+.tipGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:10px}
+.tip{background:#f7f3ea;border-radius:16px;padding:14px 15px;border:1px solid #efe8d9}
+.tip .ti{font-size:24px;line-height:1.2}
+.tip h3{font-size:14px;margin:6px 0 4px;color:var(--navy)}
+.tip p{margin:0;font-size:12.5px;color:#7a8896;line-height:1.65}
+.foot{text-align:center;color:#8a97a5;font-size:13px;padding:22px 0 10px;line-height:1.9}
+.foot b{color:var(--deep)}
+@media(max-width:920px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+  .tipGrid{grid-template-columns:repeat(2,1fr)}
+  .baHead,.baRow{grid-template-columns:1.2fr 80px 80px 1fr;gap:6px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="heroL">
+      <div class="heroIcon">🧺</div>
+      <div>
+        <h1>衣橱换季整理清单 <span class="badge">本页由 豆包工作 制作</span></h1>
+        <p class="tagline">换季别乱塞：分类、取舍、收纳、防潮，一项项来 · 本页由 豆包工作 制作，点开就能用</p>
+      </div>
+    </div>
+    <div class="heroBtns">
+      <button id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btnGhost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="lb">整理进度</div><div class="val" id="kProg">0<span class="unit">%</span></div></div>
+    <div class="kpi"><div class="lb">清点衣物总计</div><div class="val" id="kTotal">0<span class="unit">件</span></div></div>
+    <div class="kpi"><div class="lb">保留归位</div><div class="val" id="kKeep">0<span class="unit">件</span></div></div>
+    <div class="kpi"><div class="lb">捐出 / 转让</div><div class="val" id="kGive">0<span class="unit">件</span></div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="cardHead"><h2>换季整理清单 · 18 项</h2><span class="tag">做完一项点一下</span></div>
+      <div class="progWrap"><div class="progBar"><i id="progFill" style="width:0%"></i></div><span class="progTxt" id="progTxt">0 / 18 项</span></div>
+      <div id="listWrap"></div>
+    </section>
+
+    <div>
+      <section class="card">
+        <div class="cardHead"><h2>衣物分类计数</h2><span class="tag">保留 / 捐出</span></div>
+        <div class="catHead"><span>类别</span><span>保留件数</span><span>捐出件数</span></div>
+        <div id="catList"></div>
+        <div class="catSum">
+          <div class="s"><b id="sTotal">0</b><span>清点合计（件）</span></div>
+          <div class="s"><b class="sage" id="sKeep">0</b><span>保留（件）</span></div>
+          <div class="s"><b class="rose" id="sGive">0</b><span>捐出（件）</span></div>
+          <div class="s"><b id="sRate">0%</b><span>捐出占比</span></div>
+        </div>
+        <div class="noteBox">💡 捐出件数大于 0 的类别，记得单独装袋并标上「捐」字；拿不准的放进「犹豫箱」封存 3 个月，到期没想起就放心处理。</div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <div class="cardHead"><h2>整理前后对比记录</h2><span class="tag">填数字自动算变化</span></div>
+    <div class="baTable">
+      <div class="baHead"><span>指标</span><span style="text-align:center">整理前</span><span style="text-align:center">整理后</span><span>变化</span></div>
+      <div id="baList"></div>
+    </div>
+    <div class="pills" id="baPills"></div>
+  </section>
+
+  <section class="card tipsCard">
+    <div class="cardHead"><h2>治愈系换季收纳 4 个小习惯</h2><span class="tag">慢慢来，不着急</span></div>
+    <div class="tipGrid">
+      <div class="tip"><div class="ti">🫧</div><h3>先清空再收纳</h3><p>把旧衣橱擦干净、晾一会儿再放新一季，不把灰尘和潮气带进来。</p></div>
+      <div class="tip"><div class="ti">📦</div><h3>犹豫就封存</h3><p>舍不得扔的放进「犹豫箱」，贴上日期。3 个月后没想起它，就说明可以放手。</p></div>
+      <div class="tip"><div class="ti">🗄️</div><h3>能竖放就不叠压</h3><p>抽屉里把衣物竖着卷放，一眼看到每一件，拿取不会牵一发而动全身。</p></div>
+      <div class="tip"><div class="ti">🌬️</div><h3>留一格空白</h3><p>衣橱留出约十分之一的空位，拿取更从容，也给新衣服一点余地。</p></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div><b>衣橱换季整理清单</b> · 勾选与数字仅保存在你本机浏览器（localStorage），不会上传</div>
+    <div>本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+  </footer>
+</div>
+
+<script>
+var GROUPS = [
+  {no:'1', title:'清空与分类', items:[
+    {k:'t1', t:'把当季衣物全部取出，清空衣橱并擦一遍层板'},
+    {k:'t2', t:'按「外套 / 上装 / 下装 / 连衣裙 / 内衣袜子 / 鞋帽包 / 配饰」分堆'},
+    {k:'t3', t:'每堆快速分成「常穿 / 犹豫 / 不穿」三类'},
+    {k:'t4', t:'检查每件是否有污渍、起球、掉扣，先挑出要修补的'}
+  ]},
+  {no:'2', title:'取舍与决策', items:[
+    {k:'t5', t:'一年以上没穿的，放进「犹豫箱」封存 3 个月'},
+    {k:'t6', t:'不合身、不舒服、穿了心情不好的直接捐出'},
+    {k:'t7', t:'重复款只留最常穿的那一件'},
+    {k:'t8', t:'修补贴标好待办，修不好的一并捐出'},
+    {k:'t9', t:'给「犹豫箱」贴上封存日期'}
+  ]},
+  {no:'3', title:'收纳与归位', items:[
+    {k:'t10', t:'当季衣物按类别挂放，同色系排在一起'},
+    {k:'t11', t:'厚重针织衫叠放不挂（避免拉长变形）'},
+    {k:'t12', t:'羽绒服和外套用宽肩衣架或防尘挂袋'},
+    {k:'t13', t:'换季衣物洗净晾干后装进收纳箱，贴标签'},
+    {k:'t14', t:'常用配饰、内衣袜子用分格盒收好'}
+  ]},
+  {no:'4', title:'防潮与养护', items:[
+    {k:'t15', t:'收纳箱里放防潮剂/香樟木块（不直接接触衣物）'},
+    {k:'t16', t:'衣柜挂一袋除湿剂，梅雨季每月检查一次'},
+    {k:'t17', t:'鞋帽包清洁后放回，鞋内塞纸团定型'},
+    {k:'t18', t:'给衣橱拍一张「整理后」照片，记下这个状态'}
+  ]}
+];
+var ALL_ITEMS = [];
+GROUPS.forEach(function(g){ g.items.forEach(function(it){ ALL_ITEMS.push(it); }); });
+
+var CATS = [
+  {k:'coat', name:'外套 / 羽绒服', eg:'大衣、风衣、羽绒服'},
+  {k:'top', name:'上装', eg:'T恤、衬衫、针织衫、卫衣'},
+  {k:'bottom', name:'下装', eg:'裤子、半裙、短裤'},
+  {k:'dress', name:'连衣裙', eg:'连衣裙、背带裙'},
+  {k:'under', name:'内衣袜子', eg:'内衣、袜子、家居服'},
+  {k:'shoe', name:'鞋帽包', eg:'鞋、帽、包'},
+  {k:'acc', name:'配饰', eg:'围巾、腰带、首饰'}
+];
+var BEF = [
+  {k:'b1', name:'每周找不到衣服的早晨', hint:'越少越好', unit:'次', better:'down'},
+  {k:'b2', name:'衣橱空余空间', hint:'越多越好', unit:'%', better:'up'},
+  {k:'b3', name:'换季整理耗时', hint:'越少越好', unit:'分钟', better:'down'},
+  {k:'b4', name:'一季没穿的「遗忘衣物」', hint:'越少越好', unit:'件', better:'down'}
+];
+var KEY = 'w082_shouna_v1';
+
+function defaultState(){
+  var counts = {};
+  CATS.forEach(function(c){ counts[c.k] = {keep:'', give:''}; });
+  var before = {};
+  BEF.forEach(function(m){ before[m.k] = {before:'', after:''}; });
+  return {checks:{}, counts:counts, before:before};
+}
+function demoState(){
+  var counts = {
+    coat:{keep:8, give:2}, top:{keep:18, give:5}, bottom:{keep:10, give:3}, dress:{keep:4, give:1},
+    under:{keep:22, give:8}, shoe:{keep:12, give:3}, acc:{keep:9, give:2}
+  };
+  var before = {
+    b1:{before:4, after:1}, b2:{before:30, after:55}, b3:{before:150, after:70}, b4:{before:15, after:3}
+  };
+  var checks = {};
+  ALL_ITEMS.forEach(function(it){ checks[it.k] = true; });
+  checks.t18 = false;
+  return {checks:checks, counts:counts, before:before};
+}
+var state = load();
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return defaultState();
+    var s = JSON.parse(raw);
+    if(!s || !s.checks) return defaultState();
+    var d = defaultState();
+    CATS.forEach(function(c){ if(!s.counts) s.counts = {}; if(!s.counts[c.k]) s.counts[c.k] = {keep:'', give:''}; });
+    BEF.forEach(function(m){ if(!s.before) s.before = {}; if(!s.before[m.k]) s.before[m.k] = {before:'', after:''}; });
+    return s;
+  }catch(e){ return defaultState(); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+function num(v){ if(v === '' || v === null || v === undefined) return null; var n = Number(v); return isNaN(n) ? null : n; }
+
+function render(){
+  renderList();
+  renderCats();
+  renderBa();
+  renderKpis();
+}
+function doneCount(){
+  var n = 0;
+  ALL_ITEMS.forEach(function(it){ if(state.checks[it.k]) n++; });
+  return n;
+}
+function renderKpis(){
+  var d = doneCount();
+  var pct = Math.round(d / ALL_ITEMS.length * 100);
+  document.getElementById('kProg').innerHTML = pct + '<span class="unit">%</span>';
+  var keep = 0, give = 0;
+  CATS.forEach(function(c){
+    var a = num(state.counts[c.k].keep), b = num(state.counts[c.k].give);
+    keep += a || 0; give += b || 0;
+  });
+  document.getElementById('kTotal').innerHTML = (keep + give) + '<span class="unit">件</span>';
+  document.getElementById('kKeep').innerHTML = keep + '<span class="unit">件</span>';
+  document.getElementById('kGive').innerHTML = give + '<span class="unit">件</span>';
+}
+function renderList(){
+  var html = '';
+  GROUPS.forEach(function(g){
+    var done = 0;
+    g.items.forEach(function(it){ if(state.checks[it.k]) done++; });
+    html += '<div class="grp">';
+    html += '<div class="grpHead"><span class="grpNo">' + g.no + '</span><span class="grpName">' + g.title + '</span><span class="grpCnt' + (done === g.items.length ? ' done' : '') + '">' + done + ' / ' + g.items.length + '</span></div>';
+    g.items.forEach(function(it){
+      var on = !!state.checks[it.k];
+      html += '<div class="item' + (on ? ' on' : '') + '" onclick="toggleItem(\'' + it.k + '\')"><span class="cb">✓</span><span class="itxt">' + it.t + '</span></div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('listWrap').innerHTML = html;
+  var d = doneCount();
+  var all = ALL_ITEMS.length;
+  document.getElementById('progFill').style.width = Math.round(d / all * 100) + '%';
+  document.getElementById('progTxt').textContent = d + ' / ' + all + ' 项' + (d === all ? ' · 全部完成 🎉' : '');
+}
+function renderCats(){
+  var html = '';
+  CATS.forEach(function(c){
+    var v = state.counts[c.k];
+    html += '<div class="catRow">';
+    html += '<div><div class="cName">' + c.name + '</div><div class="cEg">' + c.eg + '</div></div>';
+    html += '<input type="number" min="0" inputmode="numeric" value="' + (v.keep === '' || v.keep === null ? '' : v.keep) + '" onchange="setCount(\'' + c.k + '\',\'keep\',this.value)" placeholder="0">';
+    html += '<input type="number" min="0" inputmode="numeric" value="' + (v.give === '' || v.give === null ? '' : v.give) + '" onchange="setCount(\'' + c.k + '\',\'give\',this.value)" placeholder="0">';
+    html += '</div>';
+  });
+  document.getElementById('catList').innerHTML = html;
+  var keep = 0, give = 0;
+  CATS.forEach(function(c){
+    keep += num(state.counts[c.k].keep) || 0;
+    give += num(state.counts[c.k].give) || 0;
+  });
+  var total = keep + give;
+  document.getElementById('sTotal').textContent = total;
+  document.getElementById('sKeep').textContent = keep;
+  document.getElementById('sGive').textContent = give;
+  document.getElementById('sRate').textContent = total > 0 ? Math.round(give / total * 1000) / 10 + '%' : '0%';
+}
+function deltaOf(m, bRaw, aRaw){
+  var b = num(bRaw), a = num(aRaw);
+  if(b === null || a === null) return {txt:'填两个数字后自动算', cls:'flat', good:null};
+  var d = a - b;
+  var rd = Math.round(Math.abs(d) * 10) / 10;
+  if(d === 0) return {txt:'持平', cls:'flat', good:false};
+  var pct = b > 0 ? '（' + Math.round(Math.abs(d) / b * 100) + '%）' : '';
+  if(m.better === 'up'){
+    if(d > 0) return {txt:'↑ 提升 ' + rd + ' 个' + (m.unit === '%' ? '百分点' : m.unit) + pct, cls:'good', good:true};
+    return {txt:'↓ 下降 ' + rd + ' 个' + (m.unit === '%' ? '百分点' : m.unit) + pct, cls:'bad', good:false};
+  }
+  if(d < 0) return {txt:'↓ 减少 ' + rd + ' ' + m.unit + pct, cls:'good', good:true};
+  return {txt:'↑ 增加 ' + rd + ' ' + m.unit + pct, cls:'bad', good:false};
+}
+function renderBa(){
+  var html = '';
+  BEF.forEach(function(m){
+    var v = state.before[m.k];
+    var dl = deltaOf(m, v.before, v.after);
+    html += '<div class="baRow">';
+    html += '<div class="baName">' + m.name + '<small>' + m.hint + ' · 单位：' + m.unit + '</small></div>';
+    html += '<input type="number" min="0" inputmode="numeric" value="' + (v.before === '' || v.before === null ? '' : v.before) + '" onchange="setBefore(\'' + m.k + '\',\'before\',this.value)" placeholder="—">';
+    html += '<input type="number" min="0" inputmode="numeric" value="' + (v.after === '' || v.after === null ? '' : v.after) + '" onchange="setBefore(\'' + m.k + '\',\'after\',this.value)" placeholder="—">';
+    html += '<div class="baDelta ' + dl.cls + '">' + dl.txt + '</div>';
+    html += '</div>';
+  });
+  document.getElementById('baList').innerHTML = html;
+
+  var good = 0, filled = 0, pills = '';
+  BEF.forEach(function(m){
+    var v = state.before[m.k];
+    var dl = deltaOf(m, v.before, v.after);
+    if(dl.good !== null){ filled++; if(dl.good) good++; }
+  });
+  if(filled === 0){
+    document.getElementById('baPills').innerHTML = '<span class="pill">填入整理前后的数字，这里会自动汇总改善了几项</span>';
+    return;
+  }
+  pills += '<span class="pill good">已改善 ' + good + ' / ' + filled + ' 项</span>';
+  BEF.forEach(function(m){
+    var v = state.before[m.k];
+    var dl = deltaOf(m, v.before, v.after);
+    if(dl.good === null) return;
+    pills += '<span class="pill' + (dl.good ? ' good' : ' flat') + '">' + m.name + '：' + dl.txt + '</span>';
+  });
+  document.getElementById('baPills').innerHTML = pills;
+}
+
+function toggleItem(k){ state.checks[k] = !state.checks[k]; save(); render(); }
+function setCount(cat, field, v){ state.counts[cat][field] = v === '' ? '' : Math.max(0, Number(v) || 0); save(); renderCats(); renderKpis(); }
+function setBefore(k, field, v){ state.before[k][field] = v === '' ? '' : Math.max(0, Number(v) || 0); save(); renderBa(); }
+function fillDemo(){
+  state = demoState();
+  save();
+  render();
+}
+function resetAll(){
+  state = defaultState();
+  save();
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
