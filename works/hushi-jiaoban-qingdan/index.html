@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>护士交班记录单 · 按床位逐项核对，未完成事项自动汇总 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1462b4; --blue2:#1f7ad6; --blue-d:#0d4a8c; --sky:#e8f2fc;
+  --bg:#eef4fa; --card:#ffffff; --line:#d7e3ef; --line2:#bcd2e8;
+  --ink:#17293d; --mid:#4d6a87; --dim:#7d95ad;
+  --red:#d9363e; --red-bg:#fff1f1; --red-line:#f3b5b8;
+  --amber:#b97209; --amber-bg:#fff7e6; --green:#1c8a5a; --green-bg:#e9f7f0;
+  --mono:"SF Mono","Menlo","Consolas","Roboto Mono",monospace;
+}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:18px 20px 44px}
+.wrap{max-width:1760px;margin:0 auto}
+/* header */
+.hd{background:linear-gradient(108deg,#0d4a8c 0%,#1462b4 58%,#1f7ad6 100%);color:#fff;border-radius:16px;padding:20px 26px;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(13,74,140,.22)}
+.hd::after{content:"";position:absolute;right:-30px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),rgba(255,255,255,0) 70%);pointer-events:none}
+.hd .mark{width:64px;height:64px;border-radius:16px;background:#fff;color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.hd h1{font-size:29px;font-weight:900;letter-spacing:.5px}
+.hd h1 span{color:#bfe1ff}
+.hd p{font-size:13.5px;color:#d2e6fb;margin-top:4px}
+.hd .btns{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;position:relative;z-index:1}
+.btn{border:0;cursor:pointer;font-size:14px;font-weight:800;padding:11px 17px;border-radius:10px;font-family:inherit;transition:transform .08s;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-y{background:#fff;color:var(--blue-d);box-shadow:0 3px 0 #a9c4e0}
+.btn-g{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.32)}
+.btn-g:hover{background:rgba(255,255,255,.24)}
+/* info bar */
+.infobar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 18px;margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(20,98,180,.06)}
+.infobar label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:var(--mid)}
+.infobar input{border:1.5px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;font-weight:700;color:var(--ink);font-family:inherit;background:#fff}
+.infobar input:focus{outline:0;border-color:var(--blue2)}
+.infobar .w90 input{width:96px}.infobar .w120 input{width:130px}.infobar .w160 input{width:170px}
+.shiftchip{border:1.5px solid var(--line);background:#fff;color:var(--mid);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.shiftchip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.infobar .range{margin-left:auto;font-size:13px;font-weight:800;color:var(--blue);background:var(--sky);border-radius:8px;padding:6px 12px;font-family:var(--mono)}
+/* KPI */
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 18px;border-left:5px solid var(--blue);box-shadow:0 2px 10px rgba(20,98,180,.06)}
+.k .h{font-size:12.5px;color:var(--mid);font-weight:800;letter-spacing:.5px}
+.k .v{font-family:var(--mono);font-size:31px;font-weight:900;line-height:1.3;color:var(--blue-d)}
+.k .v small{font-size:14px;font-weight:700;color:var(--dim);font-family:inherit;margin-left:3px}
+.k .s{font-size:12.5px;color:var(--dim)}
+.k.k2{border-left-color:var(--blue2)}.k.k3{border-left-color:var(--amber)}.k.k4{border-left-color:var(--red)}
+.k.k3 .v{color:var(--amber)}.k.k4 .v{color:var(--red)}
+.bar{height:6px;border-radius:4px;background:#e3edf6;overflow:hidden;margin:6px 0 5px}
+.bar i{display:block;height:100%;background:var(--blue2);border-radius:4px}
+/* main */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:16px;margin-top:14px;align-items:start}
+.col-r{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(20,98,180,.06)}
+.panel .ph{display:flex;align-items:center;gap:9px;padding:12px 16px;background:linear-gradient(180deg,#f4f9fe,#e9f2fb);border-bottom:1px solid var(--line)}
+.panel .ph .no{width:24px;height:24px;border-radius:7px;background:var(--blue);color:#fff;font-family:var(--mono);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
+.panel .ph h3{font-size:15px;font-weight:900;color:var(--blue-d)}
+.panel .ph .ph2{margin-left:auto;font-size:12px;font-weight:700;color:var(--dim)}
+.panel .pb{padding:13px 15px}
+/* add bed row */
+.addbed{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px;background:#f5f9fd;border:1.5px dashed var(--line2);border-radius:12px;padding:10px 13px}
+.addbed .t{font-size:13.5px;font-weight:800;color:var(--mid)}
+.addbed input{width:70px;border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px;font-weight:800;font-family:var(--mono);color:var(--ink);background:#fff}
+.addbed input:focus{outline:0;border-color:var(--blue2)}
+.addbtn{border:0;background:var(--blue);color:#fff;border-radius:8px;padding:8px 15px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.addbtn:hover{background:var(--blue-d)}
+.addbtn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--line2)}
+/* bed grid */
+.beds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.bed{background:#fff;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.bed.lv-watch{border-color:#ecc98a}
+.bed.lv-high{border-color:var(--red-line);box-shadow:0 0 0 3px rgba(217,54,62,.07)}
+.bed-hd{display:flex;align-items:center;gap:9px;padding:10px 13px;background:linear-gradient(180deg,#f7fafd,#eef5fb);border-bottom:1px solid var(--line);cursor:default}
+.bed.lv-watch .bed-hd{background:linear-gradient(180deg,#fffbf0,#fdf3df)}
+.bed.lv-high .bed-hd{background:linear-gradient(180deg,#fff5f5,#ffe9ea)}
+.bedno{font-family:var(--mono);font-size:16px;font-weight:900;color:#fff;background:var(--blue);border-radius:9px;padding:3px 10px;white-space:nowrap}
+.bed.lv-watch .bedno{background:var(--amber)}
+.bed.lv-high .bedno{background:var(--red)}
+.bed-hd .cond{flex:1;min-width:0;border:0;border-bottom:1px dashed transparent;background:transparent;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);padding:3px 2px;outline:0}
+.bed-hd .cond:hover,.bed-hd .cond:focus{border-bottom-color:var(--line2);background:#fff}
+.lvbtns{display:flex;gap:4px}
+.lvb{border:1.3px solid var(--line);background:#fff;color:var(--mid);border-radius:7px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.lvb.on{color:#fff;background:var(--blue);border-color:var(--blue)}
+.lvb.on.w{background:var(--amber);border-color:var(--amber)}
+.lvb.on.h{background:var(--red);border-color:var(--red)}
+.delbed{border:0;background:none;color:var(--dim);font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;padding:2px 4px;border-radius:6px}
+.delbed:hover{color:var(--red);background:var(--red-bg)}
+.bed-prog{font-size:12px;font-weight:800;color:var(--mid);font-family:var(--mono);white-space:nowrap}
+.bed-prog.full{color:var(--green)}
+/* checklist item */
+ul.ck{list-style:none;padding:6px 13px 4px}
+ul.ck li{display:flex;align-items:flex-start;gap:9px;padding:5px 0;border-bottom:1px dashed #edf2f7}
+ul.ck li:last-child{border-bottom:0}
+.tick{width:22px;height:22px;border-radius:6px;border:2px solid #b8cde2;background:#fff;flex:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;margin-top:1px;padding:0;font-family:inherit;line-height:1}
+.li.done .tick{background:var(--blue2);border-color:var(--blue2)}
+.li.done .tick::after{content:"✓"}
+.li .lbody{flex:1;min-width:0}
+.li .lt{font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.li.done .lt{color:var(--mid)}
+.hib{display:inline-block;font-size:11px;font-weight:900;color:#fff;background:var(--red);border-radius:5px;padding:0 6px;letter-spacing:.5px;flex:none}
+.li.todo .lt{color:#8a5a00}
+.li.todoHi{background:var(--red-bg);border-radius:8px;padding:5px 7px;margin:2px -7px}
+.li.todoHi .lt{color:var(--red);font-weight:800}
+.li .note{width:100%;border:1.3px solid var(--line);border-radius:7px;padding:4px 8px;font-size:12.5px;font-weight:600;color:var(--ink);font-family:inherit;background:#fff;margin-top:4px}
+.li.todoHi .note{border-color:var(--red-line)}
+.li .note:focus{outline:0;border-color:var(--blue2)}
+.li .note::placeholder{color:#9db1c5;font-weight:500}
+.bed-add{display:flex;gap:6px;padding:8px 13px 11px;border-top:1px solid #eef3f8;background:#fbfdff}
+.bed-add input{flex:1;min-width:0;border:1.3px solid var(--line);border-radius:7px;padding:6px 9px;font-size:12.5px;font-family:inherit;color:var(--ink);background:#fff}
+.bed-add input:focus{outline:0;border-color:var(--blue2)}
+.bed-add button{border:1.3px solid var(--line2);background:#fff;color:var(--blue);border-radius:7px;padding:5px 11px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.bed-add button:hover{background:var(--sky)}
+.xbtn{border:0;background:none;color:var(--dim);cursor:pointer;font-size:14px;font-weight:900;font-family:inherit;padding:0 2px;flex:none}
+.xbtn:hover{color:var(--red)}
+/* right panels */
+.todo-row{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border-radius:10px;background:#fbfdff;border:1px solid #e4edf6;margin-bottom:8px}
+.todo-row:last-child{margin-bottom:0}
+.todo-row.hi{background:var(--red-bg);border-color:var(--red-line)}
+.todo-row .tb{font-family:var(--mono);font-size:12.5px;font-weight:900;color:#fff;background:var(--blue);border-radius:6px;padding:2px 7px;white-space:nowrap;flex:none}
+.todo-row.hi .tb{background:var(--red)}
+.todo-row .tx{flex:1;min-width:0}
+.todo-row .t1{font-size:13.5px;font-weight:800;color:var(--ink)}
+.todo-row.hi .t1{color:var(--red)}
+.todo-row .t2{font-size:12.5px;color:var(--mid);margin-top:1px;word-break:break-all}
+.todo-row .tagx{flex:none;font-size:11px;font-weight:900;border-radius:5px;padding:1px 6px;background:#fff3d6;color:#9a6404}
+.todo-row.hi .tagx{background:#fff;color:var(--red)}
+.okbox{background:var(--green-bg);color:var(--green);border-radius:10px;padding:12px 14px;font-size:13.5px;font-weight:800;text-align:center}
+.okbox small{display:block;font-weight:600;font-size:12px;color:#3e9a70;margin-top:2px}
+.focus-row{display:flex;align-items:center;gap:9px;padding:8px 4px;border-bottom:1px dashed #e4ecf4;font-size:13.5px;font-weight:700}
+.focus-row:last-child{border-bottom:0}
+.focus-row .fb{font-family:var(--mono);font-weight:900;font-size:13px;border-radius:6px;padding:2px 8px;color:#fff;background:var(--amber);white-space:nowrap}
+.focus-row.high .fb{background:var(--red)}
+.focus-row .fc{flex:1;min-width:0;color:var(--mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tips{font-size:12.5px;color:var(--mid);line-height:1.9}
+.tips li{margin-left:18px}
+.empty{font-size:13px;color:var(--dim);text-align:center;padding:10px 4px;line-height:1.8}
+.ft{margin-top:22px;text-align:center;font-size:12.5px;color:#7d95ad;line-height:1.9}
+.ft b{color:var(--mid)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#0d4a8c;color:#fff;padding:10px 20px;border-radius:24px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:all .22s;z-index:99;box-shadow:0 6px 20px rgba(13,74,140,.35)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:1200px){.main{grid-template-columns:1fr}.col-r{position:static}.kpi{grid-template-columns:1fr 1fr}.beds{grid-template-columns:1fr}.hd{flex-wrap:wrap}.hd .btns{margin-left:0;justify-content:flex-start}}
+@media print{.btn,.addbed,.bed-add,.delbed,.lvb,.xbtn{display:none!important}body{padding:0;background:#fff}.col-r{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="mark">护</div>
+    <div>
+      <h1>护士<span>交班记录单</span></h1>
+      <p>床位、用药、注意事项，交班前逐项核对不遗漏 · 高危项红色标注 · 未完成事项自动汇总 · 本页由 豆包工作 制作</p>
+    </div>
+    <div class="btns">
+      <button class="btn btn-y" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-g" onclick="resetAll()">恢复默认</button>
+      <button class="btn btn-g" onclick="copySummary()">一键复制交班摘要</button>
+      <button class="btn btn-g" onclick="window.print()">打印</button>
+    </div>
+  </div>
+
+  <div class="infobar">
+    <label>日期 <input type="date" id="iDate" onchange="onInfo()"></label>
+    <span id="shiftBox" style="display:flex;gap:6px"></span>
+    <label class="w160">病区 <input id="iWard" onchange="onInfo()" placeholder="例如：内科三病区"></label>
+    <label class="w120">交班人 <input id="iGiver" onchange="onInfo()" placeholder="姓名"></label>
+    <label class="w120">接班人 <input id="iReceiver" onchange="onInfo()" placeholder="姓名"></label>
+    <span class="range" id="rangeTxt">08:00 → 16:00</span>
+  </div>
+
+  <div class="kpi" id="kpiRow"></div>
+
+  <div class="main">
+    <div class="panel">
+      <div class="ph"><span class="no">1</span><h3>按床位交班核对</h3><span class="ph2" id="bedMeta">—</span></div>
+      <div class="pb">
+        <div class="addbed">
+          <span class="t">＋ 新增床位</span>
+          <input id="addBedNo" placeholder="床号" maxlength="6">
+          <select id="addBedLevel" style="border:1.5px solid var(--line);border-radius:8px;padding:7px 8px;font-size:13.5px;font-weight:800;font-family:inherit;color:var(--ink);background:#fff">
+            <option value="normal">普通</option><option value="watch">重点</option><option value="high">高危</option>
+          </select>
+          <button class="addbtn" onclick="addBed()">添加床位</button>
+          <span style="font-size:12.5px;color:var(--dim)">点条目切换「已交接 / 待办」，未勾选的会进入右侧汇总</span>
+        </div>
+        <div class="beds" id="bedList"></div>
+      </div>
+    </div>
+    <div class="col-r">
+      <div class="panel">
+        <div class="ph"><span class="no">2</span><h3>未完成事项汇总</h3><span class="ph2" id="todoMeta">—</span></div>
+        <div class="pb" id="todoBox"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="no">3</span><h3>重点关注床位</h3><span class="ph2" id="focusMeta">—</span></div>
+        <div class="pb" id="focusBox"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="no">4</span><h3>交班核对小提示</h3></div>
+        <div class="pb">
+          <ul class="tips">
+            <li>先核对床号和人，再交接病情、管路和用药。</li>
+            <li>带「高危」红标的条目没勾选，会自动标红进汇总。</li>
+            <li>待办项尽量写清楚「做什么、几点前、交给谁」。</li>
+            <li>交接完成后点右上角「一键复制交班摘要」，发到工作群或粘进交班本。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ft">
+    <div><b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b></div>
+    <div>本页是交班记录与核对辅助工具，不替代医院正式病历与交班制度；请勿填入患者完整姓名等敏感身份信息，记录只保存在这台设备的浏览器里。</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var KEY = "w071_jiaoban_v1";
+var TEMPLATE = [
+ {t:"生命体征已测量并记录", hi:false},
+ {t:"意识、精神状态与主诉", hi:false},
+ {t:"吸氧 / 心电监护情况", hi:false},
+ {t:"静脉通路与输液情况", hi:false},
+ {t:"管路固定与通畅（胃管 / 尿管 / 引流管）", hi:true},
+ {t:"用药执行情况（含高危药品）", hi:true},
+ {t:"皮肤情况与压疮风险（翻身 / 减压）", hi:false},
+ {t:"跌倒 / 坠床风险与床栏", hi:false},
+ {t:"出入量、饮食 / 禁食情况", hi:false},
+ {t:"待办事项与复查安排", hi:false}
+];
+var LV = {normal:"普通", watch:"重点", high:"高危"};
+var SHIFT_RANGE = {"白班":"08:00 → 16:00", "夜班":"16:00 → 08:00"};
+var uidSeq = 1;
+function newBed(no, level, cond, doneAll){
+  var items = TEMPLATE.map(function(t){ return {t:t.t, hi:t.hi, done: !!doneAll, note:"", custom:false}; });
+  return {uid: uidSeq++, bed:no, level:level || "normal", cond: cond || "", items:items};
+}
+function buildDefault(){
+  uidSeq = 1;
+  return {
+    date: "2026-12-19", shift: "白班", ward: "内科三病区", giver: "", receiver: "",
+    beds: [newBed("01","normal","",true), newBed("02","normal","",true), newBed("03","normal","",true), newBed("04","normal","",true)]
+  };
+}
+var ST = buildDefault();
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var d = JSON.parse(raw);
+      if(d && Array.isArray(d.beds)){
+        ST = d;
+        var mx = 0;
+        ST.beds.forEach(function(b){ if(b.uid > mx) mx = b.uid; });
+        uidSeq = mx + 1;
+      }
+    }
+  }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(function(){ t.classList.remove("on"); }, 1900);
+}
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function findBed(uid){ for(var i=0;i<ST.beds.length;i++){ if(ST.beds[i].uid === uid) return ST.beds[i]; } return null; }
+function bedTodos(b){ var n=0; b.items.forEach(function(it){ if(!it.done) n++; }); return n; }
+function stats(){
+  var total = ST.beds.length, doneBeds = 0, highBeds = 0, watchBeds = 0, todos = 0, hiTodos = 0, items = 0, doneItems = 0;
+  ST.beds.forEach(function(b){
+    var t = bedTodos(b);
+    if(t === 0 && b.items.length) doneBeds++;
+    if(b.level === "high") highBeds++;
+    if(b.level === "watch") watchBeds++;
+    b.items.forEach(function(it){
+      items++;
+      if(it.done) doneItems++;
+      else { todos++; if(it.hi || b.level === "high"){ if(it.hi) hiTodos++; } }
+    });
+  });
+  return {total:total, doneBeds:doneBeds, highBeds:highBeds, watchBeds:watchBeds, todos:todos, hiTodos:hiTodos, items:items, doneItems:doneItems};
+}
+
+/* ---------- 渲染 ---------- */
+function renderInfo(){
+  document.getElementById("iDate").value = ST.date || "";
+  document.getElementById("iWard").value = ST.ward || "";
+  document.getElementById("iGiver").value = ST.giver || "";
+  document.getElementById("iReceiver").value = ST.receiver || "";
+  var sh = "";
+  ["白班","夜班"].forEach(function(s){
+    sh += '<button class="shiftchip' + (ST.shift === s ? " on" : "") + '" onclick="setShift(\'' + s + '\')">' + s + '（' + SHIFT_RANGE[s].replace(" → ", "–") + '）</button>';
+  });
+  document.getElementById("shiftBox").innerHTML = sh;
+  document.getElementById("rangeTxt").textContent = (ST.shift || "白班") + " " + (SHIFT_RANGE[ST.shift] || SHIFT_RANGE["白班"]);
+}
+
+function renderKPI(s){
+  var pct = s.total ? Math.round(s.doneBeds / s.total * 100) : 0;
+  document.getElementById("kpiRow").innerHTML =
+   '<div class="k"><div class="h">在册床位</div><div class="v">' + s.total + '<small>床</small></div><div class="s">' + (ST.ward || "未填写病区") + ' · ' + (ST.date || "—") + ' ' + (ST.shift || "") + '</div></div>' +
+   '<div class="k k2"><div class="h">已交接床位</div><div class="v">' + s.doneBeds + '<small>/ ' + s.total + ' 床</small></div><div class="bar"><i style="width:' + pct + '%"></i></div><div class="s">全部条目核对完成 ' + s.doneItems + ' / ' + s.items + ' 项</div></div>' +
+   '<div class="k k3"><div class="h">重点关注床位</div><div class="v">' + (s.watchBeds + s.highBeds) + '<small>床</small></div><div class="s">重点 ' + s.watchBeds + ' 床 · 高危 ' + s.highBeds + ' 床</div></div>' +
+   '<div class="k k4"><div class="h">未完成待办</div><div class="v">' + s.todos + '<small>条</small></div><div class="s">' + (s.hiTodos > 0 ? "其中高危条目未完成 " + s.hiTodos + " 条（红色标注）" : (s.todos === 0 ? "全部交班项已核对完成" : "暂无高危条目未完成")) + '</div></div>';
+}
+
+function renderBeds(s){
+  var html = "";
+  ST.beds.forEach(function(b){
+    var td = bedTodos(b), total = b.items.length, done = total - td;
+    var cls = "bed lv-" + b.level;
+    html += '<div class="' + cls + '">';
+    html += '<div class="bed-hd">' +
+      '<span class="bedno">' + esc(b.bed) + ' 床</span>' +
+      '<input class="cond" value="' + esc(b.cond) + '" placeholder="一句话情况（如：术后第 1 天）" onchange="onCond(' + b.uid + ',this.value)">' +
+      '<span class="bed-prog' + (td === 0 ? " full" : "") + '">' + done + '/' + total + '</span>' +
+      '<div class="lvbtns">' +
+        '<button class="lvb' + (b.level === "normal" ? " on" : "") + '" onclick="setLevel(' + b.uid + ',\'normal\')">普通</button>' +
+        '<button class="lvb w' + (b.level === "watch" ? " on" : "") + '" onclick="setLevel(' + b.uid + ',\'watch\')">重点</button>' +
+        '<button class="lvb h' + (b.level === "high" ? " on" : "") + '" onclick="setLevel(' + b.uid + ',\'high\')">高危</button>' +
+      '</div>' +
+      '<button class="delbed" title="移除这张床位" onclick="delBed(' + b.uid + ')">×</button>' +
+    '</div>';
+    html += '<ul class="ck">';
+    b.items.forEach(function(it, idx){
+      var liCls = it.done ? "li done" : (it.hi ? "li todoHi" : "li todo");
+      html += '<li class="' + liCls + '">';
+      html += '<button class="tick" onclick="toggleItem(' + b.uid + ',' + idx + ')" title="切换已交接 / 待办"></button>';
+      html += '<div class="lbody"><div class="lt" onclick="toggleItem(' + b.uid + ',' + idx + ')">' + esc(it.t) + (it.hi ? '<span class="hib">高危</span>' : '') + '</div>';
+      if(!it.done){
+        html += '<input class="note" value="' + esc(it.note) + '" placeholder="待办说明：做什么、几点前、交给谁" onchange="onNote(' + b.uid + ',' + idx + ',this.value)">';
+      } else if(it.note){
+        html += '<div style="font-size:12px;color:var(--dim);margin-top:2px">备注：' + esc(it.note) + '</div>';
+      }
+      if(it.custom){
+        html += '</div><button class="xbtn" title="删除这个自定义条目" onclick="delItem(' + b.uid + ',' + idx + ')">×</button></div>';
+      } else {
+        html += '</div></div>';
+      }
+      html += '</li>';
+    });
+    html += '</ul>';
+    html += '<div class="bed-add"><input id="newitem_' + b.uid + '" placeholder="补充本床交班项，回车或点添加" onkeydown="if(event.key===\'Enter\'){addItem(' + b.uid + ')}"><button onclick="addItem(' + b.uid + ')">＋ 添加</button></div>';
+    html += '</div>';
+  });
+  if(!ST.beds.length) html = '<div class="empty" style="grid-column:1/3">还没有床位，点上面的「新增床位」开始记录。</div>';
+  document.getElementById("bedList").innerHTML = html;
+  document.getElementById("bedMeta").textContent = s.total + " 床 · " + s.doneBeds + " 床已交接 · " + s.todos + " 条待办";
+}
+
+function renderTodos(s){
+  var html = "";
+  ST.beds.forEach(function(b){
+    b.items.forEach(function(it, idx){
+      if(!it.done){
+        var hi = !!it.hi;
+        html += '<div class="todo-row' + (hi ? " hi" : "") + '">' +
+          '<span class="tb">' + esc(b.bed) + ' 床</span>' +
+          '<div class="tx"><div class="t1">' + esc(it.t) + '</div>' +
+          '<div class="t2">' + (it.note ? esc(it.note) : "未填写待办说明，点左侧床位卡片补充") + '</div></div>' +
+          '<span class="tagx">' + (hi ? "高危未完成" : LV[b.level]) + '</span></div>';
+      }
+    });
+  });
+  if(!html) html = '<div class="okbox">全部交班项已核对完成 ✓<small>没有遗留待办，可以直接交班</small></div>';
+  else html = '<div style="font-size:12.5px;color:var(--mid);font-weight:700;margin-bottom:9px">共 ' + s.todos + ' 条待办' + (s.hiTodos ? '，其中 <span style="color:var(--red)">' + s.hiTodos + ' 条为高危条目未完成</span>' : '') + '，交班时请逐条口头交代：</div>' + html;
+  document.getElementById("todoBox").innerHTML = html;
+  document.getElementById("todoMeta").textContent = s.todos + " 条";
+}
+
+function renderFocus(s){
+  var html = "";
+  ST.beds.forEach(function(b){
+    if(b.level === "normal") return;
+    var td = bedTodos(b);
+    html += '<div class="focus-row' + (b.level === "high" ? " high" : "") + '">' +
+      '<span class="fb">' + esc(b.bed) + ' 床 · ' + LV[b.level] + '</span>' +
+      '<span class="fc">' + (esc(b.cond) || "未填写情况") + '</span>' +
+      '<span style="color:' + (td ? "var(--red)" : "var(--green)") + ';font-weight:800;font-size:12.5px;white-space:nowrap">' + (td ? td + " 条待办" : "已交接") + '</span></div>';
+  });
+  if(!html) html = '<div class="empty">还没有重点或高危床位。<br>在床位卡片右上角可以切换「普通 / 重点 / 高危」。</div>';
+  document.getElementById("focusBox").innerHTML = html;
+  document.getElementById("focusMeta").textContent = (s.watchBeds + s.highBeds) + " 床";
+}
+
+function render(){
+  var s = stats();
+  renderInfo();
+  renderKPI(s);
+  renderBeds(s);
+  renderTodos(s);
+  renderFocus(s);
+}
+
+/* ---------- 摘要文本 ---------- */
+function buildSummary(){
+  var s = stats();
+  var L = [];
+  L.push("【交班摘要】" + (ST.ward || "未填写病区") + " · " + (ST.date || "—") + " " + (ST.shift || "") + "（" + (SHIFT_RANGE[ST.shift] || "") + "）");
+  L.push("交班人：" + (ST.giver || "—") + "　接班人：" + (ST.receiver || "—"));
+  L.push("在册 " + s.total + " 床，已交接 " + s.doneBeds + " 床；重点 " + s.watchBeds + " 床，高危 " + s.highBeds + " 床；待办 " + s.todos + " 条。");
+  L.push("");
+  ST.beds.forEach(function(b){
+    var todos = [];
+    var doneList = [];
+    b.items.forEach(function(it){
+      if(it.done) doneList.push(it.t);
+      else todos.push(it.t + (it.note ? " → " + it.note : ""));
+    });
+    var tag = b.level === "normal" ? "" : "【" + LV[b.level] + "】";
+    L.push(b.bed + " 床" + tag + (b.cond ? " " + b.cond : "") + "：已核对 " + doneList.length + "/" + b.items.length + " 项" + (todos.length ? "，待办 " + todos.length + " 条" : "，全部完成"));
+    todos.forEach(function(t){ L.push("　· 待办：" + t); });
+  });
+  L.push("");
+  L.push("【未完成事项汇总】共 " + s.todos + " 条");
+  if(s.todos === 0) L.push("全部交班项已核对完成，无遗留待办。");
+  var n = 1;
+  ST.beds.forEach(function(b){
+    b.items.forEach(function(it){
+      if(!it.done){
+        L.push(n + ". " + b.bed + " 床" + (it.hi ? "【高危】" : "") + " " + it.t + (it.note ? "：" + it.note : "（待补充说明）"));
+        n++;
+      }
+    });
+  });
+  L.push("");
+  L.push("—— 由 豆包工作 护士交班记录单生成");
+  return L.join("\n");
+}
+
+/* ---------- 交互 ---------- */
+window.setShift = function(s){ ST.shift = s; save(); render(); };
+window.onInfo = function(){
+  ST.date = document.getElementById("iDate").value;
+  ST.ward = document.getElementById("iWard").value.trim();
+  ST.giver = document.getElementById("iGiver").value.trim();
+  ST.receiver = document.getElementById("iReceiver").value.trim();
+  save();
+  var s = stats();
+  renderKPI(s);
+};
+window.toggleItem = function(uid, idx){
+  var b = findBed(uid);
+  if(!b || !b.items[idx]) return;
+  b.items[idx].done = !b.items[idx].done;
+  if(b.items[idx].done) b.items[idx].note = "";
+  save(); render();
+};
+window.onNote = function(uid, idx, val){
+  var b = findBed(uid);
+  if(!b || !b.items[idx]) return;
+  b.items[idx].note = val.trim();
+  save();
+  var s = stats();
+  renderTodos(s);
+};
+window.onCond = function(uid, val){
+  var b = findBed(uid);
+  if(!b) return;
+  b.cond = val.trim();
+  save();
+  renderFocus(stats());
+};
+window.setLevel = function(uid, lv){
+  var b = findBed(uid);
+  if(!b) return;
+  b.level = lv;
+  save(); render();
+};
+window.addBed = function(){
+  var no = (document.getElementById("addBedNo").value || "").trim();
+  var lv = document.getElementById("addBedLevel").value || "normal";
+  if(!no){ toast("先填一个床号，例如 09"); return; }
+  for(var i=0;i<ST.beds.length;i++){ if(ST.beds[i].bed === no){ toast("「" + no + " 床」已经在列表里了"); return; } }
+  var b = newBed(no, lv, "", false);
+  ST.beds.push(b);
+  save();
+  document.getElementById("addBedNo").value = "";
+  render();
+  toast("已添加 " + no + " 床（" + LV[lv] + "），10 项待核对");
+};
+window.delBed = function(uid){
+  for(var i=0;i<ST.beds.length;i++){
+    if(ST.beds[i].uid === uid){
+      var no = ST.beds[i].bed;
+      ST.beds.splice(i, 1);
+      save(); render();
+      toast("已移除 " + no + " 床");
+      return;
+    }
+  }
+};
+window.addItem = function(uid){
+  var b = findBed(uid);
+  var inp = document.getElementById("newitem_" + uid);
+  if(!b || !inp) return;
+  var t = inp.value.trim();
+  if(!t){ toast("先写下要补充的交班内容"); return; }
+  b.items.push({t:t, hi:false, done:false, note:"", custom:true});
+  save(); render();
+  toast("已加到 " + b.bed + " 床，记得勾选或写待办说明");
+};
+window.delItem = function(uid, idx){
+  var b = findBed(uid);
+  if(!b || !b.items[idx]) return;
+  if(!b.items[idx].custom) return;
+  b.items.splice(idx, 1);
+  save(); render();
+};
+window.copySummary = function(){
+  var txt = buildSummary();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("交班摘要已复制，可以直接粘贴到工作群"); }catch(e){ toast("复制失败，请手动选择文字"); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast("交班摘要已复制，可以直接粘贴到工作群"); }, fallback);
+  } else fallback();
+};
+window.resetAll = function(){
+  ST = buildDefault();
+  save(); render();
+  toast("已恢复默认：4 张床位的基础交班单");
+};
+window.fillDemo = function(){
+  uidSeq = 1;
+  function mk(no, lv, cond, todoIdx, note){
+    var b = newBed(no, lv, cond, true);
+    if(todoIdx !== undefined && todoIdx !== null){
+      b.items[todoIdx].done = false;
+      b.items[todoIdx].note = note || "";
+    }
+    return b;
+  }
+  // 先建 10 项全勾的床，再挑出待办
+  var beds = [mk("01","normal","常规治疗"), mk("02","normal","常规治疗"), mk("03","watch","糖尿病，监测血糖")];
+  beds[2].items[9].done = false; beds[2].items[9].note = "餐前血糖未测，17:30 交班前补测";
+  beds.push(mk("04","normal","入院第 2 天，常规检查"));
+  beds.push(mk("05","high","术后第 1 天，镇痛泵在用"));
+  beds[4].items[6].done = false; beds[4].items[6].note = "切口敷料有渗液，需通知医生更换";
+  beds.push(mk("06","normal","出院准备"));
+  beds[5].items[9].done = false; beds[5].items[9].note = "出院带药未核对，明早 9 点办理";
+  beds.push(mk("07","high","跌倒高风险，双侧床栏"));
+  beds[6].items[7].done = false; beds[6].items[7].note = "夜间起夜需家属陪护，每 2 小时巡视一次";
+  beds.push(mk("08","watch","贫血，静脉补铁"));
+  beds[7].items[5].done = false; beds[7].items[5].note = "17:00 静脉补铁未执行";
+  ST = {date:"2026-12-19", shift:"白班", ward:"内科三病区", giver:"张护士", receiver:"李护士", beds:beds};
+  save(); render();
+  toast("示例已载入：8 床、2 床高危、5 条待办（含 1 条高危未完成）");
+};
+
+load();
+if(!ST.date){ ST = buildDefault(); }
+render();
+})();
+</script>
+</body>
+</html>
