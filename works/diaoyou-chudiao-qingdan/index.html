@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>出钓装备检查单 · 用豆包工作搭的钓鱼出行核对工具</title>
+<style>
+:root{--water:#1f7a9c;--water2:#2b9db8;--deep:#0e3d4d;--army:#5b6f3f;--army2:#6f854c;--ink:#1f2d33;--sub:#6b7c84;--line:#dfe8ea;--bg:#edf3f3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.page{max-width:1180px;margin:0 auto;padding:22px 18px 10px}
+.hero{background:linear-gradient(135deg,#0c3543 0%,#1a6c8a 55%,#2b9db8 100%);color:#fff;border-radius:22px;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:0 14px 30px rgba(14,61,77,.25)}
+.heroL{display:flex;align-items:center;gap:18px;min-width:260px;flex:1}
+.heroIcon{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);display:grid;place-items:center;font-size:32px;flex:none}
+.hero h1{font-size:27px;margin:0;letter-spacing:.5px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.badge{display:inline-block;background:rgba(255,255,255,.16);padding:3px 11px;border-radius:999px;font-size:12px;font-weight:500}
+.tagline{margin:6px 0 0;font-size:13.5px;color:rgba(255,255,255,.82)}
+.heroBtns{display:flex;gap:10px;flex-wrap:wrap}
+#btnDemo{background:#e9f2d9;color:#33421f;font-weight:800;padding:12px 22px;border-radius:12px;border:none;cursor:pointer;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.18);font-family:inherit}
+#btnDemo:hover{background:#f3f9e8}
+.btnGhost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.38);padding:12px 18px;border-radius:12px;cursor:pointer;font-size:14px;font-family:inherit}
+.btnGhost:hover{background:rgba(255,255,255,.2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.kpi{background:#fff;border-radius:16px;padding:15px 18px;box-shadow:0 6px 16px rgba(14,61,77,.07);border-top:3px solid #cfe2e8}
+.kpi .lb{font-size:12.5px;color:var(--sub);font-weight:600;letter-spacing:.3px}
+.kpi .val{font-size:29px;font-weight:800;color:var(--deep);margin-top:4px;line-height:1.2}
+.kpi .val .unit{font-size:13px;font-weight:600;color:var(--sub);margin-left:4px}
+.grid{display:grid;grid-template-columns:1.02fr .98fr;gap:16px;margin-top:16px;align-items:start}
+.card{background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 6px 18px rgba(14,61,77,.07)}
+.cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cardHead h2{font-size:17px;margin:0;color:var(--deep);letter-spacing:.3px}
+.tag{font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:999px;background:#e2f0f4;color:var(--water);letter-spacing:.3px}
+.tag.army{background:#e9efda;color:var(--army)}
+.progWrap{margin-top:8px;display:flex;align-items:center;gap:12px}
+.progBar{flex:1;height:10px;background:#e3ecee;border-radius:999px;overflow:hidden}
+.progBar i{display:block;height:100%;background:linear-gradient(90deg,#5ab6cf,#1f7a9c);border-radius:999px}
+.progTxt{font-size:13px;font-weight:800;color:var(--water);white-space:nowrap}
+.grp{margin-top:15px}
+.grpHead{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.grpIco{width:26px;height:26px;border-radius:8px;background:#e9efda;display:grid;place-items:center;font-size:14px;flex:none}
+.grpName{font-weight:800;font-size:14.5px;color:var(--deep)}
+.grpCnt{margin-left:auto;font-size:12px;font-weight:700;color:#7a8c93;background:#f0f4f5;padding:2px 9px;border-radius:999px}
+.grpCnt.done{background:#e3f1e2;color:#3f7a4a}
+.item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:11px;cursor:pointer;margin-top:5px;background:#f7fafb;border:1px solid #ecf1f2}
+.item:hover{border-color:#bfd8e0}
+.cb{width:20px;height:20px;border-radius:6px;border:1.5px solid #9dbcc8;background:#fff;display:grid;place-items:center;flex:none;color:transparent;font-size:12px;font-weight:800}
+.item.on .cb{background:var(--water);border-color:var(--water);color:#fff}
+.itxt{font-size:13.8px;color:#33464d}
+.item.on .itxt{color:#8ea4ac;text-decoration:line-through}
+.item.key .itxt::after{content:" 必带";font-size:10.5px;font-weight:800;color:#b4552d;background:#fdeade;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+/* weather panel */
+.wxGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.wxF label{display:block;font-size:12px;color:var(--sub);font-weight:700;margin-bottom:4px}
+.wxF select,.wxF input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#f7fafb;font-family:inherit;color:var(--ink);font-weight:600}
+.wxF select:focus,.wxF input:focus{outline:none;border-color:var(--water2);background:#fff}
+.idxWrap{display:flex;gap:18px;align-items:center;margin-top:16px;flex-wrap:wrap;background:#f4f9fa;border-radius:16px;padding:14px 16px;border:1px solid #e3eef1}
+.ring{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ringIn{width:92px;height:92px;border-radius:50%;background:#f4f9fa;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringIn b{font-size:30px;color:var(--deep);line-height:1.1;font-weight:800}
+.ringIn span{font-size:11px;color:var(--sub);margin-top:2px}
+.idxTxt{flex:1;min-width:170px}
+.verdict{display:inline-block;padding:4px 14px;border-radius:999px;font-weight:800;font-size:14px}
+.vA{background:#d9f2e3;color:#1f7a4a}
+.vB{background:#e2f0f4;color:#1f6f8c}
+.vC{background:#fdf0d3;color:#9a6a12}
+.vD{background:#fde2dc;color:#b03a22}
+.idxNote{font-size:13px;color:#4d6169;margin-top:7px;line-height:1.65}
+.warnBox{margin-top:10px;background:#fdf1e4;border-left:4px solid #d9822b;border-radius:10px;padding:9px 12px;font-size:13px;color:#8a4f16;line-height:1.65}
+.safeBox{margin-top:10px;background:#eef6ee;border-left:4px solid #6f9147;border-radius:10px;padding:9px 12px;font-size:13px;color:#3f5c26;line-height:1.65}
+.fishHead{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.fishHead label{font-size:12px;color:var(--sub);font-weight:700}
+.fishSel{padding:8px 12px;border:1px solid #c9dde4;border-radius:10px;font-size:14px;background:#fff;font-family:inherit;color:var(--deep);font-weight:800}
+.adviceList{margin-top:10px}
+.adv{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px dashed #e1eaec;font-size:13.2px;color:#3c5158;line-height:1.6}
+.adv:first-child{border-top:none}
+.adv b{flex:none;width:62px;font-size:12px;color:var(--water);background:#e6f2f5;border-radius:7px;padding:2px 0;text-align:center;margin-top:1px}
+/* catch log */
+.catchCard{margin-top:16px}
+.catchForm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.catchForm select,.catchForm input{padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#f7fafb;font-family:inherit;color:var(--ink)}
+.catchForm input[type=number]{width:110px}
+.catchForm input.note{flex:1;min-width:150px}
+.btnAdd{background:var(--army);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.btnAdd:hover{background:#4c5e34}
+.cHint{font-size:12.5px;color:#b4552d;min-height:18px;margin-top:4px;font-weight:600}
+.cList{margin-top:8px}
+.cRow{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;margin-top:7px;background:#fbfdfd;flex-wrap:wrap}
+.cSp{font-weight:800;font-size:14px;color:var(--deep);min-width:58px}
+.cKg{font-weight:800;font-size:16px;color:var(--water);min-width:74px}
+.cNote{flex:1;min-width:120px;font-size:13px;color:#5a6d74}
+.cDate{font-size:12px;color:#8ea0a7}
+.miniDel{border:1px solid #d6dfe2;background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;cursor:pointer;color:#5a6d74;font-family:inherit}
+.miniDel:hover{border-color:#c0492b;color:#c0492b}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{background:#e6f2f5;color:#176079;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600}
+.pill.army{background:#e9efda;color:var(--army)}
+.empty{font-size:13.5px;color:var(--sub);padding:14px;text-align:center;background:#f7fafb;border-radius:12px;margin-top:8px;border:1px dashed #c6d8de}
+.safeTips{margin-top:16px}
+.safeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+.st{background:#f4f8f9;border-radius:14px;padding:12px 14px;border:1px solid #e4eef1}
+.st h3{margin:0 0 4px;font-size:13.5px;color:var(--deep)}
+.st p{margin:0;font-size:12.5px;color:#64767d;line-height:1.65}
+.foot{text-align:center;color:#6b7c84;font-size:13px;padding:22px 0 10px;line-height:1.9}
+.foot b{color:var(--water)}
+@media(max-width:920px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+  .wxGrid{grid-template-columns:1fr 1fr}
+  .safeGrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="heroL">
+      <div class="heroIcon">🎣</div>
+      <div>
+        <h1>出钓装备检查单 <span class="badge">本页由 豆包工作 制作</span></h1>
+        <p class="tagline">出门前十分钟对一遍，鱼竿饵料天气一样不落 · 本页由 豆包工作 制作，点开就能用</p>
+      </div>
+    </div>
+    <div class="heroBtns">
+      <button id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btnGhost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="lb">装备准备度</div><div class="val" id="kReady">0<span class="unit">%</span></div></div>
+    <div class="kpi"><div class="lb">今日出钓指数</div><div class="val" id="kIndex">0<span class="unit">分</span></div></div>
+    <div class="kpi"><div class="lb">目标鱼种</div><div class="val" id="kSp" style="font-size:22px;padding-top:6px">—</div></div>
+    <div class="kpi"><div class="lb">累计渔获</div><div class="val" id="kCatch">0<span class="unit">尾 · 0 kg</span></div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="cardHead"><h2>装备勾选清单</h2><span class="tag">装进包里点一下</span></div>
+      <div class="progWrap"><div class="progBar"><i id="progFill" style="width:0%"></i></div><span class="progTxt" id="progTxt">0 / 23 项</span></div>
+      <div id="listWrap"></div>
+    </section>
+
+    <div>
+      <section class="card">
+        <div class="cardHead"><h2>天气 / 风级录入 → 出钓指数</h2><span class="tag army">看天出钓</span></div>
+        <div class="wxGrid">
+          <div class="wxF"><label>天气</label>
+            <select id="wWeather" onchange="setWx('weather',this.value)">
+              <option value="sunny">☀️ 晴</option>
+              <option value="cloudy">⛅ 多云</option>
+              <option value="overcast">☁️ 阴</option>
+              <option value="drizzle">🌦️ 小雨</option>
+              <option value="shower">⛈️ 阵雨</option>
+              <option value="gale">💨 大风</option>
+            </select>
+          </div>
+          <div class="wxF"><label>风力</label>
+            <select id="wWind" onchange="setWx('wind',this.value)">
+              <option value="0">0–2 级 微风</option>
+              <option value="3">3–4 级 和风</option>
+              <option value="5">5–6 级 强风</option>
+              <option value="7">7 级以上 大风</option>
+            </select>
+          </div>
+          <div class="wxF"><label>气温（℃）</label>
+            <input id="wTemp" type="number" inputmode="numeric" min="-20" max="50" oninput="setWx('temp',this.value)" placeholder="例如 18">
+          </div>
+          <div class="wxF"><label>出钓时段</label>
+            <select id="wSlot" onchange="setWx('slot',this.value)">
+              <option value="dawn">清晨</option>
+              <option value="morning">上午</option>
+              <option value="dusk">傍晚</option>
+              <option value="night">夜钓</option>
+            </select>
+          </div>
+        </div>
+        <div class="idxWrap">
+          <div class="ring" id="idxRing"><div class="ringIn"><b id="idxNum">0</b><span>出钓指数</span></div></div>
+          <div class="idxTxt">
+            <span class="verdict vB" id="idxVerdict">等待录入</span>
+            <div class="idxNote" id="idxNote">填好天气、风力和气温，自动给出今天的出钓建议。</div>
+          </div>
+        </div>
+        <div id="wxWarn"></div>
+
+        <div class="fishHead">
+          <label>目标鱼种</label>
+          <select class="fishSel" id="wSp" onchange="setSp(this.value)">
+            <option value="jiyu">鲫鱼</option>
+            <option value="liyu">鲤鱼</option>
+            <option value="caoyu">草鱼</option>
+            <option value="luyu">鲈鱼</option>
+            <option value="qiaozui">翘嘴</option>
+            <option value="heiyu">黑鱼</option>
+            <option value="huangsang">黄颡鱼</option>
+          </select>
+          <span class="tag">饵料 · 水层 · 时段</span>
+        </div>
+        <div class="adviceList" id="fishAdvice"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card catchCard">
+    <div class="cardHead"><h2>渔获记录</h2><span class="tag army">今天钓到了什么</span></div>
+    <div class="catchForm">
+      <select id="cSp">
+        <option value="jiyu">鲫鱼</option>
+        <option value="liyu">鲤鱼</option>
+        <option value="caoyu">草鱼</option>
+        <option value="luyu">鲈鱼</option>
+        <option value="qiaozui">翘嘴</option>
+        <option value="heiyu">黑鱼</option>
+        <option value="huangsang">黄颡鱼</option>
+        <option value="other">其他</option>
+      </select>
+      <input id="cKg" type="number" min="0" step="0.01" inputmode="decimal" placeholder="重量 kg">
+      <input id="cNote" class="note" type="text" placeholder="钓点 / 饵料 / 备注（例如：南岸浅滩 · 蚯蚓）">
+      <button class="btnAdd" onclick="addCatch()">记一笔渔获</button>
+    </div>
+    <div class="cHint" id="cHint"></div>
+    <div class="cList" id="catchList"></div>
+    <div class="pills" id="catchPills"></div>
+  </section>
+
+  <section class="card safeTips">
+    <div class="cardHead"><h2>出钓安全 3 条</h2><span class="tag">鱼可以明天再钓</span></div>
+    <div class="safeGrid">
+      <div class="st"><h3>⚡ 远离高压线</h3><p>碳素鱼竿导电，抛竿前抬头看一眼：头顶和身后有没有高压线，雨天尤其要收竿。</p></div>
+      <div class="st"><h3>🦺 水边不逞强</h3><p>礁石、船钓穿好救生衣；陡坡湿滑不硬站，鱼竿被拖走也不要下水去追。</p></div>
+      <div class="st"><h3>⛈️ 雷雨立刻撤</h3><p>听到雷声或看到闪电，马上收竿离开水边到车里躲避，雷雨天不要撑竿行走。</p></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div><b>出钓装备检查单</b> · 勾选、天气指数与渔获只保存在你本机浏览器（localStorage），不会上传</div>
+    <div>本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+  </footer>
+</div>
+
+<script>
+var GROUPS = [
+  {ico:'🪪', name:'证件与安全', items:[
+    {k:'g1', t:'钓鱼证 / 钓场票（按当地规定）', key:true},
+    {k:'g2', t:'防晒帽 + 防晒衣 / 冰袖'},
+    {k:'g3', t:'救生衣（船钓、礁石必带）', key:true},
+    {k:'g4', t:'急救包 + 驱蚊液'}
+  ]},
+  {ico:'🎣', name:'竿线组', items:[
+    {k:'g5', t:'主竿（检查竿节、导环无裂）', key:true},
+    {k:'g6', t:'备用竿梢 / 备用竿'},
+    {k:'g7', t:'主线 + 子线（多备一盘）', key:true},
+    {k:'g8', t:'鱼钩（多带几个号）', key:true},
+    {k:'g9', t:'浮漂（含备用 2 支）', key:true},
+    {k:'g10', t:'铅坠 / 铅皮 + 剪刀'},
+    {k:'g11', t:'抄网 / 控鱼器'}
+  ]},
+  {ico:'🪱', name:'饵料窝料', items:[
+    {k:'g12', t:'主饵（按目标鱼种选）', key:true},
+    {k:'g13', t:'窝料（酒米 / 颗粒）'},
+    {k:'g14', t:'蚯蚓 / 红虫（活饵）'},
+    {k:'g15', t:'打窝勺 + 饵盆'},
+    {k:'g16', t:'取钩器 / 摘钩钳'}
+  ]},
+  {ico:'🪑', name:'后勤装备', items:[
+    {k:'g17', t:'钓箱 / 钓椅 / 支架'},
+    {k:'g18', t:'鱼护 / 活水桶'},
+    {k:'g19', t:'雨衣 / 钓伞'},
+    {k:'g20', t:'水 + 干粮'}
+  ]},
+  {ico:'🔦', name:'应急与杂项', items:[
+    {k:'g21', t:'失手绳（挂竿防拖走）'},
+    {k:'g22', t:'头灯 / 手电（夜钓必带）'},
+    {k:'g23', t:'垃圾袋（带走鱼线和包装）'}
+  ]}
+];
+var ALL_ITEMS = [];
+GROUPS.forEach(function(g){ g.items.forEach(function(it){ ALL_ITEMS.push(it); }); });
+
+var WEATHER = {sunny:{n:'晴', s:6, act:'天晴水清，鱼偏谨慎'}, cloudy:{n:'多云', s:12, act:'云层柔光，鱼口活跃'}, overcast:{n:'阴', s:0, act:'光线偏暗，鱼靠边觅食'}, drizzle:{n:'小雨', s:-6, act:'雨点增氧，鱼口不错但路滑'}, shower:{n:'阵雨', s:-22, act:'阵雨天气不稳定，随时可能打雷'}, gale:{n:'大风', s:-30, act:'风大浪急，抛竿和观漂都困难'}};
+var WINDS = {'0':{n:'0–2 级微风', s:12, txt:'水面有细纹，溶氧好，鱼口最舒服'}, '3':{n:'3–4 级和风', s:10, txt:'有浪花增氧，可钓迎风岸；注意背风处下竿'}, '5':{n:'5–6 级强风', s:-18, txt:'抛竿吃力、浮漂看不清，建议改背风湾、桥墩下或改期'}, '7':{n:'7 级以上大风', s:-50, txt:'风浪太大，为了安全建议直接改期'}};
+var SLOTS = {dawn:{n:'清晨', s:8}, morning:{n:'上午', s:2}, dusk:{n:'傍晚', s:6}, night:{n:'夜钓', s:0}};
+
+var FISH = {
+  jiyu:{name:'鲫鱼', baits:'蚯蚓、红虫、腥香面饵', layer:'底层（离底 5–10 cm 亦可）', time:'清晨、傍晚', tip:'天冷或阴天口更好，小钩细线、浮漂调灵一些'},
+  liyu:{name:'鲤鱼', baits:'嫩玉米、发酵麦粒、商品鲤饵', layer:'底层', time:'清晨、夜间', tip:'大鲤谨慎，打窝后至少守 40 分钟再下竿'},
+  caoyu:{name:'草鱼', baits:'嫩草、玉米、菜叶', layer:'中下层', time:'上午、午后', tip:'气温 25℃ 以上更活跃，可以挂草钓浮'},
+  luyu:{name:'鲈鱼', baits:'T 尾软虫、米诺、小胖子（路亚）', layer:'中上层', time:'清晨、阴天', tip:'沿结构边搜索，阴天和微风时活性最高'},
+  qiaozui:{name:'翘嘴', baits:'亮片、米诺、铁板（路亚）', layer:'中上层', time:'清晨、黄昏', tip:'日出前后和日落前一小时是窗口期，远投慢收'},
+  heiyu:{name:'黑鱼', baits:'雷蛙、软虫（路亚）', layer:'水草表层', time:'晴天午后', tip:'找草洞和浮萍边，雷蛙要停顿再逗'},
+  huangsang:{name:'黄颡鱼', baits:'蚯蚓、鸡肝、腥味颗粒', layer:'底层', time:'阴天、夜钓', tip:'夜钓挂荧光棒，摘钩时小心背鳍硬刺'}
+};
+var KEY = 'w083_chuidiao_v1';
+
+function defaultState(){
+  return {checks:{}, wx:{weather:'cloudy', wind:'3', temp:'', slot:'dawn'}, sp:'jiyu', catches:[], seq:1};
+}
+function demoState(){
+  var checks = {};
+  ALL_ITEMS.forEach(function(it){ checks[it.k] = true; });
+  checks.g6 = false;
+  checks.g22 = false;
+  return {
+    checks:checks,
+    wx:{weather:'cloudy', wind:'3', temp:18, slot:'dawn'},
+    sp:'jiyu',
+    catches:[
+      {id:'c1', sp:'jiyu', kg:0.35, note:'南岸浅滩 · 蚯蚓', date:'2026-12-18'},
+      {id:'c2', sp:'jiyu', kg:0.5, note:'南岸浅滩 · 红虫，口很稳', date:'2026-12-18'},
+      {id:'c3', sp:'liyu', kg:2.8, note:'桥墩下游 · 嫩玉米守到的', date:'2026-12-18'},
+      {id:'c4', sp:'qiaozui', kg:1.2, note:'水库大坝 · 亮片远投', date:'2026-12-18'}
+    ],
+    seq:5
+  };
+}
+var state = load();
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return defaultState();
+    var s = JSON.parse(raw);
+    if(!s || !s.checks) return defaultState();
+    var d = defaultState();
+    if(!s.wx) s.wx = d.wx;
+    if(!s.catches) s.catches = [];
+    if(!s.seq) s.seq = s.catches.length + 1;
+    if(!s.sp) s.sp = 'jiyu';
+    return s;
+  }catch(e){ return defaultState(); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+
+function calcIndex(){
+  var w = state.wx;
+  var ww = WEATHER[w.weather] || WEATHER.cloudy;
+  var wd = WINDS[w.wind] || WINDS['3'];
+  var sl = SLOTS[w.slot] || SLOTS.dawn;
+  var temp = (w.temp === '' || w.temp === null || w.temp === undefined) ? null : Number(w.temp);
+  var score = 60 + ww.s + wd.s + sl.s;
+  var tempNote = '';
+  if(temp !== null && !isNaN(temp)){
+    if(temp < 5){ score -= 15; tempNote = '气温偏低（' + temp + '℃），鱼口轻'; }
+    else if(temp < 13){ score += 0; tempNote = '气温 ' + temp + '℃，不冷不热鱼口一般'; }
+    else if(temp <= 25){ score += 8; tempNote = '气温 ' + temp + '℃，水温舒适鱼口好'; }
+    else if(temp <= 32){ score += 2; tempNote = '气温 ' + temp + '℃，避开正午钓早晚'; }
+    else { score -= 8; tempNote = '气温 ' + temp + '℃，高温鱼上浮，建议钓早晚'; }
+  } else {
+    tempNote = '未填气温（按不加减处理）';
+  }
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  var verdict, vCls;
+  if(score >= 80){ verdict = '绝佳 · 收拾出发'; vCls = 'vA'; }
+  else if(score >= 60){ verdict = '不错 · 可以出钓'; vCls = 'vB'; }
+  else if(score >= 40){ verdict = '一般 · 放低预期'; vCls = 'vC'; }
+  else { verdict = '不宜 · 建议改期'; vCls = 'vD'; }
+  return {score:score, verdict:verdict, vCls:vCls, ww:ww, wd:wd, sl:sl, temp:temp, tempNote:tempNote};
+}
+
+function render(){
+  renderList();
+  renderWx();
+  renderFish();
+  renderCatches();
+  renderKpis();
+  syncWxForm();
+}
+function syncWxForm(){
+  var a = document.getElementById('wWeather'); if(a) a.value = state.wx.weather;
+  var b = document.getElementById('wWind'); if(b) b.value = state.wx.wind;
+  var c = document.getElementById('wTemp'); if(c) c.value = (state.wx.temp === '' || state.wx.temp === null) ? '' : state.wx.temp;
+  var d = document.getElementById('wSlot'); if(d) d.value = state.wx.slot;
+  var e = document.getElementById('wSp'); if(e) e.value = state.sp;
+}
+function doneCount(){
+  var n = 0;
+  ALL_ITEMS.forEach(function(it){ if(state.checks[it.k]) n++; });
+  return n;
+}
+function renderKpis(){
+  var d = doneCount(), all = ALL_ITEMS.length;
+  document.getElementById('kReady').innerHTML = Math.round(d / all * 100) + '<span class="unit">%</span>';
+  var r = calcIndex();
+  document.getElementById('kIndex').innerHTML = r.score + '<span class="unit">分</span>';
+  document.getElementById('kSp').textContent = FISH[state.sp].name;
+  var cnt = state.catches.length, kg = 0;
+  state.catches.forEach(function(c){ kg += Number(c.kg) || 0; });
+  document.getElementById('kCatch').innerHTML = cnt + '<span class="unit">尾 · ' + (Math.round(kg * 100) / 100) + ' kg</span>';
+}
+function renderList(){
+  var html = '';
+  GROUPS.forEach(function(g){
+    var done = 0;
+    g.items.forEach(function(it){ if(state.checks[it.k]) done++; });
+    html += '<div class="grp">';
+    html += '<div class="grpHead"><span class="grpIco">' + g.ico + '</span><span class="grpName">' + g.name + '</span><span class="grpCnt' + (done === g.items.length ? ' done' : '') + '">' + done + ' / ' + g.items.length + '</span></div>';
+    g.items.forEach(function(it){
+      var on = !!state.checks[it.k];
+      html += '<div class="item' + (on ? ' on' : '') + (it.key ? ' key' : '') + '" onclick="toggleItem(\'' + it.k + '\')"><span class="cb">✓</span><span class="itxt">' + it.t + '</span></div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('listWrap').innerHTML = html;
+  var d = doneCount(), all = ALL_ITEMS.length;
+  document.getElementById('progFill').style.width = Math.round(d / all * 100) + '%';
+  document.getElementById('progTxt').textContent = d + ' / ' + all + ' 项' + (d === all ? ' · 装备齐了 🎣' : '');
+}
+function renderWx(){
+  var r = calcIndex();
+  var deg = r.score * 3.6;
+  var col = r.score >= 80 ? '#2f9e6b' : r.score >= 60 ? '#2b9db8' : r.score >= 40 ? '#d99a2b' : '#c0492b';
+  var ring = document.getElementById('idxRing');
+  ring.style.background = 'conic-gradient(' + col + ' ' + deg + 'deg,#dfe9ec 0)';
+  document.getElementById('idxNum').textContent = r.score;
+  var vd = document.getElementById('idxVerdict');
+  vd.className = 'verdict ' + r.vCls;
+  vd.textContent = r.verdict;
+  var note = r.ww.n + ' · ' + r.wd.n + ' · ' + r.sl.n + ' · ' + r.tempNote + '。' + r.wd.txt + '。';
+  document.getElementById('idxNote').textContent = note;
+
+  var warn = '';
+  var w = state.wx;
+  if(w.wind === '5' || w.wind === '7'){
+    warn += '<div class="warnBox">⚠️ 风力较大：避开开阔水面和高压线下方，船钓改岸钓背风湾，抛竿注意身后有没有人。</div>';
+  }
+  if(w.weather === 'shower' || w.weather === 'gale'){
+    warn += '<div class="warnBox">⛈️ 阵雨 / 大风天气：碳素竿导电，听到雷声立刻收竿离开水边到车里躲避，不要撑竿行走。</div>';
+  }
+  if(w.weather === 'drizzle'){
+    warn += '<div class="warnBox">🌦️ 小雨天：鱼口往往不错，但岸边湿滑，穿防滑鞋、带雨衣，注意脚下。</div>';
+  }
+  if(Number(w.temp) < 5 && w.temp !== ''){
+    warn += '<div class="warnBox">❄️ 低温出钓：用细线小钩和活饵，注意保暖防滑，停留时间别太长。</div>';
+  }
+  if(!warn){
+    warn = '<div class="safeBox">✅ 天气条件友好：常规装备齐了就能出发，记得带走垃圾和断线。</div>';
+  }
+  document.getElementById('wxWarn').innerHTML = warn;
+}
+function renderFish(){
+  var f = FISH[state.sp];
+  var w = state.wx;
+  var ww = WEATHER[w.weather];
+  var wd = WINDS[w.wind];
+  var temp = (w.temp === '' || w.temp === null) ? null : Number(w.temp);
+  var rows = [];
+  var act = ww.n + '天' + (temp !== null && !isNaN(temp) ? '、' + temp + '℃' : '') + '：' + ww.act;
+  if(state.sp === 'luyu' || state.sp === 'qiaozui') act += '；路亚鱼种阴天、清晨更积极';
+  rows.push({b:'鱼情', t: act});
+  rows.push({b:'饵料', t: f.baits});
+  rows.push({b:'水层', t: f.layer + ' · 最佳时段：' + f.time});
+  var windTip = (w.wind === '5' || w.wind === '7') ? '风大：改背风湾、桥墩下或内湾作钓，用重铅稳住线组' : (w.wind === '0' ? '微风：水面平静，浮漂信号清楚，钓浅滩不错' : '和风：优先钓迎风岸，浪花增氧鱼口好');
+  rows.push({b:'风浪', t: windTip});
+  rows.push({b:'技巧', t: f.tip});
+  var html = '';
+  rows.forEach(function(r){ html += '<div class="adv"><b>' + r.b + '</b><span>' + r.t + '</span></div>'; });
+  document.getElementById('fishAdvice').innerHTML = html;
+}
+function renderCatches(){
+  var box = document.getElementById('catchList');
+  var pills = document.getElementById('catchPills');
+  if(!state.catches.length){
+    box.innerHTML = '<div class="empty">还没有渔获记录。钓到鱼就在这里记一笔：鱼种、重量、钓点备注。</div>';
+    pills.innerHTML = '';
+    return;
+  }
+  var html = '';
+  var totalKg = 0, best = null, spSet = {};
+  state.catches.forEach(function(c){
+    var kg = Number(c.kg) || 0;
+    totalKg += kg;
+    if(!best || kg > (Number(best.kg) || 0)) best = c;
+    spSet[c.sp] = true;
+  });
+  state.catches.slice().reverse().forEach(function(c){
+    var nm = c.sp === 'other' ? '其他' : (FISH[c.sp] ? FISH[c.sp].name : c.sp);
+    html += '<div class="cRow"><span class="cSp">' + nm + '</span><span class="cKg">' + (Number(c.kg) || 0) + ' kg</span><span class="cNote">' + (c.note ? esc(c.note) : '—') + '</span><span class="cDate">' + esc(c.date || '') + '</span><button class="miniDel" onclick="delCatch(\'' + esc(c.id) + '\')">删除</button></div>';
+  });
+  box.innerHTML = html;
+  var spCount = Object.keys(spSet).length;
+  var bn = best.sp === 'other' ? '其他' : (FISH[best.sp] ? FISH[best.sp].name : best.sp);
+  var ph = '';
+  ph += '<span class="pill army">共 ' + state.catches.length + ' 尾</span>';
+  ph += '<span class="pill">总重 ' + (Math.round(totalKg * 100) / 100) + ' kg</span>';
+  ph += '<span class="pill">最大单尾 ' + (Number(best.kg) || 0) + ' kg（' + bn + '）</span>';
+  ph += '<span class="pill army">鱼种 ' + spCount + ' 种</span>';
+  pills.innerHTML = ph;
+}
+
+function toggleItem(k){ state.checks[k] = !state.checks[k]; save(); render(); }
+function setWx(field, v){
+  if(field === 'temp'){ state.wx.temp = v === '' ? '' : v; }
+  else state.wx[field] = v;
+  save();
+  renderWx(); renderFish(); renderKpis();
+}
+function setSp(v){ state.sp = v; save(); renderFish(); renderKpis(); }
+function addCatch(){
+  var sp = document.getElementById('cSp').value;
+  var kgRaw = document.getElementById('cKg').value;
+  var note = document.getElementById('cNote').value.trim();
+  var hint = document.getElementById('cHint');
+  var kg = Number(kgRaw);
+  if(kgRaw === '' || isNaN(kg) || kg <= 0){ hint.textContent = '请填写大于 0 的重量（kg），例如 0.45。'; return; }
+  if(kg > 100){ hint.textContent = '重量超过 100 kg，确认一下单位是不是按 kg 填的。'; return; }
+  var d = new Date();
+  var ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  state.catches.push({id:'c' + state.seq, sp:sp, kg:Math.round(kg * 100) / 100, note:note, date:ds});
+  state.seq++;
+  save();
+  hint.textContent = '';
+  document.getElementById('cKg').value = '';
+  document.getElementById('cNote').value = '';
+  renderCatches(); renderKpis();
+}
+function delCatch(id){
+  state.catches = state.catches.filter(function(c){ return c.id !== id; });
+  save();
+  renderCatches(); renderKpis();
+}
+function fillDemo(){
+  state = demoState();
+  save();
+  render();
+}
+function resetAll(){
+  state = defaultState();
+  save();
+  document.getElementById('cKg').value = '';
+  document.getElementById('cNote').value = '';
+  document.getElementById('cHint').textContent = '';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
