@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>睡前 90 分钟 · 放松流程图解 — 用豆包工作做的助眠小工具</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #070C1F;
+    --bg2: #0E1738;
+    --card: rgba(255,255,255,.055);
+    --card2: rgba(255,255,255,.09);
+    --line: rgba(140,160,225,.22);
+    --moon: #FFD86B;
+    --moon-d: #E0B33C;
+    --moon-l: rgba(255,216,107,.14);
+    --txt: #E4EAFF;
+    --sub: #93A3CF;
+    --mint: #7FE3C4;
+    --rose: #FF9AAE;
+    --lav: #B9A8FF;
+  }
+  html, body { background: var(--bg); color: var(--txt); font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.62; }
+  body { min-height: 100vh; background-image: radial-gradient(1.5px 1.5px at 8% 12%, rgba(255,255,255,.55) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 22% 6%, rgba(255,255,255,.35) 50%, transparent 51%), radial-gradient(1px 1px at 34% 16%, rgba(255,255,255,.5) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 48% 4%, rgba(255,216,107,.6) 50%, transparent 51%), radial-gradient(1px 1px at 61% 11%, rgba(255,255,255,.45) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 74% 7%, rgba(255,255,255,.4) 50%, transparent 51%), radial-gradient(1px 1px at 86% 15%, rgba(255,216,107,.5) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 93% 5%, rgba(255,255,255,.4) 50%, transparent 51%), linear-gradient(180deg, #070C1F 0%, #0C1533 46%, #101B42 100%); background-attachment: fixed; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 22px 20px 44px; }
+
+  /* 顶部 */
+  .hero { position: relative; background: linear-gradient(135deg, rgba(20,32,78,.92), rgba(14,23,56,.92)); border: 1px solid var(--line); border-radius: 24px; padding: 24px 26px; margin-bottom: 22px; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+  .hero::after { content: ""; position: absolute; right: -60px; top: -70px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(255,216,107,.18), transparent 65%); pointer-events: none; }
+  .moon { position: absolute; right: 42px; top: 26px; width: 74px; height: 74px; border-radius: 50%; box-shadow: -20px 12px 0 0 var(--moon); transform: rotate(-18deg); opacity: .95; }
+  .hero h1 { font-size: 27px; font-weight: 900; letter-spacing: 1px; }
+  .hero h1 span { color: var(--moon); }
+  .hero p.sub { color: var(--sub); font-size: 14px; margin-top: 6px; max-width: 720px; }
+  .hero p.sub b { color: var(--moon); }
+  .hero .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .tg { background: rgba(255,216,107,.12); color: var(--moon); border: 1px solid rgba(255,216,107,.35); font-size: 12.5px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+  .tg.b { background: rgba(185,168,255,.12); color: #D6CCFF; border-color: rgba(185,168,255,.4); }
+  .hero-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; position: relative; z-index: 2; }
+  .btn { border: none; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 800; padding: 10px 17px; border-radius: 12px; transition: transform .08s, background .15s; }
+  .btn:active { transform: translateY(2px); }
+  .btn-moon { background: var(--moon); color: #2B1E00; box-shadow: 0 4px 0 var(--moon-d); }
+  .btn-ghost { background: rgba(255,255,255,.1); color: var(--txt); border: 1px solid var(--line); }
+  .btn-ghost:hover { background: rgba(255,255,255,.16); }
+  .btn-soft { background: rgba(185,168,255,.18); color: #DCD3FF; border: 1px solid rgba(185,168,255,.35); }
+  .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+
+  .layout { display: grid; grid-template-columns: 1.12fr .88fr; gap: 20px; align-items: start; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px 20px 20px; margin-bottom: 20px; backdrop-filter: blur(6px); }
+  .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .sec-ico { width: 34px; height: 34px; border-radius: 11px; background: var(--moon-l); border: 1px solid rgba(255,216,107,.35); display: flex; align-items: center; justify-content: center; font-size: 17px; flex: 0 0 auto; }
+  .sec-head h2 { font-size: 18px; font-weight: 900; flex: 1 1 auto; }
+  .sec-note { color: var(--sub); font-size: 12.5px; font-weight: 600; }
+  .hint { color: var(--sub); font-size: 13px; }
+  .hint b { color: var(--txt); }
+
+  /* 关灯设置 */
+  .lo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .lo-big { display: flex; align-items: center; gap: 10px; background: rgba(255,216,107,.1); border: 1px solid rgba(255,216,107,.4); border-radius: 14px; padding: 8px 14px; }
+  .lo-big label { font-size: 13px; color: var(--moon); font-weight: 800; }
+  .lo-big input[type=time] { background: transparent; border: none; color: var(--moon); font-size: 28px; font-weight: 900; font-family: inherit; outline: none; width: 118px; letter-spacing: 1px; }
+  .quick { display: flex; gap: 7px; flex-wrap: wrap; }
+  .qbtn { background: rgba(255,255,255,.07); border: 1px solid var(--line); color: var(--sub); font-family: inherit; font-weight: 800; font-size: 13px; padding: 6px 12px; border-radius: 10px; cursor: pointer; }
+  .qbtn.on { background: var(--moon); color: #2B1E00; border-color: var(--moon); }
+  .key-times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+  .kt { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; text-align: center; }
+  .kt .kl { font-size: 12px; color: var(--sub); font-weight: 700; }
+  .kt .kv { font-size: 22px; font-weight: 900; color: var(--moon); line-height: 1.25; }
+  .kt.v .kv { color: #D6CCFF; }
+  .kt.m .kv { color: var(--mint); }
+  @media (max-width: 560px) { .key-times { grid-template-columns: 1fr; } }
+
+  /* 时间轴 */
+  .tl { position: relative; padding-left: 6px; }
+  .tl-item { position: relative; display: grid; grid-template-columns: 86px 26px 1fr; gap: 8px; padding-bottom: 14px; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-time { text-align: right; padding-top: 2px; }
+  .tl-time .tt { font-size: 18px; font-weight: 900; color: var(--moon); letter-spacing: .5px; }
+  .tl-time .td { font-size: 11.5px; color: var(--sub); font-weight: 700; }
+  .tl-dot { position: relative; display: flex; justify-content: center; }
+  .tl-dot::before { content: ""; position: absolute; top: 10px; bottom: -24px; left: 50%; width: 2px; background: linear-gradient(180deg, rgba(255,216,107,.6), rgba(185,168,255,.35)); transform: translateX(-50%); }
+  .tl-item:last-child .tl-dot::before { display: none; }
+  .tl-dot i { position: relative; z-index: 1; width: 26px; height: 26px; border-radius: 50%; background: var(--bg2); border: 2px solid var(--moon); color: var(--moon); display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 900; font-size: 12.5px; margin-top: 3px; }
+  .tl-item.lo .tl-dot i { background: var(--moon); color: #2B1E00; box-shadow: 0 0 0 6px rgba(255,216,107,.16); }
+  .tl-body { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px 11px; }
+  .tl-item.key .tl-body { border-color: rgba(255,216,107,.5); background: rgba(255,216,107,.08); }
+  .tl-item.lo .tl-body { border-color: rgba(185,168,255,.55); background: rgba(185,168,255,.12); }
+  .tl-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 2px; }
+  .tl-head b { font-size: 15.5px; font-weight: 900; }
+  .tl-tag { font-size: 11.5px; font-weight: 800; padding: 1px 8px; border-radius: 6px; background: rgba(185,168,255,.18); color: #D6CCFF; }
+  .tl-tag.y { background: rgba(255,216,107,.18); color: var(--moon); }
+  .tl-tag.g { background: rgba(127,227,196,.16); color: var(--mint); }
+  .tl-body p { font-size: 13.5px; color: #C2CEEF; }
+
+  /* 环境清单 */
+  .env-top { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 640px) { .env-top { grid-template-columns: 1fr; } }
+  .slider-box { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .slider-box .sb-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+  .slider-box .sb-top span { font-size: 13px; color: var(--sub); font-weight: 700; }
+  .slider-box .sb-top b { font-size: 22px; font-weight: 900; color: var(--moon); }
+  .slider-box.temp .sb-top b { color: var(--rose); }
+  input[type=range] { width: 100%; accent-color: var(--moon); }
+  .slider-box .sb-st { font-size: 12.5px; font-weight: 700; margin-top: 4px; }
+  .st-ok { color: var(--mint); }
+  .st-warn { color: var(--moon); }
+  .st-bad { color: var(--rose); }
+  .chk-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .prog { flex: 1; height: 10px; border-radius: 10px; background: rgba(255,255,255,.09); overflow: hidden; }
+  .prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--moon), var(--mint)); border-radius: 10px; }
+  .chk-head b { font-size: 15px; color: var(--moon); white-space: nowrap; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border: 1px solid var(--line); background: rgba(255,255,255,.035); border-radius: 12px; margin-bottom: 7px; cursor: pointer; }
+  .chk:last-child { margin-bottom: 0; }
+  .chk input { display: none; }
+  .chk .box { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px; border: 2px solid rgba(140,160,225,.5); display: flex; align-items: center; justify-content: center; margin-top: 1px; font-size: 13px; font-weight: 900; color: #2B1E00; }
+  .chk.on .box { background: var(--mint); border-color: var(--mint); }
+  .chk.on .box::after { content: "✓"; }
+  .chk.on .ct { color: var(--sub); text-decoration: line-through; }
+  .chk .ct { font-size: 13.8px; color: var(--txt); }
+  .chk .ct small { display: block; color: var(--sub); font-size: 12px; font-weight: 600; }
+
+  /* 呼吸 */
+  .breath-wrap { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: center; }
+  @media (max-width: 600px) { .breath-wrap { grid-template-columns: 1fr; justify-items: center; } }
+  .breath-stage { position: relative; width: 210px; height: 210px; display: flex; align-items: center; justify-content: center; }
+  .breath-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(255,216,107,.35); }
+  .breath-ring.r2 { inset: 20px; border-color: rgba(185,168,255,.3); }
+  .breath-circle { width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE9A8, #FFD86B 55%, #C9962A); box-shadow: 0 0 46px rgba(255,216,107,.35); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #2B1E00; transform: scale(.72); }
+  .breath-circle .bp { font-size: 19px; font-weight: 900; letter-spacing: 2px; }
+  .breath-circle .bs { font-size: 32px; font-weight: 900; line-height: 1.1; }
+  .breath-circle .bs small { font-size: 13px; font-weight: 800; }
+  .breath-panel .pat { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .pbtn { background: rgba(255,255,255,.07); border: 1px solid var(--line); color: var(--sub); font-family: inherit; font-weight: 800; font-size: 13px; padding: 7px 12px; border-radius: 10px; cursor: pointer; }
+  .pbtn.on { background: rgba(185,168,255,.25); border-color: var(--lav); color: #fff; }
+  .breath-info { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+  .breath-info .bi-row { display: flex; justify-content: space-between; font-size: 13.5px; padding: 3px 0; }
+  .breath-info .bi-row span { color: var(--sub); }
+  .breath-info .bi-row b { color: var(--moon); }
+  .breath-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .step-dots { display: flex; gap: 6px; margin-top: 10px; }
+  .step-dots i { width: 22px; height: 6px; border-radius: 6px; background: rgba(255,255,255,.14); }
+  .step-dots i.on { background: var(--moon); }
+
+  /* 日志 */
+  .log-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; margin-bottom: 14px; }
+  @media (max-width: 720px) { .log-form { grid-template-columns: 1fr 1fr; } }
+  .lf label { display: block; font-size: 12.5px; color: var(--sub); font-weight: 800; margin-bottom: 4px; }
+  .lf input, .lf select { width: 100%; background: rgba(10,18,44,.75); border: 1px solid var(--line); color: var(--txt); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 14px; font-weight: 700; outline: none; color-scheme: dark; }
+  .lf input:focus, .lf select:focus { border-color: var(--moon); }
+  .lf.wide { grid-column: span 2; }
+  .qstars { display: flex; gap: 6px; }
+  .qs { flex: 1; background: rgba(10,18,44,.75); border: 1px solid var(--line); color: var(--sub); border-radius: 10px; font-family: inherit; font-size: 12.5px; font-weight: 800; padding: 8px 4px; cursor: pointer; }
+  .qs.on { background: var(--moon); color: #2B1E00; border-color: var(--moon); }
+  @media (max-width: 720px) { .lf.wide { grid-column: span 2; } }
+  .log-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 640px) { .stat-row { grid-template-columns: 1fr 1fr; } }
+  .st { background: var(--card2); border: 1px solid var(--line); border-radius: 13px; padding: 10px 12px; }
+  .st .sl { font-size: 12px; color: var(--sub); font-weight: 700; }
+  .st .sv { font-size: 21px; font-weight: 900; color: var(--moon); line-height: 1.3; }
+  .st .sv small { font-size: 12px; color: var(--sub); font-weight: 700; }
+  .st.g .sv { color: var(--mint); }
+  .st.p .sv { color: #D6CCFF; }
+  .chart { display: flex; align-items: flex-end; gap: 10px; height: 168px; padding: 8px 4px 0; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .barw { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+  .barw .bv { font-size: 11px; color: var(--sub); font-weight: 700; margin-bottom: 3px; white-space: nowrap; }
+  .barw .bar { width: 70%; max-width: 42px; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #FFE59A, #E0B33C); min-height: 6px; }
+  .barw.low .bar { background: linear-gradient(180deg, #FFB7C4, #D96A82); }
+  .barw .bl { font-size: 11px; color: var(--sub); font-weight: 700; margin-top: 5px; white-space: nowrap; }
+  .log-list { max-height: 320px; overflow-y: auto; padding-right: 2px; }
+  .log-item { display: grid; grid-template-columns: 62px 1fr auto; gap: 10px; align-items: center; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 7px; background: rgba(255,255,255,.03); }
+  .log-item .ld { font-size: 12.5px; font-weight: 900; color: var(--moon); }
+  .log-item .lm { font-size: 13px; color: #C9D4F3; }
+  .log-item .lm b { color: var(--txt); }
+  .log-item .lm em { font-style: normal; color: var(--mint); font-weight: 800; }
+  .log-item .lx { background: rgba(255,154,174,.14); color: var(--rose); border: 1px solid rgba(255,154,174,.3); border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 800; padding: 4px 9px; cursor: pointer; }
+  .empty { text-align: center; padding: 22px 10px; color: var(--sub); font-size: 13.5px; border: 1px dashed var(--line); border-radius: 14px; }
+  .empty b { color: var(--moon); }
+  .tip-line { display: flex; gap: 8px; align-items: flex-start; background: rgba(185,168,255,.1); border: 1px solid rgba(185,168,255,.28); border-radius: 12px; padding: 10px 13px; font-size: 13px; color: #D3DBF8; margin-top: 12px; }
+  .tip-line b { color: var(--moon); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  footer { text-align: center; color: var(--sub); font-size: 13px; margin-top: 26px; line-height: 1.9; }
+  footer b { color: var(--moon); }
+  .toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%) translateY(18px); background: var(--moon); color: #2B1E00; padding: 10px 20px; border-radius: 30px; font-size: 14px; font-weight: 800; opacity: 0; pointer-events: none; transition: all .2s; z-index: 99; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media print { .hero-btns, .actions, .log-btns, .log-form, .qstars, .breath-btns, .toast { display: none !important; } body { background: #fff; color: #111; } .card { border-color: #ccc; background: #fff; } .tl-body, .chk, .st, .breath-info, .kt, .slider-box { background: #f7f7f7; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="moon"></div>
+    <h1>睡前 <span>90 分钟</span> · 放松流程图解</h1>
+    <p class="sub">给失眠打工人的一张晚间睡前流程图：定好关灯时间，自动倒推出几点放下手机、几点拉伸、几点呼吸。<b>按图一步步做，别在床上刷手机。</b> 本页由 豆包工作 制作。</p>
+    <div class="tags">
+      <span class="tg">⏰ 睡眠流程时间轴</span>
+      <span class="tg b">🛏 环境清单</span>
+      <span class="tg">🌬 纾压呼吸练习</span>
+      <span class="tg b">📒 睡眠日志</span>
+    </div>
+    <div class="hero-btns">
+      <button class="btn btn-moon" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-ghost" onclick="resetAll()">恢复默认</button>
+      <button class="btn btn-ghost" onclick="copyTonight()">复制今晚流程</button>
+      <button class="btn btn-ghost" onclick="window.print()">打印流程图</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- 左列：时间轴 + 环境 -->
+    <div class="col-l">
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-ico">⏰</div>
+          <h2>睡眠流程时间轴</h2>
+          <span class="sec-note">以关灯时间为终点，往前倒推 90 分钟</span>
+        </div>
+        <div class="lo-row">
+          <div class="lo-big">
+            <label>关灯时间</label>
+            <input type="time" id="loTime" value="23:30" onchange="onLightsOut(this.value)">
+          </div>
+          <div class="quick" id="quickRow">
+            <button class="qbtn" data-v="22:30" onclick="quickLo('22:30')">22:30</button>
+            <button class="qbtn" data-v="23:00" onclick="quickLo('23:00')">23:00</button>
+            <button class="qbtn on" data-v="23:30" onclick="quickLo('23:30')">23:30</button>
+            <button class="qbtn" data-v="00:00" onclick="quickLo('00:00')">00:00</button>
+          </div>
+        </div>
+        <div class="key-times" id="keyTimes"></div>
+        <div class="hint" style="margin:10px 0 14px;">睡眠基金会建议成年人每晚睡 7–9 小时。如果早上 7:00 起床，往前推 7.5 小时，<b>23:30 关灯</b>刚刚好。</div>
+        <div class="tl" id="tlBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-ico">🌡</div>
+          <h2>睡眠环境清单</h2>
+          <span class="sec-note">温度和湿度拖一拖，下面的 12 项点一排</span>
+        </div>
+        <div class="env-top">
+          <div class="slider-box temp">
+            <div class="sb-top"><span>卧室温度</span><b><span id="tempVal">20</span>℃</b></div>
+            <input type="range" id="tempRange" min="10" max="34" step="1" value="20" oninput="onTemp(this.value)">
+            <div class="sb-st st-ok" id="tempSt">20℃ 刚刚好（建议 18–22℃）</div>
+          </div>
+          <div class="slider-box">
+            <div class="sb-top"><span>卧室湿度</span><b><span id="humVal">50</span>%</b></div>
+            <input type="range" id="humRange" min="20" max="80" step="1" value="50" oninput="onHum(this.value)">
+            <div class="sb-st st-ok" id="humSt">50% 刚刚好（建议 40–60%）</div>
+          </div>
+        </div>
+        <div class="chk-head">
+          <div class="prog"><i id="chkBar" style="width:0%"></i></div>
+          <b id="chkCount">已完成 0 / 12</b>
+        </div>
+        <div id="chkList"></div>
+        <div class="hint" id="chkSummary" style="margin-top:10px;">达成 10 项以上，说明你的睡眠环境已经达标。</div>
+      </div>
+    </div>
+
+    <!-- 右列：呼吸 + 日志 -->
+    <div class="col-r">
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-ico">🌬</div>
+          <h2>纾压呼吸练习</h2>
+          <span class="sec-note">跟着圆圈：变大吸气、停住屏息、变小呼气</span>
+        </div>
+        <div class="breath-wrap">
+          <div class="breath-stage">
+            <div class="breath-ring"></div>
+            <div class="breath-ring r2"></div>
+            <div class="breath-circle" id="breathCircle">
+              <div class="bp" id="breathPhase">准备</div>
+              <div class="bs"><span id="breathSec">4</span><small> 秒</small></div>
+            </div>
+          </div>
+          <div class="breath-panel">
+            <div class="pat" id="patRow">
+              <button class="pbtn on" data-v="478" onclick="setPattern('478')">4-7-8 助眠呼吸</button>
+              <button class="pbtn" data-v="446" onclick="setPattern('446')">4-4-6 平稳呼吸</button>
+              <button class="pbtn" data-v="4444" onclick="setPattern('4444')">4-4-4-4 方块呼吸</button>
+            </div>
+            <div class="breath-info">
+              <div class="bi-row"><span>当前呼吸法</span><b id="patName">4-7-8 助眠呼吸</b></div>
+              <div class="bi-row"><span>节奏</span><b id="patRhythm">吸气 4 秒 → 屏息 7 秒 → 呼气 8 秒</b></div>
+              <div class="bi-row"><span>进度</span><b id="patRound">共 4 轮 · 约 76 秒</b></div>
+              <div class="step-dots" id="stepDots"><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="breath-btns">
+              <button class="btn btn-moon" id="breathBtn" onclick="toggleBreath()">开始练习</button>
+              <button class="btn btn-ghost btn-sm" onclick="resetBreath()">重置</button>
+            </div>
+          </div>
+        </div>
+        <div class="tip-line"><span>💡</span><span><b>小提示：</b>呼气比吸气长是关键。不要憋到难受，屏息 7 秒觉得长可以改成 4 秒。做的过程中如果头晕，立刻恢复自然呼吸。</span></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-ico">📒</div>
+          <h2>睡眠日志</h2>
+          <span class="sec-note" id="logCount">还没有记录</span>
+        </div>
+        <div class="log-form">
+          <div class="lf"><label>日期</label><input type="date" id="logDate"></div>
+          <div class="lf"><label>关灯时间</label><input type="time" id="logLo" value="23:30"></div>
+          <div class="lf"><label>入睡大约用时（分钟）</label><input type="number" id="logFall" min="0" max="180" value="15"></div>
+          <div class="lf"><label>夜里醒来次数</label><input type="number" id="logWake" min="0" max="10" value="1"></div>
+          <div class="lf"><label>起床时间</label><input type="time" id="logUp" value="07:05"></div>
+          <div class="lf"><label>醒来后的精神（1–5）</label>
+            <div class="qstars" id="qRow">
+              <button type="button" class="qs" data-v="1" onclick="pickQ(1)">1 差</button>
+              <button type="button" class="qs" data-v="2" onclick="pickQ(2)">2</button>
+              <button type="button" class="qs" data-v="3" onclick="pickQ(3)">3</button>
+              <button type="button" class="qs on" data-v="4" onclick="pickQ(4)">4</button>
+              <button type="button" class="qs" data-v="5" onclick="pickQ(5)">5 好</button>
+            </div>
+          </div>
+        </div>
+        <div class="log-btns">
+          <button class="btn btn-moon btn-sm" onclick="saveLog()">保存这一晚</button>
+          <button class="btn btn-ghost btn-sm" onclick="fillTodayTimes()">用上方关灯时间</button>
+        </div>
+        <div class="stat-row" id="statRow"></div>
+        <div class="hint" id="chartHint" style="margin-bottom:6px;">近 7 晚实际睡眠时长（柱越高睡得越久，粉色表示低于 7 小时）</div>
+        <div class="chart" id="chartBox"></div>
+        <div class="log-list" id="logList"></div>
+        <div class="tip-line"><span>📌</span><span><b>怎么算的：</b>在床时长 = 关灯到起床；实际睡眠 = 在床时长 − 入睡用时 − 夜醒次数 × 5 分钟；睡眠效率 = 实际睡眠 ÷ 在床时长。效率长期低于 85%，优先把「放下手机」和「固定起床时间」两件事做到。</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</div>
+    <div>仅供日常作息参考，不替代医生诊断；长期严重失眠请及时就医 · 数据只保存在本机浏览器</div>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'w065_shuimian_v1';
+
+  var STEPS = [
+    { off: 90, t: '调暗灯光', tag: '灯光', cls: '', d: '关掉头顶大灯，只留一盏暖色小夜灯或台灯；光线变暗，大脑才会开始分泌褪黑素。' },
+    { off: 82, t: '放下手机', tag: '屏幕', cls: 'key', d: '把手机插到卧室外或离床 1 米以外的地方充电。最后刷 5 分钟，改成看纸质书或发呆。' },
+    { off: 72, t: '洗漱 + 温水冲淋 / 泡脚', tag: '身体', cls: '', d: '水温 38–40℃，10 分钟左右。洗完体温自然回落，正好触发困意。' },
+    { off: 56, t: '写「清空大脑」清单', tag: '大脑', cls: '', d: '拿纸笔写下明天要做的 3 件事和此刻的烦心事，写完合上本子，告诉自己「明天再处理」。' },
+    { off: 46, t: '舒缓拉伸 5 个动作', tag: '身体', cls: '', d: '猫牛式、婴儿式、肩颈绕环、靠墙抬腿、仰卧抱膝，每个动作 2 分钟，动作慢、不发力。' },
+    { off: 30, t: '纾压呼吸练习', tag: '呼吸', cls: 'key', d: '跟着右侧呼吸器做 4 轮「吸 4 秒 → 屏 7 秒 → 呼 8 秒」。呼气比吸气长，心率会慢慢降下来。' },
+    { off: 18, t: '上床 + 纸质书 / 白噪音', tag: '入睡', cls: '', d: '床只用来睡觉。躺下后读几页轻松的纸质书，或播放雨声白噪音，音量调到刚好能听见。' },
+    { off: 0, t: '关灯入睡', tag: '关灯', cls: 'lo', d: '房间全黑或戴眼罩，保持安静。如果躺了 20 分钟还没睡着，起身到暗处坐一会儿，有困意再回床。' }
+  ];
+
+  var CHECKS = [
+    '卧室足够暗：拉严窗帘，关掉所有指示灯，或戴眼罩',
+    '卧室足够安静：噪音大就戴耳塞，或开白噪音',
+    '房间温度 18–22℃、湿度 40–60%',
+    '床只用来睡觉，不在床上办公、刷剧',
+    '手机不放在枕边（放到 1 米以外或卧室外充电）',
+    '睡前 60 分钟不喝咖啡、浓茶和酒',
+    '睡前 4 小时不大量进食，夜里不饿也不撑',
+    '被子薄厚合适，枕头高度一拳左右',
+    '每天固定起床时间，周末误差不超过 30 分钟',
+    '白天晒太阳或户外走动 10 分钟以上',
+    '睡前把明天要做的事写下来，不带进被窝',
+    '躺下 20 分钟还没睡着，就起身到暗处坐一会'
+  ];
+
+  var PATTERNS = {
+    '478': { name: '4-7-8 助眠呼吸', rhythm: '吸气 4 秒 → 屏息 7 秒 → 呼气 8 秒', rounds: 4, phases: [ { k: '吸气', s: 4 }, { k: '屏息', s: 7 }, { k: '呼气', s: 8 } ] },
+    '446': { name: '4-4-6 平稳呼吸', rhythm: '吸气 4 秒 → 屏息 4 秒 → 呼气 6 秒', rounds: 4, phases: [ { k: '吸气', s: 4 }, { k: '屏息', s: 4 }, { k: '呼气', s: 6 } ] },
+    '4444': { name: '4-4-4-4 方块呼吸', rhythm: '吸气 4 → 屏息 4 → 呼气 4 → 屏息 4', rounds: 4, phases: [ { k: '吸气', s: 4 }, { k: '屏息', s: 4 }, { k: '呼气', s: 4 }, { k: '屏息', s: 4 } ] }
+  };
+
+  var state = {
+    lightsOut: '23:30',
+    temp: 20,
+    hum: 50,
+    checks: [],
+    logs: [],
+    pattern: '478'
+  };
+  var formQ = 4;
+
+  // ---------- 工具 ----------
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function toast(m) { var el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('show'); }, 1900); }
+  function toMin(hhmm) { var p = String(hhmm || '0:0').split(':'); return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0); }
+  function toHM(m) { m = ((m % 1440) + 1440) % 1440; var h = Math.floor(m / 60), mm = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
+  function addMin(hhmm, delta) { return toHM(toMin(hhmm) + delta); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function isoDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function shortDate(ds) { var p = String(ds).split('-'); return p.length === 3 ? p[1] + '-' + p[2] : ds; }
+  function durText(min) { min = Math.max(0, Math.round(min)); var h = Math.floor(min / 60), m = min % 60; return h + ' 小时 ' + pad2(m) + ' 分'; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && typeof s === 'object') {
+        if (/^\d\d:\d\d$/.test(s.lightsOut || '')) state.lightsOut = s.lightsOut;
+        if (typeof s.temp === 'number' && s.temp >= 10 && s.temp <= 34) state.temp = s.temp;
+        if (typeof s.hum === 'number' && s.hum >= 20 && s.hum <= 80) state.hum = s.hum;
+        if (Array.isArray(s.checks)) state.checks = s.checks.slice(0, CHECKS.length);
+        if (Array.isArray(s.logs)) state.logs = s.logs;
+        if (PATTERNS[s.pattern]) state.pattern = s.pattern;
+      }
+    } catch (e) {}
+    while (state.checks.length < CHECKS.length) state.checks.push(false);
+  }
+
+  // ---------- 时间轴 ----------
+  function renderTimeline() {
+    var L = toMin(state.lightsOut);
+    // 关键时间
+    var phone = addMin(state.lightsOut, -82);
+    var bath = addMin(state.lightsOut, -72);
+    var breath = addMin(state.lightsOut, -30);
+    $('keyTimes').innerHTML =
+      '<div class="kt v"><div class="kl">放下手机</div><div class="kv">' + phone + '</div></div>' +
+      '<div class="kt m"><div class="kl">开始呼吸练习</div><div class="kv">' + breath + '</div></div>' +
+      '<div class="kt"><div class="kl">关灯入睡</div><div class="kv">' + state.lightsOut + '</div></div>';
+
+    var html = '';
+    for (var i = 0; i < STEPS.length; i++) {
+      var s = STEPS[i];
+      var start = addMin(state.lightsOut, -s.off);
+      var nextOff = (i + 1 < STEPS.length) ? STEPS[i + 1].off : 0;
+      var span = (i + 1 < STEPS.length) ? (s.off - nextOff) : 0;
+      var endTxt = (i + 1 < STEPS.length) ? ('到 ' + addMin(state.lightsOut, -nextOff)) : '睡到自然醒';
+      html += '<div class="tl-item ' + s.cls + '">' +
+        '<div class="tl-time"><div class="tt">' + start + '</div><div class="td">' + (span > 0 ? span + ' 分钟' : '就现在') + '</div></div>' +
+        '<div class="tl-dot"><i>' + (i + 1) + '</i></div>' +
+        '<div class="tl-body">' +
+          '<div class="tl-head"><b>' + esc(s.t) + '</b><span class="tl-tag' + (s.cls === 'lo' ? ' y' : (s.cls === 'key' ? ' g' : '')) + '">' + esc(s.tag) + '</span></div>' +
+          '<p>' + esc(s.d) + '</p>' +
+          '<div class="hint" style="margin-top:4px;">' + start + ' → ' + endTxt + '</div>' +
+        '</div>' +
+      '</div>';
+    }
+    $('tlBox').innerHTML = html;
+    $('loTime').value = state.lightsOut;
+    Array.prototype.forEach.call(document.querySelectorAll('#quickRow .qbtn'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-v') === state.lightsOut);
+    });
+  }
+
+  window.onLightsOut = function (v) { if (/^\d\d:\d\d$/.test(v)) { state.lightsOut = v; renderTimeline(); save(); } };
+  window.quickLo = function (v) { state.lightsOut = v; renderTimeline(); save(); };
+
+  // ---------- 环境 ----------
+  function tempStatus(t) {
+    if (t < 16) return ['st-bad', t + '℃ 偏凉，被窝暖不热，容易半夜醒'];
+    if (t < 18) return ['st-warn', t + '℃ 稍凉，建议 18–22℃'];
+    if (t <= 22) return ['st-ok', t + '℃ 刚刚好（建议 18–22℃）'];
+    if (t <= 25) return ['st-warn', t + '℃ 偏暖，容易翻身、睡不沉'];
+    return ['st-bad', t + '℃ 太热，会影响入睡'];
+  }
+  function humStatus(h) {
+    if (h < 35) return ['st-warn', h + '% 偏干，嗓子鼻子容易不舒服'];
+    if (h <= 60) return ['st-ok', h + '% 刚刚好（建议 40–60%）'];
+    if (h <= 70) return ['st-warn', h + '% 偏潮，被子会有点闷'];
+    return ['st-bad', h + '% 太潮，建议开除湿或通风'];
+  }
+  function renderEnv() {
+    $('tempRange').value = state.temp;
+    $('tempVal').textContent = state.temp;
+    var ts = tempStatus(state.temp);
+    var te = $('tempSt'); te.className = 'sb-st ' + ts[0]; te.textContent = ts[1];
+    $('humRange').value = state.hum;
+    $('humVal').textContent = state.hum;
+    var hs = humStatus(state.hum);
+    var he = $('humSt'); he.className = 'sb-st ' + hs[0]; he.textContent = hs[1];
+
+    var done = 0;
+    var html = '';
+    for (var i = 0; i < CHECKS.length; i++) {
+      if (state.checks[i]) done++;
+      html += '<label class="chk' + (state.checks[i] ? ' on' : '') + '" onclick="toggleChk(' + i + ');return false;"><span class="box"></span><span class="ct">' + esc(CHECKS[i]) + '</span></label>';
+    }
+    $('chkList').innerHTML = html;
+    var pct = Math.round(done / CHECKS.length * 100);
+    $('chkBar').style.width = pct + '%';
+    $('chkCount').textContent = '已完成 ' + done + ' / ' + CHECKS.length;
+    var sum;
+    if (done >= 12) sum = '🎉 12 项全部达成，你的睡眠环境非常理想，今晚照着时间轴做就行。';
+    else if (done >= 10) sum = '✅ 达成 ' + done + ' 项，睡眠环境已经达标；还有 ' + (12 - done) + ' 项可以顺手补上。';
+    else if (done >= 5) sum = '还差 ' + (10 - done) + ' 项就能达标，优先补「放下手机」和「固定起床时间」这两项。';
+    else sum = '从最容易的一项开始：先把手机放到床够不到的地方，再逐条打勾。';
+    $('chkSummary').textContent = sum;
+  }
+  window.onTemp = function (v) { state.temp = parseInt(v, 10); renderEnv(); save(); };
+  window.onHum = function (v) { state.hum = parseInt(v, 10); renderEnv(); save(); };
+  window.toggleChk = function (i) { state.checks[i] = !state.checks[i]; renderEnv(); save(); };
+
+  // ---------- 呼吸练习 ----------
+  var breath = { running: false, elapsed: 0, tick: null, lastTs: 0 };
+
+  function pat() { return PATTERNS[state.pattern]; }
+  function cycleSec() { return pat().phases.reduce(function (a, p) { return a + p.s; }, 0); }
+
+  function renderPatternUI() {
+    var p = pat();
+    $('patName').textContent = p.name;
+    $('patRhythm').textContent = p.rhythm;
+    $('patRound').textContent = '共 ' + p.rounds + ' 轮 · 约 ' + (cycleSec() * p.rounds) + ' 秒';
+    Array.prototype.forEach.call(document.querySelectorAll('#patRow .pbtn'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-v') === state.pattern);
+    });
+    var dots = '';
+    for (var i = 0; i < p.rounds; i++) dots += '<i class="' + (i < (breath.running ? Math.floor(breath.elapsed / cycleSec()) : 0) ? 'on' : '') + '"></i>';
+    $('stepDots').innerHTML = dots;
+  }
+
+  function paintBreath() {
+    var p = pat();
+    var cyc = cycleSec();
+    var total = cyc * p.rounds;
+    var e = Math.min(breath.elapsed, total);
+    if (!breath.running && breath.elapsed === 0) {
+      $('breathPhase').textContent = '准备';
+      $('breathSec').textContent = p.phases[0].s;
+      $('breathCircle').style.transform = 'scale(.72)';
+      renderPatternUI();
+      return;
+    }
+    var pos = e % cyc;
+    if (e >= total) { pos = cyc - 0.001; }
+    var acc = 0, cur = p.phases[0], curIdx = 0;
+    for (var i = 0; i < p.phases.length; i++) {
+      if (pos < acc + p.phases[i].s) { cur = p.phases[i]; curIdx = i; break; }
+      acc += p.phases[i].s;
+    }
+    var inPhase = pos - acc;
+    var remain = Math.max(1, Math.ceil(cur.s - inPhase));
+    var frac = inPhase / cur.s;
+    var round = Math.min(p.rounds, Math.floor(e / cyc) + 1);
+    $('breathPhase').textContent = cur.k;
+    $('breathSec').textContent = remain;
+    var sc;
+    if (cur.k === '吸气') sc = 0.72 + 0.42 * frac;
+    else if (cur.k === '呼气') sc = 1.14 - 0.42 * frac;
+    else sc = 1.14; // 屏息保持放大
+    if (cur.k === '屏息' && curIdx === p.phases.length - 1) sc = 0.72; // 方块呼吸的最后一段屏息保持缩小
+    $('breathCircle').style.transform = 'scale(' + sc.toFixed(3) + ')';
+    $('patRound').textContent = '第 ' + round + ' / ' + p.rounds + ' 轮 · 已练 ' + Math.floor(e) + ' 秒';
+    renderPatternUI();
+  }
+
+  function breathTick() {
+    if (!breath.running) return;
+    var now = Date.now();
+    breath.elapsed += (now - breath.lastTs) / 1000;
+    breath.lastTs = now;
+    var total = cycleSec() * pat().rounds;
+    if (breath.elapsed >= total) {
+      breath.elapsed = total;
+      breath.running = false;
+      clearInterval(breath.tick);
+      breath.tick = null;
+      $('breathBtn').textContent = '再练一轮';
+      paintBreath();
+      $('breathPhase').textContent = '完成';
+      $('breathSec').textContent = '✓';
+      toast('完成 ' + pat().rounds + ' 轮「' + pat().name + '」，慢慢放松下来');
+      return;
+    }
+    paintBreath();
+  }
+
+  window.toggleBreath = function () {
+    if (breath.running) {
+      breath.running = false;
+      clearInterval(breath.tick); breath.tick = null;
+      $('breathBtn').textContent = '继续练习';
+      return;
+    }
+    if (breath.elapsed >= cycleSec() * pat().rounds) breath.elapsed = 0;
+    breath.running = true;
+    breath.lastTs = Date.now();
+    $('breathBtn').textContent = '暂停';
+    breath.tick = setInterval(breathTick, 100);
+    paintBreath();
+  };
+  window.resetBreath = function () {
+    breath.running = false; breath.elapsed = 0;
+    if (breath.tick) { clearInterval(breath.tick); breath.tick = null; }
+    $('breathBtn').textContent = '开始练习';
+    paintBreath();
+  };
+  window.setPattern = function (v) {
+    if (!PATTERNS[v]) return;
+    state.pattern = v;
+    window.resetBreath();
+    renderPatternUI();
+    paintBreath();
+    save();
+  };
+
+  // ---------- 睡眠日志 ----------
+  function calcLog(l) {
+    var bed = toMin(l.up) - toMin(l.lo);
+    if (bed < 0) bed += 1440;
+    var sleep = Math.max(0, bed - (l.fall || 0) - (l.wake || 0) * 5);
+    var eff = bed > 0 ? Math.round(sleep / bed * 100) : 0;
+    return { bed: bed, sleep: sleep, eff: eff };
+  }
+  function sortedLogs() {
+    return state.logs.slice().sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+  }
+
+  function renderLogs() {
+    var logs = sortedLogs();
+    $('logCount').textContent = logs.length ? ('共 ' + logs.length + ' 条记录') : '还没有记录';
+
+    if (!logs.length) {
+      $('statRow').innerHTML =
+        '<div class="st p"><div class="sl">平均入睡用时</div><div class="sv">—</div></div>' +
+        '<div class="st"><div class="sl">平均睡眠时长</div><div class="sv">—</div></div>' +
+        '<div class="st g"><div class="sl">平均睡眠效率</div><div class="sv">—</div></div>' +
+        '<div class="st"><div class="sl">连续记录</div><div class="sv">0<small> 晚</small></div></div>';
+      $('chartBox').innerHTML = '';
+      $('logList').innerHTML = '<div class="empty">还没有睡眠记录。<br>从今晚开始记一笔，或者点一下右上角的 <b>「填充示例数据」</b> 先看看 7 天的样子。</div>';
+      return;
+    }
+
+    var sumFall = 0, sumSleep = 0, sumEff = 0;
+    logs.forEach(function (l) { var c = calcLog(l); sumFall += l.fall || 0; sumSleep += c.sleep; sumEff += c.eff; });
+    var n = logs.length;
+    // 连续天数（从最新一条往前推）
+    var streak = 0;
+    var d = new Date(logs[0].date + 'T00:00:00');
+    var dateSet = {};
+    logs.forEach(function (l) { dateSet[l.date] = true; });
+    while (!isNaN(d.getTime()) && dateSet[isoDate(d)]) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    }
+    $('statRow').innerHTML =
+      '<div class="st p"><div class="sl">平均入睡用时</div><div class="sv">' + Math.round(sumFall / n) + '<small> 分钟</small></div></div>' +
+      '<div class="st"><div class="sl">平均睡眠时长</div><div class="sv">' + durText(sumSleep / n) + '</div></div>' +
+      '<div class="st g"><div class="sl">平均睡眠效率</div><div class="sv">' + Math.round(sumEff / n) + '<small> %</small></div></div>' +
+      '<div class="st"><div class="sl">连续记录</div><div class="sv">' + streak + '<small> 晚</small></div></div>';
+
+    // 图表：近 7 条（按日期升序）
+    var recent = logs.slice(0, 7).reverse();
+    var maxH = Math.max(540, Math.max.apply(null, recent.map(function (l) { return calcLog(l).sleep; })));
+    var ch = '';
+    recent.forEach(function (l) {
+      var c = calcLog(l);
+      var hPct = Math.max(4, Math.round(c.sleep / maxH * 100));
+      var lowCls = c.sleep < 420 ? ' low' : '';
+      var hh = (c.sleep / 60).toFixed(1);
+      ch += '<div class="barw' + lowCls + '"><div class="bv">' + hh + 'h</div><div class="bar" style="height:' + hPct + '%"></div><div class="bl">' + shortDate(l.date) + '</div></div>';
+    });
+    $('chartBox').innerHTML = ch;
+
+    var html = '';
+    logs.forEach(function (l) {
+      var c = calcLog(l);
+      html += '<div class="log-item">' +
+        '<div class="ld">' + shortDate(l.date) + '</div>' +
+        '<div class="lm"><b>' + l.lo + ' → ' + l.up + '</b> · 在床 ' + durText(c.bed) + ' · 入睡 ' + (l.fall || 0) + ' 分钟 · 夜醒 ' + (l.wake || 0) + ' 次<br>实际睡眠 <em>' + durText(c.sleep) + '</em> · 效率 <em>' + c.eff + '%</em> · 精神 ' + '★'.repeat(l.q || 0) + '☆'.repeat(5 - (l.q || 0)) + '</div>' +
+        '<button class="lx" onclick="delLog(\'' + l.date + '\')">删除</button>' +
+      '</div>';
+    });
+    $('logList').innerHTML = html;
+  }
+
+  window.pickQ = function (v) {
+    formQ = v;
+    Array.prototype.forEach.call(document.querySelectorAll('#qRow .qs'), function (b) {
+      b.classList.toggle('on', parseInt(b.getAttribute('data-v'), 10) === v);
+    });
+  };
+  window.fillTodayTimes = function () {
+    $('logLo').value = state.lightsOut;
+    toast('已带入关灯时间 ' + state.lightsOut);
+  };
+  window.saveLog = function () {
+    var date = $('logDate').value;
+    var lo = $('logLo').value, up = $('logUp').value;
+    if (!date) { toast('请先选择日期'); return; }
+    if (!/^\d\d:\d\d$/.test(lo) || !/^\d\d:\d\d$/.test(up)) { toast('请把关灯和起床时间填完整'); return; }
+    var fall = Math.max(0, Math.min(180, parseInt($('logFall').value, 10) || 0));
+    var wake = Math.max(0, Math.min(10, parseInt($('logWake').value, 10) || 0));
+    var rec = { date: date, lo: lo, fall: fall, wake: wake, up: up, q: formQ };
+    var idx = -1;
+    for (var i = 0; i < state.logs.length; i++) { if (state.logs[i].date === date) { idx = i; break; } }
+    if (idx >= 0) { state.logs[idx] = rec; toast('已更新 ' + date + ' 的记录'); }
+    else { state.logs.push(rec); toast('已保存 ' + date + ' 的睡眠记录'); }
+    save();
+    renderLogs();
+  };
+  window.delLog = function (date) {
+    state.logs = state.logs.filter(function (l) { return l.date !== date; });
+    save();
+    renderLogs();
+    toast('已删除 ' + date + ' 的记录');
+  };
+
+  // ---------- 填充示例 / 重置 / 复制 ----------
+  function buildDemoLogs() {
+    var base = [25, 30, 20, 12, 18, 10, 12]; // 从 6 天前 → 今天
+    var arr = [
+      { lo: '23:45', up: '07:20', wake: 3, q: 3 },
+      { lo: '00:05', up: '07:15', wake: 2, q: 3 },
+      { lo: '23:30', up: '07:00', wake: 2, q: 4 },
+      { lo: '23:20', up: '06:55', wake: 1, q: 4 },
+      { lo: '23:35', up: '07:10', wake: 2, q: 4 },
+      { lo: '23:40', up: '07:05', wake: 1, q: 5 },
+      { lo: '23:30', up: '07:05', wake: 1, q: 4 }
+    ];
+    var out = [];
+    var today = new Date();
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (6 - i));
+      out.push({ date: isoDate(d), lo: arr[i].lo, fall: base[i], wake: arr[i].wake, up: arr[i].up, q: arr[i].q });
+    }
+    return out;
+  }
+
+  window.fillDemo = function () {
+    state.lightsOut = '23:30';
+    state.temp = 20;
+    state.hum = 50;
+    state.checks = [true, true, true, true, true, false, true, true, true, true, false, true];
+    state.logs = buildDemoLogs();
+    state.pattern = '478';
+    save();
+    renderAll();
+    window.resetBreath();
+    toast('已填入示例：23:30 关灯 · 目标清单 10/12 · 近 7 晚睡眠记录');
+  };
+
+  window.resetAll = function () {
+    state.lightsOut = '23:30';
+    state.temp = 20;
+    state.hum = 50;
+    state.checks = [];
+    for (var i = 0; i < CHECKS.length; i++) state.checks.push(false);
+    state.logs = [];
+    state.pattern = '478';
+    save();
+    renderAll();
+    window.resetBreath();
+    toast('已恢复默认设置');
+  };
+
+  window.copyTonight = function () {
+    var L = state.lightsOut;
+    var lines = ['【今晚睡前 90 分钟流程】关灯时间 ' + L];
+    STEPS.forEach(function (s, i) {
+      lines.push((i + 1) + '. ' + addMin(L, -s.off) + ' ' + s.t + ' —— ' + s.d);
+    });
+    lines.push('');
+    lines.push('今日环境：' + state.temp + '℃ · 湿度 ' + state.hum + '% · 清单完成 ' + state.checks.filter(Boolean).length + '/' + CHECKS.length);
+    var undone = [];
+    CHECKS.forEach(function (c, i) { if (!state.checks[i]) undone.push(c); });
+    if (undone.length) lines.push('还没做到的：' + undone.join('；'));
+    lines.push('—— 本清单由「睡前 90 分钟放松流程图解」生成（本页由 豆包工作 制作 · 豆有绝活投稿作品）');
+    var text = lines.join('\n');
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('已复制今晚流程，发给家人或存到备忘录'); } catch (e) { toast('复制失败，请手动选择复制'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('已复制今晚流程，发给家人或存到备忘录'); }, fallback);
+    } else fallback();
+  };
+
+  // ---------- 启动 ----------
+  function renderAll() {
+    renderTimeline();
+    renderEnv();
+    renderLogs();
+    renderPatternUI();
+  }
+
+  load();
+  renderAll();
+  paintBreath();
+  $('logDate').value = isoDate(new Date());
+  window.pickQ(4);
+})();
+</script>
+</body>
+</html>
