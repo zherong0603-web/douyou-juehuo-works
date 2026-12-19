@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>民宿房东 · 房价与入住日历 · 豆有绝活</title>
+<style>
+:root{--bg:#f6f3ec;--card:#fffdf8;--line:#e2dccd;--ink:#31403a;--sub:#8a9187;--green:#6f8f7c;--green2:#e3ece5;--terra:#c97b5a;--terra2:#f8ebe3;--gold:#d4a94e;--red:#c9524b;--red2:#fbe9e7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:13px}
+.kick{color:var(--green);font-weight:800;letter-spacing:2.5px;font-size:12px}
+h1{margin:4px 0;font-size:30px;font-weight:750;letter-spacing:.5px}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 15px;text-align:center;min-width:96px}
+.st b{display:block;font-size:22px;font-family:ui-monospace,Menlo,monospace;color:var(--green)}
+.st span{font-size:11.5px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:1.35fr .65fr;gap:14px;margin-top:14px}
+@media(max-width:920px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:12px}
+.card h2{margin:0 0 9px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--green);display:inline-block}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+.cal-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cal-head button{background:var(--green2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:3px 10px;cursor:pointer;font-size:12.5px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dow{text-align:center;font-size:11.5px;color:var(--sub);padding:2px 0}
+.day{background:#fbf8f0;border:1px solid var(--line);border-radius:9px;min-height:74px;padding:4px 6px;cursor:pointer;position:relative;transition:.1s}
+.day:hover{border-color:var(--green)}
+.day.empty{border:0;background:transparent;cursor:default}
+.day .d{font-size:11.5px;color:var(--sub);font-family:ui-monospace,Menlo,monospace}
+.day .p{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:14px;margin-top:1px}
+.day .tag{font-size:10.5px;display:inline-block;border-radius:5px;padding:0 5px;margin-top:2px}
+.day.wkend{background:#f3f6ef}
+.day.booked{background:var(--green2);border-color:#b7cdbb}
+.day.booked .tag{background:var(--green);color:#fff}
+.day.booked .nm{font-size:11px;color:var(--ink);margin-top:2px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day.clean{outline:1px dashed var(--terra)}
+.day.clean .tag{background:var(--terra);color:#fff}
+.day.today{box-shadow:inset 0 0 0 2px var(--gold)}
+.rule-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:13px}
+input,select{background:#fbf8f0;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:5px 8px;font:inherit;font-size:12.5px;outline:none}
+input:focus{border-color:var(--green)}
+button{background:var(--green);color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:650;cursor:pointer;font-size:12.5px}
+button.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+button.sm{padding:3px 8px;font-size:11.5px}
+button.danger{background:transparent;color:var(--red);border:1px solid #ecc3c0}
+.legend{font-size:12px;color:var(--sub);display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.clean-item{display:flex;align-items:center;gap:8px;border-bottom:1px dashed var(--line);padding:6px 2px;font-size:13px}
+.clean-item:last-child{border:0}
+.clean-item .dt{font-family:ui-monospace,Menlo,monospace;color:var(--terra);font-weight:700;width:72px}
+.clean-item .who{flex:1;color:var(--sub);font-size:12.5px}
+.clean-item.done .who{text-decoration:line-through;opacity:.6}
+.rulebox{background:#f7f4ec;border:1px dashed var(--line);border-radius:10px;padding:9px 11px;font-size:12.5px;color:#4b5a52;line-height:1.9}
+.rulebox b{color:var(--green)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#31403a;color:#fff;padding:7px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-size:12.5px}
+.toast.show{opacity:1}
+footer{text-align:center;color:var(--sub);font-size:12px;margin-top:20px}
+footer b{color:var(--green)}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div><div class="kick">HOMESTAY · RATE & BOOKING CALENDAR</div><h1>房价与入住日历</h1>
+      <p>周末涨价、连住打折、保洁排期、空房率一眼看清——淡季不再拍脑袋定价。</p></div>
+    <div class="stats">
+      <div class="st"><b id="s-rate">0%</b><span>本月入住率</span></div>
+      <div class="st"><b id="s-rev">¥0</b><span>本月已订收入</span></div>
+      <div class="st"><b id="s-nights">0</b><span>已订间夜</span></div>
+      <div class="st"><b id="s-clean">0</b><span>待保洁</span></div>
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>月历式房价与排期 <small id="calTitle"></small></h2>
+        <div class="cal-head">
+          <button onclick="shiftMonth(-1)">‹ 上个月</button>
+          <button onclick="shiftMonth(1)">下个月 ›</button>
+          <button class="ghost" onclick="resetDemo()">恢复演示数据</button>
+          <span style="font-size:12px;color:var(--sub);margin-left:auto">点日期 = 切换「可订 → 已订 → 可订」；双击 → 改当日底价</span>
+        </div>
+        <div class="cal" id="cal"></div>
+        <div class="legend">
+          <span><i style="background:#fbf8f0;border:1px solid #ddd"></i>可订（显示计算后的售价）</span>
+          <span><i style="background:var(--green2)"></i>已订（含客人名与连住天数）</span>
+          <span><i style="background:var(--terra)"></i>退房日自动排保洁</span>
+          <span><i style="box-shadow:inset 0 0 0 2px #d4a94e;background:transparent"></i>今天</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>长短租价格规则</h2>
+        <div class="rule-row">
+          基础价 <input id="r-base" type="number" value="368" style="width:74px"> 元/晚 ·
+          周五周六上浮 <input id="r-wk" type="number" value="25" style="width:56px">% ·
+          连住≥3晚 <input id="r-d3" type="number" value="95" style="width:52px">折 ·
+          连住≥7晚 <input id="r-d7" type="number" value="88" style="width:52px">折
+          <button onclick="saveRules()">应用规则</button>
+        </div>
+        <div class="rulebox" id="rulePreview"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>新增预订</h2>
+        <div class="rule-row" style="flex-direction:column;align-items:stretch;gap:6px">
+          <input id="b-name" placeholder="客人称呼，如 陈先生">
+          <div class="rule-row" style="margin:0">
+            入住 <input id="b-in" type="date" style="flex:1">
+            晚数 <input id="b-n" type="number" value="2" min="1" style="width:60px">
+          </div>
+          <div class="rule-row" style="margin:0">
+            渠道 <select id="b-src"><option>爱彼迎</option><option>途家</option><option>美团</option><option>小红书</option><option>微信直订</option></select>
+            <button style="flex:1" onclick="addBooking()">加入日历并算价</button>
+          </div>
+          <div id="quote" style="font-size:12.5px;color:var(--sub)"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>保洁与入住排期 <small id="cleanSum"></small></h2>
+        <div id="cleans"></div>
+      </div>
+      <div class="card">
+        <h2>本月小结</h2>
+        <div class="rulebox" id="monthSum" style="line-height:2"></div>
+      </div>
+    </div>
+  </div>
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 · 数据保存在本机浏览器</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const K="bnb_calendar_v1";
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function pd(s){const a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1500)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]))}
+const DEMO={
+ rules:{base:368,wkend:25,d3:95,d7:88},
+ overrides:{}, // date -> price override
+ bookings:[
+  {id:"b1",name:"陈先生",src:"小红书",checkin:"2026-12-19",nights:2,price:920},
+  {id:"b2",name:"周小姐",src:"爱彼迎",checkin:"2026-12-23",nights:3,price:1180},
+  {id:"b3",name:"吴老师",src:"微信直订",checkin:"2026-12-26",nights:2,price:1010},
+  {id:"b4",name:"赵先生",src:"途家",checkin:"2026-12-12",nights:4,price:1460}
+ ],
+ cleanDone:{}
+};
+let S=JSON.parse(localStorage.getItem(K)||"null")||JSON.parse(JSON.stringify(DEMO));
+let Y=TODAY.getFullYear(), M=TODAY.getMonth();
+function save(){localStorage.setItem(K,JSON.stringify(S))}
+function priceOf(dateStr){
+  if(S.overrides[dateStr]!=null) return Number(S.overrides[dateStr]);
+  const d=pd(dateStr), dow=d.getDay();
+  let p=Number(S.rules.base);
+  if(dow===5||dow===6) p=p*(1+Number(S.rules.wkend)/100);
+  return Math.round(p/10)*10;
+}
+function quote(checkin,nights){
+  const d=pd(checkin);let sum=0;const rows=[];
+  for(let i=0;i<nights;i++){const cur=new Date(d);cur.setDate(d.getDate()+i);const ds=ymd(cur);const p=priceOf(ds);sum+=p;rows.push([ds,p])}
+  const rate=nights>=7?S.rules.d7/100:nights>=3?S.rules.d3/100:1;
+  const total=Math.round(sum*rate);
+  return {sum,total,discount:Math.round((1-rate)*100),rows};
+}
+function bookedDates(){
+  const map={}; // date -> {b, idx, nights}
+  S.bookings.forEach(b=>{const d=pd(b.checkin);for(let i=0;i<b.nights;i++){const c=new Date(d);c.setDate(d.getDate()+i);map[ymd(c)]={b,i}}});
+  return map;
+}
+function renderCal(){
+  const first=new Date(Y,M,1), startDow=first.getDay(), days=new Date(Y,M+1,0).getDate();
+  document.getElementById("calTitle").textContent=`${Y} 年 ${M+1} 月`;
+  const bm=bookedDates();
+  const box=document.getElementById("cal");box.innerHTML="";
+  ["日","一","二","三","四","五","六"].forEach(x=>{const e=document.createElement("div");e.className="dow";e.textContent=x;box.appendChild(e)});
+  for(let i=0;i<startDow;i++){const e=document.createElement("div");e.className="day empty";box.appendChild(e)}
+  for(let d=1;d<=days;d++){
+    const dt=new Date(Y,M,d), ds=ymd(dt), dow=dt.getDay();
+    const bk=bm[ds];
+    const el=document.createElement("div");
+    el.className="day"+(dow===5||dow===6?" wkend":"")+(bk?" booked":"")+(ds===ymd(TODAY)?" today":"");
+    let tag="";
+    if(bk){
+      const b=bk.b; const isCheckout=bk.i===b.nights-1;
+      if(isCheckout){el.classList.add("clean");tag='<span class="tag">退房 · 保洁</span>'}
+      else if(bk.i===0) tag='<span class="tag">入住</span>';
+      else tag='<span class="tag">住</span>';
+    }
+    el.innerHTML=`<div class="d">${d}</div><div class="p">${bk?"¥"+Math.round(bk.b.price/bk.b.nights):"¥"+priceOf(ds)}</div>${tag}${bk?'<span class="nm">'+esc(bk.b.name)+" · 第"+(bk.i+1)+"/"+bk.b.nights+"晚</span>":""}`;
+    el.onclick=()=>toggleBook(ds);
+    el.ondblclick=(e)=>{e.preventDefault();const v=prompt("设置 "+ds+" 底价（元）。留空=恢复按规则计算",S.overrides[ds]||"");if(v===null)return;if(v==="")delete S.overrides[ds];else S.overrides[ds]=Math.max(0,Number(v)||0);save();renderAll()};
+    box.appendChild(el);
+  }
+}
+function toggleBook(ds){
+  // 若该日已有预订 → 删除整张预订；否则用右侧表单信息创建 1 晚预订占位
+  const bm=bookedDates();
+  if(bm[ds]){ if(confirm("删除「"+bm[ds].b.name+"」的整笔预订？")){S.bookings=S.bookings.filter(x=>x!==bm[ds].b);save();renderAll()} return; }
+  const name=(document.getElementById("b-name").value||"散客").trim();
+  const q=quote(ds,1);
+  S.bookings.push({id:"b"+Date.now(),name,src:"手动",checkin:ds,nights:1,price:q.total});
+  save();renderAll();toast("已在 "+ds+" 加一晚预订（"+name+"，¥"+q.total+"）");
+}
+function shiftMonth(d){M+=d;if(M<0){M=11;Y--}if(M>11){M=0;Y++}renderAll()}
+function saveRules(){
+  S.rules={base:Number(document.getElementById("r-base").value)||368,wkend:Number(document.getElementById("r-wk").value)||0,d3:Number(document.getElementById("r-d3").value)||100,d7:Number(document.getElementById("r-d7").value)||100};
+  save();renderAll();toast("规则已应用，日历售价已重算");
+}
+function addBooking(){
+  const name=document.getElementById("b-name").value.trim(),cin=document.getElementById("b-in").value,n=Number(document.getElementById("b-n").value)||1;
+  if(!name||!cin){toast("填客人称呼和入住日期");return}
+  const q=quote(cin,n);
+  S.bookings.push({id:"b"+Date.now(),name,src:document.getElementById("b-src").value,checkin:cin,nights:n,price:q.total});
+  save();document.getElementById("b-name").value="";renderAll();toast("已加入："+name+" "+n+" 晚 ¥"+q.total+(q.discount?"（连住"+q.discount+"% off）":""));
+}
+function renderCleans(){
+  const list=[];
+  S.bookings.forEach(b=>{const d=pd(b.checkin);d.setDate(d.getDate()+b.nights);list.push({ds:ymd(d),who:b.name+" 退房 · "+b.src,key:b.id})});
+  list.sort((a,b)=>a.ds.localeCompare(b.ds));
+  const box=document.getElementById("cleans");box.innerHTML="";
+  let pending=0;
+  list.forEach(c=>{
+    const done=!!S.cleanDone[c.key];
+    if(!done&&c.ds>=ymd(TODAY)) pending++;
+    const el=document.createElement("div");el.className="clean-item"+(done?" done":"");
+    const dd=Math.round((pd(c.ds)-TODAY)/86400000);
+    el.innerHTML=`<input type="checkbox" ${done?"checked":""} onchange="toggleClean('${c.key}')"><span class="dt">${c.ds.slice(5)}</span><span class="who">${esc(c.who)}</span><span style="color:var(--sub);font-size:12px">${dd<0?"已过":dd===0?"今天":dd+"天后"}</span>`;
+    box.appendChild(el);
+  });
+  if(!list.length) box.innerHTML='<div style="color:var(--sub);font-size:13px">还没有预订</div>';
+  document.getElementById("cleanSum").textContent=pending+" 项待保洁";
+  document.getElementById("s-clean").textContent=pending;
+}
+function toggleClean(id){S.cleanDone[id]=!S.cleanDone[id];save();renderAll()}
+function renderStats(){
+  const days=new Date(Y,M+1,0).getDate();const prefix=`${Y}-${("0"+(M+1)).slice(-2)}`;
+  const bm=bookedDates();let nights=0,rev=0;
+  S.bookings.forEach(b=>{const d=pd(b.checkin);for(let i=0;i<b.nights;i++){const c=new Date(d);c.setDate(d.getDate()+i);const ds=ymd(c);if(ds.startsWith(prefix)){nights++;rev+=Math.round(b.price/b.nights)}}});
+  document.getElementById("s-nights").textContent=nights;
+  document.getElementById("s-rev").textContent="¥"+rev;
+  const rate=Math.round(nights/days*100);
+  document.getElementById("s-rate").textContent=rate+"%";
+  const adr=nights?Math.round(rev/nights):0;
+  document.getElementById("monthSum").innerHTML=`<b>${Y}年${M+1}月</b>：可售 ${days} 晚，已订 ${nights} 晚，入住率 <b>${rate}%</b>，空房 ${days-nights} 晚<br>已订收入 <b>¥${rev}</b>，平均房价 ADR <b>¥${adr}</b>，按当前入住率预计全月约 <b>¥${Math.round(rev/days*days)}</b><br><span style="color:var(--sub)">建议：入住率低于 50% 时，把周中底价下调 10%，或上「连住 3 晚 9 折」活动。</span>`;
+}
+function renderRulePreview(){
+  const ex=pd(ymd(TODAY));while(ex.getDay()!==5){ex.setDate(ex.getDate()+1)}
+  const fri=ymd(ex);const next=new Date(ex);next.setDate(next.getDate()+1);const sat=ymd(next);
+  const q3=quote(fri,3),q7=quote(fri,7);
+  document.getElementById("rulePreview").innerHTML=`规则预览（当前自动算价）：周五 ${fri} <b>¥${priceOf(fri)}</b>，周六 ${sat} <b>¥${priceOf(sat)}</b><br>连住 3 晚总价 <b>¥${q3.total}</b>（省 ${q3.discount}%）｜连住 7 晚总价 <b>¥${q7.total}</b>（省 ${q7.discount}%）<br>任意日期双击可单独改价（如节假日上浮），优先于规则。`;
+}
+function updateQuote(){
+  const cin=document.getElementById("b-in").value,n=Number(document.getElementById("b-n").value)||1;
+  const box=document.getElementById("quote");
+  if(!cin){box.textContent="选入住日期后这里自动显示报价明细";return}
+  const q=quote(cin,n);
+  box.innerHTML=`报价：${q.total} 元（${n} 晚，原价合计 ¥${q.sum}${q.discount?"，连住折扣 -"+q.discount+"%":""}）`;
+}
+document.getElementById("b-in").addEventListener("change",updateQuote);
+document.getElementById("b-n").addEventListener("input",updateQuote);
+function renderInputs(){
+  document.getElementById("r-base").value=S.rules.base;document.getElementById("r-wk").value=S.rules.wkend;
+  document.getElementById("r-d3").value=S.rules.d3;document.getElementById("r-d7").value=S.rules.d7;
+  if(!document.getElementById("b-in").value){const t=new Date(TODAY);t.setDate(t.getDate()+1);document.getElementById("b-in").value=ymd(t)}
+  updateQuote();
+}
+function resetDemo(){S=JSON.parse(JSON.stringify(DEMO));save();Y=TODAY.getFullYear();M=TODAY.getMonth();renderAll();toast("已恢复演示数据")}
+function renderAll(){renderCal();renderCleans();renderStats();renderRulePreview();renderInputs();}
+renderAll();
+</script></body></html>
