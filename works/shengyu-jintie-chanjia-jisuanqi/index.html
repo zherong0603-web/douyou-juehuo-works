@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生育津贴与产假工资计算器 · 豆包工作</title>
+<style>
+:root{
+  --pri:#E11D48; --pri-d:#9F1239; --pri-l:#FB7185; --bg:#FFF1F2; --card:#FFFFFF;
+  --ink:#1F2430; --ink2:#4B5563; --ink3:#8A91A0; --line:#F5D5DC; --soft:#FFE4E9;
+  --gold:#F59E0B; --gold-bg:#FFF7E6; --ok:#15803D; --ok-bg:#ECFDF5; --warn:#B45309; --warn-bg:#FFFBEB; --bad:#B91C1C; --bad-bg:#FEF2F2;
+  --r:18px; --sh:0 6px 24px rgba(159,18,57,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 18px 44px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--pri-d)}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#E11D48,#FB7185);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 12px rgba(225,29,72,.3)}
+.badge{font-size:12px;color:var(--pri-d);background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.hero-main{background:linear-gradient(135deg,#BE123C 0%,#E11D48 55%,#FB7185 100%);color:#fff;border-radius:24px;padding:26px 26px 22px;position:relative;overflow:hidden;box-shadow:0 14px 36px rgba(225,29,72,.28)}
+.hero-main::after{content:"";position:absolute;right:-40px;top:-40px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero-main::before{content:"";position:absolute;right:70px;bottom:-60px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08)}
+.pill{display:inline-block;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.22);margin-right:6px;margin-bottom:8px}
+.hero-main h1{font-size:27px;line-height:1.3;font-weight:800;letter-spacing:.3px;margin:4px 0 6px}
+.hero-main p.sub{font-size:13.5px;opacity:.92;max-width:560px;margin-bottom:14px}
+.hero-big{font-size:40px;font-weight:900;letter-spacing:.5px;line-height:1.15;position:relative;z-index:1}
+.hero-big small{font-size:18px;font-weight:700;opacity:.9}
+.hero-sub{font-size:13.5px;opacity:.95;margin:4px 0 12px;position:relative;z-index:1}
+.hero-bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-bottom:16px;position:relative;z-index:1}
+.hero-bar i{display:block;height:100%;background:#FFE08A;border-radius:99px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.btn{border:none;cursor:pointer;font-size:13.5px;font-weight:600;padding:10px 15px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;font-family:inherit;background:#fff;color:var(--pri-d);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.btn:hover{filter:brightness(.96)}
+.btn.ghost{background:rgba(255,255,255,.18);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.35)}
+.btn.ghost:hover{background:rgba(255,255,255,.28)}
+.btn.solid{background:var(--pri);color:#fff}
+.btn.dark{background:#1F2430;color:#fff}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:10px}
+.side{background:var(--card);border-radius:24px;padding:20px 20px 16px;border:1px solid var(--line);box-shadow:var(--sh)}
+.side h3{font-size:15px;font-weight:800;color:var(--pri-d);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.tip{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px;color:var(--ink2)}
+.tip:last-child{border-bottom:none}
+.tip b{color:var(--ink);flex:0 0 auto}
+.tip-ico{flex:0 0 auto;width:24px;height:24px;border-radius:8px;background:var(--soft);color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border-radius:18px;padding:16px 16px 14px;border:1px solid var(--line);box-shadow:var(--sh)}
+.kpi .lb{font-size:12.5px;color:var(--ink3);margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.kpi .v{font-size:26px;font-weight:900;color:var(--ink);line-height:1.2;letter-spacing:-.3px}
+.kpi .v.rose{color:var(--pri)}
+.kpi .v.ok{color:var(--ok)}
+.kpi .s{font-size:12px;color:var(--ink3);margin-top:4px}
+.card{background:var(--card);border-radius:24px;padding:22px 24px;margin-bottom:16px;border:1px solid var(--line);box-shadow:var(--sh)}
+.card h2{font-size:17px;font-weight:800;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--pri);color:#fff;font-size:12.5px;font-weight:800}
+.card .desc{font-size:12.5px;color:var(--ink3);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+.field .hint{font-size:11.5px;color:var(--ink3);margin-top:4px}
+.inp{width:100%;border:1.5px solid var(--line);background:#FFF9FA;border-radius:12px;padding:11px 12px;font-size:15px;font-weight:600;color:var(--ink);font-family:inherit;outline:none}
+.inp:focus{border-color:var(--pri);background:#fff}
+.inp-wrap{position:relative}
+.inp-wrap .unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--ink3);pointer-events:none}
+.inp-wrap .inp{padding-right:42px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink2);font-size:12px;font-weight:600;border-radius:99px;padding:4px 11px;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.seg{display:inline-flex;background:#FFF1F2;border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:none;background:transparent;padding:8px 14px;font-size:13px;font-weight:700;color:var(--ink2);border-radius:9px;cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--pri);color:#fff;box-shadow:0 2px 8px rgba(225,29,72,.3)}
+.alert{margin-top:14px;padding:11px 14px;border-radius:12px;font-size:13px;font-weight:600;display:none}
+.alert.show{display:block}
+.alert.warn{background:var(--warn-bg);color:var(--warn);border:1px solid #FDE68A}
+.alert.ok{background:var(--ok-bg);color:var(--ok);border:1px solid #BBF7D0}
+.struct{display:flex;height:34px;border-radius:12px;overflow:hidden;background:#FFE4E9;margin:6px 0 12px}
+.struct .sf{background:linear-gradient(90deg,#E11D48,#FB7185);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden}
+.struct .st{background:repeating-linear-gradient(45deg,#F59E0B,#F59E0B 8px,#FBBF24 8px,#FBBF24 16px);display:flex;align-items:center;justify-content:center;color:#3B2600;font-size:12px;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-bottom:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:12px;color:var(--ink3);font-weight:700;padding:8px 8px;border-bottom:1.5px solid var(--line)}
+td{padding:11px 8px;border-bottom:1px solid #FBEef0;vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.r,th.r{text-align:right}
+td.money{font-weight:800;font-variant-numeric:tabular-nums}
+.big-total{font-size:17px;color:var(--pri);font-weight:900}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.tag.fund{background:#FFE4E9;color:var(--pri-d)}
+.tag.top{background:#FEF3C7;color:#92400E}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:700px){.rules{grid-template-columns:1fr}}
+.rule{background:#FFF9FA;border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.rule b{display:block;font-size:13.5px;color:var(--pri-d);margin-bottom:3px}
+.rule span{font-size:12.5px;color:var(--ink2)}
+pre.report{background:#2A1218;color:#FFE4E9;border-radius:16px;padding:16px 18px;font-size:12.5px;line-height:1.75;white-space:pre-wrap;word-break:break-all;font-family:"SF Mono",Menlo,Consolas,monospace;max-height:420px;overflow:auto}
+.rep-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.rep-head span{font-size:12px;color:var(--ink3)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1F2430;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;z-index:99;max-width:90vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1}
+.foot{text-align:center;font-size:12.5px;color:var(--ink3);padding:22px 0 6px;line-height:1.9}
+.mono{font-variant-numeric:tabular-nums}
+.yh{color:var(--ink3);font-size:12px;font-weight:500}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.qbtn{border:1.5px dashed var(--pri-l);background:#fff;color:var(--pri-d);font-size:12.5px;font-weight:700;border-radius:10px;padding:7px 12px;cursor:pointer;font-family:inherit}
+.qbtn:hover{background:var(--soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">孕</div><span>豆包工作 · 生育津贴与产假工资计算器</span></div>
+    <div class="badge">数据只存在本机浏览器 · 不上传服务器</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-main">
+      <span class="pill">准爸妈必算</span><span class="pill">产假 158 天</span><span class="pill">两种口径对比</span>
+      <h1>产假休几个月，<br>生育津贴到底能领多少？</h1>
+      <p class="sub">生育津贴按「单位上年度月平均工资」算，不是按你自己的工资算。把产假天数和两个工资填进去，算清津贴总额、单位要不要补差、产假期间每月实际到手。</p>
+      <div class="hero-big" id="heroBig">¥0</div>
+      <div class="hero-sub" id="heroSub">填一下月平均工资和产假天数，马上出结果</div>
+      <div class="hero-bar"><i id="heroBar" style="width:0%"></i></div>
+      <div class="btns">
+        <button class="btn" id="btnDemo">✨ 填充示例</button>
+        <button class="btn ghost" id="btnReset">↺ 恢复默认</button>
+        <button class="btn ghost" id="btnCopy">📋 复制给家人</button>
+        <button class="btn ghost" id="btnExport">⬇ 导出计算单 txt</button>
+      </div>
+    </div>
+    <div class="side">
+      <h3>💡 算之前先知道 4 件事</h3>
+      <div class="tip"><div class="tip-ico">1</div><div><b>津贴=单位平均工资÷30×天数</b><br>看的是单位上年度职工月平均工资，不是你自己的月薪。</div></div>
+      <div class="tip"><div class="tip-ico">2</div><div><b>就高不就低</b><br>津贴比产假前工资高，按津贴发；比工资低，差额由单位补足。</div></div>
+      <div class="tip"><div class="tip-ico">3</div><div><b>天数含奖励假</b><br>98 天国家基础 + 各省奖励假（多数省份共 128 / 158 天），剖宫产、多胞胎另加。</div></div>
+      <div class="tip"><div class="tip-ico">4</div><div><b>津贴免征个税</b><br>生育津贴、生育医疗费补贴按规定不缴个人所得税。</div></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lb">📅 产假总天数</div><div class="v" id="kDays">0 天</div><div class="s" id="kDaysS">—</div></div>
+    <div class="kpi"><div class="lb">🏦 生育津贴总额</div><div class="v rose" id="kFund">¥0</div><div class="s" id="kFundS">—</div></div>
+    <div class="kpi"><div class="lb">⚖️ 单位应补差额</div><div class="v" id="kDiff">¥0</div><div class="s" id="kDiffS">—</div></div>
+    <div class="kpi"><div class="lb">👛 产假期间实际到手</div><div class="v ok" id="kNet">¥0</div><div class="s" id="kNetS">—</div></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">01</span>填写你的产假情况</h2>
+    <div class="desc">所有数字都可以改，改完结果实时更新；不确定的先填大概值，拿到单位工资条再回来微调。</div>
+    <div class="grid">
+      <div class="field">
+        <label>产假总天数（含奖励假）</label>
+        <div class="inp-wrap"><input class="inp" id="fDays" type="number" min="30" max="365" step="1" value="158"><span class="unit">天</span></div>
+        <div class="chips" id="dayChips">
+          <button class="chip" data-days="98" type="button">98 天 · 仅国家基础</button>
+          <button class="chip" data-days="128" type="button">128 天</button>
+          <button class="chip on" data-days="158" type="button">158 天 · 常见</button>
+          <button class="chip" data-days="178" type="button">178 天</button>
+        </div>
+        <div class="hint">以所在省份《人口与计划生育条例》为准，可在 30–365 之间手动修改</div>
+      </div>
+      <div class="field">
+        <label>生育方式</label>
+        <div class="seg" id="segMode">
+          <button type="button" class="on" id="seg-normal" data-mode="normal">顺产</button>
+          <button type="button" id="seg-csection" data-mode="csection">剖宫产 / 难产 +15 天</button>
+        </div>
+        <div class="hint">多数地区剖宫产、难产在基础产假上增加 15 天</div>
+        <label style="margin-top:12px">胎数</label>
+        <div class="seg" id="segMulti">
+          <button type="button" class="on" id="seg-m1" data-multi="1">单胎</button>
+          <button type="button" id="seg-m2" data-multi="2">双胞胎 +15 天</button>
+          <button type="button" id="seg-m3" data-multi="3">三胞胎 +30 天</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>单位上年度职工月平均工资</label>
+        <div class="inp-wrap"><input class="inp" id="fAvg" type="number" min="0" max="999999" step="100" value="12000"><span class="unit">元/月</span></div>
+        <div class="hint">决定生育津贴高低的关键数字，问 HR 或看社保缴费基数</div>
+      </div>
+      <div class="field">
+        <label>本人产假前月工资</label>
+        <div class="inp-wrap"><input class="inp" id="fMy" type="number" min="0" max="999999" step="100" value="15000"><span class="unit">元/月</span></div>
+        <div class="hint">用来判断单位要不要补差额；一般指产假前 12 个月平均应发工资</div>
+      </div>
+      <div class="field">
+        <label>生育保险已连续缴费月数</label>
+        <div class="inp-wrap"><input class="inp" id="fMonths" type="number" min="0" max="600" step="1" value="24"><span class="unit">个月</span></div>
+        <div class="hint">多数城市要求分娩前连续缴费满 6–12 个月才能领津贴</div>
+      </div>
+      <div class="field">
+        <label>当地要求的连续缴费月数</label>
+        <div class="inp-wrap"><input class="inp" id="fReq" type="number" min="1" max="60" step="1" value="12"><span class="unit">个月</span></div>
+        <div class="hint">拿不准就填 12，具体问当地医保局 12393</div>
+      </div>
+      <div class="field">
+        <label>男方陪产假（护理假）</label>
+        <div class="inp-wrap"><input class="inp" id="fPat" type="number" min="0" max="60" step="1" value="15"><span class="unit">天</span></div>
+        <div class="hint">各地 7–30 天不等，陪产假期间工资照发（由单位支付）</div>
+      </div>
+      <div class="field">
+        <label>夫妻育儿假（每人每年）</label>
+        <div class="inp-wrap"><input class="inp" id="fChild" type="number" min="0" max="30" step="1" value="10"><span class="unit">天/年</span></div>
+        <div class="hint">孩子 3 周岁前多数省份每年各 5–15 天，工资照发</div>
+      </div>
+    </div>
+    <div class="quick">
+      <button class="qbtn" id="qA" type="button">快速试算：月均 8000 · 我 12000 · 158 天</button>
+      <button class="qbtn" id="qB" type="button">快速试算：月均 16000 · 我 10000 · 158 天</button>
+    </div>
+    <div class="alert" id="alertBox"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">02</span>产假期间的钱从哪来</h2>
+    <div class="desc">生育津贴由医保基金打到单位、再由单位发给你；津贴不够你产假前工资的部分，由单位补差。</div>
+    <div class="struct"><div class="sf" id="barFund" style="width:0%"></div><div class="st" id="barTop" style="width:0%"></div></div>
+    <div class="legend"><span><i style="background:#E11D48"></i>生育津贴（医保基金支付）</span><span><i style="background:#F59E0B"></i>单位补差额</span></div>
+    <table>
+      <thead><tr><th>项目</th><th class="r">金额</th><th>怎么算的</th></tr></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">03</span>计算口径与提醒</h2>
+    <div class="desc">各地细则略有差异，这里按全国通行口径估算，最终以当地医保局和单位 HR 为准。</div>
+    <div class="rules">
+      <div class="rule"><b>① 生育津贴怎么算</b><span>生育津贴 = 单位上年度职工月平均工资 ÷ 30 × 产假天数。单位月平均工资低于当地社平工资 60% 的，多数地区按社平 60% 兜底。</span></div>
+      <div class="rule"><b>② 津贴和工资哪个高按哪个</b><span>津贴 ≥ 产假前工资：按津贴发，多出的部分归个人；津贴 &lt; 产假前工资：差额由单位补足，不能只发津贴了事。</span></div>
+      <div class="rule"><b>③ 申领有时间限制</b><span>多数城市要求分娩后 6–12 个月内由单位或本人在医保 App 申领，出生医学证明、出院小结、银行卡提前备好。</span></div>
+      <div class="rule"><b>④ 这些钱不扣个税</b><span>生育津贴、生育医疗费补贴免征个人所得税；产假期间单位发的工资、补差按正常工资薪金计税。</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">04</span>我的生育津贴计算单（可复制 / 导出）</h2>
+    <div class="rep-head"><span>复制后发给另一半或 HR，一起对一遍数字</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm solid" id="btnCopy2" type="button">📋 复制文本</button><button class="btn sm dark" id="btnExport2" type="button">⬇ 导出 txt</button></div>
+    </div>
+    <pre class="report" id="reportPre"></pre>
+  </div>
+
+  <div class="foot">本页由 豆包工作 制作 · 豆有绝活投稿作品<br>豆包工作 · 生育津贴与产假工资计算器 ｜ 结果仅供规划参考，具体以当地医保政策与单位口径为准</div>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY='w181_shengyu_jintie_chanjia_jisuanqi_v1';
+var TODAY='2026-12-20';
+var ST={v:1,days:158,mode:'normal',multi:1,avg:12000,my:15000,months:24,req:12,pat:15,child:10};
+var DEF=JSON.parse(JSON.stringify(ST));
+function pad2(n){return n<10?'0'+n:''+n}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function parseNum(v){if(v===null||v===undefined)return NaN;var s=String(v).trim();if(s==='')return NaN;var n=Number(s);return isFinite(n)?n:NaN}
+function round2(n){return Math.round((n+Number.EPSILON)*100)/100}
+function clampInt(n,lo,hi,def){if(!isFinite(n))return def;n=Math.round(n);if(n<lo)return lo;if(n>hi)return hi;return n}
+function fmtMoney(n){if(!isFinite(n))n=0;var neg=n<0;var v=Math.abs(round2(n));var isInt=Math.abs(v-Math.round(v))<0.005;var s=isInt?String(Math.round(v)):v.toFixed(2);var parts=s.split('.');parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');return (neg?'-¥':'¥')+parts.join('.')}
+function fmtNum(n){if(!isFinite(n))n=0;return String(Math.round(n*100)/100).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function defaultState(){return JSON.parse(JSON.stringify(DEF))}
+function normalize(raw){
+  var s=defaultState();
+  if(!raw||typeof raw!=='object')return s;
+  if(raw.v===1){
+    s.days=clampInt(parseNum(raw.days),30,365,158);
+    s.mode=(raw.mode==='csection')?'csection':'normal';
+    s.multi=clampInt(parseNum(raw.multi),1,3,1);
+    s.avg=clampInt(parseNum(raw.avg),0,999999,12000);
+    s.my=clampInt(parseNum(raw.my),0,999999,15000);
+    s.months=clampInt(parseNum(raw.months),0,600,24);
+    s.req=clampInt(parseNum(raw.req),1,60,12);
+    s.pat=clampInt(parseNum(raw.pat),0,60,15);
+    s.child=clampInt(parseNum(raw.child),0,30,10);
+  }
+  return s;
+}
+function loadRaw(){try{var t=localStorage.getItem(LS_KEY);if(!t)return null;return JSON.parse(t)}catch(e){return null}}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(ST))}catch(e){}}
+var toastTimer=null;
+function toast(msg){var el=document.getElementById('toastBox');if(!el)return;el.textContent=msg;el.className='toast show';if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.className='toast'},2600)}
+function calc(){
+  var base=ST.days;
+  var cs=ST.mode==='csection'?15:0;
+  var multiAdd=(ST.multi-1)*15;
+  var total=Math.min(365,base+cs+multiAdd);
+  var fund=round2(ST.avg/30*total);
+  var due=round2(ST.my/30*total);
+  var diff=round2(fund-due);
+  var topup=diff<0?round2(-diff):0;
+  var net=diff>=0?fund:due;
+  var monthly=round2(net/total*30);
+  var fundMonthly=round2(fund/total*30);
+  var topMonthly=round2(topup/total*30);
+  var extra=diff>0?diff:0;
+  var payOk=ST.months>=ST.req;
+  var short=Math.max(0,ST.req-ST.months);
+  return {total:total,base:base,cs:cs,multiAdd:multiAdd,fund:fund,due:due,diff:diff,topup:topup,net:net,monthly:monthly,fundMonthly:fundMonthly,topMonthly:topMonthly,extra:extra,payOk:payOk,short:short};
+}
+function renderHero(c){
+  var big=document.getElementById('heroBig');
+  var sub=document.getElementById('heroSub');
+  var bar=document.getElementById('heroBar');
+  if(ST.avg<=0&&ST.my<=0){big.innerHTML='¥0';sub.textContent='填一下月平均工资和产假天数，马上出结果';bar.style.width='0%';return}
+  big.innerHTML=''+fmtMoney(c.net)+' <small>· 产假 '+c.total+' 天</small>';
+  var t='';
+  if(c.diff<0){t='津贴 '+fmtMoney(c.fund)+' 低于产假前工资，单位需补差 '+fmtMoney(c.topup)+'，实际到手 '+fmtMoney(c.net)+'（折合每月 '+fmtMoney(c.monthly)+'）'}
+  else if(c.diff>0){t='津贴 '+fmtMoney(c.fund)+' 高于产假前工资，按津贴发放，比只领工资多 '+fmtMoney(c.extra)+'（折合每月 '+fmtMoney(c.monthly)+'）'}
+  else{t='津贴和产假前工资刚好持平，按津贴发放，实际到手 '+fmtMoney(c.net)}
+  sub.textContent=t;
+  var pct=Math.max(4,Math.min(100,Math.round(c.net/Math.max(1,ST.my/30*c.total)*100)));
+  bar.style.width=Math.min(100,pct)+'%';
+}
+function renderKPI(c){
+  document.getElementById('kDays').textContent=c.total+' 天';
+  var ds='基础 '+c.base+' 天';
+  if(c.cs>0)ds+=' + 剖宫产 '+c.cs+' 天';
+  if(c.multiAdd>0)ds+=' + 多胞胎 '+c.multiAdd+' 天';
+  document.getElementById('kDaysS').textContent=ds;
+  document.getElementById('kFund').textContent=fmtMoney(c.fund);
+  document.getElementById('kFundS').textContent='单位月均 '+fmtMoney(ST.avg)+' ÷ 30 × '+c.total+' 天';
+  var kd=document.getElementById('kDiff');
+  if(c.diff<0){kd.textContent=fmtMoney(c.topup);kd.className='v rose';document.getElementById('kDiffS').textContent='津贴低于工资，单位需补足差额'}
+  else if(c.diff>0){kd.textContent='无需补差';kd.className='v ok';document.getElementById('kDiffS').textContent='津贴比工资多 '+fmtMoney(c.extra)+'，归个人'}
+  else{kd.textContent='无需补差';kd.className='v ok';document.getElementById('kDiffS').textContent='津贴与产假前工资持平'}
+  document.getElementById('kNet').textContent=fmtMoney(c.net);
+  document.getElementById('kNetS').textContent='折合每月到手 '+fmtMoney(c.monthly)+'（共 '+c.total+' 天）';
+}
+function renderAlert(c){
+  var box=document.getElementById('alertBox');var html='';var cls='alert show ';
+  if(!c.payOk){cls+='warn';html+='⚠️ 生育保险连续缴费 '+ST.months+' 个月，距当地要求的 '+ST.req+' 个月还差 '+c.short+' 个月。分娩前未缴满可能领不到津贴，由单位按产假前工资支付，尽快和 HR 确认补缴或备案。'}
+  if(ST.avg<=0||ST.my<=0){if(!html){cls+='warn';html+='请把「单位上年度月平均工资」和「本人产假前月工资」都填上，两个口径才能对比出要不要补差。'}else html+='<br>另外，请把月平均工资和本人工资都填上再对比。'}
+  if(c.diff<0&&c.payOk&&ST.avg>0&&ST.my>0){cls+='ok';html='✅ 产假 '+c.total+' 天：生育津贴 '+fmtMoney(c.fund)+'，低于你产假前工资 '+fmtMoney(c.due)+'，差额 '+fmtMoney(c.topup)+' 按多数地区规定应由单位补足，记得和 HR 书面确认发放方式。'}
+  else if(c.diff>0&&c.payOk&&ST.avg>0&&ST.my>0){cls+='ok';html='✅ 产假 '+c.total+' 天：生育津贴 '+fmtMoney(c.fund)+'，比按产假前工资算的 '+fmtMoney(c.due)+' 还多 '+fmtMoney(c.extra)+'，按津贴发放，单位不得以津贴冲抵后克扣。'}
+  else if(c.diff===0&&c.payOk&&ST.avg>0&&ST.my>0){cls+='ok';html='✅ 产假 '+c.total+' 天：生育津贴 '+fmtMoney(c.fund)+' 与产假前工资持平，按津贴发放即可。'}
+  if(html){box.className=cls;box.innerHTML=html}else{box.className='alert';box.innerHTML=''}
+}
+function renderStruct(c){
+  var total=Math.max(0.01,c.fund+c.topup);
+  var fp=Math.round(c.fund/total*100);
+  var tp=100-fp;
+  var bf=document.getElementById('barFund');var bt=document.getElementById('barTop');
+  bf.style.width=(c.fund>0?Math.max(fp,0):0)+'%';
+  bt.style.width=(c.topup>0?Math.max(tp,0):0)+'%';
+  bf.textContent=c.fund>0?('津贴 '+fmtMoney(c.fund)+' · '+fp+'%'):'';
+  bt.textContent=c.topup>0?('补差 '+fmtMoney(c.topup)+' · '+tp+'%'):'';
+}
+function renderTable(c){
+  var tb=document.getElementById('tableBody');var rows='';
+  rows+='<tr><td><b>生育津贴</b> <span class="tag fund">医保基金</span></td><td class="r money">'+fmtMoney(c.fund)+'</td><td>'+fmtMoney(ST.avg)+' ÷ 30 × '+c.total+' 天</td></tr>';
+  rows+='<tr><td><b>按产假前工资应得</b> <span class="yh">对比口径</span></td><td class="r money">'+fmtMoney(c.due)+'</td><td>'+fmtMoney(ST.my)+' ÷ 30 × '+c.total+' 天</td></tr>';
+  if(c.topup>0){rows+='<tr><td><b>单位补差额</b> <span class="tag top">单位支付</span></td><td class="r money">'+fmtMoney(c.topup)+'</td><td>工资应得 '+fmtMoney(c.due)+' − 津贴 '+fmtMoney(c.fund)+'，由单位补足</td></tr>'}
+  else{rows+='<tr><td><b>单位补差额</b> <span class="tag top">单位支付</span></td><td class="r money">¥0</td><td>津贴不低于工资，无需补差'+(c.extra>0?'；津贴多出 '+fmtMoney(c.extra)+' 归个人':'')+'</td></tr>'}
+  rows+='<tr><td><b>产假期间实际到手合计</b></td><td class="r big-total">'+fmtMoney(c.net)+'</td><td>津贴 '+fmtMoney(c.fund)+' + 补差 '+fmtMoney(c.topup)+'</td></tr>';
+  rows+='<tr><td><b>折合每月到手</b></td><td class="r money">'+fmtMoney(c.monthly)+'</td><td>合计 ÷ '+c.total+' 天 × 30 天（津贴部分 '+fmtMoney(c.fundMonthly)+'/月'+(c.topup>0?' + 补差 '+fmtMoney(c.topMonthly)+'/月':'')+'）</td></tr>';
+  rows+='<tr><td><b>男方陪产假工资</b></td><td class="r money">照发</td><td>'+ST.pat+' 天陪产假，由单位按正常工资发放</td></tr>';
+  rows+='<tr><td><b>夫妻育儿假</b></td><td class="r money">照发</td><td>每人每年 '+ST.child+' 天（孩子 3 周岁前），工资照发</td></tr>';
+  tb.innerHTML=rows;
+}
+function buildReport(){
+  var c=calc();var L=[];
+  L.push('🍼 生育津贴与产假工资计算单（豆包工作）');
+  L.push('生成日期：'+todayStr());
+  L.push('');
+  L.push('一、产假情况');
+  L.push('· 产假总天数：'+c.total+' 天（基础 '+c.base+' 天'+(c.cs>0?' + 剖宫产/难产 '+c.cs+' 天':'')+(c.multiAdd>0?' + 多胞胎 '+c.multiAdd+' 天':'')+'）');
+  L.push('· 生育方式：'+(ST.mode==='csection'?'剖宫产 / 难产':'顺产')+' · 胎数：'+ST.multi+' 胎（'+(ST.multi===1?'单胎':ST.multi===2?'双胞胎':'三胞胎')+'）');
+  L.push('· 单位上年度月平均工资：'+fmtMoney(ST.avg)+' / 月');
+  L.push('· 本人产假前月工资：'+fmtMoney(ST.my)+' / 月');
+  L.push('· 生育保险连续缴费：'+ST.months+' 个月（当地要求 '+ST.req+' 个月）→ '+(c.payOk?'已满足':'未满足，还差 '+c.short+' 个月'));
+  L.push('');
+  L.push('二、钱怎么算');
+  L.push('1. 生育津贴 = 单位月平均工资 ÷ 30 × 产假天数 = '+fmtMoney(ST.avg)+' ÷ 30 × '+c.total+' = '+fmtMoney(c.fund));
+  L.push('2. 按产假前工资应得 = '+fmtMoney(ST.my)+' ÷ 30 × '+c.total+' = '+fmtMoney(c.due));
+  if(c.diff<0){L.push('3. 津贴低于产假前工资 → 单位应补差额 = '+fmtMoney(c.topup)+'，实际到手合计 '+fmtMoney(c.net))}
+  else if(c.diff>0){L.push('3. 津贴高于产假前工资 → 无需补差，按津贴发放，多出 '+fmtMoney(c.extra)+' 归个人，实际到手合计 '+fmtMoney(c.net))}
+  else{L.push('3. 津贴与产假前工资持平 → 按津贴发放 '+fmtMoney(c.net))}
+  L.push('4. 折合每月到手 = '+fmtMoney(c.net)+' ÷ '+c.total+' 天 × 30 = '+fmtMoney(c.monthly)+' / 月');
+  L.push('5. 男方陪产假 '+ST.pat+' 天、夫妻育儿假每人每年 '+ST.child+' 天，工资照发。');
+  L.push('');
+  L.push('三、提醒');
+  if(!c.payOk)L.push('· 缴费月数不足，分娩前未缴满可能领不到生育津贴，需由单位按产假前工资支付，尽快联系 HR 确认补缴或备案。');
+  L.push('· 生育津贴、生育医疗费补贴免征个人所得税。');
+  L.push('· 多数城市需在分娩后 6–12 个月内申领，出生医学证明、出院小结、银行卡提前备好。');
+  L.push('· 各地奖励假天数与补差细则略有差异，最终以当地医保局（12393）和单位 HR 口径为准。');
+  L.push('');
+  L.push('本计算单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function renderReport(){document.getElementById('reportPre').textContent=buildReport()}
+function syncForm(){
+  setVal('fDays',ST.days);setVal('fAvg',ST.avg);setVal('fMy',ST.my);setVal('fMonths',ST.months);setVal('fReq',ST.req);setVal('fPat',ST.pat);setVal('fChild',ST.child);
+  var i,bs=document.querySelectorAll('#dayChips .chip');for(i=0;i<bs.length;i++){bs[i].className='chip'+(Number(bs[i].getAttribute('data-days'))===ST.days?' on':'')}
+  document.getElementById('seg-normal').className=ST.mode==='normal'?'on':'';
+  document.getElementById('seg-csection').className=ST.mode==='csection'?'on':'';
+  document.getElementById('seg-m1').className=ST.multi===1?'on':'';
+  document.getElementById('seg-m2').className=ST.multi===2?'on':'';
+  document.getElementById('seg-m3').className=ST.multi===3?'on':'';
+}
+function setVal(id,v){var el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=v}
+function renderAll(){
+  var c=calc();
+  renderHero(c);renderKPI(c);renderAlert(c);renderStruct(c);renderTable(c);renderReport();
+}
+function onField(key,lo,hi,def){
+  return function(e){
+    var el=e.target;var n=parseNum(el.value);
+    ST[key]=clampInt(n,lo,hi,def);
+    save();syncForm();renderAll();
+  };
+}
+function onFieldBlur(key,lo,hi,def){
+  return function(e){
+    var el=e.target;var n=parseNum(el.value);
+    ST[key]=clampInt(n,lo,hi,def);
+    el.value=ST[key];save();syncForm();renderAll();
+  };
+}
+function downloadText(name,text){
+  var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url)},200);
+}
+function legacyCopy(text){
+  var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){ok=false}document.body.removeChild(ta);return ok;
+}
+function copyPlan(){
+  var text=buildReport();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast('计算单已复制 ✓ 可直接粘贴到家庭群或发给 HR 核对')},function(){if(legacyCopy(text)){toast('计算单已复制 ✓ 可直接粘贴到家庭群或发给 HR 核对')}else{toast('复制失败，请改用「导出计算单 txt」')}});
+  }else{
+    if(legacyCopy(text)){toast('计算单已复制 ✓ 可直接粘贴到家庭群或发给 HR 核对')}else{toast('复制失败，请改用「导出计算单 txt」')}
+  }
+}
+function exportTxt(){downloadText('生育津贴与产假工资计算单_'+todayStr()+'.txt',buildReport());toast('已导出计算单 txt')}
+function fillDemo(){
+  ST.days=158;ST.mode='normal';ST.multi=1;ST.avg=10000;ST.my=15000;ST.months=24;ST.req=12;ST.pat=15;ST.child=10;
+  save();syncForm();renderAll();toast('已填充示例：产假 158 天 · 单位月均 ¥10,000 · 本人 ¥15,000');
+}
+function resetAll(){ST=defaultState();save();syncForm();renderAll();toast('已恢复默认：产假 158 天 · 月均 ¥12,000 · 本人 ¥15,000')}
+function quickA(){ST.days=158;ST.mode='normal';ST.multi=1;ST.avg=8000;ST.my=12000;save();syncForm();renderAll();toast('已试算：单位月均 ¥8,000 · 本人 ¥12,000 · 产假 158 天')}
+function quickB(){ST.days=158;ST.mode='normal';ST.multi=1;ST.avg=16000;ST.my=10000;save();syncForm();renderAll();toast('已试算：单位月均 ¥16,000 · 本人 ¥10,000 · 产假 158 天')}
+function init(){
+  ST=normalize(loadRaw());
+  syncForm();
+  document.getElementById('fDays').addEventListener('change',onField('days',30,365,158));
+  document.getElementById('fDays').addEventListener('blur',onFieldBlur('days',30,365,158));
+  document.getElementById('fAvg').addEventListener('change',onField('avg',0,999999,12000));
+  document.getElementById('fAvg').addEventListener('blur',onFieldBlur('avg',0,999999,12000));
+  document.getElementById('fMy').addEventListener('change',onField('my',0,999999,15000));
+  document.getElementById('fMy').addEventListener('blur',onFieldBlur('my',0,999999,15000));
+  document.getElementById('fMonths').addEventListener('change',onField('months',0,600,24));
+  document.getElementById('fMonths').addEventListener('blur',onFieldBlur('months',0,600,24));
+  document.getElementById('fReq').addEventListener('change',onField('req',1,60,12));
+  document.getElementById('fReq').addEventListener('blur',onFieldBlur('req',1,60,12));
+  document.getElementById('fPat').addEventListener('change',onField('pat',0,60,15));
+  document.getElementById('fPat').addEventListener('blur',onFieldBlur('pat',0,60,15));
+  document.getElementById('fChild').addEventListener('change',onField('child',0,30,10));
+  document.getElementById('fChild').addEventListener('blur',onFieldBlur('child',0,30,10));
+  document.getElementById('dayChips').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.chip'):null;if(!b)return;
+    ST.days=Number(b.getAttribute('data-days'));save();syncForm();renderAll();
+  });
+  document.getElementById('segMode').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+    ST.mode=b.getAttribute('data-mode')==='csection'?'csection':'normal';save();syncForm();renderAll();
+  });
+  document.getElementById('segMulti').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button'):null;if(!b)return;
+    ST.multi=clampInt(Number(b.getAttribute('data-multi')),1,3,1);save();syncForm();renderAll();
+  });
+  document.getElementById('btnDemo').addEventListener('click',fillDemo);
+  document.getElementById('btnReset').addEventListener('click',resetAll);
+  document.getElementById('btnCopy').addEventListener('click',copyPlan);
+  document.getElementById('btnCopy2').addEventListener('click',copyPlan);
+  document.getElementById('btnExport').addEventListener('click',exportTxt);
+  document.getElementById('btnExport2').addEventListener('click',exportTxt);
+  document.getElementById('qA').addEventListener('click',quickA);
+  document.getElementById('qB').addEventListener('click',quickB);
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
