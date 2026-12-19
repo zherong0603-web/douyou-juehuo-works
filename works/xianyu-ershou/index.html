@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>闲鱼定价文案台 · 闲置卖家一键出价写文案 | 豆包工作</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#231f1a; --ink2:#4a443c; --muted:#8a8275; --line:#efe9dc;
+    --card:#ffffff; --yellow:#ffd83d; --yellow2:#ffe97a; --amber:#ffb300; --amber-d:#e08a00;
+    --dark:#23201c; --dark2:#35302a; --good:#14956f; --warn:#d97a00; --bad:#d14343;
+    --radius:16px;
+  }
+  html,body{min-height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink); line-height:1.55;
+    background:
+      radial-gradient(1000px 420px at 100% -10%, rgba(255,216,61,.42), transparent 62%),
+      radial-gradient(700px 380px at -5% 30%, rgba(255,217,61,.20), transparent 60%),
+      linear-gradient(180deg,#fffdf4 0%,#fff8e2 45%,#faf3e3 100%);
+    background-attachment:fixed;
+    padding:20px 20px 34px;
+  }
+  .wrap{max-width:1400px;margin:0 auto}
+  /* ── 顶栏 ── */
+  .topbar{
+    background:linear-gradient(100deg,#23201c 0%,#2f2a24 55%,#40372a 100%);
+    color:#fff; border-radius:22px; padding:22px 26px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+    box-shadow:0 16px 38px rgba(35,32,28,.28); position:relative; overflow:hidden;
+  }
+  .topbar::before{
+    content:""; position:absolute; left:0; top:0; right:0; height:6px;
+    background:repeating-linear-gradient(90deg,var(--yellow) 0 22px,#23201c 22px 44px);
+  }
+  .logo{
+    width:66px;height:66px;border-radius:16px;flex:none;background:linear-gradient(160deg,#ffe97a,#ffd83d 55%,#ffb300);
+    display:flex;align-items:center;justify-content:center;font-size:34px;
+    box-shadow:0 6px 0 #b47800, 0 12px 20px rgba(0,0,0,.25);
+  }
+  .top-txt{flex:1;min-width:260px}
+  .top-txt h1{font-size:28px;font-weight:900;letter-spacing:.5px;color:#fff}
+  .top-txt h1 em{font-style:normal;color:var(--yellow)}
+  .top-txt p{font-size:13.5px;opacity:.82;margin-top:3px}
+  .top-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .top-tags span{font-size:12px;padding:4px 11px;border-radius:8px;background:rgba(255,216,61,.14);border:1px solid rgba(255,216,61,.35);color:#ffe97a}
+  .btn-demo{
+    flex:none;cursor:pointer;border:none;border-radius:13px;padding:13px 22px;font-size:15px;font-weight:900;color:#2b2000;
+    background:linear-gradient(180deg,#ffe97a,#ffd21f);box-shadow:0 6px 0 #b47800, 0 12px 22px rgba(0,0,0,.22);
+    transition:transform .12s, box-shadow .12s; font-family:inherit;
+  }
+  .btn-demo:hover{transform:translateY(-1px)}
+  .btn-demo:active{transform:translateY(3px);box-shadow:0 2px 0 #b47800}
+  /* ── 布局 ── */
+  .grid{display:grid;grid-template-columns:396px 1fr;gap:16px;margin-top:16px;align-items:start}
+  @media(max-width:1040px){ .grid{grid-template-columns:1fr} }
+  .card{
+    background:var(--card);border-radius:var(--radius);padding:18px 20px;border:1px solid var(--line);
+    box-shadow:0 8px 24px rgba(80,60,10,.07);
+  }
+  .card + .card{margin-top:14px}
+  .ct{display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:900;margin-bottom:3px}
+  .ct .no{
+    width:24px;height:24px;border-radius:8px;background:var(--yellow);color:#2b2000;font-size:13px;font-weight:900;
+    display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 0 #d9ae00;
+  }
+  .cs{font-size:12px;color:var(--muted);margin-bottom:13px}
+  /* ── 表单 ── */
+  .field{margin-bottom:13px}
+  .ft{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+  .ft label{font-size:13px;font-weight:800;color:var(--ink2)}
+  .ft .hint{font-size:11px;color:var(--muted)}
+  .inp-row{display:flex;align-items:center;gap:8px}
+  .inp-row input[type=text],.inp-row input[type=number]{
+    flex:1;min-width:0;width:100%;font-family:inherit;font-size:15px;font-weight:700;color:var(--ink);
+    padding:9px 12px;border-radius:11px;border:1.5px solid #e7dfcc;background:#fffdf5;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  .inp-row input[type=number]{font-size:19px;font-weight:900}
+  .inp-row input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,179,0,.18);background:#fff}
+  .unit{font-size:13px;color:var(--muted);flex:none;min-width:30px}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{
+    cursor:pointer;border:1.5px solid #e7dfcc;background:#fffdf5;border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:800;
+    color:var(--ink2);font-family:inherit;transition:all .12s;
+  }
+  .seg button:hover{border-color:#f0c300;background:#fff9dd}
+  .seg button.on{background:var(--dark);color:var(--yellow);border-color:var(--dark)}
+  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .cat-grid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;font-size:11.5px}
+  .cat-grid button i{font-style:normal;font-size:18px}
+  /* ── 货架 ── */
+  .shelf{
+    border-radius:20px;padding:20px 22px 0;color:#fff;overflow:hidden;position:relative;
+    background:
+      radial-gradient(600px 200px at 80% 0%, rgba(255,216,61,.22), transparent 65%),
+      linear-gradient(160deg,#26231f 0%,#1c1916 100%);
+    box-shadow:0 16px 36px rgba(35,32,28,.30);
+  }
+  .shelf-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+  .shelf-head h2{font-size:17px;font-weight:900;color:#fff;display:flex;align-items:center;gap:8px}
+  .shelf-head h2 span{font-size:12px;font-weight:700;color:#ffe97a;background:rgba(255,216,61,.14);padding:3px 9px;border-radius:7px}
+  .shelf-head .tip{font-size:12px;color:rgba(255,255,255,.6)}
+  .tags{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px;margin-top:16px;align-items:end}
+  @media(max-width:720px){ .tags{grid-template-columns:1fr} }
+  .tag{
+    position:relative;border-radius:14px 14px 6px 6px;padding:14px 16px 13px;color:#2b2000;
+    background:linear-gradient(180deg,#fff6c2,#ffe069 60%,#ffd21f);box-shadow:0 6px 0 #b47800, 0 14px 24px rgba(0,0,0,.25);
+  }
+  .tag::before{
+    content:"";position:absolute;top:9px;right:11px;width:11px;height:11px;border-radius:50%;
+    background:#1c1916;box-shadow:inset 0 2px 3px rgba(0,0,0,.6);
+  }
+  .tag.small{background:linear-gradient(180deg,#fffdf3,#fff2c4 70%,#ffe999);box-shadow:0 6px 0 #b89b4a, 0 12px 20px rgba(0,0,0,.2);padding:12px 14px 11px}
+  .tag .t-k{font-size:12px;font-weight:800;color:#7a5a00;letter-spacing:.5px}
+  .tag .t-v{font-size:34px;font-weight:900;letter-spacing:-.5px;line-height:1.15;margin:2px 0 2px}
+  .tag.small .t-v{font-size:25px}
+  .tag .t-s{font-size:11.5px;color:#6b5a20;font-weight:600}
+  .shelf-base{
+    margin:20px -22px 0;padding:14px 22px 16px;
+    background:linear-gradient(180deg,#3a332a,#2c2620);
+    border-top:4px solid #4a4032; position:relative;
+  }
+  .shelf-base::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:4px;
+    background:repeating-linear-gradient(90deg,var(--yellow) 0 26px,#3a332a 26px 52px);
+  }
+  .breakdown{display:flex;flex-wrap:wrap;gap:8px}
+  .bd-chip{font-size:12px;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#f3ecdf}
+  .bd-chip b{color:#ffe97a}
+  .bd-chip.minus b{color:#ffb3a1}
+  .bd-chip.plus b{color:#9ff0c9}
+  /* ── 三列并排（标题 & 正文） ── */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:900px){ .two{grid-template-columns:1fr} }
+  .right-col{min-width:0}
+  /* 标题候选 */
+  .ttl-item{
+    display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:12px;border:1.5px solid #f0e7cf;background:#fffdf6;margin-bottom:9px;
+  }
+  .ttl-item .badge{
+    flex:none;font-size:11px;font-weight:900;padding:3px 8px;border-radius:7px;background:var(--dark);color:var(--yellow);margin-top:2px;
+  }
+  .ttl-item .txt{flex:1;min-width:0;font-size:14px;font-weight:800;line-height:1.5;color:var(--ink);word-break:break-all}
+  .ttl-item .meta{font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
+  .ttl-item .meta.over{color:var(--bad)}
+  .cp{
+    flex:none;cursor:pointer;border:none;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;font-family:inherit;
+    background:var(--yellow);color:#2b2000;box-shadow:0 2px 0 #d9ae00;
+  }
+  .cp:hover{filter:brightness(1.04)}
+  .cp:active{transform:translateY(1px);box-shadow:none}
+  .cp.dark{background:var(--dark);color:var(--yellow);box-shadow:0 2px 0 #000}
+  /* 正文 */
+  .body-box{
+    background:#fffdf6;border:1.5px dashed #e6d9b4;border-radius:13px;padding:13px 15px;font-size:13.5px;line-height:1.85;white-space:pre-wrap;
+    color:#332e26;min-height:180px;font-weight:500;
+  }
+  .body-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .toggle{
+    display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;
+    padding:5px 10px;border-radius:9px;border:1.5px solid #e7dfcc;background:#fff;user-select:none;
+  }
+  .toggle input{accent-color:var(--amber);width:15px;height:15px}
+  /* 配图清单 */
+  .photo-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(max-width:760px){ .photo-list{grid-template-columns:1fr} }
+  .ph{
+    display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:11px;border:1.5px solid #f0e7cf;background:#fffdf6;
+    cursor:pointer;transition:all .12s;
+  }
+  .ph:hover{border-color:#f0c300}
+  .ph.done{background:#f3fbf5;border-color:#bfe8d0}
+  .ph .ck{
+    flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #d9cda9;background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:900;color:#fff;margin-top:1px;
+  }
+  .ph.done .ck{background:#14956f;border-color:#14956f}
+  .ph .p-t{font-size:13px;font-weight:800;color:var(--ink)}
+  .ph.done .p-t{text-decoration:line-through;color:#7d9888}
+  .ph .p-s{font-size:11.5px;color:var(--muted);margin-top:1px;line-height:1.45}
+  .ph-arrow{font-size:12px;color:var(--ink2);font-weight:700;margin-left:auto;flex:none}
+  .progress-line{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .progress-line .bar{flex:1;height:10px;border-radius:999px;background:#f3ecd8;overflow:hidden}
+  .progress-line .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffd83d,#ffb300);width:0}
+  .progress-line .txt{font-size:12px;font-weight:800;color:var(--ink2)}
+  /* 议价话术 */
+  .neg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:900px){ .neg-grid{grid-template-columns:1fr} }
+  .neg{border:1.5px solid #f0e7cf;border-radius:13px;background:#fffdf6;padding:12px 13px;display:flex;flex-direction:column;gap:6px}
+  .neg .n-q{font-size:12.5px;font-weight:900;color:#a45c00;display:flex;align-items:center;gap:6px}
+  .neg .n-q span{background:#ffe9a8;color:#6b4a00;font-size:10.5px;padding:1px 7px;border-radius:6px;font-weight:900}
+  .neg .n-a{font-size:12.5px;line-height:1.7;color:#3d382f}
+  .neg .n-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+  .neg .n-price{font-size:12px;font-weight:800;color:var(--ink2)}
+  .neg .n-price b{color:#c2410c}
+  /* 同类均价 */
+  .mkt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .mkt-grid input{width:100%;font-family:inherit;font-size:15px;font-weight:800;padding:8px 9px;border-radius:10px;border:1.5px solid #e7dfcc;background:#fffdf5;outline:none}
+  .mkt-grid input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,179,0,.18)}
+  .mkt-res{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .mkt-pill{font-size:12px;font-weight:800;padding:5px 10px;border-radius:8px;background:#f6f0de;color:var(--ink2)}
+  .mkt-pill b{color:var(--ink)}
+  .verdict{margin-top:9px;border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.6;font-weight:600}
+  .v-ok{background:#eaf8f0;color:#0d6b50;border:1px solid #bfe8d0}
+  .v-high{background:#fff3e0;color:#9a5400;border:1px solid #ffd9a8}
+  .v-low{background:#eef3ff;color:#2a4b9b;border:1px solid #c5d4f7}
+  .toast{
+    position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+    background:var(--dark);color:var(--yellow);font-size:13px;font-weight:800;padding:10px 18px;border-radius:999px;
+    box-shadow:0 10px 26px rgba(0,0,0,.3);transition:all .2s;z-index:99;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;font-size:12.5px;color:#8a7c5f;margin-top:24px;padding:14px 0 4px}
+  footer b{color:#6b5200}
+  .foot-fine{font-size:11.5px;color:#a09378;margin-top:3px}
+  @media print{
+    body{background:#fff;padding:0}
+    .btn-demo,.cp,.toggle,.toast{display:none!important}
+    .card,.shelf,.topbar{box-shadow:none}
+    .grid{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="logo">🐟</div>
+    <div class="top-txt">
+      <h1>闲鱼<em>定价文案台</em></h1>
+      <p>原价、成色、用了多久一填，建议价、标题、正文全帮你写好，附配图清单和砍价话术。</p>
+      <div class="top-tags">
+        <span>💸 折旧定价</span>
+        <span>✍️ 标题正文生成</span>
+        <span>📷 配图清单</span>
+        <span>💬 议价话术</span>
+        <span>📊 同类比价</span>
+      </div>
+    </div>
+    <button id="btnDemo" class="btn-demo" onclick="fillDemo()">填充示例数据</button>
+  </header>
+
+  <main class="grid">
+    <!-- 左栏 -->
+    <section>
+      <div class="card">
+        <div class="ct"><span class="no">1</span>商品信息</div>
+        <div class="cs">按实际情况填，右边货架价牌和文案实时刷新</div>
+
+        <div class="field">
+          <div class="ft"><label for="inName">商品名称</label><span class="hint">写清品牌 + 型号，文案更好生成</span></div>
+          <div class="inp-row"><input id="inName" type="text" maxlength="40" value="Kindle Paperwhite 4 8G 电子书阅读器"></div>
+        </div>
+
+        <div class="field">
+          <div class="ft"><label>商品品类</label><span class="hint">不同品类折旧速度不同</span></div>
+          <div class="seg cat-grid" id="catSeg"></div>
+        </div>
+
+        <div class="field">
+          <div class="ft"><label for="inPrice">入手时原价</label><span class="hint">当时实际花了多少</span></div>
+          <div class="inp-row"><input id="inPrice" type="number" min="0" step="1" value="998"><span class="unit">元</span></div>
+        </div>
+
+        <div class="field">
+          <div class="ft"><label for="inMonths">已经用了多久</label><span class="hint">按整月算，不到 1 个月填 0</span></div>
+          <div class="inp-row"><input id="inMonths" type="number" min="0" max="200" step="1" value="18"><span class="unit">个月</span></div>
+        </div>
+
+        <div class="field">
+          <div class="ft"><label>成色</label><span class="hint">点选最接近的一项</span></div>
+          <div class="seg" id="condSeg"></div>
+        </div>
+
+        <div class="field">
+          <div class="ft"><label>包装与附件</label><span class="hint">影响买家信任度</span></div>
+          <div class="seg" id="boxSeg"></div>
+        </div>
+
+        <div class="field" style="margin-bottom:4px">
+          <div class="ft"><label>出手节奏</label><span class="hint">急出就适当让点价</span></div>
+          <div class="seg" id="paceSeg"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="no">2</span>同类均价速查</div>
+        <div class="cs">在搜索框里搜你的商品关键词，把看到的 3 个同类在售价填进来</div>
+        <div class="mkt-grid">
+          <input id="mkt1" type="number" min="0" step="1" placeholder="同类价 1" value="680">
+          <input id="mkt2" type="number" min="0" step="1" placeholder="同类价 2" value="720">
+          <input id="mkt3" type="number" min="0" step="1" placeholder="同类价 3" value="630">
+        </div>
+        <div class="mkt-res" id="mktRes"></div>
+        <div class="verdict v-ok" id="mktVerdict">—</div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="no">?</span>定价小贴士</div>
+        <div class="cs">闲鱼老卖家的 4 条经验</div>
+        <ol style="padding-left:18px;font-size:12.5px;color:var(--ink2);line-height:1.95">
+          <li>挂牌价 = 预期成交价 × 1.08，给买家留一点砍价空间，让他有成就感。</li>
+          <li>底价只有你自己知道；低于底价统一回「最低了」，不跟着对方情绪走。</li>
+          <li>首图决定点击率：白底全貌 + 亮屏/通电实拍，比官方图可信得多。</li>
+          <li>用久了的东西别写「九成新」，直接写使用月数和瑕疵，退货率更低。</li>
+        </ol>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:11px">
+          <button class="cp dark" onclick="copyAll()">📋 复制整套文案</button>
+          <button class="cp" onclick="window.print()">🖨 打印本页</button>
+          <button class="cp" style="background:#fff;border:1.5px solid #e7dfcc;box-shadow:none;color:var(--ink2)" onclick="resetAll()">↺ 恢复默认</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右栏 -->
+    <section class="right-col">
+      <!-- 卡通货架 -->
+      <div class="shelf">
+        <div class="shelf-head">
+          <h2>🧱 你的卡通货架 <span id="shelfCond">95新</span><span id="shelfCat">数码3C</span></h2>
+          <div class="tip">已按成色、使用时长、附件和出手节奏折算</div>
+        </div>
+        <div class="tags">
+          <div class="tag">
+            <div class="t-k">建议挂牌价</div>
+            <div class="t-v" id="tagList">¥0</div>
+            <div class="t-s" id="tagListSub">留了约 8% 的议价空间</div>
+          </div>
+          <div class="tag small">
+            <div class="t-k">预期成交价</div>
+            <div class="t-v" id="tagDeal">¥0</div>
+            <div class="t-s" id="tagDealSub">按挂牌价小幅让步成交</div>
+          </div>
+          <div class="tag small">
+            <div class="t-k">底价 · 不卖线</div>
+            <div class="t-v" id="tagFloor">¥0</div>
+            <div class="t-s" id="tagFloorSub">低于这个价就别卖了</div>
+          </div>
+        </div>
+        <div class="shelf-base">
+          <div class="breakdown" id="breakdown"></div>
+        </div>
+      </div>
+
+      <!-- 标题 -->
+      <div class="card" style="margin-top:14px">
+        <div class="ct"><span class="no">3</span>标题生成 <span style="font-size:11px;font-weight:700;color:var(--muted);margin-left:4px">闲鱼标题建议 30 字以内，关键词靠前</span></div>
+        <div class="cs">直接复制去发布，三种写法任选</div>
+        <div id="titleList"></div>
+      </div>
+
+      <!-- 正文 -->
+      <div class="card">
+        <div class="ct"><span class="no">4</span>正文生成</div>
+        <div class="cs">自动带入成色、使用时长和配件情况，勾选下面两个开关会自动改写描述</div>
+        <div class="body-box" id="bodyBox"></div>
+        <div class="body-tools">
+          <button class="cp" onclick="copyEl('bodyBox','正文已复制')">📋 复制正文</button>
+          <label class="toggle"><input type="checkbox" id="optShip" onchange="render()"> 包邮</label>
+          <label class="toggle"><input type="checkbox" id="optBargain" checked onchange="render()"> 可小刀</label>
+          <label class="toggle"><input type="checkbox" id="optReceipt" checked onchange="render()"> 有购买凭证</label>
+        </div>
+      </div>
+
+      <!-- 配图清单 -->
+      <div class="card">
+        <div class="ct"><span class="no">5</span>配图清单 <span style="font-size:11px;font-weight:700;color:var(--muted);margin-left:4px">点一下打勾，进度自动保存</span></div>
+        <div class="cs">按顺序拍齐 8 张，买家问得少、成交快；点击条目可标记已拍</div>
+        <div class="progress-line">
+          <div class="bar"><i id="phBar"></i></div>
+          <div class="txt" id="phTxt">已拍 0 / 8</div>
+        </div>
+        <div class="photo-list" id="photoList"></div>
+      </div>
+
+      <!-- 议价话术 -->
+      <div class="card">
+        <div class="ct"><span class="no">6</span>议价话术 <span style="font-size:11px;font-weight:700;color:var(--muted);margin-left:4px">价格自动按你的挂牌价 / 底价代入</span></div>
+        <div class="cs">买家开口压价时，照着回就行，不伤和气也不吃亏</div>
+        <div class="neg-grid" id="negGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b>
+    <div class="foot-fine">闲鱼定价文案台 · 折旧定价模型：原价 × 成色系数 × 时长折旧 × 附件系数 × 节奏系数 · 价格仅供参考，以实际成交为准</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "w061_xianyu_state_v1";
+
+  var CATS = [
+    {key:"digital", name:"数码3C", emoji:"📱", mRate:0.012, cap:48, look:"屏幕无划痕、边框无磕碰、按键灵敏", check:"电池健康度、充电、蓝牙/WiFi 连接", photo:"开机亮屏，展示主界面或型号信息", sell:"平时一直带壳贴膜，用得很爱惜"},
+    {key:"appliance", name:"家用电器", emoji:"🔌", mRate:0.010, cap:60, look:"外观干净、无进水无维修", check:"通电正常、各档位运转正常、无异响", photo:"通电运行中的实拍或小视频", sell:"家里升级换新，旧的闲置下来"},
+    {key:"sports", name:"运动户外", emoji:"🚲", mRate:0.013, cap:48, look:"无摔无修，磨损在正常范围", check:"各部件锁紧正常、刹车/轴承状态良好", photo:"整车/整件侧面全貌 + 关键部件特写", sell:"换项目了，放着也是吃灰"},
+    {key:"baby", name:"母婴玩具", emoji:"🧸", mRate:0.018, cap:36, look:"已清洁消毒，无破损无缺件", check:"配件齐全、无尖锐毛刺、功能正常", photo:"玩具/用品全貌 + 配件摆齐", sell:"孩子长大了，用不上了"},
+    {key:"books", name:"图书教材", emoji:"📚", mRate:0.020, cap:30, look:"封面平整、内页干净无缺页", check:"无大面积笔记、无撕页、附赠光盘/答案齐全", photo:"封面 + 版权页 + 目录页", sell:"看完/考完，书还很新"},
+    {key:"apparel", name:"服饰鞋包", emoji:"👟", mRate:0.020, cap:30, look:"无污渍、无破损、无明显穿着痕迹", check:"尺码标清晰、拉链/鞋底/五金完好", photo:"平铺全貌 + 水洗标/尺码标特写", sell:"尺码不合适/买多了没怎么穿"},
+    {key:"home", name:"家居日用", emoji:"🛋️", mRate:0.015, cap:48, look:"无划痕污渍、无异味", check:"结构稳固、五金件齐全", photo:"整体摆放效果 + 尺寸参照物对比", sell:"搬家/换风格，便宜出给需要的人"},
+    {key:"other", name:"其他闲置", emoji:"📦", mRate:0.012, cap:48, look:"外观完整，成色如图", check:"主要功能正常，瑕疵已在描述中说明", photo:"整体全貌 + 细节特写", sell:"个人闲置，放着用不上"}
+  ];
+
+  var CONDS = [
+    {key:"new", name:"全新未拆", coeff:0.92, look:"全新未拆封，包装完整"},
+    {key:"c99", name:"99新", coeff:0.82, look:"仅拆封/几乎没用过，接近全新"},
+    {key:"c95", name:"95新", coeff:0.74, look:"轻微使用痕迹，不仔细看看不出来"},
+    {key:"c90", name:"9成新", coeff:0.66, look:"有正常使用痕迹，无磕碰无划伤"},
+    {key:"c80", name:"8成新", coeff:0.56, look:"使用痕迹明显，有轻微划痕但不影响使用"},
+    {key:"c70", name:"7成新", coeff:0.45, look:"成色一般，有明显使用痕迹，功能正常"},
+    {key:"flaw", name:"有瑕疵", coeff:0.34, look:"有已知瑕疵，已在描述中如实说明"}
+  ];
+
+  var BOXES = [
+    {key:"full", name:"箱说全 + 发票", coeff:1.08},
+    {key:"box", name:"有原包装", coeff:1.04},
+    {key:"part", name:"仅主机/基础配件", coeff:0.97}
+  ];
+
+  var PACES = [
+    {key:"slow", name:"慢慢卖", coeff:1.04, desc:"不着急，等合适的人"},
+    {key:"normal", name:"正常卖", coeff:1.00, desc:"合适就出"},
+    {key:"fast", name:"急出", coeff:0.92, desc:"想尽快出手，价格让一点"}
+  ];
+
+  var PHOTOS = [
+    {t:"首图：干净背景全貌", s:"白底或纯色背景，商品居中占满画面，别用官方图", key:"photo"},
+    {t:"正面细节 / 亮屏实拍", s:"{photo}", key:"cat"},
+    {t:"背面与型号标签", s:"拍清型号或序列号标签（打码敏感信息），证明是正品", key:"fix"},
+    {t:"四角与边框近拍", s:"证明没有磕碰划痕，有瑕疵也要如实拍出来", key:"fix"},
+    {t:"功能正常实拍", s:"{check}，拍一张或录 5 秒小视频", key:"cat"},
+    {t:"配件全家福", s:"{boxPhoto}", key:"box"},
+    {t:"购买凭证 / 订单截图", s:"有发票或订单截图就加上，隐私信息记得打码", key:"fix"},
+    {t:"10 秒上手视频", s:"放在正文或聊天里，比十张图都有说服力", key:"fix"}
+  ];
+
+  var DEFAULTS = {name:"Kindle Paperwhite 4 8G 电子书阅读器", cat:"digital", price:998, months:18, cond:"c95", box:"full", pace:"normal",
+    mkt:[680,720,630], optShip:true, optBargain:true, optReceipt:true};
+  var DEMO = {name:"Kindle Paperwhite 4 8G 电子书阅读器", cat:"digital", price:998, months:18, cond:"c95", box:"full", pace:"normal",
+    mkt:[680,720,630], optShip:true, optBargain:true, optReceipt:true};
+
+  var state = null;
+  var photos = [false,false,false,false,false,false,false,false];
+
+  function $(id){ return document.getElementById(id); }
+  function num(v, d){ v = parseFloat(v); return isFinite(v) ? v : d; }
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  function byKey(arr, k){ for(var i=0;i<arr.length;i++) if(arr[i].key === k) return arr[i]; return arr[0]; }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function yuan(v){ return "¥" + Math.round(v).toLocaleString("zh-CN"); }
+  function roundPrice(v){
+    if(v >= 3000) return Math.round(v / 50) * 50;
+    if(v >= 500) return Math.round(v / 10) * 10;
+    if(v >= 50) return Math.round(v / 5) * 5;
+    return Math.max(1, Math.round(v));
+  }
+  function trim30(s){
+    s = s.replace(/\s+/g, " ").trim();
+    return s.length > 30 ? s.slice(0, 30) : s;
+  }
+
+  /* ────────── 定价 ────────── */
+  function computePrice(s){
+    var cat = byKey(CATS, s.cat);
+    var cond = byKey(CONDS, s.cond);
+    var box = byKey(BOXES, s.box);
+    var pace = byKey(PACES, s.pace);
+    var monthsUsed = Math.min(s.months, cat.cap);
+    var ageFactor = 1 - cat.mRate * monthsUsed;
+    if(ageFactor < 0.30) ageFactor = 0.30;
+    var base = s.price * cond.coeff;
+    var dealRaw = base * ageFactor * box.coeff * pace.coeff;
+    var deal = roundPrice(Math.max(dealRaw, 1));
+    var list = roundPrice(Math.max(deal * 1.08, 1));
+    var floor = roundPrice(Math.max(deal * 0.88, 1));
+    if(floor >= deal) floor = Math.max(1, deal - 1);
+    if(s.price <= 0) { deal = 0; list = 0; floor = 0; }
+
+    return {
+      cat:cat, cond:cond, box:box, pace:pace,
+      base:base, ageFactor:ageFactor, monthsUsed:monthsUsed,
+      dealRaw:dealRaw, deal:deal, list:list, floor:floor,
+      ageCut: base - base * ageFactor,
+      boxAdd: base * ageFactor * (box.coeff - 1),
+      paceCut: base * ageFactor * box.coeff * (pace.coeff - 1),
+      condCut: s.price - base
+    };
+  }
+
+  /* ────────── 标题 ────────── */
+  function buildTitles(s, p){
+    var nm = s.name.trim() || "个人闲置好物";
+    var cond = p.cond.name;
+    var boxTxt = "";
+    if(s.box === "full") boxTxt = "箱说全带发票";
+    else if(s.box === "box") boxTxt = "带原包装";
+    else boxTxt = "配件如图";
+    var mTxt = s.months <= 0 ? "全新闲置" : "用了" + s.months + "个月";
+    var catTxt = p.cat.name === "其他闲置" ? "" : p.cat.name;
+
+    var styles = [
+      {badge:"搜索优先", memo:"关键词靠前，方便买家搜到", text: trim30(nm + " " + cond + " " + boxTxt + " " + mTxt + " 闲置转让")},
+      {badge:"卖点优先", memo:"成色和配件放前面，突出靠谱", text: trim30("【" + cond + "】" + nm + " " + boxTxt + " 自用闲置爱惜")},
+      {badge:"简洁清爽", memo:"短一点，适合信息量不大的商品", text: trim30(nm + " " + cond + " " + mTxt + " 闲置出")}
+    ];
+    return styles;
+  }
+
+  /* ────────── 正文 ────────── */
+  function buildBody(s, p){
+    var nm = s.name.trim() || "这件闲置物品";
+    var boxLine;
+    if(s.box === "full") boxLine = "原包装盒、说明书、发票/购买凭证都在，配件齐全（见配图全家福）。";
+    else if(s.box === "box") boxLine = "原包装盒还在，说明书齐全，配件见配图。";
+    else boxLine = "只有主机和日常在用的基础配件，没有原盒，介意的朋友慎拍。";
+
+    var tradLine = "支持平台担保交易，全程走平台下单，不私下转账。";
+    if($("optShip").checked) tradLine += "价格已含运费，全国包邮，拍下 24 小时内发货并录制打包视频。";
+    else tradLine += "运费按平台计价，同城可自提，外地走快递。";
+
+    var bargainLine = $("optBargain").checked ? "诚心要可小刀，但请直接说心理价，大刀勿扰～" : "价格已经很实在了，不议价，感谢理解～";
+
+    var receiptLine = "";
+    if($("optReceipt").checked && s.box !== "full"){
+      receiptLine = "\n📄 购买凭证：有订单截图，下单后可发你核对。";
+    }
+
+    var lines = [];
+    lines.push("🎁 " + nm + " 个人闲置出，成色 " + p.cond.name + "。");
+    lines.push("");
+    lines.push("📌 出售原因：" + p.cat.sell + "，放着也是浪费，转给有需要的朋友。");
+    lines.push("🔍 成色说明：" + p.cond.look + "；" + p.cat.look + "（具体见实拍图）。");
+    lines.push("⚙️ 功能状态：" + p.cat.check + "，到手即可正常使用，收到后有问题可以随时沟通。");
+    lines.push("📦 配件情况：" + boxLine + (receiptLine ? "" : ""));
+    lines.push("🚚 交易说明：" + tradLine);
+    lines.push("💬 关于价格：" + bargainLine + " 拍前可先看主页评价，信用可靠。");
+    return lines.join("\n");
+  }
+
+  /* ────────── 议价话术 ────────── */
+  function buildNegotiations(s, p){
+    var list = p.list, deal = p.deal, floor = p.floor;
+    var smallCut = roundPrice(list * 0.92);
+    var midCut = roundPrice(deal * 0.93);
+    if(midCut < floor) midCut = floor;
+    var lowBall = roundPrice(deal * 0.65);
+    if(lowBall >= floor) lowBall = Math.max(1, floor - 10);
+    var shipSave = roundPrice(Math.min(15, list * 0.02));
+    var items = [
+      {
+        tag:"温柔小刀", q:"「能便宜点吗？」", price:"对方大概想砍到 " + yuan(smallCut),
+        a:"可以的～我看您是诚心要，" + yuan(smallCut) + " 包邮给您，今天拍今天安排发货，我这边给您打包好再拍个视频确认。"
+      },
+      {
+        tag:"中等压价", q:"「" + yuan(midCut) + " 行不行？」", price:"接近你的底价 " + yuan(floor),
+        a:"谢谢喜欢～" + yuan(midCut) + " 已经接近我底价了，最低 " + yuan(floor) + "，能接受的话我马上改价，配件都给您收拾齐全。"
+      },
+      {
+        tag:"砍到骨折", q:"「" + yuan(lowBall) + " 卖不卖？」", price:"低于底价 " + (floor - lowBall > 0 ? yuan(floor - lowBall) : "一点点"),
+        a:"这个价格真出不了哈～我这件成色 " + p.cond.name + "，同类在售均价大概 " + yuan(mktInfo().avg || 0) + "，我底价 " + yuan(floor) + "，已经是诚心价了。"
+      },
+      {
+        tag:"要求包邮", q:"「能包邮吗？」", price:"运费折算约 " + yuan(shipSave),
+        a:"可以包邮，价格就按挂牌价 " + yuan(list) + " 来；如果价格还想再谈一点，运费就麻烦自理啦，二选一都行～"
+      },
+      {
+        tag:"只要主机", q:"「不要配件，单主机多少钱？」", price:"配件折算约 " + yuan(Math.max(roundPrice(list - deal), 0)),
+        a:"配件单独留着我也用不上，一起拿走最划算。如果真只要主机，" + yuan(deal) + " 可以出，配件就留给我自己啦。"
+      },
+      {
+        tag:"非平台交易", q:"「能加微信先转定金 / 分期吗？」", price:"⚠️ 一律不接",
+        a:"不好意思，只走平台担保交易哈，对双方都有保障；下单后我会正常发货并录制打包视频，请放心。"
+      }
+    ];
+    return items;
+  }
+
+  function mktInfo(){
+    var vals = [$("mkt1"), $("mkt2"), $("mkt3")].map(function(el){ return num(el.value, NaN); }).filter(function(v){ return isFinite(v) && v > 0; });
+    vals.sort(function(a,b){ return a-b; });
+    if(!vals.length) return {n:0, avg:0, med:0, min:0, max:0};
+    var sum = 0; vals.forEach(function(v){ sum += v; });
+    var med = vals.length % 2 ? vals[(vals.length-1)/2] : (vals[vals.length/2-1] + vals[vals.length/2]) / 2;
+    return {n: vals.length, avg: sum / vals.length, med: med, min: vals[0], max: vals[vals.length-1]};
+  }
+
+  /* ────────── 渲染 ────────── */
+  function readState(){
+    state = {
+      name: $("inName").value,
+      cat: state ? state.cat : "digital",
+      price: Math.max(0, num($("inPrice").value, DEFAULTS.price)),
+      months: clamp(Math.round(num($("inMonths").value, DEFAULTS.months)), 0, 200),
+      cond: state ? state.cond : "c95",
+      box: state ? state.box : "full",
+      pace: state ? state.pace : "normal",
+      mkt: [num($("mkt1").value, 0), num($("mkt2").value, 0), num($("mkt3").value, 0)],
+      optShip: $("optShip").checked,
+      optBargain: $("optBargain").checked,
+      optReceipt: $("optReceipt").checked
+    };
+    return state;
+  }
+
+  function render(){
+    var s = readState();
+    var p = computePrice(s);
+    saveState();
+
+    // 货架
+    $("shelfCond").textContent = p.cond.name;
+    $("shelfCat").textContent = p.cat.emoji + " " + p.cat.name;
+    $("tagList").textContent = yuan(p.list);
+    $("tagDeal").textContent = yuan(p.deal);
+    $("tagFloor").textContent = yuan(p.floor);
+    $("tagListSub").textContent = "比预期成交价高 " + yuan(Math.max(p.list - p.deal, 0)) + "，留给买家砍价";
+    $("tagDealSub").textContent = "按 " + p.cond.name + " · 用了 " + s.months + " 个月折算";
+    $("tagFloorSub").textContent = "低于此价就礼貌拒绝";
+
+    var boxTxtBd = p.box.coeff > 1 ? (p.box.coeff - 1) * 100 : (2 - 1) * 100;
+    var bd = [];
+    bd.push('<span class="bd-chip">原价 <b>' + yuan(s.price) + '</b></span>');
+    bd.push('<span class="bd-chip minus">成色「' + p.cond.name + '」系数 <b>×' + p.cond.coeff.toFixed(2) + '</b></span>');
+    bd.push('<span class="bd-chip minus">用 ' + s.months + ' 个月（' + p.cat.name + '每月折旧 ' + (p.cat.mRate*100).toFixed(1) + '%） <b>×' + p.ageFactor.toFixed(3) + '</b></span>');
+    bd.push('<span class="bd-chip ' + (p.box.coeff >= 1 ? 'plus' : 'minus') + '">' + p.box.name + ' <b>×' + p.box.coeff.toFixed(2) + '</b></span>');
+    bd.push('<span class="bd-chip ' + (p.pace.coeff >= 1 ? 'plus' : 'minus') + '">' + p.pace.name + ' <b>×' + p.pace.coeff.toFixed(2) + '</b></span>');
+    bd.push('<span class="bd-chip">加权折算结果 <b>' + yuan(p.dealRaw) + '</b></span>');
+    $("breakdown").innerHTML = bd.join("");
+
+    // 标题
+    var titles = buildTitles(s, p);
+    $("titleList").innerHTML = titles.map(function(o, i){
+      var len = o.text.length;
+      return '<div class="ttl-item"><span class="badge">' + o.badge + '</span>' +
+        '<div style="flex:1;min-width:0"><div class="txt">' + esc(o.text) + '</div>' +
+        '<div class="meta' + (len >= 30 ? ' over' : '') + '">' + len + ' / 30 字 · ' + o.memo + '</div></div>' +
+        '<button class="cp" onclick="copyText(TITLES[' + i + '],\'标题 ' + (i+1) + ' 已复制\')">复制</button></div>';
+    }).join("");
+    window.TITLES = titles.map(function(o){ return o.text; });
+
+    // 正文
+    $("bodyBox").textContent = buildBody(s, p);
+
+    // 配图清单
+    var cat = p.cat;
+    var boxPhoto = s.box === "full" ? "主机 + 原包装盒 + 说明书 + 充电线/配件 + 发票摆在一起拍" :
+                   s.box === "box" ? "主机 + 原包装盒 + 所有配件摆在一起拍" :
+                   "主机 + 现有基础配件摆在一起拍，缺什么写清楚";
+    var phHtml = PHOTOS.map(function(ph, i){
+      var sub = ph.s.replace("{photo}", cat.photo).replace("{check}", cat.check).replace("{boxPhoto}", boxPhoto).replace("{photo}", cat.photo);
+      return '<div class="ph' + (photos[i] ? ' done' : '') + '" onclick="togglePhoto(' + i + ')"><span class="ck">' + (photos[i] ? '✓' : '') + '</span>' +
+        '<div><div class="p-t">' + (i+1) + '. ' + ph.t + '</div><div class="p-s">' + sub + '</div></div></div>';
+    }).join("");
+    $("photoList").innerHTML = phHtml;
+    var doneN = photos.filter(Boolean).length;
+    $("phBar").style.width = (doneN / photos.length * 100) + "%";
+    $("phTxt").textContent = "已拍 " + doneN + " / " + photos.length + (doneN === photos.length ? " ✓ 齐活" : "");
+
+    // 同类均价
+    var m = mktInfo();
+    if(m.n){
+      $("mktRes").innerHTML = '<span class="mkt-pill">均价 <b>' + yuan(m.avg) + '</b></span>' +
+        '<span class="mkt-pill">中位数 <b>' + yuan(m.med) + '</b></span>' +
+        '<span class="mkt-pill">区间 <b>' + yuan(m.min) + ' – ' + yuan(m.max) + '</b></span>';
+      var diffPct = m.avg > 0 ? (p.list - m.avg) / m.avg * 100 : 0;
+      var v = $("mktVerdict");
+      if(!p.list){
+        v.className = "verdict v-ok"; v.textContent = "先填左侧原价，就能和同类均价对比啦。";
+      }else if(diffPct > 10){
+        v.className = "verdict v-high";
+        v.innerHTML = "你的挂牌价 " + yuan(p.list) + " 比同类均价 " + yuan(m.avg) + " 高 " + diffPct.toFixed(0) + "%。建议挂 <b>" + yuan(roundPrice(m.avg * 1.04)) + "</b> 左右，或者把箱说全、成色好在标题里写清楚再撑价。";
+      }else if(diffPct < -10){
+        v.className = "verdict v-low";
+        v.innerHTML = "你的挂牌价 " + yuan(p.list) + " 比同类均价 " + yuan(m.avg) + " 低 " + Math.abs(diffPct).toFixed(0) + "%，很有竞争力，但别卖亏了：可以试着挂 <b>" + yuan(roundPrice(m.avg * 0.97)) + "</b> 看看反馈。";
+      }else{
+        v.className = "verdict v-ok";
+        v.innerHTML = "你的挂牌价 " + yuan(p.list) + " 与同类均价 " + yuan(m.avg) + " 基本持平（" + (diffPct >= 0 ? "+" : "") + diffPct.toFixed(0) + "%），定价合理。亮点写进标题前 15 个字更好出。";
+      }
+    }else{
+      $("mktRes").innerHTML = '<span class="mkt-pill">填入 1–3 个同类在售价，自动算均价</span>';
+      $("mktVerdict").className = "verdict v-ok";
+      $("mktVerdict").textContent = "填好同类价格后，这里会自动告诉你挂牌价偏高还是偏低。";
+    }
+
+    // 议价话术
+    var negs = buildNegotiations(s, p);
+    window.NEGS = negs.map(function(o){ return o.a; });
+    $("negGrid").innerHTML = negs.map(function(o, i){
+      return '<div class="neg"><div class="n-q">💬 ' + o.q + ' <span>' + o.tag + '</span></div>' +
+        '<div class="n-a">' + o.a + '</div>' +
+        '<div class="n-foot"><span class="n-price">' + o.price + '</span>' +
+        '<button class="cp" onclick="copyText(NEGS[' + i + '],\'话术已复制\')">复制话术</button></div></div>';
+    }).join("");
+  }
+
+  /* ────────── 交互 ────────── */
+  function buildSegments(){
+    $("catSeg").innerHTML = CATS.map(function(c){
+      return '<button data-k="' + c.key + '" class="' + (state.cat === c.key ? 'on' : '') + '" onclick="pickSeg(\'cat\',\'' + c.key + '\')"><i>' + c.emoji + '</i>' + c.name + '</button>';
+    }).join("");
+    $("condSeg").innerHTML = CONDS.map(function(c){
+      return '<button data-k="' + c.key + '" class="' + (state.cond === c.key ? 'on' : '') + '" onclick="pickSeg(\'cond\',\'' + c.key + '\')">' + c.name + '</button>';
+    }).join("");
+    $("boxSeg").innerHTML = BOXES.map(function(b){
+      return '<button data-k="' + b.key + '" class="' + (state.box === b.key ? 'on' : '') + '" onclick="pickSeg(\'box\',\'' + b.key + '\')">' + b.name + '</button>';
+    }).join("");
+    $("paceSeg").innerHTML = PACES.map(function(pc){
+      return '<button data-k="' + pc.key + '" class="' + (state.pace === pc.key ? 'on' : '') + '" onclick="pickSeg(\'pace\',\'' + pc.key + '\')">' + pc.name + '</button>';
+    }).join("");
+  }
+
+  window.pickSeg = function(dim, k){
+    state[dim] = k;
+    buildSegments();
+    render();
+  };
+
+  window.togglePhoto = function(i){
+    photos[i] = !photos[i];
+    render();
+  };
+
+  window.copyText = function(text, msg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); }catch(e){}
+      document.body.removeChild(ta);
+      toast(msg || "已复制");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(msg || "已复制"); }, fallback);
+    }else{ fallback(); }
+  };
+
+  window.copyEl = function(id, msg){
+    var el = $(id);
+    copyText(el.textContent || el.innerText, msg || "已复制");
+  };
+
+  window.copyAll = function(){
+    var s = readState();
+    var p = computePrice(s);
+    var titles = buildTitles(s, p);
+    var text = "【标题（任选其一）】\n" + titles.map(function(t,i){ return (i+1) + ". " + t.text; }).join("\n") +
+      "\n\n【正文】\n" + buildBody(s, p) +
+      "\n\n【定价参考】挂牌价 " + yuan(p.list) + " / 预期成交 " + yuan(p.deal) + " / 底价 " + yuan(p.floor);
+    copyText(text, "整套文案已复制（标题+正文+定价）");
+  };
+
+  window.fillDemo = function(){
+    $("inName").value = DEMO.name;
+    state = {cat: DEMO.cat, cond: DEMO.cond, box: DEMO.box, pace: DEMO.pace};
+    $("inPrice").value = DEMO.price;
+    $("inMonths").value = DEMO.months;
+    $("mkt1").value = DEMO.mkt[0]; $("mkt2").value = DEMO.mkt[1]; $("mkt3").value = DEMO.mkt[2];
+    $("optShip").checked = DEMO.optShip;
+    $("optBargain").checked = DEMO.optBargain;
+    $("optReceipt").checked = DEMO.optReceipt;
+    photos = [true,true,true,false,true,true,false,false];
+    buildSegments();
+    render();
+    toast("已填充示例数据：Kindle Paperwhite 4 · 95新 · 用了 18 个月");
+  };
+
+  window.resetAll = function(){
+    $("inName").value = DEFAULTS.name;
+    state = {cat: DEFAULTS.cat, cond: DEFAULTS.cond, box: DEFAULTS.box, pace: DEFAULTS.pace};
+    $("inPrice").value = DEFAULTS.price;
+    $("inMonths").value = DEFAULTS.months;
+    $("mkt1").value = DEFAULTS.mkt[0]; $("mkt2").value = DEFAULTS.mkt[1]; $("mkt3").value = DEFAULTS.mkt[2];
+    $("optShip").checked = DEFAULTS.optShip;
+    $("optBargain").checked = DEFAULTS.optBargain;
+    $("optReceipt").checked = DEFAULTS.optReceipt;
+    photos = [false,false,false,false,false,false,false,false];
+    buildSegments();
+    render();
+    toast("已恢复默认");
+  };
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2000);
+  }
+
+  /* ────────── 本地存储 ────────── */
+  function saveState(){
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify({state: state, photos: photos}));
+    }catch(e){}
+  }
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(!raw) return null;
+      var o = JSON.parse(raw);
+      if(!o || !o.state) return null;
+      return o;
+    }catch(e){ return null; }
+  }
+
+  function init(){
+    var saved = loadState();
+    var base = DEFAULTS;
+    if(saved && saved.state){
+      base = {};
+      for(var k in DEFAULTS) base[k] = (saved.state[k] !== undefined && saved.state[k] !== null) ? saved.state[k] : DEFAULTS[k];
+      if(saved.photos && saved.photos.length === 8) photos = saved.photos.map(Boolean);
+    }
+    state = {cat: base.cat, cond: base.cond, box: base.box, pace: base.pace};
+    $("inName").value = base.name;
+    $("inPrice").value = base.price;
+    $("inMonths").value = base.months;
+    $("mkt1").value = base.mkt[0]; $("mkt2").value = base.mkt[1]; $("mkt3").value = base.mkt[2];
+    $("optShip").checked = !!base.optShip;
+    $("optBargain").checked = !!base.optBargain;
+    $("optReceipt").checked = !!base.optReceipt;
+    buildSegments();
+
+    ["inName","inPrice","inMonths","mkt1","mkt2","mkt3"].forEach(function(id){
+      var el = $(id);
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    });
+    // 失焦时把月数纠正回整数范围
+    $("inMonths").addEventListener("blur", function(){
+      $("inMonths").value = clamp(Math.round(num($("inMonths").value, 0)), 0, 200);
+      render();
+    });
+    render();
+  }
+
+  if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", init); }
+  else{ init(); }
+})();
+</script>
+</body>
+</html>
