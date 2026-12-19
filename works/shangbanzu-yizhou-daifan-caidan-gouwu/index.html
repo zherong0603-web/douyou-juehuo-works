@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一周带饭菜谱与采购清单 · 豆有绝活</title>
+<style>
+:root{
+  --cream:#fbf4e6; --card:#fffdf8; --card2:#f9f1e1; --line:#e5d5bb; --line2:#efe3ce;
+  --caramel:#8a4b24; --brown:#6b3717; --brown2:#5c3116; --amber:#c98a4b; --amber2:#e7b47c;
+  --txt:#35241a; --mut:#8a7360; --dim:#a8937e; --red:#b8462f; --green:#4c7a4f;
+  --rad:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1000px 460px at 90% -6%, rgba(201,138,75,.20), transparent 62%),
+    radial-gradient(760px 380px at -4% 6%, rgba(138,75,36,.10), transparent 58%),
+    var(--cream);
+  color:var(--txt); line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1200px;margin:0 auto;padding:22px 18px 0}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:30px 30px 26px;background:linear-gradient(135deg,#5c3116 0%,#8a4b24 55%,#6f3b1a 100%);border:1px solid #9c5c31;box-shadow:0 20px 50px rgba(92,49,22,.30);color:#fff3e0}
+.hero::after{content:"";position:absolute;right:-100px;top:-120px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle at 35% 35%, rgba(255,233,196,.36), rgba(255,233,196,.05) 55%, transparent 72%);pointer-events:none}
+.hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#ffe9c4,rgba(255,233,196,0) 72%)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{font-size:12.5px;letter-spacing:.4px;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,233,196,.55);color:#ffe9c4;background:rgba(255,233,196,.1)}
+.chip.dim{color:#f3dcc0;border-color:rgba(255,255,255,.24);background:rgba(255,255,255,.07)}
+.hero h1{font-size:34px;line-height:1.25;letter-spacing:.5px;font-weight:800;margin-bottom:10px;color:#fffaf0}
+.hero h1 em{font-style:normal;color:#ffe0ae}
+.hero .sub{color:#f2dcc2;max-width:840px;font-size:15px}
+.hero .sub b{color:#ffe9c4;font-weight:700}
+.hact{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px}
+.hnote{font-size:12.5px;color:#e2c5a4}
+
+/* ---------- BUTTONS ---------- */
+.btn{appearance:none;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:14.5px;padding:11px 20px;border-radius:12px;letter-spacing:.3px}
+.btn.cream{background:#ffe9c4;color:#5c3116;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.btn.cream:hover{background:#fff3dc}
+.btn.ghost{background:transparent;color:#fff1de;border:1px solid rgba(255,255,255,.36)}
+.btn.ghost:hover{border-color:#fff;color:#fff}
+.btn.brown{background:var(--caramel);color:#fff7ea}
+.btn.brown:hover{background:#a05a2d}
+.btn.line{background:transparent;color:var(--caramel);border:1px solid #cfa87e}
+.btn.line:hover{background:rgba(138,75,36,.08)}
+.btn.small{padding:8px 15px;font-size:13.5px;border-radius:10px}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:16px 16px 14px;position:relative;overflow:hidden;box-shadow:0 4px 14px rgba(92,49,22,.06)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--caramel)}
+.kpi.k1::before{background:var(--caramel)}
+.kpi.k2::before{background:var(--amber)}
+.kpi.k3::before{background:#b8462f}
+.kpi.k4::before{background:var(--green)}
+.kpi.k5::before{background:#7a5a3a}
+.kpi .kl{font-size:12.5px;color:var(--mut);letter-spacing:.4px}
+.kpi .kv{font-size:27px;font-weight:800;line-height:1.3;margin:4px 0 2px;font-variant-numeric:tabular-nums;color:var(--brown)}
+.kpi.k4 .kv{color:var(--green)}
+.kpi .ks{font-size:12px;color:var(--dim);line-height:1.45}
+
+/* ---------- CARDS ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:22px 22px 20px;margin-top:16px;box-shadow:0 4px 14px rgba(92,49,22,.06)}
+.shead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:6px}
+.shead h2{font-size:19px;font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:10px;color:var(--brown)}
+.shead .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:24px;border-radius:7px;background:var(--caramel);color:#ffe9c4;font-size:12.5px;font-weight:800;letter-spacing:.5px}
+.shead .tag{font-size:12px;color:#8a6a4e;border:1px solid #e0cdb0;border-radius:999px;padding:2px 10px;background:#fbf3e3}
+.shint{font-size:13px;color:var(--mut);margin-bottom:16px}
+
+/* ---------- MENU ---------- */
+.menuGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.daycard{border:1px solid var(--line);border-radius:14px;padding:13px 13px 12px;background:var(--card2);min-width:0}
+.daycard .dtop{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:8px}
+.daycard .dname{font-size:16px;font-weight:800;color:var(--brown)}
+.daycard .dnum{font-size:12px;color:var(--mut)}
+.daycard select{width:100%;height:40px;padding:0 10px;border-radius:10px;border:1px solid #d8c3a4;background:#fffdf8;color:var(--txt);font-size:14px;font-family:inherit;outline:none}
+.daycard select:focus{border-color:var(--caramel);box-shadow:0 0 0 3px rgba(138,75,36,.13)}
+.dmeta{margin-top:9px}
+.dtags{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cat{display:inline-block;font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:999px;letter-spacing:.4px}
+.cat.c_meat{background:#f3ddd0;color:#8a3d1c}
+.cat.c_egg{background:#f6ecc9;color:#7a5a0a}
+.cat.c_veg{background:#ddebd8;color:#37633b}
+.dcost{margin-left:auto;font-size:13.5px;font-weight:800;color:var(--caramel);font-variant-numeric:tabular-nums}
+.ding{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.55}
+
+/* ---------- SHOPPING LIST ---------- */
+.tblWrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{padding:10px 14px;text-align:left;font-size:13.5px;border-bottom:1px solid #efe3ce}
+th{color:var(--mut);font-weight:700;font-size:12.5px;letter-spacing:.4px;background:#fbf3e3}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.strong{color:var(--caramel);font-weight:800}
+tr.totalRow td{background:#fbf3e3;font-weight:800;color:var(--brown);border-top:2px solid #e5d5bb}
+.shopFoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:12px;font-size:13px;color:var(--mut)}
+.shopFoot b{color:var(--brown);font-size:16px;font-variant-numeric:tabular-nums}
+.tips{margin-top:14px;border:1px dashed #d8c3a4;border-radius:13px;padding:13px 16px;background:#fbf5e8;font-size:13px;color:#6f5540;line-height:1.8}
+.tips b{color:var(--brown)}
+.tips li{margin-left:18px}
+
+/* ---------- SAVE COMPARE ---------- */
+.setgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld label{font-size:12.5px;color:var(--mut);letter-spacing:.3px}
+.fld input{width:100%;height:42px;padding:0 12px;border-radius:11px;border:1px solid #d8c3a4;background:#fffdf8;color:var(--txt);font-size:14.5px;font-family:inherit;outline:none}
+.fld input:focus{border-color:var(--caramel);box-shadow:0 0 0 3px rgba(138,75,36,.13)}
+.cmpBox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cmpCard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card2)}
+.cmpCard .cl{font-size:13px;color:var(--mut)}
+.cmpCard .cv{font-size:24px;font-weight:800;color:var(--brown);font-variant-numeric:tabular-nums;margin:2px 0 8px}
+.cmpCard.win .cv{color:var(--green)}
+.cmpBar{height:12px;border-radius:99px;background:#efe3ce;overflow:hidden}
+.cmpFill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--caramel))}
+.cmpFill.win{background:linear-gradient(90deg,#8fbf8d,#4c7a4f)}
+.cmpCard .cs{font-size:12.5px;color:var(--dim);margin-top:7px}
+.saveLine{margin-top:14px;border-radius:13px;padding:13px 16px;background:#eef5ec;border:1px solid #cfe0cd;font-size:14px;color:#34523a}
+.saveLine b{color:var(--green);font-size:17px}
+
+/* ---------- EXPORT ---------- */
+.exact{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+#exportBox{width:100%;min-height:240px;resize:vertical;border-radius:13px;border:1px solid #6b3717;background:#4a2610;color:#ffeed6;padding:14px 16px;font-size:13px;line-height:1.75;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;outline:none}
+#exportBox:focus{border-color:var(--amber2);box-shadow:0 0 0 3px rgba(231,180,124,.22)}
+
+/* ---------- TOAST / FOOTER ---------- */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);max-width:min(760px,92vw);background:var(--brown2);color:#ffeed6;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:12px;box-shadow:0 12px 34px rgba(92,49,22,.38);opacity:0;pointer-events:none;z-index:99;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{margin-top:22px;padding:20px 4px 26px;text-align:center;color:var(--dim);font-size:12.5px;line-height:1.8}
+footer b{color:#8a6a4e;font-weight:700}
+
+@media (max-width:1020px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .menuGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .hero{padding:22px 18px}
+  .hero h1{font-size:25px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .menuGrid{grid-template-columns:1fr}
+  .setgrid{grid-template-columns:1fr}
+  .cmpBox{grid-template-columns:1fr}
+  .card{padding:18px 14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <div class="chips">
+      <span class="chip">带饭上班族</span>
+      <span class="chip dim">工作台</span>
+      <span class="chip dim">豆有绝活投稿作品</span>
+    </div>
+    <h1>一周带饭<em>菜谱与采购清单</em></h1>
+    <p class="sub">用<b>豆包工作</b>搭的一个给带饭上班族用的小工作台：周一到周五中午带什么菜自己选，选完自动按份数把一周要买的食材加起来，算出每餐成本，再和点外卖比一比，一周能省下多少钱清清楚楚。</p>
+    <div class="hact">
+      <button class="btn cream" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn ghost" id="btnReset" onclick="resetAll()">重置数据</button>
+      <span class="hnote">数据只保存在你本机浏览器（localStorage），刷新不丢、不上传</span>
+    </div>
+  </header>
+
+  <!-- ============ KPI ============ -->
+  <section class="kpis">
+    <div class="kpi k1">
+      <div class="kl">本周食材成本</div>
+      <div class="kv" id="kvWeekCost">¥0.00</div>
+      <div class="ks" id="ksWeekCost">5 餐合计</div>
+    </div>
+    <div class="kpi k2">
+      <div class="kl">平均每餐成本</div>
+      <div class="kv" id="kvPerMeal">¥0.00</div>
+      <div class="ks" id="ksPerMeal">含米饭</div>
+    </div>
+    <div class="kpi k3">
+      <div class="kl">外卖同餐数估算</div>
+      <div class="kv" id="kvTakeout">¥0.00</div>
+      <div class="ks" id="ksTakeout">外卖按每餐估算 × 5 餐</div>
+    </div>
+    <div class="kpi k4">
+      <div class="kl">一周带饭省下</div>
+      <div class="kv" id="kvSave">¥0.00</div>
+      <div class="ks" id="ksSave">一周带饭比外卖省</div>
+    </div>
+    <div class="kpi k5">
+      <div class="kl">一年大约省下</div>
+      <div class="kv" id="kvYear">¥0.00</div>
+      <div class="ks" id="ksYear">按一年 52 周估算</div>
+    </div>
+  </section>
+
+  <!-- ============ 一周菜谱 ============ -->
+  <section class="card">
+    <div class="shead">
+      <h2><span class="num">01</span>周一到周五带饭菜单</h2>
+      <span class="tag">每天自由换一道菜</span>
+    </div>
+    <p class="shint">给每天中午挑一道菜：荤菜、蛋豆、素菜都有，换一道，下面的采购清单、每餐成本和省下的外卖钱都会跟着自动重算。同一道菜选了几天，食材份量就按几份相加。</p>
+    <div class="menuGrid" id="menuGrid"></div>
+  </section>
+
+  <!-- ============ 采购清单 ============ -->
+  <section class="card">
+    <div class="shead">
+      <h2><span class="num">02</span>一周采购清单</h2>
+      <span class="tag">按 5 餐份量自动汇总</span>
+    </div>
+    <p class="shint">把所选 5 道菜（含每天一份米饭）的食材按份数相加，就是周末要买的量；参考单价是常见菜市场 / 生鲜平台的估算价，花费从高到低排列，方便先买贵的。</p>
+    <div class="tblWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>食材</th>
+            <th class="num">一周用量</th>
+            <th class="num">参考单价</th>
+            <th class="num">预估花费</th>
+          </tr>
+        </thead>
+        <tbody id="shopTbody"></tbody>
+      </table>
+    </div>
+    <div class="shopFoot">
+      <span id="shopCount">共 0 种食材</span>
+      <span>采购预算合计 <b id="shopTotal">¥0.00</b></span>
+    </div>
+    <div class="tips">
+      <b>带饭小贴士</b>
+      <ul>
+        <li>周日一次买齐，肉类按每餐份量分装冷冻，前一晚放到冷藏解冻。</li>
+        <li>绿叶菜放到周三再补买一次，避免一次买太多放黄浪费。</li>
+        <li>周日晚上把米饭和荤菜做好分装，早上只炒一个素菜或蛋，10 分钟就能出门。</li>
+        <li>汤汁多的菜少带汤汁，选一个可微波的分格饭盒，中午热饭不串味。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 省钱对比 ============ -->
+  <section class="card">
+    <div class="shead">
+      <h2><span class="num">03</span>每餐成本与外卖省钱对比</h2>
+      <span class="tag">改数字自动重算</span>
+    </div>
+    <p class="shint">按你自己的饭量填每餐生米克数，再填公司附近一顿外卖的大致均价，就能算出带饭一周、一个月、一年比点外卖省下多少钱。</p>
+    <div class="setgrid">
+      <div class="fld">
+        <label for="fRice">每餐生米（克）</label>
+        <input id="fRice" type="number" inputmode="numeric" step="5" min="50" max="150" onchange="riceEdit(this.value)">
+      </div>
+      <div class="fld">
+        <label for="fTakeout">外卖每餐均价（元）</label>
+        <input id="fTakeout" type="number" inputmode="decimal" step="1" min="8" max="80" onchange="takeoutEdit(this.value)">
+      </div>
+    </div>
+    <div class="cmpBox" id="cmpBox"></div>
+    <div class="saveLine" id="saveLine"></div>
+  </section>
+
+  <!-- ============ 导出 ============ -->
+  <section class="card">
+    <div class="shead">
+      <h2><span class="num">04</span>菜谱与采购清单导出</h2>
+      <span class="tag">复制 / 下载 TXT</span>
+    </div>
+    <p class="shint">一键导出本周菜谱、一周采购清单、成本与省钱对比和带饭小贴士，可以直接粘贴到备忘录，或者下载 TXT 带着去菜市场。</p>
+    <div class="exact">
+      <button class="btn brown small" id="btnExport" onclick="exportReport()">生成菜谱与清单</button>
+      <button class="btn line small" id="btnCopy" onclick="copyReport()">复制清单</button>
+      <button class="btn line small" id="btnDl" onclick="downloadReport()">下载 TXT</button>
+    </div>
+    <textarea id="exportBox" readonly placeholder="点击「生成菜谱与清单」后，这里会出现本周菜谱与采购清单……"></textarea>
+  </section>
+
+  <footer>
+    <div><b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b></div>
+    <div>一周带饭菜谱与采购清单 · 单文件离线可用 · 数据仅保存在你的本机浏览器</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'w135_shangbanzu_yizhou_daifan_caidan_gouwu_v1';
+const DAYS = ['周一', '周二', '周三', '周四', '周五'];
+const CAT_CLS = { '荤菜': 'c_meat', '蛋豆': 'c_egg', '素菜': 'c_veg' };
+const WD_CN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+/* 食材库：单价按 pack 规格估算 */
+const ING = {
+  '猪五花肉': { unit: 'g', pack: 500, price: 22 },
+  '猪里脊': { unit: 'g', pack: 500, price: 20 },
+  '鸡胸肉': { unit: 'g', pack: 500, price: 12 },
+  '鸡腿肉': { unit: 'g', pack: 500, price: 15 },
+  '牛肉': { unit: 'g', pack: 500, price: 40 },
+  '虾仁': { unit: 'g', pack: 200, price: 25 },
+  '番茄': { unit: 'g', pack: 500, price: 6 },
+  '土豆': { unit: 'g', pack: 500, price: 3 },
+  '胡萝卜': { unit: 'g', pack: 500, price: 2.5 },
+  '青椒': { unit: 'g', pack: 500, price: 6 },
+  '西兰花': { unit: 'g', pack: 500, price: 7 },
+  '青菜': { unit: 'g', pack: 500, price: 5 },
+  '黄瓜': { unit: 'g', pack: 500, price: 4 },
+  '香菇': { unit: 'g', pack: 500, price: 10 },
+  '豆角': { unit: 'g', pack: 500, price: 7 },
+  '豆腐': { unit: 'g', pack: 500, price: 4 },
+  '洋葱': { unit: 'g', pack: 500, price: 3 },
+  '鸡蛋': { unit: '个', pack: 1, price: 1.2 },
+  '大米': { unit: 'g', pack: 500, price: 4 },
+  '小葱': { unit: '根', pack: 1, price: 0.5 },
+  '蒜': { unit: '瓣', pack: 1, price: 0.2 },
+  '食用油': { unit: '勺', pack: 1, price: 0.3 },
+  '生抽': { unit: '勺', pack: 1, price: 0.3 },
+  '蚝油': { unit: '勺', pack: 1, price: 0.5 }
+};
+
+/* 菜品库：ing 为每份用量 */
+const DISHES = [
+  { id: 'fanqie', name: '番茄炒蛋', cat: '蛋豆', ing: [['番茄', 180], ['鸡蛋', 2], ['小葱', 1], ['食用油', 1]] },
+  { id: 'tudou', name: '青椒土豆丝', cat: '素菜', ing: [['土豆', 200], ['青椒', 80], ['蒜', 2], ['食用油', 1]] },
+  { id: 'xianggu', name: '香菇滑鸡', cat: '荤菜', ing: [['鸡腿肉', 150], ['香菇', 60], ['生抽', 1], ['食用油', 1], ['蒜', 1]] },
+  { id: 'hongshao', name: '红烧肉', cat: '荤菜', ing: [['猪五花肉', 150], ['生抽', 1], ['蚝油', 0.5], ['蒜', 1]] },
+  { id: 'yuxiang', name: '鱼香肉丝', cat: '荤菜', ing: [['猪里脊', 120], ['胡萝卜', 60], ['青椒', 60], ['蒜', 1], ['生抽', 1]] },
+  { id: 'gongbao', name: '宫保鸡丁', cat: '荤菜', ing: [['鸡胸肉', 150], ['黄瓜', 80], ['胡萝卜', 50], ['生抽', 1], ['食用油', 1]] },
+  { id: 'xialan', name: '西兰花炒虾仁', cat: '荤菜', ing: [['虾仁', 100], ['西兰花', 150], ['蒜', 1], ['食用油', 1]] },
+  { id: 'mapo', name: '麻婆豆腐', cat: '蛋豆', ing: [['豆腐', 200], ['猪里脊', 40], ['小葱', 1], ['生抽', 1], ['食用油', 1]] },
+  { id: 'qingchao', name: '清炒时蔬', cat: '素菜', ing: [['青菜', 200], ['蒜', 1], ['食用油', 1]] },
+  { id: 'niunan', name: '土豆炖牛腩', cat: '荤菜', ing: [['牛肉', 150], ['土豆', 150], ['胡萝卜', 60], ['生抽', 1]] },
+  { id: 'doujiao', name: '豆角焖肉', cat: '荤菜', ing: [['豆角', 150], ['猪五花肉', 80], ['蒜', 1], ['生抽', 1], ['食用油', 1]] },
+  { id: 'suanlan', name: '蒜蓉西兰花', cat: '素菜', ing: [['西兰花', 200], ['蒜', 2], ['食用油', 1]] },
+  { id: 'yangcong', name: '洋葱炒蛋', cat: '蛋豆', ing: [['鸡蛋', 2], ['洋葱', 100], ['食用油', 1]] }
+];
+const DISH_MAP = {};
+DISHES.forEach(function (d) { DISH_MAP[d.id] = d; });
+
+const DEFAULT_PICKS = ['fanqie', 'qingchao', 'xianggu', 'yuxiang', 'tudou'];
+const DEMO_PICKS = ['hongshao', 'fanqie', 'gongbao', 'qingchao', 'niunan'];
+
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function fmtDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function round2(x) { return Math.round(x * 100) / 100; }
+function money(x) { return '¥' + Number(x).toFixed(2); }
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function setText(id, t) { const el = document.getElementById(id); if (el) el.textContent = t; }
+
+const NOW = new Date();
+const TODAY = fmtDate(NOW);
+const TODAY_WD = WD_CN[NOW.getDay()];
+const TODAY_SD = TODAY.slice(5);
+
+function defaultState() { return { picks: DEFAULT_PICKS.slice(), rice: 80, takeout: 25 }; }
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && Array.isArray(o.picks) && o.picks.length === 5 && o.picks.every(function (p) { return !!DISH_MAP[p]; })
+        && isFinite(o.rice) && isFinite(o.takeout)) {
+        return {
+          picks: o.picks.slice(),
+          rice: Math.max(50, Math.min(150, Math.round(Number(o.rice)))),
+          takeout: Math.max(8, Math.min(80, round2(Number(o.takeout))))
+        };
+      }
+    }
+  } catch (e) {}
+  return defaultState();
+}
+let state = loadState();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+/* ---------------- CALC ---------------- */
+function ingCost(name, qty) {
+  const g = ING[name];
+  if (!g) return 0;
+  return qty / g.pack * g.price;
+}
+function dishCostRaw(d) {
+  let s = 0;
+  d.ing.forEach(function (p) { s += ingCost(p[0], p[1]); });
+  return s;
+}
+function dishCost(d) { return round2(dishCostRaw(d)); }
+function ingLineCost(name, qty) { return round2(ingCost(name, qty)); }
+
+function shopList() {
+  const agg = {};
+  const order = [];
+  state.picks.forEach(function (pid) {
+    const d = DISH_MAP[pid];
+    if (!d) return;
+    d.ing.forEach(function (p) {
+      if (agg[p[0]] === undefined) { agg[p[0]] = 0; order.push(p[0]); }
+      agg[p[0]] += p[1];
+    });
+  });
+  if (agg['大米'] === undefined) { agg['大米'] = 0; order.push('大米'); }
+  agg['大米'] += state.rice * 5;
+  const lines = order.map(function (name) {
+    const g = ING[name];
+    const qty = Math.round(agg[name] * 100) / 100;
+    return { name: name, qty: qty, unit: g.unit, pack: g.pack, price: g.price, cost: ingLineCost(name, qty) };
+  });
+  lines.sort(function (a, b) { return b.cost - a.cost; });
+  let total = 0;
+  lines.forEach(function (l) { total += l.cost; });
+  return { lines: lines, total: round2(total) };
+}
+
+function calc() {
+  const shop = shopList();
+  const weekly = shop.total;
+  const perMeal = round2(weekly / 5);
+  const riceCost = round2(state.rice * 5 / ING['大米'].pack * ING['大米'].price);
+  const ricePerMeal = round2(state.rice / ING['大米'].pack * ING['大米'].price);
+  const takeoutWeek = round2(state.takeout * 5);
+  const saveWeek = round2(takeoutWeek - weekly);
+  const saveMonth = round2(saveWeek * 4.3);
+  const saveYear = round2(saveWeek * 52);
+  const savePerMeal = round2(saveWeek / 5);
+  return {
+    lines: shop.lines, count: shop.lines.length, weekly: weekly, perMeal: perMeal, riceCost: riceCost, ricePerMeal: ricePerMeal,
+    takeoutWeek: takeoutWeek, saveWeek: saveWeek, saveMonth: saveMonth, saveYear: saveYear, savePerMeal: savePerMeal
+  };
+}
+
+/* ---------------- RENDER ---------------- */
+function render() {
+  const c = calc();
+  setText('kvWeekCost', money(c.weekly));
+  setText('ksWeekCost', '5 餐合计 · 共 ' + c.count + ' 种食材');
+  setText('kvPerMeal', money(c.perMeal));
+  setText('ksPerMeal', '每餐平均成本 · 含米饭 ' + money(c.ricePerMeal));
+  setText('kvTakeout', money(c.takeoutWeek));
+  setText('ksTakeout', '外卖按每餐 ' + money(state.takeout) + ' × 5 餐估算');
+  setText('kvSave', money(c.saveWeek));
+  setText('ksSave', c.saveWeek >= 0 ? ('一周带饭比外卖省 · 每月约省 ' + money(c.saveMonth)) : '外卖比带饭便宜，可以调低菜谱成本或外卖均价');
+  setText('kvYear', money(c.saveYear));
+  setText('ksYear', '按一年 52 周估算 · 平均每餐省 ' + money(c.savePerMeal));
+
+  renderMenu();
+  renderShop(c);
+  renderCompare(c);
+}
+
+function renderMenu() {
+  let html = '';
+  for (let i = 0; i < 5; i++) {
+    const d = DISH_MAP[state.picks[i]];
+    let opts = '';
+    DISHES.forEach(function (x) {
+      opts += '<option value="' + x.id + '"' + (x.id === state.picks[i] ? ' selected' : '') + '>' + esc(x.name) + '</option>';
+    });
+    const ings = d.ing.map(function (p) { return p[0] + ' ' + p[1] + ' ' + ING[p[0]].unit; }).join(' · ');
+    html += '<div class="daycard" id="dayCard_' + i + '">'
+      + '<div class="dtop"><span class="dname">' + DAYS[i] + '</span><span class="dnum">第 ' + (i + 1) + ' 天午餐</span></div>'
+      + '<select id="dish_' + i + '" onchange="pickDish(' + i + ', this.value)">' + opts + '</select>'
+      + '<div class="dmeta" id="dayMeta_' + i + '">'
+      + '<div class="dtags"><span class="cat ' + CAT_CLS[d.cat] + '">' + d.cat + '</span><span class="dcost">约 ' + money(dishCost(d)) + '/份</span></div>'
+      + '<div class="ding">' + esc(ings) + '</div>'
+      + '</div></div>';
+  }
+  document.getElementById('menuGrid').innerHTML = html;
+}
+
+function renderShop(c) {
+  let html = '';
+  c.lines.forEach(function (l) {
+    const unitTxt = l.unit === 'g' ? ('¥' + l.price.toFixed(2) + '/' + l.pack + 'g') : ('¥' + l.price.toFixed(2) + '/' + l.unit);
+    html += '<tr class="srow" data-ing="' + esc(l.name) + '">'
+      + '<td>' + esc(l.name) + '</td>'
+      + '<td class="num">' + l.qty + ' ' + l.unit + '</td>'
+      + '<td class="num">' + unitTxt + '</td>'
+      + '<td class="num strong">' + money(l.cost) + '</td>'
+      + '</tr>';
+  });
+  html += '<tr class="totalRow"><td>合计（' + c.count + ' 种食材）</td><td class="num">—</td><td class="num">—</td><td class="num">' + money(c.weekly) + '</td></tr>';
+  document.getElementById('shopTbody').innerHTML = html;
+  setText('shopCount', '共 ' + c.count + ' 种食材 · 含大米 ' + (state.rice * 5) + ' g');
+  setText('shopTotal', money(c.weekly));
+}
+
+function renderCompare(c) {
+  const pct = c.takeoutWeek > 0 ? Math.min(100, Math.round(c.weekly / c.takeoutWeek * 100)) : 0;
+  document.getElementById('cmpBox').innerHTML = ''
+    + '<div class="cmpCard win"><div class="cl">自己带饭 · 一周 5 餐</div><div class="cv">' + money(c.weekly) + '</div>'
+    + '<div class="cmpBar"><div class="cmpFill win" style="width:' + pct + '%"></div></div>'
+    + '<div class="cs">平均每餐 ' + money(c.perMeal) + ' · 其中米饭 ' + money(c.ricePerMeal) + '/餐</div></div>'
+    + '<div class="cmpCard"><div class="cl">点外卖 · 一周 5 餐</div><div class="cv">' + money(c.takeoutWeek) + '</div>'
+    + '<div class="cmpBar"><div class="cmpFill" style="width:100%"></div></div>'
+    + '<div class="cs">按每餐 ' + money(state.takeout) + ' 估算</div></div>';
+  const line = document.getElementById('saveLine');
+  if (c.saveWeek >= 0) {
+    line.innerHTML = '一周带饭 5 餐，比点外卖少花 <b>' + money(c.saveWeek) + '</b>；一个月（按 4.3 周）约省 <b>' + money(c.saveMonth) + '</b>，一年（按 52 周）约省 <b>' + money(c.saveYear) + '</b>。';
+  } else {
+    line.innerHTML = '当前估算下，点外卖反而比带饭便宜 <b>' + money(-c.saveWeek) + '</b>，可以换几道更实惠的菜，或者把外卖均价调低再算一次。';
+  }
+}
+
+/* ---------------- ACTIONS ---------------- */
+function syncInputs() {
+  const e1 = document.getElementById('fRice'); if (e1) e1.value = String(state.rice);
+  const e2 = document.getElementById('fTakeout'); if (e2) e2.value = String(state.takeout);
+}
+
+function pickDish(i, id) {
+  i = Number(i);
+  if (!(i >= 0 && i < 5) || !DISH_MAP[id]) return;
+  state.picks[i] = id;
+  save();
+  render();
+  const c = calc();
+  toast(DAYS[i] + '午餐已换成「' + DISH_MAP[id].name + '」，本周食材成本已更新为 ' + money(c.weekly));
+}
+
+function riceEdit(v) {
+  const el = document.getElementById('fRice');
+  const n = parseFloat(v);
+  if (!isFinite(n)) {
+    toast('请输入有效的每餐生米克数（50–150 g）');
+    el.value = String(state.rice);
+    return;
+  }
+  let val = Math.round(n);
+  let clamped = false;
+  if (val < 50) { val = 50; clamped = true; }
+  if (val > 150) { val = 150; clamped = true; }
+  state.rice = val;
+  save();
+  el.value = String(val);
+  render();
+  if (clamped) toast('每餐生米克数超出范围，已调整为 ' + val + ' g');
+  else toast('每餐生米已更新为 ' + val + ' g，米饭成本已重算');
+}
+
+function takeoutEdit(v) {
+  const el = document.getElementById('fTakeout');
+  const n = parseFloat(v);
+  if (!isFinite(n) || n < 0) {
+    toast('请输入有效的外卖每餐均价（8–80 元）');
+    el.value = String(state.takeout);
+    return;
+  }
+  let val = round2(n);
+  let clamped = false;
+  if (val < 8) { val = 8; clamped = true; }
+  if (val > 80) { val = 80; clamped = true; }
+  state.takeout = val;
+  save();
+  el.value = String(val);
+  render();
+  if (clamped) toast('外卖每餐均价超出范围，已调整为 ' + val + ' 元');
+  else toast('外卖每餐均价已更新为 ' + val + ' 元，省钱对比已重算');
+}
+
+function fillDemo() {
+  state.picks = DEMO_PICKS.slice();
+  state.rice = 100;
+  state.takeout = 28;
+  save();
+  syncInputs();
+  document.getElementById('exportBox').value = '';
+  render();
+  const c = calc();
+  toast('已填充示例数据：5 天菜谱 + 100 g 生米/餐 · 本周食材成本 ' + money(c.weekly) + ' · 比外卖省 ' + money(c.saveWeek));
+}
+
+function resetAll() {
+  state = defaultState();
+  save();
+  syncInputs();
+  document.getElementById('exportBox').value = '';
+  render();
+  toast('已重置为默认数据：默认 5 天菜谱 · 外卖按 ¥25/餐 估算');
+}
+
+/* ---------------- EXPORT ---------------- */
+function buildReport() {
+  const c = calc();
+  const rule = '────────────────────────────';
+  const lines = [];
+  lines.push('一周带饭菜谱与采购清单（' + TODAY + ' ' + TODAY_WD + ' · 豆包工作）');
+  lines.push(rule);
+  lines.push('【一】本周菜谱（周一到周五午餐）');
+  for (let i = 0; i < 5; i++) {
+    const d = DISH_MAP[state.picks[i]];
+    const ings = d.ing.map(function (p) { return p[0] + ' ' + p[1] + ' ' + ING[p[0]].unit; }).join('、');
+    lines.push('· ' + DAYS[i] + '：' + d.name + '（' + d.cat + '）· 约 ' + money(dishCost(d)) + '/份 · ' + ings);
+  }
+  lines.push('· 主食：米饭每天 1 份，每餐生米 ' + state.rice + ' g（一周共 ' + (state.rice * 5) + ' g）');
+  lines.push('');
+  lines.push('【二】一周采购清单（按 5 餐份量汇总，共 ' + c.count + ' 种食材）');
+  c.lines.forEach(function (l) {
+    const unitTxt = l.unit === 'g' ? ('¥' + l.price.toFixed(2) + '/' + l.pack + 'g') : ('¥' + l.price.toFixed(2) + '/' + l.unit);
+    lines.push('· ' + l.name + '：' + l.qty + ' ' + l.unit + '（' + unitTxt + '）约 ' + money(l.cost));
+  });
+  lines.push('合计采购预算：' + money(c.weekly));
+  lines.push('');
+  lines.push('【三】成本与省钱对比');
+  lines.push('· 本周带饭食材成本：' + money(c.weekly) + '（平均每餐 ' + money(c.perMeal) + '，含米饭约 ' + money(c.ricePerMeal) + '/餐）');
+  lines.push('· 外卖同餐数估算：' + money(c.takeoutWeek) + '（按每餐 ' + money(state.takeout) + ' × 5 餐）');
+  lines.push('· 一周省下：' + money(c.saveWeek) + ' · 一个月约省 ' + money(c.saveMonth) + '（按 4.3 周）· 一年约省 ' + money(c.saveYear) + '（按 52 周）');
+  lines.push('');
+  lines.push('【四】带饭小贴士');
+  lines.push('· 周日一次买齐，肉类按每餐份量分装冷冻，前一晚冷藏解冻。');
+  lines.push('· 绿叶菜放到周三再补买一次，避免放黄浪费。');
+  lines.push('· 周日晚上把米饭和荤菜做好分装，早上只炒一个素菜或蛋，10 分钟出门。');
+  lines.push('· 汤汁多的菜少带汤汁，备一个可微波的分格饭盒。');
+  lines.push('');
+  lines.push('本清单由「豆包工作」制作的豆有绝活投稿作品生成 · 数据仅保存在你的本机浏览器');
+  return lines.join('\n');
+}
+
+function regenerate() {
+  const t = buildReport();
+  document.getElementById('exportBox').value = t;
+  return t;
+}
+
+function exportReport() {
+  regenerate();
+  toast('已生成一周菜谱与采购清单，可以复制或下载 TXT');
+}
+
+function copyReport() {
+  const t = regenerate();
+  const box = document.getElementById('exportBox');
+  function legacy() {
+    try {
+      box.focus();
+      box.select();
+      const ok = document.execCommand('copy');
+      toast(ok ? '已复制菜谱与采购清单，可以直接粘贴到备忘录或发给家人' : '清单已生成并选中，请按 ⌘C 或 Ctrl+C 手动复制');
+    } catch (e) {
+      toast('清单已生成并选中，请按 ⌘C 或 Ctrl+C 手动复制');
+    }
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () {
+        toast('已复制菜谱与采购清单，可以直接粘贴到备忘录或发给家人');
+      }, function () { legacy(); });
+    } else {
+      legacy();
+    }
+  } catch (e) {
+    legacy();
+  }
+}
+
+function downloadReport() {
+  const t = regenerate();
+  try {
+    const blob = new Blob([t], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '一周带饭菜谱与采购清单_' + TODAY + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+    toast('已开始下载 TXT 菜谱与采购清单');
+  } catch (e) {
+    toast('当前浏览器不支持直接下载，请点「复制清单」后手动粘贴保存');
+  }
+}
+
+/* ---------------- TOAST ---------------- */
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+}
+
+/* ---------------- INIT ---------------- */
+function init() {
+  syncInputs();
+  render();
+}
+init();
+</script>
+</body>
+</html>
