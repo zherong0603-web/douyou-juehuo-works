@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宠物洗护记录看板 · 用豆包工作搭的宠物美容师工作台</title>
+<style>
+:root{--mint:#2bb591;--mint2:#5fd6b4;--deep:#0d6b55;--ink:#1e332d;--sub:#6f8a82;--line:#dcebe5;--bg:#eef7f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.page{max-width:1180px;margin:0 auto;padding:22px 18px 10px}
+.hero{background:linear-gradient(135deg,#0d6b55 0%,#1fa585 55%,#5fd6b4 100%);color:#fff;border-radius:22px;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:0 14px 30px rgba(13,107,85,.22)}
+.heroL{display:flex;align-items:center;gap:18px;min-width:260px;flex:1}
+.heroIcon{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;font-size:32px;flex:none}
+.hero h1{font-size:26px;margin:0;letter-spacing:.4px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);padding:3px 11px;border-radius:999px;font-size:12px;font-weight:500}
+.tagline{margin:6px 0 0;font-size:13.5px;color:rgba(255,255,255,.86)}
+.heroBtns{display:flex;gap:10px;flex-wrap:wrap}
+#btnDemo{background:#f4fffb;color:#0d6b55;font-weight:800;padding:12px 22px;border-radius:12px;border:none;cursor:pointer;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.16);font-family:inherit}
+#btnDemo:hover{background:#fff}
+.btnGhost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4);padding:12px 18px;border-radius:12px;cursor:pointer;font-size:14px;font-family:inherit}
+.btnGhost:hover{background:rgba(255,255,255,.2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.kpi{background:#fff;border-radius:16px;padding:15px 18px;box-shadow:0 6px 16px rgba(13,107,85,.07);border-top:3px solid #c9ebe0}
+.kpi .lb{font-size:12.5px;color:var(--sub);font-weight:600;letter-spacing:.3px}
+.kpi .val{font-size:29px;font-weight:800;color:var(--deep);margin-top:4px;line-height:1.2}
+.kpi .val .unit{font-size:13px;font-weight:600;color:var(--sub);margin-left:4px}
+.grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:16px;margin-top:16px;align-items:start}
+.card{background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 6px 18px rgba(13,107,85,.07)}
+.cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cardHead h2{font-size:17px;margin:0;color:var(--deep);letter-spacing:.3px}
+.tag{font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:999px;background:#dff3ed;color:var(--deep);letter-spacing:.3px}
+.frow{display:grid;grid-template-columns:1.2fr .8fr;gap:10px;margin-top:8px}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.f label{display:block;font-size:12px;color:var(--sub);font-weight:700;margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#f7fbfa;font-family:inherit;color:var(--ink);font-weight:600}
+.f textarea{min-height:56px;resize:vertical;font-weight:500;font-size:13.5px}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--mint);background:#fff}
+.lbl{font-size:12px;color:var(--sub);font-weight:700;margin:12px 0 5px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid #cfe5dd;background:#f6fbf9;color:#48685e;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip:hover{border-color:var(--mint)}
+.chip.on{background:var(--mint);border-color:var(--mint);color:#fff}
+.chip.on.warn{background:#e08a3c;border-color:#e08a3c}
+.btnP{width:100%;margin-top:14px;background:var(--deep);color:#fff;border:none;border-radius:12px;padding:13px;font-weight:800;font-size:15.5px;cursor:pointer;font-family:inherit;box-shadow:0 5px 14px rgba(13,107,85,.25)}
+.btnP:hover{background:#0a5a47}
+.hint{min-height:19px;font-size:13px;color:#0d6b55;font-weight:600;margin-top:7px}
+.hint.err{color:#b4592f}
+/* records */
+.rec{border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-top:10px;background:#fbfefd}
+.recTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rPet{font-weight:800;font-size:15px;color:var(--deep)}
+.rBreed{font-size:12.5px;color:var(--sub)}
+.rSvc{font-size:11.5px;font-weight:700;background:#dff3ed;color:#0d6b55;border-radius:7px;padding:1px 8px}
+.rPrice{margin-left:auto;font-weight:800;color:#0d6b55;font-size:15px}
+.recMeta{font-size:12px;color:var(--sub);margin-top:2px}
+.rConds{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tg{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:#eef4f2;color:#5f7a72}
+.tg.ok{background:#e1f5ee;color:#1f8a6d}
+.tg.warn{background:#fdece2;color:#b4592f}
+.rNote{font-size:12.5px;color:#4c625b;margin-top:6px;line-height:1.6;background:#f2f8f6;border-radius:9px;padding:6px 9px}
+.recFoot{display:flex;justify-content:flex-end;margin-top:6px}
+.miniDel{border:1px solid #d5e3de;background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;color:#6f8a82;font-family:inherit}
+.miniDel:hover{border-color:#c0492b;color:#c0492b}
+.empty{font-size:13.5px;color:var(--sub);padding:16px;text-align:center;background:#f7fbfa;border-radius:12px;margin-top:8px;border:1px dashed #c5dcd4}
+/* revisit */
+.rvCard{margin-top:16px}
+.rvRow{display:grid;grid-template-columns:1.5fr 1.1fr auto auto;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:#fbfefd}
+.rvPet{font-weight:800;font-size:14px;color:var(--deep)}
+.rvPet small{font-weight:500;color:var(--sub);font-size:12px;margin-left:5px}
+.rvDate{font-size:12.5px;color:var(--sub)}
+.rvStat{font-size:12px;font-weight:800;border-radius:999px;padding:3px 11px;white-space:nowrap}
+.sBad{background:#fde4dc;color:#b03a22}
+.sToday{background:#fcefd2;color:#96660f}
+.sSoon{background:#e1f4ec;color:#1f7a5f}
+.sLater{background:#eef2f4;color:#6f7f88}
+.btnDone{border:none;background:var(--mint);color:#fff;border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btnDone:hover{background:#1fa585}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{background:#e3f4ee;color:#0d6b55;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600}
+.pill.warn{background:#fde8df;color:#9a4a22}
+.pill.day{background:#fcf0d4;color:#96660f}
+.tipCard{margin-top:16px}
+.tipGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+.tip{background:#f4faf8;border-radius:14px;padding:12px 14px;border:1px solid #dceee8}
+.tip h3{margin:0 0 4px;font-size:13.5px;color:var(--deep)}
+.tip p{margin:0;font-size:12.5px;color:#66827a;line-height:1.65}
+.foot{text-align:center;color:#6f8a82;font-size:13px;padding:22px 0 10px;line-height:1.9}
+.foot b{color:var(--deep)}
+@media(max-width:920px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+  .tipGrid{grid-template-columns:1fr}
+  .rvRow{grid-template-columns:1fr auto;gap:6px}
+  .frow3{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="heroL">
+      <div class="heroIcon">🐾</div>
+      <div>
+        <h1>宠物洗护记录看板 <span class="badge">本页由 豆包工作 制作</span></h1>
+        <p class="tagline">今天洗了几只、用了什么、皮肤状况记一笔 · 本页由 豆包工作 制作，点开就能用</p>
+      </div>
+    </div>
+    <div class="heroBtns">
+      <button id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btnGhost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="lb">今日洗护</div><div class="val" id="kToday">0<span class="unit">只</span></div></div>
+    <div class="kpi"><div class="lb">今日营收</div><div class="val" id="kRev">¥0</div></div>
+    <div class="kpi"><div class="lb">待回访会员</div><div class="val" id="kRevisit">0<span class="unit">位</span></div></div>
+    <div class="kpi"><div class="lb">今日皮肤需关注</div><div class="val" id="kSkin">0<span class="unit">只</span></div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="cardHead"><h2>洗护登记</h2><span class="tag">洗一只 · 记一笔</span></div>
+      <div class="frow">
+        <div class="f"><label>宠物名字</label><input id="rPet" type="text" placeholder="例如：豆豆"></div>
+        <div class="f"><label>种类</label>
+          <select id="rKind"><option value="dog">🐶 狗狗</option><option value="cat">🐱 猫咪</option></select>
+        </div>
+      </div>
+      <div class="frow2">
+        <div class="f"><label>品种</label><input id="rBreed" type="text" placeholder="例如：柯基"></div>
+        <div class="f"><label>服务套餐</label>
+          <select id="rSvc">
+            <option value="basic">基础洗护 · ¥88</option>
+            <option value="cut">精剪造型 · ¥168</option>
+            <option value="med">药浴护理 · ¥128</option>
+            <option value="cat">猫咪洗护 · ¥108</option>
+            <option value="one">单项护理 · ¥38</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow2">
+        <div class="f"><label>洗护师</label><input id="rGroomer" type="text" placeholder="例如：小夏"></div>
+        <div class="f"><label>建议回访周期（天）</label><input id="rRevisit" type="number" min="1" max="365" inputmode="numeric" value="30"></div>
+      </div>
+      <div class="lbl">皮肤 / 毛况标签（可多选）</div>
+      <div class="chips" id="condWrap"></div>
+      <div class="lbl" style="margin-top:12px">洗护备注</div>
+      <div class="f"><textarea id="rNote" placeholder="例如：耳后打结已梳开，药浴 10 分钟；建议回家每天梳毛"></textarea></div>
+      <button class="btnP" onclick="submitRecord()">＋ 登记完成</button>
+      <div class="hint" id="hint"></div>
+    </section>
+
+    <section class="card">
+      <div class="cardHead"><h2>洗护记录</h2><span class="tag" id="recCnt">0 条</span></div>
+      <div id="recList"></div>
+    </section>
+  </div>
+
+  <section class="card rvCard">
+    <div class="cardHead"><h2>会员回访提醒</h2><span class="tag">按回访日从近到远排序</span></div>
+    <div id="rvList"></div>
+    <div class="pills" id="rvPills"></div>
+  </section>
+
+  <section class="card tipCard">
+    <div class="cardHead"><h2>宠物洗护 3 个小提醒</h2><span class="tag">让主人更放心</span></div>
+    <div class="tipGrid">
+      <div class="tip"><h3>🩺 先查皮肤再下水</h3><p>洗前先翻毛看一遍有没有泛红、皮屑、打结和耳道异味，先记下来再决定用哪种浴液。</p></div>
+      <div class="tip"><h3>💬 备注写给主人看</h3><p>把「发现了什么 + 怎么处理 + 回家怎么做」写全，接宠时照着说一句，专业感立刻拉满。</p></div>
+      <div class="tip"><h3>📅 回访别只靠记性</h3><p>洗护完就定下一次回访日：短毛 30 天、长毛与猫咪 21 天左右，到期前主动问候一句，复购自然来。</p></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div><b>宠物洗护记录看板</b> · 登记与回访记录只保存在你本机浏览器（localStorage），不会上传</div>
+    <div>本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+  </footer>
+</div>
+
+<script>
+var SERVICES = {
+  basic:{n:'基础洗护', p:88},
+  cut:{n:'精剪造型', p:168},
+  med:{n:'药浴护理', p:128},
+  cat:{n:'猫咪洗护', p:108},
+  one:{n:'单项护理', p:38}
+};
+var CONDS = ['皮肤正常','轻微泛红','有皮屑','打结严重','耳道异味','掉毛多','指甲过长'];
+var SKIN_WARN = ['轻微泛红','有皮屑','耳道异味'];
+var KEY = 'w086_chongwu_v1';
+
+function defaultState(){ return {records:[], conds:[], seq:1}; }
+function demoState(){
+  return {
+    conds:[],
+    seq:7,
+    records:[
+      {id:'r6', pet:'豆豆', kind:'dog', breed:'柯基', svc:'basic', groomer:'小夏', conds:['掉毛多'], note:'换毛期掉毛多，已用去浮毛梳梳理，建议回家每天梳毛。', date:'2026-12-19', revisit:30, revisited:false},
+      {id:'r5', pet:'团子', kind:'dog', breed:'比熊', svc:'cut', groomer:'小夏', conds:['皮肤正常'], note:'修剪圆头造型，主人很满意，下次 6 周后修一次。', date:'2026-12-19', revisit:30, revisited:false},
+      {id:'r4', pet:'奶糖', kind:'cat', breed:'英短', svc:'cat', groomer:'阿柚', conds:['轻微泛红','有皮屑'], note:'背部轻微泛红带少量皮屑，已用舒缓浴液，建议一周内回访观察。', date:'2026-12-19', revisit:21, revisited:false},
+      {id:'r3', pet:'可乐', kind:'dog', breed:'泰迪', svc:'med', groomer:'阿柚', conds:['打结严重'], note:'耳后打结已梳开，药浴 10 分钟，耳道已清洁。', date:'2026-12-19', revisit:14, revisited:false},
+      {id:'r2', pet:'糯米', kind:'dog', breed:'雪纳瑞', svc:'basic', groomer:'小夏', conds:['皮肤正常'], note:'洗完毛发蓬松，指甲已修，耳道干净。', date:'2026-12-05', revisit:14, revisited:false},
+      {id:'r1', pet:'麻薯', kind:'cat', breed:'布偶', svc:'cat', groomer:'阿柚', conds:['轻微泛红'], note:'脚底毛修剪，皮肤轻度泛红，已叮嘱主人换低敏粮试试。', date:'2026-11-01', revisit:30, revisited:false}
+    ]
+  };
+}
+var state = load();
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return defaultState();
+    var s = JSON.parse(raw);
+    if(!s || !s.records) return defaultState();
+    if(!s.conds) s.conds = [];
+    if(!s.seq) s.seq = s.records.length + 1;
+    return s;
+  }catch(e){ return defaultState(); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function addDaysStr(ds, days){
+  var p = String(ds).split('-');
+  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + Number(days));
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function diffFromToday(ds){
+  var p = String(ds).split('-');
+  var t = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  var n = new Date();
+  var td = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  return Math.round((t.getTime() - td.getTime()) / 86400000);
+}
+function kindIco(k){ return k === 'cat' ? '🐱' : '🐶'; }
+function isWarnCond(c){ return SKIN_WARN.indexOf(c) >= 0; }
+
+function render(){
+  renderConds();
+  renderRecords();
+  renderRevisit();
+  renderKpis();
+}
+function renderConds(){
+  var html = '';
+  CONDS.forEach(function(c){
+    var on = state.conds.indexOf(c) >= 0;
+    var cls = 'chip' + (on ? ' on' : '') + (on && c !== '皮肤正常' ? ' warn' : '');
+    html += '<button class="' + cls + '" onclick="toggleCond(\'' + c + '\')">' + c + '</button>';
+  });
+  document.getElementById('condWrap').innerHTML = html;
+}
+function renderKpis(){
+  var today = todayStr();
+  var tCnt = 0, tRev = 0, tSkin = 0, pending = 0;
+  state.records.forEach(function(r){
+    if(r.date === today){
+      tCnt++;
+      tRev += (SERVICES[r.svc] ? SERVICES[r.svc].p : 0);
+      var warn = (r.conds || []).some(isWarnCond);
+      if(warn) tSkin++;
+    }
+    if(!r.revisited) pending++;
+  });
+  document.getElementById('kToday').innerHTML = tCnt + '<span class="unit">只</span>';
+  document.getElementById('kRev').innerHTML = '¥' + tRev;
+  document.getElementById('kRevisit').innerHTML = pending + '<span class="unit">位</span>';
+  document.getElementById('kSkin').innerHTML = tSkin + '<span class="unit">只</span>';
+}
+function renderRecords(){
+  var box = document.getElementById('recList');
+  document.getElementById('recCnt').textContent = state.records.length + ' 条';
+  if(!state.records.length){
+    box.innerHTML = '<div class="empty">还没有洗护记录。在左边填好宠物信息，点「登记完成」就会出现在这里。</div>';
+    return;
+  }
+  var list = state.records.slice().sort(function(a, b){
+    if(a.date === b.date) return a.id < b.id ? 1 : -1;
+    return a.date < b.date ? 1 : -1;
+  });
+  var today = todayStr();
+  var html = '';
+  list.forEach(function(r){
+    var svc = SERVICES[r.svc] || {n:'洗护', p:0};
+    var conds = r.conds || [];
+    var tg = '';
+    if(!conds.length) tg = '<span class="tg">未记录状况</span>';
+    conds.forEach(function(c){
+      var cls = c === '皮肤正常' ? ' ok' : (isWarnCond(c) ? ' warn' : '');
+      tg += '<span class="tg' + cls + '">' + esc(c) + '</span>';
+    });
+    html += '<div class="rec">';
+    html += '<div class="recTop"><span class="rPet">' + kindIco(r.kind) + ' ' + esc(r.pet) + '</span><span class="rBreed">' + esc(r.breed || '未填品种') + '</span><span class="rSvc">' + svc.n + '</span><span class="rPrice">¥' + svc.p + '</span></div>';
+    html += '<div class="recMeta">洗护师：' + esc(r.groomer || '未填') + ' · ' + esc(r.date) + (r.date === today ? ' · 今天' : '') + '</div>';
+    html += '<div class="rConds">' + tg + '</div>';
+    if(r.note) html += '<div class="rNote">' + esc(r.note) + '</div>';
+    html += '<div class="recFoot"><button class="miniDel" onclick="delRecord(\'' + esc(r.id) + '\')">删除记录</button></div>';
+    html += '</div>';
+  });
+  box.innerHTML = html;
+}
+function renderRevisit(){
+  var box = document.getElementById('rvList');
+  var pills = document.getElementById('rvPills');
+  var pending = state.records.filter(function(r){ return !r.revisited; });
+  if(!pending.length){
+    box.innerHTML = '<div class="empty">' + (state.records.length ? '太棒了，所有回访都已完成 ✅ 新登记一只宠物后会自动生成回访提醒。' : '登记洗护记录后，这里会按回访日期列出需要联系的会员。') + '</div>';
+    pills.innerHTML = '';
+    return;
+  }
+  var rows = pending.map(function(r){
+    var due = addDaysStr(r.date, r.revisit || 30);
+    return {r:r, due:due, diff:diffFromToday(due)};
+  });
+  rows.sort(function(a, b){ return a.diff - b.diff; });
+  var html = '';
+  var over = 0, todayN = 0, soonN = 0;
+  rows.forEach(function(x){
+    var svc = SERVICES[x.r.svc] || {n:'洗护'};
+    var cls, txt;
+    if(x.diff < 0){ cls = 'sBad'; txt = '逾期 ' + Math.abs(x.diff) + ' 天'; over++; }
+    else if(x.diff === 0){ cls = 'sToday'; txt = '今天回访'; todayN++; }
+    else if(x.diff <= 7){ cls = 'sSoon'; txt = '还有 ' + x.diff + ' 天'; soonN++; }
+    else { cls = 'sLater'; txt = '还有 ' + x.diff + ' 天'; }
+    html += '<div class="rvRow">';
+    html += '<span class="rvPet">' + kindIco(x.r.kind) + ' ' + esc(x.r.pet) + '<small>' + esc(x.r.breed || '') + ' · ' + svc.n + '</small></span>';
+    html += '<span class="rvDate">上次洗护 ' + esc(x.r.date) + ' · 回访日 ' + x.due + '</span>';
+    html += '<span class="rvStat ' + cls + '">' + txt + '</span>';
+    html += '<button class="btnDone" onclick="markRevisit(\'' + esc(x.r.id) + '\')">标记已回访</button>';
+    html += '</div>';
+  });
+  box.innerHTML = html;
+  var ph = '';
+  if(over > 0) ph += '<span class="pill warn">逾期未回访 ' + over + ' 位</span>';
+  if(todayN > 0) ph += '<span class="pill day">今天该回访 ' + todayN + ' 位</span>';
+  if(soonN > 0) ph += '<span class="pill">7 天内要回访 ' + soonN + ' 位</span>';
+  ph += '<span class="pill">待回访合计 ' + pending.length + ' 位</span>';
+  pills.innerHTML = ph;
+}
+
+function toggleCond(c){
+  var idx = state.conds.indexOf(c);
+  if(c === '皮肤正常'){
+    state.conds = idx >= 0 ? [] : ['皮肤正常'];
+  } else {
+    var ni = state.conds.indexOf('皮肤正常');
+    if(ni >= 0) state.conds.splice(ni, 1);
+    if(idx >= 0) state.conds.splice(idx, 1); else state.conds.push(c);
+  }
+  save();
+  renderConds();
+}
+function submitRecord(){
+  var hintEl = document.getElementById('hint');
+  var pet = document.getElementById('rPet').value.trim();
+  if(!pet){ hintEl.className = 'hint err'; hintEl.textContent = '请先填写宠物名字，再点登记。'; return; }
+  var kind = document.getElementById('rKind').value;
+  var breed = document.getElementById('rBreed').value.trim();
+  var svc = document.getElementById('rSvc').value;
+  var groomer = document.getElementById('rGroomer').value.trim();
+  var note = document.getElementById('rNote').value.trim();
+  var rv = Number(document.getElementById('rRevisit').value);
+  if(!rv || rv < 1) rv = 30;
+  if(rv > 365) rv = 365;
+  var rec = {
+    id:'r' + state.seq,
+    pet:pet, kind:kind, breed:breed, svc:svc, groomer:groomer,
+    conds: state.conds.slice(),
+    note:note,
+    date: todayStr(),
+    revisit: Math.round(rv),
+    revisited:false
+  };
+  state.seq++;
+  state.records.push(rec);
+  state.conds = [];
+  save();
+  document.getElementById('rPet').value = '';
+  document.getElementById('rBreed').value = '';
+  document.getElementById('rNote').value = '';
+  render();
+  var todayN = state.records.filter(function(r){ return r.date === rec.date; }).length;
+  hintEl.className = 'hint';
+  hintEl.textContent = '已登记「' + pet + '」的' + SERVICES[svc].n + '（¥' + SERVICES[svc].p + '），今日第 ' + todayN + ' 单；' + rec.revisit + ' 天后自动提醒回访。';
+}
+function markRevisit(id){
+  state.records.forEach(function(r){ if(r.id === id) r.revisited = true; });
+  save();
+  render();
+  var h = document.getElementById('hint');
+  h.className = 'hint';
+  h.textContent = '已标记为「已回访」，该会员从待回访列表移除。';
+}
+function delRecord(id){
+  state.records = state.records.filter(function(r){ return r.id !== id; });
+  save();
+  render();
+}
+function fillDemo(){
+  state = demoState();
+  save();
+  var h = document.getElementById('hint');
+  h.className = 'hint';
+  h.textContent = '已填入示例数据：今天 4 只宠物洗护记录，以及 2 条历史回访提醒。';
+  render();
+}
+function resetAll(){
+  state = defaultState();
+  save();
+  document.getElementById('rPet').value = '';
+  document.getElementById('rBreed').value = '';
+  document.getElementById('rNote').value = '';
+  document.getElementById('hint').textContent = '';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
