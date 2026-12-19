@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>会议跟进板 · 散会直接发群里的会议纪要工作台</title>
+<style>
+:root{--paper:#fbf6ea;--ink:#2b2a26;--muted:#7a7466;--line:#e2dac6;--y:#ffeb6b;--y2:#fff6b8;--p:#ffb3c1;--p2:#ffe0e6;--g:#8ee6b4;--g2:#d4f7e2;--red:#c0392b;--blue:#2f5f9e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;padding-bottom:46px;background-image:radial-gradient(#e6dfce 1px,transparent 1px);background-size:22px 22px}
+.wrap{max-width:1380px;margin:0 auto;padding:0 26px}
+header{padding:26px 0 18px;border-bottom:3px dashed var(--line);background:#fffdf7}
+header .wrap{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;letter-spacing:2.5px;font-weight:800;color:#6b5b1f;background:var(--y2);border:1.5px solid #e6d36b;border-radius:4px;padding:2px 9px;margin-bottom:9px;transform:rotate(-1.2deg)}
+h1{font-size:38px;font-weight:900;letter-spacing:1px}
+h1 span{display:inline-block;padding:0 6px;margin:0 1px}
+h1 .h1{background:linear-gradient(transparent 42%,var(--y) 42%)}
+h1 .h2{background:linear-gradient(transparent 42%,var(--p) 42%)}
+h1 .h3{background:linear-gradient(transparent 42%,var(--g) 42%)}
+.sub{color:var(--muted);font-size:14px;margin-top:8px;max-width:760px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:none;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn-ink{background:var(--ink);color:#fff;border-bottom:3px solid #000}
+.btn-y{background:var(--y);color:var(--ink);border:1.5px solid #d9c03a;border-bottom:3px solid #cdb330}
+.btn-line{background:#fff;color:var(--ink);border:1.5px solid #bdb49c;border-bottom:3px solid #b3a98f}
+.btn-p{background:var(--p);color:var(--ink);border:1.5px solid #e08e9d;border-bottom:3px solid #d17b8c}
+.main{padding-top:18px}
+.card{background:#fffdf8;border:1.5px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;box-shadow:0 3px 0 rgba(120,105,70,.08)}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card-head h2{font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px}
+.card-head h2 i{font-style:normal;display:inline-block;width:9px;height:20px;border-radius:2px;background:var(--y)}
+.card-head h2.pink i{background:var(--p)}
+.card-head h2.green i{background:var(--g)}
+.hint{font-size:12.5px;color:var(--muted)}
+.info-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.info-row .fld{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:700}
+.info-row input{border:1.5px solid var(--line);border-radius:7px;padding:7px 10px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
+.info-row .grow{flex:1;min-width:230px}
+.info-row input:focus,.quick input:focus,.quick select:focus{outline:2px solid var(--y);border-color:#c9a92e}
+.quick{display:grid;grid-template-columns:1.9fr .9fr .8fr .7fr auto;gap:8px;background:var(--y2);border:1.5px dashed #dcc455;border-radius:10px;padding:10px}
+.quick input,.quick select{border:1.5px solid #d8cc9f;border-radius:7px;padding:9px 10px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--ink);width:100%;min-width:0}
+.quick .btn{padding:8px 14px}
+.grid{display:grid;grid-template-columns:1.75fr 1fr;gap:16px;align-items:start}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.col{background:#f4eee0;border:1.5px solid #e4dcc8;border-radius:10px;padding:10px;min-height:330px}
+.col-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:900;padding:2px 4px 8px;margin-bottom:8px;border-bottom:2px solid rgba(0,0,0,.08)}
+.col-head .cnt{font-size:12px;background:#fff;border-radius:20px;padding:1px 8px;border:1px solid var(--line)}
+.col-todo .col-head{border-bottom-color:#e3c83e}
+.col-doing .col-head{border-bottom-color:#e895a5}
+.col-done .col-head{border-bottom-color:#6cc795}
+.note{position:relative;border-radius:5px 5px 9px 9px;padding:13px 10px 9px;margin:12px 2px 2px;box-shadow:0 3px 0 rgba(90,80,50,.16);font-size:13px}
+.note:first-child{margin-top:14px}
+.note::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%) rotate(-2deg);width:44px;height:13px;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.07);border-radius:2px}
+.n-todo{background:var(--y);transform:rotate(-.5deg)}
+.n-doing{background:var(--p);transform:rotate(.5deg)}
+.n-done{background:var(--g);transform:rotate(-.3deg)}
+.note .txt{font-weight:800;font-size:13.5px;line-height:1.45;word-break:break-word}
+.n-done .txt{text-decoration:line-through;text-decoration-thickness:2px;opacity:.72}
+.note .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
+.chip{font-size:11.5px;font-weight:800;background:rgba(255,255,255,.72);border-radius:20px;padding:1px 8px;white-space:nowrap}
+.chip.pri-高{background:#fff;color:#b3261e;border:1px solid #e2a39e}
+.chip.due-bad{background:#fff;color:var(--red);border:1px solid #e2a39e}
+.chip.due-today{background:#fff;color:#9a5b00;border:1px solid #dcb36a}
+.note .ops{display:flex;gap:4px;justify-content:flex-end;margin-top:8px}
+.note .ops button{border:1px solid rgba(0,0,0,.18);background:rgba(255,255,255,.78);border-radius:6px;font-size:11.5px;font-weight:800;padding:3px 7px;cursor:pointer;color:var(--ink);font-family:inherit;white-space:nowrap}
+.note .ops button.del{color:var(--red)}
+.col-empty{font-size:12.5px;color:#9a917c;text-align:center;padding:30px 6px;border:1.5px dashed #d4cbb4;border-radius:8px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
+.st{background:#f7f2e6;border:1px solid #e8e0cc;border-radius:9px;padding:9px 6px;text-align:center}
+.st .k{font-size:11px;color:var(--muted);font-weight:700}
+.st .v{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.st .v.red{color:var(--red)}
+.st .v.green{color:#1d7a4e}
+.people{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.prow{display:grid;grid-template-columns:74px 1fr 40px;gap:8px;align-items:center;font-size:12.5px}
+.prow .pn{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar{height:9px;background:#ece5d2;border-radius:6px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.prow .pv{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}
+.summary{background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:12px 13px;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;font-size:12.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto;color:#3a372f}
+.sum-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.rules{font-size:12.5px;color:var(--muted);line-height:1.85}
+.rules b{color:var(--ink)}
+footer{max-width:1380px;margin:8px auto 0;padding:16px 26px 0;text-align:center;color:var(--muted);font-size:12.5px;border-top:3px dashed var(--line)}
+footer .brand{color:var(--ink);font-weight:900;background:linear-gradient(transparent 55%,var(--y) 55%);padding:0 3px}
+#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:8px;font-size:14px;border-bottom:3px solid var(--y);opacity:0;pointer-events:none;z-index:99;max-width:86vw;text-align:center}
+#toast.show{opacity:1}
+@media(max-width:1060px){.grid{grid-template-columns:1fr}.quick{grid-template-columns:1fr 1fr}.board{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:29px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <div class="tag">MEETING FOLLOW-UP BOARD · 豆有绝活</div>
+      <h1><span class="h1">会议</span><span class="h2">跟进</span><span class="h3">板</span></h1>
+      <div class="sub">用豆包工作搭的会后跟进台：会上说什么、谁答应做什么、哪天交，一行一条三分钟记完；散会点一下「复制摘要」直接发群里，谁没交一目了然。数据只存在本机浏览器。</div>
+    </div>
+    <div class="acts">
+      <button class="btn btn-y" id="btnDemo">填充示例数据</button>
+      <button class="btn btn-line" id="btnClear">清空重来</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap main">
+  <section class="card">
+    <div class="card-head">
+      <h2><i></i>① 会议信息 &amp; 速记一行</h2>
+      <span class="hint">回车也能直接记一条；负责人不填默认「待认领」</span>
+    </div>
+    <div class="info-row">
+      <label class="fld grow">会议主题<input id="mTopic" placeholder="如：Q4 投放复盘 &amp; 12 月冲刺周会"></label>
+      <label class="fld">日期<input id="mDate" type="date"></label>
+      <label class="fld grow">参会人<input id="mAttend" placeholder="用顿号或逗号分隔，如：老王、林可、阿哲"></label>
+    </div>
+    <div class="quick">
+      <input id="qText" placeholder="议题 / 待办：谁答应做什么（如：输出 12 月下半月投放排期）">
+      <input id="qOwner" placeholder="负责人，如 老王">
+      <input id="qDue" type="date" title="截止日">
+      <select id="qPri" title="优先级"><option value="中">中优先</option><option value="高">高优先</option><option value="低">低优先</option></select>
+      <button class="btn btn-ink" id="btnAdd">＋ 记一条</button>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="card-head">
+        <h2 class="pink"><i></i>② 跟进看板</h2>
+        <span class="hint" id="boardHint"></span>
+      </div>
+      <div class="board">
+        <div class="col col-todo">
+          <div class="col-head"><span>📌 待办</span><span class="cnt" id="cntTodo">0</span></div>
+          <div id="colTodo"></div>
+        </div>
+        <div class="col col-doing">
+          <div class="col-head"><span>🔄 跟进中</span><span class="cnt" id="cntDoing">0</span></div>
+          <div id="colDoing"></div>
+        </div>
+        <div class="col col-done">
+          <div class="col-head"><span>✅ 已闭环</span><span class="cnt" id="cntDone">0</span></div>
+          <div id="colDone"></div>
+        </div>
+      </div>
+    </section>
+
+    <div>
+      <section class="card">
+        <div class="card-head">
+          <h2 class="green"><i></i>③ 进度概览</h2>
+          <span class="hint" id="todayHint"></span>
+        </div>
+        <div class="stats">
+          <div class="st"><div class="k">总事项</div><div class="v" id="stTotal">0</div></div>
+          <div class="st"><div class="k">已逾期</div><div class="v red" id="stOver">0</div></div>
+          <div class="st"><div class="k">今天到期</div><div class="v" id="stToday">0</div></div>
+          <div class="st"><div class="k">闭环率</div><div class="v green" id="stRate">0%</div></div>
+        </div>
+        <div class="people" id="people"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><i></i>④ 汇报摘要导出</h2>
+          <span class="hint">随看板自动更新</span>
+        </div>
+        <div class="summary" id="sumBox"></div>
+        <div class="sum-acts">
+          <button class="btn btn-p" id="btnCopySum">复制摘要发群里</button>
+          <button class="btn btn-line" id="btnDownload">下载 .txt</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2><i></i>用法小抄</h2></div>
+        <div class="rules">
+          <b>会中：</b>听到「谁、做什么、哪天交」，就在速记行敲一条，回车入列。<br>
+          <b>散会：</b>点「复制摘要发群里」，待办 / 跟进中 / 已闭环自动分好组。<br>
+          <b>跟进：</b>卡片点「开始跟进」「✓ 闭环」挪到下一列；过期没闭环的会标红「逾期 N 天」。本页由 豆包工作 制作。
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<footer>本页由 <span class="brand">豆包工作</span> 制作 · 豆有绝活投稿作品 · 数据只保存在本机浏览器，刷新或关机都不会丢</footer>
+<div id="toast"></div>
+
+<script>
+var LS='meeting_followup_v1';
+function pad(n){ return n<10?'0'+n:''+n; }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function defaultState(){ return {info:{topic:'',date:todayStr(),attendees:''},items:[],seq:1}; }
+var state=defaultState();
+try{ var raw=localStorage.getItem(LS); if(raw){ var s=JSON.parse(raw); if(s&&s.info&&Array.isArray(s.items)){ state=s; if(!state.seq) state.seq=1; } } }catch(e){}
+function $(id){ return document.getElementById(id); }
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function save(){ try{ localStorage.setItem(LS,JSON.stringify(state)); }catch(e){} }
+var toastTimer=null;
+function toast(msg){ var el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('show'); },2400); }
+
+function dayDiff(due){
+  if(!due) return null;
+  var a=new Date(due+'T00:00:00'), b=new Date(todayStr()+'T00:00:00');
+  if(isNaN(a.getTime())) return null;
+  return Math.round((a.getTime()-b.getTime())/86400000);
+}
+function dueLabel(it){
+  if(!it.due) return {txt:'未定日期',cls:''};
+  var d=dayDiff(it.due);
+  var base=it.due.slice(5).replace('-','/');
+  if(it.status==='done') return {txt:base,cls:''};
+  if(d===null) return {txt:base,cls:''};
+  if(d<0) return {txt:base+' · 逾期 '+(-d)+' 天',cls:'due-bad'};
+  if(d===0) return {txt:base+' · 今天到期',cls:'due-today'};
+  if(d===1) return {txt:base+' · 明天到期',cls:'due-today'};
+  return {txt:base+' · 还有 '+d+' 天',cls:''};
+}
+
+function sortedByDue(arr){
+  return arr.slice().sort(function(a,b){
+    if(!a.due&&!b.due) return a.id-b.id;
+    if(!a.due) return 1;
+    if(!b.due) return -1;
+    if(a.due===b.due) return a.id-b.id;
+    return a.due<b.due?-1:1;
+  });
+}
+
+function noteHtml(it){
+  var dl=dueLabel(it);
+  var ops='';
+  if(it.status==='todo') ops='<button data-act="go" data-id="'+it.id+'">开始跟进 →</button>';
+  if(it.status==='doing') ops='<button data-act="back" data-id="'+it.id+'">← 退回</button><button data-act="done" data-id="'+it.id+'">✓ 闭环</button>';
+  if(it.status==='done') ops='<button data-act="reopen" data-id="'+it.id+'">↩ 重新打开</button>';
+  ops+='<button class="del" data-act="del" data-id="'+it.id+'">✕ 删除</button>';
+  return '<div class="note n-'+it.status+'">'
+    +'<div class="txt">'+esc(it.text)+'</div>'
+    +'<div class="meta"><span class="chip">@'+esc(it.owner||'待认领')+'</span>'
+    +'<span class="chip '+dl.cls+'">'+esc(dl.txt)+'</span>'
+    +'<span class="chip pri-'+esc(it.pri)+'">'+esc(it.pri)+'优先</span></div>'
+    +'<div class="ops">'+ops+'</div>'
+    +'</div>';
+}
+
+function buildSummary(){
+  var items=state.items;
+  var done=items.filter(function(x){ return x.status==='done'; });
+  var doing=items.filter(function(x){ return x.status==='doing'; });
+  var todo=items.filter(function(x){ return x.status==='todo'; });
+  var over=items.filter(function(x){ return x.status!=='done'&&x.due&&dayDiff(x.due)!==null&&dayDiff(x.due)<0; });
+  var lines=[];
+  lines.push('【会议跟进】'+(state.info.date||todayStr())+(state.info.topic?' · '+state.info.topic:''));
+  if(state.info.attendees) lines.push('参会：'+state.info.attendees);
+  if(!items.length){ lines.push('（还没有跟进事项，会中速记后这里会自动生成）'); lines.push('—— 由 豆包工作 会议跟进板生成'); return lines.join('\n'); }
+  lines.push('进度：共 '+items.length+' 项 · 已闭环 '+done.length+' · 跟进中 '+doing.length+' · 待办 '+todo.length+(over.length?(' · ⚠ 逾期 '+over.length):''));
+  function section(title,icon,arr){
+    if(!arr.length) return;
+    lines.push('');
+    lines.push('—— '+title+'（'+arr.length+'）——');
+    sortedByDue(arr).forEach(function(it){
+      var d=dayDiff(it.due);
+      var tag='';
+      if(it.status!=='done'&&it.due&&d!==null){
+        if(d<0) tag='｜逾期 '+(-d)+' 天';
+        else if(d===0) tag='｜今天到期';
+      }
+      lines.push(icon+' '+it.text+'（@'+(it.owner||'待认领')+(it.due?'，'+it.due.slice(5):'，未定日期')+'，'+it.pri+'优先'+tag+'）');
+    });
+  }
+  if(over.length){
+    section('逾期优先处理','🚨',sortedByDue(over));
+  }
+  section('已闭环','✅',done);
+  section('跟进中','🔄',doing);
+  section('待办','📌',todo);
+  lines.push('');
+  if(over.length) lines.push('逾期项请负责人今天先同步新的截止时间；其余事项今天 18:00 前回复确认，有变动直接在群里更新。');
+  else lines.push('请各位今天 18:00 前回复确认，有变动直接在群里更新。');
+  lines.push('—— 由 豆包工作 会议跟进板生成');
+  return lines.join('\n');
+}
+
+function render(){
+  var items=state.items;
+  var todo=items.filter(function(x){ return x.status==='todo'; });
+  var doing=items.filter(function(x){ return x.status==='doing'; });
+  var done=items.filter(function(x){ return x.status==='done'; });
+  $('cntTodo').textContent=todo.length;
+  $('cntDoing').textContent=doing.length;
+  $('cntDone').textContent=done.length;
+  $('colTodo').innerHTML=todo.length?sortedByDue(todo).map(noteHtml).join(''):'<div class="col-empty">这里空着<br>会中记的待办会落在这里</div>';
+  $('colDoing').innerHTML=doing.length?sortedByDue(doing).map(noteHtml).join(''):'<div class="col-empty">开始做的事项拖…点「开始跟进」挪过来</div>';
+  $('colDone').innerHTML=done.length?sortedByDue(done).map(noteHtml).join(''):'<div class="col-empty">闭环的事项会贴到这里</div>';
+  $('boardHint').textContent=items.length?('共 '+items.length+' 张便签 · 点卡片按钮挪列或删除'):'还没有事项，用上面速记行记第一条';
+
+  var over=items.filter(function(x){ return x.status!=='done'&&x.due&&dayDiff(x.due)!==null&&dayDiff(x.due)<0; });
+  var today=items.filter(function(x){ return x.status!=='done'&&x.due&&dayDiff(x.due)===0; });
+  $('stTotal').textContent=items.length;
+  $('stOver').textContent=over.length;
+  $('stToday').textContent=today.length;
+  var rate=items.length?Math.round(done.length/items.length*100):0;
+  $('stRate').textContent=rate+'%';
+  $('todayHint').textContent='今天是 '+todayStr();
+
+  // 按负责人统计未闭环事项
+  var map={}, order=[];
+  items.forEach(function(it){
+    if(it.status==='done') return;
+    var k=it.owner||'待认领';
+    if(!map[k]){ map[k]=0; order.push(k); }
+    map[k]++;
+  });
+  order.sort(function(a,b){ return map[b]-map[a]; });
+  var max=order.length?map[order[0]]:1;
+  if(!order.length){
+    $('people').innerHTML='<div class="hint" style="margin-top:8px">'+(items.length?'所有事项都已闭环，可以放心散会 🎉':'还没有未闭环事项。')+'</div>';
+  } else {
+    $('people').innerHTML='<div class="hint">未闭环事项 · 按负责人</div>'+order.map(function(k){
+      var w=Math.round(map[k]/max*100);
+      return '<div class="prow"><span class="pn">'+esc(k)+'</span><div class="pbar"><i style="width:'+w+'%"></i></div><span class="pv">'+map[k]+' 项</span></div>';
+    }).join('');
+  }
+  $('sumBox').textContent=buildSummary();
+  save();
+}
+
+function addItem(){
+  var text=$('qText').value.trim();
+  if(!text){ toast('先把要做的事写在速记框里'); $('qText').focus(); return; }
+  var owner=$('qOwner').value.trim()||'待认领';
+  var due=$('qDue').value||'';
+  var pri=$('qPri').value||'中';
+  state.items.push({id:state.seq++,text:text,owner:owner,due:due,pri:pri,status:'todo'});
+  $('qText').value=''; $('qOwner').value=''; $('qDue').value=''; $('qPri').value='中';
+  render();
+  toast('已记入待办：'+text.slice(0,18)+(text.length>18?'…':'')+'（@'+owner+'）');
+  $('qText').focus();
+}
+
+function loadDemo(){
+  state=defaultState();
+  state.info={topic:'Q4 投放复盘 & 12 月冲刺周会',date:todayStr(),attendees:'老王、林可、阿哲、苏苏'};
+  state.items=[
+    {id:1,text:'整理 11 月千川消耗与 ROI 明细表',owner:'林可',due:'2026-12-18',pri:'高',status:'done'},
+    {id:2,text:'同步小红书聚光 12 月预算调整口径给销售',owner:'苏苏',due:'2026-12-19',pri:'中',status:'done'},
+    {id:3,text:'确认圣诞活动素材终稿并上传素材库',owner:'阿哲',due:'2026-12-18',pri:'中',status:'done'},
+    {id:4,text:'输出 12 月下半月投放排期（含预算分配）',owner:'老王',due:'2026-12-21',pri:'高',status:'doing'},
+    {id:5,text:'拉取上周直播间转化漏斗，标出 3 个流失点',owner:'林可',due:'2026-12-22',pri:'中',status:'doing'},
+    {id:6,text:'和供应商确认挂历赠品到货时间',owner:'苏苏',due:todayStr(),pri:'高',status:'todo'},
+    {id:7,text:'写 1 篇投流复盘公众号文章初稿',owner:'阿哲',due:'2026-12-24',pri:'低',status:'todo'},
+    {id:8,text:'预约下周三复盘会议室并发送日程',owner:'林可',due:'2026-12-17',pri:'中',status:'todo'}
+  ];
+  state.seq=9;
+  syncInfoUI();
+  render();
+  var over=state.items.filter(function(x){ return x.status!=='done'&&x.due&&dayDiff(x.due)<0; }).length;
+  toast('已填充示例：8 条事项（已闭环 3 · 跟进中 2 · 待办 3），其中逾期 '+over+' 条');
+}
+
+function clearAll(){
+  state=defaultState();
+  syncInfoUI();
+  render();
+  toast('已清空，准备开下一场会');
+}
+
+function syncInfoUI(){
+  $('mTopic').value=state.info.topic||'';
+  $('mDate').value=state.info.date||todayStr();
+  $('mAttend').value=state.info.attendees||'';
+}
+
+function copySummary(){
+  var txt=$('sumBox').textContent;
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('摘要已复制，去群里 Ctrl/⌘+V 粘贴'); }catch(e){ toast('复制失败，请手动选中摘要复制'); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('摘要已复制，去群里 Ctrl/⌘+V 粘贴'); },fallback);
+  } else { fallback(); }
+}
+
+function downloadTxt(){
+  var txt=$('sumBox').textContent;
+  try{
+    var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url; a.download='会议跟进_'+(state.info.date||todayStr())+'.txt';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); },800);
+    toast('已下载 会议跟进_'+(state.info.date||todayStr())+'.txt');
+  }catch(e){ toast('下载失败，可以先复制摘要'); }
+}
+
+function init(){
+  syncInfoUI();
+  $('mDate').value=state.info.date||todayStr();
+  $('mDate').addEventListener('change',function(){ state.info.date=$('mDate').value||todayStr(); render(); });
+  $('mTopic').addEventListener('input',function(){ state.info.topic=$('mTopic').value.trim(); render(); });
+  $('mAttend').addEventListener('input',function(){ state.info.attendees=$('mAttend').value.trim(); render(); });
+  $('btnAdd').addEventListener('click',addItem);
+  ['qText','qOwner'].forEach(function(id){ $(id).addEventListener('keydown',function(e){ if(e.key==='Enter') addItem(); }); });
+  $('btnDemo').addEventListener('click',loadDemo);
+  $('btnClear').addEventListener('click',clearAll);
+  $('btnCopySum').addEventListener('click',copySummary);
+  $('btnDownload').addEventListener('click',downloadTxt);
+  document.querySelector('.board').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button[data-act]'):null;
+    if(!b) return;
+    var id=Number(b.getAttribute('data-id')), act=b.getAttribute('data-act');
+    var idx=-1;
+    for(var i=0;i<state.items.length;i++){ if(state.items[i].id===id){ idx=i; break; } }
+    if(idx<0) return;
+    var it=state.items[idx];
+    if(act==='go'){ it.status='doing'; toast('「'+it.text.slice(0,14)+'…」已进入跟进中'); }
+    else if(act==='back'){ it.status='todo'; }
+    else if(act==='done'){ it.status='done'; toast('已闭环：'+it.text.slice(0,18)+(it.text.length>18?'…':'')); }
+    else if(act==='reopen'){ it.status='doing'; }
+    else if(act==='del'){ state.items.splice(idx,1); }
+    else return;
+    render();
+  });
+  render();
+}
+init();
+</script>
+</body>
+</html>
