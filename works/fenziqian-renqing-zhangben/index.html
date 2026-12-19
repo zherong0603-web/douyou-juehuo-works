@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人情往来账本 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#FFFBEB;color:#451A03;line-height:1.55;-webkit-font-smoothing:antialiased}
+.page{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}
+.dot{width:30px;height:30px;border-radius:9px;background:#D97706;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;box-shadow:0 3px 0 #92400E}
+.pill{font-size:12px;background:#fff;border:1px solid #F5E1B8;color:#92400E;padding:5px 12px;border-radius:999px}
+.hero-wrap{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:900px){.hero-wrap{grid-template-columns:1fr}}
+.hero{position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(135deg,#D97706 0%,#B45309 56%,#92400E 100%);color:#fff;padding:26px 26px 22px;box-shadow:0 14px 30px rgba(180,83,9,.24)}
+.hero:before{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.1)}
+.hero:after{content:"";position:absolute;right:70px;bottom:-95px;width:210px;height:210px;border-radius:50%;background:rgba(253,230,138,.16)}
+.hero-inner{position:relative;z-index:2}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.badge{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff}
+.badge.cream{background:#FEF3C7;color:#78350F;border-color:#FEF3C7}
+.hero h1{font-size:27px;line-height:1.28;font-weight:900;letter-spacing:.5px;margin-bottom:16px;max-width:450px}
+.hero-big{font-size:44px;font-weight:900;letter-spacing:-.5px;line-height:1.1;color:#FEF3C7;text-shadow:0 2px 0 rgba(120,53,15,.45)}
+.hero-sub{margin-top:8px;font-size:14px;color:#FFEDD5;font-weight:600;min-height:22px}
+.hero-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.22);margin-top:16px;overflow:hidden;display:flex}
+.hero-bar i{display:block;height:100%;background:#FDE68A;width:0}
+.hero-foot{display:flex;justify-content:space-between;font-size:12px;color:#FFEDD5;margin-top:6px;gap:10px;flex-wrap:wrap}
+.tips{background:#fff;border:1px solid #F5E1B8;border-radius:24px;padding:20px 22px;box-shadow:0 8px 22px rgba(180,83,9,.06)}
+.tips h3{font-size:16px;font-weight:900;margin-bottom:6px;display:flex;gap:8px;align-items:center;color:#78350F}
+.tips .lead{font-size:12px;color:#B45309;margin-bottom:12px}
+.tip{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed #F5E1B8}
+.tip:last-child{border-bottom:none;padding-bottom:0}
+.tip-n{flex:0 0 24px;height:24px;border-radius:8px;background:#FEF3C7;color:#B45309;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center}
+.tip b{font-size:13.5px;color:#451A03;display:block}
+.tip span{font-size:12.5px;color:#B45309;display:block;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#fff;border:1px solid #F5E1B8;border-radius:16px;padding:14px 16px;box-shadow:0 4px 12px rgba(180,83,9,.05)}
+.kpi-l{font-size:12px;color:#B45309;font-weight:700;display:flex;gap:6px;align-items:center}
+.kpi-v{font-size:25px;font-weight:900;margin:4px 0 2px;color:#451A03;letter-spacing:-.3px}
+.kpi-v.ok{color:#15803D}
+.kpi-v.bad{color:#DC2626}
+.kpi-v.warn{color:#B45309}
+.kpi-s{font-size:12px;color:#B45309;min-height:18px}
+.card{background:#fff;border:1px solid #F5E1B8;border-radius:22px;padding:22px 24px;margin-bottom:16px;box-shadow:0 8px 22px rgba(180,83,9,.05)}
+.sec-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.sec-n{flex:0 0 34px;height:34px;border-radius:11px;background:#D97706;color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #92400E}
+.sec-head h2{font-size:18px;font-weight:900;line-height:1.3}
+.sec-head p{font-size:12.5px;color:#B45309;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px}
+@media(max-width:820px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.field label{display:block;font-size:12.5px;font-weight:700;color:#78350F;margin-bottom:5px}
+.field label small{font-weight:500;color:#C2925E}
+.inp-wrap{display:flex;align-items:center;border:1.5px solid #F0DCB4;border-radius:11px;background:#FFFDF6;padding:0 10px;gap:6px}
+.inp-wrap:focus-within{border-color:#D97706;box-shadow:0 0 0 3px rgba(217,119,6,.12)}
+.inp-wrap .pre{font-size:13px;color:#C2925E;font-weight:700}
+.inp-wrap .unit{font-size:12.5px;color:#C2925E;white-space:nowrap}
+.inp-wrap input,.inp-wrap select{border:none;outline:none;background:transparent;width:100%;padding:10px 2px;font-size:15px;font-weight:700;color:#451A03;font-family:inherit;min-width:0}
+.inp-wrap input[type=number]::-webkit-outer-spin-button,.inp-wrap input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{border:1.5px solid #F0DCB4;background:#FFFDF6;color:#78350F;font-weight:800;font-size:13.5px;padding:9px 16px;border-radius:11px;cursor:pointer;font-family:inherit}
+.seg button.on{background:#D97706;border-color:#D97706;color:#fff;box-shadow:0 3px 0 #92400E}
+.seg button.on.in{background:#B45309;border-color:#B45309}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{border:none;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:#D97706;color:#fff;box-shadow:0 3px 0 #92400E}
+.btn.dark{background:#451A03;color:#fff;box-shadow:0 3px 0 #290F01}
+.btn.ghost{background:#fff;border:1.5px solid #F0DCB4;color:#78350F}
+.btn.soft{background:#FEF3C7;color:#78350F;border:1.5px solid #FDE68A}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:10px}
+.btn.del{background:#FEF2F2;color:#B91C1C;border:1.5px solid #FECACA;padding:5px 10px;font-size:12px;border-radius:8px;font-weight:800;cursor:pointer;font-family:inherit}
+.add-msg{font-size:13px;font-weight:700;margin-top:10px;min-height:20px;color:#B91C1C}
+.add-msg.ok{color:#15803D}
+.alert{border-radius:14px;padding:12px 15px;font-size:13.5px;font-weight:600;margin-top:14px;display:flex;gap:9px;align-items:flex-start;line-height:1.5}
+.alert.ok{background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0}
+.alert.warn{background:#FFFBEB;color:#92400E;border:1px solid #FDE68A}
+.alert.bad{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA}
+.bar-row{display:grid;grid-template-columns:132px 1fr 190px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed #F5E1B8}
+.bar-row:last-child{border-bottom:none}
+@media(max-width:680px){.bar-row{grid-template-columns:96px 1fr 150px;gap:8px}}
+.bar-name{font-size:13.5px;font-weight:800;display:flex;gap:6px;align-items:center}
+.bar-track{height:12px;border-radius:99px;background:#FBF0D9;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#FBBF24,#D97706);width:0}
+.bar-val{text-align:right;font-size:13.5px;font-weight:800;white-space:nowrap}
+.bar-val small{font-weight:600;color:#B45309;margin-left:4px;font-size:11.5px}
+.top-tip{margin-top:14px;background:#FFF7E6;border:1px dashed #F5C46B;border-radius:14px;padding:12px 15px;font-size:13.5px;color:#78350F;font-weight:600}
+.top-tip b{color:#B45309}
+.owed-box{margin-top:14px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:12px 15px;font-size:13.5px;color:#78350F;font-weight:600;line-height:1.7}
+.owed-box b{color:#B45309}
+.person-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+@media(max-width:760px){.person-grid{grid-template-columns:1fr}}
+.person{display:flex;gap:12px;align-items:center;border:1.5px solid #F5E1B8;border-radius:16px;padding:12px 14px;background:#FFFDF6}
+.person.owed{border-color:#FCD34D;background:#FFF9E8}
+.p-avatar{flex:0 0 42px;height:42px;border-radius:12px;background:#FEF3C7;color:#B45309;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center}
+.p-main{flex:1;min-width:0}
+.p-name{font-size:15px;font-weight:900;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.p-stats{font-size:12.5px;color:#92400E;font-weight:600;margin-top:2px}
+.p-last{font-size:11.5px;color:#C2925E;margin-top:1px}
+.tag{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:#FEF3C7;color:#92400E;white-space:nowrap}
+.tag.owed{background:#FDE68A;color:#78350F}
+.tag.even{background:#D1FAE5;color:#065F46}
+.tag.more{background:#F1E7DA;color:#78350F}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.filters select{border:1.5px solid #F0DCB4;background:#FFFDF6;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;color:#78350F;font-family:inherit;outline:none}
+.list-info{font-size:13px;font-weight:700;color:#92400E;margin-bottom:4px}
+.tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+.tbl th{text-align:left;font-size:12px;color:#B45309;font-weight:800;padding:8px 6px;border-bottom:1.5px solid #F5E1B8;white-space:nowrap}
+.tbl td{padding:8px 6px;border-bottom:1px dashed #F5E1B8;vertical-align:middle}
+.tbl td.num,.tbl th.num{text-align:right;white-space:nowrap;font-weight:800}
+.tbl td.out{color:#DC2626;font-weight:800}
+.tbl td.in{color:#15803D;font-weight:800}
+.tbl td.empty{text-align:center;color:#C2925E;padding:20px 6px}
+.tbl .tnote{font-size:12px;color:#92400E}
+.tbl .tdate{white-space:nowrap;color:#92400E;font-weight:700}
+.tbl .tname{font-weight:800;white-space:nowrap}
+.report-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.report-head h2{font-size:17px;font-weight:900}
+pre.report{background:#2B1602;color:#FDE8C8;border-radius:16px;padding:18px 18px;font-size:12.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;max-height:480px;overflow:auto}
+.foot{text-align:center;font-size:12.5px;color:#B45309;padding:22px 0 8px;line-height:1.9}
+.foot b{color:#78350F}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#451A03;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;max-width:90vw;z-index:50;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.file-note{font-size:12px;color:#C2925E;margin-top:8px}
+.placeholder{border:1.5px dashed #F0DCB4;border-radius:14px;padding:22px 16px;text-align:center;font-size:13.5px;color:#B45309;font-weight:600;background:#FFFDF6}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="brand"><span class="dot">豆</span><span>豆包工作 · 人情往来账本</span></div>
+    <div class="pill">数据只存在本机浏览器 · 不上传服务器</div>
+  </div>
+
+  <div class="hero-wrap">
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="badge-row">
+          <span class="badge cream">常年随份子的上班族</span>
+          <span class="badge">婚礼 / 满月 / 乔迁 / 压岁</span>
+          <span class="badge">自动配对</span>
+        </div>
+        <h1>一年份子钱随出去小一万，<br>你还记得谁没还人情吗？</h1>
+        <div class="hero-big" id="heroBig">¥0</div>
+        <div class="hero-sub" id="heroSub"></div>
+        <div class="hero-bar"><i id="heroBar"></i></div>
+        <div class="hero-foot"><span id="heroFootL">随出 ¥0</span><span id="heroFootR">收到 ¥0</span></div>
+      </div>
+    </div>
+    <div class="tips">
+      <h3>🧧 随份子不糊涂的 4 个小习惯</h3>
+      <div class="lead">人情不是算账，但心里得有本账</div>
+      <div class="tip"><div class="tip-n">1</div><div><b>随礼前先翻账本</b><span>对方以前给你随过多少，回礼时不低于这个数，既不失礼也不吃亏。</span></div></div>
+      <div class="tip"><div class="tip-n">2</div><div><b>量力而行，别攀比</b><span>刚工作或手头紧时，按关系远近定档：普通同事一档、好朋友一档，别临时加码。</span></div></div>
+      <div class="tip"><div class="tip-n">3</div><div><b>人到了比钱重要</b><span>能到场的尽量到场，实在去不了记得提前打个电话说明，比多包两百更暖心。</span></div></div>
+      <div class="tip"><div class="tip-n">4</div><div><b>收到就记一笔</b><span>婚礼、满月、乔迁、压岁，收到当天就记下来，年底回礼才不会漏。</span></div></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-l">💸 总随出</div><div class="kpi-v" id="kOut">¥0</div><div class="kpi-s" id="kOutS"></div></div>
+    <div class="kpi"><div class="kpi-l">🧧 总收到</div><div class="kpi-v" id="kIn">¥0</div><div class="kpi-s" id="kInS"></div></div>
+    <div class="kpi"><div class="kpi-l">⚖️ 人情净额 <small style="font-weight:600">收到 − 随出</small></div><div class="kpi-v" id="kNet">¥0</div><div class="kpi-s" id="kNetS"></div></div>
+    <div class="kpi"><div class="kpi-l">🙋 待还人情</div><div class="kpi-v" id="kOwed">—</div><div class="kpi-s" id="kOwedS"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div class="sec-n">01</div><div><h2>记一笔：谁、什么事、随了多少</h2><p>方向选「我随出」是包出去的红包，选「我收到」是别人给你的份子或压岁钱。同一个人会自动配对。</p></div></div>
+    <div class="seg" id="dirSeg">
+      <button id="seg-out" data-dir="out" onclick="setFormDir('out')">💸 我随出（包出去）</button>
+      <button id="seg-in" data-dir="in" onclick="setFormDir('in')">🧧 我收到（收进来）</button>
+    </div>
+    <div class="grid">
+      <div class="field"><label>往来对象 <small>1–10 个字</small></label><div class="inp-wrap"><input id="fName" type="text" maxlength="14" placeholder="如：王磊 / 表哥" oninput="clearAddMsg()" onchange="clearAddMsg()"></div></div>
+      <div class="field"><label>什么事由</label><div class="inp-wrap"><select id="fReason"><option value="wed">💒 婚礼</option><option value="baby">🍼 满月</option><option value="house">🏠 乔迁</option><option value="bday">🎂 生日</option><option value="spring">🧨 春节压岁</option><option value="other">📦 其他</option></select></div></div>
+      <div class="field"><label>金额</label><div class="inp-wrap"><span class="pre">¥</span><input id="fAmount" type="number" inputmode="numeric" placeholder="600" oninput="clearAddMsg()" onchange="clearAddMsg()"><span class="unit">元</span></div></div>
+      <div class="field"><label>日期</label><div class="inp-wrap"><input id="fDate" type="date" oninput="clearAddMsg()" onchange="clearAddMsg()"></div></div>
+      <div class="field" style="grid-column:span 2"><label>备注 <small>可不填，最多 20 字</small></label><div class="inp-wrap"><input id="fNote" type="text" maxlength="20" placeholder="如：同事结婚 / 大学室友" oninput="clearAddMsg()" onchange="clearAddMsg()"></div></div>
+    </div>
+    <div class="add-msg" id="addMsg"></div>
+    <div class="alert warn" id="alertBox"></div>
+    <div class="btn-row"><button class="btn primary" id="btnAdd" onclick="addTxn()">➕ 记下这一笔</button><button class="btn ghost" id="btnDemo" onclick="fillDemo()">🧪 填充示例</button><button class="btn ghost" id="btnReset" onclick="resetAll()">↺ 清空重置</button></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div class="sec-n">02</div><div><h2>钱花在哪种事由上了</h2><p>按婚礼、满月、乔迁、生日、春节压岁、其他 6 类汇总，条形长度是这一类占全部往来的比例。</p></div></div>
+    <div id="reasonBars"></div>
+    <div class="top-tip" id="reasonTip"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div class="sec-n">03</div><div><h2>按人配对：谁欠谁的人情</h2><p>你收到过、还没随回去的，标「欠人情」；你随出去更多的，标「你随得更多」；收支持平的标「两清」。</p></div></div>
+    <div class="owed-box" id="owedBox"></div>
+    <div class="person-grid" id="personList"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div class="sec-n">04</div><div><h2>往来流水</h2><p>按日期从新到旧排列；可以按方向、事由筛选，找到某一笔后点「删除」就能去掉记错的那条。</p></div></div>
+    <div class="filters">
+      <div class="seg" style="margin-bottom:0">
+        <button id="filt-all" data-dir="all" onclick="setFilterDir('all')">全部</button>
+        <button id="filt-out" data-dir="out" onclick="setFilterDir('out')">只看随出</button>
+        <button id="filt-in" data-dir="in" onclick="setFilterDir('in')">只看收到</button>
+      </div>
+      <select id="fReasonFilter" onchange="setFilterReason(this.value)">
+        <option value="all">全部事由</option>
+        <option value="wed">💒 婚礼</option>
+        <option value="baby">🍼 满月</option>
+        <option value="house">🏠 乔迁</option>
+        <option value="bday">🎂 生日</option>
+        <option value="spring">🧨 春节压岁</option>
+        <option value="other">📦 其他</option>
+      </select>
+    </div>
+    <div class="list-info" id="listCount"></div>
+    <table class="tbl" id="txnTbl"><thead><tr><th>日期</th><th>对象</th><th>事由</th><th class="num">金额</th><th>备注</th><th></th></tr></thead><tbody id="txnBody"></tbody></table>
+  </div>
+
+  <div class="card">
+    <div class="report-head"><h2>📄 我的人情往来表（可复制 / 导出）</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn dark sm" id="btnCopy2" onclick="copyPlan()">📋 复制人情账</button><button class="btn primary sm" id="btnCopy" onclick="copyPlan()">📋 复制人情账本</button><button class="btn soft sm" id="btnExport" onclick="exportTxt()">⬇️ 导出 txt</button><button class="btn soft sm" id="btnExport2" onclick="exportTxt()">⬇️ 导出 txt</button></div>
+    </div>
+    <pre class="report" id="reportPre"></pre>
+    <div class="file-note">导出的文件名形如：人情往来份子钱账本_YYYY-MM-DD.txt；复制失败时可改用导出 txt。</div>
+  </div>
+
+  <div class="foot">
+    本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+    豆包工作 · 人情往来账本 ｜ 账目只保存在你本机浏览器，金额请按自己的实际情况填写
+  </div>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY='w186_renqing_wanglai_fenziqian_zhangben_v1';
+var REASONS=[
+  {k:'wed',name:'婚礼',icon:'💒'},
+  {k:'baby',name:'满月',icon:'🍼'},
+  {k:'house',name:'乔迁',icon:'🏠'},
+  {k:'bday',name:'生日',icon:'🎂'},
+  {k:'spring',name:'春节压岁',icon:'🧨'},
+  {k:'other',name:'其他',icon:'📦'}
+];
+var DIR_NAME={out:'随出',in:'收到'};
+var ST=null;
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function pad2(n){return ('0'+n).slice(-2);}
+function todayStr(){
+  var d=new Date();
+  return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function parseNum(v){
+  if(v===null||v===undefined) return 0;
+  var s=String(v).replace(/[,\s¥￥]/g,'');
+  if(s==='') return 0;
+  var n=Number(s);
+  return isFinite(n)?n:0;
+}
+function clampInt(v,min,max,def){
+  var n=Math.round(parseNum(v));
+  if(!isFinite(n)) n=def;
+  if(n<min) n=min;
+  if(n>max) n=max;
+  return n;
+}
+function fmtMoney(n){
+  n=Math.round(Number(n)||0);
+  var neg=n<0;
+  n=Math.abs(n);
+  var s=String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return (neg?'-':'')+s;
+}
+function fmtMoney2(n){
+  var raw=Number(n)||0;
+  n=Math.round((raw+(raw>=0?1:-1)*Math.abs(raw)*Number.EPSILON)*100)/100;
+  var neg=n<0;
+  n=Math.abs(n);
+  var i=Math.floor(n);
+  var d=Math.round((n-i)*100);
+  var s=String(i).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  if(d>0){
+    var ds=String(d);
+    if(d<10) ds='0'+ds;
+    else if(d%10===0) ds=Math.floor(d/10)+'0';
+    s+='.'+ds;
+  }
+  return (neg?'-':'')+s;
+}
+function yuan(n){ var v=Math.round(Number(n)||0); return v<0 ? '-¥'+fmtMoney(-v) : '¥'+fmtMoney(v); }
+function validDateStr(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||''))) return false;
+  var p=String(s).split('-');
+  var y=Number(p[0]), m=Number(p[1]), d=Number(p[2]);
+  if(y<1990||y>2100||m<1||m>12||d<1||d>31) return false;
+  var dt=new Date(Date.UTC(y,m-1,d));
+  return dt.getUTCFullYear()===y && dt.getUTCMonth()===m-1 && dt.getUTCDate()===d;
+}
+function reasonById(k){
+  for(var i=0;i<REASONS.length;i++) if(REASONS[i].k===k) return REASONS[i];
+  return REASONS[REASONS.length-1];
+}
+function reasonName(k){ return reasonById(k).name; }
+function reasonIcon(k){ return reasonById(k).icon; }
+function pct(part,total){
+  if(total<=0) return 0;
+  return Math.round(part/total*100);
+}
+function defaultState(){
+  return {v:1,txns:[],seq:0,filterDir:'all',filterReason:'all',formDir:'out'};
+}
+function normalize(raw){
+  var d=defaultState();
+  if(!raw||typeof raw!=='object') return d;
+  var s={v:1,txns:[],seq:0};
+  var arr=(raw.txns && raw.txns.length)?raw.txns:[];
+  var n=0;
+  for(var i=0;i<arr.length;i++){
+    var t=arr[i];
+    if(!t||typeof t!=='object') continue;
+    var name=String(t.name==null?'':t.name).trim().slice(0,10);
+    if(!name) continue;
+    var amt=Math.round(parseNum(t.amount));
+    if(!(amt>=1)) continue;
+    if(amt>200000) amt=200000;
+    n++;
+    s.txns.push({
+      id:'t'+n,
+      seq:n,
+      name:name,
+      reason:reasonById(t.reason).k,
+      dir:(t.dir==='in'?'in':'out'),
+      amount:amt,
+      date:validDateStr(t.date)?t.date:todayStr(),
+      note:String(t.note==null?'':t.note).trim().slice(0,20)
+    });
+  }
+  s.seq=n;
+  s.filterDir=(raw.filterDir==='out'||raw.filterDir==='in')?raw.filterDir:'all';
+  s.filterReason=(raw.filterReason==='all'||raw.filterReason==null)?'all':reasonById(raw.filterReason).k;
+  if(raw.filterReason && raw.filterReason!=='all' && raw.filterReason!==s.filterReason) s.filterReason='all';
+  s.formDir=(raw.formDir==='in')?'in':'out';
+  return s;
+}
+function loadRaw(){
+  try{
+    var t=window.localStorage.getItem(LS_KEY);
+    if(!t) return null;
+    return JSON.parse(t);
+  }catch(e){ return null; }
+}
+function save(){
+  try{ window.localStorage.setItem(LS_KEY,JSON.stringify(ST)); }catch(e){}
+}
+var toastTimer=null;
+function toast(msg){
+  var el=document.getElementById('toastBox');
+  if(!el) return;
+  el.textContent=msg;
+  el.className='toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ el.className='toast'; },2400);
+}
+function sortedTxns(){
+  return ST.txns.slice().sort(function(a,b){
+    if(a.date>b.date) return -1;
+    if(a.date<b.date) return 1;
+    return b.seq-a.seq;
+  });
+}
+function buildPersons(){
+  var map={}, order=[];
+  for(var i=0;i<ST.txns.length;i++){
+    var t=ST.txns[i];
+    if(!map[t.name]){
+      map[t.name]={name:t.name,out:0,in:0,count:0,lastDate:''};
+      order.push(t.name);
+    }
+    var p=map[t.name];
+    if(t.dir==='in') p.in+=t.amount; else p.out+=t.amount;
+    p.count++;
+    if(t.date>p.lastDate) p.lastDate=t.date;
+  }
+  var list=[];
+  for(var j=0;j<order.length;j++) list.push(map[order[j]]);
+  for(var k=0;k<list.length;k++){
+    var q=list[k];
+    q.net=q.in-q.out;
+    q.total=q.in+q.out;
+    q.status=q.net>0?'owed':(q.net<0?'more':'even');
+  }
+  var rank=list.slice().sort(function(a,b){
+    if(b.total!==a.total) return b.total-a.total;
+    return a.name<b.name?-1:1;
+  });
+  return {list:list,rank:rank};
+}
+function calc(){
+  var st=ST;
+  var totalOut=0,totalIn=0,outCount=0,inCount=0;
+  var byR={};
+  for(var i=0;i<REASONS.length;i++) byR[REASONS[i].k]={k:REASONS[i].k,out:0,in:0,count:0,total:0};
+  for(var j=0;j<st.txns.length;j++){
+    var t=st.txns[j];
+    var r=byR[t.reason];
+    if(t.dir==='in'){ totalIn+=t.amount; inCount++; r.in+=t.amount; }
+    else { totalOut+=t.amount; outCount++; r.out+=t.amount; }
+    r.count++; r.total+=t.amount;
+  }
+  var reasons=[];
+  for(var m=0;m<REASONS.length;m++) reasons.push(byR[REASONS[m].k]);
+  var allTotal=totalOut+totalIn;
+  var ps=buildPersons();
+  var owed=[],even=[],more=[];
+  for(var n=0;n<ps.list.length;n++){
+    var p=ps.list[n];
+    if(p.status==='owed') owed.push(p);
+    else if(p.status==='even') even.push(p);
+    else more.push(p);
+  }
+  owed.sort(function(a,b){ return b.net-a.net; });
+  var owedTotal=0;
+  for(var o=0;o<owed.length;o++) owedTotal+=owed[o].net;
+  var net=totalIn-totalOut;
+  var topReason=reasons.slice().sort(function(a,b){ return b.total-a.total || 0; })[0];
+  return {totalOut:totalOut,totalIn:totalIn,outCount:outCount,inCount:inCount,count:st.txns.length,
+    reasons:reasons,allTotal:allTotal,net:net,persons:ps.list,rank:ps.rank,
+    owed:owed,even:even,more:more,owedTotal:owedTotal,topReason:topReason};
+}
+function renderHero(){
+  var r=calc();
+  document.getElementById('heroBig').textContent='¥'+fmtMoney(r.totalOut);
+  var sub='';
+  if(r.count===0){
+    sub='还没有记录：把婚礼份子、满月、乔迁、压岁钱记下来，自动算清谁欠谁人情';
+  }else{
+    sub='一共 '+r.count+' 笔往来 · 收到 ¥'+fmtMoney(r.totalIn)+' · 人情净额 '+(r.net>0?'+¥'+fmtMoney(r.net):(r.net<0?'-¥'+fmtMoney(-r.net):'¥0'));
+    if(r.net>0) sub+='（收到多于随出）';
+    else if(r.net<0) sub+='（随出多于收到）';
+    else sub+='（收支两清）';
+    sub+=' · '+r.owed.length+' 人待还人情 · '+r.even.length+' 人两清';
+  }
+  document.getElementById('heroSub').textContent=sub;
+  var p=r.allTotal>0?pct(r.totalOut,r.allTotal):0;
+  document.getElementById('heroBar').style.width=p+'%';
+  document.getElementById('heroFootL').textContent='💸 随出 ¥'+fmtMoney(r.totalOut)+'（'+p+'%）';
+  document.getElementById('heroFootR').textContent='🧧 收到 ¥'+fmtMoney(r.totalIn)+'（'+(r.allTotal>0?100-p:0)+'%）';
+}
+function renderKPI(){
+  var r=calc();
+  document.getElementById('kOut').textContent='¥'+fmtMoney(r.totalOut);
+  document.getElementById('kOutS').textContent=r.outCount>0?('共 '+r.outCount+' 笔，平均每笔 ¥'+fmtMoney2(r.totalOut/r.outCount)):'还没有随出记录';
+  document.getElementById('kIn').textContent='¥'+fmtMoney(r.totalIn);
+  document.getElementById('kInS').textContent=r.inCount>0?('共 '+r.inCount+' 笔，平均每笔 ¥'+fmtMoney2(r.totalIn/r.inCount)):'还没有收到记录';
+  var kn=document.getElementById('kNet');
+  kn.className='kpi-v';
+  kn.textContent=r.net>0?('+¥'+fmtMoney(r.net)):(r.net<0?'-¥'+fmtMoney(-r.net):'¥0');
+  if(r.count===0) document.getElementById('kNetS').textContent='还没有往来记录';
+  else if(r.net>0) document.getElementById('kNetS').textContent='收到比随出多，'+r.owed.length+' 人的人情待还（合计 ¥'+fmtMoney(r.owedTotal)+'）';
+  else if(r.net<0) document.getElementById('kNetS').textContent='随出比收到多 ¥'+fmtMoney(-r.net)+'，占随出 '+pct(-r.net,r.totalOut)+'%';
+  else document.getElementById('kNetS').textContent='收支两清，谁也不欠谁';
+  var ko=document.getElementById('kOwed');
+  ko.textContent=r.owed.length>0?(r.owed.length+' 人'):'—';
+  if(r.owed.length>0){
+    var parts=[];
+    for(var i=0;i<r.owed.length && i<2;i++) parts.push(r.owed[i].name+' ¥'+fmtMoney(r.owed[i].net));
+    document.getElementById('kOwedS').textContent=parts.join('、')+(r.owed.length>2?' 等':'');
+  }else{
+    document.getElementById('kOwedS').textContent=r.count>0?'没有待还的人情':'还没有待还的人情';
+  }
+}
+function renderAlert(){
+  var r=calc();
+  var box=document.getElementById('alertBox');
+  var cls='warn', msg='';
+  if(r.count===0){
+    cls='warn';
+    msg='还没有记过一笔：从上面「记一笔」开始把今年随出去的份子补上，或者先点「填充示例」看看账本长什么样。';
+  }else if(r.owed.length>0){
+    cls='warn';
+    var names=[];
+    for(var i=0;i<r.owed.length && i<3;i++) names.push(r.owed[i].name+' ¥'+fmtMoney(r.owed[i].net));
+    msg='还有 '+r.owed.length+' 位的人情没还：'+names.join('、')+(r.owed.length>3?' 等':'')+'。合计 ¥'+fmtMoney(r.owedTotal)+'，过年或下次见面记得回一份。';
+  }else{
+    cls='ok';
+    msg='人情账两清：没有欠着的人情。累计随出 ¥'+fmtMoney(r.totalOut)+'，收到 ¥'+fmtMoney(r.totalIn)+'，共 '+r.count+' 笔往来。';
+  }
+  box.className='alert '+cls;
+  box.textContent=msg;
+}
+function renderReasons(){
+  var r=calc();
+  var html='';
+  for(var i=0;i<r.reasons.length;i++){
+    var c=r.reasons[i];
+    var p=pct(c.total,r.allTotal);
+    html+='<div class="bar-row"><div class="bar-name">'+reasonIcon(c.k)+' '+esc(reasonName(c.k))+'</div>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+(r.allTotal>0?p:0)+'%"></div></div>'+
+      '<div class="bar-val">¥'+fmtMoney(c.total)+'<small>'+p+'% · '+c.count+' 笔</small></div></div>';
+  }
+  document.getElementById('reasonBars').innerHTML=html;
+  var tip=document.getElementById('reasonTip');
+  if(r.count===0){
+    tip.innerHTML='还没有数据：记几笔之后，这里会告诉你哪类事由花得最多、随出和收到各占多少。';
+  }else{
+    var t=r.topReason;
+    tip.innerHTML='往来金额最多的事由是 <b>'+reasonIcon(t.k)+' '+esc(reasonName(t.k))+' ¥'+fmtMoney(t.total)+'</b>，共 '+t.count+' 笔，占全部往来的 <b>'+pct(t.total,r.allTotal)+'%</b>（随出 ¥'+fmtMoney(t.out)+' / 收到 ¥'+fmtMoney(t.in)+'）。';
+  }
+}
+function renderPersons(){
+  var r=calc();
+  var box=document.getElementById('owedBox');
+  if(r.persons.length===0){
+    box.innerHTML='<b>待还人情：</b>暂无。记下第一笔往来后，这里会自动列出「你收到过、还没回够」的人。';
+  }else if(r.owed.length===0){
+    box.innerHTML='<b>待还人情：</b>暂无。现在没有谁的人情欠着——两清 '+r.even.length+' 人，你随得更多 '+r.more.length+' 人。';
+  }else{
+    var chips=[];
+    for(var i=0;i<r.owed.length;i++){
+      chips.push('<span class="tag owed">'+esc(r.owed[i].name)+' 欠 ¥'+fmtMoney(r.owed[i].net)+'</span>');
+    }
+    box.innerHTML='<b>待还人情 '+r.owed.length+' 人 · 合计 ¥'+fmtMoney(r.owedTotal)+'：</b><br>'+chips.join(' ');
+  }
+  var pl=document.getElementById('personList');
+  if(r.rank.length===0){
+    pl.innerHTML='<div class="placeholder" style="grid-column:1/-1">还没有往来对象：记一笔之后，这里会按人自动配对，算出谁给过你、你回了多少、还欠谁一份人情。</div>';
+    return;
+  }
+  var html='';
+  for(var j=0;j<r.rank.length;j++){
+    var p=r.rank[j];
+    var tag='';
+    if(p.status==='owed') tag='<span class="tag owed">欠人情 ¥'+fmtMoney(p.net)+'</span>';
+    else if(p.status==='even') tag='<span class="tag even">两清</span>';
+    else tag='<span class="tag more">你随得更多 ¥'+fmtMoney(-p.net)+'</span>';
+    html+='<div class="person'+(p.status==='owed'?' owed':'')+'">'+
+      '<div class="p-avatar">'+esc(p.name.slice(0,1))+'</div>'+
+      '<div class="p-main"><div class="p-name">'+esc(p.name)+' '+tag+'</div>'+
+      '<div class="p-stats">随出 ¥'+fmtMoney(p.out)+' ／ 收到 ¥'+fmtMoney(p.in)+' ／ 共 '+p.count+' 笔</div>'+
+      '<div class="p-last">最近往来：'+(p.lastDate||'—')+'</div></div></div>';
+  }
+  pl.innerHTML=html;
+}
+function filteredTxns(){
+  var r=calc();
+  var list=sortedTxns().filter(function(t){
+    if(ST.filterDir!=='all' && t.dir!==ST.filterDir) return false;
+    if(ST.filterReason!=='all' && t.reason!==ST.filterReason) return false;
+    return true;
+  });
+  var outSum=0,inSum=0;
+  for(var i=0;i<list.length;i++){
+    if(list[i].dir==='in') inSum+=list[i].amount; else outSum+=list[i].amount;
+  }
+  return {list:list,outSum:outSum,inSum:inSum};
+}
+function renderList(){
+  var ft=filteredTxns();
+  var info='共 '+ft.list.length+' 笔';
+  if(ft.list.length>0){
+    if(ST.filterDir==='out') info+=' · 合计 ¥'+fmtMoney(ft.outSum);
+    else if(ST.filterDir==='in') info+=' · 合计 ¥'+fmtMoney(ft.inSum);
+    else info+=' · 随出 ¥'+fmtMoney(ft.outSum)+' / 收到 ¥'+fmtMoney(ft.inSum);
+  }
+  if(ST.filterDir!=='all' || ST.filterReason!=='all'){
+    info+='（筛选：'+(ST.filterDir==='out'?'只看随出':(ST.filterDir==='in'?'只看收到':'全部方向'))+' · '+(ST.filterReason==='all'?'全部事由':reasonName(ST.filterReason))+'）';
+  }
+  document.getElementById('listCount').textContent=info;
+  var dAll=document.getElementById('filt-all'), dOut=document.getElementById('filt-out'), dIn=document.getElementById('filt-in');
+  dAll.className=(ST.filterDir==='all'?'on':'');
+  dOut.className=(ST.filterDir==='out'?'on':'');
+  dIn.className=(ST.filterDir==='in'?'on in':'');
+  var sel=document.getElementById('fReasonFilter');
+  if(sel) sel.value=ST.filterReason;
+  var body=document.getElementById('txnBody');
+  if(ft.list.length===0){
+    var em=(ST.txns.length===0)?'还没有记录：在上面「记一笔」里填上对象、事由和金额，点「记下这一笔」。':'没有符合当前筛选条件的记录，换一下方向或事由试试。';
+    body.innerHTML='<tr><td class="empty" colspan="6">'+em+'</td></tr>';
+    return;
+  }
+  var html='';
+  for(var i=0;i<ft.list.length;i++){
+    var t=ft.list[i];
+    var amtCls=(t.dir==='in'?'in':'out');
+    var amtTxt=(t.dir==='in'?'+¥':'−¥')+fmtMoney(t.amount);
+    html+='<tr><td class="tdate">'+esc(t.date)+'</td><td class="tname">'+esc(t.name)+'</td><td>'+reasonIcon(t.reason)+' '+esc(reasonName(t.reason))+'</td>'+
+      '<td class="num '+amtCls+'">'+amtTxt+'</td><td class="tnote">'+esc(t.note||'—')+'</td>'+
+      '<td style="text-align:right"><button class="btn del" onclick="delTxn(\''+t.id+'\')">删除</button></td></tr>';
+  }
+  body.innerHTML=html;
+}
+function renderReport(){
+  document.getElementById('reportPre').textContent=buildReport();
+}
+function renderAll(){
+  renderHero();
+  renderKPI();
+  renderAlert();
+  renderReasons();
+  renderPersons();
+  renderList();
+  renderReport();
+}
+function syncForm(){
+  var so=document.getElementById('seg-out'), si=document.getElementById('seg-in');
+  if(so) so.className=(ST.formDir==='out'?'on':'');
+  if(si) si.className=(ST.formDir==='in'?'on in':'');
+  var fd=document.getElementById('fDate');
+  if(fd && document.activeElement!==fd && !fd.value) fd.value=todayStr();
+}
+function clearAddMsg(){
+  var el=document.getElementById('addMsg');
+  if(!el) return;
+  el.textContent='';
+  el.className='add-msg';
+}
+function showAddMsg(msg,ok){
+  var el=document.getElementById('addMsg');
+  el.textContent=msg;
+  el.className='add-msg'+(ok?' ok':'');
+}
+function setFormDir(d){
+  ST.formDir=(d==='in')?'in':'out';
+  save(); syncForm();
+}
+function addTxn(){
+  var nameEl=document.getElementById('fName');
+  var reasonEl=document.getElementById('fReason');
+  var amtEl=document.getElementById('fAmount');
+  var dateEl=document.getElementById('fDate');
+  var noteEl=document.getElementById('fNote');
+  var name=String(nameEl.value||'').trim();
+  if(!name){ showAddMsg('请填往来对象的名字（1–10 个字），如「王磊」'); toast('请填往来对象的名字'); return false; }
+  if(name.length>10){ showAddMsg('名字最多 10 个字，写个称呼就行，如「表哥」'); toast('名字最多 10 个字'); return false; }
+  var rawAmt=String(amtEl.value==null?'':amtEl.value).trim();
+  var amt=Number(rawAmt);
+  if(rawAmt==='' || !isFinite(amt) || Math.floor(amt)!==amt || amt<1 || amt>200000){
+    showAddMsg('金额请填 1–200000 之间的整数，如 600');
+    toast('金额请填 1–200000 之间的整数');
+    return false;
+  }
+  var dateVal=String(dateEl.value||'').trim();
+  if(!dateVal) dateVal=todayStr();
+  if(!validDateStr(dateVal)){
+    showAddMsg('请填一个正确的日期，如 2026-12-20');
+    toast('日期不正确，请重新选择');
+    return false;
+  }
+  var note=String(noteEl.value||'').trim().slice(0,20);
+  var reason=reasonById(reasonEl.value).k;
+  var dir=(ST.formDir==='in')?'in':'out';
+  ST.seq=ST.seq+1;
+  ST.txns.push({id:'t'+ST.seq,seq:ST.seq,name:name,reason:reason,dir:dir,amount:Math.round(amt),date:dateVal,note:note});
+  ST=normalize(ST);
+  save(); renderAll();
+  nameEl.value=''; amtEl.value=''; noteEl.value='';
+  showAddMsg('已记下：'+name+' · '+reasonName(reason)+' · '+DIR_NAME[dir]+' ¥'+fmtMoney(amt),true);
+  toast('已记一笔：'+name+' · '+reasonName(reason)+' · '+DIR_NAME[dir]+' ¥'+fmtMoney(amt));
+  return true;
+}
+function delTxn(id){
+  var idx=-1;
+  for(var i=0;i<ST.txns.length;i++) if(ST.txns[i].id===id){ idx=i; break; }
+  if(idx<0){ toast('没有找到这条记录，可能已经删掉了'); return false; }
+  var t=ST.txns[idx];
+  ST.txns.splice(idx,1);
+  ST=normalize(ST);
+  save(); renderAll();
+  toast('已删除：'+t.name+' · '+reasonName(t.reason)+' · ¥'+fmtMoney(t.amount));
+  return true;
+}
+function setFilterDir(d){
+  ST.filterDir=(d==='out'||d==='in')?d:'all';
+  save(); renderList();
+}
+function setFilterReason(r){
+  if(r==='all' || r==null) ST.filterReason='all';
+  else ST.filterReason=reasonById(r).k;
+  save(); renderList();
+}
+function fillDemo(){
+  var raw=[
+    {name:'李娜',reason:'wed',dir:'out',amount:500,date:'2026-05-20',note:'她结婚我随的'},
+    {name:'张伟',reason:'wed',dir:'in',amount:1000,date:'2026-04-18',note:'我结婚他随的'},
+    {name:'王磊',reason:'wed',dir:'out',amount:600,date:'2026-10-03',note:'同事结婚'},
+    {name:'陈静',reason:'baby',dir:'in',amount:600,date:'2026-06-01',note:'我生娃她随的'},
+    {name:'陈静',reason:'wed',dir:'out',amount:600,date:'2026-11-22',note:'她结婚回礼'},
+    {name:'赵阿姨',reason:'spring',dir:'out',amount:500,date:'2026-02-17',note:'给赵阿姨孙子的压岁钱'},
+    {name:'表哥',reason:'baby',dir:'in',amount:2000,date:'2026-09-12',note:'表哥随的满月礼'},
+    {name:'表哥',reason:'spring',dir:'out',amount:800,date:'2026-02-17',note:'给表哥孩子的压岁钱'},
+    {name:'张伟',reason:'house',dir:'out',amount:1200,date:'2026-11-08',note:'张伟家乔迁'},
+    {name:'李娜',reason:'baby',dir:'in',amount:800,date:'2026-09-12',note:'李娜随的满月礼'},
+    {name:'周敏',reason:'bday',dir:'out',amount:300,date:'2026-07-06',note:'周敏生日买礼物'},
+    {name:'周敏',reason:'bday',dir:'in',amount:200,date:'2026-08-15',note:'我生日她发的红包'},
+    {name:'孙浩',reason:'house',dir:'out',amount:400,date:'2026-12-06',note:'孙浩搬家暖房'}
+  ];
+  ST=normalize({v:1,txns:raw,seq:0,filterDir:'all',filterReason:'all',formDir:'out'});
+  save(); renderAll(); syncForm();
+  var r=calc();
+  document.getElementById('fDate').value=todayStr();
+  toast('已填充示例：'+r.count+' 笔往来 · 随出 ¥'+fmtMoney(r.totalOut)+' · '+r.owed.length+' 人待还人情');
+}
+function resetAll(){
+  ST=normalize(defaultState());
+  save(); renderAll(); syncForm();
+  document.getElementById('fName').value=''; document.getElementById('fAmount').value=''; document.getElementById('fNote').value='';
+  clearAddMsg();
+  toast('已恢复默认：账本已清空，从记第一笔开始');
+}
+function buildReport(){
+  var r=calc(), st=ST;
+  var L=[];
+  L.push('🧧 人情往来份子钱账本（豆包工作）');
+  L.push('生成日期：'+todayStr());
+  L.push('━━━━━━━━━━━━━━━━━━━━');
+  L.push('总随出：¥'+fmtMoney(r.totalOut)+'（'+r.outCount+' 笔）');
+  L.push('总收到：¥'+fmtMoney(r.totalIn)+'（'+r.inCount+' 笔）');
+  var netLine='人情净额：'+(r.net>0?'+¥'+fmtMoney(r.net):(r.net<0?'-¥'+fmtMoney(-r.net):'¥0'));
+  if(r.net>0) netLine+='（收到比随出多 ¥'+fmtMoney(r.net)+'）';
+  else if(r.net<0) netLine+='（随出比收到多 ¥'+fmtMoney(-r.net)+'）';
+  else netLine+='（收支两清）';
+  L.push(netLine);
+  L.push('往来对象：'+r.persons.length+' 人 · 待还人情 '+r.owed.length+' 人 · 两清 '+r.even.length+' 人 · 你随得更多 '+r.more.length+' 人');
+  L.push('━━━━━━━━━━━━━━━━━━━━');
+  L.push('一、待还人情（你收到过、还没回够的）');
+  if(r.owed.length===0){
+    L.push('   （暂无：现在没有谁的人情欠着）');
+  }else{
+    for(var i=0;i<r.owed.length;i++){
+      var o=r.owed[i];
+      L.push('   '+(i+1)+'. '+o.name+'：你收到 ¥'+fmtMoney(o.in)+'，随出 ¥'+fmtMoney(o.out)+'，还欠 ¥'+fmtMoney(o.net));
+    }
+    L.push('   合计待还：¥'+fmtMoney(r.owedTotal));
+  }
+  L.push('二、按事由分布');
+  if(r.count===0){
+    L.push('   （还没有任何往来记录）');
+  }else{
+    for(var j=0;j<r.reasons.length;j++){
+      var c=r.reasons[j];
+      L.push('   '+reasonName(c.k)+'：共 '+c.count+' 笔 ¥'+fmtMoney(c.total)+'（'+pct(c.total,r.allTotal)+'%） ｜ 随出 ¥'+fmtMoney(c.out)+' / 收到 ¥'+fmtMoney(c.in));
+    }
+  }
+  L.push('三、往来对象明细（按往来金额从高到低）');
+  if(r.rank.length===0){
+    L.push('   （还没有往来对象）');
+  }else{
+    for(var k=0;k<r.rank.length;k++){
+      var p=r.rank[k];
+      var stTxt='';
+      if(p.status==='owed') stTxt='欠人情 ¥'+fmtMoney(p.net);
+      else if(p.status==='even') stTxt='两清';
+      else stTxt='你随得更多 ¥'+fmtMoney(-p.net);
+      L.push('   '+(k+1)+'. '+p.name+'：随出 ¥'+fmtMoney(p.out)+' ／ 收到 ¥'+fmtMoney(p.in)+' ／ 共 '+p.count+' 笔 ／ '+stTxt);
+    }
+  }
+  L.push('四、人情提醒');
+  L.push('   1. 回礼金额不低于对方当初给你的数，关系特别好的可以略高一点。');
+  L.push('   2. 随礼按关系远近提前定档，别到了现场临时加码。');
+  L.push('   3. 收到份子或压岁钱当天就记一笔，年底回礼才不会漏。');
+  L.push('   4. 能到场的尽量到场，人到比钱更重要。');
+  L.push('━━━━━━━━━━━━━━━━━━━━');
+  L.push('本账本由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function downloadText(name,text){
+  try{
+    var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url; a.download=name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },300);
+    return true;
+  }catch(e){ return false; }
+}
+function legacyCopy(text){
+  try{
+    var ta=document.createElement('textarea');
+    ta.value=text;
+    ta.style.position='fixed'; ta.style.left='-9999px'; ta.style.top='0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    var ok=false;
+    try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+function copyPlan(){
+  var text=buildReport();
+  var done=function(ok){
+    if(ok) toast('人情账已复制 ✓ 可以直接发给另一半或家人一起对一下');
+    else toast('复制失败，请改用「导出 txt」');
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{
+      navigator.clipboard.writeText(text).then(function(){ done(true); },function(){ done(legacyCopy(text)); });
+    }catch(e){ done(legacyCopy(text)); }
+  }else{
+    done(legacyCopy(text));
+  }
+}
+function exportTxt(){
+  var r=calc();
+  var name='人情往来份子钱账本_'+todayStr()+'.txt';
+  downloadText(name,buildReport());
+  toast('已导出人情账 txt（'+r.count+' 笔往来 · 随出 ¥'+fmtMoney(r.totalOut)+'）');
+}
+function init(){
+  var raw=loadRaw();
+  ST=normalize(raw||defaultState());
+  if(!raw) save();
+  renderAll();
+  syncForm();
+  var fd=document.getElementById('fDate');
+  if(fd && !fd.value) fd.value=todayStr();
+}
+init();
+</script>
+</body>
+</html>
