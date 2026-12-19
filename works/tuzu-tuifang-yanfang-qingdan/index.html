@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>租房退租验房检查单 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#eef3f8; --ink:#1e293b; --muted:#64748b; --soft:#8a9ab0;
+  --blue:#4f74a3; --blue-d:#2f4b73; --blue-l:#dce8f5; --blue-xl:#f2f7fc;
+  --orange:#f08a24; --orange-d:#c96a10; --orange-l:#fff1df;
+  --green:#2f9e6e; --green-l:#e3f5ec; --red:#d9534f; --red-l:#fde8e7;
+  --card:#ffffff; --line:#dbe4ee; --shadow:0 2px 10px rgba(47,75,115,.08);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:14px}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
+/* hero */
+.hero{background:linear-gradient(135deg,#35557f 0%,#4f74a3 55%,#6b93c4 100%);border-radius:18px;padding:24px 26px 22px;color:#fff;position:relative;overflow:hidden;box-shadow:0 6px 22px rgba(47,75,115,.25)}
+.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:230px;height:230px;border-radius:50%;background:rgba(240,138,36,.28)}
+.hero::before{content:"";position:absolute;right:120px;bottom:-70px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero-tag{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:3px 12px;border-radius:99px;font-size:12px;letter-spacing:.5px}
+.hero h1{font-size:28px;font-weight:800;margin:10px 0 6px;letter-spacing:.5px;position:relative;z-index:1}
+.hero p{font-size:14px;opacity:.92;max-width:640px;position:relative;z-index:1}
+.hero-acts{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.btn-hero{border:none;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;transition:none}
+.btn-demo{background:var(--orange);color:#fff;box-shadow:0 3px 10px rgba(201,106,16,.35)}
+.btn-demo:hover{background:var(--orange-d)}
+.btn-reset{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.btn-reset:hover{background:rgba(255,255,255,.28)}
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+.kpi{background:var(--card);border-radius:14px;padding:13px 14px;box-shadow:var(--shadow);border-top:3px solid var(--blue);min-width:0}
+.kpi.k-green{border-top-color:var(--green)}
+.kpi.k-orange{border-top-color:var(--orange)}
+.kpi.k-red{border-top-color:var(--red)}
+.kpi.k-teal{border-top-color:#2a8f9e}
+.kpi-l{font-size:12px;color:var(--muted)}
+.kpi-v{font-size:22px;font-weight:800;margin:2px 0 1px;color:var(--blue-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.k-green .kpi-v{color:var(--green)}
+.kpi.k-orange .kpi-v{color:var(--orange-d)}
+.kpi.k-red .kpi-v{color:var(--red)}
+.kpi-s{font-size:11.5px;color:var(--soft);line-height:1.4}
+.pbar{height:6px;background:var(--blue-l);border-radius:99px;margin-top:6px;overflow:hidden}
+.pbar-fill{height:100%;background:linear-gradient(90deg,#4f74a3,#6b93c4);border-radius:99px;width:0%}
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:14px;margin-top:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border-radius:14px;padding:16px 16px 15px;box-shadow:var(--shadow);min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.card-t{font-size:16px;font-weight:800;color:var(--blue-d);display:flex;align-items:center;gap:7px}
+.card-t .dot{width:8px;height:8px;border-radius:50%;background:var(--orange);display:inline-block}
+.card-sub{font-size:12px;color:var(--soft)}
+/* info form */
+.info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font-size:12px;color:var(--muted);font-weight:600}
+.fld input,.fld textarea,.fld select{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#fbfdff;width:100%;outline:none}
+.fld input:focus,.fld textarea:focus{border-color:var(--blue);background:#fff}
+.fld input[type=number]{font-variant-numeric:tabular-nums}
+/* zones */
+.zone{border:1px solid var(--line);border-radius:11px;margin-bottom:10px;overflow:hidden;background:#fcfdff}
+.zone:last-child{margin-bottom:0}
+.zone-head{display:flex;justify-content:space-between;align-items:center;background:var(--blue-xl);padding:8px 12px;border-bottom:1px solid var(--line)}
+.zone-name{font-weight:800;font-size:14px;color:var(--blue-d)}
+.zone-cnt{font-size:12px;color:var(--blue);background:#fff;border:1px solid var(--blue-l);border-radius:99px;padding:1px 10px;font-weight:700}
+.item{padding:9px 12px;border-bottom:1px dashed #e4ebf3;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.item:last-child{border-bottom:none}
+.item-main{flex:1 1 240px;min-width:0}
+.item-name{font-weight:700;font-size:13.5px}
+.item-hint{font-size:11.5px;color:var(--soft);line-height:1.45}
+.tag-photo{font-size:10.5px;color:var(--orange-d);background:var(--orange-l);border-radius:4px;padding:1px 5px;font-weight:600;vertical-align:1px}
+.item-acts{display:flex;gap:6px;flex:0 0 auto}
+.btn-ok,.btn-bad{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;cursor:pointer;font-weight:600;color:var(--muted);font-family:inherit}
+.btn-ok:hover{border-color:var(--green);color:var(--green)}
+.btn-bad:hover{border-color:var(--red);color:var(--red)}
+.btn-ok.on{background:var(--green-l);border-color:var(--green);color:var(--green)}
+.btn-bad.on{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.item.st-ok{background:#fbfefc}
+.item.st-issue{background:#fffbf8}
+.issue-box{flex:1 1 100%;background:#fff;border:1px solid #f6d9bd;border-radius:9px;padding:9px 10px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.issue-row{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.issue-row2{align-items:center;flex-wrap:wrap}
+.iss-lbl{font-size:11.5px;color:var(--orange-d);font-weight:700;flex:0 0 auto;padding-top:5px}
+.issue-row2 .iss-lbl{padding-top:0}
+.iss-desc{flex:1 1 auto;min-width:0;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:13px;font-family:inherit;resize:vertical;min-height:44px}
+.iss-desc:focus{border-color:var(--orange);outline:none}
+.iss-ded{width:88px;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:13px;font-family:inherit}
+.iss-ded:focus{border-color:var(--orange);outline:none}
+.btn-ph{border:1px solid var(--orange);background:#fff;color:var(--orange-d);border-radius:7px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-ph.done{background:var(--orange-l)}
+.btn-clr{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:7px;padding:6px 10px;font-size:12px;cursor:pointer;font-family:inherit;margin-left:auto}
+/* photo list */
+.photo-tips{background:var(--orange-l);border-radius:9px;padding:8px 11px;font-size:12px;color:#8a4d0c;margin-bottom:9px;line-height:1.55}
+.empty{background:#f7fafd;border:1px dashed var(--line);border-radius:9px;padding:14px;text-align:center;color:var(--muted);font-size:13px}
+.empty-sub{font-size:12px;color:var(--soft);margin-top:3px}
+.prow{display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#fff;min-width:0}
+.prow:last-child{margin-bottom:0}
+.prow.pd{background:#f6fbf8;border-color:#bfe3cf}
+.pnum{flex:0 0 24px;height:24px;border-radius:50%;background:var(--orange-l);color:var(--orange-d);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.prow.pd .pnum{background:var(--green-l);color:var(--green)}
+.pbody{flex:1 1 auto;min-width:0}
+.ptitle{font-weight:700;font-size:13px}
+.pdesc{font-size:12px;color:var(--muted);word-break:break-all}
+.pmeta{font-size:11.5px;color:var(--orange-d);font-weight:600}
+.pbtn{flex:0 0 auto;border:1px solid var(--orange);background:#fff;color:var(--orange-d);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.pbtn.on{background:var(--green);border-color:var(--green);color:#fff}
+/* estimate */
+.est-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.est-table th{text-align:left;color:var(--muted);font-weight:600;padding:5px 6px;border-bottom:1px solid var(--line);font-size:11.5px}
+.est-table td{padding:6px 6px;border-bottom:1px dashed #e7edf4;vertical-align:top}
+.est-table td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.est-table tr:last-child td{border-bottom:none}
+.empty-row{color:var(--soft);text-align:center;padding:12px 4px !important;font-size:12.5px}
+.cdesc{font-size:11.5px;color:var(--soft)}
+.tag{display:inline-block;font-size:10.5px;border-radius:4px;padding:1px 6px;font-weight:700;white-space:nowrap}
+.ok-tag{background:var(--green-l);color:var(--green)}
+.no-tag{background:var(--red-l);color:var(--red)}
+.btn-del{border:none;background:none;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit}
+.btn-del:hover{text-decoration:underline}
+.custom-form{display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1.2fr) auto;gap:6px;margin-top:10px;align-items:center}
+.custom-form input{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:12.5px;font-family:inherit;min-width:0;width:100%}
+.custom-form input:focus{border-color:var(--blue);outline:none}
+.btn-add{border:none;background:var(--blue);color:#fff;border-radius:7px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn-add:hover{background:var(--blue-d)}
+.est-sum{margin-top:11px;background:var(--blue-xl);border-radius:10px;padding:10px 12px}
+.est-line{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
+.est-line b{font-variant-numeric:tabular-nums}
+.est-line.total{border-top:1px solid var(--blue-l);margin-top:5px;padding-top:7px;font-size:15px;font-weight:800;color:var(--blue-d)}
+.est-line.total.refund{color:var(--orange-d);font-size:17px}
+.est-bar{height:9px;background:#fff;border-radius:99px;margin:8px 0 4px;overflow:hidden;border:1px solid var(--blue-l)}
+.est-bar-fill{height:100%;background:linear-gradient(90deg,#f5b06a,#f08a24);width:0%}
+.est-note{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.est-status{margin-top:8px;font-size:12.5px;color:var(--blue-d);background:#fff;border-radius:8px;padding:7px 10px;border-left:3px solid var(--orange)}
+/* readings */
+.read-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+/* export */
+.exp-area{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;font-size:12px;line-height:1.65;color:#334155;background:#f8fafd;resize:vertical;min-height:230px;white-space:pre;overflow:auto}
+.exp-acts{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.btn-act{border:1px solid var(--blue);background:#fff;color:var(--blue-d);border-radius:9px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-act:hover{background:var(--blue-xl)}
+.btn-act.primary{background:var(--blue);color:#fff}
+.btn-act.primary:hover{background:var(--blue-d)}
+/* tips */
+.tips-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tip{background:#f8fafd;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.6;border-left:3px solid var(--blue);min-width:0}
+.tip b{color:var(--blue-d)}
+.warn-list li{list-style:none;padding:7px 0 7px 22px;position:relative;font-size:12.5px;border-bottom:1px dashed #e7edf4;line-height:1.55}
+.warn-list li:last-child{border-bottom:none}
+.warn-list li::before{content:"✓";position:absolute;left:2px;top:7px;color:var(--green);font-weight:800}
+.warn-list b{color:var(--ink)}
+.warn-list span{color:var(--muted)}
+.foot-note{margin-top:14px;text-align:center;color:var(--soft);font-size:12px;line-height:1.8}
+.foot-note strong{color:var(--blue-d)}
+/* toast */
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:rgba(30,41,59,.94);color:#fff;padding:10px 20px;border-radius:99px;font-size:13.5px;opacity:0;pointer-events:none;transition:none;z-index:99;max-width:86vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:960px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .custom-form{grid-template-columns:minmax(0,1fr) 88px}
+  .tips-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .info-grid,.read-grid{grid-template-columns:minmax(0,1fr)}
+  .hero h1{font-size:22px}
+  .item-acts{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="hero-tag">豆包工作 · 退租验房工具</span>
+    <h1>租房退租验房检查单</h1>
+    <p>退租时押金能不能全拿回来，照着这张单子逐项勾一遍：26 项分区验房 + 问题拍照留证清单 + 押金扣款估算 + 可导出的交接记录，现场对着勾，签字前心里有数。</p>
+    <div class="hero-acts">
+      <button type="button" class="btn-hero btn-demo" id="btnDemo" onclick="fillDemo()">🎬 填充示例数据</button>
+      <button type="button" class="btn-hero btn-reset" id="btnReset" onclick="resetAll()">清空重来</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi k-green">
+      <div class="kpi-l">验房进度</div>
+      <div class="kpi-v" id="kvDone">0/26</div>
+      <div class="kpi-s" id="ksDone">已检查 0%</div>
+      <div class="pbar"><div class="pbar-fill" id="progFill"></div></div>
+    </div>
+    <div class="kpi k-red">
+      <div class="kpi-l">发现问题</div>
+      <div class="kpi-v" id="kvIssue">0 项</div>
+      <div class="kpi-s" id="ksIssue">有问题项记得拍照留证</div>
+    </div>
+    <div class="kpi k-orange">
+      <div class="kpi-l">拍照留证</div>
+      <div class="kpi-v" id="kvPhoto">0/0</div>
+      <div class="kpi-s" id="ksPhoto">暂无需要拍照的问题</div>
+    </div>
+    <div class="kpi k-teal">
+      <div class="kpi-l">预估扣款</div>
+      <div class="kpi-v" id="kvDeduct">¥0.00</div>
+      <div class="kpi-s" id="ksDeduct">按问题项与自定义项汇总</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-l">预计可退押金</div>
+      <div class="kpi-v" id="kvRefund">—</div>
+      <div class="kpi-s" id="ksRefund">先填写押金总额</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-h">
+      <div class="card-t"><span class="dot"></span>房源信息</div>
+      <div class="card-sub">退租当天填好，导出记录时自动带上</div>
+    </div>
+    <div class="info-grid">
+      <div class="fld"><label for="fCommunity">小区 / 公寓</label><input id="fCommunity" type="text" placeholder="例：阳光城" oninput="infoEdit('community',this.value)"></div>
+      <div class="fld"><label for="fRoom">楼栋 / 房号</label><input id="fRoom" type="text" placeholder="例：3 号楼 502" oninput="infoEdit('room',this.value)"></div>
+      <div class="fld"><label for="fDate">退租日期</label><input id="fDate" type="date" oninput="infoEdit('date',this.value)"></div>
+      <div class="fld"><label for="fDeposit">押金总额（元）</label><input id="fDeposit" type="number" min="0" step="100" placeholder="例：3600" oninput="infoEdit('deposit',this.value)"></div>
+      <div class="fld"><label for="fLandlord">房东 / 中介</label><input id="fLandlord" type="text" placeholder="例：王先生" oninput="infoEdit('landlord',this.value)"></div>
+      <div class="fld"><label for="fTenant">租客</label><input id="fTenant" type="text" placeholder="例：林小姐" oninput="infoEdit('tenant',this.value)"></div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="col">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>分区域验房项</div>
+          <div class="card-sub">逐项点「无问题」或「有问题」，有问题会自动进入右侧留证与扣款估算</div>
+        </div>
+        <div id="itemWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>水电气读数与交还物品</div>
+          <div class="card-sub">抄表时顺手拍照，结清欠费再签字</div>
+        </div>
+        <div class="read-grid">
+          <div class="fld"><label for="fWater">水表读数</label><input id="fWater" type="text" placeholder="例：1285" oninput="readEdit('water',this.value)"></div>
+          <div class="fld"><label for="fElec">电表读数</label><input id="fElec" type="text" placeholder="例：6432" oninput="readEdit('elec',this.value)"></div>
+          <div class="fld"><label for="fGas">燃气表读数</label><input id="fGas" type="text" placeholder="例：356" oninput="readEdit('gas',this.value)"></div>
+        </div>
+        <div class="fld" style="margin-top:10px">
+          <label for="fNote">交接备注</label>
+          <textarea id="fNote" rows="2" placeholder="例：已与房东现场逐项核对，双方对上述扣款无异议。" oninput="noteEdit(this.value)"></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>验房小提醒</div>
+          <div class="card-sub">退租当天照着做，少踩坑</div>
+        </div>
+        <div class="tips-grid">
+          <div class="tip"><b>① 提前约时间</b><br>退租前 3–7 天和房东/中介约验房，尽量白天到场，光线好看得清墙面地板。</div>
+          <div class="tip"><b>② 翻出入住照片</b><br>对照合同附件与入住时的照片，原始状态就有的瑕疵不该算到你头上。</div>
+          <div class="tip"><b>③ 先抄表再谈扣款</b><br>水电气读数拍清楚、结清欠费留好截图，避免事后说不清。</div>
+          <div class="tip"><b>④ 拍照口诀</b><br>先全景、后特写，打开时间水印；同一处拍 3 张（远景 / 中景 / 特写）。</div>
+          <div class="tip"><b>⑤ 能修先自己修</b><br>补墙膏、小划痕、清洁类问题成本低，自己处理可能比被扣款划算得多。</div>
+          <div class="tip"><b>⑥ 签字前写清退款日</b><br>交接记录双方各留一份，写明押金退还日期和方式，交还钥匙门禁卡时拍照。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>拍照留证清单</div>
+          <div class="card-sub" id="photoCnt"></div>
+        </div>
+        <div class="photo-tips">📷 每个问题项拍 3 张：<b>远景</b>（能看出在哪个房间哪面墙）+ <b>中景</b>（损坏范围）+ <b>特写</b>（细节），再录一段 10 秒视频带时间水印更稳。</div>
+        <div id="photoList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>押金扣款估算</div>
+          <div class="card-sub">金额为协商参考，以实际凭证为准</div>
+        </div>
+        <table class="est-table">
+          <thead><tr><th>扣款项目</th><th style="text-align:right">预估扣款</th><th>留证</th></tr></thead>
+          <tbody id="estTable"></tbody>
+        </table>
+        <div class="custom-form">
+          <input id="cName" type="text" placeholder="自定义扣款项，如：保洁费">
+          <input id="cAmount" type="number" min="0" step="10" placeholder="金额">
+          <input id="cDesc" type="text" placeholder="说明（选填）">
+          <button type="button" class="btn-add" id="btnAddCustom" onclick="addCustom()">＋ 添加</button>
+        </div>
+        <div class="est-sum">
+          <div class="est-line"><span>预估扣款合计</span><b id="estDeduct">¥0.00</b></div>
+          <div class="est-line"><span>押金总额</span><b id="estDeposit">未填写</b></div>
+          <div class="est-bar"><div class="est-bar-fill" id="estFill"></div></div>
+          <div class="est-note"><span id="estPct">填写押金后显示扣款占比</span></div>
+          <div class="est-line total"><span>预计可退押金</span><b id="estRefund" class="refund">—</b></div>
+        </div>
+        <div class="est-status" id="estStatus"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>交接记录导出</div>
+          <div class="card-sub">带双方签字栏，发给房东留底</div>
+        </div>
+        <textarea id="exportText" class="exp-area" readonly></textarea>
+        <div class="exp-acts">
+          <button type="button" class="btn-act primary" id="btnCopy" onclick="copyExport()">📋 复制交接记录</button>
+          <button type="button" class="btn-act" id="btnDownload" onclick="downloadExport()">⬇ 下载 TXT</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>这些扣押金理由可以不认</div>
+          <div class="card-sub">先讲依据，再谈金额</div>
+        </div>
+        <ul class="warn-list">
+          <li><b>自然损耗</b>：<span>墙面轻微泛黄、家具正常使用痕迹、地板轻微磨损，属于正常使用损耗，不应扣押金。</span></li>
+          <li><b>无凭证扣款</b>：<span>拿不出维修发票或报价单的扣款，可要求对方说明依据并提供凭证。</span></li>
+          <li><b>旧伤翻新账</b>：<span>入住时就有的问题，对照入住照片和交接单，不该重复算一次。</span></li>
+          <li><b>折旧后按原价索赔</b>：<span>用了几年的家电家具，应扣除折旧后按残值协商，而不是全价赔偿。</span></li>
+          <li><b>口头说“没事”又回头扣</b>：<span>验房时确认无问题的项，写进交接记录双方签字，事后不能追加。</span></li>
+          <li><b>无限期拖延退还</b>：<span>合同约定了退还期限，超期可书面催告，仍不退还打 12345 或找街道调解。</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-note">
+    <strong>租房退租验房检查单</strong> · 数据只保存在你的浏览器本地，不会上传<br>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const LS_KEY = 'w115_tuzu_tuifang_yanfang_qingdan_v1';
+
+const ZONES = [
+  { id:'z1', icon:'🛋️', name:'客厅', items:[
+    { id:'h1', name:'墙面与天花板', hint:'看有无污渍、裂缝、钉眼、墙皮脱落或发霉', photo:true, deduct:100 },
+    { id:'h2', name:'地板与地砖', hint:'看有无明显划痕、破损、起翘、空鼓', photo:true, deduct:120 },
+    { id:'h3', name:'门窗与窗帘', hint:'推拉是否顺畅、玻璃有无裂痕、窗帘有无破损', photo:false, deduct:60 },
+    { id:'h4', name:'灯具与开关插座', hint:'逐个开灯测试，插座是否正常通电', photo:false, deduct:30 },
+    { id:'h5', name:'空调 / 电视等家电', hint:'通电试机，遥控器、配件是否齐全', photo:true, deduct:100 },
+    { id:'h6', name:'家具（沙发 / 茶几 / 柜子）', hint:'看有无明显磕碰、破损、大面积污渍', photo:true, deduct:80 }
+  ]},
+  { id:'z2', icon:'🍳', name:'厨房', items:[
+    { id:'k1', name:'灶台与油烟机', hint:'能否正常点火，油烟机运转与油污情况', photo:true, deduct:120 },
+    { id:'k2', name:'水槽与下水', hint:'放水试漏，看接口有无渗水、下水是否通畅', photo:true, deduct:60 },
+    { id:'k3', name:'橱柜与台面', hint:'柜门铰链是否完好、台面有无开裂缺角', photo:false, deduct:80 },
+    { id:'k4', name:'冰箱 / 微波炉', hint:'通电制冷/加热正常，内部清洁干净', photo:false, deduct:80 },
+    { id:'k5', name:'墙砖与地面', hint:'看有无大面积油污、瓷砖破损', photo:false, deduct:60 }
+  ]},
+  { id:'z3', icon:'🛏️', name:'卧室', items:[
+    { id:'b1', name:'床与床垫', hint:'床架是否稳固、床垫有无大面积污渍或塌陷', photo:true, deduct:120 },
+    { id:'b2', name:'衣柜与书桌', hint:'柜门、抽屉、滑轨是否完好，有无破损', photo:false, deduct:80 },
+    { id:'b3', name:'墙面与地板', hint:'看有无钉眼、粘贴痕迹、地板刮痕', photo:true, deduct:100 },
+    { id:'b4', name:'空调与窗帘', hint:'空调试机、滤网清洁，窗帘轨道是否顺滑', photo:false, deduct:50 },
+    { id:'b5', name:'灯具与开关', hint:'床头灯、主灯、开关逐个测试', photo:false, deduct:30 }
+  ]},
+  { id:'z4', icon:'🚿', name:'卫生间', items:[
+    { id:'w1', name:'马桶', hint:'冲水是否有力、水箱按键、盖板有无裂纹', photo:true, deduct:120 },
+    { id:'w2', name:'淋浴与花洒', hint:'花洒出水、软管接头、混水阀是否正常', photo:false, deduct:80 },
+    { id:'w3', name:'洗手台与镜子', hint:'台盆有无裂纹、下水是否顺畅、镜面有无破损', photo:false, deduct:60 },
+    { id:'w4', name:'墙面瓷砖与霉斑', hint:'看有无瓷砖脱落、墙体渗水、大片霉斑', photo:true, deduct:60 },
+    { id:'w5', name:'地漏与排气扇', hint:'地漏是否通畅、排气扇是否正常运转', photo:false, deduct:50 }
+  ]},
+  { id:'z5', icon:'🔑', name:'门锁与物品交接', items:[
+    { id:'d1', name:'入户门与门锁', hint:'门锁开合顺畅、门体有无损坏、猫眼完好', photo:false, deduct:150 },
+    { id:'d2', name:'窗户与纱窗', hint:'窗框、纱窗有无破损，密封条是否完好', photo:false, deduct:60 },
+    { id:'d3', name:'晾衣架', hint:'升降/固定是否牢固，有无损坏', photo:false, deduct:40 },
+    { id:'d4', name:'钥匙与门禁卡', hint:'数量与入住时一致，缺一把按约定赔偿', photo:false, deduct:50 },
+    { id:'d5', name:'车位卡 / 快递卡', hint:'门禁卡、车位卡、快递柜卡是否全部归还', photo:false, deduct:20 }
+  ]}
+];
+
+const ALL_ITEMS = [];
+ZONES.forEach(function(z){
+  z.items.forEach(function(it){ it.zone = z.name; ALL_ITEMS.push(it); });
+});
+
+function itemById(id){
+  for (let i = 0; i < ALL_ITEMS.length; i++){ if (ALL_ITEMS[i].id === id) return ALL_ITEMS[i]; }
+  return null;
+}
+
+function defState(){
+  return {
+    seq: 0,
+    info: { community:'', room:'', date:'', deposit:'', landlord:'', tenant:'' },
+    chk: {},
+    custom: [],
+    readings: { water:'', elec:'', gas:'' },
+    note: ''
+  };
+}
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw){
+      const s = JSON.parse(raw);
+      const d = defState();
+      d.seq = s.seq || 0;
+      d.info = Object.assign(d.info, s.info || {});
+      d.chk = s.chk || {};
+      d.custom = s.custom || [];
+      d.readings = Object.assign(d.readings, s.readings || {});
+      d.note = s.note || '';
+      return d;
+    }
+  } catch(e){}
+  return defState();
+}
+
+let state = loadState();
+
+function save(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
+}
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function num(v){
+  const n = parseFloat(v);
+  return isNaN(n) ? 0 : n;
+}
+
+function money(n){
+  return '¥' + Number(n || 0).toFixed(2);
+}
+
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+}
+
+/* ---------- stats ---------- */
+function stats(){
+  const total = ALL_ITEMS.length;
+  let done = 0, photoDone = 0, ded = 0;
+  const issues = [];
+  ALL_ITEMS.forEach(function(it){
+    const c = state.chk[it.id];
+    if (c && c.status){
+      done++;
+      if (c.status === 'issue'){
+        issues.push({ id: it.id, zone: it.zone, name: it.name, desc: c.desc || '', photo: !!c.photo, deduct: c.deduct, hint: it.hint });
+        if (c.photo) photoDone++;
+        ded += num(c.deduct);
+      }
+    }
+  });
+  let cded = 0;
+  state.custom.forEach(function(c){ cded += num(c.amount); });
+  const totalDed = ded + cded;
+  const hasDep = state.info.deposit !== '' && !isNaN(parseFloat(state.info.deposit));
+  const deposit = hasDep ? parseFloat(state.info.deposit) : null;
+  const refund = hasDep ? Math.max(0, deposit - totalDed) : null;
+  return { total:total, done:done, issues:issues, photoDone:photoDone, itemDed:ded, customDed:cded, totalDed:totalDed, deposit:deposit, refund:refund };
+}
+
+/* ---------- edits ---------- */
+function infoEdit(k, v){
+  state.info[k] = v;
+  save();
+  renderKPI();
+  renderEstimate();
+  renderExport();
+}
+
+function readEdit(k, v){
+  state.readings[k] = v;
+  save();
+  renderExport();
+}
+
+function noteEdit(v){
+  state.note = v;
+  save();
+  renderExport();
+}
+
+function markItem(id, st){
+  const it = itemById(id);
+  if (!it) return;
+  const cur = state.chk[id] || {};
+  if (cur.status === st){
+    delete state.chk[id];
+    toast('已撤销「' + it.name + '」的标记');
+  } else if (st === 'issue'){
+    state.chk[id] = {
+      status: 'issue',
+      desc: cur.desc || '',
+      deduct: (cur.deduct !== undefined && cur.deduct !== '') ? cur.deduct : String(it.deduct),
+      photo: !!cur.photo
+    };
+    toast('已标记问题：' + it.name + '，记得拍照留证');
+  } else {
+    state.chk[id] = { status: 'ok' };
+  }
+  save();
+  renderAll();
+}
+
+function descEdit(id, v){
+  if (!state.chk[id]) return;
+  state.chk[id].desc = v;
+  save();
+  renderPhotos();
+  renderEstimate();
+  renderExport();
+}
+
+function dedEdit(id, v){
+  if (!state.chk[id]) return;
+  state.chk[id].deduct = v;
+  save();
+  renderKPI();
+  renderPhotos();
+  renderEstimate();
+  renderExport();
+}
+
+function photoToggle(id){
+  if (!state.chk[id] || state.chk[id].status !== 'issue') return;
+  state.chk[id].photo = !state.chk[id].photo;
+  const nm = (itemById(id) || {}).name || '';
+  const zone = (itemById(id) || {}).zone || '';
+  toast(state.chk[id].photo ? '已标记「' + zone + ' · ' + nm + '」已拍照留证' : '已改回待拍照');
+  save();
+  renderAll();
+}
+
+function addCustom(){
+  const nameEl = document.getElementById('cName');
+  const amtEl = document.getElementById('cAmount');
+  const descEl = document.getElementById('cDesc');
+  const name = (nameEl.value || '').trim();
+  const amount = (amtEl.value || '').trim();
+  if (!name){ toast('请先填写扣款项名称，例如「保洁费」'); return; }
+  if (amount === '' || isNaN(parseFloat(amount)) || parseFloat(amount) < 0){ toast('请填写有效的扣款金额'); return; }
+  state.custom.push({ id: 'c' + (state.seq++), name: name, amount: String(parseFloat(amount)), desc: (descEl.value || '').trim() });
+  nameEl.value = '';
+  amtEl.value = '';
+  descEl.value = '';
+  save();
+  renderAll();
+  toast('已添加自定义扣款：' + name + ' ' + money(parseFloat(amount)));
+}
+
+function delCustom(id){
+  state.custom = state.custom.filter(function(c){ return c.id !== id; });
+  save();
+  renderAll();
+  toast('已删除自定义扣款项');
+}
+
+/* ---------- render ---------- */
+function renderKPI(){
+  const s = stats();
+  const pct = s.total ? Math.round(s.done / s.total * 100) : 0;
+  document.getElementById('kvDone').textContent = s.done + '/' + s.total;
+  document.getElementById('ksDone').textContent = '已检查 ' + pct + '%';
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('kvIssue').textContent = s.issues.length + ' 项';
+  document.getElementById('ksIssue').textContent = s.issues.length ? '有问题项记得拍照留证' : '有问题项记得拍照留证';
+  document.getElementById('kvPhoto').textContent = s.photoDone + '/' + s.issues.length;
+  document.getElementById('ksPhoto').textContent = !s.issues.length ? '暂无需要拍照的问题' : (s.photoDone === s.issues.length ? '留证齐全，可以谈扣款了' : '还有 ' + (s.issues.length - s.photoDone) + ' 项待拍照');
+  document.getElementById('kvDeduct').textContent = money(s.totalDed);
+  document.getElementById('ksDeduct').textContent = state.custom.length ? ('含自定义 ' + state.custom.length + ' 项') : '按问题项与自定义项汇总';
+  document.getElementById('kvRefund').textContent = s.refund === null ? '—' : money(s.refund);
+  document.getElementById('ksRefund').textContent = s.deposit === null ? '先填写押金总额' : ('押金 ' + money(s.deposit));
+}
+
+function renderItems(){
+  let h = '';
+  ZONES.forEach(function(z){
+    let zdone = 0;
+    z.items.forEach(function(it){ if (state.chk[it.id] && state.chk[it.id].status) zdone++; });
+    h += '<div class="zone" id="zone_' + z.id + '">';
+    h += '<div class="zone-head"><span class="zone-name">' + z.icon + ' ' + esc(z.name) + '</span><span class="zone-cnt" id="zc_' + z.id + '">' + zdone + '/' + z.items.length + '</span></div>';
+    z.items.forEach(function(it){
+      const c = state.chk[it.id] || {};
+      const st = c.status || '';
+      h += '<div class="item ' + (st ? 'st-' + st : 'st-none') + '" id="row_' + it.id + '">';
+      h += '<div class="item-main"><div class="item-name">' + esc(it.name) + (it.photo ? ' <span class="tag-photo">建议拍照</span>' : '') + '</div><div class="item-hint">' + esc(it.hint) + '</div></div>';
+      h += '<div class="item-acts">';
+      h += '<button type="button" class="btn-ok ' + (st === 'ok' ? 'on' : '') + '" id="ok_' + it.id + '" onclick="markItem(\'' + it.id + '\',\'ok\')">✓ 无问题</button>';
+      h += '<button type="button" class="btn-bad ' + (st === 'issue' ? 'on' : '') + '" id="bad_' + it.id + '" onclick="markItem(\'' + it.id + '\',\'issue\')">✗ 有问题</button>';
+      h += '</div>';
+      if (st === 'issue'){
+        const dedVal = (c.deduct === undefined || c.deduct === '') ? it.deduct : c.deduct;
+        h += '<div class="issue-box">';
+        h += '<div class="issue-row"><label class="iss-lbl" for="desc_' + it.id + '">问题描述</label><textarea class="iss-desc" id="desc_' + it.id + '" rows="2" placeholder="例：电视墙有 3cm 钉眼、墙角有污渍……" oninput="descEdit(\'' + it.id + '\',this.value)">' + esc(c.desc || '') + '</textarea></div>';
+        h += '<div class="issue-row issue-row2"><label class="iss-lbl" for="ded_' + it.id + '">预估扣款 ¥</label><input type="number" min="0" step="10" class="iss-ded" id="ded_' + it.id + '" value="' + esc(dedVal) + '" oninput="dedEdit(\'' + it.id + '\',this.value)">';
+        h += '<button type="button" class="btn-ph ' + (c.photo ? 'done' : '') + '" id="ph_' + it.id + '" onclick="photoToggle(\'' + it.id + '\')">' + (c.photo ? '📷 已拍照留证' : '📷 待拍照留证') + '</button>';
+        h += '<button type="button" class="btn-clr" id="clr_' + it.id + '" onclick="markItem(\'' + it.id + '\',\'issue\')">撤销此项</button></div>';
+        h += '</div>';
+      }
+      h += '</div>';
+    });
+    h += '</div>';
+  });
+  document.getElementById('itemWrap').innerHTML = h;
+}
+
+function renderPhotos(){
+  const s = stats();
+  document.getElementById('photoCnt').textContent = s.issues.length ? ('已留证 ' + s.photoDone + '/' + s.issues.length + ' 项') : '标记问题后自动生成';
+  const box = document.getElementById('photoList');
+  if (!s.issues.length){
+    box.innerHTML = '<div class="empty">还没有标记「有问题」的项目<div class="empty-sub">在左侧点「✗ 有问题」后会出现在这里，退租现场逐项打勾拍照</div></div>';
+    return;
+  }
+  let h = '';
+  s.issues.forEach(function(x, i){
+    h += '<div class="prow ' + (x.photo ? 'pd' : '') + '" id="prow_' + x.id + '">';
+    h += '<div class="pnum">' + (i + 1) + '</div>';
+    h += '<div class="pbody"><div class="ptitle">' + esc(x.zone) + ' · ' + esc(x.name) + '</div>';
+    h += '<div class="pdesc">' + esc(x.desc || '（未填写描述，建议补充位置和损坏程度）') + '</div>';
+    h += '<div class="pmeta">预估扣款 ' + money(num(x.deduct)) + '</div></div>';
+    h += '<button type="button" class="pbtn ' + (x.photo ? 'on' : '') + '" id="pbtn_' + x.id + '" onclick="photoToggle(\'' + x.id + '\')">' + (x.photo ? '📷 已拍照' : '📷 拍好了') + '</button>';
+    h += '</div>';
+  });
+  box.innerHTML = h;
+}
+
+function renderEstimate(){
+  const s = stats();
+  const tb = document.getElementById('estTable');
+  let h = '';
+  s.issues.forEach(function(x){
+    h += '<tr><td>' + esc(x.zone) + ' · ' + esc(x.name) + '</td><td class="num">' + money(num(x.deduct)) + '</td><td>' + (x.photo ? '<span class="tag ok-tag">已拍照</span>' : '<span class="tag no-tag">待拍照</span>') + '</td></tr>';
+  });
+  state.custom.forEach(function(c){
+    h += '<tr id="crow_' + c.id + '"><td>自定义 · ' + esc(c.name) + (c.desc ? '<div class="cdesc">' + esc(c.desc) + '</div>' : '') + '</td><td class="num">' + money(num(c.amount)) + '</td><td><button type="button" class="btn-del" id="cdel_' + c.id + '" onclick="delCustom(\'' + c.id + '\')">删除</button></td></tr>';
+  });
+  if (!h) h = '<tr><td colspan="3" class="empty-row">暂无扣款项。标记「有问题」或添加自定义扣款项后会汇总到这里。</td></tr>';
+  tb.innerHTML = h;
+
+  document.getElementById('estDeduct').textContent = money(s.totalDed);
+  document.getElementById('estDeposit').textContent = s.deposit === null ? '未填写' : money(s.deposit);
+  document.getElementById('estRefund').textContent = s.refund === null ? '—' : money(s.refund);
+
+  let pct = 0;
+  if (s.deposit !== null && s.deposit > 0){
+    pct = Math.min(100, Math.round(s.totalDed / s.deposit * 100));
+  }
+  document.getElementById('estFill').style.width = pct + '%';
+  document.getElementById('estPct').textContent = s.deposit === null ? '填写押金后显示扣款占比' : ('扣款约占押金 ' + pct + '%');
+
+  let st = '';
+  if (s.deposit === null){
+    st = '① 先在上面填写押金总额，就能算出预计能退多少押金。';
+  } else if (s.deposit <= 0){
+    st = '押金总额为 0，请确认是否填写正确。';
+  } else if (s.totalDed === 0){
+    st = '当前没有预估扣款，理论上可退全额 ' + money(s.deposit) + '，仍以双方现场交接签字为准。';
+  } else if (s.totalDed >= s.deposit){
+    st = '⚠ 预估扣款已达到或超过押金总额，建议逐项核对凭证和金额，能协商的尽量协商。';
+  } else {
+    st = '预计可退 ' + money(s.refund) + '（约 ' + Math.round(s.refund / s.deposit * 100) + '%）。建议导出交接记录，双方签字各留一份。';
+  }
+  document.getElementById('estStatus').textContent = st;
+}
+
+function buildExport(){
+  const s = stats();
+  const inf = state.info;
+  const L = [];
+  L.push('━━ 租房退租验房交接记录 ━━');
+  L.push('房源：' + (inf.community || '（未填）') + (inf.room ? ' ' + inf.room : ''));
+  L.push('退租日期：' + (inf.date || '（未填）') + '　房东/中介：' + (inf.landlord || '（未填）') + '　租客：' + (inf.tenant || '（未填）'));
+  L.push('押金总额：' + (s.deposit === null ? '（未填）' : money(s.deposit)));
+  L.push('验房进度：' + s.done + '/' + s.total + ' 项　发现问题：' + s.issues.length + ' 项　拍照留证：' + s.photoDone + '/' + s.issues.length);
+  L.push('');
+  L.push('【一、问题与扣款明细】');
+  if (!s.issues.length && !state.custom.length) L.push('（无）');
+  s.issues.forEach(function(x, i){
+    L.push((i + 1) + '. ' + x.zone + ' · ' + x.name + '｜预估扣款 ' + money(num(x.deduct)) + '｜' + (x.photo ? '已拍照' : '待拍照'));
+    L.push('   说明：' + (x.desc || '（未填写）'));
+  });
+  state.custom.forEach(function(c, i){
+    L.push('自定义' + (i + 1) + '. ' + c.name + '｜预估扣款 ' + money(num(c.amount)) + (c.desc ? '｜' + c.desc : ''));
+  });
+  L.push('');
+  L.push('【二、水电气读数】');
+  L.push('水表：' + (state.readings.water || '（未填）') + '　电表：' + (state.readings.elec || '（未填）') + '　燃气表：' + (state.readings.gas || '（未填）'));
+  L.push('');
+  L.push('【三、预计结算】');
+  L.push('预估扣款合计：' + money(s.totalDed));
+  L.push('押金总额：' + (s.deposit === null ? '（未填）' : money(s.deposit)));
+  L.push('预计可退押金：' + (s.refund === null ? '（待填押金）' : money(s.refund)));
+  if (state.note){
+    L.push('');
+    L.push('【四、备注】');
+    L.push(state.note);
+  }
+  L.push('');
+  L.push('【双方确认】');
+  L.push('房东/中介签字：____________　日期：____________');
+  L.push('租客签字：____________　日期：____________');
+  L.push('');
+  L.push('—— 本记录由 豆包工作 生成，扣款金额为协商参考，以双方凭证为准 ——');
+  return L.join('\n');
+}
+
+function renderExport(){
+  document.getElementById('exportText').value = buildExport();
+}
+
+function renderAll(){
+  renderKPI();
+  renderItems();
+  renderPhotos();
+  renderEstimate();
+  renderExport();
+}
+
+function syncInputs(){
+  const map = { fCommunity:'community', fRoom:'room', fDate:'date', fDeposit:'deposit', fLandlord:'landlord', fTenant:'tenant' };
+  Object.keys(map).forEach(function(id){
+    const el = document.getElementById(id);
+    if (el) el.value = state.info[map[id]] || '';
+  });
+  document.getElementById('fWater').value = state.readings.water || '';
+  document.getElementById('fElec').value = state.readings.elec || '';
+  document.getElementById('fGas').value = state.readings.gas || '';
+  document.getElementById('fNote').value = state.note || '';
+}
+
+/* ---------- actions ---------- */
+function fillDemo(){
+  state = defState();
+  state.seq = 1;
+  state.info = { community:'阳光城', room:'3 号楼 502', date:'2026-12-20', deposit:'3600', landlord:'王先生', tenant:'林小姐' };
+  ALL_ITEMS.forEach(function(it){ state.chk[it.id] = { status:'ok' }; });
+  state.chk.h1 = { status:'issue', desc:'电视背景墙有一处约 3cm 钉眼，墙角有轻微鞋印', deduct:'100', photo:true };
+  state.chk.k2 = { status:'issue', desc:'水槽下方接口有渗水痕迹，已接水测试并拍照', deduct:'60', photo:true };
+  state.chk.w1 = { status:'issue', desc:'马桶水箱按键回弹不灵，盖板有细微裂纹', deduct:'120', photo:false };
+  state.custom = [{ id:'c0', name:'保洁费', amount:'150', desc:'厨房油烟机重油污，按合同约定扣保洁费' }];
+  state.readings = { water:'1285', elec:'6432', gas:'356' };
+  state.note = '已与房东现场逐项核对，双方对上述扣款无异议。';
+  document.getElementById('cName').value = '';
+  document.getElementById('cAmount').value = '';
+  document.getElementById('cDesc').value = '';
+  save();
+  syncInputs();
+  renderAll();
+  toast('已填充示例数据：26 项已验 · 3 项问题 · 1 项自定义扣款 · 预计可退 ¥3170.00');
+}
+
+function resetAll(){
+  state = defState();
+  document.getElementById('cName').value = '';
+  document.getElementById('cAmount').value = '';
+  document.getElementById('cDesc').value = '';
+  save();
+  syncInputs();
+  renderAll();
+  toast('已清空全部记录');
+}
+
+function copyExport(){
+  const ta = document.getElementById('exportText');
+  ta.value = buildExport();
+  let ok = false;
+  try {
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    ok = document.execCommand('copy');
+  } catch(e){ ok = false; }
+  if (ok){
+    if (window.getSelection){ try { window.getSelection().removeAllRanges(); } catch(e){} }
+    toast('已复制交接记录，可直接粘贴发给房东');
+  } else if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(function(){
+      toast('已复制交接记录，可直接粘贴发给房东');
+    }, function(){
+      toast('复制失败，请点进文本框全选后手动复制');
+    });
+  } else {
+    toast('复制失败，请点进文本框全选后手动复制');
+  }
+}
+
+function downloadExport(){
+  const text = buildExport();
+  try {
+    const blob = new Blob([text], { type:'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const d = (state.info.date || '今日').replace(/-/g, '');
+    const room = (state.info.room || '').replace(/\s+/g, '');
+    a.href = url;
+    a.download = '退租验房交接记录_' + d + (room ? '_' + room : '') + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+    toast('已开始下载 TXT 交接记录');
+  } catch(e){
+    toast('当前环境不支持下载，请先用「复制交接记录」');
+  }
+}
+
+function init(){
+  syncInputs();
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
