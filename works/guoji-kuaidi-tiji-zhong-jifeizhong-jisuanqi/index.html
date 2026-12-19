@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>国际快递体积重与计费重计算器 · 豆包工作｜豆有绝活投稿作品</title>
+<style>
+:root{--o:#EA580C;--o2:#FDBA74;--deep:#7C2D12;--bg:#FFF7ED;--ink:#1C1917;--muted:#78716C;--line:#FED7AA;--card:#FFFFFF;--ok:#15803D;--warn:#B45309;--bad:#B91C1C;--r:18px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,#FFF7ED 0%,#FFEDD5 50%,#FFF7ED 100%);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
+button,input,select,textarea{font-family:inherit;font-size:14px}
+button{cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 18px 30px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--o);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+.pill{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.hero{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+.hcard{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px 28px;box-shadow:0 12px 30px rgba(234,88,12,.12);position:relative;overflow:hidden}
+.hcard:before{content:"";position:absolute;right:-50px;top:-50px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#FFEDD5 0%,rgba(255,237,213,0) 70%)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#fff;background:var(--o);padding:4px 12px;border-radius:999px}
+.badge.ghost{background:#FFEDD5;color:#9A3412;margin-left:6px}
+h1{font-size:29px;margin:14px 0 8px;letter-spacing:.3px;line-height:1.32}
+.hook{color:#57534E;font-size:14px;margin:0 0 14px;max-width:560px}
+.big{font-size:42px;font-weight:900;color:var(--deep);letter-spacing:.5px}
+.big small{font-size:20px;font-weight:800;color:#9A3412;margin-left:4px}
+.sub{color:var(--muted);font-size:13px;margin:4px 0 16px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:none;border-radius:11px;padding:10px 16px;font-weight:700;font-size:14px;background:#fff;color:var(--deep);border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#FFF7ED}
+.btn.demo{background:var(--o);border-color:var(--o);color:#fff}
+.btn.dark{background:var(--deep);border-color:var(--deep);color:#fff}
+.btn.ghost{background:transparent;border-color:var(--deep);color:var(--deep)}
+.side{background:linear-gradient(155deg,#7C2D12 0%,#431407 100%);border-radius:24px;padding:22px;color:#FFEDD5;position:relative;overflow:hidden}
+.side:after{content:"📦";position:absolute;right:-4px;bottom:-26px;font-size:120px;opacity:.10}
+.side h3{margin:0 0 4px;font-size:14px;color:#FDBA74;letter-spacing:.5px}
+.side .stitle{font-size:22px;font-weight:900;color:#fff;margin-bottom:10px}
+.side ul{list-style:none;padding:0;margin:0 0 14px}
+.side li{font-size:13px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.16);display:flex;gap:8px;align-items:flex-start;color:#FED7AA}
+.side li b{color:#fff}
+.side li i{font-style:normal;color:#FDBA74;flex:none;font-weight:800}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-size:12px;background:rgba(253,186,116,.16);color:#FED7AA;border:1px solid rgba(253,186,116,.4);border-radius:999px;padding:4px 10px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;border-left:5px solid var(--o)}
+.kpi.k2{border-left-color:#7C2D12}
+.kpi.k3{border-left-color:#F59E0B}
+.kpi.k4{border-left-color:#16A34A}
+.kpi .t{font-size:12px;color:var(--muted);font-weight:600}
+.kpi .v{font-size:24px;font-weight:900;color:var(--deep);line-height:1.3;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 24px;margin-top:16px;box-shadow:0 6px 18px rgba(234,88,12,.06)}
+.phead{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.num{width:30px;height:30px;border-radius:9px;background:var(--deep);color:#FDBA74;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.phead h2{font-size:18px;margin:0;font-weight:800}
+.phead .hint{margin-left:auto;color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:1px solid var(--line);background:#FFF7ED;border-radius:999px;padding:8px 14px;font-weight:700;color:#9A3412;font-size:13px}
+.tab.active{background:var(--deep);color:#FFEDD5;border-color:var(--deep)}
+.optrow{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;margin-bottom:10px}
+.optrow .ol{font-size:13px;font-weight:800;color:var(--deep)}
+.note{background:#FFF7ED;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:12.5px;color:#57534E;margin-top:4px}
+.note b{color:var(--deep)}
+.form{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr auto;gap:8px;align-items:end}
+.fld label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.inp{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14px;background:#fff;color:var(--ink)}
+.inp:focus{outline:none;border-color:var(--o)}
+.psum{font-size:12.5px;color:var(--muted);margin:10px 0 8px}
+.plist{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:1.25fr 1.3fr .7fr .75fr .8fr 74px 46px;gap:8px;align-items:center;background:#FFF7ED;border:1px solid var(--line);border-radius:13px;padding:10px 12px;font-size:13px}
+.prow.hd{background:#FFEDD5;font-weight:800;color:var(--deep);font-size:12px;padding:8px 12px}
+.prow .pn{font-weight:800;color:var(--deep);word-break:break-word}
+.prow .pd{color:#57534E;font-size:12.5px}
+.prow .pv{font-weight:700;color:#1C1917}
+.prow .pb{font-weight:900;color:var(--o);font-size:15px}
+.ptag{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;text-align:center;white-space:nowrap}
+.ptag.pao{background:#FFEDD5;color:#C2410C}
+.ptag.heavy{background:#DCFCE7;color:#166534}
+.ptag.even{background:#E0E7FF;color:#3730A3}
+.pdel{border:none;background:transparent;color:#A8A29E;font-size:12px;font-weight:700}
+.pdel:hover{color:var(--bad)}
+.empty{text-align:center;color:var(--muted);font-size:13px;background:#FFF7ED;border:1px dashed var(--line);border-radius:14px;padding:22px}
+.chs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ch{border:1px solid var(--line);border-radius:16px;padding:15px 15px 13px;background:#FFFBF7;position:relative}
+.ch.best{border:2px solid var(--o);background:#FFF7ED;box-shadow:0 8px 20px rgba(234,88,12,.14)}
+.ch .cn{font-size:13.5px;font-weight:800;color:var(--deep);min-height:38px}
+.ch .cc{font-size:24px;font-weight:900;color:#1C1917;margin:6px 0 2px}
+.ch.best .cc{color:var(--o)}
+.ch .cs{font-size:11.5px;color:var(--muted);line-height:1.5}
+.ch .ce{font-size:12px;color:#57534E;margin-top:8px;font-weight:700}
+.ch .ctag{position:absolute;right:10px;top:-10px;background:var(--o);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px}
+.chsnote{font-size:12px;color:var(--muted);margin-top:10px}
+.advice{display:grid;gap:8px}
+.adv-item{display:flex;gap:10px;background:#FFF7ED;border:1px solid var(--line);border-left:5px solid var(--o);border-radius:13px;padding:11px 14px;font-size:13px;color:#44403C}
+.adv-item b{color:var(--deep)}
+.adv-item.plain{border-left-color:#16A34A;background:#F0FDF4;border-color:#BBF7D0}
+.rep{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.75;background:#292524;color:#FFEDD5;border-radius:16px;padding:18px;max-height:430px;overflow:auto;margin:0}
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tip{background:#FFF7ED;border:1px solid var(--line);border-left:5px solid var(--o);border-radius:13px;padding:12px 14px;font-size:13px;color:#44403C}
+.tip b{display:block;color:var(--deep);font-size:14px;margin-bottom:2px}
+.foot{text-align:center;color:#9A3412;font-size:12.5px;margin-top:22px;padding-top:14px;border-top:1px dashed var(--o2)}
+.foot b{color:var(--deep)}
+#toastBox{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#431407;color:#FFEDD5;padding:11px 20px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;z-index:99;box-shadow:0 10px 24px rgba(0,0,0,.25);max-width:88vw;text-align:center}
+#toastBox.show{opacity:1}
+@media(max-width:960px){.hero{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr 1fr}.chs{grid-template-columns:1fr 1fr}.tips{grid-template-columns:1fr}.prow{grid-template-columns:1fr 1fr 1fr;font-size:12px}.prow.hd{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><span class="logo">📦</span><span>国际快递体积重与计费重计算器</span></div>
+    <div class="pill">🔒 数据只保存在本机浏览器 · 不上传服务器</div>
+  </div>
+
+  <div class="hero">
+    <div class="hcard">
+      <span class="badge">豆包工作 · 跨境发货核算</span><span class="badge ghost">告别泡货刺客 · 发货前先算清</span>
+      <h1>一箱泡泡纸发出去，<br>运费按体积重翻了三倍？</h1>
+      <p class="hook">填长宽高和实重，自动算出体积重、计费重、泡货还是重货，再对比 4 条渠道的运费——发货前就知道该不该压缩体积。</p>
+      <div class="big" id="heroBig">0 <small>kg</small></div>
+      <div class="sub" id="heroSub">0 件包裹 · 实重 0 kg · 体积重 0 kg · 最省：—</div>
+      <div class="btns">
+        <button class="btn demo" id="btnDemo">✨ 填充示例</button>
+        <button class="btn" id="btnReset">↺ 恢复默认</button>
+        <button class="btn ghost" id="btnCopy">📋 复制测算</button>
+        <button class="btn dark" id="btnExport">⬇ 导出测算 txt</button>
+      </div>
+    </div>
+    <div class="side">
+      <h3>货代不会主动告诉你的 3 件事</h3>
+      <div class="stitle">计费重，取大的那个</div>
+      <ul>
+        <li><i>1</i><span><b>体积重 = 长 × 宽 × 高 ÷ 系数</b>：商业快递常见 5000，邮政类常见 6000，以货代合同为准。</span></li>
+        <li><i>2</i><span><b>计费重 = max(实重, 体积重)</b>：泡泡纸、抱枕、玩偶按体积重收费，衣服手机壳最容易中招。</span></li>
+        <li><i>3</i><span><b>0.51 kg 按 1 kg 算</b>：按 0.5 kg 进位时，多出来的几十克也要多付半公斤的钱。</span></li>
+      </ul>
+      <div class="tags" id="sideTags"><span class="tag">先量三边</span><span class="tag">压缩体积</span><span class="tag">对比渠道</span></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="t">计费重合计</div><div class="v" id="kBill">0 kg</div><div class="s" id="kBillS">按 5000 系数 · 按 0.5 kg 进位</div></div>
+    <div class="kpi k2"><div class="t">实重合计</div><div class="v" id="kReal">0 kg</div><div class="s" id="kRealS">0 件包裹 · 实重相加</div></div>
+    <div class="kpi k3"><div class="t">体积重合计</div><div class="v" id="kVol">0 kg</div><div class="s" id="kVolS">泡货 0 件 · 重货 0 件</div></div>
+    <div class="kpi k4"><div class="t">建议最省渠道</div><div class="v" id="kBest">—</div><div class="s" id="kBestS">加入包裹后对比 4 条渠道</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><span class="num">01</span><h2>测算口径：系数和进位规则</h2><span class="hint">改口径，下面的包裹会自动按新口径重算</span></div>
+    <div class="optrow"><div class="ol">体积重系数</div><div class="tabs" id="divTabs"></div></div>
+    <div class="optrow"><div class="ol">计费重进位</div><div class="tabs" id="stepTabs"></div></div>
+    <div class="note" id="divNote"></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><span class="num">02</span><h2>加入包裹：长 × 宽 × 高 + 实重</h2><span class="hint">三边按箱子最凸出处量，单位 cm；实重单位 kg</span></div>
+    <div class="form">
+      <div class="fld"><label>包裹名（选填，最多 12 字）</label><input class="inp" type="text" id="pName" maxlength="12" placeholder="比如：手机壳 20 个"></div>
+      <div class="fld"><label>长（cm）</label><input class="inp" type="text" id="pL" placeholder="40"></div>
+      <div class="fld"><label>宽（cm）</label><input class="inp" type="text" id="pW" placeholder="30"></div>
+      <div class="fld"><label>高（cm）</label><input class="inp" type="text" id="pH" placeholder="30"></div>
+      <div class="fld"><label>实重（kg）</label><input class="inp" type="text" id="pKg" placeholder="1.2"></div>
+      <div class="fld"><button class="btn demo" id="btnAddPkg" style="width:100%;justify-content:center">＋ 加入包裹</button></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><span class="num">03</span><h2>包裹清单 · 实重 vs 体积重</h2><span class="hint">每件包裹单独算体积重，再汇总</span></div>
+    <div class="psum" id="pkgSum"></div>
+    <div class="plist" id="pkgList"></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><span class="num">04</span><h2>4 条渠道运费对比</h2><span class="hint">运费 = 票数 × 首票费 + 计费重合计 × 单价</span></div>
+    <div class="chs" id="chList"></div>
+    <div class="chsnote" id="chNote"></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><span class="num">05</span><h2>省运费建议：泡货怎么压</h2></div>
+    <div class="advice" id="adviceBox"></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><span class="num">06</span><h2>发货前 6 个提醒</h2></div>
+    <div class="tips" id="tipsBox"></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><span class="num">07</span><h2>运费测算预览（可直接发给货代 / 同事）</h2></div>
+    <pre class="rep" id="reportBox"></pre>
+  </div>
+
+  <div class="foot">本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</div>
+</div>
+<div id="toastBox"></div>
+<script>
+'use strict';
+var LS_KEY = 'w173_guoji_kuaidi_tiji_zhong_jifeizhong_jisuanqi_v1';
+function pad2(n){ return (n<10?'0':'')+n; }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function round2(n){ return Math.round((Number(n)+Number.EPSILON)*100)/100; }
+function fnum(n){ var r=round2(n); return String(r); }
+function f1(n){ var r=Math.round(Number(n)*10)/10; return String(r); }
+function fmt(n){ return String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function fmtMoney(n){ var v=round2(n); var neg=v<0; v=Math.abs(v); var s=v.toFixed(2); var p=s.split('.'); return (neg?'-':'')+'¥'+p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')+'.'+p[1]; }
+var TODAY = todayStr();
+
+var DIVS = {
+ '5000':{ v:5000, label:'5000 · 商业快递 / 多数空运', note:'5000 是 DHL、FedEx、UPS 和多数空运专线的常见口径：长 × 宽 × 高（cm）÷ 5000 = 体积重（kg）。', short:'5000' },
+ '6000':{ v:6000, label:'6000 · 邮政 / 邮政类专线', note:'6000 是邮政小包、邮政挂号、部分邮政类专线的常见口径：长 × 宽 × 高（cm）÷ 6000 = 体积重（kg）。', short:'6000' },
+ '4000':{ v:4000, label:'4000 · 港澳台 / 特定敏感线', note:'4000 按体积算得最狠，常见于个别港澳台线路或特定敏感货渠道：长 × 宽 × 高（cm）÷ 4000 = 体积重（kg）。' , short:'4000' }
+};
+var DIV_KEYS = ['5000','6000','4000'];
+var STEPS = {
+ half:{ v:0.5, label:'按 0.5 kg 进位', tail:'不足 0.5 kg 按 0.5 kg 计（如 2.6 kg 按 3 kg）' },
+ one:{ v:1, label:'按 1 kg 进位', tail:'不足 1 kg 按 1 kg 计（如 2.6 kg 按 3 kg，0.3 kg 按 1 kg）' }
+};
+var STEP_KEYS = ['half','one'];
+
+var CHANNELS = [
+ { id:'post', name:'邮政小包挂号', base:16, price:78, eta:'15–30 天', desc:'最稳但最慢，带追踪号，适合不急的轻小件' },
+ { id:'line', name:'专线小包（美 / 欧）', base:18, price:62, eta:'7–12 天', desc:'性价比均衡，带电带磁多数可走' },
+ { id:'express', name:'商业快递（DHL / FedEx）', base:45, price:185, eta:'3–5 天', desc:'最快，贵，急件和样品才选' },
+ { id:'saver', name:'特惠经济线', base:12, price:49, eta:'12–20 天', desc:'单价最低，首票费也低，适合不赶时间的普货' }
+];
+
+var TIPS = [
+ { t:'计费重取大：实重和体积重哪个大按哪个算', d:'泡泡纸、假发、玩偶、抱枕最容易被体积重刺客；一票里多件小货合箱，往往比分成多票划算。' },
+ { t:'自己先量三边', d:'按箱子最凸出处量长宽高，别按纸箱标的尺寸；差 2 cm，体积重就可能多 0.5 kg。' },
+ { t:'压缩体积最省钱', d:'衣服、手机壳用真空袋或小一号纸箱，体积降 30%，往往直接省一档计费重。' },
+ { t:'留意进位规则', d:'按 0.5 kg 进位时 0.51 kg 会按 1 kg 算；凑单加一两件或减一两件，有时反而更便宜。' },
+ { t:'首票费 + 单价一起看', d:'单价低的渠道首票费不一定低；只有 1 票时别只看单价，按合计对比才准。' },
+ { t:'报价问清附加费', d:'燃油、偏远、超长超重、旺季附加费都可能另算，发货前让货代书面确认。' }
+];
+
+function defaultState(){ return { v:1, div:'5000', step:'half', packages:[], pseq:0 }; }
+var ST;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){} }
+function load(){ try{ var r=localStorage.getItem(LS_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
+function parseNum(s){ s=String(s==null?'':s).trim(); if(!/^\d+(\.\d+)?$/.test(s)) return NaN; return Number(s); }
+
+function normalize(){
+ if(!ST || typeof ST!=='object' || ST.v!==1){ ST = defaultState(); return; }
+ var out = defaultState();
+ if(DIVS[ST.div]) out.div = ST.div;
+ if(STEPS[ST.step]) out.step = ST.step;
+ var maxSeq = 0;
+ if(Array.isArray(ST.packages)){
+   ST.packages.forEach(function(p){
+     if(!p || typeof p!=='object') return;
+     if(out.packages.length>=40) return;
+     var L=Number(p.L), W=Number(p.W), H=Number(p.H), kg=Number(p.kg);
+     if(!(L>0 && L<=300) || !(W>0 && W<=300) || !(H>0 && H<=300) || !(kg>0 && kg<=100)) return;
+     L=round2(L); W=round2(W); H=round2(H); kg=round2(kg);
+     var id=String(p.id||''); var m=/^p(\d+)$/.exec(id); var num=m?Number(m[1]):0;
+     if(!num || out.packages.some(function(x){return x.id===id;})){ maxSeq++; num=maxSeq; id='p'+num; }
+     if(num>maxSeq) maxSeq=num;
+     var name=String(p.name==null?'':p.name).trim().slice(0,12);
+     out.packages.push({ id:id, name:name, L:L, W:W, H:H, kg:kg });
+   });
+ }
+ out.packages.forEach(function(p,i){
+   if(!p.name){ p.name='包裹 '+(i+1); }
+ });
+ var seq = Number(ST.pseq); if(!(seq>=0) || Math.floor(seq)!==seq) seq=0;
+ out.pseq = Math.max(seq, maxSeq);
+ ST = out;
+}
+function chOf(id){ for(var i=0;i<CHANNELS.length;i++){ if(CHANNELS[i].id===id) return CHANNELS[i]; } return null; }
+function toast(msg){ var t=document.getElementById('toastBox'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+function legacyCopy(text){ try{ var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select(); var ok=document.execCommand('copy'); document.body.removeChild(ta); return !!ok; }catch(e){ return false; } }
+function copyText(text, okMsg, failMsg){
+ if(navigator.clipboard && navigator.clipboard.writeText){
+   var settled=false;
+   navigator.clipboard.writeText(text).then(function(){ settled=true; toast(okMsg); }, function(){ settled=true; toast(legacyCopy(text)?okMsg:failMsg); });
+   setTimeout(function(){ if(!settled){ toast(legacyCopy(text)?okMsg:failMsg); } }, 1200);
+ } else { toast(legacyCopy(text)?okMsg:failMsg); }
+}
+function downloadText(name, text){
+ var blob = new Blob([text], { type:'text/plain;charset=utf-8' });
+ var url = URL.createObjectURL(blob);
+ var a = document.createElement('a'); a.href = url; a.download = name;
+ document.body.appendChild(a); a.click(); document.body.removeChild(a);
+ setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
+}
+
+function pkgCalc(p){
+ var div = DIVS[ST.div].v; var step = STEPS[ST.step].v;
+ var volV = round2(p.L * p.W * p.H);
+ var vol = volV / div;
+ var raw = Math.max(p.kg, vol);
+ var bill = Math.round(Math.ceil(raw / step - 1e-9) * step * 100) / 100;
+ var type = vol > p.kg + 1e-9 ? 'pao' : (p.kg > vol + 1e-9 ? 'heavy' : 'even');
+ return { p:p, volV:volV, vol:vol, bill:bill, type:type, realBill: Math.round(Math.ceil(p.kg / step - 1e-9) * step * 100) / 100 };
+}
+function typeLabel(t){ return t==='pao' ? '泡货' : (t==='heavy' ? '重货' : '平衡'); }
+function totals(){
+ var rows = ST.packages.map(pkgCalc);
+ var bill=0, real=0, vol=0, pao=0, heavy=0, even=0;
+ rows.forEach(function(r){ bill+=r.bill; real+=r.p.kg; vol+=r.vol; if(r.type==='pao') pao++; else if(r.type==='heavy') heavy++; else even++; });
+ return { rows:rows, n:rows.length, bill:round2(bill), real:round2(real), vol:round2(vol), pao:pao, heavy:heavy, even:even };
+}
+function channelCosts(t){
+ var list = CHANNELS.map(function(ch){
+   var cost = t.n ? round2(t.n * ch.base + t.bill * ch.price) : 0;
+   return { ch:ch, cost:cost, perKg: (t.bill>0 ? round2(cost / t.bill) : 0) };
+ });
+ var sorted = list.slice().sort(function(a,b){ return a.cost - b.cost; });
+ return { list:list, sorted:sorted, best: (t.n ? sorted[0] : null), worst: (t.n ? sorted[sorted.length-1] : null) };
+}
+
+function renderHero(){
+ var t = totals(); var cc = channelCosts(t);
+ document.getElementById('heroBig').innerHTML = fnum(t.bill)+' <small>kg</small>';
+ document.getElementById('heroSub').textContent = t.n ? (t.n+' 件包裹 · 实重 '+fnum(t.real)+' kg · 体积重 '+fnum(t.vol)+' kg · 最省：'+cc.best.ch.name+' '+fmtMoney(cc.best.cost)) : '0 件包裹 · 实重 0 kg · 体积重 0 kg · 最省：—';
+ document.getElementById('kBill').textContent = fnum(t.bill)+' kg';
+ document.getElementById('kBillS').textContent = '按 '+DIVS[ST.div].short+' 系数 · '+STEPS[ST.step].label;
+ document.getElementById('kReal').textContent = fnum(t.real)+' kg';
+ document.getElementById('kRealS').textContent = t.n+' 件包裹 · 实重相加';
+ document.getElementById('kVol').textContent = fnum(t.vol)+' kg';
+ document.getElementById('kVolS').textContent = '泡货 '+t.pao+' 件 · 重货 '+t.heavy+' 件';
+ document.getElementById('kBest').textContent = cc.best ? cc.best.ch.name : '—';
+ document.getElementById('kBestS').textContent = cc.best ? (fmtMoney(cc.best.cost)+' · 时效 '+cc.best.ch.eta) : '加入包裹后对比 4 条渠道';
+ var tags = ['<span class="tag">系数 '+DIVS[ST.div].short+'</span>','<span class="tag">'+STEPS[ST.step].label+'</span>'];
+ if(t.pao) tags.push('<span class="tag">泡货 '+t.pao+' 件</span>');
+ if(t.n) tags.push('<span class="tag">最省 '+fmtMoney(cc.best.cost)+'</span>');
+ document.getElementById('sideTags').innerHTML = tags.join('');
+}
+function renderConfig(){
+ document.getElementById('divTabs').innerHTML = DIV_KEYS.map(function(k){ return '<button class="tab'+(k===ST.div?' active':'')+'" id="btnDiv_'+k+'" data-div="'+k+'">'+esc(DIVS[k].label)+'</button>'; }).join('');
+ document.getElementById('stepTabs').innerHTML = STEP_KEYS.map(function(k){ return '<button class="tab'+(k===ST.step?' active':'')+'" id="btnStep_'+k+'" data-step="'+k+'">'+esc(STEPS[k].label)+'</button>'; }).join('');
+ document.getElementById('divNote').innerHTML = '<b>当前：</b>'+esc(DIVS[ST.div].note)+' <b>进位：</b>'+esc(STEPS[ST.step].tail)+'。';
+}
+function renderPackages(){
+ var t = totals();
+ document.getElementById('pkgSum').textContent = t.n ? ('共 '+t.n+' 件：实重 '+fnum(t.real)+' kg → 计费重 '+fnum(t.bill)+' kg（泡货 '+t.pao+' 件 · 重货 '+t.heavy+' 件）') : '还没有包裹 · 在上面填长宽高和实重，点「加入包裹」';
+ var box = document.getElementById('pkgList');
+ if(!t.n){ box.innerHTML = '<div class="empty">📦 还没有包裹 · 先加入 1 件试试，或点顶部「填充示例」看看 3 件包裹怎么比价</div>'; return; }
+ var html = '<div class="prow hd"><span>包裹</span><span>尺寸 / 体积</span><span>实重</span><span>体积重</span><span>计费重</span><span>类型</span><span></span></div>';
+ html += t.rows.map(function(r){ var p=r.p;
+   return '<div class="prow" id="pkg_'+p.id+'"><span class="pn">'+esc(p.name)+'</span><span class="pd">'+fnum(p.L)+'×'+fnum(p.W)+'×'+fnum(p.H)+' cm · '+fmt(r.volV)+' cm³</span><span class="pv">'+fnum(p.kg)+' kg</span><span class="pv">'+fnum(r.vol)+' kg</span><span class="pb">'+fnum(r.bill)+' kg</span><span class="ptag '+r.type+'">'+typeLabel(r.type)+'</span><button class="pdel" id="btnDelPkg_'+p.id+'" data-p="'+p.id+'">删除</button></div>';
+ }).join('');
+ box.innerHTML = html;
+}
+function renderChannels(){
+ var t = totals(); var cc = channelCosts(t);
+ document.getElementById('chList').innerHTML = cc.sorted.map(function(x){
+   var best = cc.best && cc.best.ch.id===x.ch.id;
+   return '<div class="ch'+(best?' best':'')+'" id="ch_'+x.ch.id+'">'+(best?'<span class="ctag">⭐ 最省</span>':'')+
+     '<div class="cn">'+esc(x.ch.name)+'</div>'+
+     '<div class="cc" id="chCost_'+x.ch.id+'">'+(t.n?fmtMoney(x.cost):'¥—')+'</div>'+
+     '<div class="cs">'+(t.n? (t.n+' 票 × 首票 '+x.ch.base+' 元 + '+fnum(t.bill)+' kg × '+x.ch.price+' 元/kg · 折合 '+fmtMoney(x.perKg)+'/kg') : '加入包裹后计算')+'</div>'+
+     '<div class="ce">⏱ 时效 '+x.ch.eta+'</div>'+
+     '<div class="cs" style="margin-top:4px">'+esc(x.ch.desc)+'</div>'+
+   '</div>';
+ }).join('');
+ document.getElementById('chNote').textContent = t.n ? ('按合计计费重 '+fnum(t.bill)+' kg 估算；最省与最贵相差 '+fmtMoney(cc.worst.cost-cc.best.cost)+'。以上不含燃油附加费、偏远费、旺季附加费，以货代最终报价为准。') : '加入包裹后自动对比 4 条渠道。运费 = 票数 × 首票费 + 计费重合计 × 单价。';
+}
+function adviceList(){
+ var t = totals();
+ var out = [];
+ var cc = channelCosts(t);
+ if(!t.n){ out.push({ plain:true, html:'📦 还没有包裹 · 加入包裹后这里会逐件告诉你：哪些是泡货、体积压到多少能省多少钱。' }); return out; }
+ var anyPao = false;
+ t.rows.forEach(function(r){ if(r.type!=='pao') return; anyPao = true;
+   var div = DIVS[ST.div].v; var target = r.p.kg * div;
+   var ratio = Math.round(target / r.volV * 100);
+   var saveKg = round2(r.bill - r.realBill);
+   var saveMoney = round2(saveKg * cc.best.ch.price);
+   var times = f1(r.vol / r.p.kg);
+   out.push({ plain:false, html:'<span>📦</span><span><b>'+esc(r.p.name)+'</b>：体积重 '+fnum(r.vol)+' kg / 实重 '+fnum(r.p.kg)+' kg（体积重是实重的 '+times+' 倍）→ 把体积压到约 '+fmt(target)+' cm³（原体积的 '+ratio+'%）就能按 '+fnum(r.realBill)+' kg 计费，按最省渠道「'+esc(cc.best.ch.name)+'」约省 '+fmtMoney(saveMoney)+'（省 '+fnum(saveKg)+' kg 计费重）</span>' });
+ });
+ if(!anyPao){ out.push({ plain:true, html:'✅ 没有泡货 · '+t.n+' 件包裹全部按实重计费，体积不用再压，换个更小的箱子也省不了计费重。' }); }
+ else if(t.heavy+ (t.even||0) > 0){ out.push({ plain:true, html:'✅ 其余 '+(t.n-t.pao)+' 件按实重计费（重货 '+t.heavy+' 件'+(t.even?(' · 平衡 '+t.even+' 件'):'')+'），体积不用再压。' }); }
+ return out;
+}
+function renderAdvice(){
+ var items = adviceList();
+ document.getElementById('adviceBox').innerHTML = items.map(function(it){ return '<div class="adv-item'+(it.plain?' plain':'')+'">'+it.html+'</div>'; }).join('');
+}
+function renderStatic(){
+ document.getElementById('tipsBox').innerHTML = TIPS.map(function(t,i){ return '<div class="tip" id="tip_'+i+'"><b>'+'①②③④⑤⑥'.charAt(i)+' '+esc(t.t)+'</b>'+esc(t.d)+'</div>'; }).join('');
+}
+function buildReport(){
+ var t = totals(); var cc = channelCosts(t);
+ var L = [];
+ L.push('📦 国际快递体积重与计费重测算（豆包工作）');
+ L.push('生成日期：'+TODAY);
+ L.push('');
+ L.push('■ 一、测算口径');
+ L.push('· 体积系数：'+DIVS[ST.div].short+'（长×宽×高 cm ÷ '+DIVS[ST.div].short+' = 体积重 kg）');
+ L.push('· 进位规则：'+STEPS[ST.step].label+'，'+STEPS[ST.step].tail);
+ L.push('· 计费重 = max(实重, 体积重) 进位后取大值');
+ L.push('');
+ L.push('■ 二、包裹明细（'+t.n+' 件 · 合计计费重 '+fnum(t.bill)+' kg）');
+ if(t.n){
+   t.rows.forEach(function(r){ var p=r.p;
+     L.push('· '+p.name+'：'+fnum(p.L)+'×'+fnum(p.W)+'×'+fnum(p.H)+' cm · 体积 '+fmt(r.volV)+' cm³ · 实重 '+fnum(p.kg)+' kg · 体积重 '+fnum(r.vol)+' kg · 计费重 '+fnum(r.bill)+' kg · '+typeLabel(r.type));
+   });
+   L.push('· 合计：实重 '+fnum(t.real)+' kg · 体积重 '+fnum(t.vol)+' kg · 计费重 '+fnum(t.bill)+' kg（泡货 '+t.pao+' 件 / 重货 '+t.heavy+' 件'+(t.even?(' / 平衡 '+t.even+' 件'):'')+'）');
+ } else {
+   L.push('· 暂无包裹');
+ }
+ L.push('');
+ L.push('■ 三、渠道运费对比（按合计计费重 '+fnum(t.bill)+' kg · '+t.n+' 票包裹）');
+ if(t.n){
+   cc.sorted.forEach(function(x){
+     L.push('· '+x.ch.name+'：'+fmtMoney(x.cost)+'（'+t.n+' 票 × 首票 '+x.ch.base+' 元 + '+fnum(t.bill)+' kg × '+x.ch.price+' 元/kg）· 时效 '+x.ch.eta+(cc.best.ch.id===x.ch.id?' ⭐ 最省':''));
+   });
+   L.push('· 以上为估算，不含燃油附加费、偏远费、旺季附加费，以货代最终报价为准');
+ } else {
+   L.push('· 暂未加入包裹 · 加入后自动对比 '+CHANNELS.length+' 条渠道');
+ }
+ L.push('');
+ L.push('■ 四、省运费建议');
+ if(!t.n){ L.push('· 暂无包裹'); }
+ else {
+   var anyPao=false;
+   t.rows.forEach(function(r){ if(r.type!=='pao') return; anyPao=true;
+     var div=DIVS[ST.div].v; var target=r.p.kg*div; var ratio=Math.round(target/r.volV*100);
+     var saveKg=round2(r.bill-r.realBill); var saveMoney=round2(saveKg*cc.best.ch.price);
+     L.push('· '+r.p.name+'：体积重 '+fnum(r.vol)+' kg / 实重 '+fnum(r.p.kg)+' kg（体积重是实重的 '+f1(r.vol/r.p.kg)+' 倍）→ 压到 '+fmt(target)+' cm³（原体积的 '+ratio+'%）就能按 '+fnum(r.realBill)+' kg 计费，按最省渠道「'+cc.best.ch.name+'」约省 '+fmtMoney(saveMoney)+'（省 '+fnum(saveKg)+' kg 计费重）');
+   });
+   if(!anyPao) L.push('· 没有泡货 · 全部按实重计费，体积不用再压');
+ }
+ L.push('');
+ L.push('■ 五、常见体积系数怎么分');
+ L.push('· 5000：商业快递（DHL / FedEx / UPS）和多数空运专线');
+ L.push('· 6000：邮政小包、邮政挂号、部分邮政类专线');
+ L.push('· 4000：个别港澳台或特定敏感线，一定以货代合同为准');
+ L.push('');
+ L.push('■ 六、发货前 6 个提醒');
+ TIPS.forEach(function(tip,i){ L.push('①②③④⑤⑥'.charAt(i)+' '+tip.t+'：'+tip.d); });
+ L.push('');
+ L.push('——————');
+ L.push('本测算由 豆包工作 生成 · 豆有绝活投稿作品');
+ return L.join('\n');
+}
+function renderReport(){ document.getElementById('reportBox').textContent = buildReport(); }
+function renderAll(){ renderHero(); renderConfig(); renderPackages(); renderChannels(); renderAdvice(); renderStatic(); renderReport(); }
+
+function setDiv(k){ if(!DIVS[k]) return; ST.div=k; save(); renderAll(); }
+function setStep(k){ if(!STEPS[k]) return; ST.step=k; save(); renderAll(); }
+function addPkg(){
+ var nameEl=document.getElementById('pName'); var LEl=document.getElementById('pL'); var WEl=document.getElementById('pW'); var HEl=document.getElementById('pH'); var KEl=document.getElementById('pKg');
+ var L=parseNum(LEl.value), W=parseNum(WEl.value), H=parseNum(HEl.value), kg=parseNum(KEl.value);
+ if(!(L>=0.1 && L<=300) || !(W>=0.1 && W<=300) || !(H>=0.1 && H<=300)){ toast('长 / 宽 / 高请填 0.1–300 之间的数字（cm）'); return; }
+ if(!(kg>=0.01 && kg<=100)){ toast('实重请填 0.01–100 之间的数字（kg）'); return; }
+ if(ST.packages.length>=40){ toast('最多 40 件包裹，再多请分批发货核算'); return; }
+ ST.pseq = (ST.pseq||0)+1;
+ var id='p'+ST.pseq;
+ var name = nameEl.value.trim().slice(0,12) || ('包裹 '+(ST.packages.length+1));
+ var p = { id:id, name:name, L:round2(L), W:round2(W), H:round2(H), kg:round2(kg) };
+ ST.packages.push(p);
+ var r = pkgCalc(p);
+ nameEl.value=''; LEl.value=''; WEl.value=''; HEl.value=''; KEl.value='';
+ toast('已加入包裹「'+p.name+'」· 计费重 '+fnum(r.bill)+' kg（'+typeLabel(r.type)+'）');
+ save(); renderAll();
+}
+function delPkg(id){
+ var i=-1; for(var k=0;k<ST.packages.length;k++){ if(ST.packages[k].id===id) i=k; }
+ if(i<0) return;
+ var p = ST.packages.splice(i,1)[0];
+ toast('已删除包裹「'+p.name+'」');
+ save(); renderAll();
+}
+function fillDemo(){
+ ST = { v:1, div:'6000', step:'half', pseq:3, packages:[
+   { id:'p1', name:'泡泡纸手机壳', L:40, W:30, H:30, kg:1.2 },
+   { id:'p2', name:'蓝牙音箱', L:25, W:20, H:12, kg:2.6 },
+   { id:'p3', name:'数据线 3 条', L:18, W:12, H:4, kg:0.3 }
+ ] };
+ document.getElementById('pName').value=''; document.getElementById('pL').value=''; document.getElementById('pW').value=''; document.getElementById('pH').value=''; document.getElementById('pKg').value='';
+ save(); renderAll();
+ toast('已填充示例：3 件包裹 · 计费重 9.5 kg · 最省 特惠经济线 ¥501.50');
+}
+function resetAll(){
+ ST = defaultState();
+ document.getElementById('pName').value=''; document.getElementById('pL').value=''; document.getElementById('pW').value=''; document.getElementById('pH').value=''; document.getElementById('pKg').value='';
+ save(); renderAll();
+ toast('已恢复默认：系数 5000 · 0.5 kg 进位 · 0 件包裹');
+}
+function exportReport(){
+ var t = totals(); var cc = channelCosts(t);
+ downloadText('国际快递运费测算_'+TODAY+'.txt', buildReport());
+ toast('已导出运费测算 txt（'+t.n+' 件包裹'+(t.n?(' · 计费重 '+fnum(t.bill)+' kg · 最省 '+fmtMoney(cc.best.cost)):'')+'）');
+}
+
+document.addEventListener('click', function(ev){
+ var t = ev.target;
+ while(t && t!==document.body){
+   if(t.id && t.id.indexOf('btnDiv_')===0){ setDiv(t.id.slice(7)); return; }
+   if(t.id && t.id.indexOf('btnStep_')===0){ setStep(t.id.slice(8)); return; }
+   if(t.id && t.id.indexOf('btnDelPkg_')===0){ delPkg(t.id.slice(10)); return; }
+   if(t.id==='btnAddPkg'){ ev.preventDefault(); addPkg(); return; }
+   if(t.id==='btnDemo'){ fillDemo(); return; }
+   if(t.id==='btnReset'){ resetAll(); return; }
+   if(t.id==='btnCopy'){ copyText(buildReport(), '运费测算已复制 ✓ 可直接粘贴到微信发给货代或同事', '复制失败，请改用「导出运费测算 txt」'); return; }
+   if(t.id==='btnExport'){ exportReport(); return; }
+   t = t.parentNode;
+ }
+});
+
+function init(){
+ ST = load();
+ normalize();
+ save();
+ renderAll();
+}
+init();
+</script>
+</body>
+</html>
