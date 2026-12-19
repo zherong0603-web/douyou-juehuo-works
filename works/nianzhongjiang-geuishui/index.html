@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>年终奖到手计算器 · 单独计税还是并入综合所得（豆有绝活）</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --green:#0B8A5F;
+    --green2:#12A873;
+    --mint:#EAF8F0;
+    --mint2:#D5F1E3;
+    --ink:#123528;
+    --muted:#5D7A6D;
+    --gold:#FFD447;
+    --gold2:#FFB800;
+    --red:#F0564A;
+    --coral:#FF8A65;
+    --amber:#F5A623;
+    --cash:#16C172;
+    --line:#CDEBDD;
+  }
+  html,body{min-height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;
+    color:var(--ink);line-height:1.5;
+    background-color:var(--mint);
+    background-image:radial-gradient(rgba(11,138,95,.10) 1.6px,transparent 1.6px);
+    background-size:24px 24px;
+    padding:22px 18px 40px;
+  }
+  .wrap{max-width:1320px;margin:0 auto}
+  .card{
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:26px;
+    box-shadow:0 12px 28px rgba(11,138,95,.10);
+    padding:20px 22px;
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    position:relative;overflow:hidden;
+    display:flex;justify-content:space-between;align-items:center;gap:20px;
+    background:linear-gradient(120deg,#0A7C56 0%,#0E9A68 55%,#16B37D 100%);
+    color:#fff;border-radius:30px;padding:22px 30px;margin-bottom:20px;
+    box-shadow:0 14px 30px rgba(11,138,95,.28);
+  }
+  .hero::before{
+    content:"¥";position:absolute;right:300px;top:-46px;font-size:230px;font-weight:900;
+    color:rgba(255,255,255,.08);line-height:1;pointer-events:none;
+  }
+  .hero::after{
+    content:"";position:absolute;right:-60px;bottom:-90px;width:240px;height:240px;border-radius:50%;
+    border:26px dashed rgba(255,255,255,.10);pointer-events:none;
+  }
+  .kicker{
+    display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+    color:#E9FFF5;font-size:12px;font-weight:800;letter-spacing:2px;
+    padding:3px 12px;border-radius:999px;margin-bottom:8px;
+  }
+  h1{font-size:40px;font-weight:900;letter-spacing:1.5px;line-height:1.15}
+  h1 span{
+    display:inline-block;background:var(--gold);color:#3A2A00;
+    padding:0 14px;margin-left:6px;border-radius:14px;transform:rotate(-1.5deg);
+    box-shadow:0 4px 0 rgba(0,0,0,.18);
+  }
+  .sub{font-size:14px;font-weight:600;margin-top:9px;max-width:780px;color:#E4FBF0}
+  .hero-r{display:flex;flex-direction:column;gap:10px;flex:0 0 auto;z-index:1}
+  .btn{
+    font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;border-radius:16px;
+    padding:11px 20px;border:none;cursor:pointer;white-space:nowrap;
+    transition:transform .08s,box-shadow .08s;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(2px)}
+  .btn-gold{background:var(--gold);color:#3A2A00;box-shadow:0 5px 0 #C99700;font-size:18px;padding:13px 24px}
+  .btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);box-shadow:none}
+  .btn-ghost:hover{background:rgba(255,255,255,.24)}
+  .btn-green{background:var(--green);color:#fff;box-shadow:0 4px 0 #06603F}
+
+  /* ============ STAGE ============ */
+  .stage{display:grid;grid-template-columns:470px 1fr;gap:20px;align-items:start}
+  .rightcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+  .sec-title{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900;margin-bottom:12px;color:var(--ink)}
+  .secno{
+    display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;
+    background:var(--green);color:#fff;border-radius:10px;font-size:15px;font-weight:900;flex:0 0 auto;
+  }
+  .sec-sub{font-size:12.5px;font-weight:700;color:var(--muted);margin-left:auto}
+
+  /* ============ INPUTS ============ */
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  .fl{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:10px}
+  .fl label{font-size:14px;font-weight:900}
+  .fl .unit{font-size:12px;color:var(--muted);font-weight:700;margin-left:4px}
+  .fv{display:flex;align-items:center;gap:4px;background:var(--mint);border:1.5px solid var(--line);border-radius:12px;padding:4px 10px}
+  .fv span{font-size:13px;font-weight:900;color:var(--green)}
+  .fv input{
+    width:108px;border:none;background:transparent;outline:none;text-align:right;
+    font-family:inherit;font-size:17px;font-weight:900;color:var(--ink);
+  }
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;
+    background:linear-gradient(90deg,var(--green2),#7FE0B4);outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;
+    background:#fff;border:4px solid var(--green);box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer;
+  }
+  .presets{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  .pbtn{
+    font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;color:var(--green);
+    background:#F2FBF6;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;
+  }
+  .pbtn:hover{background:var(--mint2);border-color:var(--green2)}
+  .pbtn.warn{color:#B23A2E;background:#FFF1EE;border-color:#FFD3CC}
+  .pbtn.on{background:var(--green);color:#fff;border-color:var(--green)}
+
+  /* ============ VERDICT ============ */
+  .verdict{
+    position:relative;overflow:hidden;color:#fff;
+    background:linear-gradient(120deg,#0B8A5F 0%,#0FA372 60%,#19BC84 100%);
+    border:none;box-shadow:0 14px 30px rgba(11,138,95,.26);
+  }
+  .verdict::after{
+    content:"";position:absolute;right:-50px;top:-50px;width:190px;height:190px;border-radius:50%;
+    background:radial-gradient(circle at 40% 40%,rgba(255,212,71,.55),transparent 70%);
+  }
+  .v-body{position:relative;z-index:1}
+  .v-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .v-ribbon{background:var(--gold);color:#3A2A00;font-size:13px;font-weight:900;padding:3px 13px;border-radius:999px}
+  .v-meta{font-size:12.5px;font-weight:700;color:#D6F6E7}
+  .v-label{font-size:13.5px;font-weight:800;color:#D6F6E7;margin-top:8px}
+  .v-big{font-size:48px;font-weight:900;letter-spacing:1px;line-height:1.15}
+  .v-big small{font-size:24px;margin-right:4px;font-weight:900}
+  .v-sub{font-size:14px;font-weight:700;color:#E4FBF0;margin-top:4px}
+  .v-sub b{color:var(--gold);font-weight:900}
+  .v-formula{
+    display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;
+    background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:16px;
+    padding:9px 14px;font-size:13.5px;font-weight:800;
+  }
+  .v-formula .fx{color:#D6F6E7;font-weight:700}
+  .v-formula .fn{font-size:16px;font-weight:900}
+  .v-formula .minus{color:var(--gold);font-weight:900}
+  .v-formula .eq{color:var(--gold);font-weight:900}
+
+  /* ============ COMPARE ============ */
+  .cmp2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .opt{padding:16px 18px;position:relative;border:2px solid var(--line)}
+  .opt.best{border:2.5px solid var(--green);background:linear-gradient(180deg,#F3FCF8,#fff);box-shadow:0 12px 26px rgba(11,138,95,.16)}
+  .opt-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .opt-head b{font-size:16.5px;font-weight:900}
+  .opt-icon{width:30px;height:30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 auto}
+  .i1{background:#E3F6EE}
+  .i2{background:#FFF3D6}
+  .badge-best{
+    margin-left:auto;background:var(--green);color:#fff;font-size:11.5px;font-weight:900;
+    padding:2px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .badge-lose{
+    margin-left:auto;background:#FFF1EE;color:#B23A2E;font-size:11.5px;font-weight:800;
+    padding:2px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .opt-row{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;color:var(--muted);padding:4px 0;border-bottom:1px dashed #E1F1E8}
+  .opt-row:last-child{border-bottom:none}
+  .opt-row b{color:var(--ink);font-weight:900;font-size:14.5px}
+  .opt-net{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:9px;border-top:2px solid var(--mint2)}
+  .opt-net span{font-size:13px;font-weight:900;color:var(--ink)}
+  .opt-net b{font-size:25px;font-weight:900;color:var(--green)}
+  .opt.lose .opt-net b{color:#7A9186}
+
+  /* ============ BOTTOM GRIDS ============ */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;align-items:start}
+
+  /* waterfall */
+  .stack{
+    display:flex;height:34px;border-radius:14px;overflow:hidden;background:var(--mint);
+    border:1.5px solid var(--line);margin-bottom:10px;
+  }
+  .seg{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11.5px;font-weight:900;white-space:nowrap;overflow:hidden}
+  .seg-net{background:var(--cash)}
+  .seg-social{background:var(--coral)}
+  .seg-tax{background:var(--amber)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:14px}
+  .lg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--ink)}
+  .dot{width:11px;height:11px;border-radius:4px;display:inline-block}
+  .wf-row{display:grid;grid-template-columns:118px 1fr 104px;align-items:center;gap:10px;margin-bottom:9px}
+  .wf-row:last-child{margin-bottom:0}
+  .wf-k{font-size:13px;font-weight:900;color:var(--ink)}
+  .wf-k em{display:block;font-style:normal;font-size:11px;color:var(--muted);font-weight:700}
+  .wf-track{height:18px;border-radius:999px;background:#EDF7F2;overflow:hidden}
+  .wf-fill{height:100%;border-radius:999px}
+  .wf-v{text-align:right;font-size:14.5px;font-weight:900;font-variant-numeric:tabular-nums}
+  .wf-note{font-size:12px;color:var(--muted);font-weight:700;margin-top:12px;background:var(--mint);border-radius:12px;padding:8px 12px}
+
+  /* trap */
+  .trap-box{border-radius:18px;padding:14px 16px;margin-bottom:12px;border:2px solid var(--line);background:#F4FCF8}
+  .trap-box.danger{background:#FFF1EE;border-color:#FFB9AE}
+  .trap-box.safe{background:#F0FBF5;border-color:#B7E8CF}
+  .trap-title{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:900;margin-bottom:4px}
+  .trap-box.danger .trap-title{color:#C0392B}
+  .trap-box.safe .trap-title{color:var(--green)}
+  .trap-text{font-size:13.5px;font-weight:700;color:#3C5B4D;line-height:1.65}
+  .trap-text b{color:#C0392B;font-weight:900}
+  .trap-text .save{color:var(--green);font-weight:900}
+  .trap-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .blind-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .blind-table th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:800;padding:5px 6px;border-bottom:1.5px solid var(--line)}
+  .blind-table td{padding:6px 6px;border-bottom:1px dashed #E1F1E8;font-weight:800;font-variant-numeric:tabular-nums}
+  .blind-table tr:last-child td{border-bottom:none}
+  .blind-table td.bad{color:#C0392B}
+  .blind-table tr.hit td{background:#FFF1EE}
+  .blind-cap{font-size:11.5px;color:var(--muted);font-weight:700;margin:6px 0 4px}
+
+  /* rate tables */
+  .ratecard{margin-top:20px}
+  .rate-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .rate-box h3{font-size:14.5px;font-weight:900;margin-bottom:8px}
+  .rate-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .rate-table th{background:var(--mint);color:var(--green);text-align:left;font-weight:900;padding:6px 8px;border-bottom:1.5px solid var(--line)}
+  .rate-table td{padding:6px 8px;border-bottom:1px dashed #E1F1E8;font-weight:700}
+  .rate-table tr:last-child td{border-bottom:none}
+  .rate-table td:first-child{font-variant-numeric:tabular-nums}
+  .policy{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:14px;line-height:1.7;background:var(--mint);border-radius:14px;padding:10px 14px}
+  .policy b{color:var(--ink)}
+
+  footer{
+    text-align:center;font-size:13px;font-weight:700;color:#4B6B5C;
+    margin-top:26px;padding:16px 0 6px;border-top:2px dashed #BFE3D2;
+  }
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,30px);
+    background:var(--ink);color:#fff;font-weight:900;font-size:14.5px;
+    padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:99;max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width: 980px){
+    .stage{grid-template-columns:1fr}
+    .grid2{grid-template-columns:1fr}
+    .rate-grid{grid-template-columns:1fr}
+    .hero{flex-direction:column;align-items:flex-start}
+    .hero-r{flex-direction:row}
+    h1{font-size:31px}
+    .v-big{font-size:38px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-l">
+      <div class="kicker">PAYROLL LAB · 豆有绝活</div>
+      <h1>年终奖<span>到手计算器</span></h1>
+      <p class="sub">5 万、8 万、12 万年终奖到底到手多少？单独计税和并入综合所得，哪种更省一算就知道；再顺手帮你盯住「多发 1 元、到手反少几千」的临界点盲区。本页由 <b>豆包工作</b> 制作。</p>
+    </div>
+    <div class="hero-r">
+      <button id="btnDemo" class="btn btn-gold">填充示例数据</button>
+      <button id="btnReset" class="btn btn-ghost">恢复默认输入</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- 输入 -->
+    <section class="card inputcard">
+      <div class="sec-title"><span class="secno">1</span>填 4 个数字<span class="sec-sub">改完实时重算</span></div>
+
+      <div class="field">
+        <div class="fl"><label>税前月薪<span class="unit">含奖金以外的工资</span></label>
+          <div class="fv"><span>¥</span><input type="number" id="numSalary" min="0" max="200000" step="500" value="18000"></div>
+        </div>
+        <input type="range" id="rngSalary" min="0" max="100000" step="500" value="18000">
+      </div>
+
+      <div class="field">
+        <div class="fl"><label>年终奖<span class="unit">全年一次性奖金</span></label>
+          <div class="fv"><span>¥</span><input type="number" id="numBonus" min="0" max="3000000" step="1000" value="50000"></div>
+        </div>
+        <input type="range" id="rngBonus" min="0" max="600000" step="1000" value="50000">
+        <div class="presets">
+          <button class="pbtn" data-bonus="50000">5 万</button>
+          <button class="pbtn" data-bonus="80000">8 万</button>
+          <button class="pbtn" data-bonus="120000">12 万</button>
+          <button class="pbtn warn" data-bonus="36001">踩雷值 36,001</button>
+          <button class="pbtn warn" data-bonus="144001">踩雷值 144,001</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="fl"><label>社保公积金<span class="unit">个人每月扣的部分</span></label>
+          <div class="fv"><span>¥</span><input type="number" id="numSocial" min="0" max="30000" step="100" value="2500"></div>
+        </div>
+        <input type="range" id="rngSocial" min="0" max="10000" step="100" value="2500">
+      </div>
+
+      <div class="field">
+        <div class="fl"><label>专项附加扣除<span class="unit">每月合计</span></label>
+          <div class="fv"><span>¥</span><input type="number" id="numExtra" min="0" max="30000" step="500" value="1500"></div>
+        </div>
+        <input type="range" id="rngExtra" min="0" max="8000" step="500" value="1500">
+        <div class="presets">
+          <button class="pbtn" data-extra="0">无</button>
+          <button class="pbtn" data-extra="1500">租房 1,500</button>
+          <button class="pbtn" data-extra="1000">房贷 1,000</button>
+          <button class="pbtn" data-extra="2000">子女 2,000</button>
+          <button class="pbtn" data-extra="3000">赡养老人 3,000</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结论 + 对比 -->
+    <div class="rightcol">
+      <section class="card verdict" id="verdictCard"></section>
+      <div class="cmp2">
+        <section class="card opt" id="opt1"></section>
+        <section class="card opt" id="opt2"></section>
+      </div>
+    </div>
+  </main>
+
+  <section class="grid2">
+    <!-- 到手金额瀑布 -->
+    <div class="card">
+      <div class="sec-title"><span class="secno">2</span>到手金额瀑布<span class="sec-sub">税前总包怎么一步步变少</span></div>
+      <div class="stack" id="wfStack"></div>
+      <div class="legend" id="wfLegend"></div>
+      <div id="wfRows"></div>
+      <div class="wf-note" id="wfNote"></div>
+    </div>
+
+    <!-- 临界点提醒 -->
+    <div class="card">
+      <div class="sec-title"><span class="secno">3</span>临界点提醒<span class="sec-sub">年终奖单独计税特有</span></div>
+      <div id="trapBox"></div>
+      <div class="blind-cap">六个「多发 1 元反而少拿」的盲区（单独计税）</div>
+      <table class="blind-table" id="blindTable"></table>
+    </div>
+  </section>
+
+  <section class="card ratecard">
+    <div class="sec-title"><span class="secno">4</span>用到的两张税率表<span class="sec-sub">查一下就知道税是怎么来的</span></div>
+    <div class="rate-grid">
+      <div class="rate-box">
+        <h3>年终奖单独计税（按月换算后的综合所得税率表）</h3>
+        <table class="rate-table">
+          <thead><tr><th>年终奖 ÷ 12</th><th>税率</th><th>速算扣除数</th></tr></thead>
+          <tbody>
+            <tr><td>不超过 3,000</td><td>3%</td><td>0</td></tr>
+            <tr><td>3,000 – 12,000</td><td>10%</td><td>210</td></tr>
+            <tr><td>12,000 – 25,000</td><td>20%</td><td>1,410</td></tr>
+            <tr><td>25,000 – 35,000</td><td>25%</td><td>2,660</td></tr>
+            <tr><td>35,000 – 55,000</td><td>30%</td><td>4,410</td></tr>
+            <tr><td>55,000 – 80,000</td><td>35%</td><td>7,160</td></tr>
+            <tr><td>超过 80,000</td><td>45%</td><td>15,160</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="rate-box">
+        <h3>并入综合所得（年度综合所得税率表）</h3>
+        <table class="rate-table">
+          <thead><tr><th>全年应纳税所得额</th><th>税率</th><th>速算扣除数</th></tr></thead>
+          <tbody>
+            <tr><td>不超过 36,000</td><td>3%</td><td>0</td></tr>
+            <tr><td>36,000 – 144,000</td><td>10%</td><td>2,520</td></tr>
+            <tr><td>144,000 – 300,000</td><td>20%</td><td>16,920</td></tr>
+            <tr><td>300,000 – 420,000</td><td>25%</td><td>31,920</td></tr>
+            <tr><td>420,000 – 660,000</td><td>30%</td><td>52,920</td></tr>
+            <tr><td>660,000 – 960,000</td><td>35%</td><td>85,920</td></tr>
+            <tr><td>超过 960,000</td><td>45%</td><td>181,920</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="policy"><b>怎么算的：</b>全年应纳税所得额 = 税前年薪 + 年终奖 − 60,000 元基本减除费用 − 全年社保公积金个人部分 − 全年专项附加扣除。「单独计税」时工资部分和年终奖分开查表；「并入综合所得」时合在一起查年度表。按现行政策，全年一次性奖金单独计税延续至 2027 年 12 月 31 日；本页为估算工具，不含企业年金、商业健康险、捐赠等其他扣除，实际以个税 App 和单位申报为准。</div>
+  </section>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "nianzhongjiang_v1";
+  var BASIC_MONTH = 5000; // 每月基本减除费用
+
+  // 年终奖单独计税：按月换算后的综合所得税率表 [上限(月均), 税率, 速算扣除数]
+  var BONUS_TABLE = [
+    [3000, 0.03, 0],
+    [12000, 0.10, 210],
+    [25000, 0.20, 1410],
+    [35000, 0.25, 2660],
+    [55000, 0.30, 4410],
+    [80000, 0.35, 7160],
+    [Infinity, 0.45, 15160]
+  ];
+  // 综合所得年度税率表 [上限(年), 税率, 速算扣除数]
+  var YEAR_TABLE = [
+    [36000, 0.03, 0],
+    [144000, 0.10, 2520],
+    [300000, 0.20, 16920],
+    [420000, 0.25, 31920],
+    [660000, 0.30, 52920],
+    [960000, 0.35, 85920],
+    [Infinity, 0.45, 181920]
+  ];
+  // 年终奖单独计税的六个盲区：[临界点, 盲区上限]
+  var BLIND = [
+    [36000, 38566.67],
+    [144000, 160500],
+    [300000, 318333.33],
+    [420000, 447500],
+    [660000, 706538.46],
+    [960000, 1120000]
+  ];
+
+  var S = { salary: 18000, bonus: 50000, social: 2500, extra: 1500 };
+  var toastTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+
+  function bonusTaxSingle(b){
+    if(!(b > 0)) return 0;
+    var m = b / 12;
+    for(var i=0;i<BONUS_TABLE.length;i++){
+      var t = BONUS_TABLE[i];
+      if(m <= t[0]){
+        return Math.max(0, b * t[1] - t[2]);
+      }
+    }
+    return 0;
+  }
+  function annualTax(taxable){
+    if(!(taxable > 0)) return 0;
+    for(var i=0;i<YEAR_TABLE.length;i++){
+      var t = YEAR_TABLE[i];
+      if(taxable <= t[0]){
+        return Math.max(0, taxable * t[1] - t[2]);
+      }
+    }
+    return 0;
+  }
+  function round2(v){ return Math.round(v * 100) / 100; }
+  function fmt(v){
+    var n = Math.round(v);
+    var neg = n < 0;
+    n = Math.abs(n);
+    var s = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + s;
+  }
+  function fmt2(v){
+    var x = round2(v);
+    return fmt(Math.floor(x)) + "." + (Math.round((x - Math.floor(x)) * 100) < 10 ? "0" : "") + Math.round((x - Math.floor(x)) * 100);
+  }
+  function pct(v){ return (v * 100).toFixed(1) + "%"; }
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  function load(){
+    var raw = null;
+    try{ raw = localStorage.getItem(KEY); }catch(e){ raw = null; }
+    var o = null;
+    try{ o = raw ? JSON.parse(raw) : null; }catch(e){ o = null; }
+    if(o && typeof o === "object"){
+      S.salary = numOr(o.salary, 18000);
+      S.bonus = numOr(o.bonus, 50000);
+      S.social = numOr(o.social, 2500);
+      S.extra = numOr(o.extra, 1500);
+    }
+  }
+  function numOr(v, d){
+    var n = Number(v);
+    return (isFinite(n) && n >= 0) ? n : d;
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ /* 忽略：本地存储不可用时仅在内存运行 */ }
+  }
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "toast show";
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.className = "toast"; }, 2200);
+  }
+
+  /* ---------- 核心计算 ---------- */
+  function calc(){
+    var A = S.salary, B = S.bonus, s = S.social, d = S.extra;
+    var salaryY = A * 12;
+    var socialY = s * 12;
+    var extraY = d * 12;
+    var gross = salaryY + B;
+
+    var taxableNoBonus = Math.max(0, salaryY - BASIC_MONTH * 12 - socialY - extraY);
+    var taxSalary = annualTax(taxableNoBonus);
+    var taxBonus = bonusTaxSingle(B);
+    var total1 = taxSalary + taxBonus;
+    var net1 = gross - socialY - total1;
+
+    var taxableAll = Math.max(0, salaryY + B - BASIC_MONTH * 12 - socialY - extraY);
+    var total2 = annualTax(taxableAll);
+    var net2 = gross - socialY - total2;
+
+    var better = total1 <= total2 ? 1 : 2;
+    var saveAmt = Math.abs(total2 - total1);
+    var bestTax = better === 1 ? total1 : total2;
+    var bestNet = better === 1 ? net1 : net2;
+    var bestSalaryTax = better === 1 ? taxSalary : 0;
+    var bestBonusTax = better === 1 ? taxBonus : total2;
+
+    return {
+      A:A, B:B, s:s, d:d,
+      salaryY:salaryY, socialY:socialY, extraY:extraY, gross:gross,
+      taxableNoBonus:taxableNoBonus, taxSalary:taxSalary, taxBonus:taxBonus,
+      total1:total1, net1:net1,
+      taxableAll:taxableAll, total2:total2, net2:net2,
+      better:better, saveAmt:saveAmt, bestTax:bestTax, bestNet:bestNet,
+      bestSalaryTax:bestSalaryTax, bestBonusTax:bestBonusTax
+    };
+  }
+
+  /* ---------- 渲染：结论卡 ---------- */
+  function renderVerdict(r){
+    var card = $("verdictCard");
+    var ribbon = "", sub = "", formula = "";
+    if(r.gross <= 0){
+      ribbon = "先填一下收入和年终奖";
+      sub = "填好数字后，这里会直接告诉你能到手多少";
+      formula = '<span class="fx">税前总包</span><span class="fn">¥0</span>';
+    }else if(r.better === 1){
+      ribbon = "较优方案 · 年终奖单独计税";
+      if(r.saveAmt > 0.5){
+        sub = "比「并入综合所得」多拿 <b>¥" + fmt(r.saveAmt) + "</b>　·　月均到手 <b>¥" + fmt(r.bestNet / 12) + "</b>　·　综合税负 <b>" + pct(r.bestTax / r.gross) + "</b>";
+      }else{
+        sub = "两种方式税负一样　·　月均到手 <b>¥" + fmt(r.bestNet / 12) + "</b>　·　综合税负 <b>" + pct(r.bestTax / r.gross) + "</b>";
+      }
+      formula = '<span class="fx">税前总包</span><span class="fn">¥' + fmt(r.gross) + '</span>'
+        + '<span class="minus">−</span><span class="fx">社保公积金</span><span class="fn">¥' + fmt(r.socialY) + '</span>'
+        + '<span class="minus">−</span><span class="fx">个税合计</span><span class="fn">¥' + fmt(r.total1) + '</span>'
+        + '<span class="eq">=</span><span class="fx">到手现金</span><span class="fn">¥' + fmt(r.net1) + '</span>';
+    }else{
+      ribbon = "较优方案 · 并入综合所得";
+      sub = "比「单独计税」多拿 <b>¥" + fmt(r.saveAmt) + "</b>　·　月均到手 <b>¥" + fmt(r.bestNet / 12) + "</b>　·　综合税负 <b>" + pct(r.bestTax / r.gross) + "</b>";
+      formula = '<span class="fx">税前总包</span><span class="fn">¥' + fmt(r.gross) + '</span>'
+        + '<span class="minus">−</span><span class="fx">社保公积金</span><span class="fn">¥' + fmt(r.socialY) + '</span>'
+        + '<span class="minus">−</span><span class="fx">个税合计</span><span class="fn">¥' + fmt(r.total2) + '</span>'
+        + '<span class="eq">=</span><span class="fx">到手现金</span><span class="fn">¥' + fmt(r.net2) + '</span>';
+    }
+
+    var html = '<div class="v-body">';
+    html += '<div class="v-top"><span class="v-ribbon">' + ribbon + '</span><span class="v-meta">年终奖 ¥' + fmt(r.B) + ' · 税前月薪 ¥' + fmt(r.A) + '</span></div>';
+    html += '<div class="v-label">全年到手现金（税后）</div>';
+    html += '<div class="v-big"><small>¥</small>' + fmt(r.bestNet) + '</div>';
+    html += '<div class="v-sub">' + sub + '</div>';
+    html += '<div class="v-formula">' + formula + '</div>';
+    html += '</div>';
+    card.innerHTML = html;
+  }
+
+  /* ---------- 渲染：两方案对比 ---------- */
+  function renderOpts(r){
+    var o1 = $("opt1"), o2 = $("opt2");
+    var c1 = r.better === 1, c2 = r.better === 2;
+
+    var h1 = '';
+    h1 += '<div class="opt-head"><span class="opt-icon i1">🧾</span><b>单独计税</b>' + (c1 && r.saveAmt > 0.5 ? '<span class="badge-best">更省 ¥' + fmt(r.saveAmt) + '</span>' : (c2 && r.saveAmt > 0.5 ? '<span class="badge-lose">少拿 ¥' + fmt(r.saveAmt) + '</span>' : '')) + '</div>';
+    h1 += '<div class="opt-row"><span>工资部分个税</span><b>¥' + fmt(r.taxSalary) + '</b></div>';
+    h1 += '<div class="opt-row"><span>年终奖个税</span><b>¥' + fmt2(r.taxBonus) + '</b></div>';
+    h1 += '<div class="opt-row"><span>全年个税合计</span><b>¥' + fmt2(r.total1) + '</b></div>';
+    h1 += '<div class="opt-row"><span>应纳税所得额（工资）</span><b>¥' + fmt(r.taxableNoBonus) + '</b></div>';
+    h1 += '<div class="opt-net"><span>到手现金</span><b>¥' + fmt(r.net1) + '</b></div>';
+    o1.innerHTML = h1;
+    o1.className = "card opt" + (c1 ? " best" : " lose");
+
+    var h2 = '';
+    h2 += '<div class="opt-head"><span class="opt-icon i2">🧮</span><b>并入综合所得</b>' + (c2 && r.saveAmt > 0.5 ? '<span class="badge-best">更省 ¥' + fmt(r.saveAmt) + '</span>' : (c1 && r.saveAmt > 0.5 ? '<span class="badge-lose">少拿 ¥' + fmt(r.saveAmt) + '</span>' : '')) + '</div>';
+    h2 += '<div class="opt-row"><span>工资 + 年终奖合并计税</span><b>¥' + fmt2(r.total2) + '</b></div>';
+    h2 += '<div class="opt-row"><span>全年个税合计</span><b>¥' + fmt2(r.total2) + '</b></div>';
+    h2 += '<div class="opt-row"><span>应纳税所得额</span><b>¥' + fmt(r.taxableAll) + '</b></div>';
+    h2 += '<div class="opt-row"><span>年终奖部分边际税率</span><b>' + marginalRateText(r.taxableAll) + '</b></div>';
+    h2 += '<div class="opt-net"><span>到手现金</span><b>¥' + fmt(r.net2) + '</b></div>';
+    o2.innerHTML = h2;
+    o2.className = "card opt" + (c2 ? " best" : " lose");
+  }
+  function marginalRateText(taxable){
+    if(!(taxable > 0)) return "0%";
+    for(var i=0;i<YEAR_TABLE.length;i++){
+      if(taxable <= YEAR_TABLE[i][0]) return Math.round(YEAR_TABLE[i][1] * 100) + "%";
+    }
+    return "45%";
+  }
+
+  /* ---------- 渲染：到手金额瀑布 ---------- */
+  function renderWaterfall(r){
+    var g = r.gross;
+    var stack = $("wfStack"), legend = $("wfLegend"), rows = $("wfRows"), note = $("wfNote");
+
+    if(g <= 0){
+      stack.innerHTML = '<div class="seg seg-net" style="width:100%">还没填收入</div>';
+      legend.innerHTML = '';
+      rows.innerHTML = '';
+      note.textContent = '填上月薪和年终奖，这里会画出「税前总包 → 扣社保 → 扣个税 → 到手」的每一步。';
+      return;
+    }
+    var net = r.bestNet, soc = r.socialY, tax = r.bestTax;
+    var pNet = Math.max(0, net / g * 100), pSoc = soc / g * 100, pTax = Math.max(0, tax / g * 100);
+
+    stack.innerHTML =
+      '<div class="seg seg-net" style="width:' + pNet.toFixed(2) + '%">' + (pNet > 12 ? '到手 ' + Math.round(pNet) + '%' : '') + '</div>' +
+      '<div class="seg seg-social" style="width:' + pSoc.toFixed(2) + '%">' + (pSoc > 9 ? '社保 ' + Math.round(pSoc) + '%' : '') + '</div>' +
+      '<div class="seg seg-tax" style="width:' + pTax.toFixed(2) + '%">' + (pTax > 9 ? '个税 ' + Math.round(pTax) + '%' : '') + '</div>';
+
+    legend.innerHTML =
+      '<span class="lg"><i class="dot" style="background:var(--cash)"></i>到手现金 ¥' + fmt(net) + '</span>' +
+      '<span class="lg"><i class="dot" style="background:var(--coral)"></i>社保公积金 ¥' + fmt(soc) + '</span>' +
+      '<span class="lg"><i class="dot" style="background:var(--amber)"></i>个人所得税 ¥' + fmt(tax) + '</span>';
+
+    var items = [
+      {k:'税前总包', em:'月薪×12 + 年终奖', v:g, c:'#0FA372'},
+      {k:'− 社保公积金', em:'个人部分 × 12 个月', v:soc, c:'var(--coral)'},
+      {k:'− 个人所得税', em:(r.better === 1 ? '单独计税合计' : '并入综合所得'), v:tax, c:'var(--amber)'},
+      {k:'= 到手现金', em:'一年真正到账的钱', v:net, c:'var(--cash)'}
+    ];
+    var html = '';
+    items.forEach(function(it){
+      var w = Math.max(0, it.v / g * 100);
+      html += '<div class="wf-row">';
+      html += '<div class="wf-k">' + it.k + '<em>' + it.em + '</em></div>';
+      html += '<div class="wf-track"><div class="wf-fill" style="width:' + w.toFixed(2) + '%;background:' + it.c + '"></div></div>';
+      html += '<div class="wf-v">¥' + fmt(it.v) + '</div>';
+      html += '</div>';
+    });
+    rows.innerHTML = html;
+
+    if(r.better === 1 && r.saveAmt > 0.5){
+      note.innerHTML = '较优方案是<b>单独计税</b>：全年少交个税 <b>¥' + fmt(r.saveAmt) + '</b>，相当于每个月多到手 <b>¥' + fmt(r.saveAmt / 12) + '</b>。';
+    }else if(r.better === 2 && r.saveAmt > 0.5){
+      note.innerHTML = '你的情况下<b>并入综合所得更划算</b>：比单独计税少交个税 <b>¥' + fmt(r.saveAmt) + '</b>，年底确认时记得选并入。';
+    }else{
+      note.innerHTML = '两种方式算下来个税几乎一样，选哪个都行，按单位默认的来就好。';
+    }
+  }
+
+  /* ---------- 渲染：临界点提醒 ---------- */
+  function renderTrap(r){
+    var B = r.B;
+    var box = $("trapBox");
+    var hit = null;
+    for(var i=0;i<BLIND.length;i++){
+      if(B > BLIND[i][0] && B <= BLIND[i][1]){ hit = BLIND[i]; break; }
+    }
+
+    if(B <= 0){
+      box.className = "trap-box safe";
+      box.innerHTML = '<div class="trap-title">💡 填上年终奖，帮你查是否踩雷</div><div class="trap-text">年终奖单独计税时，过了临界点会出现「多发 1 元、到手反少几千」的盲区。填好金额后这里会自动预警。</div>';
+    }else if(hit){
+      var K = hit[0];
+      var taxAtK = bonusTaxSingle(K);
+      var netAtK = K - taxAtK;
+      var netAtB = B - bonusTaxSingle(B);
+      var lost = netAtK - netAtB;
+      var over = B - K;
+      box.className = "trap-box danger";
+      box.innerHTML =
+        '<div class="trap-title">⚠ 踩雷了：年终奖 ¥' + fmt(B) + ' 落进临界点盲区</div>' +
+        '<div class="trap-text">比发 <b>¥' + fmt(K) + '</b> 只多发了 <b>¥' + fmt2(over) + '</b>，个税却多交 <b>¥' + fmt2(bonusTaxSingle(B) - taxAtK) + '</b>，到手反而少拿 <b>¥' + fmt(lost) + '</b>。<br>建议：把年终奖压回 <span class="save">¥' + fmt(K) + '</span>（少发 ' + fmt(over) + '，到手多 ' + fmt(lost) + '），或者把超出的部分挪到工资、补贴或福利里发。</div>' +
+        '<div class="trap-actions"><button class="pbtn" data-fix="' + K + '">一键改成 ¥' + fmt(K) + ' 看差距</button><button class="pbtn" data-fix="' + Math.ceil(hit[1]) + '">改成 ¥' + fmt(Math.ceil(hit[1])) + ' 走出盲区</button></div>';
+    }else{
+      var next = null;
+      for(var j=0;j<BLIND.length;j++){
+        if(B < BLIND[j][0]){ next = BLIND[j]; break; }
+      }
+      var text = '当前年终奖 ¥' + fmt(B) + ' 不在盲区，按单独计税比较划算。';
+      if(next){
+        var nk = next[0];
+        // 多发 1 元的净损失 = (nk - bonusTaxSingle(nk)) - ((nk+1) - bonusTaxSingle(nk+1))
+        var lossAtNext = (nk - bonusTaxSingle(nk)) - ((nk + 1) - bonusTaxSingle(nk + 1));
+        if(nk - B <= 5000){
+          text += '<br>⚠ 你的年终奖离临界点 <b>¥' + fmt(nk) + '</b> 只差 <b>¥' + fmt(nk - B) + '</b>：一旦超过它，在 ¥' + fmt(nk + 1) + ' ~ ¥' + fmt(Math.floor(next[1])) + ' 之间都属于盲区，最多可能少拿 ¥' + fmt(lossAtNext) + '。';
+        }else{
+          text += '<br>下一道坎在 <span class="save">¥' + fmt(nk) + '</span>：超过它到 ¥' + fmt(Math.floor(next[1])) + ' 之间是盲区，发 ¥' + fmt(nk + 1) + ' 会比发 ¥' + fmt(nk) + ' 少拿 ¥' + fmt(lossAtNext) + '。';
+        }
+      }else{
+        text += '<br>已经越过全部六个临界点盲区，不会再遇到「多发 1 元反少拿」的问题。';
+      }
+      box.className = "trap-box safe";
+      box.innerHTML =
+        '<div class="trap-title">✓ 当前年终奖不在临界点盲区</div>' +
+        '<div class="trap-text">' + text + '</div>' +
+        '<div class="trap-actions"><button class="pbtn warn" data-fix="36001">试试 36,001</button><button class="pbtn warn" data-fix="144001">试试 144,001</button></div>';
+    }
+
+    // 盲区表
+    var tb = $("blindTable");
+    var html = '<thead><tr><th>临界点</th><th>盲区到</th><th>多发 1 元少拿</th></tr></thead><tbody>';
+    for(var k=0;k<BLIND.length;k++){
+      var zone = BLIND[k];
+      var loss1 = (zone[0] - bonusTaxSingle(zone[0])) - ((zone[0] + 1) - bonusTaxSingle(zone[0] + 1));
+      var isHit = B > zone[0] && B <= zone[1];
+      html += '<tr' + (isHit ? ' class="hit"' : '') + '><td>¥' + fmt(zone[0]) + '</td><td>¥' + fmt(Math.floor(zone[1])) + '</td><td class="bad">−¥' + fmt(loss1) + '</td></tr>';
+    }
+    html += '</tbody>';
+    tb.innerHTML = html;
+  }
+
+  /* ---------- 整体刷新 ---------- */
+  function calcAndRender(){
+    var r = calc();
+    renderVerdict(r);
+    renderOpts(r);
+    renderWaterfall(r);
+    renderTrap(r);
+  }
+
+  function syncFromState(){
+    $("numSalary").value = S.salary;
+    $("numBonus").value = S.bonus;
+    $("numSocial").value = S.social;
+    $("numExtra").value = S.extra;
+    $("rngSalary").value = Math.min(100000, S.salary);
+    $("rngBonus").value = Math.min(600000, S.bonus);
+    $("rngSocial").value = Math.min(10000, S.social);
+    $("rngExtra").value = Math.min(8000, S.extra);
+    // 预设按钮高亮
+    var bBtns = document.querySelectorAll("[data-bonus]");
+    for(var i=0;i<bBtns.length;i++){
+      bBtns[i].className = "pbtn" + (bBtns[i].className.indexOf("warn") >= 0 ? " warn" : "") + (Number(bBtns[i].getAttribute("data-bonus")) === Number(S.bonus) ? " on" : "");
+    }
+    var eBtns = document.querySelectorAll("[data-extra]");
+    for(var j=0;j<eBtns.length;j++){
+      eBtns[j].className = "pbtn" + (Number(eBtns[j].getAttribute("data-extra")) === Number(S.extra) ? " on" : "");
+    }
+  }
+
+  function readInputs(){
+    S.salary = clamp(numOr($("numSalary").value, 0), 0, 5000000);
+    S.bonus = clamp(numOr($("numBonus").value, 0), 0, 99999999);
+    S.social = clamp(numOr($("numSocial").value, 0), 0, 200000);
+    S.extra = clamp(numOr($("numExtra").value, 0), 0, 200000);
+    save();
+  }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function setState(patch){
+    for(var k in patch){ if(patch.hasOwnProperty(k)) S[k] = patch[k]; }
+    save();
+    syncFromState();
+    calcAndRender();
+  }
+
+  function bind(){
+    // 数字输入
+    $("numSalary").addEventListener("input", function(){
+      S.salary = clamp(numOr(this.value, 0), 0, 5000000);
+      $("rngSalary").value = Math.min(100000, S.salary);
+      save(); calcAndRender();
+    });
+    $("numBonus").addEventListener("input", function(){
+      S.bonus = clamp(numOr(this.value, 0), 0, 99999999);
+      $("rngBonus").value = Math.min(600000, S.bonus);
+      save(); calcAndRender();
+    });
+    $("numSocial").addEventListener("input", function(){
+      S.social = clamp(numOr(this.value, 0), 0, 200000);
+      $("rngSocial").value = Math.min(10000, S.social);
+      save(); calcAndRender();
+    });
+    $("numExtra").addEventListener("input", function(){
+      S.extra = clamp(numOr(this.value, 0), 0, 200000);
+      $("rngExtra").value = Math.min(8000, S.extra);
+      save(); calcAndRender();
+    });
+    // 滑杆
+    $("rngSalary").addEventListener("input", function(){ setState({salary:Number(this.value)}); });
+    $("rngBonus").addEventListener("input", function(){ setState({bonus:Number(this.value)}); });
+    $("rngSocial").addEventListener("input", function(){ setState({social:Number(this.value)}); });
+    $("rngExtra").addEventListener("input", function(){ setState({extra:Number(this.value)}); });
+
+    // 预设按钮（事件委托）
+    document.addEventListener("click", function(e){
+      var t = e.target;
+      if(!t || !t.getAttribute) return;
+      var b = t.getAttribute("data-bonus");
+      if(b !== null && b !== undefined){
+        setState({bonus: Number(b)});
+        toast("年终奖已设为 ¥" + fmt(Number(b)));
+        return;
+      }
+      var ex = t.getAttribute("data-extra");
+      if(ex !== null && ex !== undefined){
+        setState({extra: Number(ex)});
+        toast("专项附加扣除已设为每月 ¥" + fmt(Number(ex)));
+        return;
+      }
+      var fx = t.getAttribute("data-fix");
+      if(fx !== null && fx !== undefined){
+        setState({bonus: Number(fx)});
+        toast("年终奖已改成 ¥" + fmt(Number(fx)) + "，看看到手变化");
+        return;
+      }
+    });
+
+    $("btnReset").onclick = function(){
+      setState({salary:18000, bonus:50000, social:2500, extra:1500});
+      toast("已恢复默认输入");
+    };
+  }
+
+  function demo(){
+    setState({salary:25000, bonus:80000, social:3500, extra:3000});
+    toast("示例已填好：月薪 ¥25,000、年终奖 ¥80,000、社保 ¥3,500、专项附加 ¥3,000");
+  }
+
+  /* ---------- 启动 ---------- */
+  function init(){
+    load();
+    syncFromState();
+    $("btnDemo").onclick = demo;
+    bind();
+    calcAndRender();
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  }else{
+    init();
+  }
+})();
+</script>
+</body>
+</html>
