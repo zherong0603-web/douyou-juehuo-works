@@ -25,7 +25,7 @@ h1 .mk{background:linear-gradient(transparent 62%,var(--hl) 62%);color:#fff;padd
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,51,110,.05)}
 .card-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .card-head h2{font-size:18px;color:var(--navy2);display:flex;align-items:center;gap:8px}
-.num{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--hl);color:var(--navy2);align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.secno{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--hl);color:var(--navy2);align-items:center;justify-content:center;font-size:13px;font-weight:800}
 .hint{font-size:12.5px;color:var(--muted)}
 .form-row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
 .fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600}
@@ -41,18 +41,19 @@ h1 .mk{background:linear-gradient(transparent 62%,var(--hl) 62%);color:#fff;padd
 .add-row input:focus,.add-row select:focus{outline:2px solid var(--hl);border-color:var(--navy)}
 .add-row .btn{padding:8px 6px;font-size:13.5px}
 .tbl-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
 th{background:#eef3fc;color:var(--navy);font-size:12px;padding:8px 6px;text-align:left;border-bottom:2px solid #c9d6ee;white-space:nowrap;font-weight:700}
 td{padding:9px 6px;border-bottom:1px solid #edf1f8;vertical-align:middle}
 th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.idx{color:var(--muted);font-weight:700;width:26px}
-.sname{font-weight:700;color:var(--navy2);font-size:14px}
+.sname{font-weight:700;color:var(--navy2);font-size:14px;line-height:1.35}
 .smajor{font-size:11.5px;color:var(--muted);margin-top:1px}
-.sub-num{font-size:11px;margin-top:1px;font-weight:700}
+.sub-num{font-size:11px;margin-top:1px;font-weight:700;white-space:nowrap}
+.chance{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap}
 .pos{color:var(--ok)}
 .neg{color:var(--bad)}
 .req{font-size:12px;background:#eef2f9;border-radius:5px;padding:1px 5px;white-space:nowrap}
-.mini{font-size:11px;font-weight:800;border-radius:5px;padding:1px 5px;white-space:nowrap}
+.mini{font-size:11px;font-weight:800;border-radius:5px;padding:1px 4px;white-space:nowrap}
 .mini.ok{background:#dff5e8;color:var(--ok)}
 .mini.bad{background:#ffe3e3;color:var(--bad)}
 .tier{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:800;font-size:12px}
@@ -63,7 +64,7 @@ td.idx{color:var(--muted);font-weight:700;width:26px}
 .inv{font-size:11px;color:var(--bad);margin-top:2px;font-weight:700}
 .row-bad{background:#fff6f4}
 .ops{white-space:nowrap}
-.ops button{width:24px;height:24px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-size:12px;margin-right:3px;color:var(--navy)}
+.ops button{width:23px;height:23px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-size:12px;margin-right:3px;color:var(--navy)}
 .ops button.del{color:var(--bad)}
 .empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:13.5px}
 .tbl-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
@@ -117,7 +118,7 @@ footer .brand{color:var(--navy);font-weight:800}
 <div class="wrap main">
   <section class="card">
     <div class="card-head">
-      <h2><span class="num">①</span>我的档案</h2>
+      <h2><span class="secno">①</span>我的档案</h2>
       <span class="hint">改任何一项，右边和下面的档位、得分都会自动重算</span>
     </div>
     <div class="form-row">
@@ -141,7 +142,7 @@ footer .brand{color:var(--navy);font-weight:800}
     <div>
       <section class="card">
         <div class="card-head">
-          <h2><span class="num">②</span>院校志愿表</h2>
+          <h2><span class="secno">②</span>院校志愿表</h2>
           <span class="hint" id="tblHint"></span>
         </div>
         <div class="add-row">
@@ -156,15 +157,15 @@ footer .brand{color:var(--navy);font-weight:800}
         </div>
         <div class="tbl-wrap">
           <table>
+            <colgroup><col style="width:30px"><col><col style="width:112px"><col style="width:84px"><col style="width:82px"><col style="width:46px"><col style="width:92px"></colgroup>
             <thead>
               <tr>
                 <th>#</th>
                 <th>院校 / 专业组</th>
                 <th>选科要求</th>
                 <th class="num">去年位次</th>
-                <th>档位</th>
-                <th class="num">把握</th>
-                <th class="num">顺序分</th>
+                <th>档位·把握</th>
+                <th class="num">顺序</th>
                 <th>操作</th>
               </tr>
             </thead>
@@ -182,7 +183,7 @@ footer .brand{color:var(--navy);font-weight:800}
     <div>
       <section class="card score-card">
         <div class="card-head">
-          <h2><span class="num">③</span>梯度体检分</h2>
+          <h2><span class="secno">③</span>梯度体检分</h2>
           <span class="hint">满分 100 · 实时重算</span>
         </div>
         <div class="score-top">
@@ -207,7 +208,7 @@ footer .brand{color:var(--navy);font-weight:800}
 
       <section class="card">
         <div class="card-head">
-          <h2><span class="num">④</span>选科与专业限制提醒</h2>
+          <h2><span class="secno">④</span>选科与专业限制提醒</h2>
           <span class="hint" id="subjHint"></span>
         </div>
         <div id="subjList"></div>
@@ -215,7 +216,7 @@ footer .brand{color:var(--navy);font-weight:800}
 
       <section class="card">
         <div class="card-head">
-          <h2><span class="num">⑤</span>顺序与梯度提示</h2>
+          <h2><span class="secno">⑤</span>顺序与梯度提示</h2>
           <span class="hint">按体检分自动生成</span>
         </div>
         <div id="orderList"></div>
@@ -341,13 +342,13 @@ function bindProfile(){
 function renderTable(c){
   var tb=$('tbody');
   if(!c.list.length){
-    tb.innerHTML='<tr><td colspan="8" class="empty">还没有志愿。先填好上面的「我的档案」，再在虚线框里添加院校；也可以点右上角「填充示例数据」先看效果。</td></tr>';
+    tb.innerHTML='<tr><td colspan="7" class="empty">还没有志愿。先填好上面的「我的档案」，再在虚线框里添加院校；也可以点右上角「填充示例数据」先看效果。</td></tr>';
     return;
   }
   tb.innerHTML=c.list.map(function(r,i){
     var tcls=r.tier==='冲'?'t-c':(r.tier==='稳'?'t-w':(r.tier==='保'?'t-b':'t-x'));
     var diffTxt='—', dcls='';
-    if(r.diff!=null){ diffTxt=(r.diff>0?'+':'')+r.diff.toLocaleString(); dcls=r.diff>=0?'pos':'neg'; }
+    if(r.diff!=null){ diffTxt=(r.diff>0?'+':'')+r.diff; dcls=r.diff>=0?'pos':'neg'; }
     var extra=[r.major||'专业组未填'];
     extra.push('计划 '+(r.plan||'—')+' 人');
     extra.push('学费 '+(r.tuition||'—'));
@@ -356,8 +357,7 @@ function renderTable(c){
       +'<td><div class="sname">'+esc(r.name)+'</div><div class="smajor">'+esc(extra.join(' · '))+'</div></td>'
       +'<td><span class="req">'+esc(r.req)+'</span> '+(r.ok?'<span class="mini ok">符合</span>':'<span class="mini bad">选科不符</span>')+'</td>'
       +'<td class="num">'+(r.lastRank?r.lastRank.toLocaleString():'—')+'<div class="sub-num '+dcls+'">差 '+diffTxt+'</div></td>'
-      +'<td><span class="tier '+tcls+'">'+r.tier+'</span>'+(r.inv?'<div class="inv">顺序倒挂</div>':'')+'</td>'
-      +'<td class="num">'+(r.chance==null?'—':r.chance+'%')+'</td>'
+      +'<td><span class="tier '+tcls+'">'+r.tier+'</span>'+(r.inv?'<div class="inv">顺序倒挂</div>':'')+'<div class="chance">把握 '+(r.chance==null?'—':r.chance+'%')+'</div></td>'
       +'<td class="num '+(r.orderScore===60?'neg':'')+'">'+r.orderScore+'</td>'
       +'<td class="ops"><button data-act="up" data-i="'+r._i+'" title="上移">↑</button><button data-act="down" data-i="'+r._i+'" title="下移">↓</button><button data-act="del" data-i="'+r._i+'" title="删除" class="del">✕</button></td>'
       +'</tr>';
