@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>证件有效期到期倒计时时间轴 · 豆包工作</title>
+<style>
+:root{
+  --brand:#7C3AED; --brand-d:#6D28D9; --brand-l:#A78BFA; --brand-bg:#F5F3FF; --brand-soft:#EDE9FE;
+  --ink:#2E1065; --ink2:#4B5563; --ink3:#6B7280; --line:#E5E7EB; --card:#FFFFFF;
+  --ok:#15803D; --ok-bg:#F0FDF4; --warn:#B45309; --warn-bg:#FEF3C7; --bad:#B91C1C; --bad-bg:#FEF2F2;
+  --urgent:#C2410C; --urgent-bg:#FFEDD5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--brand-bg);color:var(--ink);line-height:1.65;font-size:15px}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13px;color:var(--ink2);gap:8px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+.logo i{display:inline-flex;width:26px;height:26px;border-radius:7px;background:var(--brand);color:#fff;align-items:center;justify-content:center;font-style:normal;font-size:14px}
+.savehint{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--ok)}
+.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-bottom:16px}
+.hcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.badge{display:inline-block;background:var(--brand);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-right:6px}
+.badge.light{background:var(--brand-soft);color:var(--brand-d)}
+h1{font-size:25px;line-height:1.3;margin:10px 0 8px;letter-spacing:-.3px}
+.sub{color:var(--ink2);font-size:14px;margin-bottom:12px}
+.big{font-size:42px;font-weight:800;color:var(--brand-d);letter-spacing:-1px;line-height:1.1}
+.bigsub{color:var(--ink2);font-size:13.5px;margin:4px 0 12px}
+.pbar{height:10px;background:var(--brand-soft);border-radius:99px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand-l),var(--brand));border-radius:99px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--brand);background:var(--brand-bg)}
+.btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.pri:hover{background:var(--brand-d)}
+.btn.ghost{color:var(--ink2)}
+.hright{background:linear-gradient(160deg,#4C1D95,#6D28D9 55%,#8B5CF6);color:#fff;border:none}
+.hright h3{font-size:17px;margin-bottom:10px}
+.hright ol{list-style:none;display:flex;flex-direction:column;gap:9px}
+.hright li{font-size:13.5px;opacity:.96;padding-left:22px;position:relative}
+.hright li b{display:block;font-size:14px}
+.hright li::before{content:attr(data-n);position:absolute;left:0;top:2px;width:17px;height:17px;border-radius:50%;background:rgba(255,255,255,.25);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.hchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.hchips span{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:3px solid var(--brand)}
+.kpi.red{border-top-color:#DC2626}
+.kpi.amber{border-top-color:#D97706}
+.kpi.green{border-top-color:#16A34A}
+.kpi .lb{font-size:12px;color:var(--ink3);font-weight:600}
+.kpi .vl{font-size:24px;font-weight:800;margin:3px 0 2px;letter-spacing:-.5px;word-break:break-all}
+.kpi .ds{font-size:12px;color:var(--ink2)}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.sechead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.sechead h2{font-size:18px;display:flex;align-items:center;gap:8px}
+.sechead h2 .n{background:var(--brand);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px}
+.sechead .hint{font-size:12.5px;color:var(--ink3)}
+.formrow{display:grid;grid-template-columns:1.05fr 1.1fr 0.75fr 1fr 0.7fr auto;gap:10px;align-items:end}
+.fld label{display:block;font-size:12.5px;color:var(--ink2);font-weight:600;margin-bottom:5px}
+input[type=text],input[type=number],input[type=date],select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.kindhint{margin-top:10px;background:var(--brand-bg);border:1px solid var(--brand-soft);color:var(--brand-d);border-radius:10px;padding:9px 12px;font-size:13px}
+.seg{display:inline-flex;background:var(--brand-soft);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:none;background:transparent;border-radius:8px;padding:7px 12px;font-size:13.5px;cursor:pointer;color:var(--ink2);font-weight:600}
+.seg button.on{background:var(--brand);color:#fff}
+.tlhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tlhead .cnt{font-size:12.5px;color:var(--ink3)}
+.tl{display:flex;flex-direction:column}
+.trow{display:grid;grid-template-columns:92px 30px 1fr;gap:0}
+.tdate{padding-top:16px;text-align:right;padding-right:6px}
+.tdate b{display:block;font-size:14px;font-weight:800;letter-spacing:-.2px}
+.tdate span{display:block;font-size:11.5px;color:var(--ink3)}
+.tmid{display:flex;flex-direction:column;align-items:center}
+.tdot{width:18px;height:18px;border-radius:50%;margin-top:18px;border:3px solid #fff;box-shadow:0 0 0 2px currentColor;flex-shrink:0}
+.tline{flex:1;width:2px;background:var(--brand-soft);margin:2px 0}
+.trow:last-child .tline{display:none}
+.tdot.ok{color:var(--ok);background:var(--ok)}
+.tdot.soon{color:var(--brand);background:var(--brand)}
+.tdot.urgent{color:#D97706;background:#D97706}
+.tdot.exp{color:#DC2626;background:#DC2626}
+.dcard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.dcard.ok{border-left:5px solid var(--ok)}
+.dcard.soon{border-left:5px solid var(--brand)}
+.dcard.urgent{border-left:5px solid #D97706;background:#FFFCF5}
+.dcard.exp{border-left:5px solid #DC2626;background:#FFFAFA}
+.dtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.dnm{font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dno{font-size:12px;font-weight:600;color:var(--ink3);background:#F3F4F6;border-radius:6px;padding:1px 7px}
+.pill{border-radius:999px;padding:2px 10px;font-weight:700;font-size:12px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.soon{background:var(--brand-soft);color:var(--brand-d)}
+.pill.urgent{background:var(--urgent-bg);color:var(--urgent)}
+.pill.exp{background:var(--bad-bg);color:var(--bad)}
+.dbody{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+.dcount{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.dcount.ok{color:var(--ok)}
+.dcount.soon{color:var(--brand-d)}
+.dcount.urgent{color:var(--urgent)}
+.dcount.exp{color:var(--bad)}
+.dmeta{font-size:12.5px;color:var(--ink2);margin-top:4px}
+.dmeta em{font-style:normal;background:var(--brand-bg);border-radius:6px;padding:1px 6px;margin-right:4px;color:var(--brand-d);font-weight:600}
+.dtip{margin-top:9px;font-size:13px;color:var(--ink2);background:#FAFAFA;border-radius:10px;padding:8px 11px}
+.delbtn{border:1px solid var(--line);background:#fff;color:var(--ink3);border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.delbtn:hover{border-color:#FCA5A5;color:var(--bad)}
+.empty{text-align:center;color:var(--ink3);font-size:13.5px;padding:26px 10px;border:1px dashed var(--line);border-radius:12px}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.rule{background:var(--brand-bg);border:1px solid var(--brand-soft);border-radius:12px;padding:11px 13px}
+.rule b{display:block;font-size:13.5px;color:var(--brand-d);margin-bottom:2px}
+.rule span{font-size:12.5px;color:var(--ink2)}
+.report{background:#1E1B4B;color:#F5F3FF;border-radius:14px;padding:16px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
+.foot{text-align:center;color:var(--ink3);font-size:12.5px;margin-top:22px;line-height:1.9}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#2E1065;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;z-index:99;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.formrow{grid-template-columns:1fr 1fr}.rules{grid-template-columns:1fr}.trow{grid-template-columns:76px 26px 1fr}}
+@media (max-width:560px){.formrow{grid-template-columns:1fr}h1{font-size:22px}.big{font-size:34px}.tdate b{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo"><i>豆</i>豆包工作 · 证件到期倒计时时间轴</div>
+    <div class="savehint">数据只存在本机浏览器 · 不上传服务器</div>
+  </div>
+
+  <div class="hero">
+    <div class="hcard">
+      <div><span class="badge">时间轴</span><span class="badge light">倒计时</span><span class="badge light">出境必查</span></div>
+      <h1>护照还剩几个月？<br>一条时间轴看清每本证</h1>
+      <div class="sub">护照还剩 5 个月有效期，签证官可能直接拒签；驾照、身份证、居住证也都有「提前办」的时间点。把到期日录进来，哪本该预约换证、哪本已不能再出境，一眼标出来。</div>
+      <div class="big" id="heroBig">0 本</div>
+      <div class="bigsub" id="heroSub">还没有证件：把护照、身份证、驾照的到期日录进来，自动倒计时</div>
+      <div class="pbar"><i id="heroBar" style="width:0%"></i></div>
+      <div class="btns">
+        <button class="btn pri" id="btnDemo">✦ 填充示例</button>
+        <button class="btn ghost" id="btnReset">↺ 恢复默认</button>
+        <button class="btn" id="btnCopy">⧉ 复制给家人</button>
+        <button class="btn" id="btnExport">⇩ 导出证件倒计时 txt</button>
+      </div>
+    </div>
+    <div class="hcard hright">
+      <h3>证件到期的 4 个坑</h3>
+      <ol>
+        <li data-n="1"><b>护照不足 6 个月</b>多数国家要求入境时护照有效期 ≥ 6 个月，不足就先别订票。</li>
+        <li data-n="2"><b>证件有效 ≠ 签注有效</b>港澳、台湾通行证要看签注有没有过期。</li>
+        <li data-n="3"><b>驾照过期＝无证驾驶</b>到期前 90 天内就要去换证。</li>
+        <li data-n="4"><b>身份证提前 3 个月换</b>到期前 3 个月内可申请换领，别等买票才发现。</li>
+      </ol>
+      <div class="hchips"><span>6 种证件预设</span><span>自动算剩余天数</span><span>四级状态预警</span></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lb">在管证件</div><div class="vl" id="kDocs">0 本</div><div class="ds" id="kDocsS">还没有证件：先在下面添加第一本</div></div>
+    <div class="kpi red"><div class="lb">最紧急的一本</div><div class="vl" id="kMin">—</div><div class="ds" id="kMinS">先添加证件</div></div>
+    <div class="kpi amber"><div class="lb">需要关注</div><div class="vl" id="kNeed">0 本</div><div class="ds" id="kNeedS">0 本该准备换证 · 0 本尽快办理</div></div>
+    <div class="kpi green"><div class="lb">已过期</div><div class="vl" id="kExp">0 本</div><div class="ds" id="kExpS">没有已过期证件 ✓</div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead">
+      <h2><span class="n">01</span>添加一本证件</h2>
+      <span class="hint">选类型会自动带出建议的提前提醒天数，可手动改</span>
+    </div>
+    <div class="formrow">
+      <div class="fld"><label for="fKind">证件类型</label>
+        <select id="fKind">
+          <option value="passport">🛂 护照</option>
+          <option value="idcard">🪪 身份证</option>
+          <option value="license">🚗 驾照</option>
+          <option value="hkmo">🎫 港澳通行证</option>
+          <option value="tw">🗺️ 台湾通行证</option>
+          <option value="residence">🏠 居住证</option>
+          <option value="custom">📄 自定义证件</option>
+        </select>
+      </div>
+      <div class="fld"><label for="fName">证件称呼（1–12 字）</label><input type="text" id="fName" maxlength="12" value="护照" placeholder="如 护照"></div>
+      <div class="fld"><label for="fNo">尾号（选填）</label><input type="text" id="fNo" maxlength="6" placeholder="如 8821"></div>
+      <div class="fld"><label for="fExpiry">有效期至</label><input type="date" id="fExpiry" value="2027-05-17"></div>
+      <div class="fld"><label for="fLead">提前提醒（天）</label><input type="number" id="fLead" min="0" max="730" step="1" value="180"></div>
+      <div><button class="btn pri" id="btnAdd">+ 添加证件</button></div>
+    </div>
+    <div class="kindhint" id="kindHint">护照：普通护照有效期不足 6 个月可申请换发；出境游多数国家要求护照有效期 ≥ 6 个月，建议提前 180 天开始准备换证。</div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead">
+      <h2><span class="n">02</span>到期倒计时时间轴</h2>
+      <div class="seg" id="seg-filter">
+        <button type="button" data-val="all" class="on">全部 0</button>
+        <button type="button" data-val="need">需关注 0</button>
+        <button type="button" data-val="ok">充足 0</button>
+      </div>
+    </div>
+    <div class="tlhead"><span class="cnt" id="listInfo">按到期时间从近到远：0 本</span></div>
+    <div class="tl" id="docList"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead">
+      <h2><span class="n">03</span>出境 / 使用前必查 4 条</h2>
+      <span class="hint">录完证件后，对一遍这几条最省心</span>
+    </div>
+    <div class="rules" id="ruleBox"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead">
+      <h2><span class="n">04</span>证件倒计时台账（可复制 / 导出）</h2>
+      <span class="hint">发到家庭群，提醒家人一起查证件</span>
+    </div>
+    <div class="report" id="reportPre"></div>
+  </div>
+
+  <div class="foot" id="footLine">
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    豆包工作 · 证件有效期到期倒计时时间轴 · 仅作个人提醒参考，换证政策以公安出入境 / 交管部门为准
+  </div>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+// ===== 数据 =====
+var LS_KEY = 'w180_zhengjian_daoqi_shijianzhou_v1';
+var KINDS = [
+  {id:'passport', name:'护照', icon:'🛂', lead:180, tip:'普通护照有效期不足 6 个月可申请换发；出境游多数国家要求护照有效期 ≥ 6 个月，建议提前 180 天开始准备换证。'},
+  {id:'idcard',   name:'身份证', icon:'🪪', lead:90, tip:'身份证到期前 3 个月内可申请换领（多地可异地办理），过期后买票、住店、办业务都会受影响。'},
+  {id:'license',  name:'驾照', icon:'🚗', lead:90, tip:'驾驶证到期前 90 天内可申请换证；过期上路按无证驾驶处理，别拖。'},
+  {id:'hkmo',     name:'港澳通行证', icon:'🎫', lead:90, tip:'港澳通行证有效期不足 6 个月可申请换发；签注有效期和证件有效期是两回事，出发前两个都要看。'},
+  {id:'tw',       name:'台湾通行证', icon:'🗺️', lead:90, tip:'台湾通行证有效期不足 6 个月可申请换发；出行前同时确认签注在有效期内。'},
+  {id:'residence',name:'居住证', icon:'🏠', lead:60, tip:'居住证到期前记得办理签注 / 续期，很多城市每年签注一次，别断档。'},
+  {id:'custom',   name:'自定义证件', icon:'📄', lead:90, tip:'自定义证件：按自己的需要填提前提醒天数，到期前时间轴会提醒你。'}
+];
+var RULES = [
+  {t:'护照有效期不足 6 个月', d:'多数国家要求入境时护照有效期 ≥ 6 个月，不足 6 个月可能被拒签或拒绝入境，出行前先查护照到期日。'},
+  {t:'证件有效 ≠ 签注有效', d:'港澳通行证、台湾通行证：证件本身有效期和「签注有效期」是两回事，出发前两样都确认在有效期内。'},
+  {t:'护照空白页与破损', d:'护照空白签证页不足 2 页、或签证页有明显破损，也可能被拒绝登机，提前翻一遍。'},
+  {t:'身份证与驾照的换领窗口', d:'身份证到期前 3 个月内可申请换领；驾照到期前 90 天内可申请换证，过期上路按无证驾驶处理。'}
+];
+var DEMO_DOCS = [
+  {kind:'passport',  name:'护照',       no:'8821', expiry:'2027-05-17', lead:180},
+  {kind:'idcard',    name:'身份证',     no:'4321', expiry:'2027-03-10', lead:90},
+  {kind:'license',   name:'驾照',       no:'7710', expiry:'2027-01-19', lead:90},
+  {kind:'hkmo',      name:'港澳通行证', no:'8821', expiry:'2027-02-03', lead:90},
+  {kind:'tw',        name:'台湾通行证', no:'5566', expiry:'2026-12-01', lead:90},
+  {kind:'residence', name:'居住证',     no:'1024', expiry:'2027-10-08', lead:60}
+];
+var BADGE = {ok:'充足', soon:'该准备换证', urgent:'尽快办理', exp:'已过期'};
+
+// ===== 工具函数 =====
+function pad2(n){return String(n).padStart(2,'0');}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function parseNum(v,def){var n=parseFloat(String(v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:def;}
+function parseDate(s){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));
+  if(!m)return null;
+  var y=parseInt(m[1],10), mo=parseInt(m[2],10), d=parseInt(m[3],10);
+  var dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+  return dt;
+}
+function fmtDate(dt){return dt.getFullYear()+'-'+pad2(dt.getMonth()+1)+'-'+pad2(dt.getDate());}
+function addDaysStr(s,delta){var dt=parseDate(s);if(!dt)return '';dt.setDate(dt.getDate()+delta);return fmtDate(dt);}
+function todayDate(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}
+function daysLeft(expiry){
+  var dt=parseDate(expiry); if(!dt)return 0;
+  return Math.round((dt-todayDate())/86400000);
+}
+function kindById(id){for(var i=0;i<KINDS.length;i++){if(KINDS[i].id===id)return KINDS[i];}return KINDS[KINDS.length-1];}
+function docById(id){for(var i=0;i<ST.docs.length;i++){if(ST.docs[i].id===id)return ST.docs[i];}return null;}
+
+// ===== 状态 =====
+function defaultState(){return {v:1, docs:[], dseq:0, kind:'passport', filter:'all'};}
+function normalize(raw){
+  var st=defaultState();
+  if(!raw||typeof raw!=='object')return st;
+  var maxSeq=0, seen={}, seenKey={};
+  if(Array.isArray(raw.docs)){
+    for(var i=0;i<raw.docs.length&&st.docs.length<16;i++){
+      var d=raw.docs[i]; if(!d||typeof d!=='object')continue;
+      var dt=parseDate(d.expiry); if(!dt)continue;
+      var y=dt.getFullYear(); if(y<1990||y>2070)continue;
+      var exp=fmtDate(dt);
+      var kValid=false; for(var k=0;k<KINDS.length;k++){if(KINDS[k].id===d.kind){kValid=true;break;}}
+      var kind=kValid?d.kind:'custom';
+      var nm=String(d.name==null?'':d.name).trim().slice(0,12);
+      if(!nm)nm=(kind==='custom')?('证件 '+(st.docs.length+1)):kindById(kind).name;
+      var key=nm+'|'+exp; if(seenKey[key])continue; seenKey[key]=1;
+      var lead=Math.floor(Number(d.lead)); if(!isFinite(lead))lead=kindById(kind).lead; if(lead<0)lead=0; if(lead>730)lead=730;
+      var no=String(d.no==null?'':d.no).trim().slice(0,6);
+      var id=String(d.id==null?'':d.id); var m=/^d(\d+)$/.exec(id); var seq=m?parseInt(m[1],10):0;
+      if(!id||seen[id]){seq=maxSeq+1; id='d'+seq;}
+      if(seq>maxSeq)maxSeq=seq;
+      seen[id]=1;
+      st.docs.push({id:id, kind:kind, name:nm, no:no, expiry:exp, lead:lead});
+    }
+  }
+  var cs=Math.floor(Number(raw.dseq)); if(!isFinite(cs)||cs<0)cs=0;
+  st.dseq=Math.max(cs,maxSeq);
+  var kv=false; for(var q=0;q<KINDS.length;q++){if(KINDS[q].id===raw.kind){kv=true;break;}}
+  st.kind=kv?raw.kind:'passport';
+  st.filter=(raw.filter==='need'||raw.filter==='ok')?raw.filter:'all';
+  return st;
+}
+function loadRaw(){try{var s=localStorage.getItem(LS_KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(ST));}catch(e){}}
+var ST=normalize(loadRaw());
+
+// ===== 提示条 =====
+var toastTimer=null;
+function toast(msg){var el=document.getElementById('toastBox');if(!el)return;el.textContent=msg;el.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},2600);}
+
+// ===== 计算 =====
+function statusOf(doc){
+  var dl=daysLeft(doc.expiry);
+  if(dl<0)return {cls:'exp', badge:BADGE.exp, label:'已过期 '+(-dl)+' 天', dl:dl, big:(-dl), bigUnit:'天前过期'};
+  if(dl===0)return {cls:'urgent', badge:BADGE.urgent, label:'今天到期', dl:dl, big:0, bigUnit:'今天到期'};
+  if(dl<=30)return {cls:'urgent', badge:BADGE.urgent, label:'只剩 '+dl+' 天', dl:dl, big:dl, bigUnit:'天后到期'};
+  if(dl<=doc.lead)return {cls:'soon', badge:BADGE.soon, label:'还剩 '+dl+' 天', dl:dl, big:dl, bigUnit:'天后到期'};
+  return {cls:'ok', badge:BADGE.ok, label:'还剩 '+dl+' 天', dl:dl, big:dl, bigUnit:'天后到期'};
+}
+function sortedDocs(){
+  var arr=ST.docs.slice();
+  arr.sort(function(a,b){var da=daysLeft(a.expiry), db=daysLeft(b.expiry); if(da!==db)return da-db; return a.id<b.id?-1:1;});
+  return arr;
+}
+function stats(){
+  var ok=0, soon=0, urgent=0, exp=0, dlSum=0;
+  for(var i=0;i<ST.docs.length;i++){
+    var s=statusOf(ST.docs[i]); dlSum+=Math.max(0,s.dl);
+    if(s.cls==='ok')ok++; else if(s.cls==='soon')soon++; else if(s.cls==='urgent')urgent++; else exp++;
+  }
+  var arr=sortedDocs();
+  var first=arr.length?arr[0]:null;
+  return {ok:ok, soon:soon, urgent:urgent, exp:exp, need:soon+urgent+exp, total:ST.docs.length, first:first};
+}
+
+// ===== 渲染 =====
+function renderHero(){
+  var s=stats();
+  document.getElementById('heroBig').textContent=s.total+' 本';
+  document.getElementById('heroBar').style.width=(s.total?Math.round(s.ok/s.total*100):0)+'%';
+  var sub='';
+  if(s.total===0)sub='还没有证件：把护照、身份证、驾照的到期日录进来，自动倒计时';
+  else if(s.need===0)sub=s.total+' 本证件全部充足 · 最近一本：'+s.first.name+'（'+statusOf(s.first).label+'）';
+  else sub=s.soon+' 本该准备换证 · '+s.urgent+' 本尽快办理 · '+s.exp+' 本已过期 · 最紧急：'+s.first.name+'（'+statusOf(s.first).label+'）';
+  document.getElementById('heroSub').textContent=sub;
+}
+function renderKPI(){
+  var s=stats();
+  document.getElementById('kDocs').textContent=s.total+' 本';
+  document.getElementById('kDocsS').textContent=s.total? (s.total+' 本证件在管 · '+s.ok+' 本充足') : '还没有证件：先在下面添加第一本';
+  if(s.total===0){document.getElementById('kMin').textContent='—';document.getElementById('kMinS').textContent='先添加证件';}
+  else{var fs=statusOf(s.first); document.getElementById('kMin').textContent=s.first.name; document.getElementById('kMinS').textContent=fs.label+' · '+s.first.expiry+' 到期';}
+  document.getElementById('kNeed').textContent=s.need+' 本';
+  document.getElementById('kNeedS').textContent=s.soon+' 本该准备换证 · '+s.urgent+' 本尽快办理'+(s.exp?(' · '+s.exp+' 本已过期'):'');
+  document.getElementById('kExp').textContent=s.exp+' 本';
+  document.getElementById('kExpS').textContent=s.exp? '已过期，需要马上处理' : '没有已过期证件 ✓';
+}
+function renderFilter(){
+  var wrap=document.getElementById('seg-filter'); if(!wrap)return;
+  var s=stats(); var bs=wrap.querySelectorAll('button');
+  for(var i=0;i<bs.length;i++){
+    var v=bs[i].getAttribute('data-val');
+    bs[i].classList.toggle('on', v===ST.filter);
+    if(v==='all')bs[i].textContent='全部 '+s.total;
+    else if(v==='need')bs[i].textContent='需关注 '+s.need;
+    else bs[i].textContent='充足 '+s.ok;
+  }
+}
+function renderList(){
+  renderFilter();
+  var box=document.getElementById('docList'); if(!box)return;
+  var arr=sortedDocs(); var html=''; var shown=0;
+  if(arr.length===0){
+    box.innerHTML='<div class="empty">还没有证件：在上面选证件类型、填上有效期，点「+ 添加证件」。</div>';
+    document.getElementById('listInfo').textContent='按到期时间从近到远：0 本';
+    return;
+  }
+  for(var i=0;i<arr.length;i++){
+    var d=arr[i]; var st=statusOf(d); var kd=kindById(d.kind);
+    if(ST.filter==='need'&&st.cls==='ok')continue;
+    if(ST.filter==='ok'&&st.cls!=='ok')continue;
+    shown++;
+    var sug=addDaysStr(d.expiry,-d.lead);
+    var started=(daysLeft(sug)<=0);
+    html+='<div class="trow" id="tl_'+d.id+'">';
+    html+='<div class="tdate"><b>'+esc(d.expiry.slice(0,7))+'</b><span>'+esc(d.expiry.slice(5))+' 日到期</span></div>';
+    html+='<div class="tmid"><div class="tdot '+st.cls+'"></div><div class="tline"></div></div>';
+    html+='<div class="dcard '+st.cls+'" id="doc_'+d.id+'">';
+    html+='<div class="dtop"><div class="dnm">'+kd.icon+' '+esc(d.name)+(d.no?('<span class="dno">尾号 '+esc(d.no)+'</span>'):'')+'</div><span class="pill '+st.cls+'">'+st.badge+'</span></div>';
+    html+='<div class="dbody"><div><div class="dcount '+st.cls+'">'+st.big+'<span style="font-size:13px;font-weight:700;margin-left:4px">'+st.bigUnit+'</span></div>';
+    html+='<div class="dmeta"><em>'+esc(kd.name)+'</em>有效期至 '+esc(d.expiry)+' · 提前 '+d.lead+' 天提醒 · 建议 '+esc(sug)+' 起办理'+(started?'（已到办理期）':'')+'</div></div>';
+    html+='<button type="button" class="delbtn" id="btnDel_'+d.id+'" onclick="delDoc(\''+d.id+'\')">删除</button></div>';
+    html+='<div class="dtip">'+kd.icon+' '+esc(kd.tip)+'</div>';
+    html+='</div></div>';
+  }
+  if(shown===0)html='<div class="empty">这个筛选下没有证件：切回「全部」看看吧。</div>';
+  box.innerHTML=html;
+  document.getElementById('listInfo').textContent='按到期时间从近到远：'+(ST.filter==='all'?('共 '+arr.length+' 本'):('显示 '+shown+' / '+arr.length+' 本'));
+}
+function renderStatic(){
+  var rb=document.getElementById('ruleBox');
+  if(rb){
+    var html='';
+    for(var i=0;i<RULES.length;i++){html+='<div class="rule"><b>'+(i+1)+'. '+esc(RULES[i].t)+'</b><span>'+esc(RULES[i].d)+'</span></div>';}
+    rb.innerHTML=html;
+  }
+  syncKindHint();
+}
+function syncKindHint(){
+  var el=document.getElementById('kindHint'); if(!el)return;
+  el.textContent=kindById(ST.kind).name+'：'+kindById(ST.kind).tip;
+}
+
+// ===== 报告 =====
+function buildReport(){
+  var s=stats(); var L=[];
+  L.push('🪪 证件有效期到期倒计时（豆包工作）');
+  L.push('生成日期：'+todayStr());
+  L.push('');
+  L.push('一、总览');
+  L.push('· 在管证件：'+s.total+' 本');
+  if(s.total===0)L.push('· 最紧急：暂无证件');
+  else L.push('· 最紧急：'+s.first.name+'（'+statusOf(s.first).label+'，'+s.first.expiry+' 到期）');
+  L.push('· 状态：充足 '+s.ok+' 本 · 该准备换证 '+s.soon+' 本 · 尽快办理 '+s.urgent+' 本 · 已过期 '+s.exp+' 本');
+  L.push('');
+  L.push('二、倒计时时间轴（按剩余天数从少到多）');
+  var arr=sortedDocs();
+  if(arr.length===0)L.push('· 暂无证件');
+  for(var i=0;i<arr.length;i++){
+    var d=arr[i]; var st=statusOf(d); var kd=kindById(d.kind);
+    L.push((i+1)+'. 【'+st.badge+'】'+d.name+(d.no?('（尾号 '+d.no+'）'):'')+' · '+kd.name+' · 有效期至 '+d.expiry+' · '+st.label+' · 提前 '+d.lead+' 天提醒');
+    L.push('   → 建议 '+addDaysStr(d.expiry,-d.lead)+' 起办理换证 / 签注；'+kd.tip);
+  }
+  L.push('');
+  L.push('三、出境 / 使用前必查 '+RULES.length+' 条');
+  for(var j=0;j<RULES.length;j++){L.push((j+1)+'. '+RULES[j].t+'：'+RULES[j].d);}
+  L.push('');
+  L.push('四、处理建议');
+  L.push('1. 已过期的证件：尽快带原件去补办 / 换发，过期证件不能用于出行或办理业务。');
+  L.push('2. 只剩 30 天或更少的：这周就预约换证，别等过期再跑。');
+  L.push('3. 护照类：有效期不足 6 个月先别订机票酒店，先去换发新护照。');
+  L.push('4. 每季度打开这张时间轴看一次，提前 1 个月以上预约最省心。');
+  L.push('');
+  L.push('本台账由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function renderReport(){
+  var el=document.getElementById('reportPre'); if(el)el.textContent=buildReport();
+}
+
+// ===== 导出 / 复制 =====
+function downloadText(name,text){
+  var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){try{document.body.removeChild(a);URL.revokeObjectURL(url);}catch(e){}},200);
+}
+function exportTxt(){
+  var s=stats();
+  downloadText('证件到期倒计时_'+todayStr()+'.txt',buildReport());
+  toast('已导出证件倒计时 txt（'+s.total+' 本 · '+s.exp+' 本已过期）');
+}
+function legacyCopy(text){
+  try{
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    var ok=document.execCommand('copy'); document.body.removeChild(ta); return ok;
+  }catch(e){return false;}
+}
+function copyText(text,cb){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    try{navigator.clipboard.writeText(text).then(function(){if(cb)cb(true);},function(){if(cb)cb(legacyCopy(text));});return;}catch(e){}
+  }
+  if(cb)cb(legacyCopy(text));
+}
+function copyPlan(){
+  copyText(buildReport(),function(ok){
+    toast(ok?'证件倒计时已复制 ✓ 可直接粘贴到家庭群，提醒家人一起查证件':'复制失败，请改用「导出证件倒计时 txt」');
+  });
+}
+
+// ===== 表单与操作 =====
+function syncForm(){
+  var k=document.getElementById('fKind'); if(k)k.value=ST.kind;
+}
+function onKind(val){
+  var kd=null; for(var i=0;i<KINDS.length;i++){if(KINDS[i].id===val){kd=KINDS[i];break;}}
+  if(!kd)return;
+  ST.kind=val; save();
+  var k=document.getElementById('fKind'); if(k)k.value=val;
+  var nm=document.getElementById('fName'); if(nm)nm.value=(val==='custom')?'':kd.name;
+  var ld=document.getElementById('fLead'); if(ld)ld.value=kd.lead;
+  syncKindHint();
+  toast('已选择：'+kd.icon+' '+kd.name+'（建议提前 '+kd.lead+' 天提醒）');
+}
+function addDoc(){
+  var kEl=document.getElementById('fKind'), nEl=document.getElementById('fName'), noEl=document.getElementById('fNo'),
+      eEl=document.getElementById('fExpiry'), lEl=document.getElementById('fLead');
+  var kind=(kEl&&kEl.value)||ST.kind; var kd=null; for(var i=0;i<KINDS.length;i++){if(KINDS[i].id===kind)kd=KINDS[i];}
+  if(!kd){toast('请选择证件类型');return;}
+  var name=String(nEl&&nEl.value!=null?nEl.value:'').trim();
+  if(kind==='custom'&&!name){toast('请给证件起个名字（1–12 个字），如「护照」');return;}
+  if(!name)name=kd.name;
+  if(name.length>12){toast('证件称呼请控制在 12 个字以内');return;}
+  var expRaw=String(eEl&&eEl.value!=null?eEl.value:'').trim();
+  var dt=parseDate(expRaw);
+  if(!dt){toast('请选择证件有效期截止日期（如 2027-05-17）');return;}
+  var y=dt.getFullYear();
+  if(y<1990||y>2070){toast('有效期年份请填 1990–2070 之间');return;}
+  var exp=fmtDate(dt);
+  var leadRaw=String(lEl&&lEl.value!=null?lEl.value:'').trim();
+  var lead;
+  if(leadRaw===''){lead=kd.lead;}
+  else{
+    var lv=Number(leadRaw);
+    if(!isFinite(lv)||Math.floor(lv)!==lv||lv<0||lv>730){toast('提前提醒天数请填 0–730 之间的整数（默认护照 180 天）');return;}
+    lead=lv;
+  }
+  for(var j=0;j<ST.docs.length;j++){if(ST.docs[j].name===name&&ST.docs[j].expiry===exp){toast('已经有同名同有效期的「'+name+'」了，检查一下是不是填重了');return;}}
+  if(ST.docs.length>=16){toast('最多记 16 本证件，先删掉几本再加');return;}
+  var no=String(noEl&&noEl.value!=null?noEl.value:'').trim().slice(0,6);
+  ST.dseq++;
+  var doc={id:'d'+ST.dseq, kind:kind, name:name, no:no, expiry:exp, lead:lead};
+  ST.docs.push(doc);
+  if(nEl)nEl.value='';
+  if(noEl)noEl.value='';
+  if(eEl)eEl.value='';
+  save(); renderAll();
+  var st=statusOf(doc);
+  toast('已添加「'+name+'」· '+exp+' 到期 · '+st.label);
+}
+function delDoc(id){
+  var d=docById(id); if(!d)return;
+  ST.docs=ST.docs.filter(function(x){return x.id!==id;});
+  save(); renderAll();
+  toast('已删除证件「'+d.name+'」');
+}
+function onFilter(val){
+  if(val!=='all'&&val!=='need'&&val!=='ok')return;
+  ST.filter=val; save(); renderList();
+}
+
+// ===== 示例 / 重置 =====
+function fillDemo(){
+  ST=defaultState();
+  ST.docs=[]; ST.dseq=0;
+  for(var i=0;i<DEMO_DOCS.length;i++){
+    var d=DEMO_DOCS[i]; ST.dseq++;
+    ST.docs.push({id:'d'+ST.dseq, kind:d.kind, name:d.name, no:d.no, expiry:d.expiry, lead:d.lead});
+  }
+  ST.filter='all'; ST.kind='passport';
+  save(); renderAll();
+  toast('已填充示例：6 本证件 · 3 本该换证 · 1 本尽快办理 · 1 本已过期');
+}
+function resetAll(){
+  ST=defaultState();
+  save();
+  var nEl=document.getElementById('fName'); if(nEl)nEl.value='护照';
+  var noEl=document.getElementById('fNo'); if(noEl)noEl.value='';
+  var eEl=document.getElementById('fExpiry'); if(eEl)eEl.value='2027-05-17';
+  var lEl=document.getElementById('fLead'); if(lEl)lEl.value='180';
+  renderAll();
+  toast('已恢复默认：0 本证件 · 0 本需关注');
+}
+
+// ===== 总渲染 =====
+function renderAll(){
+  syncForm();
+  renderHero();
+  renderKPI();
+  renderList();
+  renderStatic();
+  renderReport();
+}
+function init(){
+  ST=normalize(loadRaw());
+  save();
+  var nEl=document.getElementById('fName'); if(nEl)nEl.value=kindById(ST.kind).name;
+  var lEl=document.getElementById('fLead'); if(lEl)lEl.value=kindById(ST.kind).lead;
+  renderAll();
+
+  var b=document.getElementById('btnDemo'); if(b)b.addEventListener('click',fillDemo);
+  b=document.getElementById('btnReset'); if(b)b.addEventListener('click',resetAll);
+  b=document.getElementById('btnCopy'); if(b)b.addEventListener('click',copyPlan);
+  b=document.getElementById('btnExport'); if(b)b.addEventListener('click',exportTxt);
+  b=document.getElementById('btnAdd'); if(b)b.addEventListener('click',addDoc);
+
+  var k=document.getElementById('fKind'); if(k)k.addEventListener('change',function(){onKind(k.value);});
+  var fs=document.querySelectorAll('#seg-filter button');
+  for(var j=0;j<fs.length;j++){(function(btn){btn.addEventListener('click',function(){onFilter(btn.getAttribute('data-val'));});})(fs[j]);}
+}
+init();
+</script>
+</body>
+</html>
