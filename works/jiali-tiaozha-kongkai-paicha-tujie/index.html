@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家里跳闸排查图解 · 豆包工作｜豆有绝活投稿作品</title>
+<style>
+:root{--y:#FACC15;--y2:#FDE68A;--navy:#1E293B;--navy2:#334155;--bg:#FFFBEB;--ink:#1E293B;--muted:#64748B;--line:#FDE68A;--card:#FFFFFF;--ok:#15803D;--warn:#B45309;--bad:#B91C1C;--r:18px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 45%,#FFFBEB 100%);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
+button,input,select,textarea{font-family:inherit;font-size:14px}
+button{cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 18px 30px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--navy);color:var(--y);display:flex;align-items:center;justify-content:center;font-size:20px}
+.pill{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--y2);padding:6px 12px;border-radius:999px}
+.hero{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+.hcard{background:var(--card);border:1px solid var(--y2);border-radius:24px;padding:26px 28px;box-shadow:0 12px 30px rgba(250,204,21,.14);position:relative;overflow:hidden}
+.hcard:before{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#FEF08A 0%,rgba(254,240,138,0) 70%)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--navy);background:var(--y);padding:4px 12px;border-radius:999px}
+.badge.ghost{background:#FEF3C7;color:#92400E;margin-left:6px}
+h1{font-size:30px;margin:14px 0 8px;letter-spacing:.3px;line-height:1.3}
+.hook{color:#475569;font-size:14px;margin:0 0 14px;max-width:560px}
+.big{font-size:40px;font-weight:900;color:var(--navy);letter-spacing:.5px}
+.big small{font-size:18px;font-weight:800;color:#475569;margin-left:4px}
+.sub{color:var(--muted);font-size:13px;margin:4px 0 16px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:none;border-radius:11px;padding:10px 16px;font-weight:700;font-size:14px;background:#fff;color:var(--navy);border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#FFFBEB}
+.btn.demo{background:var(--y);border-color:var(--y);color:#1E293B}
+.btn.dark{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.ghost{background:transparent;border-color:var(--navy);color:var(--navy)}
+.side{background:linear-gradient(155deg,#1E293B 0%,#0F172A 100%);border-radius:24px;padding:22px 22px;color:#E2E8F0;position:relative;overflow:hidden}
+.side:after{content:"⚡";position:absolute;right:-6px;bottom:-26px;font-size:120px;opacity:.07}
+.side h3{margin:0 0 4px;font-size:14px;color:var(--y);letter-spacing:.5px}
+.side .stitle{font-size:22px;font-weight:900;color:#fff;margin-bottom:10px}
+.side ul{list-style:none;padding:0;margin:0 0 14px}
+.side li{font-size:13px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.14);display:flex;gap:8px;align-items:flex-start;color:#CBD5E1}
+.side li b{color:#fff}
+.side li i{font-style:normal;color:var(--y);flex:none;font-weight:800}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-size:12px;background:rgba(250,204,21,.14);color:#FDE68A;border:1px solid rgba(250,204,21,.35);border-radius:999px;padding:4px 10px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.kpi{background:#fff;border:1px solid #FEF08A;border-radius:16px;padding:14px 16px;border-left:5px solid var(--y)}
+.kpi.k2{border-left-color:var(--navy)}
+.kpi.k3{border-left-color:#F97316}
+.kpi.k4{border-left-color:#64748B}
+.kpi .t{font-size:12px;color:var(--muted);font-weight:600}
+.kpi .v{font-size:24px;font-weight:900;color:var(--navy);line-height:1.3;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+.panel{background:#fff;border:1px solid var(--y2);border-radius:22px;padding:22px 24px;margin-top:16px;box-shadow:0 6px 18px rgba(250,204,21,.08)}
+.phead{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.num{width:30px;height:30px;border-radius:9px;background:var(--navy);color:var(--y);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.phead h2{font-size:18px;margin:0;font-weight:800}
+.phead .hint{margin-left:auto;color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid var(--y2);background:#FFFBEB;border-radius:999px;padding:8px 14px;font-weight:700;color:#475569;font-size:13px}
+.tab.active{background:var(--navy);color:var(--y);border-color:var(--navy)}
+.bdetail{display:grid;grid-template-columns:1fr 1.3fr;gap:14px;align-items:stretch}
+.blook{background:linear-gradient(160deg,#1E293B,#0F172A);color:#E2E8F0;border-radius:16px;padding:18px;position:relative}
+.blook .bi{font-size:52px;line-height:1}
+.blook .bn{font-size:19px;font-weight:900;color:#fff;margin-top:8px}
+.blook .bt{display:inline-block;margin-top:8px;font-size:12px;background:rgba(250,204,21,.16);color:#FDE68A;border-radius:999px;padding:3px 10px}
+.blook .bsub{font-size:11px;color:#94A3B8;margin-top:10px}
+.brows{display:grid;gap:8px}
+.brow{background:#FFFBEB;border:1px solid #FEF08A;border-radius:13px;padding:11px 14px}
+.brow .bl{font-size:11px;font-weight:800;color:#92400E;letter-spacing:.5px;margin-bottom:2px}
+.brow .bv{font-size:13px;color:#334155}
+.brow.tip{background:#FEF3C7;border-color:#FDE047}
+.steps{display:grid;gap:10px}
+.step{border:1px solid var(--y2);border-radius:16px;background:#fff;overflow:hidden}
+.step.on{border-color:var(--navy);box-shadow:0 6px 16px rgba(30,41,59,.12)}
+.shead{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;background:#FFFDF5}
+.step.on .shead{background:var(--navy);color:#fff}
+.sno{width:30px;height:30px;border-radius:50%;background:var(--y);color:var(--navy);font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.shead .st{font-weight:800;font-size:15px;flex:1}
+.shead .sdot{font-size:11px;padding:3px 9px;border-radius:999px;background:#DCFCE7;color:#166534;font-weight:700;white-space:nowrap}
+.step.on .shead .sdot{background:rgba(250,204,21,.2);color:#FDE68A}
+.sbody{padding:14px 16px 16px;display:grid;gap:8px}
+.sline{display:flex;gap:10px;font-size:13px}
+.sline .k{flex:none;width:62px;font-weight:800;color:var(--navy);background:#FEF3C7;border-radius:8px;text-align:center;height:24px;line-height:24px;font-size:12px}
+.sline.danger .k{background:#FEE2E2;color:#B91C1C}
+.sline.warn .k{background:#FFEDD5;color:#9A3412}
+.sline p{margin:0;color:#334155;flex:1}
+.sfoot{display:flex;justify-content:flex-end;margin-top:4px}
+.donebtn{border:1px solid var(--navy);background:#fff;border-radius:10px;padding:7px 14px;font-weight:700;font-size:13px;color:var(--navy)}
+.donebtn.yes{background:#16A34A;border-color:#16A34A;color:#fff}
+.loadgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lbox{background:#FFFBEB;border:1px solid #FEF08A;border-radius:16px;padding:16px}
+.lbox h4{margin:0 0 10px;font-size:14px}
+.lsel{width:100%;border:1px solid var(--y2);border-radius:11px;padding:10px 12px;font-size:14px;background:#fff;color:var(--ink);font-weight:700}
+.lmeta{font-size:12px;color:var(--muted);margin-top:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--y2);background:#fff;border-radius:11px;padding:7px 11px;font-size:13px;font-weight:600;color:#334155}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip.on em{font-style:normal;color:var(--y);font-weight:800;margin-left:4px}
+.chip em{font-style:normal;color:var(--muted);font-weight:600;margin-left:4px}
+.lres{margin-top:14px;border-radius:16px;padding:16px;background:#FFFDF5;border:1px solid var(--y2)}
+.ltop{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ltotal{font-size:30px;font-weight:900;color:var(--navy)}
+.ltotal small{font-size:14px;font-weight:700;color:var(--muted);margin-left:4px}
+.lpct{font-size:15px;font-weight:900;padding:5px 14px;border-radius:999px;background:#DCFCE7;color:#166534}
+.lpct.warn{background:#FEF3C7;color:#92400E}
+.lpct.over{background:#FEE2E2;color:#B91C1C}
+.lbar{height:12px;border-radius:999px;background:#FEF08A;margin-top:12px;overflow:hidden;position:relative}
+.lbar i{display:block;height:100%;background:#16A34A;border-radius:999px}
+.lbar i.warn{background:#F59E0B}
+.lbar i.over{background:#DC2626}
+.lmark{position:absolute;left:80%;top:-3px;bottom:-3px;width:2px;background:#92400E}
+.lmsg{margin-top:10px;font-size:13px;color:#334155;font-weight:600}
+.lmsg b{color:#B91C1C}
+.rform{display:grid;grid-template-columns:150px 110px 1.2fr 1.6fr auto;gap:8px;align-items:end;margin-bottom:12px}
+.fld label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.inp{width:100%;border:1px solid var(--y2);border-radius:10px;padding:9px 11px;font-size:14px;background:#fff;color:var(--ink)}
+.inp:focus{outline:none;border-color:var(--navy)}
+.rlist{display:grid;gap:8px}
+.rec{display:flex;align-items:center;gap:12px;background:#FFFBEB;border:1px solid #FEF08A;border-radius:13px;padding:11px 13px}
+.rec .rt{font-weight:800;font-size:13px;color:var(--navy);white-space:nowrap}
+.rec .rty{font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.rty.total{background:#1E293B;color:#FDE68A}
+.rty.rcbo{background:#DBEAFE;color:#1D4ED8}
+.rty.mcb{background:#FEE2E2;color:#B91C1C}
+.rec .rw{font-size:13px;color:#334155;flex:1;min-width:0;word-break:break-word}
+.rec .rd{border:none;background:transparent;color:#94A3B8;font-size:12px;font-weight:700}
+.rec .rd:hover{color:#B91C1C}
+.empty{text-align:center;color:var(--muted);font-size:13px;background:#FFFBEB;border:1px dashed var(--y2);border-radius:14px;padding:22px}
+.appsum{font-size:12px;color:var(--muted);margin:0 0 10px}
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tip{background:#FFFBEB;border:1px solid #FEF08A;border-left:5px solid var(--y);border-radius:13px;padding:12px 14px;font-size:13px;color:#334155}
+.tip b{display:block;color:var(--navy);font-size:14px;margin-bottom:2px}
+.rep{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.75;background:#1E293B;color:#E2E8F0;border-radius:16px;padding:18px;max-height:430px;overflow:auto;margin:0}
+.foot{text-align:center;color:#92400E;font-size:12.5px;margin-top:22px;padding-top:14px;border-top:1px dashed #FCD34D}
+.foot b{color:var(--navy)}
+#toastBox{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1E293B;color:#FDE68A;padding:11px 20px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;z-index:99;box-shadow:0 10px 24px rgba(0,0,0,.25);max-width:88vw;text-align:center}
+#toastBox.show{opacity:1}
+@media(max-width:960px){.hero{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.bdetail{grid-template-columns:1fr}.loadgrid{grid-template-columns:1fr}.rform{grid-template-columns:1fr 1fr}.tips{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><span class="logo">⚡</span><span>家里跳闸排查图解</span></div>
+    <div class="pill">🔒 数据只保存在本机浏览器 · 不上传服务器</div>
+  </div>
+
+  <div class="hero">
+    <div class="hcard">
+      <span class="badge">豆包工作 · 租房独居安全图解</span><span class="badge ghost">不用懂电 · 照图点一遍</span>
+      <h1>家里突然跳闸？<br>先别摸黑推闸，照着这张图倒查 5 步</h1>
+      <p class="hook">分清是过载、短路还是漏电，10 分钟找到是哪件电器在捣乱；顺手算一算这一路最多能同时开多少瓦。</p>
+      <div class="big" id="heroBig">0 / 5 步</div>
+      <div class="sub" id="heroSub">已照做 0 / 5 步 · 已掌握闸型 1 / 3 种 · 跳闸记录 0 条</div>
+      <div class="btns">
+        <button class="btn demo" id="btnDemo">✨ 填充示例</button>
+        <button class="btn" id="btnReset">↺ 恢复默认</button>
+        <button class="btn ghost" id="btnCopy">📋 复制记录</button>
+        <button class="btn dark" id="btnExport">⬇ 导出记录 txt</button>
+      </div>
+    </div>
+    <div class="side">
+      <h3>跳闸时最容易出事的 3 件事</h3>
+      <div class="stitle">先记住，再签字</div>
+      <ul>
+        <li><i>1</i><span><b>别湿手摸配电箱</b>：手擦干、脚别站在湿地上，先开手机手电筒看清是哪个闸跳了。</span></li>
+        <li><i>2</i><span><b>别硬推第二次</b>：推上去马上又跳，说明短路或漏电还在，硬推会打火。</span></li>
+        <li><i>3</i><span><b>别换更大安数的空开</b>：10A 换成 20A，电线烧了闸都不跳，更危险。</span></li>
+      </ul>
+      <div class="tags" id="sideTags"><span class="tag">先看闸</span><span class="tag">拔大功率</span><span class="tag">按回小方块</span></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="t">当前查看闸型</div><div class="v" id="kBreaker">漏电保护</div><div class="s" id="kBreakerS">共 3 种 · 已掌握 1 种</div></div>
+    <div class="kpi k2"><div class="t">当前回路</div><div class="v" id="kLimit">2,200 W</div><div class="s" id="kLimitS">10A 普通墙插 · 上限约 2,200 W</div></div>
+    <div class="kpi k3"><div class="t">同时开启负载</div><div class="v" id="kLoad">—</div><div class="s" id="kLoadS">还没勾选同时开着的电器</div></div>
+    <div class="kpi k4"><div class="t">跳闸记录</div><div class="v" id="kRec">0 条</div><div class="s" id="kRecS">暂无记录</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><span class="num">01</span><h2>先认闸：你家电箱里的是哪一种</h2><span class="hint">点一下切换 · 看过的闸型会记进「已掌握」</span></div>
+    <div class="tabs" id="bTabs"></div>
+    <div class="bdetail" id="bDetail"></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><span class="num">02</span><h2>跳闸后 5 步排查 · 点开看怎么做</h2><span class="hint">照着做完一步，点「我照做了」打勾</span></div>
+    <div class="steps" id="stepList"></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><span class="num">03</span><h2>回路负载速算：这一路还能不能再开一件</h2><span class="hint">常见电器功率都是峰值标称，按铭牌大致估</span></div>
+    <div class="loadgrid">
+      <div class="lbox">
+        <h4>① 这一路是哪种插座 / 空开</h4>
+        <select class="lsel" id="limitSel"></select>
+        <div class="lmeta" id="limitMeta"></div>
+        <h4 style="margin-top:16px">② 同时开着的电器（可多选）</h4>
+        <div class="chips" id="appChips"></div>
+      </div>
+      <div class="lbox">
+        <h4>③ 速算结果</h4>
+        <div class="lres">
+          <div class="ltop"><div class="ltotal" id="loadTotal">0<small>W</small></div><div class="lpct" id="loadPct">未选择</div></div>
+          <div class="lbar"><i id="loadBar" style="width:0%"></i><span class="lmark" title="80% 建议线"></span></div>
+          <div class="lmsg" id="loadMsg">还没有勾选同时开着的电器</div>
+        </div>
+        <div class="lmeta" style="margin-top:10px">经验值：长期负载别超过回路上限的 <b>80%</b>；墙插 10A ≈ 2200W，空调 / 厨电专插 16A ≈ 3520W。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><span class="num">04</span><h2>跳闸记录本</h2><span class="hint">每次跳闸记一笔，电工上门直接给他看</span></div>
+    <div class="rform">
+      <div class="fld"><label>日期</label><input class="inp" type="date" id="rDate"></div>
+      <div class="fld"><label>时间（如 20:30）</label><input class="inp" type="text" id="rTime" maxlength="5" placeholder="20:30"></div>
+      <div class="fld"><label>哪个闸跳了</label><select class="inp" id="rType"><option value="total">全屋没电 · 总闸跳了</option><option value="rcbo">漏电保护跳闸 · 小方块弹出</option><option value="mcb">单路空开跳闸 · 只黑一间</option></select></div>
+      <div class="fld"><label>当时开着什么电器（最多 40 字）</label><input class="inp" type="text" id="rWhat" maxlength="40" placeholder="比如：电暖器 + 电吹风"></div>
+      <div class="fld"><button class="btn demo" id="btnAddRec" style="width:100%;justify-content:center">＋ 记一笔</button></div>
+    </div>
+    <div class="rlist" id="rList"></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><span class="num">05</span><h2>安全铁律 6 条 · 贴冰箱上</h2></div>
+    <div class="tips" id="tipsBox"></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><span class="num">06</span><h2>排查记录预览（可直接发给房东 / 电工）</h2></div>
+    <pre class="rep" id="reportBox"></pre>
+  </div>
+
+  <div class="foot">本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</div>
+</div>
+<div id="toastBox"></div>
+<script>
+'use strict';
+var LS_KEY = 'w172_jiali_tiaozha_kongkai_paicha_tujie_v1';
+function pad2(n){ return (n<10?'0':'')+n; }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function addDays(s,n){ var p=s.split('-').map(Number); var d=new Date(p[0],p[1]-1,p[2]+n); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function validDate(s){ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||''))) return false; var p=s.split('-').map(Number); var d=new Date(p[0],p[1]-1,p[2]); return d.getFullYear()===p[0] && d.getMonth()===p[1]-1 && d.getDate()===p[2]; }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmt(n){ return String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+var TODAY = todayStr();
+
+var BREAKERS = [
+ { id:'rcbo', short:'漏电保护', name:'漏电保护开关', icon:'🛡️', tag:'带 T 按钮 / 小方块',
+   look:'比普通空开宽一倍，面板上有「T」或「每月按一次」按钮；跳闸后旁边会有一个小方块（复位按钮）弹出来。',
+   when:'电器进水、线路受潮老化、有人碰到带电体，0.1 秒内跳闸，保的是人不被电到。',
+   reset:'先把弹出的小方块按回去，再把手柄往上推。',
+   tip:'漏电不等于电器坏了，也可能是插头进水或线路老化；反复跳就找电工查，别将就着用。' },
+ { id:'mcb', short:'单路空开', name:'空气开关（过载 / 短路）', icon:'🔲', tag:'标着 C10 / C16 / C20',
+   look:'单极窄窄一片，只有一个手柄，上面印着 C10、C16、C20 这类数字，这就是它的额定电流。',
+   when:'过载（同一路开了太多大功率）或短路（火线零线直接碰在一起）。',
+   reset:'确认大功率电器拔掉后，直接把手柄往上推。',
+   tip:'C10 ≈ 2200W、C16 ≈ 3520W、C20 ≈ 4400W；这一路同时用电别超过它的 80%。' },
+ { id:'main', short:'总闸', name:'总闸 / 分路闸', icon:'📦', tag:'管全屋或一整层',
+   look:'通常在配电箱最左边或最上面，个头最大；有些老小区总闸在门外电表箱里。',
+   when:'全屋一下子全黑 = 总闸跳了；只黑一个房间 = 那一路的分闸跳了。',
+   reset:'先把刚才在用的大功率电器拔掉，再推总闸，然后逐个推分闸。',
+   tip:'分不清哪一路管哪间？逐个关掉分闸看哪个房间黑，顺手在箱门贴个标签。' }
+];
+
+var STEPS = [
+ { n:1, title:'看：先看清是哪个闸跳了',
+   how:'打开手机手电筒照配电箱：总闸手柄朝下 = 全屋跳了；只有某一路朝下 = 只黑那一间；漏电保护器还会有一个小方块弹出来。',
+   why:'跳的闸就是线索——漏电保护跳，多半有电器漏电；分路空开跳，多半是这一路电器太多或短路。',
+   pit:'别在黑暗里用手乱摸配电箱，先开手电筒看清楚再动手。' },
+ { n:2, title:'拔：先拔掉刚才在用的大功率电器',
+   how:'把刚开着的电暖器、电吹风、电热水壶、电磁炉等大功率插头先拔掉；找不到就先把那一路上所有插头都拔了。',
+   why:'过载是「开太多」，把负载降下来，闸才推得上去。',
+   pit:'冰箱、路由器可以先留着，但别在大功率还开着的时候硬推闸。' },
+ { n:3, title:'复位：漏电保护要先按回小方块',
+   how:'漏电保护跳闸后，先看旁边的小方块 / 复位按钮是不是弹出来了，把它按回去，再把手柄往上推；普通空开直接推上去。',
+   why:'小方块不按回去，手柄是推不上去的。',
+   pit:'手要擦干，脚别站在湿地上，配电箱周围别有积水。' },
+ { n:4, title:'试推：一推马上又跳，就别再硬推',
+   how:'推上去后 1 分钟没事 → 把电器一件一件插回去，插到哪件跳闸，罪魁祸首就是它；推上去马上又跳 → 把那一路全拔掉再试，还跳就是线路问题。',
+   why:'一件一件插回 = 用排除法，10 分钟锁定问题电器。',
+   pit:'同一件事不要连续硬推 3 次以上，短路时硬推会打火、烧闸。' },
+ { n:5, title:'停：这些情况别再自己弄，直接找人',
+   how:'闻到焦糊味、看到火花或黑痕、闸体发烫、墙插发黑、拔光所有电器还跳 → 停止操作，拉下总闸，联系房东 / 物业电工，或拨打 95598。',
+   why:'线路老化、短路、进水不是换根保险丝能解决的，必须持证电工处理。',
+   pit:'千万别为了不跳闸把 10A 空开换成 16A / 20A，也绝不能用铜丝、铁丝代替保险丝——电线烧了闸都不跳。' }
+];
+
+var LIMITS = {
+ a10:{ name:'10A 普通墙插', w:2200, desc:'卧室、客厅普通插座回路最常见的规格' },
+ a16:{ name:'16A 空调 / 厨电专插', w:3520, desc:'空调、电热水器等大功率专插，插孔比普通的大一圈' },
+ a20:{ name:'20A 厨房分路', w:4400, desc:'厨房小家电多，常单独走一路 20A 空开' },
+ a25:{ name:'25A 进户分路', w:5500, desc:'老房或大户型进门处的大分路，别和墙插混为一谈' }
+};
+var LIMIT_KEYS = ['a10','a16','a20','a25'];
+
+var APPS = [
+ { id:'waterheater', name:'电热水器', w:3000 },
+ { id:'heater', name:'电暖器（小太阳）', w:2200 },
+ { id:'induction', name:'电磁炉', w:2100 },
+ { id:'hairdryer', name:'电吹风', w:2000 },
+ { id:'kettle', name:'电热水壶', w:1800 },
+ { id:'ac', name:'空调（1.5 匹）', w:1500 },
+ { id:'airfryer', name:'空气炸锅', w:1400 },
+ { id:'microwave', name:'微波炉', w:1000 },
+ { id:'ricecooker', name:'电饭煲', w:800 },
+ { id:'washer', name:'洗衣机', w:500 },
+ { id:'pc', name:'台式电脑', w:400 },
+ { id:'fridge', name:'冰箱', w:120 }
+];
+
+var RTYPES = {
+ total:{ label:'全屋没电 · 总闸跳了', short:'总闸跳闸' },
+ rcbo:{ label:'漏电保护跳闸 · 小方块弹出', short:'漏电保护跳闸' },
+ mcb:{ label:'单路空开跳闸 · 只黑一间', short:'单路空开跳闸' }
+};
+var RTYPE_KEYS = ['total','rcbo','mcb'];
+
+var TIPS = [
+ { t:'手湿不碰闸', d:'拔插头、推闸前先把手擦干；光脚站在湿地上、浴室还冒着热气时别操作配电箱。' },
+ { t:'推闸前先拔大功率', d:'电暖器、电吹风、电热水壶、电磁炉、电热水器最容易把 10A 墙插顶跳，先拔再推。' },
+ { t:'漏电保护每月按一次 T', d:'按下「T / 每月按一次」按钮，闸跳了说明保护正常；按回小方块再把手柄推上去。' },
+ { t:'插排不串联、不超载', d:'一个插排别插另一个插排；标 2500W 的插排，同时用的电器加起来别超过 2200W。' },
+ { t:'不换更大安数、不用铜丝', d:'空开保护的是电线不是电器，换大了电线先烧；保险丝熔断必须换同规格的。' },
+ { t:'拿不准就找电工', d:'租房找房东或物业，小区外的进户线打 95598 报修，别自己拆配电箱。' }
+];
+
+function defaultState(){ return { v:1, breaker:'rcbo', seen:['rcbo'], step:1, doneSteps:[], limit:'a10', on:[], records:[], rseq:0 }; }
+var ST;
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){} }
+function load(){ try{ var r=localStorage.getItem(LS_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
+
+function normalize(){
+ var d = defaultState();
+ if(!ST || typeof ST!=='object' || ST.v!==1){ ST = d; return; }
+ var out = defaultState();
+ if(BREAKERS.some(function(b){return b.id===ST.breaker;})) out.breaker = ST.breaker;
+ if(Array.isArray(ST.seen)){ ST.seen.forEach(function(id){ if(BREAKERS.some(function(b){return b.id===id;}) && out.seen.indexOf(id)<0) out.seen.push(id); }); }
+ if(out.seen.indexOf(out.breaker)<0) out.seen.push(out.breaker);
+ var st = Number(ST.step); if(st>=1 && st<=5 && Math.floor(st)===st) out.step = st;
+ if(Array.isArray(ST.doneSteps)){ ST.doneSteps.forEach(function(n){ n=Number(n); if(n>=1 && n<=5 && Math.floor(n)===n && out.doneSteps.indexOf(n)<0) out.doneSteps.push(n); }); out.doneSteps.sort(function(a,b){return a-b;}); }
+ if(LIMITS[ST.limit]) out.limit = ST.limit;
+ if(Array.isArray(ST.on)){ ST.on.forEach(function(id){ if(APPS.some(function(a){return a.id===id;}) && out.on.indexOf(id)<0) out.on.push(id); }); }
+ var maxSeq = 0;
+ if(Array.isArray(ST.records)){
+   ST.records.forEach(function(r){
+     if(!r || typeof r!=='object') return;
+     if(out.records.length>=60) return;
+     var date = String(r.date||''); var time = String(r.time||''); var type = String(r.type||''); var what = String(r.what||'').trim().slice(0,40);
+     if(!validDate(date) || date>TODAY) return;
+     if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return;
+     if(RTYPE_KEYS.indexOf(type)<0 || !what) return;
+     var id = String(r.id||''); var m = /^r(\d+)$/.exec(id); var num = m?Number(m[1]):0;
+     if(!num || out.records.some(function(x){return x.id===id;})){ maxSeq++; num = maxSeq; id = 'r'+num; }
+     if(num>maxSeq) maxSeq = num;
+     out.records.push({ id:id, date:date, time:time, type:type, what:what });
+   });
+ }
+ var seq = Number(ST.rseq); if(!(seq>=0) || Math.floor(seq)!==seq) seq = 0;
+ out.rseq = Math.max(seq, maxSeq);
+ ST = out;
+}
+function bOf(id){ for(var i=0;i<BREAKERS.length;i++){ if(BREAKERS[i].id===id) return BREAKERS[i]; } return BREAKERS[0]; }
+function appOf(id){ for(var i=0;i<APPS.length;i++){ if(APPS[i].id===id) return APPS[i]; } return null; }
+function toast(msg){ var t=document.getElementById('toastBox'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+function legacyCopy(text){ try{ var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select(); var ok=document.execCommand('copy'); document.body.removeChild(ta); return !!ok; }catch(e){ return false; } }
+function copyText(text, okMsg, failMsg){
+ if(navigator.clipboard && navigator.clipboard.writeText){
+   var settled=false;
+   navigator.clipboard.writeText(text).then(function(){ settled=true; toast(okMsg); }, function(){ settled=true; toast(legacyCopy(text)?okMsg:failMsg); });
+   setTimeout(function(){ if(!settled){ toast(legacyCopy(text)?okMsg:failMsg); } }, 1200);
+ } else { toast(legacyCopy(text)?okMsg:failMsg); }
+}
+function downloadText(name, text){
+ var blob = new Blob([text], { type:'text/plain;charset=utf-8' });
+ var url = URL.createObjectURL(blob);
+ var a = document.createElement('a'); a.href = url; a.download = name;
+ document.body.appendChild(a); a.click(); document.body.removeChild(a);
+ setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
+}
+
+function calcLoad(){
+ var lim = LIMITS[ST.limit];
+ var items = ST.on.map(appOf).filter(Boolean);
+ var totalW = 0; items.forEach(function(a){ totalW += a.w; });
+ var pct = Math.round(totalW / lim.w * 100);
+ var res = { lim:lim, items:items, totalW:totalW, pct:pct, overW:Math.max(0, totalW-lim.w), level:0, cut:'', msg:'' };
+ if(!items.length){ res.level=0; res.msg='还没有勾选同时开着的电器'; return res; }
+ var names = items.map(function(a){return a.name;}).join(' + ');
+ if(pct>100){
+   res.level=2;
+   for(var i=0;i<items.length;i++){ if(totalW - items[i].w <= lim.w){ res.cut = items[i].name; break; } }
+   res.msg = '同时开启：'+names+' = '+fmt(totalW)+' W · 负载 '+pct+'%（上限 '+lim.name+' ≈ '+fmt(lim.w)+' W）· 🔴 已超载 '+fmt(res.overW)+' W，再开就会跳闸'+(res.cut?' · 先关掉「'+res.cut+'」':' · 建议分到不同回路或错开使用');
+ } else if(pct>80){
+   res.level=1;
+   res.msg = '同时开启：'+names+' = '+fmt(totalW)+' W · 负载 '+pct+'%（上限 '+lim.name+' ≈ '+fmt(lim.w)+' W）· 🟡 已超过建议线 80%，别再往上加电器';
+ } else {
+   res.level=0;
+   res.msg = '同时开启：'+names+' = '+fmt(totalW)+' W · 负载 '+pct+'%（上限 '+lim.name+' ≈ '+fmt(lim.w)+' W）· 🟢 在安全范围内';
+ }
+ return res;
+}
+function sortRecs(){ ST.records.sort(function(a,b){ var ka=a.date+' '+a.time; var kb=b.date+' '+b.time; if(ka===kb) return b.id<a.id?-1:1; return ka<kb?1:-1; }); }
+
+function renderHero(){
+ var d = ST.doneSteps.length;
+ document.getElementById('heroBig').innerHTML = d+' <small>/ 5 步</small>';
+ document.getElementById('heroSub').textContent = '已照做 '+d+' / 5 步 · 已掌握闸型 '+ST.seen.length+' / 3 种 · 跳闸记录 '+ST.records.length+' 条';
+ var b = bOf(ST.breaker);
+ document.getElementById('kBreaker').textContent = b.short;
+ document.getElementById('kBreakerS').textContent = '共 3 种 · 已掌握 '+ST.seen.length+' 种';
+ var lim = LIMITS[ST.limit];
+ document.getElementById('kLimit').textContent = fmt(lim.w)+' W';
+ document.getElementById('kLimitS').textContent = lim.name+' · 上限约 '+fmt(lim.w)+' W';
+ var r = calcLoad();
+ if(!r.items.length){ document.getElementById('kLoad').textContent='—'; document.getElementById('kLoadS').textContent='还没勾选同时开着的电器'; }
+ else { document.getElementById('kLoad').textContent = r.pct+'%'; document.getElementById('kLoadS').textContent = '同时开启 '+r.items.length+' 件 · '+fmt(r.totalW)+' W'; }
+ document.getElementById('kRec').textContent = ST.records.length+' 条';
+ if(ST.records.length){ var last=ST.records[0]; var dt = last.date===TODAY?'今天':(last.date===addDays(TODAY,-1)?'昨天':last.date.slice(5)); document.getElementById('kRecS').textContent = '最近一次：'+dt+' '+last.time; }
+ else document.getElementById('kRecS').textContent = '暂无记录';
+ var tags = ['<span class="tag">先看闸</span>'];
+ if(ST.doneSteps.indexOf(2)>=0) tags.push('<span class="tag">已会拔大功率</span>');
+ if(ST.doneSteps.indexOf(3)>=0) tags.push('<span class="tag">已会按回小方块</span>');
+ if(ST.records.length) tags.push('<span class="tag">已记 '+ST.records.length+' 次</span>');
+ document.getElementById('sideTags').innerHTML = tags.join('');
+}
+function renderBreakers(){
+ var tabs = BREAKERS.map(function(b){
+   return '<button class="tab'+(b.id===ST.breaker?' active':'')+'" id="btnBreaker_'+b.id+'" data-b="'+b.id+'">'+b.icon+' '+esc(b.name)+(ST.seen.indexOf(b.id)>=0?' ✓':'')+'</button>';
+ }).join('');
+ document.getElementById('bTabs').innerHTML = tabs;
+ var b = bOf(ST.breaker);
+ document.getElementById('bDetail').innerHTML =
+  '<div class="blook"><div class="bi">'+b.icon+'</div><div class="bn">'+esc(b.name)+'</div><span class="bt">'+esc(b.tag)+'</span><div class="bsub">已掌握 '+ST.seen.length+' / 3 种 · 正在查看「'+esc(b.short)+'」</div></div>'+
+  '<div class="brows">'+
+   '<div class="brow"><div class="bl">长什么样</div><div class="bv">'+esc(b.look)+'</div></div>'+
+   '<div class="brow"><div class="bl">什么时候会跳</div><div class="bv">'+esc(b.when)+'</div></div>'+
+   '<div class="brow"><div class="bl">怎么复位</div><div class="bv">'+esc(b.reset)+'</div></div>'+
+   '<div class="brow tip"><div class="bl">别踩的坑</div><div class="bv">'+esc(b.tip)+'</div></div>'+
+  '</div>';
+}
+function renderSteps(){
+ document.getElementById('stepList').innerHTML = STEPS.map(function(s){
+   var on = s.n===ST.step; var done = ST.doneSteps.indexOf(s.n)>=0;
+   var html = '<div class="step'+(on?' on':'')+'" id="step_'+s.n+'">'+
+     '<div class="shead" id="shead_'+s.n+'" data-n="'+s.n+'"><span class="sno">'+(done?'✓':s.n)+'</span><span class="st">'+esc(s.title)+'</span><span class="sdot">'+(done?'已照做':'未照做')+'</span></div>';
+   if(on){
+     html += '<div class="sbody">'+
+       '<div class="sline"><span class="k">怎么做</span><p>'+esc(s.how)+'</p></div>'+
+       '<div class="sline warn"><span class="k">为什么</span><p>'+esc(s.why)+'</p></div>'+
+       '<div class="sline danger"><span class="k">别踩坑</span><p>'+esc(s.pit)+'</p></div>'+
+       '<div class="sfoot"><button class="donebtn'+(done?' yes':'')+'" id="btnStepDone_'+s.n+'" data-n="'+s.n+'">'+(done?'✓ 已照做（点一下取消）':'✓ 我照做了')+'</button></div>'+
+     '</div>';
+   }
+   return html+'</div>';
+ }).join('');
+}
+function renderLoad(){
+ var sel = document.getElementById('limitSel');
+ sel.innerHTML = LIMIT_KEYS.map(function(k){ var l=LIMITS[k]; return '<option value="'+k+'">'+esc(l.name)+' · 上限约 '+fmt(l.w)+' W</option>'; }).join('');
+ sel.value = ST.limit;
+ document.getElementById('limitMeta').textContent = LIMITS[ST.limit].desc+'（'+LIMITS[ST.limit].name.split(' ')[0]+' × 220V ≈ '+fmt(LIMITS[ST.limit].w)+' W）';
+ document.getElementById('appChips').innerHTML = APPS.map(function(a){
+   var on = ST.on.indexOf(a.id)>=0;
+   return '<button class="chip'+(on?' on':'')+'" id="chip_'+a.id+'" data-a="'+a.id+'">'+esc(a.name)+'<em>'+a.w+'W</em></button>';
+ }).join('');
+ var r = calcLoad();
+ document.getElementById('loadTotal').innerHTML = fmt(r.totalW)+'<small>W</small>';
+ var pctEl = document.getElementById('loadPct');
+ pctEl.textContent = r.items.length ? ('负载 '+r.pct+'%') : '未选择';
+ pctEl.className = 'lpct'+(r.level===2?' over':(r.level===1?' warn':''));
+ var bar = document.getElementById('loadBar');
+ bar.style.width = Math.min(100, r.pct)+'%';
+ bar.className = r.level===2?'over':(r.level===1?'warn':'');
+ document.getElementById('loadMsg').textContent = r.msg;
+}
+function renderRecords(){
+ var box = document.getElementById('rList');
+ if(!ST.records.length){ box.innerHTML = '<div class="empty">📝 还没有跳闸记录 · 下次跳闸时记一笔：几点、哪个闸、当时开着什么</div>'; return; }
+ box.innerHTML = ST.records.map(function(r){
+   var t = RTYPES[r.type];
+   return '<div class="rec" id="rec_'+r.id+'"><span class="rt">'+r.date+' '+r.time+'</span><span class="rty '+r.type+'">'+t.short+'</span><span class="rw">当时开着：'+esc(r.what)+'</span><button class="rd" id="btnDelRec_'+r.id+'" data-r="'+r.id+'">删除</button></div>';
+ }).join('');
+}
+function renderStatic(){
+ document.getElementById('tipsBox').innerHTML = TIPS.map(function(t,i){
+   return '<div class="tip" id="tip_'+i+'"><b>'+ '①②③④⑤⑥'.charAt(i) +' '+esc(t.t)+'</b>'+esc(t.d)+'</div>';
+ }).join('');
+}
+function buildReport(){
+ var lines = [];
+ lines.push('⚡ 家里跳闸排查记录（豆包工作）');
+ lines.push('生成日期：'+TODAY);
+ lines.push('');
+ lines.push('■ 一、闸型速认（已掌握 '+ST.seen.length+' / 3 种，当前查看：'+bOf(ST.breaker).name+'）');
+ BREAKERS.forEach(function(b){
+   lines.push('· '+b.icon+' '+b.name+'【'+b.tag+'】');
+   lines.push('  长什么样：'+b.look);
+   lines.push('  什么时候会跳：'+b.when);
+   lines.push('  怎么复位：'+b.reset);
+   lines.push('  别踩的坑：'+b.tip);
+ });
+ lines.push('');
+ lines.push('■ 二、跳闸排查 5 步（已照做 '+ST.doneSteps.length+' / 5 步）');
+ STEPS.forEach(function(s){
+   lines.push('· ['+(ST.doneSteps.indexOf(s.n)>=0?'✓':' ')+'] 第'+s.n+'步 '+s.title);
+   lines.push('  → 怎么做：'+s.how);
+   lines.push('  → 为什么：'+s.why);
+   lines.push('  → 别踩坑：'+s.pit);
+ });
+ lines.push('');
+ lines.push('■ 三、回路负载速算');
+ var lim = LIMITS[ST.limit];
+ lines.push('· 回路：'+lim.name+'（'+lim.name.split(' ')[0]+' × 220V ≈ '+fmt(lim.w)+' W）');
+ var r = calcLoad();
+ if(r.items.length){
+   lines.push('· 同时开启：'+r.items.map(function(a){return a.name+' '+a.w+'W';}).join(' + ')+' = '+fmt(r.totalW)+' W · 负载 '+r.pct+'%');
+   var verdict = r.level===2 ? ('🔴 已超载 '+fmt(r.overW)+' W，再开就会跳闸'+(r.cut?' · 先关掉「'+r.cut+'」':' · 建议分到不同回路或错开使用')) : (r.level===1 ? '🟡 已超过建议线 80%，别再往上加电器' : '🟢 在安全范围内');
+   lines.push('· 结论：'+verdict);
+ } else {
+   lines.push('· 同时开启：暂未勾选电器');
+   lines.push('· 结论：—');
+ }
+ lines.push('');
+ lines.push('■ 四、跳闸记录（'+ST.records.length+' 条）');
+ if(ST.records.length){
+   ST.records.forEach(function(r){ lines.push('· '+r.date+' '+r.time+' · '+RTYPES[r.type].short+' · 当时开着：'+r.what); });
+ } else {
+   lines.push('· 暂无记录 · 每次跳闸记一笔，电工上门直接给他看');
+ }
+ lines.push('');
+ lines.push('■ 五、常见电器功率速查（'+APPS.length+' 件）');
+ lines.push('· '+APPS.map(function(a){return a.name+' '+a.w+'W';}).join(' / '));
+ lines.push('');
+ lines.push('■ 六、安全铁律（'+TIPS.length+' 条）');
+ TIPS.forEach(function(t,i){ lines.push('①②③④⑤⑥'.charAt(i)+' '+t.t+'：'+t.d); });
+ lines.push('');
+ lines.push('——————');
+ lines.push('本记录由 豆包工作 生成 · 豆有绝活投稿作品');
+ return lines.join('\n');
+}
+function renderReport(){ document.getElementById('reportBox').textContent = buildReport(); }
+function renderAll(){ renderHero(); renderBreakers(); renderSteps(); renderLoad(); renderRecords(); renderStatic(); renderReport(); }
+
+function selectBreaker(id){
+ if(!BREAKERS.some(function(b){return b.id===id;})) return;
+ ST.breaker = id;
+ if(ST.seen.indexOf(id)<0) ST.seen.push(id);
+ save(); renderAll();
+}
+function selectStep(n){ n=Number(n); if(!(n>=1 && n<=5)) return; ST.step = n; save(); renderAll(); }
+function toggleStepDone(n){
+ n=Number(n); if(!(n>=1 && n<=5)) return;
+ var i = ST.doneSteps.indexOf(n);
+ if(i>=0){ ST.doneSteps.splice(i,1); toast('已取消第'+n+'步的「已照做」'); }
+ else { ST.doneSteps.push(n); ST.doneSteps.sort(function(a,b){return a-b;}); toast('已标记第'+n+'步「我照做了」✓'); }
+ save(); renderAll();
+}
+function toggleApp(id){
+ if(!APPS.some(function(a){return a.id===id;})) return;
+ var i = ST.on.indexOf(id);
+ if(i>=0) ST.on.splice(i,1); else ST.on.push(id);
+ save(); renderAll();
+}
+function onLimit(v){ if(!LIMITS[v]){ v='a10'; } ST.limit = v; save(); renderAll(); }
+function addRecord(){
+ var date = document.getElementById('rDate').value.trim();
+ var time = document.getElementById('rTime').value.trim();
+ var type = document.getElementById('rType').value;
+ var whatEl = document.getElementById('rWhat');
+ var what = whatEl.value.trim();
+ if(!validDate(date) || date>TODAY){ toast('日期请填有效日期，且不能晚于今天（如 '+TODAY+'）'); document.getElementById('rDate').value = TODAY; return; }
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){ toast('时间请填 24 小时制，如 20:30'); return; }
+ if(RTYPE_KEYS.indexOf(type)<0){ toast('请选择是哪个闸跳了'); return; }
+ if(!what){ toast('请写一下当时开着什么电器（最多 40 字）'); return; }
+ what = what.slice(0,40);
+ ST.rseq = (ST.rseq||0)+1;
+ ST.records.push({ id:'r'+ST.rseq, date:date, time:time, type:type, what:what });
+ sortRecs();
+ whatEl.value = '';
+ toast('已记录跳闸：'+RTYPES[type].short+' · 当时开着「'+what+'」');
+ save(); renderAll();
+}
+function delRecord(id){
+ var i=-1; for(var k=0;k<ST.records.length;k++){ if(ST.records[k].id===id) i=k; }
+ if(i<0) return;
+ var r = ST.records.splice(i,1)[0];
+ toast('已删除 '+r.date+' '+r.time+' 的跳闸记录');
+ save(); renderAll();
+}
+function fillDemo(){
+ ST = { v:1, breaker:'rcbo', seen:['rcbo','mcb','main'], step:2, doneSteps:[1,2], limit:'a10', on:['heater','hairdryer'],
+   records:[ { id:'r1', date:addDays(TODAY,-2), time:'21:15', type:'rcbo', what:'电吹风' }, { id:'r2', date:TODAY, time:'07:40', type:'mcb', what:'电暖器 + 电吹风' } ], rseq:2 };
+ sortRecs();
+ document.getElementById('rDate').value = TODAY; document.getElementById('rTime').value=''; document.getElementById('rWhat').value='';
+ save(); renderAll();
+ toast('已填充示例：查看 3 种闸型 · 照做 2 / 5 步 · 跳闸记录 2 条 · 当前负载 191% 🔴');
+}
+function resetAll(){
+ ST = defaultState();
+ document.getElementById('rDate').value = TODAY; document.getElementById('rTime').value=''; document.getElementById('rWhat').value=''; document.getElementById('rType').value='total';
+ save(); renderAll();
+ toast('已恢复默认：闸型「漏电保护」· 排查 0 / 5 步 · 记 0 条');
+}
+function syncForm(){
+ document.getElementById('rDate').value = TODAY;
+ if(RTYPE_KEYS.indexOf(document.getElementById('rType').value)<0) document.getElementById('rType').value='total';
+}
+
+document.addEventListener('click', function(ev){
+ var t = ev.target;
+ while(t && t!==document.body){
+   if(t.id && t.id.indexOf('btnBreaker_')===0){ selectBreaker(t.id.slice(11)); return; }
+   if(t.id && t.id.indexOf('shead_')===0){ selectStep(t.id.slice(6)); return; }
+   if(t.id && t.id.indexOf('btnStepDone_')===0){ toggleStepDone(t.id.slice(12)); return; }
+   if(t.id && t.id.indexOf('chip_')===0){ toggleApp(t.id.slice(5)); return; }
+   if(t.id && t.id.indexOf('btnDelRec_')===0){ delRecord(t.id.slice(10)); return; }
+   if(t.id==='btnAddRec'){ ev.preventDefault(); addRecord(); return; }
+   t = t.parentNode;
+ }
+});
+document.getElementById('limitSel').addEventListener('change', function(){ onLimit(this.value); });
+
+document.getElementById('btnDemo').addEventListener('click', fillDemo);
+document.getElementById('btnReset').addEventListener('click', resetAll);
+document.getElementById('btnCopy').addEventListener('click', function(){ copyText(buildReport(), '排查记录已复制 ✓ 可直接粘贴到微信发给房东或电工', '复制失败，请改用「导出排查记录 txt」'); });
+document.getElementById('btnExport').addEventListener('click', function(){
+ downloadText('跳闸排查记录_'+TODAY+'.txt', buildReport());
+ toast('已导出排查记录 txt（跳闸 '+ST.records.length+' 条 · 照做 '+ST.doneSteps.length+' / 5 步）');
+});
+
+function init(){
+ ST = load();
+ normalize();
+ syncForm();
+ save();
+ renderAll();
+}
+init();
+</script>
+</body>
+</html>
