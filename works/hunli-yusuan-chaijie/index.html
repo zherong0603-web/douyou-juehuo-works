@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>婚礼预算拆解器 · 准新人婚礼账本 · 豆有绝活</title>
+<style>
+:root{--bg:#fff8f5;--card:#fffdfb;--line:#f0ddd4;--gold:#c8a24a;--gold2:#f3e6c8;--rose:#e58f9a;--rose2:#fbe9ec;--ink:#3a2b2e;--sub:#9a8588;--ok:#2c9a6e;--ok2:#e4f5ee;--red:#d4475c;--red2:#fde8ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--gold);padding-bottom:12px;position:relative}
+.hero:after{content:"";position:absolute;left:0;bottom:-5px;width:120px;height:1px;background:var(--gold)}
+.kick{color:var(--gold);font-weight:800;letter-spacing:3px;font-size:12px}
+h1{margin:4px 0;font-size:30px;font-weight:800;color:#7a4b52}
+h1 span{color:var(--gold)}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+.tools{display:flex;gap:8px}
+button{font:inherit;cursor:pointer;border-radius:9px;padding:7px 13px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button.p{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
+.tot{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 4px}
+@media(max-width:860px){.tot{grid-template-columns:repeat(2,1fr)}}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden}
+.tcard:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold2)}
+.tcard.rose:before{background:var(--rose)}
+.tcard.ok:before{background:var(--ok)}
+.tcard.red:before{background:var(--red)}
+.tcard .lab{font-size:12px;color:var(--sub)}
+.tcard .v{font-size:27px;font-weight:800;font-family:ui-monospace,Menlo,monospace}
+.tcard .s{font-size:12px;color:var(--sub)}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:12px}
+@media(max-width:940px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:15px;color:#7a4b52;display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--gold)}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+.row{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center;margin-bottom:9px}
+.row label small{display:block;color:var(--sub);font-size:11.5px;font-weight:400}
+input[type=number],input[type=text]{width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-weight:700;color:var(--ink);text-align:right;outline:none}
+input:focus{border-color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 4px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:middle}
+th{color:var(--sub);font-size:11.5px;font-weight:600}
+td.num,th.num{text-align:right;font-family:ui-monospace,Menlo,monospace}
+td.cat{font-weight:700;white-space:nowrap}
+td.cat i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+td input{width:88px;padding:4px 6px;font-size:12.5px}
+.pill{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--ok2);color:var(--ok)}
+.pill.warn{background:var(--gold2);color:#8a6a1d}
+.pill.over{background:var(--red2);color:var(--red)}
+.bar{height:8px;border-radius:4px;background:#f5ebe6;overflow:hidden;margin-top:4px;position:relative}
+.bar i{display:block;height:100%;border-radius:4px}
+.bar .p{background:var(--gold2)}
+.bar .a{background:var(--gold);position:absolute;left:0;top:0}
+.legend{font-size:11.5px;color:var(--sub);display:flex;gap:12px;margin:6px 0 0}
+.legend b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.alert{border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:8px;display:flex;gap:8px;align-items:flex-start}
+.alert.over{background:var(--red2);color:#8c2638;border:1px solid #f3c5cf}
+.alert.tip{background:var(--gold2);color:#6f5516;border:1px solid #ead7a6}
+.alert.ok{background:var(--ok2);color:#1c6548;border:1px solid #bfe6d3}
+.alert b{font-family:ui-monospace,Menlo,monospace}
+.meter{display:flex;height:22px;border-radius:11px;overflow:hidden;background:#f5ebe6;margin:8px 0 4px}
+.meter i{display:block;height:100%}
+.hint{font-size:12px;color:var(--sub);line-height:1.7}
+footer{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#7a4b52;color:#fff;padding:8px 16px;border-radius:9px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kick">WEDDING BUDGET · 豆有绝活</div>
+      <h1>婚礼预算<span>拆解器</span></h1>
+      <p>总预算一填，酒席、婚庆、摄影、婚纱该花多少立刻拆好；实际花一笔记一笔，超支马上提醒。</p>
+    </div>
+    <div class="tools">
+      <button class="p" id="btnDemo">填充示例数据</button>
+      <button id="btnReset">清空重填</button>
+    </div>
+  </div>
+
+  <div class="tot">
+    <div class="tcard"><div class="lab">婚礼总预算</div><div class="v" id="vTotal">¥0</div><div class="s" id="sTotal"></div></div>
+    <div class="tcard rose"><div class="lab">已花（实际合计）</div><div class="v" id="vSpent">¥0</div><div class="s" id="sSpent"></div></div>
+    <div class="tcard ok"><div class="lab">预算结余 / 超支</div><div class="v" id="vLeft">¥0</div><div class="s" id="sLeft"></div></div>
+    <div class="tcard"><div class="lab">每桌平均花费</div><div class="v" id="vPer">¥0</div><div class="s" id="sPer"></div></div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>① 基础参数 <small>改完自动重算</small></h2>
+        <div class="row"><label>婚礼总预算（元）<small>两家商量的可动用总额</small></label><input type="number" id="total" min="0" step="1000"></div>
+        <div class="row"><label>预计桌数<small>用于核对酒席花费是否合理</small></label><input type="number" id="tables" min="0" step="1"></div>
+        <div class="row"><label>每桌餐标（元）<small>酒店报价含烟酒的大致数</small></label><input type="number" id="perTable" min="0" step="100"></div>
+        <div class="hint" id="tableHint"></div>
+      </div>
+
+      <div class="card">
+        <h2>② 各项预算 vs 实际 <small>比例可改，自动归一化到 100%</small></h2>
+        <table>
+          <thead><tr><th>项目</th><th class="num">建议比例</th><th class="num">建议上限</th><th class="num">实际花费</th><th class="num">差额</th><th>状态</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="legend"><span><b style="background:var(--gold2)"></b>建议上限</span><span><b style="background:var(--gold)"></b>实际花费</span><span>（条形=占建议上限的比例，超出会顶满）</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>③ 钱花去哪了 <small>实际占比</small></h2>
+        <div class="meter" id="meter"></div>
+        <div id="meterLegend" class="hint"></div>
+      </div>
+      <div class="card">
+        <h2>④ 超支提醒 <small>按“建议上限”判定</small></h2>
+        <div id="alerts"></div>
+      </div>
+      <div class="card">
+        <h2>⑤ 省钱小抄</h2>
+        <div class="hint">
+          · 酒席通常占 35%–45%，每桌餐标按本地行情砍 300 元，20 桌就是 6000 元。<br>
+          · 婚庆布置里“灯光 + 花艺”最容易加钱，先定套餐再谈增项。<br>
+          · 婚纱照和跟拍分开订，往往比影楼“一站全包”便宜 2000–4000 元。<br>
+          · 三金按克买、按需买，别被“婚礼当天必须要几件”的说法带节奏。<br>
+          · 给“其他杂项”留 3%–5% 的机动钱，红包、话费、临时加座都从这里出。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本页由 豆包工作 制作 · 豆有绝活投稿作品</span>
+    <span>数据只存在本机浏览器，换设备打开需重新填</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY="wed_budget_v1";
+var CATS=[
+ {k:"banquet",n:"酒席餐饮",c:"#e58f9a",p:40,def:142000},
+ {k:"deco",n:"婚庆布置",c:"#c8a24a",p:18,def:28000},
+ {k:"photo",n:"婚纱摄影",c:"#8fb7a8",p:12,def:19600},
+ {k:"dress",n:"婚纱礼服",c:"#b79ad6",p:8,def:9000},
+ {k:"gold",n:"三金首饰",c:"#e0b04f",p:8,def:13000},
+ {k:"trip",n:"蜜月旅行",c:"#7fb0d6",p:8,def:11500},
+ {k:"car",n:"婚车司仪",c:"#d99a7a",p:4,def:5200},
+ {k:"misc",n:"其他杂项",c:"#9aa5b1",p:2,def:4200}
+];
+var S=load();
+function blank(){var o={total:150000,tables:20,perTable:3888,rates:{},actual:{}};CATS.forEach(function(c){o.rates[c.k]=c.p;o.actual[c.k]=0;});return o;}
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&r.rates&&r.actual)return r;}catch(e){}return blank();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function fm(n){n=Math.round(n||0);return (n<0?"-":"")+"¥"+Math.abs(n).toLocaleString("zh-CN");}
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("show");},1500);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+function render(){
+  var total=Math.max(0,+S.total||0);
+  var sumRate=0;CATS.forEach(function(c){sumRate+=Math.max(0,+S.rates[c.k]||0);});
+  if(sumRate<=0) sumRate=1;
+  var spent=0;CATS.forEach(function(c){spent+=Math.max(0,+S.actual[c.k]||0);});
+  var left=total-spent;
+  document.getElementById("vTotal").textContent=fm(total);
+  document.getElementById("sTotal").textContent=S.tables?("约 "+S.tables+" 桌 · 每桌可用 "+fm(total/Math.max(1,S.tables))):"未填桌数";
+  document.getElementById("vSpent").textContent=fm(spent);
+  document.getElementById("sSpent").textContent="占总预算 "+(total?(spent/total*100).toFixed(1):"0")+"%";
+  var vl=document.getElementById("vLeft");
+  vl.textContent=fm(left);
+  vl.style.color=left<0?"var(--red)":"var(--ok)";
+  document.getElementById("sLeft").textContent=left<0?"已经超预算，先砍非必要项":"还能机动，建议留 3%–5% 备用";
+  var ban=Math.max(0,+S.actual.banquet||0);
+  document.getElementById("vPer").textContent=fm(S.tables?ban/S.tables:0);
+  document.getElementById("sPer").textContent="酒席实际 ÷ 桌数（仅统计酒席）";
+
+  var tb=document.getElementById("tbody");tb.innerHTML="";
+  var overList=[],tips=[];
+  CATS.forEach(function(c){
+    var rate=Math.max(0,+S.rates[c.k]||0);
+    var limit=total*rate/sumRate;
+    var act=Math.max(0,+S.actual[c.k]||0);
+    var diff=limit-act;
+    var pct=limit>0?Math.min(100,act/limit*100):(act>0?100:0);
+    var cls=act>limit?"over":(act>limit*0.9&&limit>0?"warn":"ok");
+    var txt=act>limit?"超支":(act>limit*0.9&&limit>0?"接近上限":"正常");
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td class="cat" style="background:none"><i style="background:'+c.c+'"></i>'+c.n+'</td>'+
+      '<td class="num"><input type="number" min="0" step="1" data-r="'+c.k+'" value="'+rate+'" style="width:64px"></td>'+
+      '<td class="num">'+fm(limit)+'</td>'+
+      '<td class="num"><input type="number" min="0" step="100" data-a="'+c.k+'" value="'+act+'"></td>'+
+      '<td class="num" style="color:'+(diff<0?"var(--red)":"var(--ok)")+'">'+(diff<0?"-":"+")+fm(Math.abs(diff)).replace("¥","¥")+'</td>'+
+      '<td><span class="pill '+cls+'">'+txt+'</span><div class="bar"><i class="p" style="width:100%"></i><i class="a" style="width:'+pct+'%"></i></div></td>';
+    tb.appendChild(tr);
+    if(act>limit) overList.push({n:c.n,d:act-limit,pct:limit>0?Math.round((act/limit-1)*100):100,c:c.c});
+  });
+
+  var meter=document.getElementById("meter");meter.innerHTML="";
+  var sumAll=spent>0?spent:1;
+  CATS.forEach(function(c){
+    var act=Math.max(0,+S.actual[c.k]||0);if(act<=0)return;
+    var i=document.createElement("i");i.style.width=(act/sumAll*100)+"%";i.style.background=c.c;meter.appendChild(i);
+  });
+  var ml=document.getElementById("meterLegend");
+  ml.innerHTML=spent>0?CATS.map(function(c){var act=Math.max(0,+S.actual[c.k]||0);if(act<=0)return "";return '<span style="margin-right:10px"><b style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+c.c+';margin-right:4px"></b>'+c.n+' '+(act/sumAll*100).toFixed(1)+'%</span>';}).join(""):"还没有填写实际花费，先把已经订婚庆/婚纱的金额填进去。";
+
+  var al=document.getElementById("alerts");al.innerHTML="";
+  if(overList.length){
+    overList.sort(function(a,b){return b.d-a.d;});
+    overList.forEach(function(o){
+      var saveFrom=overList.length>1?"，可先动其他项目的结余":"";
+      al.innerHTML+='<div class="alert over">⚠️ <div><b>'+o.n+'</b> 超出建议上限 <b>'+fm(o.d)+'</b>（'+o.pct+'%），建议砍预算或从还没花的项目里挪'+saveFrom+'。</div></div>';
+    });
+  }
+  var totalLimit=0;CATS.forEach(function(c){totalLimit+=total*Math.max(0,+S.rates[c.k]||0)/sumRate;});
+  if(left<0) al.innerHTML+='<div class="alert over">🚨 总账已经超支 <b>'+fm(-left)+'</b>，先砍“婚车司仪/蜜月/其他杂项”这类可缩水的项目。</div>';
+  else if(left<total*0.03) al.innerHTML+='<div class="alert tip">💡 结余只剩 <b>'+fm(left)+'</b>，低于 3% 机动金，建议再留一点缓冲。</div>';
+  else al.innerHTML+='<div class="alert ok">✅ 目前还不错：总预算还剩 <b>'+fm(left)+'</b>（'+(total?(left/total*100).toFixed(1):"0")+'%），记得留 3%–5% 机动金。</div>';
+  if(overList.length===0) al.innerHTML+='<div class="alert ok">👍 所有已填项目的实际花费都在建议上限以内。</div>';
+
+  var th=document.getElementById("tableHint");
+  if(S.tables&&S.perTable){
+    var est=S.tables*S.perTable;
+    var lim=total*Math.max(0,+S.rates.banquet||0)/sumRate;
+    th.innerHTML="按 "+S.tables+" 桌 × "+fm(S.perTable)+" 估算酒席 ≈ <b>"+fm(est)+"</b>，酒席建议上限 "+fm(lim)+"。"+(est>lim?"超出上限，建议压餐标或减桌数。":"在上限以内，比较健康。");
+  }else th.textContent="填上桌数和每桌餐标，可以核对酒席花费是否合理。";
+}
+
+document.getElementById("tbody").addEventListener("input",function(e){
+  var t=e.target;if(t.tagName!=="INPUT")return;
+  if(t.getAttribute("data-r")){S.rates[t.getAttribute("data-r")]=Math.max(0,+t.value||0);}
+  if(t.getAttribute("data-a")){S.actual[t.getAttribute("data-a")]=Math.max(0,+t.value||0);}
+  save();render();
+});
+["total","tables","perTable"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",function(){S[id]=Math.max(0,+this.value||0);save();render();});
+});
+document.getElementById("btnDemo").addEventListener("click",function(){
+  S.total=150000;S.tables=20;S.perTable=3888;
+  S.rates={banquet:40,deco:18,photo:12,dress:8,gold:8,trip:8,car:4,misc:2};
+  S.actual={banquet:138000,deco:31200,photo:21000,dress:6800,gold:13200,trip:9000,car:3600,misc:1500};
+  save();render();toast("已填入一组示例数据");
+});
+document.getElementById("btnReset").addEventListener("click",function(){
+  S=blank();save();render();toast("已清空，重新填吧");
+});
+S.total=S.total||0;S.tables=S.tables||0;S.perTable=S.perTable||0;
+document.getElementById("total").value=S.total;
+document.getElementById("tables").value=S.tables;
+document.getElementById("perTable").value=S.perTable;
+render();
+})();
+</script>
+</body></html>
