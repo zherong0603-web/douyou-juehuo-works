@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>月嫂面试与试工打分工作台 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --r:#E11D48; --r2:#9F1239; --r3:#FFE4E6; --r4:#FFF1F2; --ink:#2B1218; --muted:#7A5B63;
+  --line:#F8CBD4; --bg:#FFF1F2; --card:#FFFFFF; --gold:#F59E0B; --goldBg:#FEF3C7;
+  --green:#059669; --greenBg:#D1FAE5; --blue:#0369A1; --blueBg:#E0F2FE; --violet:#7C3AED; --violetBg:#EDE9FE;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--ink);line-height:1.6;padding:22px 14px 60px;background:linear-gradient(180deg,#FFE9EC 0%,#FFF7F8 42%,var(--bg) 100%);min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--r);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.pill{font-size:12px;color:var(--r2);background:var(--r3);border:1px solid var(--line);padding:5px 12px;border-radius:999px;font-weight:600}
+
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px}
+.heroL{background:var(--card);border-radius:20px;padding:24px 24px 20px;border:1px solid var(--line);box-shadow:0 6px 22px rgba(225,29,72,.09);position:relative;overflow:hidden}
+.heroL:after{content:"👶";position:absolute;right:20px;top:14px;font-size:64px;opacity:.08;transform:rotate(10deg)}
+.tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:12px;font-weight:700;background:var(--r);color:#fff;padding:3px 10px;border-radius:999px}
+.tag.t2{background:var(--r3);color:var(--r2)}
+h1{font-size:27px;line-height:1.25;letter-spacing:.3px;margin-bottom:8px}
+.lead{font-size:14px;color:var(--muted);max-width:580px}
+.bigrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:14px 0 6px}
+.heroBig{font-size:46px;font-weight:900;color:var(--r);letter-spacing:.5px;line-height:1.1}
+.heroSub{font-size:13px;color:var(--muted)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{font-family:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:11px;cursor:pointer;line-height:1.2}
+.btn:hover{background:#FFF6F7}
+.btn.primary{background:var(--r);border-color:var(--r);color:#fff}
+.btn.primary:hover{background:var(--r2)}
+.heroR{background:linear-gradient(160deg,#E11D48 0%,#BE123C 55%,#9F1239 100%);color:#fff;border-radius:20px;padding:22px 22px 18px;box-shadow:0 8px 24px rgba(159,18,57,.24)}
+.heroR h3{font-size:16px;margin-bottom:10px}
+.heroR ol{padding-left:20px;font-size:13px;line-height:1.7;color:#FFE4E6}
+.heroR ol li{margin-bottom:7px}
+.heroR ol b{color:#FDE68A}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.chips span{font-size:11.5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:4px 9px;border-radius:999px;color:#fff1f2}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;border-top:4px solid var(--r)}
+.kpi:nth-child(2){border-top-color:#F59E0B}
+.kpi:nth-child(3){border-top-color:#0EA5E9}
+.kpi:nth-child(4){border-top-color:#8B5CF6}
+.kl{font-size:12px;color:var(--muted);font-weight:700}
+.kv{font-size:24px;font-weight:900;letter-spacing:.2px;margin:2px 0}
+.ks{font-size:11.5px;color:var(--muted);line-height:1.45}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-bottom:16px;box-shadow:0 4px 16px rgba(225,29,72,.05)}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.chead>div:first-child{display:flex;align-items:center;gap:10px}
+.num{width:30px;height:30px;border-radius:9px;background:var(--r);color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.chead h2{font-size:17px}
+.hint{font-size:12px;color:var(--muted);font-weight:600}
+
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qcard{border:1px solid var(--line);border-radius:14px;padding:12px 13px;background:#FFFBFB}
+.qcard.on{background:#F0FDF9;border-color:#86EFAC}
+.qtop{display:flex;align-items:flex-start;gap:9px}
+.qnum{font-size:12px;font-weight:800;color:var(--r2);background:var(--r3);border-radius:6px;padding:1px 7px;flex:0 0 auto;margin-top:2px}
+.qtitle{font-size:13.5px;font-weight:800;line-height:1.5;flex:1}
+.qchk{font-family:inherit;font-size:12px;font-weight:800;padding:5px 10px;border-radius:9px;border:1.5px solid var(--r);background:#fff;color:var(--r2);cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.qcard.on .qchk{background:var(--green);border-color:var(--green);color:#fff}
+.qtip{font-size:12px;color:var(--muted);margin:6px 0 6px 0;line-height:1.5}
+.qtip b{color:var(--r2)}
+.qnote{width:100%;font-family:inherit;font-size:12.5px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);outline:none}
+.qnote:focus{border-color:var(--r)}
+
+.cform{display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:12px;align-items:end;margin-bottom:14px;background:#FFF8F9;border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+.field{min-width:0}
+.field label{display:block;font-size:12.5px;font-weight:800;color:var(--r2);margin-bottom:6px}
+.field input{width:100%;font-family:inherit;font-size:14px;font-weight:700;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}
+.field input:focus{border-color:var(--r)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font-family:inherit;font-size:12.5px;font-weight:700;padding:8px 11px;border-radius:9px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--r);border-color:var(--r);color:#fff}
+.cform .btn{width:100%;padding:10px 14px}
+
+.tblwrap{overflow-x:auto;margin-bottom:14px;border:1px solid var(--line);border-radius:14px}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+table.cmp th,table.cmp td{padding:9px 12px;text-align:left;border-bottom:1px solid #FCE3E8;vertical-align:middle}
+table.cmp thead th{background:#FFF1F2;color:var(--r2);font-weight:800;font-size:12.5px;white-space:nowrap}
+table.cmp tbody tr:last-child td{border-bottom:none}
+table.cmp td.rowh{color:var(--muted);font-weight:700;white-space:nowrap;font-size:12.5px;background:#FFFBFB}
+.cth{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cth b{font-size:14px}
+.badge{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--goldBg);color:#92400E;white-space:nowrap}
+.badge.gray{background:#F1F5F9;color:#64748B}
+.total{font-weight:900;font-size:15px;color:var(--r2)}
+.mini{height:7px;border-radius:999px;background:#FCE3E8;overflow:hidden;margin-top:4px;min-width:70px}
+.mini span{display:block;height:100%;background:linear-gradient(90deg,#FB7185,#E11D48)}
+.tdbtn{font-family:inherit;font-size:11.5px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;cursor:pointer;color:var(--ink);margin-right:4px}
+.tdbtn.del{color:#B91C1C;border-color:#FECACA}
+.tdbtn.on{background:var(--r);border-color:var(--r);color:#fff}
+
+.empty{font-size:13px;color:var(--muted);padding:16px;text-align:center;border:1px dashed var(--line);border-radius:12px;background:#FFFBFB;margin-bottom:12px}
+.advice{background:#FFF8E6;border:1px solid #FDE68A;border-radius:14px;padding:12px 15px;font-size:13.5px;font-weight:700;color:#78350F;margin-bottom:14px;line-height:1.6}
+.advice .sub{font-weight:600;font-size:12.5px;color:#92400E;margin-top:3px}
+
+.scorehead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.scorehead h3{font-size:14.5px;color:var(--r2);margin-right:4px}
+.ctab{font-family:inherit;font-size:13px;font-weight:800;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.ctab.on{background:var(--r);border-color:var(--r);color:#fff}
+.dim{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:7px;background:#FFFBFB;flex-wrap:wrap}
+.dim .dname{font-size:13.5px;font-weight:800;min-width:84px}
+.dim .ddesc{font-size:11.5px;color:var(--muted);flex:1;min-width:160px;line-height:1.4}
+.stars{display:flex;gap:3px;flex:0 0 auto}
+.star{font-family:inherit;font-size:19px;line-height:1;background:none;border:none;cursor:pointer;color:#E2B6BE;padding:2px 2px}
+.star.on{color:var(--gold)}
+.dscore{font-size:12px;font-weight:800;color:var(--r2);min-width:38px;text-align:right}
+
+.contracts{padding-left:20px;font-size:13px;line-height:1.8}
+.contracts b{color:var(--r2)}
+
+.report{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;font-size:12.5px;line-height:1.75;background:#2A0A12;color:#FFE4E6;border-radius:14px;padding:16px 18px;white-space:pre-wrap;word-break:break-word;max-height:560px;overflow:auto}
+
+.foot{text-align:center;font-size:12.5px;color:var(--muted);padding:18px 0 6px;border-top:1px solid var(--line);margin-top:8px}
+.foot>div:first-child{font-weight:700;color:var(--r2);font-size:13px;margin-bottom:3px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2A0A12;color:#fff;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;max-width:92vw;text-align:center;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .qgrid{grid-template-columns:1fr}
+  .cform{grid-template-columns:1fr}
+  h1{font-size:23px}
+  .heroBig{font-size:38px}
+}
+@media (max-width:560px){
+  body{padding:14px 10px 50px}
+  .card{padding:16px 14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="logo">👶</span> 豆包工作 · 月嫂面试打分工作台</div>
+    <div class="pill">数据只保存在本机浏览器 · 不上传服务器</div>
+  </header>
+
+  <section class="hero">
+    <div class="heroL">
+      <div class="tagrow"><span class="tag">豆包工作 · 准爸妈面试助手</span><span class="tag t2">12 道必问题 · 12 维打分 · 自动排名</span></div>
+      <h1>月嫂面试，<br>别靠感觉，靠打分</h1>
+      <p class="lead">三句话就被问晕，签完合同才发现不会拍嗝？把候选人录进来，<b>12 个维度逐项点星</b>、<b>12 道必问题边问边勾</b>，自动算出总分、26 天 / 42 天实际支出，谁高谁低一目了然。</p>
+      <div class="bigrow"><div class="heroBig" id="heroBig">— 分</div><div class="heroSub" id="heroSub">还没有候选人：先在下面添加第一位月嫂</div></div>
+      <div class="btns">
+        <button id="btnDemo" class="btn primary" onclick="fillDemo()">✨ 填充示例</button>
+        <button id="btnReset" class="btn" onclick="resetAll()">↺ 恢复默认</button>
+        <button id="btnCopy" class="btn" onclick="copyPlan()">⧉ 复制对比报告</button>
+        <button id="btnExport" class="btn" onclick="exportTxt()">⇩ 导出报告 txt</button>
+      </div>
+    </div>
+    <div class="heroR">
+      <h3>面试月嫂最容易忽略的 3 件事</h3>
+      <ol>
+        <li><b>只看证书不问实操</b>：让她现场讲一遍拍嗝、呛奶、黄疸怎么处理。</li>
+        <li><b>报价不问 42 天</b>：26 天和 42 天总价差 1.5 倍，春节还要算加班费。</li>
+        <li><b>不好意思问边界</b>：夜里谁起、能不能玩手机、请假怎么补，都写进合同。</li>
+      </ol>
+      <div class="chips"><span>📋 12 道必问题</span><span>⭐ 12 维打分</span><span>💰 26 / 42 天预算</span></div>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kl">候选人数</div><div class="kv" id="kCands">—</div><div class="ks" id="kCandsS"></div></div>
+    <div class="kpi"><div class="kl">当前推荐</div><div class="kv" id="kBest">—</div><div class="ks" id="kBestS"></div></div>
+    <div class="kpi"><div class="kl">推荐月嫂报价</div><div class="kv" id="kPrice">—</div><div class="ks" id="kPriceS"></div></div>
+    <div class="kpi"><div class="kl">面试题进度</div><div class="kv" id="kAsked">—</div><div class="ks" id="kAskedS"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="chead"><div><span class="num">01</span><h2>面试必问 12 题（边问边勾、记一句回答）</h2></div><div class="hint" id="qInfo">已问 0 / 12 题</div></div>
+    <div class="qgrid" id="qBox"></div>
+  </section>
+
+  <section class="card">
+    <div class="chead"><div><span class="num">02</span><h2>候选人对比（打分自动排名）</h2></div><div class="hint">满分 60 分 = 12 个维度 × 5 星</div></div>
+    <div class="cform">
+      <div class="field"><label>称呼</label><input id="cName" type="text" placeholder="如 王阿姨"></div>
+      <div class="field"><label>26 天报价（元）</label><input id="cPrice" type="text" inputmode="numeric" placeholder="如 16800"></div>
+      <div class="field"><label>来源</label><div class="seg" id="seg-csource"><button type="button" data-val="agency" onclick="onCSource('agency')">中介</button><button type="button" data-val="friend" onclick="onCSource('friend')">朋友介绍</button><button type="button" data-val="self" onclick="onCSource('self')">自荐</button></div></div>
+      <div class="field"><button class="btn primary" onclick="addCand()">＋ 添加候选人</button></div>
+    </div>
+    <div id="cmpBox"></div>
+    <div class="advice" id="adviceBox"></div>
+    <div class="scorehead"><h3>逐项打分</h3><div id="candTabs" style="display:flex;gap:7px;flex-wrap:wrap"></div></div>
+    <div id="dimBox"></div>
+  </section>
+
+  <section class="card">
+    <div class="chead"><div><span class="num">03</span><h2>签合同前写清楚 6 件事</h2></div><div class="hint">口头承诺一律不算数，写进合同才算</div></div>
+    <ol class="contracts" id="contractBox"></ol>
+  </section>
+
+  <section class="card">
+    <div class="chead"><div><span class="num">04</span><h2>月嫂面试与试工对比报告（可复制 / 导出）</h2></div><div class="hint">发给老公、婆婆一起商量，或带去中介对比</div></div>
+    <pre id="reportPre" class="report"></pre>
+  </section>
+
+  <footer class="foot">
+    <div>本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+    <div>豆包工作 · 月嫂面试与试工打分工作台 · 打分与推荐仅作家庭内部参考，签约前请核验证件与体检原件</div>
+  </footer>
+</div>
+<div id="toastBox" class="toast"></div>
+
+<script>
+'use strict';
+var LS_KEY = 'w177_yuesao_mianshi_dafen_gongzuotai_v1';
+
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+var TODAY = todayStr();
+
+var DIMS = [
+  { id: 'd1', name: '带娃实操', desc: '拍嗝、换尿布、洗澡、抚触是否熟练' },
+  { id: 'd2', name: '喂养护理', desc: '母乳 / 奶瓶 / 吐奶处理 / 呛奶急救' },
+  { id: 'd3', name: '黄疸观察', desc: '会看黄疸，知道什么时候该去医院' },
+  { id: 'd4', name: '产妇护理', desc: '伤口消毒、恶露观察、通乳、情绪照顾' },
+  { id: 'd5', name: '月子餐', desc: '会做、口味如何、能否按产妇情况调整' },
+  { id: 'd6', name: '夜间带睡', desc: '夜里谁起、怎么安排、白天是否补觉' },
+  { id: 'd7', name: '卫生习惯', desc: '洗手、消毒、生熟分开、指甲头发' },
+  { id: 'd8', name: '沟通脾气', desc: '听得进意见、不强势、不玩手机' },
+  { id: 'd9', name: '证件体检', desc: '健康证、体检报告、疫苗接种是否齐全' },
+  { id: 'd10', name: '经验年限', desc: '带过几个宝宝、上户几年、稳定性' },
+  { id: 'd11', name: '性格匹配', desc: '和家里老人合不合得来、有无边界感' },
+  { id: 'd12', name: '价格预算', desc: '报价合理透明，有无隐形加价' }
+];
+var DIM_KEYS = DIMS.map(function (d) { return d.id; });
+
+var SOURCES = { agency: '中介', friend: '朋友介绍', self: '自荐' };
+var SRC_KEYS = ['agency', 'friend', 'self'];
+
+var QUES = [
+  { id: 'q1', title: '健康证、体检报告、疫苗记录都齐吗？', tip: '重点看甲肝、乙肝、幽门螺杆菌、结核；流感 / 百日咳疫苗打了没' },
+  { id: 'q2', title: '带过几个宝宝？最长的上户做了多久？', tip: '让她说出具体月龄段，问能不能联系前雇主' },
+  { id: 'q3', title: '半夜宝宝醒了，一般谁起？你怎么排作息？', tip: '「我先起来抱过来」最好；「叫妈妈起来喂」要慎' },
+  { id: 'q4', title: '宝宝吐奶 / 呛奶了，你第一步做什么？', tip: '侧头、拍背、清口鼻，呛得厉害立刻打 120' },
+  { id: 'q5', title: '黄疸怎么看？什么情况必须去医院？', tip: '黄到手心脚心、精神差不吃奶，立刻就医' },
+  { id: 'q6', title: '红屁股、湿疹平时怎么护理？', tip: '勤换、晾干、护臀膏，不乱涂来路不明的药膏' },
+  { id: 'q7', title: '奶瓶怎么消毒？母乳怎么解冻加热？', tip: '煮沸或消毒柜；母乳 40℃ 水浴，别用微波炉' },
+  { id: 'q8', title: '产妇伤口怎么消毒？恶露要观察什么？', tip: '能分清正常恶露和感染信号' },
+  { id: 'q9', title: '月子餐怎么安排？奶量少怎么办？', tip: '按周分阶段排、调、补、养，别一上来就大补' },
+  { id: 'q10', title: '会不会做通乳 / 乳房护理？', tip: '手法轻柔不痛；拿不准就建议请专业通乳师' },
+  { id: 'q11', title: '上户期间能不带外人来、少玩手机吗？', tip: '休息时间、家人探访、手机使用提前说好并写进合同' },
+  { id: 'q12', title: '和我们或老人有分歧，你会怎么处理？', tip: '看她是硬顶、忍气，还是先沟通再按家里意见来' }
+];
+var QUES_KEYS = QUES.map(function (q) { return q.id; });
+
+var CONTRACTS = [
+  ['报价写清楚', '26 天还是 42 天、每天工作几小时、法定节假日（春节 / 国庆）加不加班费。'],
+  ['服务内容列清单', '是否含产妇护理、月子餐、宝宝衣物清洗、夜间带睡；不包含的项目明确写出来。'],
+  ['证件和体检留档', '健康证、体检报告、母婴护理证、疫苗记录各留复印件，体检尽量是上户前 7 天内的。'],
+  ['试工 3 天再签正式合同', '试工不满意怎么结算（按日薪）、谁来顶班，写进合同。'],
+  ['请假 / 换人 / 提前解约', '请假怎么补班、中途换人差价怎么算、早产或延后上户怎么协商。'],
+  ['付款节奏', '定金 30% → 上户 7 天付 40% → 结束付 30%；走平台或对公，别微信转个人不写收据。']
+];
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function r0(x) { return Math.round(x); }
+function r1(x) { return Math.round(x * 10) / 10; }
+function r2(x) { return Math.round(x * 100) / 100; }
+function fmt(x, d) {
+  x = Number(x); if (!isFinite(x)) x = 0;
+  var neg = x < 0; x = Math.abs(x);
+  var s = x.toFixed(d === undefined ? 0 : d);
+  var parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + parts.join('.');
+}
+function f1(x) { return fmt(r1(x), 1); }
+function fmtMoney(n) { return '¥' + fmt(Math.round(Number(n) || 0), 0); }
+function parseNum(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  if (typeof v !== 'string') return null;
+  var t = v.trim();
+  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+  return Number(t);
+}
+
+function defaultState() {
+  return { v: 1, cands: [], cseq: 0, active: '', asked: [], notes: {}, cSource: 'agency' };
+}
+function blankScores() {
+  var o = {};
+  for (var i = 0; i < DIMS.length; i++) o[DIMS[i].id] = 0;
+  return o;
+}
+
+function normalize(raw) {
+  var o = (raw && typeof raw === 'object') ? raw : {};
+  var s = defaultState();
+  var cs = Array.isArray(o.cands) ? o.cands : [];
+  var used = {}, maxSeq = 0, i, m;
+  for (i = 0; i < cs.length; i++) {
+    var cc = cs[i];
+    if (cc && typeof cc.id === 'string') {
+      m = /^c(\d+)$/.exec(cc.id);
+      if (m) maxSeq = Math.max(maxSeq, Number(m[1]));
+    }
+  }
+  var seen = {};
+  for (i = 0; i < cs.length; i++) {
+    var c = cs[i];
+    if (!c || typeof c !== 'object') continue;
+    var price = parseNum(typeof c.price === 'number' ? c.price : (typeof c.price === 'string' ? c.price : ''));
+    if (price === null || price < 5000 || price > 99999) continue;
+    var name = (typeof c.name === 'string') ? c.name.trim().slice(0, 12) : '';
+    if (!name) name = '月嫂 ' + (s.cands.length + 1);
+    var id = (typeof c.id === 'string' && c.id && !seen[c.id]) ? c.id : '';
+    if (!id) { do { maxSeq++; id = 'c' + maxSeq; } while (seen[id]); }
+    seen[id] = true;
+    var sc = blankScores();
+    if (c.scores && typeof c.scores === 'object') {
+      for (var k = 0; k < DIM_KEYS.length; k++) {
+        var dk = DIM_KEYS[k];
+        var v = Number(c.scores[dk]);
+        if (isFinite(v) && v >= 1 && v <= 5) sc[dk] = Math.round(v);
+      }
+    }
+    var src = (c.source && SOURCES[c.source]) ? c.source : 'agency';
+    var cert = (typeof c.cert === 'string') ? c.cert.trim().slice(0, 30) : '';
+    s.cands.push({ id: id, name: name, price: Math.round(price), source: src, cert: cert, scores: sc });
+  }
+  s.cseq = Math.max(Number(o.cseq) || 0, maxSeq);
+  var actId = (typeof o.active === 'string') ? o.active : '';
+  var hasAct = false;
+  for (i = 0; i < s.cands.length; i++) if (s.cands[i].id === actId) hasAct = true;
+  s.active = hasAct ? actId : (s.cands.length ? s.cands[0].id : '');
+  var asked = Array.isArray(o.asked) ? o.asked : [];
+  for (i = 0; i < asked.length; i++) {
+    if (typeof asked[i] === 'string' && QUES_KEYS.indexOf(asked[i]) >= 0 && s.asked.indexOf(asked[i]) < 0) s.asked.push(asked[i]);
+  }
+  var notes = (o.notes && typeof o.notes === 'object') ? o.notes : {};
+  for (i = 0; i < QUES_KEYS.length; i++) {
+    var qk = QUES_KEYS[i];
+    if (typeof notes[qk] === 'string' && notes[qk].trim() !== '') s.notes[qk] = notes[qk].trim().slice(0, 60);
+  }
+  if (o.cSource && SOURCES[o.cSource]) s.cSource = o.cSource;
+  return s;
+}
+
+function loadRaw() {
+  try { var t = localStorage.getItem(LS_KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; }
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+
+var ST = defaultState();
+
+var toastTimer = null;
+function toast(msg) {
+  var b = document.getElementById('toastBox');
+  if (!b) return;
+  b.textContent = msg;
+  b.className = 'toast show';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { b.className = 'toast'; }, 2600);
+}
+
+function dimName(did) {
+  for (var i = 0; i < DIMS.length; i++) if (DIMS[i].id === did) return DIMS[i].name;
+  return did;
+}
+function candById(id) {
+  for (var i = 0; i < ST.cands.length; i++) if (ST.cands[i].id === id) return ST.cands[i];
+  return null;
+}
+function candTotal(c) {
+  var t = 0;
+  for (var i = 0; i < DIM_KEYS.length; i++) t += (Number(c.scores[DIM_KEYS[i]]) || 0);
+  return t;
+}
+function candScored(c) {
+  var n = 0;
+  for (var i = 0; i < DIM_KEYS.length; i++) if ((Number(c.scores[DIM_KEYS[i]]) || 0) >= 1) n++;
+  return n;
+}
+function total42(price) {
+  return Math.round(price + price / 26 * 16);
+}
+function weakestDim(c) {
+  var low = 99, did = DIM_KEYS[0];
+  for (var i = 0; i < DIM_KEYS.length; i++) {
+    var v = Number(c.scores[DIM_KEYS[i]]) || 0;
+    if (v < low) { low = v; did = DIM_KEYS[i]; }
+  }
+  return { id: did, name: dimName(did), score: low };
+}
+
+function ranking() {
+  var rows = [], i;
+  for (i = 0; i < ST.cands.length; i++) {
+    var c = ST.cands[i];
+    var total = candTotal(c);
+    var scored = candScored(c);
+    rows.push({ c: c, total: total, scored: scored, complete: scored === DIM_KEYS.length, pct: Math.round(total / 60 * 100), t42: total42(c.price), idx: i });
+  }
+  rows.sort(function (a, b) {
+    if (b.total !== a.total) return b.total - a.total;
+    if (b.scored !== a.scored) return b.scored - a.scored;
+    if (a.c.price !== b.c.price) return a.c.price - b.c.price;
+    return a.idx - b.idx;
+  });
+  for (i = 0; i < rows.length; i++) rows[i].rank = i + 1;
+  var best = rows.length ? rows[0] : null;
+  var tie = false;
+  if (best && best.total > 0 && rows.length > 1 && rows[1].total === best.total) tie = true;
+  return { rows: rows, best: best, tie: tie, scoredN: rows.filter(function (r) { return r.scored > 0; }).length };
+}
+
+function askedCount() { return ST.asked.length; }
+
+function renderHero() {
+  var b = document.getElementById('heroBig'), sub = document.getElementById('heroSub');
+  if (!b || !sub) return;
+  var rk = ranking();
+  if (!ST.cands.length) { b.textContent = '— 分'; sub.textContent = '还没有候选人：先在下面添加第一位月嫂'; return; }
+  if (!rk.best || rk.best.total <= 0) { b.textContent = '— 分'; sub.textContent = '已添加 ' + ST.cands.length + ' 位候选人，还没有打分：在下面逐项点星'; return; }
+  var bst = rk.best;
+  b.textContent = bst.total + ' 分';
+  sub.textContent = '推荐：' + bst.c.name + '（' + bst.total + ' / 60 分 · 26 天 ' + fmtMoney(bst.c.price) + '）· 已对比 ' + ST.cands.length + ' 位 · 已问 ' + askedCount() + ' / 12 题';
+}
+
+function renderKPI() {
+  var rk = ranking();
+  document.getElementById('kCands').textContent = ST.cands.length + ' 位';
+  var avg = 0;
+  if (ST.cands.length) {
+    var sum = 0, i;
+    for (i = 0; i < ST.cands.length; i++) sum += candTotal(ST.cands[i]);
+    avg = sum / ST.cands.length;
+  }
+  document.getElementById('kCandsS').textContent = rk.scoredN + ' 位已打分 · 平均 ' + f1(avg) + ' 分';
+  if (rk.best && rk.best.total > 0) {
+    document.getElementById('kBest').textContent = rk.best.c.name;
+    document.getElementById('kBestS').textContent = rk.best.total + ' / 60 分 · 约 ' + rk.best.pct + '%';
+    document.getElementById('kPrice').textContent = fmtMoney(rk.best.c.price);
+    document.getElementById('kPriceS').textContent = '42 天约 ' + fmtMoney(rk.best.t42);
+  } else {
+    document.getElementById('kBest').textContent = '—';
+    document.getElementById('kBestS').textContent = ST.cands.length ? '还没有打分' : '先添加候选人';
+    document.getElementById('kPrice').textContent = '—';
+    document.getElementById('kPriceS').textContent = '26 天报价 · 42 天自动换算';
+  }
+  var ac = askedCount();
+  document.getElementById('kAsked').textContent = ac + ' / 12 题';
+  document.getElementById('kAskedS').textContent = ac >= 12 ? '12 道必问题全部问过了 🎉' : ('已问 ' + ac + ' 题，还剩 ' + (12 - ac) + ' 题');
+  var qi = document.getElementById('qInfo');
+  if (qi) qi.textContent = '已问 ' + ac + ' / 12 题';
+}
+
+function renderQues() {
+  var box = document.getElementById('qBox');
+  if (!box) return;
+  var h = '';
+  for (var i = 0; i < QUES.length; i++) {
+    var q = QUES[i], on = ST.asked.indexOf(q.id) >= 0;
+    h += '<div class="qcard' + (on ? ' on' : '') + '" id="qcard_' + q.id + '">'
+      + '<div class="qtop"><span class="qnum">' + (i + 1) + '</span><div class="qtitle">' + esc(q.title) + '</div>'
+      + '<button type="button" class="qchk" id="qbtn_' + q.id + '" onclick="toggleAsk(\'' + q.id + '\')">' + (on ? '✓ 问过了' : '问过了？') + '</button></div>'
+      + '<div class="qtip">💡 <b>听什么：</b>' + esc(q.tip) + '</div>'
+      + '<input class="qnote" id="qnote_' + q.id + '" type="text" placeholder="记一句她的回答…" value="' + esc(ST.notes[q.id] || '') + '" oninput="onNote(\'' + q.id + '\', this.value)">'
+      + '</div>';
+  }
+  box.innerHTML = h;
+}
+
+function renderStatic() {
+  var cb = document.getElementById('contractBox');
+  if (cb) {
+    var h = '';
+    for (var i = 0; i < CONTRACTS.length; i++) h += '<li><b>' + esc(CONTRACTS[i][0]) + '：</b>' + esc(CONTRACTS[i][1]) + '</li>';
+    cb.innerHTML = h;
+  }
+}
+
+function renderCands() {
+  var cmp = document.getElementById('cmpBox'), tabs = document.getElementById('candTabs'), dimBox = document.getElementById('dimBox'), adv = document.getElementById('adviceBox');
+  if (!cmp || !tabs || !dimBox || !adv) return;
+  var rk = ranking();
+  if (!ST.cands.length) {
+    cmp.innerHTML = '<div class="empty">还没有候选人：面试完把称呼、报价和分数录进来，系统自动帮你排。</div>';
+  } else {
+    var h = '<div class="tblwrap"><table class="cmp"><thead><tr><th>候选人</th>';
+    for (var i = 0; i < rk.rows.length; i++) {
+      var r = rk.rows[i];
+      h += '<th><div class="cth"><b>' + esc(r.c.name) + '</b>'
+        + (rk.best && r.c.id === rk.best.c.id && rk.best.total > 0 ? '<span class="badge">⭐ 推荐</span>' : '')
+        + (r.total <= 0 ? '<span class="badge gray">未打分</span>' : '')
+        + '</div></th>';
+    }
+    h += '</tr></thead><tbody>';
+    h += '<tr><td class="rowh">来源</td>';
+    for (i = 0; i < rk.rows.length; i++) h += '<td>' + SOURCES[rk.rows[i].c.source] + '</td>';
+    h += '</tr><tr><td class="rowh">证件</td>';
+    for (i = 0; i < rk.rows.length; i++) h += '<td>' + (rk.rows[i].c.cert ? esc(rk.rows[i].c.cert) : '<span style="color:#94A3B8">未填</span>') + '</td>';
+    h += '</tr><tr><td class="rowh">26 天报价</td>';
+    for (i = 0; i < rk.rows.length; i++) h += '<td id="cell_p26_' + rk.rows[i].c.id + '">' + fmtMoney(rk.rows[i].c.price) + '</td>';
+    h += '</tr><tr><td class="rowh">42 天预算</td>';
+    for (i = 0; i < rk.rows.length; i++) h += '<td id="cell_p42_' + rk.rows[i].c.id + '">' + fmtMoney(rk.rows[i].t42) + '</td>';
+    h += '</tr><tr><td class="rowh">总分（满分 60）</td>';
+    for (i = 0; i < rk.rows.length; i++) {
+      var r2o = rk.rows[i];
+      h += '<td><span class="total" id="cell_total_' + r2o.c.id + '">' + r2o.total + ' / 60</span><div class="mini"><span style="width:' + r2o.pct + '%"></span></div></td>';
+    }
+    h += '</tr><tr><td class="rowh">已打分维度</td>';
+    for (i = 0; i < rk.rows.length; i++) h += '<td>' + rk.rows[i].scored + ' / 12 项</td>';
+    h += '</tr><tr><td class="rowh">排名</td>';
+    for (i = 0; i < rk.rows.length; i++) h += '<td>第 ' + rk.rows[i].rank + ' 名</td>';
+    h += '</tr><tr><td class="rowh">操作</td>';
+    for (i = 0; i < rk.rows.length; i++) {
+      var cid = rk.rows[i].c.id;
+      h += '<td><button type="button" class="tdbtn' + (ST.active === cid ? ' on' : '') + '" onclick="setActiveCand(\'' + cid + '\')">打分</button>'
+        + '<button type="button" class="tdbtn del" onclick="delCand(\'' + cid + '\')">删除</button></td>';
+    }
+    h += '</tr></tbody></table></div>';
+    cmp.innerHTML = h;
+  }
+
+  // advice
+  var ah = '';
+  if (!ST.cands.length) {
+    ah = '还没有候选人：面试完把名字、报价和分数录进来，系统自动帮你排。';
+  } else if (!rk.best || rk.best.total <= 0) {
+    ah = '已经录了 ' + ST.cands.length + ' 位候选人，先给她们逐项点星打分。';
+  } else {
+    var b = rk.best, w = weakestDim(b.c);
+    ah = '当前推荐：' + esc(b.c.name) + '（' + b.total + ' / 60 分，约 ' + b.pct + '%）· 26 天 ' + fmtMoney(b.c.price) + '，42 天约 ' + fmtMoney(b.t42) + '。';
+    if (rk.tie) {
+      ah += '<div class="sub">注意：有另一位候选人同为 ' + b.total + ' 分，建议安排试工再定。</div>';
+    } else if (rk.rows.length > 1) {
+      ah += '<div class="sub">比第 2 名「' + esc(rk.rows[1].c.name) + '」高 ' + (b.total - rk.rows[1].total) + ' 分。</div>';
+    }
+    if (!b.complete) {
+      ah += '<div class="sub">「' + esc(w.name) + '」还没打分，补完 12 个维度排名更准。</div>';
+    } else if (w.score <= 3) {
+      ah += '<div class="sub">建议下一步：约' + esc(b.c.name) + '试工 3 天，重点复看「' + esc(w.name) + '」这一项（她在这项只打了 ' + w.score + ' 星，是相对短板）。</div>';
+    } else {
+      ah += '<div class="sub">建议下一步：12 个维度都在 4 星以上，约' + esc(b.c.name) + '试工 3 天再把关。</div>';
+    }
+    if (b.total < 30) ah += '<div class="sub">分数偏低：建议再多面 1–2 位对比。</div>';
+  }
+  adv.innerHTML = ah;
+
+  // tabs
+  if (!ST.cands.length) {
+    tabs.innerHTML = '';
+    dimBox.innerHTML = '<div class="empty">先添加一位候选人，再逐项点星打分。</div>';
+    return;
+  }
+  var th = '';
+  for (var j = 0; j < rk.rows.length; j++) {
+    var r3o = rk.rows[j];
+    th += '<button type="button" class="ctab' + (ST.active === r3o.c.id ? ' on' : '') + '" id="ctab_' + r3o.c.id + '" onclick="setActiveCand(\'' + r3o.c.id + '\')">' + esc(r3o.c.name) + ' ' + r3o.total + ' 分</button>';
+  }
+  tabs.innerHTML = th;
+
+  var cc = candById(ST.active) || ST.cands[0];
+  if (!ST.active || ST.active !== cc.id) { ST.active = cc.id; }
+  var dh = '<div class="empty" style="text-align:left;background:#FFF8F9">正在给 <b>' + esc(cc.name) + '</b> 打分：' + SOURCES[cc.source] + (cc.cert ? ' · ' + esc(cc.cert) : '') + ' · 26 天 ' + fmtMoney(cc.price) + ' / 42 天约 ' + fmtMoney(total42(cc.price)) + ' · 合计 <b>' + candTotal(cc) + ' / 60</b>（已打 ' + candScored(cc) + ' / 12 项）</div>';
+  for (var k = 0; k < DIMS.length; k++) {
+    var dim = DIMS[k], sc = Number(cc.scores[dim.id]) || 0, sh = '';
+    for (var st = 1; st <= 5; st++) {
+      sh += '<button type="button" class="star' + (st <= sc ? ' on' : '') + '" id="star_' + cc.id + '_' + dim.id + '_' + st + '" onclick="onStar(\'' + cc.id + '\',\'' + dim.id + '\',' + st + ')" aria-label="' + st + ' 星">★</button>';
+    }
+    dh += '<div class="dim" id="dimrow_' + dim.id + '"><span class="dname">' + esc(dim.name) + '</span><span class="ddesc">' + esc(dim.desc) + '</span><span class="stars">' + sh + '</span><span class="dscore" id="dscore_' + dim.id + '">' + (sc > 0 ? sc + ' 星' : '未评') + '</span></div>';
+  }
+  dimBox.innerHTML = dh;
+}
+
+function renderReport() {
+  var pre = document.getElementById('reportPre');
+  if (pre) pre.textContent = buildReport();
+}
+
+function renderAll() {
+  syncSourceSeg();
+  renderHero();
+  renderKPI();
+  renderQues();
+  renderCands();
+  renderReport();
+}
+function renderScoreUI() {
+  renderHero();
+  renderKPI();
+  renderCands();
+  renderReport();
+}
+
+function init() {
+  ST = normalize(loadRaw());
+  save();
+  renderStatic();
+  renderAll();
+}
+
+function onCSource(v) {
+  ST.cSource = SOURCES[v] ? v : 'agency';
+  save();
+  var btns = document.querySelectorAll('#seg-csource button');
+  for (var i = 0; i < btns.length; i++) btns[i].className = (btns[i].getAttribute('data-val') === ST.cSource) ? 'on' : '';
+}
+
+function addCand() {
+  var nameEl = document.getElementById('cName'), priceEl = document.getElementById('cPrice');
+  var name = nameEl.value.trim();
+  if (!name || name.length > 12) { toast('请填写月嫂称呼（1–12 个字），如「王阿姨」'); return; }
+  var price = parseNum(priceEl.value);
+  if (price === null || price < 5000 || price > 99999) { toast('报价请填 5000–99999 之间的数字（元 / 26 天）'); return; }
+  for (var i = 0; i < ST.cands.length; i++) {
+    if (ST.cands[i].name === name) { toast('已经有叫「' + name + '」的候选人了，换个称呼区分一下'); return; }
+  }
+  if (ST.cands.length >= 6) { toast('最多对比 6 位月嫂，先删掉几位再看'); return; }
+  ST.cseq = (Number(ST.cseq) || 0) + 1;
+  var cand = { id: 'c' + ST.cseq, name: name, price: Math.round(price), source: ST.cSource, cert: '', scores: blankScores() };
+  ST.cands.push(cand);
+  ST.active = cand.id;
+  save();
+  nameEl.value = '';
+  priceEl.value = '';
+  renderAll();
+  toast('已添加候选人「' + cand.name + '」· 26 天 ' + fmtMoney(cand.price) + ' · 42 天约 ' + fmtMoney(total42(cand.price)));
+}
+
+function delCand(id) {
+  var idx = -1;
+  for (var i = 0; i < ST.cands.length; i++) if (ST.cands[i].id === id) { idx = i; break; }
+  if (idx < 0) return;
+  var c = ST.cands[idx];
+  ST.cands.splice(idx, 1);
+  if (ST.active === id) ST.active = ST.cands.length ? ST.cands[0].id : '';
+  save();
+  renderScoreUI();
+  toast('已删除候选人「' + c.name + '」');
+}
+
+function setActiveCand(id) {
+  if (!candById(id)) return;
+  ST.active = id;
+  save();
+  renderCands();
+}
+
+function onStar(cid, did, k) {
+  var c = candById(cid);
+  if (!c || DIM_KEYS.indexOf(did) < 0) return;
+  k = Number(k);
+  if (!(k >= 1 && k <= 5)) return;
+  c.scores[did] = k;
+  save();
+  renderScoreUI();
+  toast('已评分：' + c.name + ' · ' + dimName(did) + ' ' + k + ' 星');
+}
+
+function toggleAsk(qid) {
+  var idx = -1;
+  for (var i = 0; i < QUES.length; i++) if (QUES[i].id === qid) { idx = i; break; }
+  if (idx < 0) return;
+  var at = ST.asked.indexOf(qid);
+  if (at >= 0) {
+    ST.asked.splice(at, 1);
+    save();
+    renderHero();
+    renderKPI();
+    renderReport();
+    var card = document.getElementById('qcard_' + qid), btn = document.getElementById('qbtn_' + qid);
+    if (card) card.className = 'qcard';
+    if (btn) btn.textContent = '问过了？';
+    toast('已取消第 ' + (idx + 1) + ' 题的「问过了」');
+  } else {
+    ST.asked.push(qid);
+    save();
+    renderHero();
+    renderKPI();
+    renderReport();
+    var card2 = document.getElementById('qcard_' + qid), btn2 = document.getElementById('qbtn_' + qid);
+    if (card2) card2.className = 'qcard on';
+    if (btn2) btn2.textContent = '✓ 问过了';
+    toast('已标记第 ' + (idx + 1) + ' 题「问过了」✓');
+  }
+}
+
+function onNote(qid, val) {
+  if (QUES_KEYS.indexOf(qid) < 0) return;
+  var t = String(val == null ? '' : val).slice(0, 60);
+  if (t.trim() === '') { delete ST.notes[qid]; } else { ST.notes[qid] = t; }
+  save();
+  renderReport();
+}
+
+function fillDemo() {
+  ST = defaultState();
+  ST.cands = [
+    { id: 'c1', name: '王阿姨', price: 16800, source: 'agency', cert: '健康证+母婴护理证', scores: { d1: 5, d2: 5, d3: 4, d4: 4, d5: 4, d6: 5, d7: 5, d8: 4, d9: 5, d10: 5, d11: 4, d12: 3 } },
+    { id: 'c2', name: '李姐', price: 13800, source: 'friend', cert: '健康证', scores: { d1: 4, d2: 4, d3: 3, d4: 4, d5: 5, d6: 3, d7: 4, d8: 5, d9: 4, d10: 3, d11: 5, d12: 5 } },
+    { id: 'c3', name: '张阿姨', price: 19800, source: 'self', cert: '健康证+催乳师证', scores: { d1: 4, d2: 5, d3: 5, d4: 5, d5: 3, d6: 4, d7: 4, d8: 3, d9: 5, d10: 4, d11: 3, d12: 2 } }
+  ];
+  ST.cseq = 3;
+  ST.active = 'c1';
+  ST.asked = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
+  ST.notes = {
+    q1: '健康证、乙肝、幽门螺杆菌报告都齐全，流感疫苗打了',
+    q3: '夜里她先起来抱过来，喂完她拍嗝',
+    q4: '先侧头，拍背，清干净口鼻，严重立刻打 120'
+  };
+  ST.cSource = 'agency';
+  save();
+  syncSourceSeg();
+  renderAll();
+  var rk = ranking();
+  toast('已填充示例：3 位月嫂 · 推荐 ' + rk.best.c.name + ' ' + rk.best.total + ' 分 · 已问 6 / 12 题');
+}
+
+function syncSourceSeg() {
+  var btns = document.querySelectorAll('#seg-csource button');
+  for (var i = 0; i < btns.length; i++) btns[i].className = (btns[i].getAttribute('data-val') === ST.cSource) ? 'on' : '';
+}
+
+function resetAll() {
+  ST = defaultState();
+  save();
+  syncSourceSeg();
+  renderAll();
+  toast('已恢复默认：0 位候选人 · 已问 0 / 12 题');
+}
+
+function buildReport() {
+  var rk = ranking();
+  var L = [], i, j;
+  L.push('👶 月嫂面试与试工对比报告（豆包工作）');
+  L.push('生成日期：' + TODAY);
+  L.push('');
+  L.push('一、候选人排名（' + ST.cands.length + ' 位）');
+  if (!ST.cands.length) L.push('· 还没有添加候选人');
+  else {
+    for (i = 0; i < rk.rows.length; i++) {
+      var r = rk.rows[i];
+      L.push('· 第 ' + r.rank + ' 名 ' + r.c.name + '（' + SOURCES[r.c.source] + '）' + r.total + ' / 60 分（约 ' + r.pct + '%）· 26 天 ' + fmtMoney(r.c.price) + ' · 42 天约 ' + fmtMoney(r.t42) + (rk.best && r.c.id === rk.best.c.id && rk.best.total > 0 ? ' ⭐ 推荐' : ''));
+    }
+  }
+  L.push('');
+  L.push('二、12 个维度打分明细');
+  if (!ST.cands.length) L.push('· 暂无');
+  for (i = 0; i < ST.cands.length; i++) {
+    var c = ST.cands[i];
+    L.push('【' + c.name + '】合计 ' + candTotal(c) + ' / 60（约 ' + Math.round(candTotal(c) / 60 * 100) + '%）· ' + SOURCES[c.source] + (c.cert ? ' · ' + c.cert : ''));
+    for (j = 0; j < DIMS.length; j++) {
+      var sc = Number(c.scores[DIMS[j].id]) || 0;
+      L.push('· ' + DIMS[j].name + '：' + (sc > 0 ? sc + ' 星' : '未评') + ' · ' + DIMS[j].desc);
+    }
+  }
+  L.push('');
+  L.push('三、面试必问 12 题（已问 ' + askedCount() + ' / 12 题）');
+  for (i = 0; i < QUES.length; i++) {
+    var q = QUES[i], on = ST.asked.indexOf(q.id) >= 0;
+    L.push('· [' + (on ? '✓' : ' ') + '] ' + (i + 1) + '. ' + q.title);
+    L.push('    → 听什么：' + q.tip);
+    if (ST.notes[q.id]) L.push('    → 她的回答：' + ST.notes[q.id]);
+  }
+  L.push('');
+  L.push('四、推荐结论');
+  if (!ST.cands.length) {
+    L.push('· 还没有候选人：面试完把名字、报价和分数录进来，系统自动帮你排。');
+  } else if (!rk.best || rk.best.total <= 0) {
+    L.push('· 已经录了 ' + ST.cands.length + ' 位候选人，先给她们逐项点星打分。');
+  } else {
+    var b = rk.best, w = weakestDim(b.c);
+    L.push('· 当前推荐：' + b.c.name + '（' + b.total + ' / 60 分，约 ' + b.pct + '%）· 26 天 ' + fmtMoney(b.c.price) + '，42 天约 ' + fmtMoney(b.t42) + '。');
+    if (rk.tie) L.push('· 注意：有另一位候选人同为 ' + b.total + ' 分，建议安排试工再定。');
+    else if (rk.rows.length > 1) L.push('· 比第 2 名「' + rk.rows[1].c.name + '」高 ' + (b.total - rk.rows[1].total) + ' 分。');
+    if (!b.complete) L.push('· 「' + w.name + '」还没打分，补完 12 个维度排名更准。');
+    else if (w.score <= 3) L.push('· 建议下一步：约' + b.c.name + '试工 3 天，重点复看「' + w.name + '」这一项（她在这项只打了 ' + w.score + ' 星，是相对短板）。');
+    else L.push('· 建议下一步：12 个维度都在 4 星以上，约' + b.c.name + '试工 3 天再把关。');
+    if (b.total < 30) L.push('· 分数偏低：建议再多面 1–2 位对比。');
+  }
+  L.push('');
+  L.push('五、签合同前写清楚 6 件事');
+  for (i = 0; i < CONTRACTS.length; i++) L.push('· ' + (i + 1) + '. ' + CONTRACTS[i][0] + '：' + CONTRACTS[i][1]);
+  L.push('');
+  L.push('本报告由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function downloadText(name, text) {
+  try {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {}
+    }, 800);
+  } catch (e) {
+    toast('导出失败，请改用「复制对比报告」');
+  }
+}
+
+function exportTxt() {
+  var rk = ranking();
+  downloadText('月嫂面试对比报告_' + TODAY + '.txt', buildReport());
+  var who = (rk.best && rk.best.total > 0) ? ('推荐 ' + rk.best.c.name + ' ' + rk.best.total + ' 分') : '推荐 暂无';
+  toast('已导出对比报告 txt（' + ST.cands.length + ' 位候选人 · ' + who + '）');
+}
+
+var copySettled = false;
+function legacyCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.top = '0';
+  ta.style.left = '0';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+function copyText(text, cb) {
+  copySettled = false;
+  function settle(ok) {
+    if (copySettled) return;
+    copySettled = true;
+    cb(ok);
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { settle(true); }, function () { settle(legacyCopy(text)); });
+    } else {
+      settle(legacyCopy(text));
+    }
+  } catch (e) {
+    settle(legacyCopy(text));
+  }
+  setTimeout(function () {
+    if (!copySettled) { copySettled = true; cb(legacyCopy(text)); }
+  }, 1200);
+}
+
+function copyPlan() {
+  copyText(buildReport(), function (ok) {
+    toast(ok ? '对比报告已复制 ✓ 可直接粘贴到微信发给家人一起商量' : '复制失败，请改用「导出对比报告 txt」');
+  });
+}
+
+init();
+</script>
+</body>
+</html>
