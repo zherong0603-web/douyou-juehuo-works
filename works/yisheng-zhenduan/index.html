@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>检查前后注意事项图解 · 豆包工作</title>
+<style>
+:root{
+  --bg:#f2f7fb;--white:#ffffff;--ink:#1c3244;--muted:#6d8496;--line:#d6e4ee;
+  --blue:#1668d6;--blue2:#0e4fa8;--blue-soft:#e6f1fd;--teal:#0d9488;--teal-soft:#dcf5f1;
+  --amber:#d97706;--amber-soft:#fff3dc;--red:#dc2626;--red-soft:#fde8e8;--green:#16a34a;--green-soft:#e3f7e9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;background-image:linear-gradient(90deg,rgba(22,104,214,.035) 1px,transparent 1px);background-size:36px 36px}
+.hero{background:linear-gradient(120deg,#0e4fa8 0%,#1668d6 55%,#2f8be6 100%);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-30px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero::before{content:"→";position:absolute;right:120px;bottom:-40px;font-size:190px;color:rgba(255,255,255,.07);font-weight:900;font-family:system-ui,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:0 22px}
+.hero-in{padding:26px 0 24px;position:relative;z-index:1}
+.badge{display:inline-block;font-size:12px;letter-spacing:2px;border:1px solid rgba(255,255,255,.55);border-radius:99px;padding:3px 12px;margin-bottom:10px;color:#dcecff}
+.hero h1{font-size:38px;letter-spacing:1.5px;font-weight:800}
+.hero h1 span{background:linear-gradient(transparent 62%,rgba(255,235,150,.55) 62%);padding:0 4px}
+.hero p{margin-top:8px;font-size:14.5px;color:#d9eaff;max-width:820px}
+.hero-actions{position:absolute;right:22px;bottom:24px;display:flex;gap:10px}
+.btn{border:none;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .08s}
+.btn:active{transform:translateY(1px)}
+.btn-y{background:linear-gradient(180deg,#ffe08a,#f0b64c);color:#5b2a00;box-shadow:0 3px 0 #b9822b}
+.btn-g{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.btn-b{background:var(--blue);color:#fff;box-shadow:0 3px 0 #0b3c80}
+.btn-line{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.btn-sm{padding:4px 11px;font-size:12.5px;border-radius:8px;box-shadow:none}
+main{max-width:1320px;margin:0 auto;padding:20px 22px 44px}
+.disclaimer{background:#fff8e6;border:1px solid #f3d28c;border-left:6px solid var(--amber);border-radius:10px;padding:10px 14px;font-size:13px;color:#7a4b00;margin-bottom:16px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:18px;box-shadow:0 2px 0 rgba(22,104,214,.05)}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.secno{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:var(--blue);color:#fff;font-weight:800;font-size:14px;flex:none;font-family:system-ui,sans-serif}
+.card-h h2{font-size:19px}
+.card-h .sub{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:18px}
+@media(max-width:960px){.grid2,.layout{grid-template-columns:1fr}.hero-actions{position:static;margin-top:14px}}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.cat{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 13px;font-size:13px;cursor:pointer;color:#46617a;font-family:inherit}
+.cat.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+input[type=text],input[type=datetime-local],select,textarea{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;color:var(--ink);background:#fff;outline:none}
+input:focus,select:focus{border-color:var(--blue)}
+.exgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;max-height:520px;overflow:auto;padding-right:4px}
+@media(max-width:560px){.exgrid{grid-template-columns:1fr}}
+.ex{border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;background:#fbfdff;position:relative}
+.ex:hover{border-color:#9cc6f2}
+.ex.on{border-color:var(--blue);background:var(--blue-soft);box-shadow:0 0 0 1.5px var(--blue)}
+.ex b{font-size:14.5px;display:block;padding-right:2px}
+.ex small{font-size:11.5px;color:var(--muted);display:block}
+.ex .tags{margin-top:5px;display:flex;gap:4px;flex-wrap:wrap}
+.tg{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--teal-soft);color:var(--teal);font-weight:700}
+.tg.f{background:var(--amber-soft);color:var(--amber)}
+.tg.w{background:var(--blue-soft);color:var(--blue)}
+.tg.n{background:#eef2f6;color:#6d8496}
+.detail{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:linear-gradient(180deg,#fbfdff,#f4f9ff)}
+.dh{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.dh h3{font-size:24px;letter-spacing:.5px}
+.dh .dept{font-size:12.5px;color:var(--muted);margin-top:6px}
+.dh .badges{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.badge2{font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:10px;background:var(--teal-soft);color:var(--teal)}
+.badge2.f{background:var(--amber-soft);color:var(--amber)}
+.badge2.w{background:var(--blue-soft);color:var(--blue)}
+.badge2.r{background:var(--red-soft);color:var(--red)}
+.navtitle{font-size:12.5px;color:var(--muted);margin:14px 0 6px;font-weight:700;letter-spacing:1px}
+.navflow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding-bottom:4px}
+.navstep{flex:1;min-width:118px;position:relative;background:var(--blue-soft);padding:8px 10px 8px 18px;margin-right:-8px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.navstep:first-child{padding-left:12px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.navstep b{display:block;font-size:12.5px;color:var(--blue2)}
+.navstep span{font-size:11.5px;color:#46617a;display:block;line-height:1.4}
+.navstep.hot{background:#ffe9b8}
+.navstep.hot b{color:#8a4d00}
+.navstep.ok{background:#d6f3e0}
+.navstep.ok b{color:#0f6b33}
+.navstep.end{background:#dbe8f7}
+.flowbar{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 2px}
+.phase{flex:1;min-width:200px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.phase h4{font-size:13.5px;color:var(--blue2);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.phase h4 i{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif}
+.phase li{font-size:13px;margin:4px 0 4px 18px;color:#2e4a60}
+.phase.after{border-color:#bfe3cf;background:#f6fdf8}
+.phase.after h4 i{background:var(--green)}
+.phase.pre{border-color:#f3d6a4;background:#fffdf6}
+.phase.pre h4 i{background:var(--amber)}
+.meds{margin-top:10px;background:var(--red-soft);border-radius:10px;padding:9px 12px;font-size:13px;color:#8a1c1c}
+.meds b{display:block;margin-bottom:2px}
+.meds li{margin-left:16px}
+.tipbox{margin-top:10px;background:var(--amber-soft);border-radius:10px;padding:9px 12px;font-size:13px;color:#7a4b00}
+.matlist{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.mat{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:5px 8px;border-radius:8px;cursor:pointer}
+.mat:hover{background:#f0f7ff}
+.mat input{width:16px;height:16px;accent-color:var(--blue)}
+.mat.done span{text-decoration:line-through;color:#9fb2c2}
+.rep{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.rep div{flex:1;min-width:150px;background:#fff;border:1px dashed var(--line);border-radius:10px;padding:8px 11px}
+.rep .k{font-size:11.5px;color:var(--muted)}
+.rep .v{font-size:14px;font-weight:700;color:var(--blue2)}
+table.qk{width:100%;border-collapse:collapse;font-size:13px}
+table.qk th{background:var(--blue-soft);color:var(--blue2);text-align:left;padding:7px 8px;font-size:12.5px;position:sticky;top:0}
+table.qk td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.qk tr{cursor:pointer}
+table.qk tr:hover td{background:#f4f9ff}
+table.qk tr.on td{background:#e6f1fd}
+.pill{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;font-weight:700;white-space:nowrap}
+.pill.y{background:var(--amber-soft);color:var(--amber)}
+.pill.g{background:var(--green-soft);color:var(--green)}
+.pill.b{background:var(--blue-soft);color:var(--blue)}
+.pill.r{background:var(--red-soft);color:var(--red)}
+.schedform{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.schedform label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+.sched{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fbfdff}
+.sched .sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sched .sh b{font-size:16px}
+.sched .sh .when{font-size:13px;color:var(--blue2);font-weight:700}
+.sched .sh .cd{margin-left:auto;font-size:13px;font-weight:800;color:var(--teal)}
+.sched .sh .cd.soon{color:var(--red)}
+.sched .del{background:none;border:none;color:#a8bccb;cursor:pointer;font-size:16px}
+.sched .del:hover{color:var(--red)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.st{border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:12.5px;background:#fff}
+.st b{display:block;font-size:12px;color:var(--blue2)}
+.st.warn{border-color:#f3c48a;background:#fff8ec}
+.st.warn b{color:var(--amber)}
+.st.red{border-color:#f1b5b5;background:#fff3f3}
+.st.red b{color:var(--red)}
+.st.gray{color:#9fb2c2;text-decoration:line-through}
+.empty{color:var(--muted);font-size:13.5px;padding:16px;text-align:center;border:1px dashed var(--line);border-radius:10px;background:#fafcfe}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(16px);background:#1c3244;color:#fff;padding:8px 18px;border-radius:99px;font-size:13.5px;opacity:0;pointer-events:none;transition:all .22s;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 10px 34px}
+footer b{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap hero-in">
+    <div class="badge">HOSPITAL CHECK-UP GUIDE · 豆有绝活</div>
+    <h1>检查前后<span>注意事项图解</span></h1>
+    <p>用豆包工作整理的陪诊速查图：16 项常见检查，抽血要不要空腹、增强 CT 能不能喝水、做胃镜前多久禁食、停药提前几天、带什么材料、报告多久出，点一下按导航箭头照着走。</p>
+    <div class="hero-actions">
+      <button class="btn btn-y" id="btnDemo">填充示例数据</button>
+      <button class="btn btn-g" id="btnClear">清空日程</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="disclaimer">⚠ 本页是通用流程整理，仅帮家属提前准备、少跑冤枉路；<b>具体禁食时长、停药要求、能否喝水，一律以就诊医院检查通知单和医生医嘱为准</b>。有糖尿病、高血压、心脏病、怀孕、碘或药物过敏史、正在吃抗凝药/降糖药的，请提前主动告诉医生和护士。</div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">1</span><h2>选一项检查，看导航</h2><span class="sub">点左侧卡片，右侧显示检查前 / 检查中 / 检查后全流程</span></div>
+    <div class="layout">
+      <div>
+        <div class="toolbar">
+          <input type="text" id="q" placeholder="搜检查名，如 胃镜 / 空腹 / 憋尿" style="flex:1;min-width:150px">
+        </div>
+        <div class="toolbar" id="cats"></div>
+        <div class="exgrid" id="exGrid"></div>
+      </div>
+      <div>
+        <div class="detail" id="detail"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">2</span><h2>全部检查速查表</h2><span class="sub">一屏看完全部：空不空腹、憋不憋尿、大概多久、报告多久出</span></div>
+    <div style="max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px">
+      <table class="qk">
+        <thead><tr><th style="width:20%">检查项目</th><th style="width:11%">空腹</th><th style="width:11%">喝水 / 憋尿</th><th style="width:12%">大概时长</th><th style="width:14%">报告时间</th><th>一句话提醒</th></tr></thead>
+        <tbody id="qkBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">3</span><h2>我的陪诊日程</h2><span class="sub">填好检查日期和时间，自动倒推出「几点开始禁食」「几点出门」「什么时候停药」</span></div>
+    <div class="schedform">
+      <div><label>检查项目</label><select id="sExam" style="min-width:200px"></select></div>
+      <div><label>预约日期时间</label><input type="datetime-local" id="sTime"></div>
+      <div><label>从家到医院路程</label><select id="sTravel"><option value="30">约 30 分钟</option><option value="45" selected>约 45 分钟</option><option value="60">约 1 小时</option><option value="90">约 1.5 小时</option></select></div>
+      <div><button class="btn btn-b" id="btnAddSched">＋ 加入日程</button></div>
+    </div>
+    <div id="schedBox"></div>
+  </div>
+</main>
+
+<footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="yisheng_jiancha_v1";
+function $(id){return document.getElementById(id);}
+
+/* ---------- 检查知识库 ---------- */
+/* fast: 禁食小时; water: 禁水小时; waterTip: 喝水说明; helper: 是否需家属陪同 */
+var DB=[
+{id:"xue",name:"空腹抽血（肝功/肾功/血脂/血糖）",dept:"检验科 · 抽血窗口",cat:"抽血",fast:8,water:0,waterTip:"可少量喝白开水（约 100ml 以内），别喝牛奶、咖啡、含糖饮料",dur:"5 分钟",rep:"一般当天下午或次日",helper:false,
+ pre:["前一天晚饭清淡，晚 10 点后不再进食","当天早上不吃早餐，降压药等长期用药是否照常服用先问医生","穿袖子宽松的衣服，方便露出手肘"],
+ during:["到抽血窗口取号，核对姓名和检查项目","抽血时放松，抽完按压棉签 3–5 分钟，不要揉"],
+ post:["抽完血可以正常吃早餐，先补充水分","若出现头晕、心慌，立即坐下并告诉护士","报告出来后按医生要求复诊"],
+ meds:["降糖药 / 胰岛素：空腹抽血当天早上通常不要用，务必提前问开药医生","抗凝药：一般照常，但需告诉抽血护士"],
+ bring:["就诊卡 / 医保卡","检查申请单或缴费单","既往化验单（方便医生对比）"],
+ tip:"只查血常规、凝血、乙肝两对半等个别项目不一定要求空腹；只要单子上写了「空腹」，就按禁食 8 小时准备。"},
+{id:"xb",name:"血常规",dept:"检验科",cat:"抽血",fast:0,water:0,waterTip:"不需要空腹，可正常喝水",dur:"5 分钟",rep:"30 分钟–2 小时（急诊更快）",helper:false,
+ pre:["不需要空腹，随时可查","剧烈运动后休息 15–30 分钟再抽血","避免刚输完液就在同侧手臂抽血"],
+ during:["核对姓名","按压 3–5 分钟"],
+ post:["正常饮食即可","看白细胞、血红蛋白、血小板三个主要指标，异常及时给医生看"],
+ meds:[],
+ bring:["就诊卡","检查申请单"],
+ tip:"血常规最容易受剧烈运动、情绪紧张影响，前一天熬夜、发烧也会让白细胞偏高。"},
+{id:"bchao",name:"腹部 B 超（肝胆胰脾）",dept:"超声医学科",cat:"超声",fast:8,water:0,waterTip:"检查前 2 小时少喝水，实在口渴抿一口白开水",dur:"10–15 分钟",rep:"做完当场拿报告或 1–2 小时",helper:false,
+ pre:["检查前禁食 8 小时，前一天少吃豆类、牛奶等产气食物","不要吃口香糖，不要喝碳酸饮料","尽量安排在早上第一批，饿得少一点"],
+ during:["平躺露出腹部，按医生指令吸气、屏气","探头按压时可能有点凉、有点压，放松配合"],
+ post:["正常吃饭喝水","报告当场出，直接拿给开单医生看"],
+ meds:["降压药等可以少量水送服，降糖药需问医生"],
+ bring:["就诊卡 / 医保卡","检查申请单","既往腹部 B 超报告"],
+ tip:"吃饭后胆囊收缩、胃肠胀气，图像会看不清，所以腹部 B 超对空腹要求比较严。"},
+{id:"miniao",name:"泌尿系 / 膀胱 B 超",dept:"超声医学科",cat:"超声",fast:0,water:0,waterTip:"检查前 1–2 小时喝 500–800ml 水，憋尿到有明显尿意",dur:"10 分钟",rep:"做完当场或当天",helper:false,
+ pre:["不需要空腹","检查前 1–2 小时开始喝水，不要提前排空","夏天出汗多可适当多喝一点"],
+ during:["憋到有明显尿意时检查，图像最清楚","平躺配合医生指令"],
+ post:["检查完可以马上去卫生间","正常饮食"],
+ meds:[],
+ bring:["就诊卡","检查申请单","水杯（医院有饮水机可接水）"],
+ tip:"膀胱没憋够医生会看不清，可能让你出去再喝水等半小时；别喝完水就去排尿。"},
+{id:"ct",name:"胸部 CT 平扫",dept:"医学影像科 · CT 室",cat:"影像",fast:0,water:0,waterTip:"不需要空腹，正常喝水",dur:"5–10 分钟",rep:"当天或次日（以回执为准）",helper:false,
+ pre:["不需要空腹","去掉项链、金属扣内衣、带金属拉链的外套","近期备孕或已怀孕请提前告知"],
+ during:["平躺，双手上举抱头","按机器语音提示吸气、屏住气几秒钟"],
+ post:["正常活动饮食","取报告时间以 CT 室回执单为准"],
+ meds:[],
+ bring:["就诊卡","检查申请单","CT 室预约单"],
+ tip:"普通平扫不需要空腹，也不需要家属陪同；如果是「增强 CT」，要求完全不同，请看增强 CT 那一项。"},
+{id:"ctz",name:"增强 CT",dept:"医学影像科 · 注射室",cat:"影像",fast:4,water:0,waterTip:"检查前 4 小时禁食，可少量喝水；检查后当天多喝水帮助排出造影剂",dur:"15–20 分钟 + 留观 30 分钟",rep:"次日或 1–2 个工作日",helper:true,
+ pre:["检查前禁食 4 小时，避免注射造影剂后恶心呕吐","必须有一名家属陪同并签字","告知医生甲亢病史、碘过敏史、哮喘、肾功能问题","去掉全身金属物品"],
+ during:["先在注射室扎留置针，可能有发热、口腔金属味，属常见反应","机器扫描约 10 分钟，保持不动"],
+ post:["检查后必须在观察区留观 30 分钟，无不适再拔针离开","当天多喝温水 1500–2000ml，帮助造影剂排出","出现皮疹、气短、心慌立刻告诉医护"],
+ meds:["二甲双胍：一般需在检查前后按医生要求暂停约 48 小时（肾功能异常者更需注意）","过敏体质或正在用某些特殊药物，务必提前说明"],
+ bring:["就诊卡 / 医保卡","增强 CT 预约单和知情同意书","近期肾功能化验单（如有）","家属一名"],
+ tip:"增强 CT 和普通 CT 的最大区别是要打造影剂，所以既要禁食、又要家属陪同、还要留观和停二甲双胍，这四件事一件都不能省。"},
+{id:"wj",name:"普通胃镜",dept:"消化内科 · 内镜中心",cat:"胃肠镜",fast:8,water:4,waterTip:"检查前 4 小时禁水，连漱口水都不要咽",dur:"10–15 分钟",rep:"当场出，病理报告 3–5 个工作日",helper:false,
+ pre:["检查前禁食 8 小时、禁水 4 小时，防止检查时呛咳误吸","前一天晚餐吃粥面等好消化的，别吃带籽、带渣食物","有高血压需早上服药者，是否用一小口水送服要提前问医生"],
+ during:["含服局麻药（咽喉麻），侧躺咬住口垫","管镜经过咽喉时会有恶心感，用鼻吸气、嘴哈气，不要吞口水"],
+ post:["检查后 1–2 小时咽喉麻木缓解后再喝水吃饭，先从温凉流食开始","取了活检或做了治疗，当天避免辛辣、过烫、酒精","出现持续剧烈腹痛、呕血、柏油样便立即急诊"],
+ meds:["抗凝药（阿司匹林、氯吡格雷、华法林等）：是否停药、停几天必须由开药医生决定","降压药：一般清晨可少量水送服，需问医生"],
+ bring:["就诊卡","胃镜检查单","既往胃镜和病理报告","纸巾一包"],
+ tip:"普通胃镜不需要家属，禁食 8 小时、禁水 4 小时是关键；有心脏病、严重高血压、哮喘的提前告诉医生。"},
+{id:"wj2",name:"无痛胃镜",dept:"消化内科 · 内镜中心",cat:"胃肠镜",fast:8,water:4,waterTip:"检查前 4 小时严格禁水，一口水都不要喝",dur:"20–30 分钟（含苏醒）",rep:"当场出，病理报告 3–5 个工作日",helper:true,
+ pre:["禁食 8 小时、禁水 4 小时，比普通胃镜更严格，因为要麻醉","必须有家属陪同，检查前家属要签麻醉知情同意书","检查前先做心电图、麻醉评估","当天不要化妆、涂指甲油，不要戴隐形眼镜"],
+ during:["打麻药后睡一觉，全程无痛，约 10 分钟做完","家属在等候区，医生会叫家属进去听结果"],
+ post:["在恢复区躺到完全清醒，不能自己骑车、开车","检查后 2–3 小时再吃的，先流食","24 小时内不要开车、骑车、高空作业、喝酒、签重要文件，不要做重要决定"],
+ meds:["抗凝药是否停药问医生","降压药、降糖药当天用法提前和医生确认","麻醉相关药物过敏史要告知"],
+ bring:["就诊卡 / 医保卡","胃镜检查单","心电图报告","麻醉评估单","家属一名"],
+ tip:"无痛胃镜的四大准备：禁食 8 小时、禁水 4 小时、家属陪同签字、当天不能自己开车。缺一个都可能被改期。"},
+{id:"cj",name:"结肠镜（肠镜）",dept:"消化内科 · 内镜中心",cat:"胃肠镜",fast:8,water:2,waterTip:"通常禁食 8–12 小时、无痛肠镜禁水 2–4 小时，以清肠通知单为准",dur:"20–40 分钟",rep:"当场出，病理 3–5 个工作日",helper:true,
+ pre:["检查前 1–3 天开始低渣饮食：粥、面条、鸡蛋，不吃蔬菜水果、粗粮、带籽食物","按医院给的方案喝清肠药泻药，排到排出物像清水或淡黄色水样","无痛肠镜需家属陪同，检查前 4 小时禁水","肠道没清干净会看不清，可能要重做"],
+ during:["侧卧朝左，按医生指令放松","会有腹胀、想排气的感觉，正常"],
+ post:["无痛肠镜 2 小时后先流食，24 小时内不驾车不喝酒","腹胀、轻微腹痛可通过排气缓解","持续剧烈腹痛、便血多立即告诉医生"],
+ meds:["清肠药要严格按医院给的时间和量；抗凝药、降糖药提前问医生"],
+ bring:["就诊卡","肠镜预约单和清肠流程单","家属一名（无痛）","近期心电图报告"],
+ tip:"肠镜能不能做清楚，七成看肠道准备；喝泻药时不要偷吃零食，最后排出的水越清越好。"},
+{id:"xc",name:"心脏彩超",dept:"超声医学科",cat:"超声",fast:0,water:0,waterTip:"不用空腹，正常吃饭喝水",dur:"15–20 分钟",rep:"做完当场或当天",helper:false,
+ pre:["经胸心脏彩超不需要空腹，不需要憋尿","穿上下分开的衣服，方便露出胸口","轻度运动后静坐 10 分钟再检查"],
+ during:["侧躺或平躺，医生在胸前涂耦合剂、用探头听心脏","按医生指令屏气几秒钟"],
+ post:["擦掉耦合剂即可，正常活动"],
+ meds:[],
+ bring:["就诊卡","检查申请单","既往心脏彩超报告"],
+ tip:"如果医生开的是「经食管心脏彩超」，就需要空腹 6–8 小时，请以单子上的要求为准；普通经胸彩超不用饿。"},
+{id:"xdg",name:"心电图",dept:"心电图室",cat:"心功能",fast:0,water:0,waterTip:"不需要空腹，正常吃喝",dur:"5 分钟",rep:"当场出",helper:false,
+ pre:["不需要空腹","刚爬完楼、跑来跑去先休息 10 分钟再躺下","穿容易解开或宽松的衣服，不要穿连裤袜"],
+ during:["平躺，胸口、手腕脚踝夹上电极","保持不动、不说话，机器打出几条曲线就完成"],
+ post:["当场拿报告给医生看"],
+ meds:[],
+ bring:["就诊卡","检查申请单"],
+ tip:"心电图不要求空腹；紧张、没休息好会让心率偏快，报告上写「窦性心律」通常是正常现象，具体听医生解读。"},
+{id:"dt",name:"24 小时动态心电图",dept:"心电图室",cat:"心功能",fast:0,water:0,waterTip:"不需要空腹",dur:"戴机约 10 分钟，佩戴 24 小时后回医院摘机",rep:"摘机后 1–2 个工作日",helper:false,
+ pre:["不需要空腹","穿宽松开衫，方便露出上胸","提前洗个澡，佩戴期间不能洗澡"],
+ during:["医生贴电极、背一个小记录盒","正常生活工作，记录发作时的时间、当时在做什么","不要洗澡、不要剧烈游泳，远离强磁场（磁共振、电焊等）"],
+ post:["第二天下午按时回医院摘机","把记录日记交给医生"],
+ meds:[],
+ bring:["就诊卡","检查单","记录日记本"],
+ tip:"最值钱的是你的「日志」：什么时候心慌、胸闷，当时在走路还是坐着，写清楚医生才好对图判断。"},
+{id:"ny",name:"尿常规",dept:"检验科",cat:"抽血",fast:0,water:0,waterTip:"不需要空腹，采尿前不要大量喝水稀释",dur:"5 分钟",rep:"30 分钟–2 小时",helper:false,
+ pre:["不需要空腹，尽量取晨尿","避开月经期前后 3 天","女性不要混入白带，先清洁外阴"],
+ during:["取中段尿：先排掉一点前段尿，再接中间那段","接约半杯（10–20ml）即可，拧紧盖子"],
+ post:["尽快送到检验窗口，不要放太久"],
+ meds:[],
+ bring:["就诊卡","尿杯（医院领取）"],
+ tip:"晨尿浓度高、最准；月经期查尿会混进红细胞，容易误判，能避开就避开。"},
+{id:"hq",name:"碳 13 / 碳 14 呼气试验（查幽门螺杆菌）",dept:"检验科 / 消化内科",cat:"胃肠镜",fast:2,water:0,waterTip:"检查前 2 小时只喝少量白水，不要喝奶、咖啡、果汁",dur:"20–30 分钟",rep:"当天",helper:false,
+ pre:["检查前 4 周内不要吃抗生素，前 2 周内不要吃抑酸药（奥美拉唑等）和含铋胃药，否则结果可能不准","空腹或餐后 2 小时以上","检查前不要吸烟、不要嚼口香糖"],
+ during:["先对着气袋吹气","服下尿素胶囊，静坐 30 分钟后再吹第二袋气"],
+ post:["等一会在机器上测，或送检验科","结果阳性说明有感染，是否需要根除治疗由医生判断"],
+ meds:["抗生素、抑酸药、铋剂会影响结果，提前问医生是否停药及停多久"],
+ bring:["就诊卡","检查申请单"],
+ tip:"这项检查最怕「偷偷吃过胃药」：奥美拉唑、雷贝拉唑这类药要停约 2 周，抗生素要停约 4 周，不然容易出现假阴性。"},
+{id:"ogtt",name:"糖耐量试验（OGTT）",dept:"内分泌科",cat:"抽血",fast:8,water:0,waterTip:"试验过程中只能在规定时间喝糖水，不能额外喝水吃东西",dur:"约 2–3 小时（多次抽血）",rep:"当天或次日",helper:false,
+ pre:["检查前 3 天正常吃饭，不要刻意节食","禁食 8–12 小时，前一天晚上 10 点后不吃东西","早上空腹抽第一管血"],
+ during:["抽空腹血后，在 5 分钟内喝完医院给的葡萄糖水","之后按医生要求在第 1 小时、第 2 小时再抽血","期间坐在候诊区，不要剧烈运动、不要吸烟"],
+ post:["全部抽完才能进食","当天多休息"],
+ meds:["降糖药等按医生要求停用"],
+ bring:["就诊卡","检查单","水杯"],
+ tip:"喝糖水要在 5 分钟内喝完，喝完记一下时间；中间不能偷偷吃零食，否则结果作废。"},
+{id:"mri",name:"磁共振（MRI）",dept:"医学影像科 · 磁共振室",cat:"影像",fast:0,water:0,waterTip:"大多数部位不需要空腹；做腹部磁共振按单子要求禁食 4–6 小时",dur:"20–40 分钟",rep:"1–2 个工作日",helper:false,
+ pre:["不需要空腹（腹部检查除外）","进门前必须取掉全部金属：手表、首饰、钥匙、硬币、银行卡、假牙、金属内衣扣","体内有心脏起搏器、金属支架、人工关节、节育环、钢钉等必须提前告知医生","有幽闭恐惧症、无法长时间平躺会很难配合，提前说明"],during:["平躺不动，机器响声比较大，会发耳塞或耳机","一次 20–40 分钟，保持不动图像才清楚"],
+ post:["正常活动饮食","取报告时间以回执为准"],
+ meds:[],
+ bring:["就诊卡","检查申请单","既往影像片子（CT、磁共振）"],
+ tip:"磁共振最危险的是「带金属进机房」，项链手链都要摘，银行卡也别带进去，会被消磁。"}
+];
+var CATS=["全部","抽血","超声","影像","胃肠镜","心功能"];
+
+var IDMAP={};DB.forEach(function(d){IDMAP[d.id]=d;});
+
+/* ---------- 状态 ---------- */
+var S={sel:"wj2",cat:"全部",q:"",matChecks:{},sched:[]};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){
+  try{
+    var o=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(o&&typeof o==="object"){S.sel=o.sel||"wj2";S.matChecks=o.matChecks||{};S.sched=Array.isArray(o.sched)?o.sched:[];S.cat="全部";}
+  }catch(e){}
+  if(!IDMAP[S.sel])S.sel="wj2";
+}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on");},1500);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+
+/* ---------- 渲染：左侧列表 ---------- */
+function renderCats(){
+  var h="";
+  CATS.forEach(function(c){
+    var n=c==="全部"?DB.length:DB.filter(function(d){return d.cat===c;}).length;
+    h+='<button class="cat'+(S.cat===c?" on":"")+'" data-cat="'+c+'">'+c+' '+n+'</button>';
+  });
+  $("cats").innerHTML=h;
+  $("cats").querySelectorAll("[data-cat]").forEach(function(b){b.onclick=function(){S.cat=b.getAttribute("data-cat");renderCats();renderGrid();};});
+}
+function renderGrid(){
+  var kw=(S.q||"").trim().toLowerCase();
+  var list=DB.filter(function(d){
+    if(S.cat!=="全部"&&d.cat!==S.cat)return false;
+    if(!kw)return true;
+    var t=(d.name+" "+d.dept+" "+d.cat+" "+d.tip+" "+d.waterTip+" "+d.pre.join(" ")).toLowerCase();
+    return t.indexOf(kw)>=0;
+  });
+  if(!list.length){$("exGrid").innerHTML='<div class="empty" style="grid-column:1/-1">没找到「'+esc(S.q)+'」相关检查，换个词试试，例如 胃镜、CT、空腹、憋尿。</div>';return;}
+  var h="";
+  list.forEach(function(d){
+    var f=d.fast>0?'<span class="tg f">空腹 '+d.fast+'h</span>':'<span class="tg n">不用空腹</span>';
+    var w="";
+    if(d.waterTip.indexOf("憋尿")>=0||d.waterTip.indexOf("500–800")>=0)w='<span class="tg w">需憋尿</span>';
+    else if(d.water>0)w='<span class="tg w">禁水 '+d.water+'h</span>';
+    else w='<span class="tg n">可喝水</span>';
+    var r=d.helper?'<span class="tg w">需家属</span>':"";
+    h+='<div class="ex'+(d.id===S.sel?" on":"")+'" data-ex="'+d.id+'"><b>'+esc(d.name)+'</b><small>'+d.dept+' · '+d.dur+'</small><div class="tags">'+f+w+r+'</div></div>';
+  });
+  $("exGrid").innerHTML=h;
+  $("exGrid").querySelectorAll("[data-ex]").forEach(function(el){
+    el.onclick=function(){S.sel=el.getAttribute("data-ex");save();renderGrid();renderDetail();};
+  });
+}
+
+/* ---------- 渲染：详情 ---------- */
+function renderDetail(){
+  var d=IDMAP[S.sel];
+  if(!d){$("detail").innerHTML='<div class="empty">请选择一项检查</div>';return;}
+  var fastTxt=d.fast>0?"禁食 "+d.fast+" 小时":"不需要空腹";
+  var waterTxt=d.water>0?"禁水 "+d.water+" 小时":"可正常喝水";
+  var h='<div class="dh"><div><h3>'+esc(d.name)+'</h3><div class="dept">'+d.dept+' · 分类：'+d.cat+'</div></div><div class="badges"><span class="badge2'+(d.fast>0?" f":"")+'">'+(d.fast>0?"⏱ "+fastTxt:"✓ 不用空腹")+'</span><span class="badge2 w">'+(d.water>0?"💧 "+waterTxt:"💧 可喝水")+'</span>'+(d.helper?'<span class="badge2 r">👥 需家属陪同</span>':"")+'</div></div>';
+
+  /* 导航箭头条 */
+  h+='<div class="navtitle">全程导航（点选卡片后按箭头顺序准备）</div><div class="navflow">';
+  h+='<div class="navstep hot"><b>① 预约开单</b><span>医生开单 → 缴费 → 到 '+d.cat+' 服务台预约/取号</span></div>';
+  h+='<div class="navstep hot"><b>② 检查前准备</b><span>'+(d.fast>0?"禁食 "+d.fast+" 小时":"无需空腹")+' · '+(d.water>0?"禁水 "+d.water+" 小时":(d.waterTip.indexOf("憋尿")>=0?"提前喝水憋尿":"正常喝水"))+'</span></div>';
+  h+='<div class="navstep"><b>③ 检查当天</b><span>提前 30–45 分钟到 · 带齐材料 · 去掉金属</span></div>';
+  h+='<div class="navstep ok"><b>④ 检查中</b><span>'+d.dur+'</span></div>';
+  h+='<div class="navstep ok"><b>⑤ 检查后</b><span>'+(d.helper?"留观/苏醒 · 当天不能开车":"按注意事项恢复饮食")+'</span></div>';
+  h+='<div class="navstep end"><b>⑥ 取报告</b><span>'+d.rep+'</span></div></div>';
+
+  /* 三阶段 */
+  h+='<div class="navtitle">注意事项</div><div class="flowbar">';
+  h+='<div class="phase pre"><h4><i>前</i>检查前准备</h4><ul>'+d.pre.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul></div>';
+  h+='<div class="phase"><h4><i>中</i>检查中怎么做</h4><ul>'+d.during.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul></div>';
+  h+='<div class="phase after"><h4><i>后</i>检查后注意</h4><ul>'+d.post.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+'</ul></div>';
+  h+='</div>';
+
+  /* 禁食/禁水提示 */
+  h+='<div class="tipbox">⏱ <b>禁食 / 禁水提醒：</b>'+ (d.fast>0?("检查前 <b>"+d.fast+" 小时</b>开始禁食（固体食物）") : "本项<b>不需要空腹</b>") +'；'+ (d.water>0?("检查前 <b>"+d.water+" 小时</b>开始禁水"):esc(d.waterTip)) +'。'+(d.fast>0?"前一天晚饭尽量清淡，晚 10 点后不再吃夜宵。":"")+'</div>';
+
+  /* 停药 */
+  if(d.meds.length){
+    h+='<div class="meds"><b>💊 停药 / 用药提醒（务必先问开药医生）</b><ul>'+d.meds.map(function(m){return "<li>"+esc(m)+"</li>";}).join("")+'</ul></div>';
+  }
+
+  /* 携带材料（可勾选，持久化） */
+  h+='<div class="navtitle">携带材料清单（勾选后自动保存）</div><div class="matlist">';
+  d.bring.forEach(function(m){
+    var key=d.id+"|"+m;var ok=!!S.matChecks[key];
+    h+='<label class="mat'+(ok?" done":"")+'"><input type="checkbox" data-mat="'+esc(key)+'"'+(ok?" checked":"")+'><span>'+esc(m)+'</span></label>';
+  });
+  h+='</div>';
+
+  /* 报告 */
+  h+='<div class="rep"><div><div class="k">报告领取时间</div><div class="v">'+d.rep+'</div></div><div><div class="k">大概检查时长</div><div class="v">'+d.dur+'</div></div><div><div class="k">一句话提醒</div><div style="font-size:13px;margin-top:2px">'+esc(d.tip)+'</div></div></div>';
+
+  $("detail").innerHTML=h;
+  $("detail").querySelectorAll("[data-mat]").forEach(function(cb){
+    cb.onchange=function(){S.matChecks[cb.getAttribute("data-mat")]=cb.checked;save();renderDetail();};
+  });
+}
+
+/* ---------- 渲染：速查表 ---------- */
+function pillFast(d){return d.fast>0?'<span class="pill y">空腹 '+d.fast+'h</span>':'<span class="pill g">不用空腹</span>';}
+function pillWater(d){
+  if(d.waterTip.indexOf("憋尿")>=0)return '<span class="pill b">先喝水憋尿</span>';
+  if(d.water>0)return '<span class="pill b">禁水 '+d.water+'h</span>';
+  return '<span class="pill g">可喝水</span>';
+}
+function renderQK(){
+  var h="";
+  DB.forEach(function(d){
+    h+='<tr data-qk="'+d.id+'"'+(d.id===S.sel?' class="on"':"")+'><td><b>'+esc(d.name)+'</b></td><td>'+pillFast(d)+'</td><td>'+pillWater(d)+'</td><td>'+d.dur+'</td><td>'+d.rep+'</td><td style="font-size:12.5px;color:#46617a">'+esc(d.tip.split("；")[0])+'</td></tr>';
+  });
+  $("qkBody").innerHTML=h;
+  $("qkBody").querySelectorAll("[data-qk]").forEach(function(r){
+    r.onclick=function(){S.sel=r.getAttribute("data-qk");save();renderGrid();renderDetail();renderQK();window.scrollTo({top:0,behavior:"smooth"});};
+  });
+}
+
+/* ---------- 日程 ---------- */
+function fmt(dt){
+  function p(n){return String(n).padStart(2,"0");}
+  return dt.getFullYear()+"-"+p(dt.getMonth()+1)+"-"+p(dt.getDate())+" "+p(dt.getHours())+":"+p(dt.getMinutes());
+}
+function parseLocal(s){
+  var m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s||"");
+  if(!m)return null;
+  return new Date(parseInt(m[1],10),parseInt(m[2],10)-1,parseInt(m[3],10),parseInt(m[4],10),parseInt(m[5],10));
+}
+function renderSchedForm(){
+  var h="";DB.forEach(function(d){h+='<option value="'+d.id+'"'+(d.id===S.sel?" selected":"")+'>'+esc(d.name)+'</option>';});
+  $("sExam").innerHTML=h;
+}
+function renderSched(){
+  if(!S.sched.length){$("schedBox").innerHTML='<div class="empty">还没有日程。选一项检查、填上预约时间点「加入日程」，上面会自动算出禁食、出门和停药时间。</div>';return;}
+  var now=new Date();
+  var list=S.sched.slice().sort(function(a,b){return a.time.localeCompare(b.time);});
+  var h="";
+  list.forEach(function(it){
+    var d=IDMAP[it.examId];if(!d)return;
+    var t=parseLocal(it.time);if(!t)return;
+    var diff=t.getTime()-now.getTime();
+    var cdTxt,cdCls="cd";
+    if(diff<=0){cdTxt="已到时间 / 已过期";cdCls+=" soon";}
+    else{
+      var hrs=diff/3600000;
+      if(hrs<24){cdTxt="还剩 "+Math.floor(hrs)+" 小时 "+Math.round((hrs-Math.floor(hrs))*60)+" 分钟";if(hrs<6)cdCls+=" soon";}
+      else cdTxt="还有 "+Math.floor(hrs/24)+" 天 "+Math.round(hrs%24)+" 小时";
+    }
+    var travel=parseInt(it.travel,10)||45;
+    h+='<div class="sched"><div class="sh"><b>'+esc(d.name)+'</b><span class="when">⏰ '+fmt(t)+'</span><span class="'+cdCls+'">'+cdTxt+'</span><button class="del" data-delsched="'+it.id+'" title="删除">✕</button></div>';
+    h+='<div class="steps">';
+    /* 停药 */
+    var preSteps=[];
+    if(d.fast>0)preSteps.push({k:"禁食开始",tm:new Date(t.getTime()-d.fast*3600000),cls:"warn",note:"之后不吃固体食物"});
+    if(d.fast===0)preSteps.push({k:"无需禁食",tm:null,cls:"",note:"可正常吃饭"});
+    if(d.water>0)preSteps.push({k:"禁水开始",tm:new Date(t.getTime()-d.water*3600000),cls:"red",note:"一口水都不要喝"});
+    preSteps.forEach(function(p){
+      if(p.tm){h+='<div class="st '+p.cls+'"><b>'+p.k+' '+fmt(p.tm)+'</b>'+p.note+'</div>';}
+      else{h+='<div class="st"><b>'+p.k+'</b>'+p.note+'</div>';}
+    });
+    if(d.meds.length)h+='<div class="st red"><b>💊 停药确认</b>'+esc(d.meds[0])+'</div>';
+    /* 出门与到达 */
+    var leave=new Date(t.getTime()-(travel+30)*60000);
+    h+='<div class="st"><b>出门 '+fmt(leave)+'</b>路程 '+travel+' 分钟 + 提前 30 分钟到院</div>';
+    h+='<div class="st"><b>检查开始 '+fmt(t)+'</b>'+d.dur+'</div>';
+    h+='<div class="st"><b>检查后</b>'+(d.helper?"需家属陪同 · 留观/苏醒":"按注意事项恢复饮食")+'</div>';
+    h+='<div class="st"><b>取报告</b>'+d.rep+'</div>';
+    h+='</div>';
+    /* 材料勾选 */
+    h+='<div class="navtitle" style="margin:8px 0 2px">要带的东西</div><div class="matlist">';
+    d.bring.forEach(function(m){
+      var key="s"+it.id+"|"+m;var ok=!!it.checks&&!!it.checks[key];
+      h+='<label class="mat'+(ok?" done":"")+'"><input type="checkbox" data-smat="'+esc(key)+'" data-sid="'+it.id+'"'+(ok?" checked":"")+'><span>'+esc(m)+'</span></label>';
+    });
+    h+='</div></div>';
+  });
+  $("schedBox").innerHTML=h;
+  $("schedBox").querySelectorAll("[data-delsched]").forEach(function(b){
+    b.onclick=function(){var id=b.getAttribute("data-delsched");S.sched=S.sched.filter(function(x){return x.id!==id;});save();renderSched();toast("已删除日程");};
+  });
+  $("schedBox").querySelectorAll("[data-smat]").forEach(function(cb){
+    cb.onchange=function(){
+      var sid=cb.getAttribute("data-sid"),key=cb.getAttribute("data-smat");
+      S.sched.forEach(function(x){if(x.id===sid){x.checks=x.checks||{};x.checks[key]=cb.checked;}});
+      save();renderSched();
+    };
+  });
+}
+
+/* ---------- 事件 ---------- */
+$("q").oninput=function(){S.q=this.value;renderGrid();};
+$("btnAddSched").onclick=function(){
+  var tm=$("sTime").value;
+  if(!tm){toast("先选预约日期和时间");return;}
+  var examId=$("sExam").value;
+  S.sched.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),examId:examId,time:tm,travel:$("sTravel").value,checks:{}});
+  save();renderSched();toast("已加入日程，时间节点已算好");
+};
+$("btnDemo").onclick=function(){
+  S.sel="wj2";S.cat="全部";S.q="";$("q").value="";
+  S.matChecks={};S.sched=[];
+  S.matChecks["wj2|就诊卡 / 医保卡"]=true;
+  S.matChecks["wj2|胃镜检查单"]=true;
+  S.matChecks["wj2|家属一名"]=true;
+  S.sched=[
+   {id:"d1",examId:"wj2",time:"2026-12-21T09:00",travel:"45",checks:{"s d1|就诊卡 / 医保卡":true}},
+   {id:"d2",examId:"ctz",time:"2026-12-22T14:30",travel:"45",checks:{}}
+  ];
+  S.sched[0].checks={};S.sched[0].checks["sd1|就诊卡 / 医保卡"]=true;S.sched[0].checks["sd1|家属一名"]=true;
+  save();renderCats();renderGrid();renderDetail();renderQK();renderSchedForm();$("sExam").value="wj2";renderSched();
+  toast("已演示：选中无痛胃镜，加入 2 条陪诊日程");
+};
+$("btnClear").onclick=function(){
+  S.matChecks={};S.sched=[];save();renderDetail();renderSched();toast("已清空日程和勾选");
+};
+
+load();
+$("sTime").value="2026-12-21T09:00";
+renderCats();renderGrid();renderDetail();renderQK();renderSchedForm();$("sExam").value=S.sel;renderSched();
+})();
+</script>
+</body>
+</html>
