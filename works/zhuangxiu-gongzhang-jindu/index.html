@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>装修工长 · 施工进度台 · 豆有绝活</title>
+<style>
+:root{--bg:#eef3f9;--card:#fff;--line:#d5e0ee;--ink:#16324f;--sub:#6d839c;--blue:#1f4e8c;--blue2:#3a7bd5;--blue3:#dce9fa;--yellow:#f2b705;--yellow2:#fff4cf;--red:#d64545;--red2:#fde8e8;--ok:#2f9e6b;--ok2:#e1f5ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1220px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--blue);padding-bottom:13px}
+.kick{color:var(--blue2);font-weight:800;letter-spacing:2.5px;font-size:12px}
+h1{margin:4px 0;font-size:30px;font-weight:800;color:var(--blue)}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 14px;text-align:center;min-width:92px;border-top:3px solid var(--blue2)}
+.st b{display:block;font-size:21px;font-family:ui-monospace,Menlo,monospace;color:var(--blue)}
+.st span{font-size:11.5px;color:var(--sub)}
+.st.warn{border-top-color:var(--red)}.st.warn b{color:var(--red)}
+.layout{display:grid;grid-template-columns:1.45fr .55fr;gap:14px;margin-top:14px}
+@media(max-width:960px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:12px}
+.card h2{margin:0 0 9px;font-size:14.5px;display:flex;align-items:center;gap:8px;color:var(--blue)}
+.card h2:before{content:"";width:10px;height:10px;background:var(--yellow);border-radius:2px;display:inline-block;transform:rotate(45deg)}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+.gantt-head{display:grid;grid-template-columns:150px 1fr;gap:8px;font-size:11px;color:var(--sub);margin-bottom:4px}
+.days{display:grid;grid-template-columns:repeat(45,1fr);gap:1px}
+.days div{text-align:center;font-family:ui-monospace,Menlo,monospace}
+.days div.today{background:var(--yellow);color:#fff;border-radius:3px;font-weight:700}
+.grow{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;padding:3px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.grow:hover{background:#f6f9fd}
+.grow .gn{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow .gn i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.bar{display:grid;grid-template-columns:repeat(45,1fr);gap:1px;height:16px}
+.bar span{background:#eef3f9;border-radius:2px}
+.bar span.on{background:var(--blue2)}
+.bar span.done{background:var(--ok)}
+.bar span.late{background:var(--red)}
+.bar span.today{outline:1.5px solid var(--yellow)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.chk{display:flex;align-items:center;gap:7px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.chk:last-child{border:0}
+.chk .wh{flex:1;color:var(--sub);font-size:12px}
+.chk.done .wh{text-decoration:line-through;opacity:.6}
+.chk .tag{font-size:11px;border-radius:4px;padding:0 6px;background:var(--blue3);color:var(--blue)}
+.chk .tag.warn{background:var(--yellow2);color:#8a6500}
+input,select{background:#f8fbff;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:5px 7px;font:inherit;font-size:12.5px;outline:none}
+input:focus{border-color:var(--blue2)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:7px}
+button{background:var(--blue);color:#fff;border:0;border-radius:7px;padding:6px 12px;font-weight:650;cursor:pointer;font-size:12.5px}
+button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+button.sm{padding:3px 8px;font-size:11.5px}
+button.yellow{background:var(--yellow);color:#4a3500}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:5px 4px;border-bottom:1px dashed var(--line)}
+th{color:var(--sub);font-weight:600;font-size:11.5px}
+td.num{font-family:ui-monospace,Menlo,monospace;text-align:right}
+.sumline{display:flex;gap:14px;margin-top:8px;font-size:13px;flex-wrap:wrap}
+.sumline b{font-family:ui-monospace,Menlo,monospace}
+#sigPad{width:100%;height:110px;border:1px dashed var(--blue2);border-radius:8px;background:#f8fbff;touch-action:none;cursor:crosshair;display:block}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#16324f;color:#fff;padding:7px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-size:12.5px}
+.toast.show{opacity:1}
+footer{text-align:center;color:var(--sub);font-size:12px;margin-top:20px}
+footer b{color:var(--blue)}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div><div class="kick">SITE MANAGER · CONSTRUCTION TRACKER</div><h1>施工进度台</h1>
+      <p>拆改、水电、防水、泥木、油漆、验收 30 个节点按天排，延期一天自动标红。</p></div>
+    <div class="stats">
+      <div class="st"><b id="s-all">0</b><span>总节点</span></div>
+      <div class="st"><b id="s-done">0</b><span>已完成</span></div>
+      <div class="st" id="st-late"><b id="s-late">0</b><span>延期</span></div>
+      <div class="st"><b id="s-day">D0</b><span>当前工期</span></div>
+    </div>
+  </div>
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>节点甘特条 <small>点节点行 = 切换「未开始 → 进行中 → 已完成」；开工日 <input id="startDate" type="date" style="width:130px" onchange="setStart(this.value)"></small></h2>
+        <div class="gantt-head"><div>节点（共 45 天）</div><div class="days" id="dayHead"></div></div>
+        <div id="gantt"></div>
+        <div class="legend">
+          <span><i style="background:#eef3f9"></i>未排/空</span><span><i style="background:var(--blue2)"></i>进行中</span><span><i style="background:var(--ok)"></i>已完成</span><span><i style="background:var(--red)"></i>延期（已过期未完成）</span><span><i style="background:var(--yellow)"></i>今天</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>增减项报价记录 <small>正数=增项（加钱），负数=减项（退钱）</small></h2>
+        <div class="row">
+          <input id="q-name" placeholder="项目，如：阳台防水加做" style="flex:1;min-width:160px">
+          <input id="q-amt" type="number" placeholder="金额 ±" style="width:90px">
+          <input id="q-note" placeholder="备注（材料/人工）" style="width:130px">
+          <button onclick="addQ()">记一笔</button>
+        </div>
+        <table><thead><tr><th>项目</th><th>备注</th><th>日期</th><th style="text-align:right">金额</th><th></th></tr></thead><tbody id="qbody"></tbody></table>
+        <div class="sumline"><span>增项 <b id="q-add" style="color:var(--red)">¥0</b></span><span>减项 <b id="q-cut" style="color:var(--ok)">¥0</b></span><span>增减净额 <b id="q-net">¥0</b></span><span>合同总价 <b id="q-total">¥0</b></span></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>工人/材料到位清单 <small id="chkSum"></small></h2>
+        <div id="checks"></div>
+      </div>
+      <div class="card">
+        <h2>业主签字确认栏</h2>
+        <div class="row" style="font-size:12px;color:var(--sub)">请在下方手写签名（鼠标/手指），并填写确认人</div>
+        <canvas id="sigPad"></canvas>
+        <div class="row" style="margin-top:7px">
+          <input id="sigName" placeholder="业主姓名" style="flex:1">
+          <button class="yellow" onclick="saveSig()">确认签字</button>
+          <button class="ghost sm" onclick="clearSig()">重签</button>
+        </div>
+        <div id="sigState" style="font-size:12.5px;color:var(--sub)"></div>
+      </div>
+      <div class="card">
+        <h2>工长提醒</h2>
+        <div id="tips" style="font-size:12.5px;color:#334d66;line-height:1.9"></div>
+      </div>
+    </div>
+  </div>
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 · 数据保存在本机浏览器</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const K="zg_gongzhang_v1";
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1500)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]))}
+function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function pd(s){const a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])}
+function addDays(s,n){const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)}
+const PHASES={拆改:"#8a94a6",水电:"#3a7bd5",防水:"#2a9d8f",泥木:"#c48a2a",油漆:"#7b5ea7",验收:"#2f9e6b"};
+function defNodes(){const arr=[];
+ const add=(ph,nm,s,e)=>arr.push({ph,nm,s,e,st:0});
+ add("拆改","交底/成品保护",1,1);add("拆改","墙体拆除",2,3);add("拆改","垃圾清运",3,4);
+ add("水电","水电定位",5,5);add("水电","开槽",6,7);add("水电","布管穿线",7,10);add("水电","水管打压测试",11,11);add("水电","水电验收拍照",12,12);
+ add("防水","卫生间找平",13,13);add("防水","刷防水两遍",14,15);add("防水","闭水试验48h",15,17);add("防水","贴砖前验收",18,18);
+ add("泥木","墙地砖铺贴",19,23);add("泥木","木工吊顶",21,25);add("泥木","背景墙打底",24,26);add("泥木","美缝",27,28);
+ add("油漆","墙面找平腻子",29,32);add("油漆","打磨",33,33);add("油漆","乳胶漆两遍",34,36);add("油漆","木器漆",35,36);
+ add("验收","开关插座安装",37,38);add("验收","灯具洁具安装",38,39);add("验收","开荒保洁",40,40);add("验收","竣工验收",41,41);
+ add("验收","尾款结算",42,42);add("验收","质保交底",43,43);
+ return arr;}
+const DEMO={
+ start:"2026-12-05",
+ nodes:defNodes(),
+ checks:[
+  {id:"c1",txt:"拆除工人 2 名 + 垃圾清运车",ok:true},
+  {id:"c2",txt:"水电工 2 名（持证）",ok:true},
+  {id:"c3",txt:"瓷砖 800×800 到场 45 箱",ok:false},
+  {id:"c4",txt:"防水涂料 2 桶（墙刚地柔）",ok:true},
+  {id:"c5",txt:"木工班组 + 轻钢龙骨",ok:false},
+  {id:"c6",txt:"乳胶漆色卡已由业主确认",ok:false}
+ ],
+ quotes:[
+  {id:"q1",name:"阳台防水加做",amt:1800,note:"人工+材料",date:"2026-12-08"},
+  {id:"q2",name:"取消主卧背景墙造型",amt:-1500,note:"业主自购",date:"2026-12-11"},
+  {id:"q3",name:"厨房多留 2 个插座",amt:450,note:"水电增项",date:"2026-12-14"}
+ ],
+ contract:128000, sig:"", sigName:"", sigDate:""
+};
+// 演示进度：第 1-12 天按已完成/进行中，13 天以后未开始
+let S=JSON.parse(localStorage.getItem(K)||"null")||JSON.parse(JSON.stringify(DEMO));
+if(!S.checks)S.checks=DEMO.checks;
+let TODAY=ymd(new Date());
+function todayOff(){return Math.round((pd(TODAY)-pd(S.start))/86400000)+1} // 第几天（1-based）
+function save(){localStorage.setItem(K,JSON.stringify(S))}
+function setStart(v){if(!v)return;S.start=v;save();renderAll()}
+function renderHead(){
+  const box=document.getElementById("dayHead");box.innerHTML="";const t=todayOff();
+  for(let d=1;d<=45;d++){const e=document.createElement("div");e.textContent=d;if(d===t)e.className="today";box.appendChild(e)}
+}
+function renderGantt(){
+  const t=todayOff();const arr=S.nodes;let done=0,late=0;
+  // 若为默认进度且节点状态全为 0（首次演示），按"第12天"给出演示状态
+  const box=document.getElementById("gantt");box.innerHTML="";
+  arr.forEach((n,i)=>{
+    const isLate=(n.st!==2 && n.e<t);
+    if(n.st===2)done++;if(isLate)late++;
+    const row=document.createElement("div");row.className="grow";row.title=n.ph+" · "+n.nm+"：第"+n.s+"–"+n.e+"天 ｜ 点一下改状态";
+    let cells="";
+    for(let d=1;d<=45;d++){
+      let c="";
+      if(d>=n.s&&d<=n.e){c=n.st===2?"done":isLate?"late":"on"}
+      if(d===t)c=(c+" today").trim();
+      cells+=`<span class="${c}"></span>`;
+    }
+    row.innerHTML=`<div class="gn"><i style="background:${PHASES[n.ph]}"></i>${esc(n.nm)}<span style="color:var(--sub);font-size:11px"> · ${n.s}-${n.e}天${isLate?" ⚠延期":""}</span></div><div class="bar">${cells}</div>`;
+    row.onclick=()=>{n.st=(n.st+1)%3;save();renderAll()};
+    box.appendChild(row);
+  });
+  document.getElementById("s-all").textContent=arr.length;
+  document.getElementById("s-done").textContent=done;
+  document.getElementById("s-late").textContent=late;
+  document.getElementById("st-late").className="st"+(late?" warn":"");
+  document.getElementById("s-day").textContent="D"+(t>0?t:0);
+  // 工长提醒
+  const tips=[];
+  if(late>0)tips.push(`<b style="color:var(--red)">${late} 个节点已过期未完成</b>，先点成「已完成」或补录顺延原因，避免业主验收扯皮。`);
+  const next=arr.find(n=>n.st!==2&&n.e>=t);
+  if(next)tips.push(`当前应盯节点：<b>${esc(next.nm)}</b>（第 ${next.s}–${next.e} 天，${next.ph}）。`);
+  const pend=S.checks.filter(c=>!c.ok).length;
+  if(pend)tips.push(`还有 <b>${pend} 项</b>工人/材料未确认到位，进场前务必确认。`);
+  const net=S.quotes.reduce((a,q)=>a+Number(q.amt),0);
+  if(net)tips.push(`增减项净额 <b>¥${net}</b>，累计合同价 <b>¥${S.contract+net}</b>，需业主签字确认。`);
+  if(!S.sig)tips.push("业主签字栏尚未签署，增减项和阶段验收前请让业主签。");
+  const dd=document.getElementById("tips");dd.innerHTML=tips.length?tips.map(x=>"· "+x).join("<br>"):"当前无风险提醒。";
+}
+function renderChecks(){
+  const box=document.getElementById("checks");box.innerHTML="";
+  S.checks.forEach((c,i)=>{
+    const el=document.createElement("div");el.className="chk"+(c.ok?" done":"");
+    el.innerHTML=`<input type="checkbox" ${c.ok?"checked":""} onchange="toggleChk(${i})"><span style="flex:1">${esc(c.txt)}</span><span class="tag ${c.ok?"":"warn"}">${c.ok?"已到位":"待确认"}</span>`;
+    box.appendChild(el);
+  });
+  document.getElementById("chkSum").textContent=S.checks.filter(c=>c.ok).length+"/"+S.checks.length+" 到位";
+}
+function toggleChk(i){S.checks[i].ok=!S.checks[i].ok;save();renderAll()}
+function addQ(){
+  const name=document.getElementById("q-name").value.trim(),amt=Number(document.getElementById("q-amt").value);
+  if(!name||!amt){toast("填项目名称和金额（减项输负数）");return}
+  S.quotes.push({id:"q"+Date.now(),name,amt,note:document.getElementById("q-note").value.trim(),date:TODAY});
+  document.getElementById("q-name").value="";document.getElementById("q-amt").value="";document.getElementById("q-note").value="";save();renderAll();toast("已记录增减项");
+}
+function delQ(id){S.quotes=S.quotes.filter(q=>q.id!==id);save();renderAll()}
+function renderQuotes(){
+  const tb=document.getElementById("qbody");tb.innerHTML="";
+  S.quotes.forEach(q=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${esc(q.name)}</td><td style="color:var(--sub)">${esc(q.note||"—")}</td><td style="color:var(--sub);font-family:ui-monospace,Menlo,monospace">${q.date}</td><td class="num" style="color:${q.amt>=0?"var(--red)":"var(--ok)"}">${q.amt>=0?"+":""}¥${q.amt}</td><td><button class="ghost sm" onclick="delQ('${q.id}')">删</button></td>`;
+    tb.appendChild(tr);
+  });
+  if(!S.quotes.length)tb.innerHTML='<tr><td colspan="5" style="color:var(--sub)">暂无增减项</td></tr>';
+  const add=S.quotes.filter(q=>q.amt>0).reduce((a,q)=>a+q.amt,0),cut=S.quotes.filter(q=>q.amt<0).reduce((a,q)=>a+q.amt,0),net=add+cut;
+  document.getElementById("q-add").textContent="¥"+add;
+  document.getElementById("q-cut").textContent="¥"+cut;
+  document.getElementById("q-net").textContent=(net>=0?"+":"")+"¥"+net;
+  document.getElementById("q-total").textContent="¥"+(Number(S.contract)+net);
+}
+const cvs=document.getElementById("sigPad");let ctx,drawn=false,drawing=false;
+function initPad(){
+  ctx=cvs.getContext("2d");
+  const r=cvs.getBoundingClientRect();cvs.width=r.width*2;cvs.height=r.height*2;ctx.scale(2,2);
+  ctx.lineWidth=2.2;ctx.lineCap="round";ctx.strokeStyle="#1f4e8c";
+  if(S.sig){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,r.width,r.height);img.src=S.sig;drawn=true}
+}
+function pos(e){const r=cvs.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+cvs.addEventListener("pointerdown",e=>{drawing=true;drawn=true;ctx.beginPath();const p=pos(e);ctx.moveTo(p[0],p[1]);cvs.setPointerCapture(e.pointerId)});
+cvs.addEventListener("pointermove",e=>{if(!drawing)return;const p=pos(e);ctx.lineTo(p[0],p[1]);ctx.stroke()});
+cvs.addEventListener("pointerup",()=>{drawing=false});
+function clearSig(){S.sig="";S.sigName="";S.sigDate="";drawn=false;save();initPad();renderSig()}
+function saveSig(){
+  const nm=document.getElementById("sigName").value.trim()||S.sigName;
+  if(!drawn&&!S.sig){toast("请先在框内手写签名");return}
+  if(!nm){toast("请填写业主姓名");return}
+  S.sig=cvs.toDataURL("image/png");S.sigName=nm;S.sigDate=TODAY;save();renderSig();toast("业主签字已确认，已存档");
+}
+function renderSig(){
+  document.getElementById("sigName").value=S.sigName||"";
+  document.getElementById("sigState").innerHTML=S.sig?`已签署：<b style="color:var(--ok)">${esc(S.sigName)}</b> · ${S.sigDate} · 签字已保存到本机`:'尚未签字（签字后增减项才生效确认）';
+}
+function resetDemo(){S=JSON.parse(JSON.stringify(DEMO));save();initPad();renderAll();toast("已恢复演示数据")}
+function renderAll(){
+  document.getElementById("startDate").value=S.start;
+  renderHead();renderGantt();renderChecks();renderQuotes();renderSig();
+}
+// 首次打开演示：把前 10 个节点标为已完成、第 11-12 个为进行中（若用户还没动过）
+if(!localStorage.getItem(K)){S.nodes.forEach((n,i)=>{if(i<10)n.st=2;else if(i<12)n.st=1});save()}
+window.addEventListener("resize",()=>{initPad()});
+initPad();renderAll();
+</script></body></html>
