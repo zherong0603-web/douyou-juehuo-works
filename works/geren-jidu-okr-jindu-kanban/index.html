@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人季度 OKR 进度看板 · 豆包工作</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#E2E8F0 0%,#F1F5F9 32%,#F8FAFC 72%,#FFFFFF 100%);color:#0F172A;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 46px}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;background:linear-gradient(135deg,#F1F5F9 0%,#E2E8F0 58%,#D1FAE5 135%);border:1px solid #CBD5E1;border-radius:24px;padding:26px 28px;box-shadow:0 18px 44px -22px rgba(15,23,42,.4);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(5,150,105,.16),rgba(5,150,105,0) 70%);pointer-events:none}
+.brand{display:inline-flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:700;color:#334155;letter-spacing:.3px}
+.hero h1{font-size:31px;line-height:1.22;margin:14px 0 8px;color:#0F172A;letter-spacing:.5px}
+.hook{margin:0 0 16px;font-size:14px;color:#334155;max-width:580px}
+.hero-stat{background:#FFFFFF;border:1px solid #CBD5E1;border-radius:18px;padding:16px 20px;box-shadow:inset 0 0 0 4px #F8FAFC}
+.hero-label{font-size:12.5px;font-weight:700;color:#059669;letter-spacing:1px}
+.hero-big{font-size:38px;font-weight:800;color:#0F172A;line-height:1.18;margin:4px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.hero-sub{font-size:13px;color:#334155;margin-bottom:8px}
+.hero-track{height:12px;border-radius:999px;background:#E2E8F0;overflow:hidden}
+.hero-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#059669,#34D399);width:0}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{appearance:none;border:1px solid #CBD5E1;background:#FFFFFF;color:#334155;font-size:13.5px;font-weight:700;padding:9px 16px;border-radius:12px;cursor:pointer;font-family:inherit}
+.btn:hover{background:#F1F5F9}
+.btn.green{background:#059669;border-color:#059669;color:#FFFFFF}
+.btn.green:hover{background:#047857}
+.btn.dark{background:#1E293B;border-color:#1E293B;color:#FFFFFF}
+.btn.dark:hover{background:#0F172A}
+.side{background:linear-gradient(160deg,#064E3B 0%,#059669 64%,#10B981 100%);border-radius:20px;padding:20px 22px;color:#FFFFFF;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 16px 34px -18px rgba(5,150,105,.6)}
+.side-tag{font-size:12.5px;font-weight:700;letter-spacing:1px;opacity:.88}
+.side-big{font-size:42px;font-weight:800;line-height:1.15;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.side-sub{font-size:12.5px;opacity:.92}
+.side-split{height:1px;background:rgba(255,255,255,.28);margin:12px 0}
+.side-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:4px 0;gap:10px}
+.side-row b{font-size:13.5px;text-align:right}
+.side-foot{font-size:11.5px;opacity:.8;margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.kpi{background:#FFFFFF;border:1px solid #CBD5E1;border-radius:18px;padding:14px 16px;box-shadow:0 10px 24px -20px rgba(15,23,42,.4)}
+.kpi-t{font-size:12.5px;color:#475569;font-weight:700}
+.kpi-v{font-size:24px;font-weight:800;color:#0F172A;margin:4px 0 2px;font-variant-numeric:tabular-nums;word-break:break-all}
+.kpi-s{font-size:12px;color:#64748B;min-height:18px}
+.kpi.hl .kpi-v{color:#059669}
+.main{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:20px;padding:18px 20px;box-shadow:0 12px 30px -24px rgba(15,23,42,.35);min-width:0}
+.card h2{font-size:16.5px;margin:0 0 12px;color:#0F172A;display:flex;align-items:center;gap:8px}
+.card h2 small{font-size:12px;font-weight:600;color:#059669}
+.sub-h{font-size:13px;font-weight:800;color:#334155;margin:4px 0 8px;padding-left:9px;border-left:3px solid #059669}
+.obj-card{border:1.5px solid #CBD5E1;border-radius:18px;padding:14px 16px;background:#FFFFFF;margin-bottom:12px}
+.obj-card:last-child{margin-bottom:0}
+.obj-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.obj-title{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;color:#0F172A}
+.obj-title b{font-weight:800;word-break:break-word}
+.obj-tag{flex:none;background:#1E293B;color:#FFFFFF;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:8px;letter-spacing:.5px}
+.obj-right{display:flex;align-items:center;gap:8px;flex:none}
+.obj-pct{font-size:18px;font-weight:800;color:#059669;font-variant-numeric:tabular-nums}
+.bar-track{height:10px;border-radius:999px;background:#E2E8F0;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;width:0}
+.obj-track{height:8px;margin-bottom:10px}
+.obj-fill{background:linear-gradient(90deg,#059669,#34D399)}
+.kr-empty{font-size:12.5px;color:#64748B;background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:12px;padding:10px 12px}
+.kr-row{border:1px solid #E2E8F0;border-left:4px solid #059669;border-radius:14px;padding:10px 12px;background:#F8FAFC;margin-top:8px}
+.kr-row[data-st="low"]{border-left-color:#DC2626;background:#FEF2F2;border-color:#FECACA}
+.kr-row[data-st="done"]{border-left-color:#059669;background:#ECFDF5;border-color:#A7F3D0}
+.kr-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.kr-name{font-size:13.5px;font-weight:700;color:#0F172A;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kr-id{flex:none;font-size:11px;font-weight:800;color:#475569;background:#E2E8F0;padding:1px 6px;border-radius:6px}
+.kr-row[data-st="low"] .kr-id{background:#FEE2E2;color:#B91C1C}
+.kr-row[data-st="done"] .kr-id{background:#D1FAE5;color:#047857}
+.kr-badge{flex:none;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:#FEF3C7;color:#B45309;white-space:nowrap}
+.kr-row[data-st="low"] .kr-badge{background:#DC2626;color:#FFFFFF}
+.kr-row[data-st="done"] .kr-badge{background:#059669;color:#FFFFFF}
+.kr-mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:7px}
+.kr-fill{background:linear-gradient(90deg,#D97706,#FBBF24)}
+.kr-row[data-st="low"] .kr-fill{background:linear-gradient(90deg,#B91C1C,#F87171)}
+.kr-row[data-st="done"] .kr-fill{background:linear-gradient(90deg,#059669,#34D399)}
+.kr-nums{font-size:11.5px;color:#475569;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kr-nums b{font-size:13px;color:#0F172A;margin-right:4px}
+.kr-row[data-st="low"] .kr-nums b{color:#B91C1C}
+.kr-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kr-ctrl label{font-size:12px;color:#475569;display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.kr-ctrl input{width:78px;padding:6px 8px;border:1.5px solid #CBD5E1;border-radius:9px;font-size:13px;text-align:right;font-family:inherit;color:#0F172A;background:#FFFFFF;outline:none;font-variant-numeric:tabular-nums}
+.kr-ctrl input:focus{border-color:#059669}
+.kr-upd{font-size:11.5px;color:#64748B;margin-left:auto}
+.mini-btn{appearance:none;border:1px solid #CBD5E1;background:#FFFFFF;color:#475569;font-size:12px;font-weight:700;padding:5px 10px;border-radius:9px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.mini-btn:hover{background:#F1F5F9}
+.mini-btn.danger{color:#B91C1C;border-color:#FECACA;background:#FEF2F2}
+.mini-btn.danger:hover{background:#FEE2E2}
+.obj-empty{border:1.5px dashed #CBD5E1;border-radius:16px;padding:26px 18px;text-align:center;font-size:13px;color:#475569;background:#F8FAFC;line-height:1.7}
+.field{margin-bottom:10px}
+.field input,.field select{width:100%;padding:9px 11px;border:1.5px solid #CBD5E1;border-radius:11px;font-size:14px;font-family:inherit;color:#0F172A;background:#F8FAFC;outline:none}
+.field input:focus,.field select:focus{border-color:#059669;background:#FFFFFF}
+.inline-form{display:flex;gap:8px;align-items:center}
+.inline-form input{flex:1;min-width:0;padding:9px 11px;border:1.5px solid #CBD5E1;border-radius:11px;font-size:14px;font-family:inherit;color:#0F172A;background:#F8FAFC;outline:none}
+.inline-form input:focus{border-color:#059669;background:#FFFFFF}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.row3 label{display:block;font-size:11.5px;font-weight:700;color:#475569}
+.row3 input{width:100%;padding:8px 9px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:13.5px;font-family:inherit;color:#0F172A;background:#F8FAFC;outline:none;font-variant-numeric:tabular-nums}
+.row3 input:focus{border-color:#059669;background:#FFFFFF}
+.fhint{font-size:12px;color:#64748B;margin-top:6px;line-height:1.5}
+.divider{height:1px;background:#E2E8F0;margin:14px 0}
+.snap-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.snap-item{display:inline-flex;align-items:center;gap:6px;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:999px;padding:4px 10px;font-size:12px;color:#334155;font-variant-numeric:tabular-nums}
+.snap-item b{color:#059669}
+.snap-empty{font-size:12.5px;color:#64748B}
+.chart-wrap{margin-top:12px;border:1px solid #E2E8F0;border-radius:14px;background:#F8FAFC;padding:8px;overflow:hidden}
+.okr-chart{display:block;width:100%;height:auto}
+.chart-empty{font-size:12.5px;color:#64748B;text-align:center;padding:26px 10px}
+.snap-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wide{margin-top:16px}
+textarea#exportTxt{width:100%;min-height:240px;border:1.5px solid #CBD5E1;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.65;font-family:"SF Mono",Menlo,Consolas,monospace;color:#0F172A;background:#F8FAFC;resize:vertical;outline:none;white-space:pre;overflow:auto}
+footer{margin-top:26px;text-align:center;font-size:13px;color:#475569;font-weight:600;padding:18px 10px 6px;border-top:1px dashed #CBD5E1}
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#0F172A;color:#FFFFFF;font-size:13.5px;font-weight:600;padding:11px 20px;border-radius:999px;box-shadow:0 14px 30px -12px rgba(15,23,42,.6);opacity:0;pointer-events:none;max-width:88vw;text-align:center;z-index:99}
+#toast.show{opacity:1}
+@media (max-width:980px){.hero{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.main{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:26px}.hero-big{font-size:30px}.side-big{font-size:36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <div class="brand">🎯 豆包工作 · 职场人季度复盘助手</div>
+    <h1>个人季度 OKR 进度看板</h1>
+    <p class="hook">年初立了一堆 flag 全倒了？每个目标拆成 3 条关键结果，按周更新进度，完成率自动算，季度末复盘一目了然。</p>
+    <div class="hero-stat">
+      <div class="hero-label">本季度 OKR 总览</div>
+      <div class="hero-big" id="heroBig">还没有目标</div>
+      <div class="hero-sub" id="heroSub">先登记本季度最想达成的目标 O，再拆成 3 条关键结果 KR</div>
+      <div class="hero-track"><div class="hero-fill" id="heroFill"></div></div>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="btn green" id="btnDemo" onclick="fillDemo()">✨ 填入示例数据</button>
+      <button type="button" class="btn" id="btnReset" onclick="resetAll()">清空重填</button>
+      <button type="button" class="btn" id="btnCopy" onclick="copyReport()">📋 复制复盘报告</button>
+      <button type="button" class="btn" id="btnDown" onclick="downloadReport()">⬇ 下载 txt</button>
+    </div>
+  </div>
+  <aside class="side">
+    <div>
+      <div class="side-tag">本季度 KR 平均达成率</div>
+      <div class="side-big" id="sideBig">—</div>
+      <div class="side-sub" id="sideSub">—</div>
+    </div>
+    <div>
+      <div class="side-split"></div>
+      <div class="side-row"><span>本季度剩余</span><b id="sideLeft">—</b></div>
+      <div class="side-row"><span>周快照</span><b id="sideSnap">还没有记录快照</b></div>
+      <div class="side-foot">数据只保存在你自己的浏览器里，不上传</div>
+    </div>
+  </aside>
+</header>
+
+<section class="kpis">
+  <div class="kpi">
+    <div class="kpi-t">季度目标 O</div>
+    <div class="kpi-v" id="kObj">0 个</div>
+    <div class="kpi-s" id="kObjS">共 0 条关键结果</div>
+  </div>
+  <div class="kpi hl">
+    <div class="kpi-t">KR 平均达成率</div>
+    <div class="kpi-v" id="kAvg">0%</div>
+    <div class="kpi-s" id="kAvgS">已达成 0 条 · 预警 0 条</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-t">本周可更新项</div>
+    <div class="kpi-v" id="kWeek">—</div>
+    <div class="kpi-s" id="kWeekS">还没有 KR</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-t">本季度剩余天数</div>
+    <div class="kpi-v" id="kLeft">—</div>
+    <div class="kpi-s" id="kLeftS">—</div>
+  </div>
+</section>
+
+<div class="main">
+  <div class="col">
+    <section class="card">
+      <h2>② 目标与关键结果看板 <small>低于 30% 标红预警</small></h2>
+      <div id="boardBox"></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <h2>① 登记目标与关键结果 <small>O 拆成 3 条 KR</small></h2>
+      <div class="sub-h">新增季度目标 O</div>
+      <div class="inline-form">
+        <input type="text" id="fObjTitle" maxlength="60" placeholder="例如：拿下数据分析入门证书" autocomplete="off">
+        <button type="button" class="btn green" onclick="addObj()">＋ 添加</button>
+      </div>
+      <div class="fhint">一个季度 1–3 个目标就够，写清楚「想达成什么」。</div>
+      <div class="divider"></div>
+      <div class="sub-h">新增关键结果 KR（挂到某个目标下）</div>
+      <div class="field">
+        <label for="fObjSel" style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:5px">所属目标 O</label>
+        <select id="fObjSel" onchange="onSelObj()"></select>
+      </div>
+      <div class="field">
+        <input type="text" id="fKrTitle" maxlength="50" placeholder="例如：完成 SQL 网课 50 节" autocomplete="off">
+      </div>
+      <div class="row3">
+        <label>起始值<input type="text" inputmode="decimal" id="fKrStart" value="0" autocomplete="off"></label>
+        <label>目标值<input type="text" inputmode="decimal" id="fKrTarget" value="100" autocomplete="off"></label>
+        <label>当前值<input type="text" inputmode="decimal" id="fKrCur" value="0" autocomplete="off"></label>
+      </div>
+      <div class="field">
+        <input type="text" id="fKrUnit" maxlength="12" placeholder="单位（选填，如 节 / 本 / 次 / kg）" autocomplete="off">
+      </div>
+      <button type="button" class="btn dark" onclick="addKr()">＋ 添加关键结果</button>
+      <div class="fhint">进度 =（当前值 − 起始值）÷（目标值 − 起始值）；减重、降本这类下降型目标把目标值填小即可。</div>
+    </section>
+
+    <section class="card">
+      <h2>③ 本周快照与走势 <small>按周记录，看进步曲线</small></h2>
+      <div class="snap-actions">
+        <button type="button" class="btn green" id="btnSnap" onclick="takeSnapshot()">📸 记录本周快照</button>
+        <button type="button" class="btn" id="btnClearSnap" onclick="clearSnaps()">清空快照</button>
+      </div>
+      <div class="snap-list" id="snapList"></div>
+      <div class="chart-wrap" id="chartBox"></div>
+      <div class="fhint" id="snapHint">每周日更新完 KR 数值后点一次「记录本周快照」，同一个自然周只保留最新一次。</div>
+    </section>
+  </div>
+</div>
+
+<section class="card wide">
+  <h2>④ 季度 OKR 复盘报告 <small>可复制或下载 txt</small></h2>
+  <textarea id="exportTxt" readonly></textarea>
+</section>
+
+<footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+<div id="toast"></div>
+
+<script>
+var LS_KEY = 'w159_geren_jidu_okr_jindu_kanban_v1';
+var ST = null;
+var toastTimer = null;
+var copyBusy = false;
+var LOW_LINE = 0.3;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function r2(n){ n = Number(n); if(!isFinite(n)) return 0; return Math.round(n * 100) / 100; }
+function fmt0(n){ n = Math.round(Number(n) || 0); var neg = n < 0; n = Math.abs(n); return (neg ? '-' : '') + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function fmtN(n){
+  n = Number(n); if(!isFinite(n)) return '0';
+  if(Math.abs(n - Math.round(n)) < 0.005) return fmt0(Math.round(n));
+  return String(r2(n));
+}
+function pct0(x){ var n = Number(x); if(!isFinite(n)) n = 0; return Math.round(n * 100) + '%'; }
+function pad2(n){ n = Number(n); return n < 10 ? '0' + n : String(n); }
+
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+
+function isDateStr(s){
+  if(typeof s !== 'string') return false;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  var p = s.split('-');
+  var y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+  if(y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+  var dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+}
+
+function dateToDays(s){
+  var p = s.split('-');
+  return Math.round(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])) / 86400000);
+}
+
+function daysBetween(a, b){ return dateToDays(b) - dateToDays(a); }
+
+function shiftDate(s, n){
+  var p = s.split('-');
+  var dt = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n));
+  return dt.getUTCFullYear() + '-' + pad2(dt.getUTCMonth() + 1) + '-' + pad2(dt.getUTCDate());
+}
+
+function mmdd(s){ return s.slice(5); }
+
+function isoWeek(dateStr){
+  var p = dateStr.split('-');
+  var d = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
+  var day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - day);
+  var y = d.getUTCFullYear();
+  var y0 = new Date(Date.UTC(y, 0, 1));
+  var wk = Math.ceil((((d - y0) / 86400000) + 1) / 7);
+  return y + '-W' + pad2(wk);
+}
+
+function weekShort(weekKey){
+  var parts = String(weekKey || '').split('-W');
+  return parts.length === 2 ? ('W' + parts[1]) : String(weekKey || '');
+}
+
+function clamp(n, a, b){ return Math.min(b, Math.max(a, n)); }
+
+function toast(msg){
+  var t = $('toast');
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+
+function defaultState(){ return {v:1, nextId:1, objs:[], snaps:[]}; }
+
+function numOrNull(v){
+  if(typeof v === 'number') return isFinite(v) ? v : null;
+  if(typeof v === 'string' && /^-?\d+(\.\d{1,2})?$/.test(v.trim())){ var n = Number(v.trim()); return isFinite(n) ? n : null; }
+  return null;
+}
+
+function normalize(raw){
+  var st = defaultState();
+  if(!raw || typeof raw !== 'object') return st;
+  var seq = 1, oi = 0;
+  var rawObjs = Array.isArray(raw.objs) ? raw.objs : [];
+  for(var i = 0; i < rawObjs.length && st.objs.length < 12; i++){
+    var ro = rawObjs[i];
+    if(!ro || typeof ro !== 'object') continue;
+    var title = (typeof ro.title === 'string' ? ro.title : '').trim();
+    if(!title || title.length > 40) continue;
+    oi++;
+    var obj = {id:'o' + seq++, title:title, krs:[]};
+    var rawKrs = Array.isArray(ro.krs) ? ro.krs : [];
+    for(var j = 0; j < rawKrs.length && obj.krs.length < 8; j++){
+      var rk = rawKrs[j];
+      if(!rk || typeof rk !== 'object') continue;
+      var kt = (typeof rk.title === 'string' ? rk.title : '').trim();
+      if(!kt || kt.length > 36) continue;
+      var sN = numOrNull(rk.start), tN = numOrNull(rk.target), cN = numOrNull(rk.cur);
+      if(sN === null || tN === null || cN === null) continue;
+      if(Math.abs(sN) > 1e9 || Math.abs(tN) > 1e9 || Math.abs(cN) > 1e9) continue;
+      var unit = (typeof rk.unit === 'string' ? rk.unit : '').trim();
+      if(!unit || unit.length > 8) unit = '项';
+      var last = (typeof rk.last === 'string' && isDateStr(rk.last)) ? rk.last : '';
+      obj.krs.push({id:'k' + seq++, title:kt, unit:unit, start:r2(sN), target:r2(tN), cur:r2(cN), last:last});
+    }
+    st.objs.push(obj);
+  }
+  var rawSnaps = Array.isArray(raw.snaps) ? raw.snaps : [];
+  var byWeek = {};
+  for(var q = 0; q < rawSnaps.length; q++){
+    var rs = rawSnaps[q];
+    if(!rs || typeof rs !== 'object') continue;
+    if(!isDateStr(rs.date)) continue;
+    var av = Number(rs.avg);
+    if(!isFinite(av) || av < 0 || av > 1) continue;
+    var wk = isoWeek(rs.date);
+    byWeek[wk] = {date:rs.date, week:wk, avg:r2(av)};
+  }
+  var keys = Object.keys(byWeek).sort(function(a, b){ return byWeek[a].date < byWeek[b].date ? -1 : (byWeek[a].date > byWeek[b].date ? 1 : 0); });
+  if(keys.length > 20) keys = keys.slice(keys.length - 20);
+  for(var x = 0; x < keys.length; x++) st.snaps.push(byWeek[keys[x]]);
+  st.nextId = seq;
+  return st;
+}
+
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+
+function init(){
+  var raw = null;
+  try{ raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); }catch(e){ raw = null; }
+  ST = normalize(raw);
+  save();
+  syncForm();
+  renderAll();
+}
+
+function syncForm(){
+  var sel = $('fObjSel');
+  if(!sel) return;
+  var prev = sel.value;
+  if(ST.objs.length === 0){
+    sel.innerHTML = '<option value="">— 先添加一个目标 O —</option>';
+    sel.value = '';
+    return;
+  }
+  var html = '';
+  for(var i = 0; i < ST.objs.length; i++){
+    html += '<option value="' + esc(ST.objs[i].id) + '">O' + (i + 1) + ' · ' + esc(ST.objs[i].title) + '</option>';
+  }
+  sel.innerHTML = html;
+  var still = false;
+  for(var j = 0; j < ST.objs.length; j++){ if(ST.objs[j].id === prev) still = true; }
+  sel.value = still ? prev : ST.objs[0].id;
+}
+
+function krPct(kr){
+  var s = Number(kr.start), t = Number(kr.target), c = Number(kr.cur);
+  if(t === s) return c >= t ? 1 : 0;
+  return clamp((c - s) / (t - s), 0, 1);
+}
+
+function krState(p){
+  if(p < LOW_LINE) return 'low';
+  if(p >= 1) return 'done';
+  return 'mid';
+}
+
+function krStateWord(p){
+  var st = krState(p);
+  if(st === 'low') return '预警';
+  if(st === 'done') return '已达成';
+  return '推进中';
+}
+
+function quarterInfo(today){
+  var p = today.split('-');
+  var y = Number(p[0]), m = Number(p[1]);
+  var q = Math.floor((m - 1) / 3) + 1;
+  var sm = (q - 1) * 3 + 1;
+  var start = y + '-' + pad2(sm) + '-01';
+  var em = sm + 2;
+  var ed = new Date(y, em, 0).getDate();
+  var end = y + '-' + pad2(em) + '-' + pad2(ed);
+  var total = daysBetween(start, end) + 1;
+  var passed = clamp(daysBetween(start, today) + 1, 0, total);
+  var left = Math.max(0, daysBetween(today, end));
+  return {y:y, q:q, label:y + ' Q' + q, start:start, end:end, totalDays:total, passedDays:passed, leftDays:left, elapsedPct: passed / total};
+}
+
+function findObj(id){
+  for(var i = 0; i < ST.objs.length; i++){ if(ST.objs[i].id === id) return ST.objs[i]; }
+  return null;
+}
+
+function findKr(id){
+  for(var i = 0; i < ST.objs.length; i++){
+    var o = ST.objs[i];
+    for(var j = 0; j < o.krs.length; j++){ if(o.krs[j].id === id) return {obj:o, kr:o.krs[j], objIdx:i, krIdx:j}; }
+  }
+  return null;
+}
+
+function compute(){
+  var today = todayStr();
+  var weekNow = isoWeek(today);
+  var q = quarterInfo(today);
+  var totalKr = 0, sumPct = 0, lowCount = 0, doneCount = 0, midCount = 0, weekUpdatable = 0, weekUpdated = 0;
+  var objs = [];
+  var warnNames = [];
+  for(var i = 0; i < ST.objs.length; i++){
+    var o = ST.objs[i];
+    var oSum = 0; var krs = [];
+    for(var j = 0; j < o.krs.length; j++){
+      var kr = o.krs[j];
+      var p = krPct(kr);
+      var st = krState(p);
+      var upd = (kr.last && isoWeek(kr.last) === weekNow);
+      totalKr++; sumPct += p; oSum += p;
+      if(st === 'low'){ lowCount++; warnNames.push(kr.title); }
+      else if(st === 'done'){ doneCount++; }
+      else { midCount++; }
+      if(upd){ weekUpdated++; } else { weekUpdatable++; }
+      krs.push({kr:kr, pct:p, state:st, updatedThisWeek:upd});
+    }
+    var objPct = o.krs.length > 0 ? oSum / o.krs.length : 0;
+    objs.push({id:o.id, title:o.title, pct:objPct, krs:krs});
+  }
+  var avg = totalKr > 0 ? sumPct / totalKr : 0;
+  var snaps = ST.snaps || [];
+  return {
+    today:today, weekNow:weekNow, q:q, objs:objs, totalKr:totalKr, avg:avg,
+    lowCount:lowCount, doneCount:doneCount, midCount:midCount,
+    weekUpdatable:weekUpdatable, weekUpdated:weekUpdated, warnNames:warnNames, snaps:snaps
+  };
+}
+
+function renderHero(c){
+  var empty = c.objs.length === 0;
+  $('heroBig').textContent = empty ? '还没有目标' : (c.objs.length + ' 个目标 · ' + c.totalKr + ' 条 KR');
+  $('heroSub').textContent = empty
+    ? '先登记本季度最想达成的目标 O，再拆成 3 条关键结果 KR'
+    : ('KR 平均达成率 ' + Math.round(c.avg * 100) + '% · 已达成 ' + c.doneCount + ' 条 · 低于 30% 预警 ' + c.lowCount + ' 条');
+  $('heroFill').style.width = empty ? '0%' : (Math.round(c.avg * 100) + '%');
+  $('sideBig').textContent = empty ? '—' : Math.round(c.avg * 100) + '%';
+  $('sideSub').textContent = c.q.label + ' · 已过 ' + Math.round(c.q.elapsedPct * 100) + '%';
+  $('sideLeft').textContent = c.q.leftDays + ' 天';
+  if(c.snaps.length === 0) $('sideSnap').textContent = '还没有记录快照';
+  else {
+    var last = c.snaps[c.snaps.length - 1];
+    $('sideSnap').textContent = '已记录 ' + c.snaps.length + ' 周 · 最近 ' + Math.round(last.avg * 100) + '%';
+  }
+}
+
+function renderKpis(c){
+  $('kObj').textContent = c.objs.length + ' 个';
+  $('kObjS').textContent = '共 ' + c.totalKr + ' 条关键结果';
+  $('kAvg').textContent = Math.round(c.avg * 100) + '%';
+  $('kAvgS').textContent = '已达成 ' + c.doneCount + ' 条 · 预警 ' + c.lowCount + ' 条';
+  if(c.totalKr === 0){
+    $('kWeek').textContent = '—';
+    $('kWeekS').textContent = '还没有 KR';
+  } else {
+    $('kWeek').textContent = c.weekUpdatable + ' 项';
+    $('kWeekS').textContent = c.weekUpdatable === 0 ? '本周全部更新完成 ✓' : ('共 ' + c.totalKr + ' 条 KR · 本周已更新 ' + c.weekUpdated + ' 条');
+  }
+  $('kLeft').textContent = c.q.leftDays + ' 天';
+  $('kLeftS').textContent = c.q.label + ' · 已过 ' + Math.round(c.q.elapsedPct * 100) + '%';
+}
+
+function renderBoard(c){
+  var box = $('boardBox');
+  if(c.objs.length === 0){
+    box.innerHTML = '<div class="obj-empty">还没有登记季度目标 O。<br>先在右边「① 登记目标与关键结果」写下本季度最想达成的一件事，再拆成 3 条 KR。</div>';
+    return;
+  }
+  var html = '';
+  for(var i = 0; i < c.objs.length; i++){
+    var o = c.objs[i];
+    var oPct = Math.round(o.pct * 100);
+    html += '<div class="obj-card" id="obj_' + esc(o.id) + '" data-id="' + esc(o.id) + '">'
+      + '<div class="obj-head"><div class="obj-title"><span class="obj-tag">O' + (i + 1) + '</span><b>' + esc(o.title) + '</b></div>'
+      + '<div class="obj-right"><span class="obj-pct" id="objPct_' + esc(o.id) + '">' + oPct + '%</span>'
+      + '<button type="button" class="mini-btn danger" onclick="delObj(\'' + esc(o.id) + '\')">删除目标</button></div></div>'
+      + '<div class="bar-track obj-track"><div class="bar-fill obj-fill" id="objBar_' + esc(o.id) + '" style="width:' + oPct + '%"></div></div>';
+    if(o.krs.length === 0){
+      html += '<div class="kr-empty">这个目标还没有关键结果 KR，在右边「新增关键结果」里给它拆 2–3 条吧。</div>';
+    }
+    for(var j = 0; j < o.krs.length; j++){
+      var v = o.krs[j];
+      var kr = v.kr;
+      var kp = Math.round(v.pct * 100);
+      var badge = v.state === 'low' ? ('⚠ 预警 ' + kp + '%') : (v.state === 'done' ? '✓ 已达成 100%' : ('推进中 ' + kp + '%'));
+      var upd = kr.last ? ('上次更新：' + mmdd(kr.last)) : '还没更新过';
+      html += '<div class="kr-row" id="kr_' + esc(kr.id) + '" data-st="' + v.state + '">'
+        + '<div class="kr-top"><div class="kr-name"><span class="kr-id">KR' + (j + 1) + '</span>' + esc(kr.title) + '</div><span class="kr-badge" id="krBadge_' + esc(kr.id) + '">' + esc(badge) + '</span></div>'
+        + '<div class="kr-mid"><div class="bar-track kr-track"><div class="bar-fill kr-fill" id="krBar_' + esc(kr.id) + '" style="width:' + kp + '%"></div></div>'
+        + '<div class="kr-nums" id="krNums_' + esc(kr.id) + '"><b>' + kp + '%</b><span>当前 ' + esc(fmtN(kr.cur)) + ' ' + esc(kr.unit) + ' / 目标 ' + esc(fmtN(kr.target)) + ' ' + esc(kr.unit) + '（起始 ' + esc(fmtN(kr.start)) + '）</span></div></div>'
+        + '<div class="kr-ctrl"><label>本周数值 <input type="text" inputmode="decimal" id="krCur_' + esc(kr.id) + '" value="' + esc(String(kr.cur)) + '" autocomplete="off" onchange="onKrCur(\'' + esc(kr.id) + '\')"><span>' + esc(kr.unit) + '</span></label>'
+        + '<span class="kr-upd" id="krUpd_' + esc(kr.id) + '">' + esc(upd) + '</span>'
+        + '<button type="button" class="mini-btn" onclick="delKr(\'' + esc(kr.id) + '\')">删除</button></div>'
+        + '</div>';
+    }
+    html += '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function renderSnaps(c){
+  var list = $('snapList');
+  if(c.snaps.length === 0){
+    list.innerHTML = '<span class="snap-empty">还没有快照，点「记录本周快照」把当前平均达成率存下来。</span>';
+  } else {
+    var html = '';
+    var start = Math.max(0, c.snaps.length - 8);
+    for(var i = c.snaps.length - 1; i >= start; i--){
+      var sp = c.snaps[i];
+      html += '<span class="snap-item" data-week="' + esc(sp.week) + '"><span>' + esc(weekShort(sp.week)) + '</span><span>' + esc(mmdd(sp.date)) + '</span><b>' + Math.round(sp.avg * 100) + '%</b></span>';
+    }
+    list.innerHTML = html;
+  }
+  $('snapHint').textContent = c.snaps.length >= 2
+    ? ('已记录 ' + c.snaps.length + ' 周：最近一周 ' + weekShort(c.snaps[c.snaps.length - 1].week) + ' 平均达成 ' + Math.round(c.snaps[c.snaps.length - 1].avg * 100) + '%，当前实时 ' + Math.round(c.avg * 100) + '%。同一自然周只保留最新一次。')
+    : '每周更新完 KR 数值后点一次「记录本周快照」，同一个自然周只保留最新一次；记录 2 周以上就能看到走势。';
+}
+
+function renderChart(c){
+  var box = $('chartBox');
+  var snaps = c.snaps;
+  if(snaps.length === 0){
+    box.innerHTML = '<div class="chart-empty">还没有周快照：录入 KR 后点「记录本周快照」，这里会生成季度进度柱状折线走势图。</div>';
+    return;
+  }
+  var W = 640, H = 220, padL = 46, padR = 18, top = 22, base = 174, plotH = base - top, plotW = W - padL - padR;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="okr-chart" role="img" aria-label="季度进度走势图">';
+  var levels = [0, 0.5, 1];
+  for(var g = 0; g < levels.length; g++){
+    var gy = base - levels[g] * plotH;
+    s += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (padL + plotW) + '" y2="' + gy + '" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="' + (levels[g] === 0 ? '0' : '4 4') + '"/>';
+    s += '<text x="' + (padL - 8) + '" y="' + (gy + 4) + '" text-anchor="end" font-size="11" fill="#64748B">' + Math.round(levels[g] * 100) + '%</text>';
+  }
+  var n = snaps.length;
+  var slot = plotW / n;
+  var bw = Math.min(38, Math.max(12, slot * 0.5));
+  var pts = [];
+  for(var i = 0; i < n; i++){
+    var v = snaps[i].avg;
+    var bh = Math.max(2, v * plotH);
+    var cx = padL + slot * i + slot / 2;
+    var x = cx - bw / 2;
+    var y = base - bh;
+    s += '<rect class="sc-bar" x="' + r2(x) + '" y="' + r2(y) + '" width="' + r2(bw) + '" height="' + r2(bh) + '" rx="4" fill="#A7F3D0" stroke="#059669" stroke-width="1"/>';
+    s += '<text x="' + r2(cx) + '" y="' + r2(y - 6) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#065F46">' + Math.round(v * 100) + '%</text>';
+    s += '<text x="' + r2(cx) + '" y="' + (base + 18) + '" text-anchor="middle" font-size="11" fill="#475569">' + esc(weekShort(snaps[i].week)) + '</text>';
+    s += '<text x="' + r2(cx) + '" y="' + (base + 33) + '" text-anchor="middle" font-size="10" fill="#94A3B8">' + esc(mmdd(snaps[i].date)) + '</text>';
+    pts.push(r2(cx) + ',' + r2(base - bh));
+  }
+  if(n >= 2){
+    s += '<polyline class="sc-line" fill="none" stroke="#059669" stroke-width="2.5" stroke-linejoin="round" points="' + pts.join(' ') + '"/>';
+  }
+  for(var d = 0; d < n; d++){
+    var pv = snaps[d].avg;
+    var cx2 = padL + slot * d + slot / 2;
+    s += '<circle cx="' + r2(cx2) + '" cy="' + r2(base - Math.max(2, pv * plotH)) + '" r="4" fill="#059669" stroke="#FFFFFF" stroke-width="1.5"/>';
+  }
+  s += '</svg>';
+  box.innerHTML = s;
+}
+
+function buildExport(c){
+  var L = [];
+  L.push('🎯 个人季度 OKR 复盘报告（豆包工作）');
+  L.push('导出日期：' + c.today + ' ｜ 季度：' + c.q.label + '（' + mmdd(c.q.start) + ' ~ ' + mmdd(c.q.end) + '，共 ' + c.q.totalDays + ' 天 · 已过 ' + Math.round(c.q.elapsedPct * 100) + '% · 剩余 ' + c.q.leftDays + ' 天）');
+  L.push('【看板总览】目标 ' + c.objs.length + ' 个 ｜ KR ' + c.totalKr + ' 条 ｜ 平均达成率 ' + Math.round(c.avg * 100) + '% ｜ 已达成 ' + c.doneCount + ' 条 ｜ 预警 ' + c.lowCount + ' 条 ｜ 本周可更新 ' + c.weekUpdatable + ' 条');
+  L.push('');
+  L.push('【目标与关键结果】');
+  if(c.objs.length === 0){
+    L.push('还没有登记季度目标 O。');
+  }
+  for(var i = 0; i < c.objs.length; i++){
+    var o = c.objs[i];
+    L.push('O' + (i + 1) + ' ' + o.title + '（平均达成 ' + Math.round(o.pct * 100) + '%）');
+    if(o.krs.length === 0) L.push('  （还没有关键结果 KR）');
+    for(var j = 0; j < o.krs.length; j++){
+      var v = o.krs[j]; var kr = v.kr;
+      L.push('  KR' + (j + 1) + ' ' + kr.title + '：' + fmtN(kr.cur) + ' / ' + fmtN(kr.target) + ' ' + kr.unit + '（' + Math.round(v.pct * 100) + '%，起始 ' + fmtN(kr.start) + '）｜' + krStateWord(v.pct) + '｜' + (kr.last ? ('上次更新 ' + mmdd(kr.last)) : '本周待更新'));
+    }
+  }
+  L.push('');
+  L.push('【每周快照走势】');
+  if(c.snaps.length === 0){
+    L.push('  还没有记录周快照');
+  } else {
+    for(var s = 0; s < c.snaps.length; s++){
+      L.push('  ' + c.snaps[s].week + '（' + c.snaps[s].date + '）：平均达成率 ' + Math.round(c.snaps[s].avg * 100) + '%');
+    }
+  }
+  L.push('');
+  L.push('【下周建议】');
+  if(c.objs.length === 0){
+    L.push('· 先登记 1–3 个季度目标 O，每个目标拆成 2–3 条可量化的关键结果 KR。');
+  } else {
+    if(c.lowCount > 0) L.push('· 预警 KR（低于 30%）：' + c.warnNames.join('、') + ' —— 优先拆小任务，本周先推进一小步。');
+    if(c.weekUpdatable > 0) L.push('· 本周还有 ' + c.weekUpdatable + ' 条 KR 没更新，记得按周填入最新数值并记录快照。');
+    else L.push('· 本周 ' + c.totalKr + ' 条 KR 已全部更新，保持节奏。');
+    if(c.doneCount > 0) L.push('· 已达成 ' + c.doneCount + ' 条 KR，复盘一下做对了什么，沉淀成可复用的方法。');
+    L.push('· 关键结果要有数字：完成率 =（当前值 − 起始值）÷（目标值 − 起始值）。');
+  }
+  L.push('—— 本页由 豆包工作 制作 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function renderExport(c){
+  var ta = $('exportTxt');
+  if(ta) ta.value = buildExport(c);
+}
+
+function renderAll(){
+  var c = compute();
+  renderHero(c);
+  renderKpis(c);
+  renderBoard(c);
+  renderSnaps(c);
+  renderChart(c);
+  renderExport(c);
+}
+
+function onSelObj(){
+  var sel = $('fObjSel');
+  if(sel.value !== '' && !findObj(sel.value)){ syncForm(); toast('目标不存在，已刷新列表'); }
+}
+
+function addObj(){
+  var el = $('fObjTitle');
+  var title = String(el.value || '').trim();
+  if(title === ''){
+    toast('请先填写目标 O 的内容');
+    return;
+  }
+  if(title.length > 40){
+    toast('目标内容太长了，最多 40 个字');
+    return;
+  }
+  if(ST.objs.length >= 8){
+    toast('一个季度最多登记 8 个目标，先聚焦最重要的几个');
+    return;
+  }
+  for(var i = 0; i < ST.objs.length; i++){
+    if(ST.objs[i].title === title){
+      toast('已经有一个同名目标了，换一个说法吧');
+      return;
+    }
+  }
+  var obj = {id:'o' + (ST.nextId++), title:title, krs:[]};
+  ST.objs.push(obj);
+  save(); syncForm(); renderAll();
+  el.value = '';
+  toast('已添加目标 O：' + title + ' · 接下来给它加 2–3 条 KR 吧');
+}
+
+function addKr(){
+  var sel = $('fObjSel');
+  var obj = findObj(sel.value);
+  if(!obj){
+    toast('请选择要挂靠的目标 O（还没有目标就先添加一个目标）');
+    return;
+  }
+  var title = String($('fKrTitle').value || '').trim();
+  if(title === ''){
+    toast('请先填写关键结果 KR 的内容');
+    return;
+  }
+  if(title.length > 36){
+    toast('关键结果太长了，最多 36 个字');
+    return;
+  }
+  if(obj.krs.length >= 6){
+    toast('每个目标最多拆 6 条 KR，留 3 条最关键的就好');
+    return;
+  }
+  for(var i = 0; i < obj.krs.length; i++){
+    if(obj.krs[i].title === title){
+      toast('这个目标下已经有同名 KR 了');
+      return;
+    }
+  }
+  var sRaw = String($('fKrStart').value || '').trim();
+  var tRaw = String($('fKrTarget').value || '').trim();
+  var cRaw = String($('fKrCur').value || '').trim();
+  var re = /^-?\d+(\.\d{1,2})?$/;
+  if(!re.test(sRaw) || !re.test(tRaw) || !re.test(cRaw)){
+    toast('起始值、目标值、当前值都要填数字，最多两位小数');
+    return;
+  }
+  var sN = Number(sRaw), tN = Number(tRaw), cN = Number(cRaw);
+  if(!isFinite(sN) || !isFinite(tN) || !isFinite(cN) || Math.abs(sN) > 1e9 || Math.abs(tN) > 1e9 || Math.abs(cN) > 1e9){
+    toast('数值太大了，请填 10 亿以内的数字');
+    return;
+  }
+  if(sN === tN){
+    toast('目标值和起始值不能一样，否则算不出进度');
+    return;
+  }
+  var unit = String($('fKrUnit').value || '').trim();
+  if(unit.length > 8){
+    toast('单位太长了，最多 8 个字');
+    return;
+  }
+  if(unit === '') unit = '项';
+  var kr = {id:'k' + (ST.nextId++), title:title, unit:unit, start:r2(sN), target:r2(tN), cur:r2(cN), last:''};
+  obj.krs.push(kr);
+  save(); syncForm(); renderAll();
+  $('fKrTitle').value = '';
+  $('fKrUnit').value = '';
+  var c = compute();
+  toast('已添加 KR：' + title + ' · 初始进度 ' + Math.round(krPct(kr) * 100) + '% · 当前平均达成 ' + Math.round(c.avg * 100) + '%');
+}
+
+function delObj(id){
+  var obj = findObj(id);
+  if(!obj){
+    toast('目标不存在，已刷新');
+    syncForm(); renderAll();
+    return;
+  }
+  var idx = ST.objs.indexOf(obj);
+  var n = obj.krs.length;
+  ST.objs.splice(idx, 1);
+  save(); syncForm(); renderAll();
+  toast('已删除目标 O：' + obj.title + (n > 0 ? ('（含 ' + n + ' 条 KR）') : ''));
+}
+
+function delKr(id){
+  var f = findKr(id);
+  if(!f){
+    toast('关键结果不存在，已刷新');
+    renderAll();
+    return;
+  }
+  f.obj.krs.splice(f.krIdx, 1);
+  save(); syncForm(); renderAll();
+  toast('已删除 KR：' + f.kr.title);
+}
+
+function onKrCur(id){
+  var f = findKr(id);
+  if(!f){
+    toast('关键结果不存在，已刷新');
+    renderAll();
+    return;
+  }
+  var el = $('krCur_' + id);
+  var raw = String(el.value || '').trim();
+  if(!/^-?\d+(\.\d{1,2})?$/.test(raw)){
+    if(el) el.value = String(f.kr.cur);
+    toast('「' + f.kr.title + '」本周数值请填数字，最多两位小数');
+    return;
+  }
+  var n = Number(raw);
+  if(!isFinite(n) || Math.abs(n) > 1e9){
+    if(el) el.value = String(f.kr.cur);
+    toast('「' + f.kr.title + '」数值太大了，请填 10 亿以内的数字');
+    return;
+  }
+  f.kr.cur = r2(n);
+  f.kr.last = todayStr();
+  save(); syncForm(); renderAll();
+  var p = krPct(f.kr);
+  var c = compute();
+  if(p >= 1) toast('🎉 已更新「' + f.kr.title + '」：' + fmtN(f.kr.cur) + ' ' + f.kr.unit + ' · 进度 100% 已达成！');
+  else toast('已更新「' + f.kr.title + '」：' + fmtN(f.kr.cur) + ' ' + f.kr.unit + ' / 目标 ' + fmtN(f.kr.target) + ' ' + f.kr.unit + ' · 进度 ' + Math.round(p * 100) + '% · 平均达成 ' + Math.round(c.avg * 100) + '%');
+}
+
+function takeSnapshot(){
+  var c = compute();
+  if(c.totalKr === 0){
+    toast('先登记至少一条 KR，再记录周快照');
+    return;
+  }
+  var today = c.today, wk = c.weekNow, avg = r2(c.avg);
+  var existed = false;
+  for(var i = 0; i < ST.snaps.length; i++){
+    if(ST.snaps[i].week === wk){ ST.snaps[i].date = today; ST.snaps[i].avg = avg; existed = true; break; }
+  }
+  if(!existed) ST.snaps.push({date:today, week:wk, avg:avg});
+  ST.snaps.sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+  if(ST.snaps.length > 20) ST.snaps = ST.snaps.slice(ST.snaps.length - 20);
+  save(); renderAll();
+  toast((existed ? '已更新本周快照：' : '已记录本周快照：') + wk + ' · 平均达成率 ' + Math.round(avg * 100) + '%');
+}
+
+function clearSnaps(){
+  ST.snaps = [];
+  save(); renderAll();
+  toast('已清空所有周快照');
+}
+
+function fillDemo(){
+  var today = todayStr();
+  var st = defaultState();
+  st.objs = [
+    {id:'o1', title:'拿下数据分析入门证书', krs:[
+      {id:'k1', title:'完成 SQL 网课', unit:'节', start:0, target:50, cur:28, last:shiftDate(today, -2)},
+      {id:'k2', title:'刷完 SQL 练习题', unit:'道', start:0, target:60, cur:45, last:shiftDate(today, -2)},
+      {id:'k3', title:'完成 1 个数据分析小项目', unit:'个', start:0, target:1, cur:0, last:''}
+    ]},
+    {id:'o2', title:'每周运动，体重降到 70kg', krs:[
+      {id:'k4', title:'本季度累计运动', unit:'次', start:0, target:36, cur:30, last:shiftDate(today, -1)},
+      {id:'k5', title:'体重从 76kg 降到 70kg', unit:'kg', start:76, target:70, cur:72, last:shiftDate(today, -5)},
+      {id:'k6', title:'每周运动 ≥ 3 次的连续周数', unit:'周', start:0, target:12, cur:4, last:shiftDate(today, -9)}
+    ]},
+    {id:'o3', title:'搭建个人知识库并坚持输出', krs:[
+      {id:'k7', title:'读完 4 本书并写笔记', unit:'本', start:0, target:4, cur:4, last:shiftDate(today, -3)},
+      {id:'k8', title:'输出读书笔记', unit:'篇', start:0, target:8, cur:2, last:shiftDate(today, -10)},
+      {id:'k9', title:'整理知识卡片', unit:'条', start:0, target:100, cur:48, last:shiftDate(today, -1)}
+    ]}
+  ];
+  st.snaps = [
+    {date:shiftDate(today, -35), week:isoWeek(shiftDate(today, -35)), avg:0.22},
+    {date:shiftDate(today, -28), week:isoWeek(shiftDate(today, -28)), avg:0.28},
+    {date:shiftDate(today, -21), week:isoWeek(shiftDate(today, -21)), avg:0.35},
+    {date:shiftDate(today, -14), week:isoWeek(shiftDate(today, -14)), avg:0.44},
+    {date:shiftDate(today, -7),  week:isoWeek(shiftDate(today, -7)),  avg:0.50}
+  ];
+  st.nextId = 10;
+  ST = st;
+  save(); syncForm(); renderAll();
+  var c = compute();
+  toast('已填充示例数据：' + c.objs.length + ' 个目标 · ' + c.totalKr + ' 条 KR · 平均达成 ' + Math.round(c.avg * 100) + '% · 预警 ' + c.lowCount + ' 条');
+}
+
+function resetAll(){
+  ST = defaultState();
+  save(); syncForm(); renderAll();
+  toast('已清空表单，恢复到初始状态');
+}
+
+function copyText(text){
+  if(copyBusy) return;
+  copyBusy = true;
+  var finished = false;
+  function finish(ok){
+    if(finished) return;
+    finished = true;
+    copyBusy = false;
+    toast(ok ? '已复制 OKR 复盘报告，可直接粘贴分享' : '复制失败，请长按文本框手动全选复制');
+  }
+  function fallback(){
+    if(finished) return;
+    var ok = false;
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+    finish(ok);
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      var timer = setTimeout(function(){ if(!finished) fallback(); }, 600);
+      navigator.clipboard.writeText(text).then(function(){ clearTimeout(timer); finish(true); }, function(){ clearTimeout(timer); fallback(); });
+    } else {
+      fallback();
+    }
+  }catch(e){
+    fallback();
+  }
+}
+
+function copyReport(){
+  copyText(buildExport(compute()));
+}
+
+function downloadReport(){
+  var txt = buildExport(compute());
+  var name = '季度OKR复盘报告_' + todayStr() + '.txt';
+  try{
+    var blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
+    toast('已开始下载：' + name);
+  }catch(e){
+    toast('下载失败，请改用复制复盘报告');
+  }
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
