@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自由职业报价单与定金生成器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#0B0824;--bg1:#151038;--card:#1B1647;--card2:#221C56;--card3:#2A2264;
+  --line:rgba(165,180,252,.18);--line2:rgba(165,180,252,.30);
+  --lime:#A3E635;--lime2:#BEF264;--cyan:#22D3EE;--violet:#818CF8;
+  --ink:#EEF2FF;--mut:#A5B4FC;--mut2:#8E9BE0;
+  --amber:#FCD34D;--rose:#FB7185;--ok:#86EFAC;
+}
+html,body{background:radial-gradient(1200px 600px at 85% -10%,rgba(129,140,248,.28),transparent 60%),radial-gradient(900px 500px at 0% 100%,rgba(34,211,238,.14),transparent 60%),linear-gradient(160deg,#0B0824 0%,#151038 45%,#1A1246 100%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.55;min-height:100vh}
+body{padding:22px 18px 44px}
+.wrap{max-width:1280px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-ico{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#A3E635,#22D3EE);color:#0B0824;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 22px rgba(163,230,53,.35)}
+.brand-t{font-size:15px;font-weight:800;letter-spacing:.5px;color:#fff}
+.brand-s{font-size:12px;color:var(--mut)}
+.local-pill{background:rgba(27,22,71,.85);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12px;color:var(--mut)}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.hero-main{position:relative;background:linear-gradient(140deg,rgba(34,28,86,.96),rgba(27,22,71,.96));border:1px solid var(--line);border-radius:20px;padding:22px 24px 20px;overflow:hidden;box-shadow:0 10px 30px rgba(4,2,20,.5)}
+.hero-main:before{content:"";position:absolute;right:-60px;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(163,230,53,.22),transparent 70%)}
+.hero-badge{display:inline-block;background:rgba(163,230,53,.14);border:1px solid rgba(163,230,53,.4);color:var(--lime2);font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin-bottom:10px;position:relative;z-index:1}
+.hero-h1{font-size:22px;font-weight:800;line-height:1.35;color:#fff;position:relative;z-index:1}
+.hero-p{margin-top:8px;color:var(--mut);font-size:13px;max-width:560px;position:relative;z-index:1}
+.hero-num{margin-top:14px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.hero-big{font-size:40px;font-weight:900;color:var(--lime);line-height:1.1;text-shadow:0 0 26px rgba(163,230,53,.35)}
+.hero-sub{font-size:13px;color:var(--mut);font-weight:600}
+.hero-btns{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.btn{border:1px solid var(--line2);background:rgba(42,34,100,.7);color:var(--ink);font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;font-family:inherit}
+.btn:hover{background:rgba(60,50,130,.85)}
+.btn.lime{background:var(--lime);border-color:var(--lime);color:#0B0824}
+.btn.lime:hover{background:var(--lime2)}
+.btn.cyan{background:rgba(34,211,238,.16);border-color:rgba(34,211,238,.5);color:#A5F3FC}
+.btn.cyan:hover{background:rgba(34,211,238,.28)}
+.hero-side{position:relative;background:linear-gradient(140deg,#BEF264 0%,#A3E635 45%,#34D399 100%);border-radius:20px;padding:22px 22px 18px;color:#0B0824;overflow:hidden;box-shadow:0 10px 30px rgba(163,230,53,.22)}
+.hero-side:before{content:"";position:absolute;right:-30px;bottom:-55px;width:160px;height:160px;border-radius:50%;background:rgba(11,8,36,.10)}
+.side-k{font-size:12px;color:#14532D;font-weight:800;letter-spacing:1px;position:relative;z-index:1}
+.side-big{font-size:36px;font-weight:900;margin-top:8px;line-height:1.15;position:relative;z-index:1}
+.side-sub{font-size:13px;color:#1A3A12;margin-top:4px;position:relative;z-index:1;font-weight:600}
+.side-tags{margin-top:14px;display:flex;flex-wrap:wrap;gap:7px;position:relative;z-index:1}
+.side-tags .tag{background:rgba(11,8,36,.14);border:1px solid rgba(11,8,36,.2);border-radius:999px;padding:4px 11px;font-size:12px;color:#0B0824;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-top:3px solid var(--violet);border-radius:14px;padding:13px 15px;box-shadow:0 6px 18px rgba(4,2,20,.35)}
+.kpi:nth-child(1){border-top-color:var(--violet)}
+.kpi:nth-child(2){border-top-color:var(--cyan)}
+.kpi:nth-child(3){border-top-color:var(--amber)}
+.kpi:nth-child(4){border-top-color:var(--lime)}
+.kpi-k{font-size:12px;color:var(--mut);font-weight:600}
+.kpi-v{font-size:24px;font-weight:900;margin-top:2px;color:#fff}
+.kpi-s{font-size:12px;color:var(--mut2);margin-top:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:linear-gradient(170deg,rgba(34,28,86,.92),rgba(27,22,71,.96));border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px rgba(4,2,20,.4)}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.sec-no{background:var(--lime);color:#0B0824;font-size:12px;font-weight:900;border-radius:8px;padding:2px 8px}
+.sec-t{font-size:15px;font-weight:800;color:#fff}
+.sec-s{font-size:12px;color:var(--mut2);margin-left:auto}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;color:var(--mut);font-weight:700}
+.field input,.field select{background:rgba(11,8,36,.55);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:13px;font-family:inherit;color:var(--ink);outline:none;width:100%}
+.field input:focus,.field select:focus{border-color:var(--lime);box-shadow:0 0 0 2px rgba(163,230,53,.18)}
+.field select option{background:#1B1647;color:#EEF2FF}
+.items-box{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.item-row{background:rgba(11,8,36,.35);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.55fr) minmax(0,.8fr) auto auto;gap:8px;align-items:end}
+.item-row .field label{font-size:11px;color:var(--mut2)}
+.item-line{font-size:13px;font-weight:800;color:var(--lime);white-space:nowrap;padding-bottom:8px;text-align:right;min-width:84px}
+.btn-x{border:1px solid rgba(251,113,133,.45);background:rgba(251,113,133,.12);color:#FDA4AF;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:1px}
+.btn-x:hover{background:rgba(251,113,133,.22)}
+.items-foot{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn-add{border:1px dashed rgba(163,230,53,.55);background:rgba(163,230,53,.08);color:var(--lime2);border-radius:10px;padding:7px 14px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-add:hover{background:rgba(163,230,53,.16)}
+.hint{font-size:12px;color:var(--mut2)}
+.rc-body{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.rrow{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;padding:6px 10px;border-radius:9px;background:rgba(11,8,36,.3)}
+.rrow .rk{color:var(--mut)}
+.rrow .rv{font-weight:800;color:var(--ink)}
+.rrow.minus .rv{color:var(--rose)}
+.rrow.plus .rv{color:var(--cyan)}
+.rrow.total{margin-top:4px;background:linear-gradient(90deg,rgba(163,230,53,.16),rgba(34,211,238,.10));border:1px solid rgba(163,230,53,.4);padding:10px 12px}
+.rrow.total .rk{color:#fff;font-weight:800;font-size:14px}
+.rrow.total .rv{color:var(--lime);font-size:24px;font-weight:900;text-shadow:0 0 20px rgba(163,230,53,.3)}
+.dep-title{font-size:13px;font-weight:800;color:#fff;margin:14px 0 8px}
+.dep-box{display:flex;flex-direction:column;gap:6px}
+.dep-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:baseline;font-size:13px;padding:7px 10px;border-radius:10px;background:rgba(11,8,36,.3);border-left:3px solid var(--violet)}
+.dep-row:nth-child(2){border-left-color:var(--cyan)}
+.dep-row:nth-child(3){border-left-color:var(--lime)}
+.dep-no{font-weight:800;color:#fff;white-space:nowrap}
+.dep-when{font-size:12px;color:var(--mut2)}
+.dep-pct{font-size:12px;color:var(--mut);font-weight:700}
+.dep-amt{font-weight:900;color:var(--lime2);white-space:nowrap}
+.dep-note{margin-top:8px;font-size:12px;color:var(--mut2)}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tier{border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;background:rgba(11,8,36,.35);min-width:0}
+.tier.hi{border-color:var(--lime);background:linear-gradient(160deg,rgba(163,230,53,.14),rgba(11,8,36,.4));box-shadow:0 0 22px rgba(163,230,53,.14)}
+.tier-name{font-size:14px;font-weight:900;color:#fff}
+.tier.hi .tier-name{color:var(--lime)}
+.tier-desc{font-size:11.5px;color:var(--mut2);margin-top:2px;min-height:32px}
+.tier-total{font-size:20px;font-weight:900;color:#fff;margin-top:6px;white-space:nowrap}
+.tier.hi .tier-total{color:var(--lime)}
+.tier-sub{font-size:11.5px;color:var(--mut);margin-top:3px}
+.tier-mult{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;color:#A5F3FC;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.35);border-radius:999px;padding:1px 8px}
+.txt-preview{margin-top:0;background:rgba(8,6,26,.75);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;font-size:12.5px;line-height:1.75;color:#DDE4FF;white-space:pre-wrap;word-break:break-word;max-height:520px;overflow:auto}
+.txt-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.foot{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line2);text-align:center;font-size:12px;color:var(--mut2);line-height:1.8}
+.foot b{color:var(--lime2)}
+#toastBox{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(10px);background:var(--lime);color:#0B0824;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:800;box-shadow:0 10px 30px rgba(163,230,53,.35);opacity:0;pointer-events:none;max-width:92vw;z-index:99}
+#toastBox.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:1000px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .item-row{grid-template-columns:minmax(0,1fr) minmax(0,.5fr) minmax(0,.7fr) auto;grid-auto-rows:auto}
+  .item-row .btn-x{grid-column:1/-1;width:100%}
+  .tiers{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-ico">💼</div>
+      <div>
+        <div class="brand-t">自由职业报价单与定金生成器</div>
+        <div class="brand-s">工作项 · 加急 · 折扣 · 税费 · 定金尾款，一次算清</div>
+      </div>
+    </div>
+    <div class="local-pill">🔒 数据只保存在本机浏览器 · 不上传服务器</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-main">
+      <span class="hero-badge">💼 豆包工作 · 自由职业报价单与定金生成器</span>
+      <h1 class="hero-h1">客户问「这个多少钱」，别再临时拍脑袋</h1>
+      <p class="hero-p">把工时、单价、加急系数、折扣和税费填好，自动算出报价总额、签约定金和中期/尾款节点；三档方案一键对比，还能直接生成发给客户的报价单文案。</p>
+      <div class="hero-num">
+        <span class="hero-big" id="heroBig">¥0</span>
+        <span class="hero-sub" id="heroSub">合计（含税）</span>
+      </div>
+      <div class="hero-btns">
+        <button class="btn lime" id="btnDemo" onclick="fillDemo()">✨ 填充示例</button>
+        <button class="btn" id="btnReset" onclick="resetAll()">恢复默认</button>
+        <button class="btn cyan" id="btnCopy" onclick="copyReport()">复制报价单文案</button>
+        <button class="btn" id="btnExport" onclick="downloadReport()">导出报价单 txt</button>
+      </div>
+    </div>
+    <div class="hero-side">
+      <div class="side-k">签约当天应收定金</div>
+      <div class="side-big" id="sideBig">¥0</div>
+      <div class="side-sub" id="sideSub">定金 0% · 尾款 ¥0 分 2 期</div>
+      <div class="side-tags" id="sideTags"></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-k">项目小计</div><div class="kpi-v" id="kSubtotal">¥0</div><div class="kpi-s" id="kSubtotalS">0 个工作项</div></div>
+    <div class="kpi"><div class="kpi-k">加急与差旅</div><div class="kpi-v" id="kExtra">¥0</div><div class="kpi-s" id="kExtraS">加急 ×1 · 差旅/其他 ¥0</div></div>
+    <div class="kpi"><div class="kpi-k">折扣与税费</div><div class="kpi-v" id="kTax">¥0</div><div class="kpi-s" id="kTaxS">折扣 0% 减 ¥0 · 税费 0%</div></div>
+    <div class="kpi"><div class="kpi-k">报价总额</div><div class="kpi-v" id="kTotal">¥0</div><div class="kpi-s" id="kTotalS">定金 0% ¥0 · 尾款 ¥0</div></div>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+      <div class="card">
+        <div class="sec-head"><span class="sec-no">01</span><span class="sec-t">报价明细</span><span class="sec-s">数量/工时 × 单价，自动算小计</span></div>
+        <div class="f2">
+          <div class="field">
+            <label for="cClient">客户 / 公司名称（最多 30 字）</label>
+            <input id="cClient" type="text" maxlength="30" onchange="onMeta('client', this)">
+          </div>
+          <div class="field">
+            <label for="cProject">项目名称（最多 30 字）</label>
+            <input id="cProject" type="text" maxlength="30" onchange="onMeta('project', this)">
+          </div>
+        </div>
+        <div class="items-box" id="itemsBox"></div>
+        <div class="items-foot">
+          <button class="btn-add" id="btnAddItem" onclick="addItemRow()">＋ 添加一项工作</button>
+          <span class="hint">数量/工时 0–9999 · 单价 0–99999 元</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><span class="sec-no">02</span><span class="sec-t">调整项</span><span class="sec-s">加急、折扣、税费、定金比例</span></div>
+        <div class="f3">
+          <div class="field">
+            <label for="fRush">加急系数</label>
+            <select id="fRush" onchange="onAdjust('rush', this)">
+              <option value="1">不加急 ×1</option>
+              <option value="1.2">加急 ×1.2</option>
+              <option value="1.5">特急 ×1.5</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fDiscount">折扣（%，0–50）</label>
+            <input id="fDiscount" type="number" min="0" max="50" step="1" onchange="onAdjust('discount', this)">
+          </div>
+          <div class="field">
+            <label for="fTax">税费（%，0–30）</label>
+            <input id="fTax" type="number" min="0" max="30" step="0.1" onchange="onAdjust('taxRate', this)">
+          </div>
+          <div class="field">
+            <label for="fTravel">差旅 / 其他费用（元）</label>
+            <input id="fTravel" type="number" min="0" max="99999" step="10" onchange="onAdjust('travel', this)">
+          </div>
+          <div class="field">
+            <label for="fDeposit">定金比例（%，10–100）</label>
+            <input id="fDeposit" type="number" min="10" max="100" step="5" onchange="onAdjust('depositPct', this)">
+          </div>
+          <div class="field">
+            <label for="fValid">报价有效期（天，1–90）</label>
+            <input id="fValid" type="number" min="1" max="90" step="1" onchange="onAdjust('validDays', this)">
+          </div>
+        </div>
+        <div style="margin-top:10px" class="hint">计算顺序：工作项小计 × 加急系数 ＋ 差旅/其他 → 减折扣 → 加税费 → 报价总额；定金按报价总额的比例先收，余款拆成中期款与尾款两期。</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="sec-head"><span class="sec-no">03</span><span class="sec-t">报价汇总与分期</span><span class="sec-s">给客户看的数</span></div>
+        <div class="rc-body">
+          <div class="rrow"><span class="rk">项目小计</span><span class="rv" id="rSubtotal">¥0</span></div>
+          <div class="rrow plus"><span class="rk">加急费用</span><span class="rv" id="rRush">+¥0</span></div>
+          <div class="rrow plus"><span class="rk">差旅 / 其他费用</span><span class="rv" id="rTravel">+¥0</span></div>
+          <div class="rrow minus"><span class="rk">折扣优惠</span><span class="rv" id="rDiscount">−¥0</span></div>
+          <div class="rrow"><span class="rk">税前金额</span><span class="rv" id="rNet">¥0</span></div>
+          <div class="rrow plus"><span class="rk">税费</span><span class="rv" id="rTax">+¥0</span></div>
+          <div class="rrow total"><span class="rk">报价总额</span><span class="rv" id="rTotal">¥0</span></div>
+        </div>
+        <div class="dep-title">💳 付款节点</div>
+        <div class="dep-box" id="depositBox"></div>
+        <div class="dep-note" id="depNote">定金到账后启动排期，尾款结清后交付源文件。</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><span class="sec-no">04</span><span class="sec-t">三档方案对比</span><span class="sec-s">给客户做选择题</span></div>
+        <div class="tiers" id="tierBox"></div>
+        <div style="margin-top:10px" class="hint">三档沿用同一套加急/差旅/折扣/税费/定金比例，只按工作项小计 ×0.8 / ×1 / ×1.35 缩放。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:0">
+    <div class="sec-head"><span class="sec-no">05</span><span class="sec-t">报价单文案预览</span><span class="sec-s">复制就能发给客户</span></div>
+    <div class="txt-preview" id="textBox"></div>
+    <div class="txt-bar">
+      <button class="btn cyan" onclick="copyReport()">复制报价单文案</button>
+      <button class="btn" onclick="downloadReport()">导出报价单 txt</button>
+      <span class="hint">报价单由 豆包工作 根据当前填写内容实时生成</span>
+    </div>
+  </div>
+
+  <div class="foot">
+    <b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b><br>
+    豆包工作 · 自由职业报价单与定金生成器 —— 报价仅作沟通参考，正式合作请以双方签署的合同为准
+  </div>
+</div>
+<div id="toastBox"></div>
+
+<script>
+var LS_KEY = 'w164_ziyouzhiye_baojiadan_dingjin_shengchengqi_v1';
+var RUSH_OPTS = ['1', '1.2', '1.5'];
+var RUSH_LABEL = { '1': '不加急 ×1', '1.2': '加急 ×1.2', '1.5': '特急 ×1.5' };
+var LIMITS = {
+  discount: [0, 50], taxRate: [0, 30], travel: [0, 99999], depositPct: [10, 100], validDays: [1, 90]
+};
+var META_MAX = 30;
+var ITEM_NAME_MAX = 24;
+var TIERS = [
+  { key: 'basic', name: '基础版', mult: 0.8, desc: '精简核心交付' },
+  { key: 'std', name: '标准版', mult: 1, desc: '当前报价方案' },
+  { key: 'pro', name: '尊享版', mult: 1.35, desc: '加急 + 多轮修改 + 延展' }
+];
+var ST = null;
+var toastTimer = null;
+
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+var TODAY = todayStr();
+var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+function parseYMD(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  var p = s.split('-');
+  var dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  if (isNaN(dt.getTime())) return null;
+  return dt;
+}
+function dateISO(s) {
+  var dt = parseYMD(s);
+  if (!dt) return s || '';
+  return s + ' ' + WEEK[dt.getDay()];
+}
+function round2(v) { return Math.round((Number(v) || 0) * 100) / 100; }
+function fmtMoney(v) {
+  var r = round2(v);
+  var neg = r < 0;
+  if (neg) r = -r;
+  var parts = r.toFixed(2).split('.');
+  var ip = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  var fp = parts[1].replace(/0+$/, '');
+  return (neg ? '-' : '') + ip + (fp ? '.' + fp : '');
+}
+function money(v) { return '¥' + fmtMoney(v); }
+function fmtPct(v) {
+  var r = round2(v);
+  var s = r.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+  return s === '' || s === '-' ? '0' : s;
+}
+function fmtQty(v) {
+  var r = round2(v);
+  var s = r.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+  return s === '' || s === '-' ? '0' : s;
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function toast(msg) {
+  var el = document.getElementById('toastBox');
+  el.textContent = msg;
+  el.className = 'show';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.className = ''; }, 2600);
+}
+function rawNum(raw, min, max) {
+  if (raw === '' || raw == null) return null;
+  var v = Number(raw);
+  if (!isFinite(v) || isNaN(v) || v < min || v > max) return null;
+  return v;
+}
+
+function defaultItems() {
+  return [
+    { id: 'p1', name: '品牌主视觉设计', qty: 1, rate: 3000 },
+    { id: 'p2', name: '社交媒体配图延展', qty: 4, rate: 300 }
+  ];
+}
+function defaultState() {
+  return {
+    v: 1, client: '某某客户', project: '品牌视觉设计',
+    items: defaultItems(), rush: '1', discount: 0, taxRate: 3, travel: 0, depositPct: 50, validDays: 7, seq: 2
+  };
+}
+function loadLS() {
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+function numOr(v, min, max, dft) {
+  var n = Number(v);
+  if (!isFinite(n) || isNaN(n) || n < min || n > max) return dft;
+  return round2(n);
+}
+function normalize() {
+  if (!ST || typeof ST !== 'object' || ST.v !== 1) { ST = defaultState(); return; }
+  var client = String(ST.client == null ? '' : ST.client).trim();
+  if (!client) client = '某某客户';
+  if (client.length > META_MAX) client = client.slice(0, META_MAX);
+  var project = String(ST.project == null ? '' : ST.project).trim();
+  if (!project) project = '设计服务项目';
+  if (project.length > META_MAX) project = project.slice(0, META_MAX);
+  ST.client = client;
+  ST.project = project;
+
+  var items = [];
+  var arr = Array.isArray(ST.items) ? ST.items : [];
+  arr.forEach(function (it) {
+    if (!it || typeof it !== 'object') return;
+    var name = String(it.name == null ? '' : it.name).trim();
+    if (!name) return;
+    if (name.length > ITEM_NAME_MAX) name = name.slice(0, ITEM_NAME_MAX);
+    var qty = Number(it.qty);
+    if (!isFinite(qty) || isNaN(qty) || qty < 0 || qty > 9999) qty = 1;
+    var rate = Number(it.rate);
+    if (!isFinite(rate) || isNaN(rate) || rate < 0 || rate > 99999) rate = 0;
+    items.push({ id: 'p' + (items.length + 1), name: name, qty: round2(qty), rate: round2(rate) });
+  });
+  if (!items.length) items = defaultItems();
+  ST.items = items;
+  ST.seq = items.length;
+
+  ST.rush = RUSH_OPTS.indexOf(String(ST.rush)) >= 0 ? String(ST.rush) : '1';
+  ST.discount = numOr(ST.discount, 0, 50, 0);
+  ST.taxRate = numOr(ST.taxRate, 0, 30, 3);
+  ST.travel = numOr(ST.travel, 0, 99999, 0);
+  ST.depositPct = numOr(ST.depositPct, 10, 100, 50);
+  var vd = Number(ST.validDays);
+  ST.validDays = (isFinite(vd) && Math.floor(vd) === vd && vd >= 1 && vd <= 90) ? vd : 7;
+  ST.v = 1;
+}
+
+function calcFor(subtotal, st) {
+  var rush = Number(st.rush);
+  if (!isFinite(rush) || rush <= 0) rush = 1;
+  var afterRush = round2(subtotal * rush);
+  var rushFee = round2(afterRush - subtotal);
+  var gross = round2(afterRush + st.travel);
+  var discAmt = round2(gross * st.discount / 100);
+  var net = round2(gross - discAmt);
+  var tax = round2(net * st.taxRate / 100);
+  var total = round2(net + tax);
+  var deposit = round2(total * st.depositPct / 100);
+  var balance = round2(total - deposit);
+  var mid = round2(balance / 2);
+  var tail = round2(balance - mid);
+  return {
+    subtotal: round2(subtotal), rushFee: rushFee, afterRush: afterRush, gross: gross,
+    discAmt: discAmt, net: net, tax: tax, total: total, deposit: deposit, balance: balance, mid: mid, tail: tail
+  };
+}
+
+function compute() {
+  var subtotal = 0, qtySum = 0;
+  ST.items.forEach(function (it) { subtotal += it.qty * it.rate; qtySum += it.qty; });
+  subtotal = round2(subtotal);
+  var c = calcFor(subtotal, ST);
+  c.qtySum = round2(qtySum);
+  c.count = ST.items.length;
+  var rem = round2(100 - ST.depositPct);
+  var p2 = round2(rem / 2);
+  var p3 = round2(rem - p2);
+  c.pct1 = ST.depositPct; c.pct2 = p2; c.pct3 = p3;
+  c.tiers = TIERS.map(function (t) {
+    var sub = round2(subtotal * t.mult);
+    var tc = calcFor(sub, ST);
+    tc.key = t.key; tc.name = t.name; tc.mult = t.mult; tc.desc = t.desc;
+    return tc;
+  });
+  return c;
+}
+
+function lineTotal(it) { return round2(it.qty * it.rate); }
+
+function syncForm() {
+  document.getElementById('cClient').value = ST.client;
+  document.getElementById('cProject').value = ST.project;
+  document.getElementById('fRush').value = ST.rush;
+  document.getElementById('fDiscount').value = String(ST.discount);
+  document.getElementById('fTax').value = String(ST.taxRate);
+  document.getElementById('fTravel').value = String(ST.travel);
+  document.getElementById('fDeposit').value = String(ST.depositPct);
+  document.getElementById('fValid').value = String(ST.validDays);
+}
+
+function renderItems() {
+  var box = document.getElementById('itemsBox');
+  box.innerHTML = ST.items.map(function (it, i) {
+    return '<div class="item-row" data-id="' + it.id + '">' +
+      '<div class="field"><label>工作项 ' + (i + 1) + ' 名称</label><input id="pName_' + it.id + '" type="text" maxlength="24" value="' + esc(it.name) + '" onchange="onItemField(\'' + it.id + '\', \'name\', this)"></div>' +
+      '<div class="field"><label>数量 / 工时</label><input id="pQty_' + it.id + '" type="number" min="0" max="9999" step="0.5" value="' + fmtQty(it.qty) + '" onchange="onItemField(\'' + it.id + '\', \'qty\', this)"></div>' +
+      '<div class="field"><label>单价（元）</label><input id="pRate_' + it.id + '" type="number" min="0" max="99999" step="50" value="' + fmtQty(it.rate) + '" onchange="onItemField(\'' + it.id + '\', \'rate\', this)"></div>' +
+      '<div class="item-line" id="pLine_' + it.id + '">' + money(lineTotal(it)) + '</div>' +
+      '<button class="btn-x" id="btnDelP_' + it.id + '" onclick="delItemRow(\'' + it.id + '\')">删除</button>' +
+      '</div>';
+  }).join('');
+}
+
+function renderAll() {
+  var c = compute();
+  syncForm();
+  renderItems();
+  document.getElementById('heroBig').textContent = money(c.total);
+  document.getElementById('heroSub').textContent = '合计（含税）· 小计 ' + money(c.subtotal) + ' · 税费 ' + money(c.tax);
+  document.getElementById('sideBig').textContent = money(c.deposit);
+  document.getElementById('sideSub').textContent = '定金 ' + fmtPct(ST.depositPct) + '% · 尾款 ' + money(c.balance) + ' 分 2 期';
+  document.getElementById('sideTags').innerHTML =
+    '<span class="tag">📅 有效期 ' + ST.validDays + ' 天</span>' +
+    '<span class="tag">⚡ ' + RUSH_LABEL[ST.rush] + '</span>' +
+    '<span class="tag">🧾 税费 ' + fmtPct(ST.taxRate) + '%</span>';
+  document.getElementById('kSubtotal').textContent = money(c.subtotal);
+  document.getElementById('kSubtotalS').textContent = c.count + ' 个工作项 · 数量/工时合计 ' + fmtQty(c.qtySum);
+  document.getElementById('kExtra').textContent = money(round2(c.rushFee + ST.travel));
+  document.getElementById('kExtraS').textContent = '加急 ×' + ST.rush + ' 加 ' + money(c.rushFee) + ' · 差旅/其他 ' + money(ST.travel);
+  document.getElementById('kTax').textContent = money(c.tax + c.discAmt);
+  document.getElementById('kTaxS').textContent = '折扣 ' + fmtPct(ST.discount) + '% 减 ' + money(c.discAmt) + ' · 税费 ' + fmtPct(ST.taxRate) + '%';
+  document.getElementById('kTotal').textContent = money(c.total);
+  document.getElementById('kTotalS').textContent = '定金 ' + fmtPct(ST.depositPct) + '% ' + money(c.deposit) + ' · 尾款 ' + money(c.balance);
+
+  document.getElementById('rSubtotal').textContent = money(c.subtotal);
+  document.getElementById('rRush').textContent = '+' + money(c.rushFee);
+  document.getElementById('rTravel').textContent = '+' + money(ST.travel);
+  document.getElementById('rDiscount').textContent = '−' + money(c.discAmt);
+  document.getElementById('rNet').textContent = money(c.net);
+  document.getElementById('rTax').textContent = '+' + money(c.tax);
+  document.getElementById('rTotal').textContent = money(c.total);
+
+  function depRow(no, when, pct, amt) {
+    return '<div class="dep-row"><span class="dep-no">' + no + '</span><span class="dep-when">' + when + '</span><span class="dep-pct">' + fmtPct(pct) + '%</span><b class="dep-amt">' + money(amt) + '</b></div>';
+  }
+  document.getElementById('depositBox').innerHTML =
+    depRow('① 定金', '签约即付', c.pct1, c.deposit) +
+    depRow('② 中期款', '初稿确认后', c.pct2, c.mid) +
+    depRow('③ 尾款', '验收交付后', c.pct3, c.tail);
+  document.getElementById('depNote').textContent = '定金到账后启动排期，尾款结清后交付源文件。当前尾款共 ' + money(c.balance) + '，拆为中期款 ' + money(c.mid) + ' + 尾款 ' + money(c.tail) + '。';
+
+  document.getElementById('tierBox').innerHTML = c.tiers.map(function (t) {
+    return '<div class="tier ' + (t.key === 'std' ? 'hi' : '') + '" data-tier="' + t.key + '">' +
+      '<div class="tier-name">' + t.name + '</div>' +
+      '<div class="tier-desc">' + t.desc + '</div>' +
+      '<div class="tier-total" id="tierTotal_' + t.key + '">' + money(t.total) + '</div>' +
+      '<div class="tier-sub" id="tierSub_' + t.key + '">定金 ' + money(t.deposit) + ' · 尾款 ' + money(t.balance) + '</div>' +
+      '<span class="tier-mult">小计 ×' + fmtQty(t.mult) + ' = ' + money(t.subtotal) + '</span>' +
+      '</div>';
+  }).join('');
+
+  document.getElementById('textBox').textContent = buildText(c);
+}
+
+function buildText(c0) {
+  var c = c0 || compute();
+  var L = [];
+  L.push('📄 报价单 · ' + ST.project + '（豆包工作）');
+  L.push('客户：' + ST.client);
+  L.push('项目：' + ST.project);
+  L.push('报价日期：' + dateISO(TODAY) + ' · 有效期 ' + ST.validDays + ' 天');
+  L.push('');
+  L.push('■ 一、工作项明细');
+  ST.items.forEach(function (it, i) {
+    L.push((i + 1) + '. ' + it.name + '：' + fmtQty(it.qty) + ' × ' + money(it.rate) + ' = ' + money(lineTotal(it)));
+  });
+  L.push('—— 项目小计：' + money(c.subtotal));
+  L.push('');
+  L.push('■ 二、调整项');
+  if (c.rushFee > 0) L.push('· 加急（' + RUSH_LABEL[ST.rush] + '）：+' + money(c.rushFee));
+  else L.push('· 加急：无');
+  L.push('· 差旅 / 其他费用：+' + money(ST.travel));
+  L.push('· 折扣 ' + fmtPct(ST.discount) + '%：−' + money(c.discAmt));
+  L.push('· 税前金额：' + money(c.net));
+  L.push('· 税费 ' + fmtPct(ST.taxRate) + '%：+' + money(c.tax));
+  L.push('· 报价总额：' + money(c.total));
+  L.push('');
+  L.push('■ 三、付款节点');
+  L.push('① 定金（签约即付，' + fmtPct(c.pct1) + '%）：' + money(c.deposit));
+  L.push('② 中期款（初稿确认后，' + fmtPct(c.pct2) + '%）：' + money(c.mid));
+  L.push('③ 尾款（验收交付后，' + fmtPct(c.pct3) + '%）：' + money(c.tail));
+  L.push('');
+  L.push('■ 四、说明');
+  L.push('· 本报价自报价日期起 ' + ST.validDays + ' 天内有效，逾期请重新确认。');
+  L.push('· 报价含 2 轮修改，超出部分按工作项另行计费。');
+  L.push('· 定金到账后启动排期；尾款结清后交付全部源文件。');
+  L.push('');
+  L.push('■ 五、三档方案参考');
+  c.tiers.forEach(function (t) {
+    L.push('· ' + t.name + '（' + t.desc + '，小计 ×' + fmtQty(t.mult) + '）：合计 ' + money(t.total) + ' · 定金 ' + money(t.deposit) + ' · 尾款 ' + money(t.balance));
+  });
+  L.push('');
+  L.push('本报价单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function onMeta(key, el) {
+  var v = String(el.value == null ? '' : el.value).trim();
+  var label = key === 'client' ? '客户名称' : '项目名称';
+  if (!v) { toast(label + '不能为空'); syncForm(); return; }
+  if (v.length > META_MAX) { toast(label + '请控制在 ' + META_MAX + ' 个字以内'); syncForm(); return; }
+  ST[key] = v;
+  save();
+  renderAll();
+  toast(label + '已更新为「' + v + '」');
+}
+
+function onItemField(id, field, el) {
+  var idx = -1;
+  for (var i = 0; i < ST.items.length; i++) { if (ST.items[i].id === id) { idx = i; break; } }
+  if (idx < 0) { syncForm(); renderAll(); toast('没找到这个工作项'); return; }
+  var it = ST.items[idx];
+  var raw = String(el.value == null ? '' : el.value);
+  if (field === 'name') {
+    var name = raw.trim();
+    if (!name) { toast('工作项名称不能为空'); renderAll(); return; }
+    if (name.length > ITEM_NAME_MAX) { toast('工作项名称请控制在 ' + ITEM_NAME_MAX + ' 个字以内'); renderAll(); return; }
+    it.name = name;
+  } else if (field === 'qty') {
+    var q = rawNum(raw, 0, 9999);
+    if (q === null) { toast('数量/工时请填 0–9999 之间的数字'); renderAll(); return; }
+    it.qty = round2(q);
+  } else if (field === 'rate') {
+    var r = rawNum(raw, 0, 99999);
+    if (r === null) { toast('单价请填 0–99999 之间的数字（元）'); renderAll(); return; }
+    it.rate = round2(r);
+  }
+  save();
+  renderAll();
+  toast('已更新「' + it.name + '」：小计 ' + money(lineTotal(it)) + ' · 报价总额 ' + money(compute().total));
+}
+
+function addItemRow() {
+  if (ST.items.length >= 30) { toast('最多添加 30 个工作项'); return; }
+  ST.seq = ST.seq + 1;
+  var it = { id: 'p' + ST.seq, name: '新工作项', qty: 1, rate: 0 };
+  ST.items.push(it);
+  save();
+  renderAll();
+  toast('已添加工作项，请填写名称和单价');
+}
+
+function delItemRow(id) {
+  if (ST.items.length <= 1) { toast('至少保留一个工作项'); return; }
+  var idx = -1;
+  for (var i = 0; i < ST.items.length; i++) { if (ST.items[i].id === id) { idx = i; break; } }
+  if (idx < 0) { toast('没找到这个工作项'); return; }
+  var name = ST.items[idx].name;
+  ST.items.splice(idx, 1);
+  save();
+  renderAll();
+  toast('已删除工作项「' + name + '」');
+}
+
+function onAdjust(key, el) {
+  var raw = String(el.value == null ? '' : el.value);
+  if (key === 'rush') {
+    if (RUSH_OPTS.indexOf(raw) < 0) { toast('加急系数只能选 不加急 / 加急 ×1.2 / 特急 ×1.5'); syncForm(); return; }
+    ST.rush = raw;
+    save(); renderAll();
+    var c0 = compute();
+    toast('加急系数已设为 ' + RUSH_LABEL[raw] + ' · 加急费用 ' + money(c0.rushFee));
+    return;
+  }
+  if (key === 'validDays') {
+    var vd = rawNum(raw, 1, 90);
+    if (vd === null || Math.floor(vd) !== vd) { toast('报价有效期请填 1–90 之间的整数（天）'); syncForm(); return; }
+    ST.validDays = vd;
+    save(); renderAll();
+    toast('报价有效期已设为 ' + vd + ' 天');
+    return;
+  }
+  var lim = LIMITS[key];
+  if (!lim) { syncForm(); return; }
+  if (raw === '' && (key === 'discount' || key === 'taxRate' || key === 'travel')) raw = '0';
+  var v = rawNum(raw, lim[0], lim[1]);
+  if (v === null) {
+    if (key === 'discount') toast('折扣请填 0–50 之间的数字（%）');
+    else if (key === 'taxRate') toast('税率请填 0–30 之间的数字（%）');
+    else if (key === 'travel') toast('差旅/其他费用请填 0–99999 之间的数字（元）');
+    else if (key === 'depositPct') toast('定金比例请填 10–100 之间的数字（%）');
+    syncForm();
+    return;
+  }
+  ST[key] = round2(v);
+  save(); renderAll();
+  var c = compute();
+  if (key === 'discount') toast('折扣已设为 ' + fmtPct(ST.discount) + '% · 优惠 ' + money(c.discAmt));
+  else if (key === 'taxRate') toast('税率已设为 ' + fmtPct(ST.taxRate) + '% · 税费 ' + money(c.tax));
+  else if (key === 'travel') toast('差旅/其他费用已设为 ' + money(ST.travel));
+  else if (key === 'depositPct') toast('定金比例已设为 ' + fmtPct(ST.depositPct) + '% · 定金 ' + money(c.deposit));
+}
+
+function fillDemo() {
+  ST = {
+    v: 1, client: '青柠茶饮品牌部', project: '新品上市视觉全案',
+    items: [
+      { id: 'p1', name: '品牌主视觉 KV 设计', qty: 1, rate: 6000 },
+      { id: 'p2', name: '外卖平台店铺装修图', qty: 6, rate: 450 },
+      { id: 'p3', name: '短视频封面模板', qty: 8, rate: 180 },
+      { id: 'p4', name: '项目加急沟通与交付', qty: 3, rate: 500 }
+    ],
+    rush: '1.2', discount: 5, taxRate: 3, travel: 800, depositPct: 40, validDays: 10, seq: 4
+  };
+  save();
+  renderAll();
+  toast('已填充示例报价：青柠茶饮品牌部 · 4 项 · 合计 ¥14,450.49 · 定金 40% ¥5,780.2');
+}
+
+function resetAll() {
+  ST = defaultState();
+  save();
+  renderAll();
+  toast('已恢复默认报价：2 项 · 合计 ¥4,326 · 定金 50% ¥2,163');
+}
+
+function copyText(text, okMsg) {
+  if (!text) return;
+  var settled = false;
+  function done(ok) {
+    if (settled) return;
+    settled = true;
+    toast(ok ? okMsg : '复制失败，请改用「导出报价单 txt」');
+  }
+  function fallback() {
+    if (settled) return;
+    var ok = false;
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    done(ok);
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
+      setTimeout(function () { if (!settled) fallback(); }, 600);
+    } else {
+      fallback();
+    }
+  } catch (e) {
+    fallback();
+  }
+}
+
+function copyReport() {
+  copyText(buildText(), '报价单文案已复制 ✓ 可直接发给客户');
+}
+
+function downloadReport() {
+  var text = buildText();
+  var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '报价单_' + ST.client + '_' + TODAY + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 800);
+  toast('已导出报价单 txt（' + money(compute().total) + '）');
+}
+
+function init() {
+  TODAY = todayStr();
+  ST = loadLS();
+  normalize();
+  save();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
