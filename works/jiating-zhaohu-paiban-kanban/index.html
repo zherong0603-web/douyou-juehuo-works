@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家庭照护排班看板 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--brand:#1E40AF;--deep:#1E3A8A;--bg:#EFF6FF;--card:#FFFFFF;--line:#DBEAFE;--ink:#1E293B;--muted:#64748B;--ok:#15803D;--warn:#B45309;--bad:#B91C1C}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding:16px 12px 40px}
+.wrap{max-width:980px;margin:0 auto}
+.hero{background:linear-gradient(135deg,#1E3A8A 0%,#1E40AF 60%,#2563EB 100%);color:#fff;border-radius:20px;padding:22px 22px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 28px rgba(30,58,138,.25)}
+.hero-main{flex:1;min-width:240px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:999px;font-size:12px;letter-spacing:.5px;margin-bottom:8px}
+.hero h1{font-size:24px;line-height:1.3;letter-spacing:.3px}
+.hero-sub{font-size:13px;opacity:.92;margin-top:6px}
+.hook{font-size:13px;opacity:.88;margin-top:8px;max-width:560px}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{display:block}
+.ring-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.ring-t b{font-size:28px;line-height:1.1}
+.ring-t span{font-size:11px;opacity:.85}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px}
+.kpi span{display:block;font-size:12px;color:var(--muted)}
+.kpi b{display:block;font-size:19px;color:var(--deep);margin:2px 0 1px;line-height:1.3;word-break:break-all}
+.kpi em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.alert{margin-top:14px;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font-size:14px;border:1px solid}
+.alert .ic{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff}
+.alert.ok{background:#F0FDF4;border-color:#BBF7D0;color:#166534}.alert.ok .ic{background:var(--ok)}
+.alert.warn{background:#FFFBEB;border-color:#FDE68A;color:#92400E}.alert.warn .ic{background:#D97706}
+.alert.bad{background:#FEF2F2;border-color:#FECACA;color:#991B1B}.alert.bad .ic{background:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px;box-shadow:0 2px 8px rgba(30,64,175,.04)}
+.card h2{font-size:17px;color:var(--deep);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 small{font-weight:400;font-size:12px;color:var(--muted)}
+.card h3{font-size:14px;color:var(--deep);margin:14px 0 6px}
+.weekbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.weekbar b{font-size:14px;color:var(--deep)}
+.pat{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:13px;color:var(--muted)}
+.pat input{width:96px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:13px;font-family:inherit;background:#F8FAFF}
+button{font-family:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:#F8FAFF;color:var(--deep);border-radius:10px;padding:6px 11px;font-size:13px}
+.btn:hover{background:#EFF6FF}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{background:#1D4ED8}
+.btn.dark{background:var(--deep);border-color:var(--deep);color:#fff}
+.grid{display:grid;grid-template-columns:76px repeat(7,minmax(0,1fr));gap:6px;margin-top:12px;min-width:0}
+.gh{display:none}
+.dh{background:#F8FAFF;border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:12px;color:var(--deep)}
+.dh b{display:block;font-size:13px}
+.dh span{display:block;font-size:10px;color:var(--muted)}
+.dh.today{background:#1E40AF;border-color:#1E40AF;color:#fff}
+.dh.today span{color:#DBEAFE}
+.sh{background:#F8FAFF;border:1px solid var(--line);border-radius:10px;padding:5px 6px;font-size:12px;color:var(--deep);display:flex;flex-direction:column;justify-content:center}
+.sh b{font-size:13px}
+.sh span{font-size:10px;color:var(--muted)}
+.slot{border:1px solid var(--line);border-left:4px solid #93C5FD;background:#fff;border-radius:10px;padding:6px 4px;text-align:left;min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:1px;overflow:hidden}
+.slot:hover{background:#F8FAFF}
+.slot b{font-size:12px;color:var(--deep);line-height:1.25;word-break:break-all}
+.slot span{font-size:9px;color:var(--muted);line-height:1.25}
+.slot.helper{background:#F8FAFF}
+.slot.today{box-shadow:inset 0 0 0 2px #1E40AF}
+.slot.empty{border:1px dashed #93C5FD;border-left:1px dashed #93C5FD;background:#F8FAFF;color:var(--muted)}
+.slot.empty b{color:#B45309;font-weight:600}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.bar-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}
+.bar-row .bn{width:118px;flex:none;display:flex;align-items:center;gap:5px;color:var(--deep);white-space:nowrap;overflow:hidden}
+.bar-row .bn i{width:9px;height:9px;border-radius:50%;flex:none}
+.bar-row .bn em{font-style:normal;font-size:10px;color:var(--muted)}
+.bar{flex:1;height:10px;background:#EFF6FF;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px}
+.bar-row .bv{width:44px;text-align:right;font-size:12px;color:var(--muted);flex:none}
+.muted{color:var(--muted);font-size:13px}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.cg{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;margin-top:7px;flex-wrap:wrap;background:#FDFEFF}
+.cg-n{font-weight:600;color:var(--deep);font-size:14px}
+.tag{font-size:11px;background:#DBEAFE;color:#1E40AF;border-radius:999px;padding:2px 8px}
+.tag.helper{background:#FEF3C7;color:#92400E}
+.wt{margin-left:auto;display:flex;gap:4px}
+.mini{border:1px solid var(--line);background:#fff;color:var(--deep);border-radius:8px;padding:2px 8px;font-size:12px;line-height:1.5}
+.mini.del{color:#B91C1C;border-color:#FECACA;background:#FEF2F2}
+.mini:hover{background:#EFF6FF}
+form.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+input[type=text],input[type=number],input[type=date],select{border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13px;font-family:inherit;background:#F8FAFF;color:var(--ink)}
+input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,select:focus{outline:2px solid #BFDBFE;border-color:#93C5FD}
+.row input[type=text]{flex:1;min-width:130px}
+.row input[type=number]{width:100px}
+.row input[type=date]{width:138px}
+.exp{display:flex;align-items:center;gap:9px;padding:9px 4px;border-bottom:1px dashed var(--line);font-size:13px}
+.exp:last-child{border-bottom:none}
+.eic{width:30px;height:30px;border-radius:9px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
+.eb{flex:1;min-width:0}
+.eb b{display:block;color:var(--deep);font-size:14px;word-break:break-all}
+.eb em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.ea{color:#1E3A8A;font-size:14px;white-space:nowrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#F8FAFF;border:1px solid var(--line);border-radius:11px;padding:6px 10px;font-size:12px;display:flex;flex-direction:column;min-width:98px}
+.chip span{color:var(--muted)}
+.chip b{color:var(--deep);font-size:14px}
+.chip.zero{opacity:.5}
+.srow{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.25fr;gap:6px;padding:8px 6px;font-size:13px;border-bottom:1px dashed var(--line);align-items:center}
+.srow:last-child{border-bottom:none}
+.srow.shead{font-size:12px;color:var(--muted);font-weight:600}
+.srow b{color:var(--deep)}
+.srow em{font-style:normal;font-size:11px;color:var(--muted);margin-left:5px}
+.srow .pos{color:var(--ok);font-weight:600}
+.srow .neg{color:var(--bad);font-weight:600}
+.srow .zero{color:var(--muted)}
+.task{display:flex;align-items:center;gap:9px;padding:8px 4px;border-bottom:1px dashed var(--line);font-size:13px}
+.task:last-child{border-bottom:none}
+.tbox{width:22px;height:22px;border-radius:7px;border:1.5px solid #93C5FD;background:#fff;color:#fff;font-size:13px;line-height:1;flex:none;display:flex;align-items:center;justify-content:center;padding:0}
+.tbox.on{background:var(--ok);border-color:var(--ok)}
+.tb{flex:1;min-width:0}
+.tb b{display:block;color:var(--deep);font-size:14px;font-weight:500;word-break:break-all}
+.tb em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.task.done .tb b{text-decoration:line-through;color:var(--muted)}
+.task.late{background:#FEF2F2;border-radius:9px;padding-left:8px}
+.task.late .tb em{color:#B91C1C;font-weight:600}
+pre#reportPre{background:#F8FAFF;border:1px solid var(--line);border-radius:12px;padding:14px;font-family:inherit;font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:#1E293B;margin-top:10px;max-height:520px;overflow:auto}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+footer{text-align:center;font-size:12px;color:var(--muted);margin-top:22px;line-height:1.9}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1E3A8A;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;max-width:88vw;opacity:0;pointer-events:none;box-shadow:0 8px 22px rgba(15,23,42,.28);z-index:50;line-height:1.5}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-main">
+      <span class="badge">豆包工作 · 豆有绝活投稿作品</span>
+      <h1>家庭照护排班看板</h1>
+      <div class="hero-sub" id="heroSub">加载中…</div>
+      <div class="hook">老人出院后谁来陪、谁送饭、谁陪复诊？把一周七天分成早、午、晚三个班次，点格子就能排人；再把买菜、护工、医药等照护开销按份数一分，谁该补钱一目了然。</div>
+    </div>
+    <div class="ring">
+      <svg width="132" height="132" viewBox="0 0 132 132">
+        <circle cx="66" cy="66" r="54" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="12"></circle>
+        <circle id="heroRing" cx="66" cy="66" r="54" fill="none" stroke="#FDE68A" stroke-width="12" stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="339.29" transform="rotate(-90 66 66)"></circle>
+      </svg>
+      <div class="ring-t"><b id="heroPct">0%</b><span>本周排班率</span></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><span>本周已排班次</span><b id="kFill">0/21</b><em id="kFillS">还缺 21 班</em></div>
+    <div class="kpi"><span>今天值班</span><b id="kToday">—</b><em id="kTodayS">—</em></div>
+    <div class="kpi"><span>排班最多的人</span><b id="kBusy">—</b><em id="kBusyS">还没有排班</em></div>
+    <div class="kpi"><span>本周照护开销</span><b id="kExp">¥0.00</b><em id="kExpS">0 笔照护开销</em></div>
+    <div class="kpi"><span>待办与复诊</span><b id="kTask">0 项待办</b><em id="kTaskS">暂无逾期</em></div>
+  </div>
+
+  <div class="alert warn" id="alertBox"><span class="ic" id="alertIc">!</span><span id="alertText"></span></div>
+
+  <div class="card">
+    <h2>🗓️ 一周排班板 <small>点格子循环切换照护人：轮到谁、谁没排，一眼看清</small></h2>
+    <div class="weekbar">
+      <button type="button" class="btn" id="btnPrevW">‹ 上一周</button>
+      <b id="weekLabel">—</b>
+      <button type="button" class="btn" id="btnNextW">下一周 ›</button>
+      <button type="button" class="btn" id="btnThisWeek">回到本周</button>
+      <label class="pat">照护对象 <input type="text" id="fPatient" maxlength="12" placeholder="如：爷爷"></label>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i style="background:#fff;border:1px dashed #93C5FD"></i>缺人：点一下就能排</span>
+      <span><i style="background:#EFF6FF;border:1px solid #93C5FD"></i>护工班次</span>
+      <span><i style="background:#1E40AF"></i>今天所在列有蓝色描边</span>
+      <span>三班：早班 06:00-12:00 · 午班 12:00-18:00 · 晚班 18:00-22:00</span>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3>👥 谁排了几班 <small style="font-weight:400;color:var(--muted)">（按已排班次统计）</small></h3>
+        <div id="statBars"></div>
+        <p class="note" id="statNote"></p>
+      </div>
+      <div>
+        <h3>🧑‍🤝‍🧑 照护人管理 <small style="font-weight:400;color:var(--muted)">（家人按份数分摊开销，护工不分摊）</small></h3>
+        <div id="cgList"></div>
+        <form class="row" id="cgForm" onsubmit="return false">
+          <input type="text" id="fCgName" maxlength="10" placeholder="称呼，如：大姐 / 护工王阿姨">
+          <select id="fCgType"><option value="family">家人（参与分摊）</option><option value="helper">护工（不参与分摊）</option></select>
+          <button type="button" class="btn pri" id="btnAddCg">＋ 添加照护人</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>💰 照护开销与分摊 <small>谁垫了钱、谁该出多少，按家人的分摊份数自动算</small></h2>
+    <form class="row" id="expForm" onsubmit="return false">
+      <input type="text" id="fExpTitle" maxlength="30" placeholder="开销名称，如：一周买菜 / 护工工资">
+      <select id="fExpCat"><option value="meal">🥬 买菜做饭</option><option value="helper">🩺 护工费用</option><option value="med">💊 医药护理</option><option value="traffic">🚗 交通出行</option><option value="other">🧾 其他</option></select>
+      <input type="number" id="fExpAmt" min="0" step="0.01" placeholder="金额 ¥">
+      <select id="fExpPayer"></select>
+      <button type="button" class="btn pri" id="btnAddExp">＋ 记一笔</button>
+    </form>
+    <div class="chips" id="catSum"></div>
+    <div class="two">
+      <div>
+        <h3>开销明细 <small style="font-weight:400;color:var(--muted)">合计 <b id="feeTotal">¥0.00</b></small></h3>
+        <p class="note" id="feeTotalS" style="margin-top:0"></p>
+        <div id="expList"></div>
+      </div>
+      <div>
+        <h3>家人分摊结算 <small style="font-weight:400;color:var(--muted)">（正数=别人还欠他，负数=他还需补）</small></h3>
+        <div id="settleList"></div>
+        <p class="note">说明：护工费用也由家人按份数共同承担；垫付人可以是护工也可以不开销分摊。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📌 待办与复诊提醒 <small>复诊、拿药、护理事项，逾期会标红</small></h2>
+    <form class="row" id="taskForm" onsubmit="return false">
+      <input type="text" id="fTaskText" maxlength="40" placeholder="要办的事，如：心内科复诊（带病历）">
+      <input type="date" id="fTaskDate">
+      <button type="button" class="btn pri" id="btnAddTask">＋ 添加待办</button>
+    </form>
+    <div id="taskList" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>📋 本周照护周报 <small>复制发家庭群，或导出 txt 存档</small></h2>
+    <pre id="reportPre"></pre>
+    <div class="acts">
+      <button type="button" class="btn pri" id="btnCopy">复制周报</button>
+      <button type="button" class="btn" id="btnExport">导出周报 txt</button>
+      <button type="button" class="btn dark" id="btnDemo">填充示例</button>
+      <button type="button" class="btn" id="btnReset">清空重置</button>
+    </div>
+  </div>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品<br>数据只保存在你的浏览器本地（localStorage），换设备不会同步</footer>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS = 'w196_jiating_zhaohu_paiban_kanban_v1';
+var SHIFTS = [
+  {k:0, name:'早班', time:'06:00-12:00', d:'早餐·服药·陪护'},
+  {k:1, name:'午班', time:'12:00-18:00', d:'午餐·午休·康复'},
+  {k:2, name:'晚班', time:'18:00-22:00', d:'晚餐·洗漱·睡前药'}
+];
+var DAYN = ['周一','周二','周三','周四','周五','周六','周日'];
+var CATKEYS = ['meal','helper','med','traffic','other'];
+var CATS = {
+  meal:{n:'买菜做饭', ic:'🥬'},
+  helper:{n:'护工费用', ic:'🩺'},
+  med:{n:'医药护理', ic:'💊'},
+  traffic:{n:'交通出行', ic:'🚗'},
+  other:{n:'其他', ic:'🧾'}
+};
+var CGC = ['#1E40AF','#0D9488','#B45309','#7C3AED','#BE123C','#4D7C0F','#0369A1','#9333EA'];
+var ST = null, tt = null;
+
+function q(id){ return document.getElementById(id); }
+function pad(n){ return n<10 ? '0'+n : ''+n; }
+function d2(s){ var p = String(s).split('-'); return new Date(Date.UTC(+p[0], (+p[1])-1, +p[2])); }
+function isoOf(d){ return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); }
+function addD(s, n){ var d = d2(s); d.setUTCDate(d.getUTCDate()+n); return isoOf(d); }
+function dow(s){ return (d2(s).getUTCDay()+6)%7; }
+function mondayOf(s){ return addD(s, -dow(s)); }
+function todayStr(){ var n = new Date(); return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate()); }
+function fmd(s){ return String(s).slice(5); }
+function round2(n){ var sg = n<0 ? -1 : 1; return Math.round((n + sg*Math.abs(n)*Number.EPSILON)*100)/100; }
+function fmtN(n){ return (Math.round((+n||0)*100)/100).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg){ var t = q('toastBox'); t.textContent = msg; t.className = 'toast show'; if(tt) clearTimeout(tt); tt = setTimeout(function(){ t.className = 'toast'; }, 2800); }
+function isDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s||'')); }
+
+function defState(){
+  var t = todayStr();
+  return {
+    v:1, patient:'', weekStart: mondayOf(t),
+    caregivers:[
+      {id:'g1', name:'大姐', type:'family', weight:1},
+      {id:'g2', name:'二弟', type:'family', weight:1},
+      {id:'g3', name:'小妹', type:'family', weight:1}
+    ],
+    shifts:{}, tasks:[], expenses:[]
+  };
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(LS);
+    if(raw){
+      var o = JSON.parse(raw);
+      if(o && o.v===1 && Array.isArray(o.caregivers) && o.shifts && Array.isArray(o.tasks) && Array.isArray(o.expenses)){
+        ST = o;
+        ST.patient = String(ST.patient||'');
+        ST.weekStart = mondayOf(isDate(ST.weekStart) ? ST.weekStart : todayStr());
+        return;
+      }
+    }
+  }catch(e){}
+  ST = defState();
+}
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(ST)); }catch(e){} }
+function cgById(id){ if(!id) return null; for(var i=0;i<ST.caregivers.length;i++){ if(ST.caregivers[i].id===id) return ST.caregivers[i]; } return null; }
+function cgIndex(id){ for(var i=0;i<ST.caregivers.length;i++){ if(ST.caregivers[i].id===id) return i; } return -1; }
+function nextId(pre){
+  var mx = 0;
+  ST.caregivers.forEach(function(c){ if(c.id && c.id.charAt(0)===pre){ var n = parseInt(c.id.slice(1),10); if(n>mx) mx = n; } });
+  ST.expenses.forEach(function(e){ if(e.id && e.id.charAt(0)===pre){ var n = parseInt(e.id.slice(1),10); if(n>mx) mx = n; } });
+  ST.tasks.forEach(function(k){ if(k.id && k.id.charAt(0)===pre){ var n = parseInt(k.id.slice(1),10); if(n>mx) mx = n; } });
+  return pre + (mx+1);
+}
+function colorOf(cg){ var i = cgIndex(cg.id); return CGC[(i<0?0:i) % CGC.length]; }
+
+function renderWeek(){
+  var ws = ST.weekStart, t = todayStr(), dates = [], i, k;
+  for(i=0;i<7;i++) dates.push(addD(ws, i));
+  q('weekLabel').textContent = fmd(ws) + '（周一）— ' + fmd(dates[6]) + '（周日）';
+  var html = '<div class="gh"></div>';
+  for(i=0;i<7;i++){
+    html += '<div class="dh' + (dates[i]===t ? ' today' : '') + '"><b>' + DAYN[i] + '</b><span>' + fmd(dates[i]) + (dates[i]===t ? ' · 今天' : '') + '</span></div>';
+  }
+  for(k=0;k<3;k++){
+    html += '<div class="sh"><b>' + SHIFTS[k].name + '</b><span>' + SHIFTS[k].time + '</span></div>';
+    for(i=0;i<7;i++){
+      var key = dates[i] + '|' + k, cid = ST.shifts[key] || '', cg = cgById(cid);
+      var tcls = dates[i]===t ? ' today' : '';
+      if(cg && cid){
+        html += '<button type="button" class="slot' + (cg.type==='helper' ? ' helper' : '') + tcls + '" data-slot="' + key + '" style="border-left-color:' + colorOf(cg) + '"><b>' + esc(cg.name) + '</b><span>' + SHIFTS[k].name + ' · ' + SHIFTS[k].d + '</span></button>';
+      }else{
+        html += '<button type="button" class="slot empty' + tcls + '" data-slot="' + key + '"><b>＋ 缺人</b><span>点此排班</span></button>';
+      }
+    }
+  }
+  q('grid').innerHTML = html;
+}
+
+function renderCg(){
+  var html = '';
+  ST.caregivers.forEach(function(cg){
+    var isF = cg.type === 'family';
+    html += '<div class="cg" data-cg="' + cg.id + '"><span class="cg-n" style="border-left:4px solid ' + colorOf(cg) + ';padding-left:6px">' + esc(cg.name) + '</span><span class="tag' + (isF ? '' : ' helper') + '">' + (isF ? ('家人 · 分摊 ' + cg.weight + ' 份') : '护工 · 不参与分摊') + '</span>';
+    if(isF){
+      html += '<span class="wt"><button type="button" class="mini" data-wdec="' + cg.id + '">− 份数</button><button type="button" class="mini" data-winc="' + cg.id + '">＋ 份数</button></span>';
+    }else{
+      html += '<span class="wt"></span>';
+    }
+    html += '<button type="button" class="mini del" data-cg-del="' + cg.id + '">删除</button></div>';
+  });
+  q('cgList').innerHTML = html || '<p class="muted">还没有照护人，在下面添加。</p>';
+  var sel = q('fExpPayer'), cur = sel.value, opts = '';
+  ST.caregivers.forEach(function(cg){ opts += '<option value="' + cg.id + '">' + esc(cg.name) + (cg.type==='helper' ? '（护工）' : '') + '</option>'; });
+  sel.innerHTML = opts || '<option value="">先添加照护人</option>';
+  if(cur && cgById(cur)) sel.value = cur;
+}
+
+function countShifts(){
+  var cnt = {}, filled = 0, i, k;
+  for(i=0;i<7;i++){
+    var dt = addD(ST.weekStart, i);
+    for(k=0;k<3;k++){
+      var cid = ST.shifts[dt + '|' + k];
+      if(cid && cgById(cid)){ filled++; cnt[cid] = (cnt[cid]||0) + 1; }
+    }
+  }
+  return {cnt:cnt, filled:filled};
+}
+
+function renderStats(){
+  var c = countShifts(), filled = c.filled, cnt = c.cnt, top = null, topN = 0, html = '';
+  ST.caregivers.forEach(function(cg){
+    var n = cnt[cg.id] || 0;
+    if(n > topN){ topN = n; top = cg; }
+    var pct = filled ? Math.round(n/filled*100) : 0;
+    html += '<div class="bar-row"><span class="bn"><i style="background:' + colorOf(cg) + '"></i>' + esc(cg.name) + '<em>' + (cg.type==='helper' ? '护工' : '家人') + '</em></span><div class="bar"><div class="bar-fill" data-bar="' + cg.id + '" style="width:' + pct + '%;background:' + colorOf(cg) + '"></div></div><span class="bv">' + n + ' 班</span></div>';
+  });
+  q('statBars').innerHTML = html || '<p class="muted">还没有照护人。</p>';
+  q('statNote').textContent = filled ? ('已排 ' + filled + ' / 21 班' + (top ? ('，排得最多的是 ' + top.name + '（' + topN + ' 班）') : '')) : '本周还没排班，先点上面的格子安排人。';
+  return {filled:filled, cnt:cnt, top:top, topN:topN};
+}
+
+function computeMoney(){
+  var fam = ST.caregivers.filter(function(c){ return c.type === 'family'; });
+  var tw = 0, total = 0, catTot = {}, paid = {}, i;
+  fam.forEach(function(c){ tw += (c.weight||1); });
+  ST.caregivers.forEach(function(c){ paid[c.id] = 0; });
+  ST.expenses.forEach(function(e){
+    var a = +e.amount || 0;
+    total += a;
+    if(!paid.hasOwnProperty(e.payer)) paid[e.payer] = 0;
+    paid[e.payer] += a;
+    catTot[e.cat] = (catTot[e.cat]||0) + a;
+  });
+  total = round2(total);
+  var rows = [], sumShare = 0;
+  fam.forEach(function(c, idx){
+    var w = c.weight || 1;
+    var share = (idx === fam.length-1) ? round2(total - sumShare) : round2(tw ? total*w/tw : 0);
+    sumShare = round2(sumShare + share);
+    var p = round2(paid[c.id] || 0);
+    rows.push({cg:c, weight:w, paid:p, share:share, net: round2(p - share)});
+  });
+  return {fam:fam, tw:tw, total:total, rows:rows, catTot:catTot, n:ST.expenses.length};
+}
+
+function renderExp(){
+  var m = computeMoney(), i;
+  q('feeTotal').textContent = '¥' + fmtN(m.total);
+  q('feeTotalS').textContent = m.n + ' 笔开销' + (m.fam.length ? ('，由 ' + m.fam.length + ' 位家人按 ' + m.tw + ' 份分摊') : '');
+  var cs = '';
+  CATKEYS.forEach(function(k){
+    cs += '<div class="chip' + (m.catTot[k] ? '' : ' zero') + '"><span>' + CATS[k].ic + ' ' + CATS[k].n + '</span><b>¥' + fmtN(m.catTot[k]||0) + '</b></div>';
+  });
+  q('catSum').innerHTML = cs;
+  var list = '';
+  ST.expenses.forEach(function(e){
+    var p = cgById(e.payer), cat = CATS[e.cat] || CATS.other;
+    list += '<div class="exp" data-exp="' + e.id + '"><span class="eic">' + cat.ic + '</span><span class="eb"><b>' + esc(e.title) + '</b><em>' + e.date + ' · ' + cat.n + ' · ' + (p ? esc(p.name) : '未知') + ' 垫付</em></span><b class="ea">¥' + fmtN(e.amount) + '</b><button type="button" class="mini del" data-exp-del="' + e.id + '">删</button></div>';
+  });
+  q('expList').innerHTML = list || '<p class="muted">还没有开销记录，在上面记一笔。</p>';
+  var sl = '';
+  if(!m.fam.length){
+    sl = '<p class="muted">还没有家人照护人，无法分摊。</p>';
+  }else{
+    sl = '<div class="srow shead"><span>家人</span><span>垫付</span><span>应分摊</span><span>净结余</span></div>';
+    m.rows.forEach(function(r){
+      var n = r.net, tx;
+      if(n > 0.004){ tx = '<span class="pos">应收 ¥' + fmtN(n) + '</span>'; }
+      else if(n < -0.004){ tx = '<span class="neg">应补 ¥' + fmtN(-n) + '</span>'; }
+      else{ tx = '<span class="zero">已结清</span>'; }
+      sl += '<div class="srow" data-settle="' + r.cg.id + '"><span><b>' + esc(r.cg.name) + '</b><em>' + r.weight + ' 份</em></span><span>¥' + fmtN(r.paid) + '</span><span>¥' + fmtN(r.share) + '</span><span>' + tx + '</span></div>';
+    });
+  }
+  q('settleList').innerHTML = sl;
+  return m;
+}
+
+function taskInfo(k){
+  var t = todayStr();
+  if(k.done) return {d:'已完成', late:false};
+  if(k.date < t){ var n = Math.round((d2(t) - d2(k.date))/86400000); return {d:'已逾期 ' + n + ' 天', late:true}; }
+  if(k.date === t) return {d:'今天', late:false};
+  var n2 = Math.round((d2(k.date) - d2(t))/86400000);
+  return {d:'还有 ' + n2 + ' 天', late:false};
+}
+
+function renderTasks(){
+  var und = 0, od = 0, html = '';
+  ST.tasks.slice().sort(function(a,b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); }).forEach(function(k){
+    var inf = taskInfo(k);
+    if(!k.done) und++;
+    if(inf.late) od++;
+    html += '<div class="task' + (k.done ? ' done' : '') + (inf.late ? ' late' : '') + '" data-task="' + k.id + '"><button type="button" class="tbox' + (k.done ? ' on' : '') + '" data-task-tog="' + k.id + '">' + (k.done ? '✓' : '') + '</button><span class="tb"><b>' + esc(k.text) + '</b><em>' + k.date + ' · ' + inf.d + '</em></span><button type="button" class="mini del" data-task-del="' + k.id + '">删</button></div>';
+  });
+  q('taskList').innerHTML = html || '<p class="muted">还没有待办，添加复诊、拿药、护理等事项。</p>';
+  return {und:und, od:od};
+}
+
+function missingList(){
+  var ks = [];
+  for(var i=0;i<7;i++){
+    var dt = addD(ST.weekStart, i);
+    for(var k=0;k<3;k++){
+      var key = dt + '|' + k;
+      if(!ST.shifts[key] || !cgById(ST.shifts[key])) ks.push(DAYN[i] + SHIFTS[k].name);
+    }
+  }
+  return ks;
+}
+
+function calcAlert(st, m, tk){
+  var t = todayStr(), missing = 21 - st.filled, who = ST.patient || '老人';
+  if(!ST.caregivers.length) return ['warn', '!', '先添加照护人（家人或护工），再点格子开始排班。'];
+  if(tk.od > 0){
+    var ods = ST.tasks.filter(function(k){ return !k.done && k.date < t; }).sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+    var s = '有 ' + tk.od + ' 项照护事项已逾期：' + ods[0].text + '（' + fmd(ods[0].date) + '）';
+    if(missing > 0){ s += '；本周还缺 ' + missing + ' 个班次没排人，记得尽快补上。'; }
+    else{ s += '，记得尽快处理。'; }
+    return ['bad', '⚠', s];
+  }
+  if(missing > 0){
+    var ks = missingList();
+    return ['warn', '!', '本周还有 ' + missing + ' 个班次没排人：' + ks.slice(0,5).join('、') + (ks.length > 5 ? ' 等' : '') + '。点对应格子安排照护人，别让 ' + who + ' 那天没人管。'];
+  }
+  var settle = '';
+  if(m.rows.length){
+    var worst = m.rows.slice().sort(function(a,b){ return a.net - b.net; })[0];
+    var best = m.rows.slice().sort(function(a,b){ return b.net - a.net; })[0];
+    if(worst.net < -0.004 && best.net > 0.004) settle = '；' + worst.cg.name + ' 还需补 ¥' + fmtN(-worst.net) + ' 给 ' + best.cg.name;
+  }
+  return ['ok', '✓', '本周 21 个班次已排满，无逾期事项。' + (st.top ? ('排班最多的是 ' + st.top.name + '（' + st.topN + ' 班）') : '') + '；本周照护开销 ¥' + fmtN(m.total) + settle + '。'];
+}
+
+function buildReport(st, m, tk){
+  var ws = ST.weekStart, L = [], i, k;
+  L.push('🏠 家庭照护周报（豆包工作）');
+  L.push('');
+  L.push('【照护对象】' + (ST.patient || '（未填）'));
+  L.push('【统计周期】' + ws + '（周一）至 ' + addD(ws, 6) + '（周日）');
+  L.push('');
+  L.push('【本周排班】已排 ' + st.filled + ' / 21 班，缺 ' + (21 - st.filled) + ' 班');
+  for(i=0;i<7;i++){
+    var dt = addD(ws, i), arr = [];
+    for(k=0;k<3;k++){
+      var c = cgById(ST.shifts[dt + '|' + k] || '');
+      arr.push(SHIFTS[k].name + ' ' + (c ? c.name : '缺人'));
+    }
+    L.push(DAYN[i] + ' ' + fmd(dt) + '：' + arr.join(' / '));
+  }
+  L.push('');
+  L.push('【照护人分工】');
+  if(ST.caregivers.length){
+    ST.caregivers.forEach(function(cg){
+      var n = st.cnt[cg.id] || 0;
+      L.push('- ' + cg.name + '（' + (cg.type==='helper' ? '护工' : ('家人·分摊 ' + cg.weight + ' 份')) + '）：' + n + ' 班' + (st.filled ? ('（' + Math.round(n/st.filled*100) + '%）') : ''));
+    });
+  }else{ L.push('- （暂无照护人）'); }
+  L.push('');
+  L.push('【照护开销】合计 ¥' + fmtN(m.total) + '，共 ' + m.n + ' 笔');
+  CATKEYS.forEach(function(kk){ if(m.catTot[kk]) L.push('- ' + CATS[kk].n + '：¥' + fmtN(m.catTot[kk])); });
+  ST.expenses.forEach(function(e){
+    var p = cgById(e.payer);
+    L.push('  · ' + e.date + ' [' + ((CATS[e.cat] || CATS.other).n) + '] ' + e.title + ' ¥' + fmtN(e.amount) + '（' + (p ? p.name : '未知') + ' 垫付）');
+  });
+  L.push('');
+  L.push('【分摊结算】按家人分摊份数');
+  if(m.rows.length){
+    m.rows.forEach(function(r){
+      var s = r.net > 0.004 ? ('应收 ¥' + fmtN(r.net)) : (r.net < -0.004 ? ('应补 ¥' + fmtN(-r.net)) : '已结清');
+      L.push('- ' + r.cg.name + '（' + r.weight + ' 份）：垫付 ¥' + fmtN(r.paid) + ' · 应分摊 ¥' + fmtN(r.share) + ' · 净结余 ' + s);
+    });
+  }else{ L.push('- （暂无家人照护人，无法分摊）'); }
+  L.push('');
+  L.push('【待办与复诊】' + (ST.tasks.length ? ('未完成 ' + tk.und + ' 项，逾期 ' + tk.od + ' 项') : '暂无'));
+  ST.tasks.slice().sort(function(a,b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); }).forEach(function(x){
+    var tg = x.done ? '已完成' : (x.date < todayStr() ? '已逾期' : '待办');
+    L.push('- [' + tg + '] ' + x.date + ' ' + x.text);
+  });
+  L.push('');
+  L.push('本报告由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function renderAll(){
+  if(!isDate(ST.weekStart)) ST.weekStart = mondayOf(todayStr());
+  ST.weekStart = mondayOf(ST.weekStart);
+  renderWeek();
+  renderCg();
+  var st = renderStats();
+  var m = renderExp();
+  var tk = renderTasks();
+  var t = todayStr(), ws = ST.weekStart, we = addD(ws, 6), filled = st.filled, missing = 21 - filled;
+  var inWeek = t >= ws && t <= we, names = [];
+  if(inWeek){ for(var k=0;k<3;k++){ var c = cgById(ST.shifts[t + '|' + k] || ''); names.push(c ? c.name : '缺人'); } }
+  q('kFill').textContent = filled + '/21';
+  q('kFillS').textContent = missing ? ('还缺 ' + missing + ' 班') : '本周已排满';
+  q('kToday').textContent = inWeek ? names.join(' / ') : '—';
+  q('kTodayS').textContent = '今天 ' + fmd(t) + ' ' + DAYN[dow(t)] + (inWeek ? '' : '（不在本周）');
+  q('kBusy').textContent = st.top ? (st.top.name + ' · ' + st.topN + ' 班') : '—';
+  q('kBusyS').textContent = st.top ? (st.top.type==='helper' ? '护工排班最多' : '家人排班最多') : '还没有排班';
+  q('kExp').textContent = '¥' + fmtN(m.total);
+  q('kExpS').textContent = m.n + ' 笔照护开销';
+  q('kTask').textContent = tk.und + ' 项待办';
+  q('kTaskS').textContent = tk.od ? (tk.od + ' 项已逾期') : (tk.und ? '暂无逾期' : '全部完成');
+  var pct = Math.round(filled/21*100);
+  q('heroPct').textContent = pct + '%';
+  q('heroRing').setAttribute('stroke-dashoffset', (339.29*(1 - pct/100)).toFixed(2));
+  q('heroSub').textContent = (ST.patient ? ('照护对象 ' + ST.patient + ' · ') : '') + fmd(ws) + ' ~ ' + fmd(we) + ' · 已排 ' + filled + ' / 21 班 · 缺 ' + missing + ' 班 · ' + ST.caregivers.length + ' 位照护人';
+  var a = calcAlert(st, m, tk);
+  q('alertBox').className = 'alert ' + a[0];
+  q('alertIc').textContent = a[1];
+  q('alertText').textContent = a[2];
+  q('reportPre').textContent = buildReport(st, m, tk);
+  if(q('fPatient').value !== ST.patient) q('fPatient').value = ST.patient;
+  save();
+}
+
+function cycleSlot(key){
+  if(!ST.caregivers.length){ toast('先添加照护人，再点格子排班'); return; }
+  var cur = ST.shifts[key] || '', list = ST.caregivers, idx = -1, i;
+  for(i=0;i<list.length;i++){ if(list[i].id === cur) idx = i; }
+  var parts = key.split('|'), dt = parts[0], k = +parts[1] || 0;
+  var di = Math.round((d2(dt) - d2(ST.weekStart))/86400000);
+  var label = (DAYN[di] || '') + ' ' + SHIFTS[k].name;
+  if(idx < 0){
+    ST.shifts[key] = list[0].id;
+    toast(label + ' 已排给 ' + list[0].name);
+  }else if(idx + 1 < list.length){
+    ST.shifts[key] = list[idx+1].id;
+    toast(label + ' 已排给 ' + list[idx+1].name);
+  }else{
+    delete ST.shifts[key];
+    toast(label + ' 已清空：暂无照护人');
+  }
+  renderAll();
+}
+
+function addCg(){
+  var name = q('fCgName').value.replace(/^\s+|\s+$/g, ''), type = q('fCgType').value === 'helper' ? 'helper' : 'family';
+  if(!name){ toast('先填照护人的称呼，比如「大姐」或「护工王阿姨」'); return; }
+  var dup = ST.caregivers.some(function(c){ return c.name === name; });
+  if(dup){ toast('已经有叫「' + name + '」的照护人了'); return; }
+  ST.caregivers.push({id: nextId('g'), name: name, type: type, weight:1});
+  q('fCgName').value = '';
+  toast('已添加照护人：' + name + '（' + (type==='helper' ? '护工，不参与分摊' : '家人，先按 1 份分摊') + '）');
+  renderAll();
+}
+
+function delCg(id){
+  var cg = cgById(id); if(!cg) return;
+  var used = 0, paidN = 0;
+  for(var key in ST.shifts){ if(ST.shifts[key] === id) used++; }
+  ST.expenses.forEach(function(e){ if(e.payer === id) paidN++; });
+  if(used > 0 || paidN > 0){
+    toast('「' + cg.name + '」还有 ' + used + ' 个班次' + (paidN ? ('、' + paidN + ' 笔垫付记录') : '') + '，先把这些班次让给别人或删掉记录再删');
+    return;
+  }
+  ST.caregivers = ST.caregivers.filter(function(c){ return c.id !== id; });
+  toast('已删除照护人：' + cg.name);
+  renderAll();
+}
+
+function chgWeight(id, d){
+  var cg = cgById(id); if(!cg || cg.type !== 'family') return;
+  var w = (cg.weight || 1) + d;
+  if(w < 1){ toast('分摊份数最少 1 份'); return; }
+  if(w > 9){ toast('分摊份数最多 9 份'); return; }
+  cg.weight = w;
+  toast(cg.name + ' 的分摊份数改为 ' + w + ' 份');
+  renderAll();
+}
+
+function addExp(){
+  var title = q('fExpTitle').value.replace(/^\s+|\s+$/g, ''), cat = q('fExpCat').value, payer = q('fExpPayer').value;
+  var amt = parseFloat(q('fExpAmt').value);
+  if(!ST.caregivers.length || !cgById(payer)){ toast('先添加照护人，再记开销'); return; }
+  if(!title){ toast('给这笔开销起个名字，比如「一周买菜」或「护工工资」'); return; }
+  if(CATKEYS.indexOf(cat) < 0) cat = 'other';
+  if(!(amt > 0)){ toast('请输入大于 0 的金额'); return; }
+  var big = false;
+  if(amt > 1000000){ amt = 1000000; big = true; }
+  amt = round2(amt);
+  ST.expenses.push({id: nextId('e'), date: todayStr(), cat: cat, title: title, amount: amt, payer: payer});
+  q('fExpTitle').value = ''; q('fExpAmt').value = '';
+  var p = cgById(payer);
+  toast((big ? '金额太大，已按 ¥1,000,000.00 记录：' : '已记账：') + title + ' ¥' + fmtN(amt) + '（' + p.name + ' 垫付）');
+  renderAll();
+}
+
+function addTask(){
+  var text = q('fTaskText').value.replace(/^\s+|\s+$/g, ''), dt = q('fTaskDate').value;
+  if(!text){ toast('写下要办的事，比如「周三陪复诊」'); return; }
+  if(!isDate(dt)) dt = todayStr();
+  ST.tasks.push({id: nextId('k'), date: dt, text: text, done:false});
+  q('fTaskText').value = '';
+  toast('已添加待办：' + text + '（' + dt + '）');
+  renderAll();
+}
+
+function doCopy(){
+  var t = q('reportPre').textContent;
+  function fb(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(ok ? '排班周报已复制 ✓ 可以直接发到家庭群里' : '复制失败，请改用「导出周报 txt」');
+    }catch(e){ toast('复制失败，请改用「导出周报 txt」'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ toast('排班周报已复制 ✓ 可以直接发到家庭群里'); }, fb);
+  }else{ fb(); }
+}
+
+function doExport(){
+  var t = q('reportPre').textContent, name = '家庭照护周报_' + ST.weekStart + '.txt';
+  try{
+    var blob = new Blob([t], {type:'text/plain;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); }, 200);
+    toast('已导出照护周报 txt（共 ' + t.length + ' 字）');
+  }catch(e){ toast('导出失败，请改用「复制周报」'); }
+}
+
+function fillDemo(){
+  var ws = mondayOf(todayStr());
+  function sk(di, k){ return addD(ws, di) + '|' + k; }
+  var sh = {};
+  sh[sk(0,0)]='g1'; sh[sk(0,1)]='g2'; sh[sk(0,2)]='g3';
+  sh[sk(1,0)]='g1'; sh[sk(1,2)]='g2';
+  sh[sk(2,0)]='g1'; sh[sk(2,2)]='g3';
+  sh[sk(3,0)]='g1'; sh[sk(3,2)]='g4';
+  sh[sk(4,0)]='g1'; sh[sk(4,1)]='g2'; sh[sk(4,2)]='g3';
+  sh[sk(5,0)]='g2'; sh[sk(5,1)]='g4'; sh[sk(5,2)]='g2';
+  sh[sk(6,0)]='g4'; sh[sk(6,1)]='g2'; sh[sk(6,2)]='g3';
+  ST = {
+    v:1, patient:'爷爷', weekStart: ws,
+    caregivers:[
+      {id:'g1', name:'护工王阿姨', type:'helper', weight:1},
+      {id:'g2', name:'大姐', type:'family', weight:1},
+      {id:'g3', name:'二弟', type:'family', weight:2},
+      {id:'g4', name:'小妹', type:'family', weight:1}
+    ],
+    shifts: sh,
+    tasks:[
+      {id:'k1', date: addD(ws, 5), text:'给老人擦身换床单', done:false},
+      {id:'k2', date: addD(ws, 4), text:'整理一周用药盒', done:true},
+      {id:'k3', date: addD(ws, 7), text:'去社区医院拿降压药', done:false},
+      {id:'k4', date: addD(ws, 8), text:'心内科复诊（带病历和出院小结）', done:false}
+    ],
+    expenses:[
+      {id:'e1', date: addD(ws, 0), cat:'meal', title:'一周买菜和营养品', amount:420, payer:'g2'},
+      {id:'e2', date: addD(ws, 6), cat:'helper', title:'护工王阿姨 5 天白班工资', amount:1500, payer:'g3'},
+      {id:'e3', date: addD(ws, 2), cat:'med', title:'降压药与护理垫', amount:260, payer:'g4'},
+      {id:'e4', date: addD(ws, 6), cat:'traffic', title:'打车去医院复查', amount:86, payer:'g2'}
+    ]
+  };
+  q('fTaskDate').value = todayStr();
+  renderAll();
+  toast('已填充示例：照护对象 爷爷 · 已排 18 / 21 班（缺 3 班）· 开销 ¥2,266.00 · 1 项逾期');
+}
+
+function resetAll(){
+  ST = defState();
+  q('fTaskDate').value = todayStr();
+  renderAll();
+  toast('已恢复默认：排班、开销和待办已清空，照护人恢复为默认三人');
+}
+
+function bind(){
+  q('grid').addEventListener('click', function(ev){
+    var el = ev.target;
+    while(el && el !== this && !(el.getAttribute && el.getAttribute('data-slot'))){ el = el.parentNode; }
+    if(el && el.getAttribute && el.getAttribute('data-slot')) cycleSlot(el.getAttribute('data-slot'));
+  });
+  q('cgList').addEventListener('click', function(ev){
+    var el = ev.target; while(el && el !== this && !(el.getAttribute && (el.getAttribute('data-cg-del') || el.getAttribute('data-winc') || el.getAttribute('data-wdec')))){ el = el.parentNode; }
+    if(!el || el === this) return;
+    if(el.getAttribute('data-cg-del')) delCg(el.getAttribute('data-cg-del'));
+    else if(el.getAttribute('data-winc')) chgWeight(el.getAttribute('data-winc'), 1);
+    else if(el.getAttribute('data-wdec')) chgWeight(el.getAttribute('data-wdec'), -1);
+  });
+  q('expList').addEventListener('click', function(ev){
+    var el = ev.target; while(el && el !== this && !(el.getAttribute && el.getAttribute('data-exp-del'))){ el = el.parentNode; }
+    if(!el || el === this) return;
+    var id = el.getAttribute('data-exp-del'), ex = null;
+    ST.expenses.forEach(function(e){ if(e.id === id) ex = e; });
+    if(!ex) return;
+    ST.expenses = ST.expenses.filter(function(e){ return e.id !== id; });
+    toast('已删除支出：' + ex.title);
+    renderAll();
+  });
+  q('taskList').addEventListener('click', function(ev){
+    var el = ev.target; while(el && el !== this && !(el.getAttribute && (el.getAttribute('data-task-tog') || el.getAttribute('data-task-del')))){ el = el.parentNode; }
+    if(!el || el === this) return;
+    if(el.getAttribute('data-task-tog')){
+      var id = el.getAttribute('data-task-tog'), tk = null;
+      ST.tasks.forEach(function(k){ if(k.id === id) tk = k; });
+      if(!tk) return;
+      tk.done = !tk.done;
+      toast(tk.done ? ('已完成 ✓ ' + tk.text) : ('已恢复为待办：' + tk.text));
+      renderAll();
+    }else if(el.getAttribute('data-task-del')){
+      var id2 = el.getAttribute('data-task-del'), t2 = null;
+      ST.tasks.forEach(function(k){ if(k.id === id2) t2 = k; });
+      if(!t2) return;
+      ST.tasks = ST.tasks.filter(function(k){ return k.id !== id2; });
+      toast('已删除待办：' + t2.text);
+      renderAll();
+    }
+  });
+  q('btnAddCg').addEventListener('click', addCg);
+  q('fCgName').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); addCg(); } });
+  q('btnAddExp').addEventListener('click', addExp);
+  q('btnAddTask').addEventListener('click', addTask);
+  q('fTaskText').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); addTask(); } });
+  q('btnPrevW').addEventListener('click', function(){ ST.weekStart = addD(ST.weekStart, -7); renderAll(); toast('已切换到 ' + ST.weekStart + ' 那一周'); });
+  q('btnNextW').addEventListener('click', function(){ ST.weekStart = addD(ST.weekStart, 7); renderAll(); toast('已切换到 ' + ST.weekStart + ' 那一周'); });
+  q('btnThisWeek').addEventListener('click', function(){ ST.weekStart = mondayOf(todayStr()); renderAll(); toast('已回到本周：' + ST.weekStart); });
+  q('fPatient').addEventListener('change', function(){
+    var v = q('fPatient').value.replace(/^\s+|\s+$/g, '');
+    ST.patient = v;
+    toast(v ? ('已记录照护对象：' + v) : '已清空照护对象');
+    renderAll();
+  });
+  q('btnCopy').addEventListener('click', doCopy);
+  q('btnExport').addEventListener('click', doExport);
+  q('btnDemo').addEventListener('click', fillDemo);
+  q('btnReset').addEventListener('click', resetAll);
+}
+
+load();
+bind();
+if(!q('fTaskDate').value) q('fTaskDate').value = todayStr();
+renderAll();
+</script>
+</body>
+</html>
