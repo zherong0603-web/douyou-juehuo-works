@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>婚礼预算与宾客管理台 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;background:#fbf2ec;background-image:radial-gradient(rgba(231,163,176,.18) 1.2px,transparent 1.2px),radial-gradient(rgba(201,162,94,.14) 1.2px,transparent 1.2px);background-size:30px 30px,30px 30px;background-position:0 0,15px 15px;color:#5a3a33;line-height:1.55;padding:24px 16px 36px}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+.wrap{max-width:1220px;margin:0 auto}
+h1,h2{font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,#fff7ea,#fde6ea);border:1.5px solid #eccfae;border-radius:22px;padding:20px 24px;box-shadow:0 8px 22px rgba(201,162,94,.16);margin-bottom:16px}
+.hero-l{display:flex;align-items:center;gap:16px}
+.logo{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#e2bd7c,#c8975a);color:#fffaf2;font-family:"Songti SC","STSong","SimSun",serif;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 10px rgba(201,150,90,.35)}
+h1{font-size:29px;letter-spacing:1.5px;color:#8a4f45}
+.sub{font-size:14px;color:#9a7468;margin-top:3px}
+.dim{opacity:.8;font-size:13px}
+.hero-r{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1.5px solid #c9a25e;border-radius:12px;padding:9px 16px;font-size:14.5px;font-weight:600;background:#fffdfa;color:#8a6a3a}
+.btn.primary{background:linear-gradient(135deg,#d6ae68,#c9975e);border-color:#c9975e;color:#fff;box-shadow:0 3px 8px rgba(201,150,90,.3)}
+.btn.sm2{padding:7px 14px;font-size:13.5px}
+.btn:active{transform:translateY(1px)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:#fffdfa;border:1px solid #f0dfd6;border-radius:18px;padding:14px 16px;position:relative;overflow:hidden;box-shadow:0 3px 0 #f4e3d8}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#c9a25e}
+.kpi.k1:before{background:linear-gradient(180deg,#d6ae68,#c9975e)}
+.kpi.k2:before{background:#e7a3b0}
+.kpi.k3:before{background:#d98d7a}
+.kpi.k4:before{background:#b9a08a}
+.k-label{font-size:12.5px;color:#a0877c;font-weight:700;letter-spacing:1px}
+.k-val{font-family:"Songti SC","STSong","SimSun",serif;font-size:32px;font-weight:700;color:#8a4f45;line-height:1.25;margin-top:2px;white-space:nowrap}
+.k-val small{font-size:15px;color:#a0877c;margin-left:3px;font-weight:400}
+.k-sub{font-size:12.5px;color:#9a8078;margin-top:2px}
+.tabs{display:inline-flex;gap:4px;background:#f6e5da;border-radius:999px;padding:5px;margin-bottom:16px;max-width:100%;flex-wrap:wrap}
+.tab{border:none;background:transparent;border-radius:999px;padding:8px 20px;font-size:14.5px;font-weight:700;color:#9a7468}
+.tab.on{background:#fffdfa;color:#a0703a;box-shadow:0 2px 6px rgba(180,140,100,.25)}
+.card{background:#fffdfa;border:1px solid #f0dfd6;border-radius:20px;padding:18px 20px;box-shadow:0 3px 0 #f4e3d8}
+h2{font-size:20px;color:#8a4f45;display:flex;align-items:center;gap:9px;margin-bottom:12px;letter-spacing:1px}
+.hno{width:26px;height:26px;border-radius:50%;background:#e7a3b0;color:#fff;font-size:14px;font-family:"PingFang SC",sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 8px;border-radius:11px;background:#c9a25e;color:#fff;font-size:12.5px;font-family:"PingFang SC",sans-serif}
+.view{display:none}
+.view.on{display:block}
+.hint{font-size:12.5px;color:#a0877c;margin-top:8px;line-height:1.6}
+/* budget */
+.bg-top{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:center;background:#fdf6ef;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.bg-total label{display:block;font-size:12.5px;color:#a0877c;font-weight:700;letter-spacing:1px;margin-bottom:5px}
+#totalBudget{width:180px;height:42px;border:1.5px solid #dcc3a5;border-radius:11px;background:#fff;font-size:21px;font-weight:700;color:#8a4f45;padding:0 12px;font-family:"Songti SC","STSong","SimSun",serif}
+.bg-total .hint{display:block;margin-top:6px}
+.bp-head{display:flex;justify-content:space-between;font-size:13.5px;color:#8a6a5c;font-weight:600;gap:10px;flex-wrap:wrap}
+.bp-head b{font-family:"Songti SC","STSong","SimSun",serif;font-size:22px;color:#8a4f45;margin-left:2px}
+.bp-track{height:16px;background:#f1e2d6;border-radius:8px;overflow:hidden;margin:8px 0 6px}
+.bp-bar{height:100%;border-radius:8px;background:linear-gradient(90deg,#d6ae68,#e7a3b0);min-width:4px}
+.bp-bar.warn{background:linear-gradient(90deg,#e0a05a,#d9773e)}
+.bp-bar.over{background:linear-gradient(90deg,#d9776a,#c2433a)}
+.bp-sub{font-size:12.5px;color:#9a8078}
+.alert{background:#fdeceb;border:1px solid #f2c4bd;border-left:5px solid #c8554a;border-radius:12px;padding:10px 14px;font-size:13.5px;color:#8f3a2f;margin-bottom:12px;line-height:1.65}
+.alert b{color:#b83a2e}
+.okbox{background:#f3f7ec;border:1px solid #d5e2c3;border-left:5px solid #7a9a58;border-radius:12px;padding:10px 14px;font-size:13.5px;color:#4d6a35;margin-bottom:12px}
+.cat-head,.cat{display:grid;grid-template-columns:minmax(0,1.25fr) 104px 104px minmax(0,1.15fr) 28px;gap:8px 10px;align-items:center}
+.cat-head{font-size:12px;color:#a0877c;font-weight:700;letter-spacing:1px;padding:0 4px 6px;border-bottom:1px dashed #ecd9cd;margin-bottom:4px}
+.cat{padding:8px 4px;border-bottom:1px dashed #f0e2d9}
+.cat:last-child{border-bottom:none}
+.cn{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.cn b{font-size:14.5px;color:#5a3a33}
+.ctag{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;white-space:nowrap}
+.ctag.ok{background:#f3ead9;color:#9a7a45}
+.ctag.warn{background:#fdeedb;color:#b56a1e}
+.ctag.over{background:#c8554a;color:#fff}
+.ci{width:100%;height:34px;border:1.5px solid #e6d2c2;border-radius:9px;padding:0 8px;font-size:13.5px;color:#5a3a33;background:#fff;text-align:right}
+.ci:focus{outline:none;border-color:#c9a25e}
+.cprog{display:flex;align-items:center;gap:8px;min-width:0}
+.cbar{flex:1;height:10px;background:#f3e6dc;border-radius:5px;overflow:hidden;min-width:40px}
+.cbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#d6ae68,#c9975e)}
+.cbar i.warn{background:#dd8f3f}
+.cbar i.over{background:#c8554a}
+.cprog span{font-size:12px;color:#9a8078;width:42px;text-align:right;flex:none}
+.del{width:26px;height:26px;flex:none;border:none;background:transparent;color:#c3ada2;font-size:19px;line-height:1;border-radius:7px}
+.del:hover{background:#f8e3e3;color:#c8554a}
+.addbox{margin-top:14px;background:#fdf6ef;border-radius:14px;padding:12px 14px}
+.addtitle{font-size:13px;font-weight:700;color:#a0703a;letter-spacing:1px;margin-bottom:8px}
+.addrow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end}
+.addrow label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#a0877c;font-weight:700}
+.addrow label.grow{flex:1;min-width:170px}
+.addrow select,.addrow input[type=text],.addrow input[type=number]{height:36px;border:1.5px solid #e2cdbc;border-radius:10px;padding:0 10px;font-size:13.5px;background:#fff;color:#5a3a33;min-width:96px}
+.addrow input[type=number]{width:120px}
+/* guests */
+.seat-top{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:center;margin-bottom:14px}
+.perlabel{font-size:13px;color:#a0877c;font-weight:700;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid #e6d2c2;background:#fff;border-radius:20px;padding:4px 12px;font-size:12.5px;color:#8a6a5c;font-weight:600}
+.chip.on{background:#e7a3b0;border-color:#e7a3b0;color:#fff}
+.seat-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ss{background:#fdf6ef;border-radius:14px;padding:10px 14px;border:1px solid #f0dfd0}
+.ss.hl{background:#fff5df;border-color:#e6c78f}
+.ss-l{font-size:12px;color:#a0877c;font-weight:700;letter-spacing:1px}
+.ss-v{font-family:"Songti SC","STSong","SimSun",serif;font-size:28px;font-weight:700;color:#8a4f45;line-height:1.2}
+.ss-v small{font-size:14px;color:#a0877c;font-weight:400;margin-left:2px}
+.ss-s{font-size:12px;color:#9a8078}
+.tables{display:flex;flex-wrap:wrap;gap:10px}
+.tbox{background:#fff;border:1.5px solid #f0dfd0;border-radius:14px;padding:10px 12px;min-width:150px}
+.tbox.full{border-color:#d9b673;background:#fffaf0}
+.tb-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px}
+.tb-head b{font-size:14px;color:#8a4f45}
+.tb-head span{font-size:11.5px;color:#a0877c}
+.tb-dots{display:grid;gap:5px;justify-content:start}
+.tb-dots i{width:16px;height:16px;border-radius:50%;display:block}
+.tb-dots i.dy{background:#7fa56a}
+.tb-dots i.dp{background:#f0c27a}
+.tb-dots i.dn{background:#f1e4da;border:1px dashed #dcc6b6}
+.legend{display:flex;gap:14px;font-size:12px;color:#9a8078;margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.g-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ghead,.gitem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 58px 98px 28px;gap:8px;align-items:center}
+.ghead{font-size:12px;color:#a0877c;font-weight:700;letter-spacing:1px;padding:0 6px 6px;border-bottom:1px dashed #ecd9cd}
+.gitem{padding:7px 6px;border-bottom:1px dashed #f0e2d9}
+.gitem:last-child{border-bottom:none}
+.gname{font-size:14.5px;font-weight:700;color:#5a3a33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtags{display:flex;gap:5px;flex-wrap:wrap}
+.gt{font-size:11.5px;font-weight:700;border-radius:8px;padding:1px 7px;background:#f5e9df;color:#9a7468}
+.gt.s0{background:#fbe1e6;color:#b35a6c}
+.gt.s1{background:#f6e8cf;color:#9a7434}
+.gt.s2{background:#ece4f3;color:#72588f}
+.gcnt{font-size:13.5px;color:#5a3a33;font-weight:600}
+.gstat{border:none;border-radius:8px;padding:4px 8px;font-size:12.5px;font-weight:700;width:98px;text-align:center}
+.gstat.st-pending{background:#fdeedb;color:#b56a1e}
+.gstat.st-yes{background:#e6f1df;color:#4f7a3a}
+.gstat.st-no{background:#f0e8e4;color:#9a8078}
+.empty{border:1.5px dashed #e2cdbc;border-radius:12px;padding:18px;text-align:center;color:#b09a8e;font-size:13.5px}
+/* todos */
+.tlist{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.td{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #f0e2d9;border-radius:12px;padding:9px 10px}
+.td.done{opacity:.62;background:#fbf6f1}
+.td.done .td-title{text-decoration:line-through}
+.tick{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid #d9a0aa;background:#fff;color:#fff;font-size:13px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.tick.on{background:#c98a9a;border-color:#c98a9a}
+.td-body{flex:1;min-width:0}
+.td-title{font-size:14.5px;font-weight:600;color:#5a3a33;line-height:1.45}
+.td-meta{font-size:12px;color:#a0877c;margin-top:2px}
+footer{text-align:center;font-size:13px;color:#a0877c;margin-top:26px;padding-top:14px;border-top:1px dashed #e2cdbc}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#8a4f45;color:#fff8f2;padding:10px 20px;border-radius:24px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bg-top{grid-template-columns:1fr}.seat-top{grid-template-columns:1fr}}
+@media(max-width:680px){.cat-head{display:none}.cat{grid-template-columns:minmax(0,1fr) 96px 96px 28px}.cat .cprog{grid-column:1 / -1}.ghead{display:none}.gitem{grid-template-columns:minmax(0,1fr) auto 92px 28px}.gitem .gtags{grid-column:1 / -1;grid-row:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-l">
+      <div class="logo">囍</div>
+      <div>
+        <h1>婚礼预算与宾客管理台</h1>
+        <p class="sub">预算花到哪了、谁还没回执、桌数怎么排，一页搞定。<span class="dim">· 本页由 豆包工作 制作</span></p>
+      </div>
+    </div>
+    <div class="hero-r">
+      <button id="btnDemo" class="btn primary" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="tabs">
+    <button type="button" class="tab on" id="tab-budget" onclick="switchTab('budget')">预算明细</button>
+    <button type="button" class="tab" id="tab-guests" onclick="switchTab('guests')">宾客与桌数</button>
+    <button type="button" class="tab" id="tab-todos" onclick="switchTab('todos')">待办清单</button>
+  </div>
+
+  <section class="card view on" id="view-budget">
+    <div class="bg-top">
+      <div class="bg-total">
+        <label>婚礼总预算（元）</label>
+        <input id="totalBudget" type="number" min="0" step="1000" value="120000" onchange="setTotalBudget(this.value)">
+        <span class="hint" id="catSumHint"></span>
+      </div>
+      <div class="bg-prog">
+        <div class="bp-head"><span>已花 <b id="spentBig">¥0</b></span><span>剩余 <b id="leftBig">¥0</b></span></div>
+        <div class="bp-track"><div class="bp-bar" id="bpBar" style="width:0%"></div></div>
+        <div class="bp-sub" id="bpSub"></div>
+      </div>
+    </div>
+    <div id="overAlert"></div>
+    <div class="cat-head"><span>分类</span><span>预算（元）</span><span>已花费（元）</span><span>使用进度</span><span></span></div>
+    <div id="catList"></div>
+    <div class="addbox">
+      <div class="addtitle">新增预算分类</div>
+      <div class="addrow">
+        <label class="grow">分类名称<input id="catName" type="text" placeholder="如：婚车租赁" maxlength="16"></label>
+        <label>预算金额（元）<input id="catBudget" type="number" min="0" step="500" placeholder="如：5000"></label>
+        <button type="button" class="btn primary sm2" onclick="addCat()">添加分类</button>
+      </div>
+      <p class="hint">改完「预算」或「已花费」后按回车或点别处即生效，进度条、超支提醒和顶部数字会一起更新。所有数据自动保存在这台电脑上。</p>
+    </div>
+  </section>
+
+  <section class="card view" id="view-guests">
+    <h2><span class="hno">2</span>桌数自动统计</h2>
+    <div class="seat-top">
+      <div>
+        <div class="perlabel">每桌坐几人</div>
+        <div class="chips" id="perTableChips"></div>
+      </div>
+      <div class="seat-stats" id="seatStats"></div>
+    </div>
+    <div class="tables" id="tableViz"></div>
+    <div class="legend"><span><i style="background:#7fa56a"></i>已确认出席</span><span><i style="background:#f0c27a"></i>待回执预留</span><span><i style="background:#f1e4da;border:1px dashed #dcc6b6"></i>空位</span><span>点宾客右边的小标签可以直接切换回执状态</span></div>
+
+    <h2 style="margin-top:20px"><span class="hno">3</span>宾客名单 <span class="badge" id="guestBadge">0</span></h2>
+    <div class="g-toolbar">
+      <div class="chips" id="guestFilter"></div>
+      <button type="button" class="btn sm2" onclick="copyPending()">复制待催名单</button>
+    </div>
+    <div class="ghead"><span>姓名</span><span>关系方 · 类别</span><span>人数</span><span>回执状态</span><span></span></div>
+    <div id="guestList"></div>
+    <div class="addbox">
+      <div class="addtitle">新增宾客</div>
+      <div class="addrow">
+        <label>姓名<input id="gName" type="text" placeholder="如：王芳" maxlength="10"></label>
+        <label>关系方<select id="gSide"><option value="新娘方">新娘方</option><option value="新郎方">新郎方</option><option value="双方共同">双方共同</option></select></label>
+        <label>类别<select id="gGroup"><option>家人</option><option>朋友</option><option>同学</option><option>同事</option><option>邻居</option><option>其他</option></select></label>
+        <label>人数<input id="gCount" type="number" min="1" max="10" value="2"></label>
+        <label>回执<select id="gStatus"><option value="pending">待回执</option><option value="yes">已确认出席</option><option value="no">婉拒</option></select></label>
+        <button type="button" class="btn primary sm2" onclick="addGuest()">添加宾客</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card view" id="view-todos">
+    <h2><span class="hno">4</span>待办清单 <span class="badge" id="todoBadge">0</span></h2>
+    <div class="chips" id="todoFilter"></div>
+    <div class="tlist" id="todoList"></div>
+    <div class="addbox">
+      <div class="addtitle">新增待办</div>
+      <div class="addrow">
+        <label class="grow">待办内容<input id="tdTitle" type="text" placeholder="如：确认婚宴菜单与酒水" maxlength="36"></label>
+        <label>截止日期<input id="tdDue" type="text" placeholder="如：12-25" maxlength="10"></label>
+        <button type="button" class="btn primary sm2" onclick="addTodo()">添加待办</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY='w074_hunli_v1';
+var SIDE_CLS={'新娘方':'s0','新郎方':'s1','双方共同':'s2'};
+var ST_LABEL={pending:'待回执',yes:'已确认',no:'婉拒'};
+var ST_CYCLE={pending:'yes',yes:'no',no:'pending'};
+var state=null;
+var curTab='budget';
+var guestFilter='all';
+var todoFilter='all';
+var toastTimer=null;
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function money(n){ n=Math.round(Number(n)||0); var neg=n<0; n=Math.abs(n); return (neg?'-¥':'¥')+n.toLocaleString('en-US'); }
+function toast(msg){ var el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('show'); },1900); }
+function uid(p){ return p+Date.now()+Math.floor(Math.random()*1000); }
+
+function baseCats(){
+  return [
+    {id:'c1',name:'婚宴酒席',budget:40000,spent:0},
+    {id:'c2',name:'婚庆布置',budget:16000,spent:0},
+    {id:'c3',name:'婚纱摄影',budget:8000,spent:0},
+    {id:'c4',name:'三金首饰',budget:18000,spent:0},
+    {id:'c5',name:'婚纱礼服',budget:6000,spent:0},
+    {id:'c6',name:'司仪摄影摄像',budget:9000,spent:0},
+    {id:'c7',name:'喜糖请柬',budget:3000,spent:0},
+    {id:'c8',name:'蜜月旅行',budget:14000,spent:0},
+    {id:'c9',name:'备用金',budget:6000,spent:0}
+  ];
+}
+function defaultData(){
+  return {
+    budget:120000,
+    cats:baseCats(),
+    guests:[
+      {id:'g1',name:'张建国',side:'新娘方',group:'家人',count:2,status:'yes'},
+      {id:'g2',name:'李秀兰',side:'新娘方',group:'家人',count:2,status:'yes'},
+      {id:'g3',name:'王芳',side:'新娘方',group:'朋友',count:2,status:'pending'},
+      {id:'g4',name:'周志强',side:'新郎方',group:'家人',count:3,status:'pending'}
+    ],
+    todos:[
+      {id:'t1',title:'确定婚宴酒店并付定金',due:'12-20',done:true},
+      {id:'t2',title:'预约婚纱摄影档期',due:'12-24',done:false},
+      {id:'t3',title:'统计宾客回执',due:'12-28',done:false},
+      {id:'t4',title:'制作请柬',due:'12-30',done:false}
+    ],
+    perTable:10
+  };
+}
+function sampleData(){
+  var cats=baseCats();
+  var spentMap={c1:24000,c2:8000,c3:7800,c4:19500,c5:3800,c6:4500,c7:1200,c8:0,c9:0};
+  cats.forEach(function(c){ c.spent=spentMap[c.id]||0; });
+  return {
+    budget:120000,
+    cats:cats,
+    guests:[
+      {id:'g1',name:'张建国',side:'新娘方',group:'家人',count:2,status:'yes'},
+      {id:'g2',name:'李秀兰',side:'新娘方',group:'家人',count:2,status:'yes'},
+      {id:'g3',name:'王芳',side:'新娘方',group:'朋友',count:2,status:'yes'},
+      {id:'g4',name:'陈晓东',side:'新娘方',group:'同学',count:2,status:'pending'},
+      {id:'g5',name:'刘敏',side:'新娘方',group:'同事',count:1,status:'pending'},
+      {id:'g6',name:'孙悦',side:'新娘方',group:'朋友',count:1,status:'yes'},
+      {id:'g7',name:'周志强',side:'新郎方',group:'家人',count:3,status:'yes'},
+      {id:'g8',name:'吴桂芳',side:'新郎方',group:'家人',count:2,status:'yes'},
+      {id:'g9',name:'赵磊',side:'新郎方',group:'朋友',count:2,status:'yes'},
+      {id:'g10',name:'郑浩',side:'新郎方',group:'同学',count:2,status:'pending'},
+      {id:'g11',name:'冯雪',side:'新郎方',group:'同事',count:2,status:'pending'},
+      {id:'g12',name:'蒋涛',side:'新郎方',group:'朋友',count:1,status:'yes'},
+      {id:'g13',name:'沈国立',side:'双方共同',group:'家人',count:2,status:'yes'},
+      {id:'g14',name:'何强',side:'双方共同',group:'朋友',count:2,status:'yes'},
+      {id:'g15',name:'许静',side:'双方共同',group:'同事',count:1,status:'pending'},
+      {id:'g16',name:'韩梅',side:'双方共同',group:'邻居',count:2,status:'no'}
+    ],
+    todos:[
+      {id:'t1',title:'试纱并确定主纱与敬酒服',due:'12-18',done:true},
+      {id:'t2',title:'预约司仪面谈并试音',due:'12-19',done:true},
+      {id:'t3',title:'制作请柬并分批寄出',due:'12-20',done:true},
+      {id:'t4',title:'确认婚宴菜单与酒水',due:'12-25',done:false},
+      {id:'t5',title:'与婚庆确认布置方案和进场时间',due:'12-26',done:false},
+      {id:'t6',title:'统计宾客回执，12 月 28 日前定最终桌数',due:'12-28',done:false},
+      {id:'t7',title:'预订蜜月机票和酒店',due:'12-28',done:false},
+      {id:'t8',title:'确认伴娘伴郎服装与到场时间',due:'12-30',done:false},
+      {id:'t9',title:'准备敬酒环节红包与零钱',due:'01-03',done:false},
+      {id:'t10',title:'把婚礼当天流程表发给亲友和工作人员',due:'01-05',done:false}
+    ],
+    perTable:10
+  };
+}
+
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(!raw) return null;
+    var o=JSON.parse(raw);
+    if(!o||typeof o!=='object') return null;
+    return {
+      budget:Number(o.budget)||120000,
+      cats:Array.isArray(o.cats)?o.cats:baseCats(),
+      guests:Array.isArray(o.guests)?o.guests:[],
+      todos:Array.isArray(o.todos)?o.todos:[],
+      perTable:Number(o.perTable)||10
+    };
+  }catch(e){ return null; }
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify({budget:state.budget,cats:state.cats,guests:state.guests,todos:state.todos,perTable:state.perTable})); }catch(e){} }
+
+function budgetStats(){
+  var spent=0,catSum=0,over=[];
+  state.cats.forEach(function(c){
+    var b=Number(c.budget)||0, s=Number(c.spent)||0;
+    spent+=s; catSum+=b;
+    if(s>b) over.push({name:c.name,diff:s-b});
+  });
+  var budget=Number(state.budget)||0;
+  return {spent:spent,catSum:catSum,budget:budget,left:budget-spent,over:over};
+}
+function guestStats(){
+  var yes=0,pend=0,no=0,total=0;
+  state.guests.forEach(function(g){
+    var c=Math.max(0,Number(g.count)||0);
+    total+=c;
+    if(g.status==='yes') yes+=c; else if(g.status==='no') no+=c; else pend+=c;
+  });
+  var per=Number(state.perTable)||10;
+  var tYes=yes>0?Math.ceil(yes/per):0;
+  var tAll=(yes+pend)>0?Math.ceil((yes+pend)/per):0;
+  var tSug=tAll>0?tAll+1:0;
+  return {yes:yes,pend:pend,no:no,total:total,groups:state.guests.length,per:per,tYes:tYes,tAll:tAll,tSug:tSug};
+}
+
+function renderKpis(){
+  var bs=budgetStats(), gs=guestStats();
+  var done=0; state.todos.forEach(function(t){ if(t.done) done++; });
+  var pct=bs.budget>0?Math.round(bs.spent/bs.budget*100):0;
+  var leftTxt=bs.left>=0?money(bs.left):('已超出 '+money(-bs.left));
+  document.getElementById('kpis').innerHTML=
+    '<div class="kpi k1"><div class="k-label">预算使用</div><div class="k-val">'+money(bs.spent)+'</div><div class="k-sub">总预算 '+money(bs.budget)+' · 已用 '+pct+'% · 剩余 '+leftTxt+'</div></div>'+
+    '<div class="kpi k2"><div class="k-label">宾客确认</div><div class="k-val">'+gs.yes+'<small>人</small></div><div class="k-sub">共 '+gs.groups+' 组 '+gs.total+' 人 · 待回执 '+gs.pend+' 人 · 婉拒 '+gs.no+' 人</div></div>'+
+    '<div class="kpi k3"><div class="k-label">预计桌数</div><div class="k-val">'+gs.tAll+'<small>桌</small></div><div class="k-sub">每桌 '+gs.per+' 人 · 已确认需 '+gs.tYes+' 桌 · 建议预订 '+gs.tSug+' 桌</div></div>'+
+    '<div class="kpi k4"><div class="k-label">待办完成</div><div class="k-val">'+done+'<small>/ '+state.todos.length+'</small></div><div class="k-sub">'+(state.todos.length-done>0?('还有 '+(state.todos.length-done)+' 项待办没勾掉'):'全部待办都完成啦')+'</div></div>';
+}
+
+function renderBudget(){
+  var bs=budgetStats();
+  var tb=document.getElementById('totalBudget');
+  if(document.activeElement!==tb) tb.value=bs.budget;
+  var pct=bs.budget>0?Math.round(bs.spent/bs.budget*100):0;
+  var barCls=pct>100?' over':(pct>=90?' warn':'');
+  var bar=document.getElementById('bpBar');
+  bar.className='bp-bar'+barCls;
+  bar.style.width=Math.min(100,Math.max(2,pct))+'%';
+  document.getElementById('spentBig').textContent=money(bs.spent);
+  document.getElementById('leftBig').textContent=bs.left>=0?money(bs.left):('超 '+money(-bs.left));
+  document.getElementById('bpSub').textContent='已使用 '+pct+'% · 分类预算合计 '+money(bs.catSum)+(bs.catSum>bs.budget?'（比总预算多 '+money(bs.catSum-bs.budget)+'）':(bs.catSum<bs.budget?'（比总预算少 '+money(bs.budget-bs.catSum)+'）':'（刚好等于总预算）'));
+  document.getElementById('catSumHint').textContent='分类预算合计 '+money(bs.catSum)+(bs.catSum>bs.budget?'，比总预算多 '+money(bs.catSum-bs.budget):'');
+
+  var alertHTML='';
+  if(bs.over.length){
+    var items=bs.over.map(function(o){ return '「'+esc(o.name)+'」超出分类预算 <b>'+money(o.diff)+'</b>'; }).join('；');
+    alertHTML='<div class="alert">超支提醒：'+items+'。可以从「备用金」或还没用完的分类里调一点过来，或者压缩这项的其他开支。</div>';
+  } else {
+    alertHTML='<div class="okbox">各分类都在预算内，继续保持。花费到分类预算 90% 时会提前提醒你。</div>';
+  }
+  document.getElementById('overAlert').innerHTML=alertHTML;
+
+  var h='';
+  if(!state.cats.length){ h='<div class="empty">还没有预算分类，在下面添加一个吧。</div>'; }
+  state.cats.forEach(function(c){
+    var b=Number(c.budget)||0, s=Number(c.spent)||0;
+    var pctC=b>0?Math.round(s/b*100):0;
+    var cls='ok', tag='正常';
+    if(s>b){ cls='over'; tag='超支 '+money(s-b); }
+    else if(b>0&&s/b>=0.9){ cls='warn'; tag='接近上限'; }
+    var w=Math.min(100,Math.max(0,pctC));
+    h+='<div class="cat">'+
+        '<div class="cn"><b>'+esc(c.name)+'</b><span class="ctag '+cls+'">'+tag+'</span></div>'+
+        '<input class="ci" type="number" min="0" step="500" value="'+b+'" onchange="setCatBudget(\''+esc(c.id)+'\',this.value)" title="分类预算">'+
+        '<input class="ci" type="number" min="0" step="500" value="'+s+'" onchange="setCatSpent(\''+esc(c.id)+'\',this.value)" title="已花费">'+
+        '<div class="cprog"><div class="cbar"><i class="'+cls+'" style="width:'+w+'%"></i></div><span>'+(b>0?pctC+'%':'—')+'</span></div>'+
+        '<button type="button" class="del" onclick="delCat(\''+esc(c.id)+'\')" title="删除分类">×</button>'+
+      '</div>';
+  });
+  document.getElementById('catList').innerHTML=h;
+}
+
+function renderGuests(){
+  var gs=guestStats();
+  var ph='';
+  [8,10,12].forEach(function(n){
+    ph+='<button type="button" class="chip'+(gs.per===n?' on':'')+'" onclick="setPerTable('+n+')">'+n+' 人</button>';
+  });
+  document.getElementById('perTableChips').innerHTML=ph;
+
+  document.getElementById('seatStats').innerHTML=
+    '<div class="ss"><div class="ss-l">已确认</div><div class="ss-v">'+gs.yes+'<small>人</small></div><div class="ss-s">需 '+gs.tYes+' 桌</div></div>'+
+    '<div class="ss"><div class="ss-l">待回执</div><div class="ss-v">'+gs.pend+'<small>人</small></div><div class="ss-s">若全到共需 '+gs.tAll+' 桌</div></div>'+
+    '<div class="ss hl"><div class="ss-l">建议预订</div><div class="ss-v">'+gs.tSug+'<small>桌</small></div><div class="ss-s">含 1 桌机动备用</div></div>';
+
+  var th='';
+  if(gs.tSug===0){
+    th='<div class="empty">还没有宾客，添加后会按人数和每桌人数自动排出桌数。</div>';
+  } else {
+    var remainYes=gs.yes, remainPend=gs.pend;
+    var cols=gs.per<=8?4:(gs.per<=10?5:6);
+    for(var t=0;t<gs.tSug;t++){
+      var dots='', yh=0, pd=0;
+      for(var s=0;s<gs.per;s++){
+        var cls='dn';
+        if(remainYes>0){ cls='dy'; remainYes--; yh++; }
+        else if(remainPend>0){ cls='dp'; remainPend--; pd++; }
+        dots+='<i class="'+cls+'"></i>';
+      }
+      var sub=(yh>0||pd>0)?('已坐 '+yh+' 人'+(pd>0?' · 预留 '+pd+' 人':'')):'机动备用桌';
+      th+='<div class="tbox'+(pd===0&&yh>0?' full':'')+'">'+
+            '<div class="tb-head"><b>第 '+(t+1)+' 桌</b><span>'+sub+'</span></div>'+
+            '<div class="tb-dots" style="grid-template-columns:repeat('+cols+',16px)">'+dots+'</div>'+
+          '</div>';
+    }
+  }
+  document.getElementById('tableViz').innerHTML=th;
+
+  var yesG=0,pendG=0,noG=0;
+  state.guests.forEach(function(g){ if(g.status==='yes') yesG++; else if(g.status==='no') noG++; else pendG++; });
+  document.getElementById('guestBadge').textContent=gs.groups+' 组 · '+gs.total+' 人';
+  var filters=[['all','全部 '+state.guests.length],['yes','已确认 '+yesG],['pending','待回执 '+pendG],['no','婉拒 '+noG]];
+  var fh='';
+  filters.forEach(function(f){ fh+='<button type="button" class="chip'+(guestFilter===f[0]?' on':'')+'" onclick="setGuestFilter(\''+f[0]+'\')">'+f[1]+'</button>'; });
+  document.getElementById('guestFilter').innerHTML=fh;
+
+  var list=state.guests.filter(function(g){ return guestFilter==='all'||g.status===guestFilter; });
+  var h='';
+  if(!list.length){ h='<div class="empty">'+(state.guests.length?'这个状态下没有宾客。':'还没有宾客，在下面添加第一位吧。')+'</div>'; }
+  list.forEach(function(g){
+    var sc=SIDE_CLS[g.side]||'s0';
+    h+='<div class="gitem">'+
+        '<div class="gname">'+esc(g.name)+'</div>'+
+        '<div class="gtags"><span class="gt '+sc+'">'+esc(g.side)+'</span><span class="gt">'+esc(g.group)+'</span></div>'+
+        '<div class="gcnt">'+(Number(g.count)||0)+' 人</div>'+
+        '<button type="button" class="gstat st-'+g.status+'" onclick="cycleGuest(\''+esc(g.id)+'\')" title="点一下切换回执状态">'+ST_LABEL[g.status]+'</button>'+
+        '<button type="button" class="del" onclick="delGuest(\''+esc(g.id)+'\')" title="删除宾客">×</button>'+
+      '</div>';
+  });
+  document.getElementById('guestList').innerHTML=h;
+}
+
+function renderTodos(){
+  var done=0; state.todos.forEach(function(t){ if(t.done) done++; });
+  document.getElementById('todoBadge').textContent='未完成 '+(state.todos.length-done);
+  var filters=[['all','全部 '+state.todos.length],['todo','未完成 '+(state.todos.length-done)],['done','已完成 '+done]];
+  var fh='';
+  filters.forEach(function(f){ fh+='<button type="button" class="chip'+(todoFilter===f[0]?' on':'')+'" onclick="setTodoFilter(\''+f[0]+'\')">'+f[1]+'</button>'; });
+  document.getElementById('todoFilter').innerHTML=fh;
+
+  var list=state.todos.filter(function(t){ return todoFilter==='all'||(todoFilter==='todo'?!t.done:t.done); });
+  var h='';
+  if(!list.length){ h='<div class="empty">'+(state.todos.length?'这个分类下没有待办。':'还没有待办，先记一条吧。')+'</div>'; }
+  list.forEach(function(t){
+    h+='<div class="td'+(t.done?' done':'')+'">'+
+        '<button type="button" class="tick'+(t.done?' on':'')+'" onclick="toggleTodo(\''+esc(t.id)+'\')" title="切换完成状态">'+(t.done?'✓':'')+'</button>'+
+        '<div class="td-body">'+
+          '<div class="td-title">'+esc(t.title)+'</div>'+
+          '<div class="td-meta">'+(t.due?'截止 '+esc(t.due)+' · ':'')+(t.done?'已完成':'未完成')+'</div>'+
+        '</div>'+
+        '<button type="button" class="del" onclick="delTodo(\''+esc(t.id)+'\')" title="删除待办">×</button>'+
+      '</div>';
+  });
+  document.getElementById('todoList').innerHTML=h;
+}
+
+function applyTab(){
+  ['budget','guests','todos'].forEach(function(n){
+    var v=document.getElementById('view-'+n), b=document.getElementById('tab-'+n);
+    if(v) v.classList.toggle('on',curTab===n);
+    if(b) b.classList.toggle('on',curTab===n);
+  });
+}
+function renderAll(){
+  save();
+  renderKpis();
+  renderBudget();
+  renderGuests();
+  renderTodos();
+  applyTab();
+}
+
+function copyText(text,okMsg){
+  function done(){ toast(okMsg); }
+  function fallback(){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      done();
+    }catch(e){ toast('复制失败，请手动整理'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done,fallback); }
+  else { fallback(); }
+}
+
+window.switchTab=function(n){ curTab=n; applyTab(); };
+window.setTotalBudget=function(v){ var n=Number(v); if(!isFinite(n)||n<0) n=0; state.budget=Math.round(n); renderAll(); };
+window.setCatBudget=function(id,v){ var n=Number(v); if(!isFinite(n)||n<0) n=0; state.cats.forEach(function(c){ if(c.id===id) c.budget=Math.round(n); }); renderAll(); };
+window.setCatSpent=function(id,v){ var n=Number(v); if(!isFinite(n)||n<0) n=0; state.cats.forEach(function(c){ if(c.id===id) c.spent=Math.round(n); }); renderAll(); };
+window.addCat=function(){
+  var name=(document.getElementById('catName').value||'').trim();
+  var b=Number(document.getElementById('catBudget').value);
+  if(!name){ toast('请先填写分类名称'); return; }
+  if(!isFinite(b)||b<0) b=0;
+  state.cats.push({id:uid('c'),name:name,budget:Math.round(b),spent:0});
+  document.getElementById('catName').value='';
+  document.getElementById('catBudget').value='';
+  renderAll(); toast('已添加分类「'+name+'」');
+};
+window.delCat=function(id){
+  var nm=''; state.cats.forEach(function(c){ if(c.id===id) nm=c.name; });
+  state.cats=state.cats.filter(function(c){ return c.id!==id; });
+  renderAll(); toast('已删除分类'+(nm?'「'+nm+'」':''));
+};
+window.setPerTable=function(n){ state.perTable=n; renderAll(); };
+window.setGuestFilter=function(f){ guestFilter=f; renderGuests(); };
+window.cycleGuest=function(id){
+  state.guests.forEach(function(g){ if(g.id===id) g.status=ST_CYCLE[g.status]||'pending'; });
+  renderAll();
+};
+window.setGuestCount=function(id,v){
+  var n=Math.round(Number(v)); if(!isFinite(n)||n<1) n=1; if(n>10) n=10;
+  state.guests.forEach(function(g){ if(g.id===id) g.count=n; });
+  renderAll();
+};
+window.delGuest=function(id){
+  state.guests=state.guests.filter(function(g){ return g.id!==id; });
+  renderAll(); toast('已删除这位宾客，桌数已重新统计');
+};
+window.addGuest=function(){
+  var name=(document.getElementById('gName').value||'').trim();
+  var side=document.getElementById('gSide').value||'新娘方';
+  var group=document.getElementById('gGroup').value||'朋友';
+  var cnt=Math.round(Number(document.getElementById('gCount').value));
+  var st=document.getElementById('gStatus').value||'pending';
+  if(!name){ toast('请先填写宾客姓名'); return; }
+  if(!isFinite(cnt)||cnt<1) cnt=1; if(cnt>10) cnt=10;
+  state.guests.unshift({id:uid('g'),name:name,side:side,group:group,count:cnt,status:st});
+  document.getElementById('gName').value='';
+  document.getElementById('gCount').value='2';
+  if(guestFilter!=='all'&&guestFilter!==st) guestFilter='all';
+  renderAll(); toast('已添加宾客「'+name+'」，桌数已重新统计');
+};
+window.copyPending=function(){
+  var list=state.guests.filter(function(g){ return g.status==='pending'; });
+  if(!list.length){ toast('没有待回执的宾客，全部都有消息了'); return; }
+  var people=0; list.forEach(function(g){ people+=Number(g.count)||0; });
+  var lines=['还没回执的亲友（共 '+people+' 人）：'];
+  list.forEach(function(g){ lines.push('- '+g.name+'（'+g.side+'·'+g.group+'，'+(Number(g.count)||0)+' 人）'); });
+  lines.push('麻烦看到后回复一下能否到场、来几位，方便我们排桌，谢谢啦～');
+  copyText(lines.join('\n'),'待催名单已复制，可以直接发到家庭群里');
+};
+window.setTodoFilter=function(f){ todoFilter=f; renderTodos(); };
+window.toggleTodo=function(id){
+  state.todos.forEach(function(t){ if(t.id===id) t.done=!t.done; });
+  renderAll();
+};
+window.delTodo=function(id){
+  state.todos=state.todos.filter(function(t){ return t.id!==id; });
+  renderAll(); toast('已删除这条待办');
+};
+window.addTodo=function(){
+  var title=(document.getElementById('tdTitle').value||'').trim();
+  var due=(document.getElementById('tdDue').value||'').trim();
+  if(!title){ toast('请先写下待办内容'); return; }
+  state.todos.unshift({id:uid('t'),title:title,due:due,done:false});
+  document.getElementById('tdTitle').value='';
+  document.getElementById('tdDue').value='';
+  if(todoFilter==='done') todoFilter='all';
+  renderAll(); toast('已添加待办');
+};
+window.fillDemo=function(){
+  var d=sampleData();
+  state.budget=d.budget; state.cats=d.cats; state.guests=d.guests; state.todos=d.todos; state.perTable=d.perTable;
+  curTab='budget'; guestFilter='all'; todoFilter='all';
+  renderAll(); toast('已填入示例：9 个预算分类 · 16 组宾客 · 10 项待办');
+};
+window.resetAll=function(){
+  var d=defaultData();
+  state.budget=d.budget; state.cats=d.cats; state.guests=d.guests; state.todos=d.todos; state.perTable=d.perTable;
+  curTab='budget'; guestFilter='all'; todoFilter='all';
+  renderAll(); toast('已恢复默认数据');
+};
+
+state=load()||defaultData();
+renderAll();
+})();
+</script>
+</body>
+</html>
