@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>选品排品台 · 选品池 + 排品顺序 + 毛利库存核算 + 场控提示 · 豆有绝活</title>
+<style>
+:root{--bg:#0b0b0d;--card:#141418;--card2:#1b1b21;--line:#2a2a33;--red:#ff2d3f;--red2:#ff5a68;--red3:#3a1218;--ink:#f4f4f6;--sub:#9a9aa6;--gold:#ffc94d;--green:#38d39f;--green2:#0f3329;--blue:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 90% -10%,#3a0d14 0%,transparent 60%),var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--red);padding-bottom:12px}
+.kick{color:var(--red2);font-weight:800;letter-spacing:3px;font-size:12px}
+h1{margin:4px 0;font-size:30px;font-weight:800;color:#fff}
+h1 span{color:var(--red)}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+button{font:inherit;cursor:pointer;border-radius:9px;padding:6px 12px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
+button.p{background:var(--red);border-color:var(--red);color:#fff;font-weight:800}
+button.sm{padding:2px 7px;font-size:12px;border-radius:6px}
+button.gh{background:transparent;border-color:transparent;color:var(--sub);padding:2px 5px}
+button:disabled{opacity:.3;cursor:default}
+.cols{display:grid;grid-template-columns:1.08fr .92fr;gap:14px;margin-top:14px}
+@media(max-width:980px){.cols{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.card h2{margin:0 0 10px;font-size:15px;color:#fff;display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--red)}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+.add{display:grid;grid-template-columns:1.5fr .9fr .7fr .7fr .7fr .7fr auto;gap:6px;align-items:end}
+@media(max-width:900px){.add{grid-template-columns:1fr 1fr}}
+.add .fld label{display:block;font-size:11px;color:var(--sub);margin-bottom:2px}
+.add input,.add select{width:100%;border:1px solid var(--line);border-radius:8px;padding:5px 7px;font:inherit;font-size:13px;background:#0e0e12;color:var(--ink);outline:none}
+.add input:focus{border-color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:12.8px;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:5px 5px;text-align:left}
+th{color:var(--sub);font-weight:600;font-size:11.5px}
+td.num{font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:0 6px;line-height:18px;white-space:nowrap}
+.t-yin{background:#10324f;color:#7cc0ff}
+.t-zhu{background:#3c2a0a;color:var(--gold)}
+.t-fu{background:#3a1218;color:var(--red2)}
+.t-xing{background:#2a2148;color:#b9a2ff}
+.warn{color:var(--red2);font-weight:700}
+.okc{color:var(--green);font-weight:700}
+.order{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.oitem{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;cursor:grab}
+.oitem.drag{opacity:.35}
+.oitem.over{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.oitem .idx{width:24px;height:24px;border-radius:7px;background:var(--red);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.oitem .nm{flex:1;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oitem .min{width:56px;text-align:center;background:#0e0e12;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;font-size:12px;padding:2px 4px}
+.oitem .mv{display:flex;gap:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:8px 10px}
+.kpi .k{font-size:11.5px;color:var(--sub)}
+.kpi .v{font-size:19px;font-weight:800;font-family:ui-monospace,Menlo,monospace;color:#fff}
+.kpi.hot .v{color:var(--red2)}.kpi.good .v{color:var(--green)}
+.kpi .u{font-size:11px;color:var(--sub);font-weight:400}
+.rate{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.rate .fld label{display:block;font-size:11px;color:var(--sub);margin-bottom:2px}
+.rate input{width:100%;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:13px;background:#0e0e12;color:var(--ink)}
+.tips{display:flex;flex-direction:column;gap:6px}
+.tip{display:flex;gap:8px;align-items:flex-start;font-size:12.8px;background:var(--card2);border-left:3px solid var(--red);border-radius:8px;padding:6px 9px;line-height:1.55}
+.tip.g{border-left-color:var(--green)}.tip.y{border-left-color:var(--gold)}.tip.b{border-left-color:var(--blue)}
+.chk{display:flex;gap:7px;align-items:flex-start;font-size:12.8px;padding:3px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.chk input{margin-top:3px;accent-color:var(--red)}
+.chk.done span{color:var(--sub);text-decoration:line-through}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hint{font-size:12px;color:var(--sub);line-height:1.7}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:700;padding:8px 16px;border-radius:9px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+footer{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kick">LIVE COMMERCE DESK · 豆有绝活</div>
+      <h1>选品<span>排品台</span></h1>
+      <p>这一场卖什么、哪个引流、哪个利润款、库存够不够，排完还能算整场毛利。</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="p" id="btnDemo">填充示例数据</button>
+      <button id="btnClear">清空本场</button>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h2>① 选品池 <small id="poolHint"></small></h2>
+        <div class="add">
+          <div class="fld"><label>商品名</label><input id="aName" placeholder="如：抽绳垃圾袋 5 卷装"></div>
+          <div class="fld"><label>款式</label><select id="aType"><option value="yin">引流款</option><option value="zhu">主推利润款</option><option value="fu">福利款</option><option value="xing">形象款</option></select></div>
+          <div class="fld"><label>售价</label><input type="number" id="aPrice" value="39.9"></div>
+          <div class="fld"><label>成本</label><input type="number" id="aCost" value="18"></div>
+          <div class="fld"><label>库存</label><input type="number" id="aStock" value="500"></div>
+          <div class="fld"><label>预估销量</label><input type="number" id="aFore" value="200"></div>
+          <button class="p" id="btnAdd">＋ 加入</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>商品</th><th>款式</th><th>售价</th><th>成本</th><th>毛利/件</th><th>库存</th><th>预估</th><th></th></tr></thead>
+          <tbody id="poolBody"></tbody></table>
+        </div>
+        <div class="hint" id="poolFoot" style="margin-top:6px"></div>
+      </div>
+
+      <div class="card">
+        <h2>② 排品顺序 <small>拖动调整，或点 ↑ ↓；可改每款讲解分钟</small></h2>
+        <div class="order" id="order"></div>
+        <div class="hint" id="orderHint" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>③ 毛利与库存核算 <small>随选品实时更新</small></h2>
+        <div class="rate">
+          <div class="fld"><label>达人佣金（%）</label><input type="number" id="rComm" value="20"></div>
+          <div class="fld"><label>平台扣点 / 运费险（%）</label><input type="number" id="rPlat" value="5"></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">整场预估 GMV</div><div class="v" id="kGmv">0<span class="u"> 元</span></div></div>
+          <div class="kpi good"><div class="k">整场预估毛利</div><div class="v" id="kGp">0<span class="u"> 元</span></div></div>
+          <div class="kpi"><div class="k">综合毛利率</div><div class="v" id="kRate">—<span class="u"> %</span></div></div>
+          <div class="kpi hot"><div class="k">库存缺口</div><div class="v" id="kGap">0<span class="u"> 件</span></div></div>
+        </div>
+        <div id="tierSum" style="margin-top:8px"></div>
+        <div class="hint" id="gpHint" style="margin-top:6px"></div>
+      </div>
+
+      <div class="card">
+        <h2>④ 场控提示清单 <small>自动生成 + 开播前检查</small></h2>
+        <div class="tips" id="tips"></div>
+        <h3 style="font-size:12.5px;color:var(--sub);margin:12px 0 4px;font-weight:600">开播前 30 分钟必查</h3>
+        <div id="prechecks"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本页由 豆包工作 制作 · 豆有绝活投稿作品</span>
+    <span>毛利为简化估算（售价 − 成本 − 佣金 − 平台扣点），不含退货与投流费用；数据只存本机浏览器</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY="live_sell_plan_v1";
+var TYPES={yin:"引流款",zhu:"主推利润款",fu:"福利款",xing:"形象款"};
+var PRECHECK=["所有商品链接上架并点开测试一次，价格与库存核对","优惠券 / 满减 / 限时秒杀设置并预览","置顶评论写好：福利款上车时间 + 下单口令","福袋 / 抽奖时间点在脚本上标好","手机静音、开勿扰；备用机与充电宝就位","中控屏显示库存与实时销量，缺货立即切款","准备 2 个备品，主推款断货时无缝替换"];
+var S={items:[],order:[],comm:20,plat:5,checks:{}};
+function uid(){return "p"+Math.random().toString(36).slice(2,8);}
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r){S.items=r.items||[];S.order=r.order||[];S.comm=r.comm==null?20:r.comm;S.plat=r.plat==null?5:r.plat;S.checks=r.checks||{};}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("show");},1500);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function money(n){return (Math.round(n*10)/10).toLocaleString("zh-CN");}
+function itemGross(it){
+ var comm=+S.comm||0,plat=+S.plat||0;
+ return it.price-it.cost-it.price*comm/100-it.price*plat/100;
+}
+function byId(id){return S.items.filter(function(x){return x.id===id;})[0];}
+function addItem(it){S.items.push(it);S.order.push(it.id);save();renderAll();}
+function renderPool(){
+ var tb=document.getElementById("poolBody");tb.innerHTML="";
+ var totStock=0,totFore=0,gmv=0,gp=0,gap=0;
+ S.items.forEach(function(it){
+  var g=itemGross(it);var sold=Math.min(it.fore,it.stock);var dd=it.fore-it.stock;
+  totStock+=it.stock;totFore+=it.fore;gmv+=it.price*sold;gp+=g*sold;if(dd>0)gap+=dd;
+  var tr=document.createElement("tr");
+  tr.innerHTML='<td>'+esc(it.name)+'</td><td><span class="tag t-'+it.type+'">'+TYPES[it.type]+'</span></td><td class="num">'+money(it.price)+'</td><td class="num">'+money(it.cost)+'</td><td class="num '+(g<0?"warn":(g/it.price<0.2?"warn":"okc"))+'">'+money(g)+'<br><span style="font-size:10.5px;color:var(--sub)">'+(it.price>0?Math.round(g/it.price*100):0)+'%</span></td><td class="num">'+it.stock+'</td><td class="num">'+it.fore+(dd>0?' <span class="warn">缺'+dd+'</span>':'')+'</td><td><button class="gh" data-del="'+it.id+'" title="移除">✕</button></td>';
+  tb.appendChild(tr);
+ });
+ if(!S.items.length){tb.innerHTML='<tr><td colspan="8" class="hint">选品池是空的：用上面的表单加商品，或点右上角「填充示例数据」。</td></tr>';}
+ document.getElementById("poolHint").textContent=S.items.length+" 个商品";
+ document.getElementById("poolFoot").textContent="合计库存 "+totStock+" 件｜预估销量 "+totFore+" 件"+(gap>0?"｜库存缺口 "+gap+" 件（预估卖超库存，开播前补货或调低预估）":"｜库存充足");
+ // 右侧 KPI
+ document.getElementById("kGmv").innerHTML=money(gmv)+'<span class="u"> 元</span>';
+ document.getElementById("kGp").innerHTML=(gp>=0?"":"-")+money(Math.abs(gp))+'<span class="u"> 元</span>';
+ document.getElementById("kRate").innerHTML=(gmv>0?money(gp/gmv*100):"—")+'<span class="u"> %</span>';
+ document.getElementById("kGap").innerHTML=gap+'<span class="u"> 件</span>';
+ // 分款式汇总
+ var ts={yin:[0,0,0],zhu:[0,0,0],fu:[0,0,0],xing:[0,0,0]};
+ S.items.forEach(function(it){var g=itemGross(it),sold=Math.min(it.fore,it.stock);var a=ts[it.type];a[0]+=it.price*sold;a[1]+=g*sold;a[2]+=sold;});
+ var h='<table><tr><th>款式</th><th>GMV</th><th>毛利</th><th>件数</th><th>毛利占比</th></tr>';
+ Object.keys(TYPES).forEach(function(k){
+  var a=ts[k];var share=gp>0?Math.round(a[1]/gp*100):0;
+  h+='<tr><td><span class="tag t-'+k+'">'+TYPES[k]+'</span></td><td class="num">'+money(a[0])+'</td><td class="num">'+money(a[1])+'</td><td class="num">'+a[2]+'</td><td class="num">'+share+'%</td></tr>';
+ });
+ h+='</table>';
+ document.getElementById("tierSum").innerHTML=h;
+ // 提示
+ var h2="";
+ if(gp<0)h2='<span class="warn">整场毛利为负：检查佣金/扣点是否填太高，或把负毛利商品移出主推。</span>';
+ else if(gmv>0&&gp/gmv<0.25)h2='综合毛利率 '+money(gp/gmv*100)+'%，低于 25%：引流款占比偏高，把主推利润款多排 1–2 轮。';
+ else if(gmv>0)h2='综合毛利率 '+money(gp/gmv*100)+'%，结构健康；主推利润款贡献了大部分毛利。';
+ else h2="加入商品后自动核算。";
+ document.getElementById("gpHint").innerHTML=h2;
+}
+document.getElementById("poolBody").addEventListener("click",function(e){
+ var b=e.target.closest("[data-del]");if(!b)return;
+ var id=b.getAttribute("data-del");
+ S.items=S.items.filter(function(x){return x.id!==id;});
+ S.order=S.order.filter(function(x){return x!==id;});
+ save();renderAll();
+});
+document.getElementById("btnAdd").addEventListener("click",function(){
+ var name=document.getElementById("aName").value.trim();
+ if(!name){toast("先写商品名");return;}
+ var it={id:uid(),name:name,type:document.getElementById("aType").value,price:+document.getElementById("aPrice").value||0,cost:+document.getElementById("aCost").value||0,stock:+document.getElementById("aStock").value||0,fore:+document.getElementById("aFore").value||0,min:3};
+ addItem(it);
+ document.getElementById("aName").value="";
+ toast("已加入选品池并排到队尾");
+});
+function move(id,dir){
+ var i=S.order.indexOf(id);if(i<0)return;var j=i+dir;if(j<0||j>=S.order.length)return;
+ var t=S.order[i];S.order[i]=S.order[j];S.order[j]=t;save();renderOrder();renderTips();
+}
+function renderOrder(){
+ var box=document.getElementById("order");box.innerHTML="";
+ S.order.forEach(function(id,i){
+  var it=byId(id);if(!it)return;
+  var d=document.createElement("div");d.className="oitem";d.draggable=true;d.setAttribute("data-id",id);
+  d.innerHTML='<span class="idx">'+(i+1)+'</span><span class="tag t-'+it.type+'">'+TYPES[it.type]+'</span><span class="nm">'+esc(it.name)+'</span>'+
+   '<input class="min" type="number" min="1" value="'+(it.min||3)+'" data-min="'+id+'"><span style="font-size:11px;color:var(--sub)">分</span>'+
+   '<span class="mv"><button class="sm" data-up="'+id+'">↑</button><button class="sm" data-dn="'+id+'">↓</button></span>';
+  d.addEventListener("dragstart",function(e){e.dataTransfer.setData("text/plain",id);d.classList.add("drag");});
+  d.addEventListener("dragend",function(){d.classList.remove("drag");});
+  d.addEventListener("dragover",function(e){e.preventDefault();d.classList.add("over");});
+  d.addEventListener("dragleave",function(){d.classList.remove("over");});
+  d.addEventListener("drop",function(e){
+   e.preventDefault();d.classList.remove("over");
+   var from=e.dataTransfer.getData("text/plain");if(!from||from===id)return;
+   var a=S.order.indexOf(from),b=S.order.indexOf(id);if(a<0||b<0)return;
+   S.order.splice(a,1);S.order.splice(b,0,from);save();renderOrder();renderTips();
+  });
+  box.appendChild(d);
+ });
+ if(!S.order.length){box.innerHTML='<div class="hint">还没有可排的商品，先到选品池添加。</div>';}
+ // 时长与节奏
+ var tot=0;S.order.forEach(function(id){var it=byId(id);if(it)tot+=(+it.min||3);});
+ var acc=0,arr=[];S.order.forEach(function(id){var it=byId(id);if(!it)return;acc+=(+it.min||3);arr.push({name:it.name,type:it.type,end:acc});});
+ var tip="";
+ if(S.order.length){
+  var first3=S.order.slice(0,3).map(byId).filter(Boolean);
+  var hasYin=first3.some(function(x){return x.type==="yin";});
+  var firstZhu=S.order.slice(0,3).some(function(x){return x.type==="zhu";});
+  tip="共 "+S.order.length+" 个品，预计讲解 "+tot+" 分钟";
+  if(!hasYin)tip+="；<span class='warn'>前 3 位没有引流款：开场 10 分钟用福利/引流款拉停留</span>";
+  if(firstZhu&&!hasYin)tip+="（前 3 位直接上利润款风险高）";
+  tip+="。建议节奏：开场 1–2 个引流款起量 → 主推利润款 → 每 20 分钟穿插 1 个福利款回人气 → 收尾再来一轮主推。";
+ }else tip="排品为空。";
+ document.getElementById("orderHint").innerHTML=tip;
+}
+document.getElementById("order").addEventListener("click",function(e){
+ var u=e.target.closest("[data-up]"),dn=e.target.closest("[data-dn]");
+ if(u)move(u.getAttribute("data-up"),-1);
+ if(dn)move(dn.getAttribute("data-dn"),1);
+});
+document.getElementById("order").addEventListener("change",function(e){
+ var id=e.target.getAttribute("data-min");if(!id)return;
+ var it=byId(id);if(!it)return;it.min=Math.max(1,+e.target.value||3);save();renderOrder();renderTips();
+});
+function renderTips(){
+ var box=document.getElementById("tips");box.innerHTML="";
+ var tips=[];
+ var totMin=0;S.order.forEach(function(id){var it=byId(id);if(it)totMin+=(+it.min||3);});
+ if(!S.items.length){tips.push(["g","选品池为空：先把本场商品加进来，至少 1 个引流款 + 2 个利润款 + 1 个福利款。"]);}
+ else{
+  tips.push(["b","本场共 "+S.items.length+" 个品、"+S.order.length+" 个上播位，预计讲解 "+totMin+" 分钟（约 "+(totMin/60).toFixed(1)+" 小时）。"]);
+  var first3=S.order.slice(0,3).map(byId).filter(Boolean);
+  if(S.order.length&&!first3.some(function(x){return x.type==="yin";}))tips.push(["y","开场前 3 位缺少引流款：观众刚进来没有低价钩子，停留会掉。"]);
+  if(S.items.filter(function(x){return x.type==="fu";}).length===0)tips.push(["y","没有福利款：建议安排 1–2 个福利款，每 20 分钟穿插一次拉互动。"]);
+  S.items.forEach(function(it){
+   var dd=it.fore-it.stock;
+   if(dd>0)tips.push(["y","库存预警｜"+it.name+"：预估卖 "+it.fore+" 件，库存只有 "+it.stock+" 件，缺口 "+dd+" 件，开播前补货或调低预估。"]);
+   var g=itemGross(it);
+   if(g<0)tips.push(["y","负毛利｜"+it.name+"：每卖 1 件亏 "+money(-g)+" 元，只适合当福利钩子，别放主推。"]);
+   else if(it.price>0&&g/it.price<0.15)tips.push(["y","薄利｜"+it.name+"：毛利率仅 "+Math.round(g/it.price*100)+"%，建议做引流款控制讲解时长。"]);
+  });
+  var best=S.items.slice().sort(function(a,b){return itemGross(b)*Math.min(b.fore,b.stock)-itemGross(a)*Math.min(a.fore,a.stock);})[0];
+  if(best&&itemGross(best)>0)tips.push(["g","利润担当｜"+best.name+"：预估贡献毛利 ¥"+money(itemGross(best)*Math.min(best.fore,best.stock))+"，至少排 2 轮，做足逼单话术。"]);
+  var gap=0;S.items.forEach(function(it){if(it.fore>it.stock)gap+=it.fore-it.stock;});
+  if(gap===0&&S.items.length)tips.push(["g","库存全部覆盖预估销量，没有缺口。"]);
+ }
+ tips.forEach(function(t){var d=document.createElement("div");d.className="tip "+t[0];d.textContent=t[1];box.appendChild(d);});
+ // 开播前检查
+ var pc=document.getElementById("prechecks");pc.innerHTML="";
+ PRECHECK.forEach(function(t,i){
+  var on=!!S.checks[i];
+  var r=document.createElement("label");r.className="chk"+(on?" done":"");
+  r.innerHTML='<input type="checkbox" data-pc="'+i+'" '+(on?"checked":"")+'><span>'+esc(t)+'</span>';
+  pc.appendChild(r);
+ });
+}
+document.getElementById("prechecks").addEventListener("change",function(e){
+ var k=e.target.getAttribute("data-pc");if(k==null)return;
+ S.checks[k]=e.target.checked;save();renderTips();
+});
+document.getElementById("rComm").addEventListener("input",function(e){S.comm=+e.target.value||0;save();renderPool();renderTips();});
+document.getElementById("rPlat").addEventListener("input",function(e){S.plat=+e.target.value||0;save();renderPool();renderTips();});
+function renderAll(){renderPool();renderOrder();renderTips();}
+document.getElementById("btnClear").addEventListener("click",function(){
+ S={items:[],order:[],comm:S.comm,plat:S.plat,checks:{}};save();renderAll();toast("已清空本场");
+});
+document.getElementById("btnDemo").addEventListener("click",function(){
+ S.items=[];S.order=[];S.checks={};
+ var demo=[
+  {name:"抽绳垃圾袋 5 卷装",type:"yin",price:29.9,cost:12.5,stock:800,fore:600,min:4},
+  {name:"厨房去油湿巾 3 包装",type:"yin",price:19.9,cost:8.2,stock:300,fore:450,min:3},
+  {name:"便携榨汁杯 350ml",type:"zhu",price:129,cost:58,stock:200,fore:160,min:6},
+  {name:"不粘雪平锅 18cm",type:"zhu",price:169,cost:74,stock:150,fore:120,min:7},
+  {name:"空气炸锅专用纸 100 张",type:"fu",price:9.9,cost:4.6,stock:500,fore:400,min:2},
+  {name:"硅胶铲勺 5 件套",type:"fu",price:15.9,cost:9.5,stock:260,fore:300,min:3},
+  {name:"品牌联名珐琅锅",type:"xing",price:599,cost:320,stock:30,fore:12,min:5}
+ ];
+ demo.forEach(function(x){var it=Object.assign({id:uid()},x);S.items.push(it);S.order.push(it.id);});
+ S.comm=20;S.plat=5;
+ [0,1,2].forEach(function(i){S.checks[i]=true;});
+ document.getElementById("rComm").value=20;document.getElementById("rPlat").value=5;
+ save();renderAll();
+ toast("示例：7 个品已排好，含 2 个库存预警（湿巾、硅胶铲）");
+});
+load();
+document.getElementById("rComm").value=S.comm;document.getElementById("rPlat").value=S.plat;
+renderAll();
+})();
+</script>
+</body></html>
