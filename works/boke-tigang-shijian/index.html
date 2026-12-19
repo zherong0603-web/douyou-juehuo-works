@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>播客提纲与时间控制台 · 豆包工作</title>
+<style>
+:root{
+  --bg:#0e0e10;
+  --panel:#18181c;
+  --panel2:#202026;
+  --line:#2d2d34;
+  --txt:#f2f2f0;
+  --muted:#9b9ba4;
+  --yel:#ffd400;
+  --yel2:#e6b800;
+  --grn:#4ade80;
+  --red:#ff5d5d;
+  --org:#ff9f43;
+  --blu:#5aa9ff;
+  --pur:#b388ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:14px;
+  line-height:1.6;
+  padding:22px 16px 40px;
+  background-image:radial-gradient(circle at 12% 0%,rgba(255,212,0,.08),transparent 40%),radial-gradient(circle at 90% 10%,rgba(255,212,0,.05),transparent 35%);
+  background-attachment:fixed;
+}
+.wrap{max-width:1320px;margin:0 auto}
+.hero{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(135deg,#1b1b1f 0%,#101012 60%,#17140a 100%);
+  border:1px solid #34342c;
+  border-radius:22px;
+  padding:26px 28px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  flex-wrap:wrap;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+.hero:before{
+  content:"";
+  position:absolute;left:0;right:0;top:0;height:4px;
+  background:repeating-linear-gradient(90deg,var(--yel) 0 26px,#1a1a1a 26px 40px);
+  opacity:.9;
+}
+.hero:after{
+  content:"";
+  position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;
+  border:22px solid rgba(255,212,0,.07);
+}
+.icon{
+  width:64px;height:64px;border-radius:18px;
+  background:linear-gradient(160deg,#ffd400,#d9a800);
+  display:flex;align-items:center;justify-content:center;font-size:34px;
+  box-shadow:0 6px 18px rgba(255,212,0,.22);
+  flex:none;
+}
+.htxt{flex:1;min-width:280px;position:relative;z-index:1}
+.htxt h1{font-size:26px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{
+  display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;
+  background:rgba(255,212,0,.12);color:var(--yel);border:1px solid rgba(255,212,0,.3);
+}
+.htxt p{color:var(--muted);margin-top:6px;font-size:13.5px}
+.hact{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:9px 16px;font-weight:600;line-height:1.4}
+button:hover{border-color:#4a4a54}
+.btnY{background:linear-gradient(180deg,#ffd400,#e9bf00);color:#161400;border-color:#ffd400;font-weight:800}
+.btnY:hover{border-color:#fff3a0}
+.btnGhost{background:transparent}
+.btnSm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.btnDanger{color:var(--red);border-color:rgba(255,93,93,.35);background:rgba(255,93,93,.06)}
+.btnGrn{color:var(--grn);border-color:rgba(74,222,128,.38);background:rgba(74,222,128,.07)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+.kpi .lb{font-size:12.5px;color:var(--muted)}
+.kpi .val{font-size:26px;font-weight:800;margin-top:4px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .val small{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;margin-top:16px;align-items:start}
+.main > *{min-width:0}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;min-width:0}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ch h2{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.ch h2:before{content:"";width:4px;height:16px;border-radius:2px;background:var(--yel);display:inline-block}
+.ch .hint{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;font-size:11.5px;padding:1px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--panel2);white-space:nowrap}
+.pillY{color:var(--yel);border-color:rgba(255,212,0,.35);background:rgba(255,212,0,.08)}
+.pillG{color:var(--grn);border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)}
+.pillR{color:var(--red);border-color:rgba(255,93,93,.4);background:rgba(255,93,93,.08)}
+.pillO{color:var(--org);border-color:rgba(255,159,67,.4);background:rgba(255,159,67,.08)}
+.pillB{color:var(--blu);border-color:rgba(90,169,255,.4);background:rgba(90,169,255,.08)}
+.pillP{color:var(--pur);border-color:rgba(179,136,255,.4);background:rgba(179,136,255,.08)}
+
+.epBar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld label{font-size:11.5px;color:var(--muted);font-weight:600}
+.inp,.sel{
+  background:#111114;border:1px solid #34343c;color:var(--txt);border-radius:9px;
+  padding:7px 10px;font-size:13.5px;font-family:inherit;outline:none;min-width:0;
+}
+.inp:focus,.sel:focus{border-color:var(--yel);box-shadow:0 0 0 2px rgba(255,212,0,.15)}
+.epBar .grow{flex:1 1 260px}
+.epBar .grow .inp{width:100%;font-weight:700;font-size:15px}
+.numI{width:78px;text-align:center}
+.meterRow{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.meter{flex:1;height:10px;border-radius:999px;background:#26262c;overflow:hidden;min-width:0}
+.meter > i{display:block;height:100%;border-radius:999px}
+.meterTxt{font-size:12.5px;font-weight:700;white-space:nowrap}
+.barY{background:linear-gradient(90deg,#c79f00,#ffd400)}
+.barG{background:linear-gradient(90deg,#2fae62,#4ade80)}
+.barR{background:linear-gradient(90deg,#d43c3c,#ff5d5d)}
+
+.seg{display:grid;grid-template-columns:34px minmax(0,1fr) 84px 114px 70px;gap:8px;align-items:start;padding:10px 10px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);margin-bottom:8px;position:relative}
+.seg.now{border-color:var(--yel);box-shadow:0 0 0 1px rgba(255,212,0,.35),0 4px 16px rgba(255,212,0,.08);background:#23210f}
+.segNo{width:30px;height:30px;border-radius:9px;background:#2a2a31;color:var(--yel);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:2px}
+.segMid{min-width:0;display:flex;flex-direction:column;gap:6px}
+.segTop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.segTitle{flex:1 1 200px;min-width:0;width:100%;font-weight:700}
+.segMeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.segNote{width:100%;font-size:12.5px;color:#cfcfd4;background:#141418}
+.kindSel{width:100%;font-size:12.5px;padding:6px 6px}
+.durBox{display:flex;flex-direction:column;gap:5px;align-items:stretch}
+.durBox .numI{width:100%}
+.ops{display:flex;flex-direction:column;gap:4px}
+.opRow{display:flex;gap:4px}
+.ops button{padding:3px 0;font-size:12px;border-radius:7px;flex:1;background:#26262d}
+.kchip{font-size:11px;padding:1px 7px;border-radius:6px;font-weight:700;white-space:nowrap}
+.k-open{background:rgba(74,222,128,.12);color:var(--grn)}
+.k-link{background:rgba(90,169,255,.12);color:var(--blu)}
+.k-main{background:rgba(255,212,0,.13);color:var(--yel)}
+.k-end{background:rgba(179,136,255,.14);color:var(--pur)}
+
+.addBox{margin-top:12px;padding:12px 14px;border:1px dashed #3d3d46;border-radius:14px;background:#141418}
+.addGrid{display:grid;grid-template-columns:minmax(0,1fr) 96px 84px 124px;gap:8px;align-items:end}
+.addGrid button{white-space:nowrap}
+.addGrid .inp,.addGrid .sel{width:100%}
+.add2{display:flex;gap:8px;margin-top:8px;align-items:center}
+.add2 .inp{flex:1;min-width:0}
+.msg{font-size:12.5px;margin-top:8px;min-height:18px;color:var(--yel)}
+.msg.err{color:var(--red)}
+.msg.ok{color:var(--grn)}
+
+.struct{margin-top:14px;padding-top:12px;border-top:1px dashed #303038}
+.structBar{display:flex;height:14px;border-radius:8px;overflow:hidden;background:#26262c}
+.structBar > i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.legend b{color:var(--txt);font-weight:700;margin-left:3px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+.console{background:linear-gradient(180deg,#1e1c10 0%,#17171a 55%);border-color:#40391a}
+.tmHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.tmNow{font-size:12.5px;color:var(--muted)}
+.tmNow b{color:var(--yel);font-weight:700}
+.tmTitle{font-size:17px;font-weight:800;line-height:1.4;word-break:break-word}
+.tmNote{font-size:12.5px;color:#c9c9cf;margin-top:4px;min-height:20px;word-break:break-word}
+.tmBig{font-family:"SF Mono",Menlo,Consolas,"Courier New",monospace;font-size:58px;font-weight:800;color:var(--yel);letter-spacing:2px;line-height:1.15;margin-top:10px;text-align:center;text-shadow:0 0 22px rgba(255,212,0,.25)}
+.tmBig.over{color:var(--red);text-shadow:0 0 22px rgba(255,93,93,.3)}
+.tmBig.paused{color:#c9c9cf;text-shadow:none}
+.tmSub{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:4px;gap:8px;flex-wrap:wrap}
+.tmSub b{color:var(--txt)}
+.tmSub b.ok{color:var(--grn)}
+.tmSub b.bad{color:var(--red)}
+.tmBar{height:12px;border-radius:999px;background:#2a2a31;overflow:hidden;margin-top:8px}
+.tmBar > i{display:block;height:100%;border-radius:999px}
+.tmTotal{display:flex;align-items:center;gap:10px;margin-top:12px;padding:9px 12px;background:#121214;border:1px solid var(--line);border-radius:11px}
+.tmTotal .lbl{font-size:12px;color:var(--muted);white-space:nowrap}
+.tmTotal .mtr{flex:1;height:8px;border-radius:999px;background:#2a2a31;overflow:hidden;min-width:0}
+.tmTotal .mtr > i{display:block;height:100%}
+.tmTotal .tt{font-size:12.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tmBtns{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:14px}
+.tmBtns button{padding:11px 8px;font-size:14px}
+.tmBtns2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tmBtns2 button{padding:8px}
+.runState{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.led{width:9px;height:9px;border-radius:50%;background:#555;display:inline-block}
+.led.on{background:var(--red);box-shadow:0 0 0 4px rgba(255,93,93,.2);animation:pulse 1.2s infinite}
+.led.pause{background:var(--yel);box-shadow:0 0 0 4px rgba(255,212,0,.15)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.upList{margin-top:14px;padding-top:12px;border-top:1px dashed #34302a}
+.upList h3{font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:7px}
+.upRow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;font-size:12.5px}
+.upRow.cur{background:rgba(255,212,0,.1);color:var(--yel);font-weight:700}
+.upRow .uNo{width:20px;color:var(--muted);font-weight:700;flex:none}
+.upRow.cur .uNo{color:var(--yel)}
+.upRow .uT{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upRow .uM{flex:none;font-variant-numeric:tabular-nums}
+.tipBox{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.7;background:#121214;border:1px solid var(--line);border-radius:11px;padding:9px 12px}
+
+.arcForm{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.arcForm .grow{flex:1 1 240px}
+.arcForm .inp{width:100%}
+.arc{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);margin-top:8px;flex-wrap:wrap}
+.arc .date{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;color:var(--muted);flex:none}
+.arc .mid{flex:1 1 240px;min-width:0}
+.arc .t{font-weight:700;font-size:14px;word-break:break-word}
+.arc .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.arc .meta b{color:var(--txt);font-weight:700}
+.arc .rt{display:flex;align-items:center;gap:6px;flex:none}
+.empty{font-size:13px;color:var(--muted);padding:14px;text-align:center;border:1px dashed #33333b;border-radius:12px}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tip{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:13px 15px;font-size:12.5px;color:#cfcfd4;line-height:1.7}
+.tip b{display:block;color:var(--yel);font-size:13px;margin-bottom:4px}
+footer{text-align:center;color:#77777f;font-size:12.5px;margin-top:24px;padding-top:16px;border-top:1px solid #222228}
+@media (max-width:1000px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tips{grid-template-columns:minmax(0,1fr)}
+  .seg{grid-template-columns:30px minmax(0,1fr) 76px}
+  .seg .ops{flex-direction:row;grid-column:1 / -1}
+  .addGrid{grid-template-columns:minmax(0,1fr) 90px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="icon">🎙️</div>
+    <div class="htxt">
+      <h1>播客提纲与时间控制台 <span class="badge">本页由 豆包工作 制作</span></h1>
+      <p>每一段说什么、留多少分钟，录之前就控好时长 —— 豆包工作 制作，打开就能用</p>
+    </div>
+    <div class="hact">
+      <button id="btnDemo" class="btnY" onclick="loadDemo()">填充示例数据</button>
+      <button class="btnGhost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lb">本期总时长预算</div><div class="val" id="kTotal">—</div><div class="sub" id="kTotalSub">—</div></div>
+    <div class="kpi"><div class="lb">分段数</div><div class="val" id="kSegs">—</div><div class="sub" id="kSegsSub">—</div></div>
+    <div class="kpi"><div class="lb">最长一段</div><div class="val" id="kLong">—</div><div class="sub" id="kLongSub">—</div></div>
+    <div class="kpi"><div class="lb">节目存档</div><div class="val" id="kArc">—</div><div class="sub" id="kArcSub">—</div></div>
+  </div>
+
+  <div class="main">
+    <div class="col">
+      <div class="card">
+        <div class="ch">
+          <h2>本期提纲</h2>
+          <span class="hint">改标题 / 类型 / 时长 / 要点 都会即时重算，顺序可上下调整</span>
+        </div>
+        <div class="epBar">
+          <div class="fld grow">
+            <label>本期标题</label>
+            <input class="inp" id="epTitle" onchange="setEpisodeTitle(this.value)" placeholder="例如：第 42 期 · 一人公司的时间管理">
+          </div>
+          <div class="fld">
+            <label>目标时长（分钟）</label>
+            <input class="inp numI" id="epTarget" type="number" min="1" max="600" step="1" onchange="setTarget(this.value)">
+          </div>
+        </div>
+        <div class="meterRow">
+          <div class="meter"><i id="budBar" class="barY" style="width:0%"></i></div>
+          <div class="meterTxt" id="budTxt">—</div>
+        </div>
+        <div id="segList"></div>
+        <div class="addBox">
+          <div class="addGrid">
+            <div class="fld"><label>新段落标题</label><input class="inp" id="aTitle" placeholder="例如：听友提问快问快答"></div>
+            <div class="fld"><label>类型</label>
+              <select class="sel" id="aKind">
+                <option value="开场">开场</option>
+                <option value="正文" selected>正文</option>
+                <option value="串场">串场</option>
+                <option value="结尾">结尾</option>
+              </select>
+            </div>
+            <div class="fld"><label>时长（分）</label><input class="inp" id="aMins" type="number" min="1" max="180" step="1" value="5"></div>
+            <div class="fld"><label>&nbsp;</label><button class="btnY" onclick="addSeg()">＋ 添加段落</button></div>
+          </div>
+          <div class="add2">
+            <input class="inp" id="aNote" placeholder="录制要点（可选）：这一段想讲清的一句话、要提到的例子">
+          </div>
+          <div class="msg" id="addMsg"></div>
+        </div>
+        <div class="struct">
+          <div class="ch" style="margin-bottom:8px"><h2 style="font-size:14px">时长结构</h2><span class="hint">开场 / 串场 / 正文 / 结尾 各占多少</span></div>
+          <div class="structBar" id="structBar"></div>
+          <div class="legend" id="structLegend"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch">
+          <h2>节目存档</h2>
+          <span class="hint">录完一期存一次，回看哪期超时、哪期刚好</span>
+        </div>
+        <div class="arcForm">
+          <div class="fld grow"><label>存档名称</label><input class="inp" id="arcName" placeholder="默认用本期标题"></div>
+          <div class="fld"><label>&nbsp;</label><button class="btnY" onclick="archiveNow()">📦 存档本期</button></div>
+        </div>
+        <div class="msg" id="arcMsg"></div>
+        <div id="arcList"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card console">
+        <div class="ch" style="margin-bottom:8px">
+          <h2>录音现场计时</h2>
+          <span class="runState"><i class="led" id="led"></i><span id="runTxt">未开始</span></span>
+        </div>
+        <div id="tmMain"></div>
+        <div class="tmBtns">
+          <button id="btnPlay" class="btnY" onclick="toggleRun()">▶ 开始计时</button>
+          <button onclick="nextSeg()">下一段 ⏭</button>
+          <button class="btnGhost" onclick="resetRun()">重置</button>
+        </div>
+        <div class="tmBtns2">
+          <button class="btnGhost" onclick="prevSeg()">◀ 回到上一段</button>
+          <button class="btnGrn" onclick="archiveNow()">📦 存档本期</button>
+        </div>
+        <div class="upList">
+          <h3>接下来的段落</h3>
+          <div id="upList"></div>
+        </div>
+        <div class="tipBox">提示：点「开始计时」后每过 1 秒自动累加；当前段超过预算会变红并显示超时多少；点「下一段」会清空本段计时、保留总计时。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="ch"><h2>播客控时 3 个小经验</h2><span class="hint">录之前 5 分钟就能做完的准备</span></div>
+    <div class="tips">
+      <div class="tip"><b>① 先定总时长，再切段落</b>45 分钟的节目，开场 3 分钟、结尾 3 分钟、串场 2～3 分钟一段；正文按「一个观点 8～12 分钟」切，每段只放一个核心观点，剪辑时最好取舍。</div>
+      <div class="tip"><b>② 每段留一条「一句话要点」</b>录的时候不需要逐字稿，只看这一句就能接着往下说；跑题时看一眼要点就知道该收回来，口误和重复会少很多。</div>
+      <div class="tip"><b>③ 用单段预算而不是总时长控场</b>总时长超了往往不知道从哪砍；每段都有独立预算，计时变红就知道这一段落拖了，下一段稍微收紧就能把总时长拉回预算内。</div>
+    </div>
+  </div>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+
+<script>
+var LS_KEY = 'w090_boke_tigang_v1';
+var KINDS = ['开场','串场','正文','结尾'];
+var KIND_CLASS = {'开场':'k-open','串场':'k-link','正文':'k-main','结尾':'k-end'};
+var KIND_COLOR = {'开场':'#4ade80','串场':'#5aa9ff','正文':'#ffd400','结尾':'#b388ff'};
+
+var DEMO_SEGS = [
+  {id:'s1', title:'开场 · 最近在忙什么', kind:'开场', mins:3, note:'一句近况开场，抛出一个和听众有关的小观察'},
+  {id:'s2', title:'串场 · 本期话题介绍', kind:'串场', mins:2, note:'点题：为什么这期聊时间管理，听完能带走什么'},
+  {id:'s3', title:'正文 · 为什么总被会议切碎时间', kind:'正文', mins:9, note:'讲一个真实的工作日，引出「时间块」的概念'},
+  {id:'s4', title:'正文 · 三个时间块的真实用法', kind:'正文', mins:11, note:'深度块 90 分钟、浅度块 45 分钟、缓冲块 15 分钟，各举一个例子'},
+  {id:'s5', title:'串场 · 休息与听众留言', kind:'串场', mins:2, note:'念两条听友留言，自然过渡到下半段'},
+  {id:'s6', title:'正文 · 踩过的坑与修正', kind:'正文', mins:8, note:'列 3 个失败尝试：排太满、不看精力曲线、没有复盘'},
+  {id:'s7', title:'正文 · 听友提问快问快答', kind:'正文', mins:6, note:'挑 4 个高频问题，每个 1～1.5 分钟，答案先给结论'},
+  {id:'s8', title:'结尾 · 下期预告与收尾', kind:'结尾', mins:3, note:'预告下期嘉宾，提醒订阅与留言，留一句金句收尾'}
+];
+var DEMO_TITLE = '第 42 期 · 一人公司的时间管理';
+var DEMO_TARGET = 45;
+var DEMO_ARCS = [
+  {id:'a1', title:'第 41 期 · 如何写出不被划走的开头', date:'2026-12-12', actualSec:43*60+20, budgetMin:45, segs:7},
+  {id:'a2', title:'第 40 期 · 一个人做播客的设备清单', date:'2026-12-05', actualSec:47*60+15, budgetMin:45, segs:8},
+  {id:'a3', title:'第 39 期 · 听众增长最有效的三件事', date:'2026-11-28', actualSec:41*60+5, budgetMin:42, segs:6}
+];
+
+var state = {
+  epTitle:'', target:45, segs:[], arcs:[],
+  run:{idx:0, segSec:0, totalSec:0, running:false},
+  seq:100
+};
+var tickHandle = null;
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function cloneSegs(){
+  var out = [];
+  for(var i=0;i<DEMO_SEGS.length;i++){
+    var s = DEMO_SEGS[i];
+    out.push({id:s.id, title:s.title, kind:s.kind, mins:s.mins, note:s.note});
+  }
+  return out;
+}
+function cloneArcs(){
+  var out = [];
+  for(var i=0;i<DEMO_ARCS.length;i++){
+    var a = DEMO_ARCS[i];
+    out.push({id:a.id, title:a.title, date:a.date, actualSec:a.actualSec, budgetMin:a.budgetMin, segs:a.segs});
+  }
+  return out;
+}
+function defaultState(){
+  return {epTitle:DEMO_TITLE, target:DEMO_TARGET, segs:cloneSegs(), arcs:cloneArcs(), run:{idx:0, segSec:0, totalSec:0, running:false}, seq:100};
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    var o = JSON.parse(raw);
+    if(!o || !o.segs || !o.segs.length) return defaultState();
+    o.run = o.run || {idx:0, segSec:0, totalSec:0, running:false};
+    o.run.running = false;
+    if(!o.arcs) o.arcs = [];
+    if(typeof o.target !== 'number') o.target = 45;
+    if(!o.seq) o.seq = 100;
+    return o;
+  }catch(e){ return defaultState(); }
+}
+
+function fmtMMSS(sec){
+  sec = Math.max(0, Math.round(sec));
+  var m = Math.floor(sec/60), s = sec % 60;
+  return (m<10?'0':'') + m + ':' + (s<10?'0':'') + s;
+}
+function todayStr(){
+  var d = new Date();
+  var m = d.getMonth()+1, dd = d.getDate();
+  return d.getFullYear() + '-' + (m<10?'0':'') + m + '-' + (dd<10?'0':'') + dd;
+}
+function totalBudgetMin(){
+  var t = 0;
+  for(var i=0;i<state.segs.length;i++) t += Number(state.segs[i].mins) || 0;
+  return t;
+}
+function clampIdx(){
+  if(!state.segs.length){ state.run.idx = 0; return; }
+  if(state.run.idx < 0) state.run.idx = 0;
+  if(state.run.idx > state.segs.length-1) state.run.idx = state.segs.length-1;
+}
+
+/* ---------- 编辑操作 ---------- */
+function setEpisodeTitle(v){
+  state.epTitle = v.trim();
+  save(); renderAll();
+}
+function setTarget(v){
+  var n = parseInt(v,10);
+  if(isNaN(n) || n < 1) n = 45;
+  if(n > 600) n = 600;
+  state.target = n;
+  save(); renderAll();
+}
+function setSeg(id, field, v){
+  for(var i=0;i<state.segs.length;i++){
+    if(state.segs[i].id === id){
+      if(field === 'mins'){
+        var n = parseInt(v,10);
+        if(isNaN(n) || n < 1) n = 1;
+        if(n > 180) n = 180;
+        state.segs[i].mins = n;
+      } else if(field === 'kind'){
+        if(KINDS.indexOf(v) >= 0) state.segs[i].kind = v;
+      } else {
+        state.segs[i][field] = v;
+      }
+    }
+  }
+  save(); renderAll();
+}
+function moveSeg(id, dir){
+  var i = -1;
+  for(var k=0;k<state.segs.length;k++) if(state.segs[k].id === id) i = k;
+  if(i < 0) return;
+  var j = i + dir;
+  if(j < 0 || j >= state.segs.length) return;
+  var tmp = state.segs[i]; state.segs[i] = state.segs[j]; state.segs[j] = tmp;
+  if(state.run.idx === i) state.run.idx = j;
+  else if(state.run.idx === j) state.run.idx = i;
+  save(); renderAll();
+}
+function delSeg(id){
+  var i = -1;
+  for(var k=0;k<state.segs.length;k++) if(state.segs[k].id === id) i = k;
+  if(i < 0) return;
+  if(state.segs.length <= 1){ setAddMsg('至少保留一个段落，可以直接改它的内容。', 'err'); return; }
+  state.segs.splice(i,1);
+  if(state.run.idx > i) state.run.idx--;
+  if(state.run.idx >= state.segs.length) state.run.idx = state.segs.length - 1;
+  save(); renderAll();
+  setAddMsg('已删除该段落。', 'ok');
+}
+function setAddMsg(t, cls){
+  var el = document.getElementById('addMsg');
+  if(!el) return;
+  el.textContent = t || '';
+  el.className = 'msg' + (cls ? ' ' + cls : '');
+}
+function addSeg(){
+  var t = document.getElementById('aTitle').value.trim();
+  var kind = document.getElementById('aKind').value;
+  var mins = parseInt(document.getElementById('aMins').value,10);
+  var note = document.getElementById('aNote').value.trim();
+  if(!t){ setAddMsg('请先填写新段落标题，例如「听友提问快问快答」。', 'err'); return; }
+  if(isNaN(mins) || mins < 1){ setAddMsg('时长请填 1 分钟以上的整数。', 'err'); return; }
+  if(mins > 180) mins = 180;
+  if(KINDS.indexOf(kind) < 0) kind = '正文';
+  state.seq++;
+  state.segs.push({id:'n' + state.seq, title:t, kind:kind, mins:mins, note:note});
+  if(state.segs.length === 1){ state.run.idx = 0; state.run.segSec = 0; }
+  document.getElementById('aTitle').value = '';
+  document.getElementById('aNote').value = '';
+  document.getElementById('aMins').value = '5';
+  save(); renderAll();
+  setAddMsg('已添加「' + t + '」（' + kind + ' · ' + mins + ' 分钟），当前总预算 ' + totalBudgetMin() + ' 分钟。', 'ok');
+}
+
+/* ---------- 计时 ---------- */
+function toggleRun(){
+  if(!state.segs.length) return;
+  state.run.running = !state.run.running;
+  save();
+  renderTimer();
+  renderPlayBtn();
+  if(state.run.running) startTick(); else stopTick();
+}
+function startTick(){
+  stopTick();
+  tickHandle = setInterval(function(){
+    if(!state.run.running) return;
+    state.run.segSec++;
+    state.run.totalSec++;
+    save();
+    renderTimer();
+  }, 1000);
+}
+function stopTick(){
+  if(tickHandle){ clearInterval(tickHandle); tickHandle = null; }
+}
+function nextSeg(){
+  if(!state.segs.length) return;
+  if(state.run.idx < state.segs.length - 1){
+    state.run.idx++;
+    state.run.segSec = 0;
+    save(); renderAll();
+  } else {
+    setRunHint('已经是最后一段了，可以点「存档本期」。');
+  }
+}
+function prevSeg(){
+  if(!state.segs.length) return;
+  if(state.run.idx > 0){
+    state.run.idx--;
+    state.run.segSec = 0;
+    save(); renderAll();
+  }
+}
+function resetRun(){
+  state.run = {idx:0, segSec:0, totalSec:0, running:false};
+  stopTick();
+  save(); renderAll();
+}
+function setRunHint(t){
+  var el = document.getElementById('runHint');
+  if(el) el.textContent = t || '';
+}
+
+/* ---------- 存档 ---------- */
+function setArcMsg(t, cls){
+  var el = document.getElementById('arcMsg');
+  if(!el) return;
+  el.textContent = t || '';
+  el.className = 'msg' + (cls ? ' ' + cls : '');
+}
+function archiveNow(){
+  var nameInp = document.getElementById('arcName');
+  var name = (nameInp && nameInp.value.trim()) ? nameInp.value.trim() : (state.epTitle || '').trim();
+  if(!name){
+    setArcMsg('请先填写本期标题或存档名称。', 'err');
+    return;
+  }
+  var budgetSec = totalBudgetMin() * 60;
+  var actual = state.run.totalSec;
+  var usedBudget = false;
+  if(actual <= 0){ actual = budgetSec; usedBudget = true; }
+  state.seq++;
+  state.arcs.unshift({id:'ar' + state.seq, title:name, date:todayStr(), actualSec:actual, budgetMin:totalBudgetMin(), segs:state.segs.length});
+  if(nameInp) nameInp.value = '';
+  save(); renderAll();
+  setArcMsg('已存档「' + name + '」：' + (usedBudget ? '尚无计时记录，按提纲预算 ' + fmtMMSS(actual) + ' 记入。' : '实际用时 ' + fmtMMSS(actual) + '。'), 'ok');
+}
+function delArc(id){
+  for(var i=0;i<state.arcs.length;i++){
+    if(state.arcs[i].id === id){ state.arcs.splice(i,1); break; }
+  }
+  save(); renderAll();
+  setArcMsg('已删除该存档。', 'ok');
+}
+
+/* ---------- 渲染 ---------- */
+function renderAll(){
+  clampIdx();
+  syncForm();
+  renderKpi();
+  renderList();
+  renderTimer();
+  renderPlayBtn();
+  renderArcs();
+}
+function syncForm(){
+  var a = document.getElementById('epTitle');
+  var b = document.getElementById('epTarget');
+  if(a && document.activeElement !== a) a.value = state.epTitle;
+  if(b && document.activeElement !== b) b.value = state.target;
+}
+function renderKpi(){
+  var tot = totalBudgetMin();
+  var diff = state.target - tot;
+  var el = document.getElementById('kTotal');
+  el.textContent = tot + ' 分钟';
+  var sub = document.getElementById('kTotalSub');
+  if(diff > 0){ sub.innerHTML = '目标 ' + state.target + ' 分钟 · 还余 <b style="color:#4ade80">' + diff + '</b> 分钟'; }
+  else if(diff === 0){ sub.innerHTML = '目标 ' + state.target + ' 分钟 · <b style="color:#4ade80">刚好排满</b>'; }
+  else { sub.innerHTML = '目标 ' + state.target + ' 分钟 · <b style="color:#ff5d5d">超出 ' + Math.abs(diff) + '</b> 分钟'; }
+
+  document.getElementById('kSegs').textContent = state.segs.length + ' 段';
+  var cnt = {'开场':0,'串场':0,'正文':0,'结尾':0};
+  var longest = null;
+  for(var i=0;i<state.segs.length;i++){
+    var s = state.segs[i];
+    if(cnt[s.kind] != null) cnt[s.kind]++;
+    if(!longest || s.mins > longest.mins) longest = s;
+  }
+  document.getElementById('kSegsSub').textContent = '开场 ' + cnt['开场'] + ' · 串场 ' + cnt['串场'] + ' · 正文 ' + cnt['正文'] + ' · 结尾 ' + cnt['结尾'];
+  if(longest){
+    document.getElementById('kLong').textContent = longest.mins + ' 分钟';
+    document.getElementById('kLongSub').textContent = longest.title || '（未命名）';
+  } else {
+    document.getElementById('kLong').textContent = '—';
+    document.getElementById('kLongSub').textContent = '还没有段落';
+  }
+
+  document.getElementById('kArc').innerHTML = state.arcs.length + '<small>期</small>';
+  var over = 0, saved = 0, overSecSum = 0, saveSecSum = 0;
+  for(var k=0;k<state.arcs.length;k++){
+    var d = state.arcs[k].actualSec - state.arcs[k].budgetMin * 60;
+    if(d > 0){ over++; overSecSum += d; } else { saved += -d; saveSecSum += -d; }
+  }
+  document.getElementById('kArcSub').textContent = state.arcs.length ? ('超时 ' + over + ' 期 · 节余合计 ' + fmtMMSS(saveSecSum)) : '录完一期存一次';
+
+  var bar = document.getElementById('budBar');
+  var txt = document.getElementById('budTxt');
+  var pct = state.target > 0 ? Math.round(tot / state.target * 100) : 0;
+  var w = Math.min(100, pct);
+  bar.style.width = w + '%';
+  if(diff < 0){ bar.className = 'barR'; txt.style.color = '#ff5d5d'; txt.textContent = '超出 ' + Math.abs(diff) + ' 分钟 · 占目标 ' + pct + '%'; }
+  else if(pct >= 100){ bar.className = 'barG'; txt.style.color = '#4ade80'; txt.textContent = '刚好排满 ' + tot + '/' + state.target + ' 分钟'; }
+  else { bar.className = 'barY'; txt.style.color = '#ffd400'; txt.textContent = '已排 ' + tot + '/' + state.target + ' 分钟 · 余 ' + diff + ' 分钟'; }
+}
+
+function kindOptions(cur){
+  var h = '';
+  for(var i=0;i<KINDS.length;i++){
+    h += '<option value="' + KINDS[i] + '"' + (KINDS[i] === cur ? ' selected' : '') + '>' + KINDS[i] + '</option>';
+  }
+  return h;
+}
+
+function renderList(){
+  var box = document.getElementById('segList');
+  if(!state.segs.length){
+    box.innerHTML = '<div class="empty">还没有分段，点下方「添加段落」开始写提纲。</div>';
+    renderStruct();
+    return;
+  }
+  var h = '';
+  for(var i=0;i<state.segs.length;i++){
+    var s = state.segs[i];
+    var isNow = (i === state.run.idx);
+    h += '<div class="seg' + (isNow ? ' now' : '') + '">';
+    h += '<div class="segNo">' + (isNow ? '▶' : (i+1)) + '</div>';
+    h += '<div class="segMid">';
+    h += '<div class="segTop"><input class="inp segTitle" value="' + esc(s.title) + '" onchange="setSeg(\'' + s.id + '\',\'title\',this.value)" placeholder="段落标题">';
+    h += '<span class="kchip ' + (KIND_CLASS[s.kind] || 'k-main') + '">' + esc(s.kind) + '</span></div>';
+    h += '<input class="inp segNote" value="' + esc(s.note || '') + '" onchange="setSeg(\'' + s.id + '\',\'note\',this.value)" placeholder="录制要点（可选）">';
+    h += '</div>';
+    h += '<div class="durBox"><label style="font-size:11px;color:var(--muted);font-weight:600">时长（分钟）</label><input class="inp numI" type="number" min="1" max="180" step="1" value="' + esc(s.mins) + '" onchange="setSeg(\'' + s.id + '\',\'mins\',this.value)"></div>';
+    h += '<div class="durBox"><label style="font-size:11px;color:var(--muted);font-weight:600">类型</label><select class="sel kindSel" onchange="setSeg(\'' + s.id + '\',\'kind\',this.value)">' + kindOptions(s.kind) + '</select></div>';
+    h += '<div class="ops"><div class="opRow"><button title="上移" onclick="moveSeg(\'' + s.id + '\',-1)">↑</button><button title="下移" onclick="moveSeg(\'' + s.id + '\',1)">↓</button></div>';
+    h += '<button class="btnDanger" style="padding:3px 0;font-size:12px" onclick="delSeg(\'' + s.id + '\')">删除</button></div>';
+    h += '</div>';
+  }
+  box.innerHTML = h;
+  renderStruct();
+}
+
+function renderStruct(){
+  var tot = totalBudgetMin();
+  var sums = {'开场':0,'串场':0,'正文':0,'结尾':0};
+  for(var i=0;i<state.segs.length;i++){
+    var s = state.segs[i];
+    if(sums[s.kind] != null) sums[s.kind] += Number(s.mins) || 0;
+    else sums['正文'] += Number(s.mins) || 0;
+  }
+  var bar = document.getElementById('structBar');
+  var lg = document.getElementById('structLegend');
+  if(tot <= 0){ bar.innerHTML = ''; lg.innerHTML = '<span>还没有时长数据</span>'; return; }
+  var bh = '', lh = '';
+  for(var k=0;k<KINDS.length;k++){
+    var kd = KINDS[k];
+    var pct = tot > 0 ? (sums[kd] / tot * 100) : 0;
+    if(sums[kd] > 0){
+      bh += '<i style="width:' + pct.toFixed(2) + '%;background:' + KIND_COLOR[kd] + '"></i>';
+    }
+    lh += '<span><span class="dot" style="background:' + KIND_COLOR[kd] + '"></span>' + kd + '<b>' + sums[kd] + ' 分钟 · ' + Math.round(pct) + '%</b></span>';
+  }
+  bar.innerHTML = bh;
+  lg.innerHTML = lh;
+}
+
+function renderTimer(){
+  var box = document.getElementById('tmMain');
+  if(!state.segs.length){
+    box.innerHTML = '<div class="empty" style="color:#9b9ba4">先在左边添加提纲段落，再回来开始计时。</div>';
+    return;
+  }
+  clampIdx();
+  var i = state.run.idx;
+  var s = state.segs[i];
+  var budgetSec = s.mins * 60;
+  var segSec = state.run.segSec;
+  var over = segSec - budgetSec;
+  var running = state.run.running;
+  var totBud = totalBudgetMin() * 60;
+  var totUsed = state.run.totalSec;
+  var totOver = totUsed - totBud;
+
+  var h = '';
+  h += '<div class="tmHead"><span class="tmNow">正在录 · 第 <b>' + (i+1) + '</b> / ' + state.segs.length + ' 段</span><span class="kchip ' + (KIND_CLASS[s.kind] || 'k-main') + '">' + esc(s.kind) + '</span></div>';
+  h += '<div class="tmTitle">' + esc(s.title || '（未命名段落）') + '</div>';
+  h += '<div class="tmNote">' + (s.note ? '要点：' + esc(s.note) : '这一段还没有写要点') + '</div>';
+  var bigCls = 'tmBig' + (over > 0 ? ' over' : (running ? '' : ' paused'));
+  h += '<div class="' + bigCls + '" id="tmBig">' + fmtMMSS(segSec) + '</div>';
+  h += '<div class="tmSub"><span>本段预算 <b>' + fmtMMSS(budgetSec) + '</b>（' + s.mins + ' 分钟）</span>';
+  if(over > 0){ h += '<span>已超时 <b class="bad">+' + fmtMMSS(over) + '</b></span>'; }
+  else { h += '<span>本段还剩 <b class="ok">' + fmtMMSS(budgetSec - segSec) + '</b></span>'; }
+  h += '</div>';
+  var pct = budgetSec > 0 ? Math.round(segSec / budgetSec * 100) : 0;
+  var barCls = over > 0 ? 'barR' : (pct >= 85 ? 'barY' : 'barG');
+  h += '<div class="tmBar"><i class="' + barCls + '" style="width:' + Math.min(100, pct) + '%"></i></div>';
+
+  var tPct = totBud > 0 ? Math.round(totUsed / totBud * 100) : 0;
+  var tCls = totOver > 0 ? 'barR' : 'barY';
+  h += '<div class="tmTotal"><span class="lbl">总计时</span><div class="mtr"><i class="' + tCls + '" style="width:' + Math.min(100, tPct) + '%"></i></div><span class="tt" style="color:' + (totOver > 0 ? '#ff5d5d' : '#ffd400') + '">' + fmtMMSS(totUsed) + ' / ' + fmtMMSS(totBud) + '</span></div>';
+  h += '<div class="tmSub" style="margin-top:6px"><span>节目总预算 ' + totalBudgetMin() + ' 分钟</span>';
+  if(totOver > 0) h += '<span>总时长已超 <b class="bad">+' + fmtMMSS(totOver) + '</b></span>';
+  else h += '<span>总时长还余 <b class="ok">' + fmtMMSS(-totOver) + '</b></span>';
+  h += '</div>';
+  h += '<div class="tmSub" id="runHint" style="min-height:18px;color:#ff9f43"></div>';
+  box.innerHTML = h;
+
+  var led = document.getElementById('led');
+  var rt = document.getElementById('runTxt');
+  if(led && rt){
+    if(running){ led.className = 'led on'; rt.textContent = '正在计时'; }
+    else if(state.run.totalSec > 0 || state.run.segSec > 0){ led.className = 'led pause'; rt.textContent = '已暂停'; }
+    else { led.className = 'led'; rt.textContent = '未开始'; }
+  }
+  renderUpList();
+}
+
+function renderUpList(){
+  var box = document.getElementById('upList');
+  if(!box) return;
+  var h = '';
+  for(var i=0;i<state.segs.length;i++){
+    var s = state.segs[i];
+    h += '<div class="upRow' + (i === state.run.idx ? ' cur' : '') + '"><span class="uNo">' + (i+1) + '</span><span class="uT">' + esc(s.title || '（未命名）') + '</span><span class="uM">' + s.mins + '′</span></div>';
+  }
+  box.innerHTML = h || '<div class="empty">暂无段落</div>';
+}
+
+function renderPlayBtn(){
+  var b = document.getElementById('btnPlay');
+  if(!b) return;
+  if(state.run.running){ b.textContent = '⏸ 暂停计时'; b.className = 'btnGhost'; }
+  else if(state.run.totalSec > 0 || state.run.segSec > 0){ b.textContent = '▶ 继续计时'; b.className = 'btnY'; }
+  else { b.textContent = '▶ 开始计时'; b.className = 'btnY'; }
+}
+
+function renderArcs(){
+  var box = document.getElementById('arcList');
+  if(!state.arcs.length){
+    box.innerHTML = '<div class="empty" style="margin-top:10px">还没有存档。录完一期点「存档本期」，就会留在这里。</div>';
+    return;
+  }
+  var h = '';
+  for(var i=0;i<state.arcs.length;i++){
+    var a = state.arcs[i];
+    var d = a.actualSec - a.budgetMin * 60;
+    var chip = '';
+    if(d > 0) chip = '<span class="pill pillR">超时 ' + fmtMMSS(d) + '</span>';
+    else if(d < 0) chip = '<span class="pill pillG">节余 ' + fmtMMSS(-d) + '</span>';
+    else chip = '<span class="pill pillY">刚好用完</span>';
+    h += '<div class="arc">';
+    h += '<span class="date">' + esc(a.date) + '</span>';
+    h += '<div class="mid"><div class="t">' + esc(a.title) + '</div><div class="meta">实际 <b>' + fmtMMSS(a.actualSec) + '</b> · 预算 <b>' + a.budgetMin + ' 分钟</b> · ' + a.segs + ' 段</div></div>';
+    h += '<div class="rt">' + chip + '<button class="btnSm btnDanger" onclick="delArc(\'' + a.id + '\')">删除</button></div>';
+    h += '</div>';
+  }
+  box.innerHTML = h;
+}
+
+/* ---------- 示例 / 重置 ---------- */
+function loadDemo(){
+  stopTick();
+  state = defaultState();
+  save();
+  setAddMsg('已填入示例数据：8 段提纲，总预算 44 分钟，目标 45 分钟；3 期节目存档已载入。', 'ok');
+  setArcMsg('', '');
+  renderAll();
+}
+function resetAll(){
+  stopTick();
+  state = defaultState();
+  save();
+  setAddMsg('已恢复默认示例数据。', 'ok');
+  setArcMsg('', '');
+  renderAll();
+}
+
+/* ---------- 启动 ---------- */
+state = load();
+renderAll();
+</script>
+</body>
+</html>
