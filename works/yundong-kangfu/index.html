@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>膝盖康复打卡台 · 羽毛球爱好者的 30 天康复计划（豆有绝活）</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#14161A;
+    --card:#1E2229;
+    --card2:#252B34;
+    --line:#313845;
+    --txt:#F3F5F8;
+    --muted:#98A2B3;
+    --orange:#FF6B1A;
+    --orange2:#FFA24D;
+    --red:#FF5C5C;
+    --green:#3DD68C;
+  }
+  html,body{min-height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;
+    color:var(--txt);line-height:1.5;
+    background:
+      radial-gradient(1000px 420px at 85% -120px,rgba(255,107,26,.22),transparent 70%),
+      radial-gradient(700px 380px at -60px 40%,rgba(255,162,77,.08),transparent 70%),
+      var(--bg);
+    padding:22px 18px 40px;min-height:100vh;
+  }
+  .wrap{max-width:1320px;margin:0 auto}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    box-shadow:0 10px 26px rgba(0,0,0,.28);padding:18px 20px;
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:20px;
+    background:linear-gradient(115deg,#1B1F26 0%,#242A33 48%,#3A2416 100%);
+    border:1px solid #3A3F4B;border-radius:24px;padding:20px 28px;margin-bottom:14px;
+  }
+  .hero::before{
+    content:"";position:absolute;right:-90px;top:-120px;width:340px;height:340px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,107,26,.45),transparent 68%);pointer-events:none;
+  }
+  .hero::after{
+    content:"";position:absolute;left:44%;bottom:-70px;width:280px;height:130px;border-radius:50%;
+    background:repeating-linear-gradient(115deg,rgba(255,107,26,.16) 0 10px,transparent 10px 22px);
+    transform:rotate(-8deg);pointer-events:none;
+  }
+  .hero-l{position:relative;z-index:1}
+  .kicker{
+    display:inline-flex;align-items:center;gap:6px;background:rgba(255,107,26,.18);color:var(--orange2);
+    border:1px solid rgba(255,107,26,.45);font-size:12px;font-weight:800;letter-spacing:2px;
+    padding:3px 12px;border-radius:999px;margin-bottom:8px;
+  }
+  h1{font-size:38px;font-weight:900;letter-spacing:1.5px;line-height:1.15;color:#fff}
+  h1 span{
+    display:inline-block;background:linear-gradient(120deg,#FF6B1A,#FF9B3D);color:#17100A;
+    padding:0 13px;margin-left:6px;border-radius:12px;transform:rotate(-1.5deg);
+  }
+  .sub{font-size:14px;font-weight:600;margin-top:9px;max-width:780px;color:#C6CDD8}
+  .hero-r{display:flex;flex-direction:column;gap:10px;flex:0 0 auto;z-index:1}
+  .btn{
+    font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;border-radius:14px;
+    padding:11px 20px;border:none;white-space:nowrap;transition:transform .08s,opacity .08s;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(1px)}
+  .btn-orange{background:linear-gradient(120deg,#FF6B1A,#FF8E3C);color:#1A0F06;box-shadow:0 6px 18px rgba(255,107,26,.35);font-size:17px;padding:13px 24px}
+  .btn-ghost{background:rgba(255,255,255,.06);color:#E7EBF1;border:1px solid #4A5160}
+  .btn-ghost:hover{background:rgba(255,255,255,.12)}
+
+  .notebar{
+    display:flex;gap:10px;align-items:flex-start;font-size:12.5px;font-weight:700;color:#FFD9B8;
+    background:rgba(255,107,26,.09);border:1px solid rgba(255,107,26,.34);border-radius:14px;
+    padding:9px 14px;margin-bottom:16px;line-height:1.6;
+  }
+  .notebar b{color:#fff}
+
+  /* ============ KPIS ============ */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .kpi{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 16px;
+    display:flex;align-items:center;gap:12px;min-width:0;position:relative;overflow:hidden;
+  }
+  .kpi-ico{
+    flex:0 0 auto;width:44px;height:44px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;
+    font-size:21px;background:rgba(255,107,26,.14);border:1px solid rgba(255,107,26,.32);
+  }
+  .kpi-body{min-width:0}
+  .kpi-v{font-size:26px;font-weight:900;line-height:1.15;color:#fff;white-space:nowrap}
+  .kpi-v small{font-size:13px;color:var(--muted);font-weight:800;margin-left:2px}
+  .kpi-l{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi.hot .kpi-v{color:var(--orange2)}
+
+  /* ============ STAGE ============ */
+  .stage{display:grid;grid-template-columns:1.06fr 1fr;gap:18px;align-items:start;margin-bottom:18px}
+  .rightcol{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+  .sec-title{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:900;margin-bottom:4px;color:#fff}
+  .sec-title .bar{width:6px;height:20px;border-radius:4px;background:var(--orange);flex:0 0 auto}
+  .sec-sub{font-size:12.5px;color:var(--muted);font-weight:700;margin:0 0 12px 16px}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:900;
+    background:rgba(255,107,26,.16);color:var(--orange2);border:1px solid rgba(255,107,26,.4);
+    border-radius:999px;padding:2px 11px;white-space:nowrap;
+  }
+  .pill.ok{background:rgba(61,214,140,.13);color:var(--green);border-color:rgba(61,214,140,.4)}
+
+  /* ---------- today ---------- */
+  .today-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .today-head .pill{margin-left:auto}
+  .tprog{display:flex;align-items:center;gap:10px;margin:10px 0 12px}
+  .tprog-track{flex:1;height:10px;border-radius:999px;background:#2D333E;overflow:hidden}
+  .tprog-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#FF6B1A,#FFA24D)}
+  .tprog-text{font-size:12.5px;font-weight:900;color:var(--orange2);white-space:nowrap}
+  .exrow{
+    display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);
+    border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;
+  }
+  .exrow:last-child{margin-bottom:0}
+  .exrow input{width:19px;height:19px;accent-color:#FF6B1A;margin-top:2px;flex:0 0 auto;cursor:pointer}
+  .exrow.done{border-color:rgba(255,107,26,.55);background:rgba(255,107,26,.09)}
+  .exrow.done .exname{color:var(--orange2)}
+  .exmain{flex:1;min-width:0}
+  .exname{font-size:14.5px;font-weight:900;color:#fff;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+  .exdose{font-size:11.5px;font-weight:800;color:var(--orange2);background:rgba(255,107,26,.13);border-radius:999px;padding:1px 9px;white-space:nowrap}
+  .excue{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.5}
+  .painbox{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-top:12px}
+  .pain-top{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+  .pain-top label{font-size:13.5px;font-weight:900;color:#fff}
+  .pain-top span{font-size:11.5px;color:var(--muted);font-weight:700}
+  .pain-val{margin-left:auto;font-size:24px;font-weight:900;color:var(--orange2);line-height:1}
+  .pain-val small{font-size:12px;color:var(--muted);font-weight:800}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;
+    background:linear-gradient(90deg,#3DD68C 0%,#FFD23F 40%,#FF8A3D 65%,#FF5C5C 100%);outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;
+    background:#fff;border:4px solid var(--orange);box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer;
+  }
+  .pain-scale{display:flex;justify-content:space-between;font-size:10.5px;color:#7C8698;font-weight:700;margin-top:3px}
+  .pain-hint{font-size:12px;font-weight:800;margin-top:6px;color:var(--green)}
+  .pain-hint.warn{color:#FFB020}
+  .pain-hint.bad{color:#FF7A7A}
+  .noteinput{
+    width:100%;margin-top:10px;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--txt);
+    background:#1A1E25;border:1px solid var(--line);border-radius:10px;padding:7px 10px;outline:none;
+  }
+  .noteinput:focus{border-color:var(--orange)}
+  .checkin-row{display:flex;gap:10px;align-items:center;margin-top:12px}
+  #btnCheckin{flex:1;font-size:17px;padding:12px 16px;border-radius:14px;background:linear-gradient(120deg,#FF6B1A,#FF8E3C);color:#1A0F06;font-weight:900;box-shadow:0 6px 16px rgba(255,107,26,.3)}
+  #btnCheckin.checked{background:rgba(61,214,140,.14);color:var(--green);box-shadow:none;border:1px solid rgba(61,214,140,.45)}
+
+  /* ---------- calendar ---------- */
+  .calgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:7px}
+  .calcell{
+    position:relative;aspect-ratio:1/1.06;border-radius:11px;background:#252B34;border:1px solid #343B48;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;
+  }
+  .calcell .cd{font-size:13px;font-weight:900;color:#C9D1DC;line-height:1}
+  .calcell .cp{font-size:9.5px;font-weight:800;color:#8D97A8;line-height:1.1;white-space:nowrap}
+  .calcell.done{background:linear-gradient(160deg,#FF6B1A,#FF8E3C);border-color:#FF9B52}
+  .calcell.done .cd{color:#1B0F06}
+  .calcell.done .cp{color:#3A1C08}
+  .calcell.part{background:rgba(255,107,26,.14);border-color:rgba(255,107,26,.55)}
+  .calcell.part .cd{color:var(--orange2)}
+  .calcell.miss{opacity:.55}
+  .calcell.future{opacity:.45}
+  .calcell.today{box-shadow:0 0 0 2.5px #fff,0 0 0 5px rgba(255,107,26,.55)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:11px}
+  .lg{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--muted)}
+  .sw{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid #343B48}
+  .sw.done{background:linear-gradient(160deg,#FF6B1A,#FF8E3C);border-color:#FF9B52}
+  .sw.part{background:rgba(255,107,26,.14);border-color:rgba(255,107,26,.55)}
+  .sw.today{background:#252B34;box-shadow:0 0 0 2px #fff}
+
+  /* ---------- chart ---------- */
+  .chartbox{width:100%}
+  .chartbox svg{width:100%;height:auto;display:block}
+
+  /* ---------- week plan ---------- */
+  .plangrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .week{
+    background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:13px 14px;position:relative;
+  }
+  .week.cur{border-color:var(--orange);background:linear-gradient(180deg,rgba(255,107,26,.13),var(--card2) 55%)}
+  .week-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .week-no{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:#2E3540;color:var(--orange2);
+    display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;
+  }
+  .week.cur .week-no{background:var(--orange);color:#1B0F06}
+  .week-h b{font-size:14.5px;font-weight:900;color:#fff}
+  .week-cur-tag{margin-left:auto;font-size:10.5px;font-weight:900;background:var(--orange);color:#1B0F06;border-radius:999px;padding:1px 8px;white-space:nowrap}
+  .week-focus{font-size:12px;color:var(--muted);font-weight:600;min-height:36px;line-height:1.5;margin-bottom:8px}
+  .week-ids{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+  .wchip{font-size:11.5px;font-weight:800;color:#DDE3EC;background:#2B323D;border:1px solid #3A4250;border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .week.cur .wchip{background:rgba(255,107,26,.14);border-color:rgba(255,107,26,.4);color:#FFD3B3}
+  .week-freq{font-size:11.5px;font-weight:800;color:var(--orange2)}
+
+  /* ---------- exercise library ---------- */
+  .exgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .excard{
+    background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:13px 14px;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .excard.now{border-color:rgba(255,107,26,.6);box-shadow:0 0 0 1px rgba(255,107,26,.45)}
+  .excard-h{display:flex;align-items:flex-start;gap:6px}
+  .excard-h b{font-size:14.5px;font-weight:900;color:#fff;line-height:1.3}
+  .stage-tag{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:900;color:var(--orange2);border:1px solid rgba(255,107,26,.4);background:rgba(255,107,26,.12);border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .ex-target{font-size:12px;font-weight:800;color:var(--orange2)}
+  .ex-dose{font-size:12.5px;font-weight:900;color:#fff}
+  .ex-how{font-size:12px;color:#C3CBD6;font-weight:600;line-height:1.6}
+  .ex-cue{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.55;border-top:1px dashed #3A4250;padding-top:6px}
+  .ex-cue b{color:#FFD3B3}
+  .ex-caution{font-size:11px;color:#FF9C9C;font-weight:700}
+
+  footer{
+    text-align:center;font-size:13px;font-weight:700;color:#8A94A6;
+    margin-top:24px;padding:16px 0 6px;border-top:1px dashed #313845;
+  }
+  footer b{color:#C9D1DC}
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,30px);
+    background:#FF6B1A;color:#1A0F06;font-weight:900;font-size:14.5px;
+    padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:99;max-width:90vw;text-align:center;
+    box-shadow:0 8px 22px rgba(0,0,0,.4);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width: 980px){
+    .stage{grid-template-columns:1fr}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .plangrid{grid-template-columns:repeat(2,1fr)}
+    .exgrid{grid-template-columns:repeat(2,1fr)}
+    .hero{flex-direction:column;align-items:flex-start}
+    .hero-r{flex-direction:row}
+    h1{font-size:30px}
+  }
+  @media (max-width: 560px){
+    .plangrid,.exgrid{grid-template-columns:1fr}
+    .calgrid{grid-template-columns:repeat(6,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-l">
+      <div class="kicker">KNEE REHAB · 豆有绝活</div>
+      <h1>膝盖康复<span>打卡台</span></h1>
+      <p class="sub">打完球股四头肌发酸、膝盖外侧不舒服？按周做康复动作、每天打个卡、给疼痛打个分，30 天曲线往下走就是最好的正反馈。数据存在你自己的浏览器里。本页由 <b>豆包工作</b> 制作。</p>
+    </div>
+    <div class="hero-r">
+      <button id="btnDemo" class="btn btn-orange">填充示例数据</button>
+      <button id="btnReset" class="btn btn-ghost">重新开始 30 天</button>
+    </div>
+  </header>
+
+  <div class="notebar">
+    <span>⚠</span>
+    <span><b>先看一眼：</b>本页是训练记录与自我管理工具，不替代医生或康复师诊断。训练时以<b>疼痛不超过 3 / 10</b> 为准；如果出现明显肿胀、卡住动不了、走路一瘸一拐、夜间痛醒或疼痛持续加重，请先停练并去医院骨科 / 运动医学科就诊，具体方案以医嘱为准。</span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi hot"><span class="kpi-ico">🔥</span><div class="kpi-body"><div class="kpi-v" id="kStreak">0<small>天</small></div><div class="kpi-l">连续打卡</div></div></div>
+    <div class="kpi"><span class="kpi-ico">📅</span><div class="kpi-body"><div class="kpi-v" id="kTotal">0<small>/30 天</small></div><div class="kpi-l">累计打卡</div></div></div>
+    <div class="kpi"><span class="kpi-ico">🦵</span><div class="kpi-body"><div class="kpi-v" id="kPain">—<small>/10</small></div><div class="kpi-l">今日疼痛评分</div></div></div>
+    <div class="kpi"><span class="kpi-ico">📉</span><div class="kpi-body"><div class="kpi-v" id="kAvg">—<small>/10</small></div><div class="kpi-l">近 7 天平均疼痛</div></div></div>
+  </div>
+
+  <main class="stage">
+    <!-- 今日训练 -->
+    <section class="card" id="todayCard">
+      <div class="sec-title today-head"><span class="bar"></span>今日训练<span class="pill" id="todayTag">第 1 天 · 第 1 周</span></div>
+      <p class="sec-sub" id="todayFocus">动作慢一点、呼吸别憋，疼就停</p>
+      <div class="tprog">
+        <div class="tprog-track"><div class="tprog-fill" id="todayFill" style="width:0%"></div></div>
+        <div class="tprog-text" id="todayProgText">已完成 0 / 0 个动作</div>
+      </div>
+      <div id="todayList"></div>
+
+      <div class="painbox">
+        <div class="pain-top">
+          <label for="painRange">今天膝盖疼痛评分</label><span>0 = 完全不痛，10 = 最痛</span>
+          <span class="pain-val" id="painVal">—<small>/10</small></span>
+        </div>
+        <input type="range" id="painRange" min="0" max="10" step="1" value="3">
+        <div class="pain-scale"><span>0 不痛</span><span>3 可接受上限</span><span>6 影响走路</span><span>10 剧痛</span></div>
+        <div class="pain-hint" id="painHint">拖动滑杆，记下今天膝盖的真实感受</div>
+        <input type="text" class="noteinput" id="noteInput" maxlength="60" placeholder="今天备注（可选）：如 打完球第二天、上下楼有点酸、靠墙静蹲加到 45 秒">
+      </div>
+
+      <div class="checkin-row">
+        <button id="btnCheckin" class="btn">完成今日打卡</button>
+      </div>
+    </section>
+
+    <div class="rightcol">
+      <!-- 打卡日历 -->
+      <section class="card">
+        <div class="sec-title"><span class="bar"></span>30 天打卡日历<span class="pill" id="calRange">—</span></div>
+        <p class="sec-sub">橙色 = 已打卡，亮边框 = 部分完成，白圈 = 今天</p>
+        <div class="calgrid" id="calGrid"></div>
+        <div class="legend">
+          <span class="lg"><i class="sw done"></i>已打卡</span>
+          <span class="lg"><i class="sw part"></i>部分完成</span>
+          <span class="lg"><i class="sw"></i>未打卡 / 未到</span>
+          <span class="lg"><i class="sw today"></i>今天</span>
+        </div>
+      </section>
+
+      <!-- 疼痛曲线 -->
+      <section class="card">
+        <div class="sec-title"><span class="bar"></span>疼痛评分曲线<span class="pill" id="chartTag">—</span></div>
+        <p class="sec-sub">点记录里的分数会实时连成线；红线是 4 分警戒线，连续高于它就减量或就医</p>
+        <div class="chartbox" id="painChart"></div>
+      </section>
+    </div>
+  </main>
+
+  <section class="card" style="margin-bottom:18px">
+    <div class="sec-title"><span class="bar"></span>按周训练计划<span class="pill">4 周 · 每天 1 轮</span></div>
+    <p class="sec-sub">从轻到难分四周走，本周高亮显示；动作细节都在下面的动作库里</p>
+    <div class="plangrid" id="weekPlan"></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-title"><span class="bar"></span>康复动作库<span class="pill">8 个动作 · 居家无器械</span></div>
+    <p class="sec-sub">橙色描边的是今天计划里的动作；所有动作都以「不引起明显疼痛」为前提</p>
+    <div class="exgrid" id="exList"></div>
+  </section>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "knee_rehab_v1";
+  var PLAN_DAYS = 30;
+
+  var EX = [
+    {id:"e1", name:"股四头肌等长收缩", target:"唤醒大腿前侧 · 消肿胀", dose:"10 次 × 绷紧 10 秒，3 组",
+     how:"坐姿把腿伸直，膝盖窝向下压床面，脚尖回勾，大腿前侧绷紧保持 10 秒再放松。",
+     cue:"只绷紧、不抬腿；手掌摸着大腿前侧，能感觉到它变硬就对了。", caution:"出现膝前刺痛就减小力度。", stage:"第 1 阶段"},
+    {id:"e2", name:"直腿抬高", target:"练股四头肌 · 稳住膝盖", dose:"12 次 × 3 组，每次停 2 秒",
+     how:"仰卧，一侧屈膝踩床，另一条腿伸直、脚尖回勾，缓慢抬到和屈膝那条腿膝盖一样高，停 2 秒慢慢放下。",
+     cue:"膝盖别弯、腰别拱；抬不起来就先减小幅度或只做等长收缩。", caution:"放下时越慢越好，不要自由落体。", stage:"第 1 阶段"},
+    {id:"e3", name:"靠墙浅角度静蹲", target:"股四头肌 + 髌腱一起练", dose:"30 秒 × 3 组，组间歇 30 秒",
+     how:"背贴墙慢慢下滑，膝盖弯到 30°–45°（不超过 60°），膝盖对准第二脚趾方向，保持均匀呼吸。",
+     cue:"膝盖不要内扣；感觉疼就把角度调浅，或只保持 15–20 秒。", caution:"疼痛超过 3 / 10 立刻停下。", stage:"第 2 阶段"},
+    {id:"e4", name:"臀桥", target:"臀部发力 · 给膝盖减负", dose:"12 次 × 3 组，顶点停 2 秒",
+     how:"仰卧屈膝，双脚与髋同宽踩地，臀部夹紧把髋抬起，到肩、髋、膝成一条线停 2 秒再慢慢放下。",
+     cue:"用臀部发力，不要用腰去顶；膝盖别向内夹。", caution:"腰不舒服就降低高度。", stage:"第 2 阶段"},
+    {id:"e5", name:"蚌式开合", target:"臀中肌 · 防止膝盖内扣", dose:"每侧 15 次 × 2 组",
+     how:"侧卧，双腿屈膝、脚跟并拢，上方膝盖像贝壳打开一样慢慢抬起，停 1 秒再合上，骨盆不要向后翻。",
+     cue:"动作小而慢，感受臀部外侧酸胀；酸是好事，膝盖痛就停。", caution:"不要借腰部扭转发力。", stage:"第 3 阶段"},
+    {id:"e6", name:"台阶慢下（离心练习）", target:"股四头肌离心控制", dose:"每侧 8 次 × 2 组，下放 3 秒",
+     how:"扶墙站在 10–15cm 高的台阶边，单腿缓慢下放 3 秒，脚尖轻点地面后再回到台上。",
+     cue:"膝盖顺着脚尖方向，不内扣；先做浅幅度，适应后再加深。", caution:"第一周先不要做，疼痛超过 3 分就停。", stage:"第 3 阶段"},
+    {id:"e7", name:"小腿后侧拉伸", target:"放松小腿 · 减轻膝前压力", dose:"每侧 30 秒 × 2 组",
+     how:"弓步推墙，后腿伸直、脚跟踩实地面，身体重心前移，感受小腿后侧拉伸，保持均匀呼吸。",
+     cue:"慢拉不弹震；两只脚都别内扣。", caution:"拉伸应该是绷胀感而不是痛。", stage:"第 1 阶段"},
+    {id:"e8", name:"泡沫轴放松大腿前侧与外侧", target:"放松紧张肌群 · 避免代偿", dose:"每侧 45 秒 × 1–2 轮",
+     how:"侧卧或俯卧，用泡沫轴在大腿前侧、外侧缓慢来回滚动；遇到特别痛的点多停 20 秒深呼吸。",
+     cue:"避开膝盖骨，不要直接滚关节；感觉像按压酸胀即可。", caution:"淤青或急性肿胀期不要滚。", stage:"第 1 阶段"}
+  ];
+  var EXMAP = {};
+  EX.forEach(function(e){ EXMAP[e.id] = e; });
+
+  var WEEKS = [
+    {w:1, title:"适应期 · 先让肌肉醒过来", focus:"每天 1 轮，动作慢、不憋气；以绷紧、抬腿和放松为主，疼就不做。", ids:["e1","e2","e7","e8"], freq:"每天 1 轮 · 约 10 分钟"},
+    {w:2, title:"激活期 · 加一点控制力", focus:"加入浅角度靠墙静蹲和臀桥，膝盖始终对准脚尖方向。", ids:["e1","e2","e3","e4","e7"], freq:"每天 1 轮 · 约 14 分钟"},
+    {w:3, title:"强化期 · 让大腿和臀部接力", focus:"加入蚌式和台阶慢下，重点练慢速控制；打完球第二天减半量。", ids:["e2","e3","e4","e5","e6","e8"], freq:"每天 1 轮 · 约 18 分钟"},
+    {w:4, title:"巩固期 · 回球场前的底气", focus:"保持力量与放松；打球前热身 5 分钟，打完冰敷 10 分钟，第二天看疼痛评分调整。", ids:["e3","e4","e5","e6","e7","e8"], freq:"每天 1 轮 · 约 18 分钟"}
+  ];
+
+  var S = { startDate:"", logs:{} };
+  var toastTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function pad(n){ return n < 10 ? "0" + n : "" + n; }
+  function key(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseKey(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    if(!m) return null;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+  function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function diffDays(a, b){ return Math.round((b.getTime() - a.getTime()) / 86400000); }
+  function today0(){ var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function todayKey(){ return key(today0()); }
+  function mmdd(k){ return k.slice(5).replace("-", "/"); }
+
+  function load(){
+    var raw = null;
+    try{ raw = localStorage.getItem(KEY); }catch(e){ raw = null; }
+    var o = null;
+    try{ o = raw ? JSON.parse(raw) : null; }catch(e){ o = null; }
+    if(o && typeof o === "object" && parseKey(o.startDate)){
+      S.startDate = o.startDate;
+      S.logs = (o.logs && typeof o.logs === "object") ? o.logs : {};
+    }else{
+      S.startDate = todayKey();
+      S.logs = {};
+      save();
+    }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ /* 本地存储不可用时只在内存运行 */ }
+  }
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "toast show";
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.className = "toast"; }, 2400);
+  }
+
+  /* ---------- 时间与阶段 ---------- */
+  function planInfo(){
+    var start = parseKey(S.startDate) || today0();
+    var idx = diffDays(start, today0()) + 1; // 第几天（1 起）
+    var clamped = Math.max(1, Math.min(PLAN_DAYS, idx));
+    var week = Math.min(4, Math.floor((clamped - 1) / 7) + 1);
+    return { start:start, rawIdx:idx, day:clamped, week:week, started:idx >= 1, ended:idx > PLAN_DAYS };
+  }
+  function planForWeek(week){ return WEEKS[week - 1]; }
+  function planForToday(){
+    var info = planInfo();
+    return planForWeek(info.week).ids.map(function(id){ return EXMAP[id]; });
+  }
+
+  function ensureLog(k){
+    if(!S.logs[k]) S.logs[k] = { pain:0, done:[], checked:false, note:"" };
+    if(!S.logs[k].done) S.logs[k].done = [];
+    if(typeof S.logs[k].pain !== "number") S.logs[k].pain = 0;
+    return S.logs[k];
+  }
+  function hasLog(k){ return !!S.logs[k]; }
+  function hasPain(lg){ return !!(lg && (lg.painSet || lg.pain > 0)); }
+  function isChecked(k){ return !!(S.logs[k] && S.logs[k].checked); }
+
+  /* ---------- 渲染：今日训练 ---------- */
+  function renderToday(){
+    var info = planInfo();
+    var plan = planForToday();
+    var k = todayKey();
+    var log = S.logs[k] || null;
+    var done = (log && log.done) ? log.done : [];
+
+    $("todayTag").textContent = info.ended ? ("第 " + PLAN_DAYS + " 天 · 已满 30 天") : (info.started ? ("第 " + info.day + " 天 · 第 " + info.week + " 周") : "计划还没开始");
+    $("todayFocus").textContent = info.ended ? "30 天计划已经走完，可以点右上角「重新开始 30 天」开启下一轮" : planForWeek(info.week).focus;
+
+    var html = '';
+    plan.forEach(function(ex){
+      var isDone = done.indexOf(ex.id) >= 0;
+      html += '<label class="exrow' + (isDone ? ' done' : '') + '">';
+      html += '<input type="checkbox" data-ex="' + ex.id + '"' + (isDone ? ' checked' : '') + '>';
+      html += '<div class="exmain">';
+      html += '<div class="exname">' + esc(ex.name) + '<span class="exdose">' + esc(ex.dose) + '</span></div>';
+      html += '<div class="excue">要点：' + esc(ex.cue) + '</div>';
+      html += '</div></label>';
+    });
+    $("todayList").innerHTML = html;
+
+    // 疼痛滑杆
+    var hp = !!(log && (log.painSet || log.pain > 0));
+    var rangeVal = hp ? log.pain : 3;
+    $("painRange").value = rangeVal;
+    $("noteInput").value = log ? (log.note || "") : "";
+    updatePainUI(hp ? log.pain : null);
+    updateTodayProgress();
+
+    // 打卡按钮
+    var btn = $("btnCheckin");
+    if(log && log.checked){
+      btn.textContent = "今日已打卡 ✓（再点一次取消）";
+      btn.className = "btn checked";
+    }else{
+      btn.textContent = "完成今日打卡";
+      btn.className = "btn";
+    }
+  }
+
+  function updateTodayProgress(){
+    var plan = planForToday();
+    var log = S.logs[todayKey()] || null;
+    var done = (log && log.done) ? log.done : [];
+    var n = 0;
+    plan.forEach(function(ex){ if(done.indexOf(ex.id) >= 0) n++; });
+    var pct = plan.length ? Math.round(n / plan.length * 100) : 0;
+    $("todayFill").style.width = pct + "%";
+    $("todayProgText").textContent = "已完成 " + n + " / " + plan.length + " 个动作";
+  }
+
+  function updatePainUI(v){
+    var el = $("painVal");
+    var hint = $("painHint");
+    if(v === null || v === undefined || v === ""){
+      el.innerHTML = '—<small>/10</small>';
+      hint.className = "pain-hint";
+      hint.textContent = "拖动滑杆，记下今天膝盖的真实感受";
+      return;
+    }
+    el.innerHTML = v + '<small>/10</small>';
+    if(v === 0){
+      hint.className = "pain-hint";
+      hint.textContent = "0 分：完全不痛，可以按计划完成今天的动作";
+    }else if(v <= 3){
+      hint.className = "pain-hint";
+      hint.textContent = v + " 分：在可接受范围内，照常做今天的动作，注意放慢速度";
+    }else if(v <= 5){
+      hint.className = "pain-hint warn";
+      hint.textContent = v + " 分：偏高，今天减量一半、去掉静蹲和台阶，只做绷腿和拉伸";
+    }else{
+      hint.className = "pain-hint bad";
+      hint.textContent = v + " 分：先别练了，休息、冰敷 15 分钟；第二天不缓解请去医院";
+    }
+  }
+
+  /* ---------- 渲染：KPI ---------- */
+  function computeStats(){
+    var t = today0();
+    var total = 0;
+    for(var k in S.logs){
+      if(S.logs.hasOwnProperty(k) && S.logs[k] && S.logs[k].checked) total++;
+    }
+    // 连续打卡
+    var streak = 0;
+    var cur = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    if(!isChecked(key(cur))) cur = addDays(cur, -1);
+    var guard = 0;
+    while(guard < 400 && isChecked(key(cur))){ streak++; cur = addDays(cur, -1); guard++; }
+    // 今日疼痛
+    var tl = S.logs[todayKey()];
+    var todayPain = hasPain(tl) ? tl.pain : null;
+    // 近 7 天平均
+    var sum = 0, cnt = 0;
+    for(var i=0;i<7;i++){
+      var lg = S.logs[key(addDays(t, -i))];
+      if(hasPain(lg)){ sum += lg.pain; cnt++; }
+    }
+    return { total:total, streak:streak, todayPain:todayPain, avg7: cnt ? sum / cnt : 0, cnt7:cnt };
+  }
+  function renderKpis(){
+    var st = computeStats();
+    $("kStreak").innerHTML = st.streak + '<small>天</small>';
+    $("kTotal").innerHTML = st.total + '<small>/30 天</small>';
+    $("kPain").innerHTML = (st.todayPain !== null ? st.todayPain : "—") + '<small>/10</small>';
+    $("kAvg").innerHTML = (st.cnt7 ? st.avg7.toFixed(1) : "—") + '<small>/10</small>';
+  }
+
+  /* ---------- 渲染：打卡日历 ---------- */
+  function renderCalendar(){
+    var info = planInfo();
+    var box = $("calGrid");
+    var html = '';
+    $("calRange").textContent = mmdd(S.startDate) + " – " + mmdd(key(addDays(info.start, PLAN_DAYS - 1)));
+    var tk = todayKey();
+    for(var i=0;i<PLAN_DAYS;i++){
+      var d = addDays(info.start, i);
+      var k = key(d);
+      var lg = S.logs[k];
+      var cls = "calcell";
+      var cp = "";
+      var tip = "第 " + (i + 1) + " 天 · " + k;
+      if(lg && lg.checked){
+        cls += " done";
+        cp = (hasPain(lg) ? lg.pain + "分" : "✓");
+        tip += " · 已打卡" + (hasPain(lg) ? " · 疼痛 " + lg.pain + "/10" : "");
+      }else if(lg && lg.done && lg.done.length > 0){
+        cls += " part";
+        cp = (hasPain(lg) ? lg.pain + "分" : "…");
+        tip += " · 部分完成" + (hasPain(lg) ? " · 疼痛 " + lg.pain + "/10" : "");
+      }else if(i > info.rawIdx - 1){
+        cls += " future";
+        cp = "未到";
+      }else{
+        cls += " miss";
+        cp = "未打卡";
+      }
+      if(k === tk) cls += " today";
+      html += '<div class="' + cls + '" title="' + esc(tip) + '"><span class="cd">' + (i + 1) + '</span><span class="cp">' + cp + '</span></div>';
+    }
+    box.innerHTML = html;
+  }
+
+  /* ---------- 渲染：疼痛评分曲线 ---------- */
+  function renderChart(){
+    var info = planInfo();
+    var W = 640, H = 236, L = 38, R = 18, T = 16, B = 30;
+    var PW = W - L - R, PH = H - T - B;
+    function X(i){ return L + (PLAN_DAYS > 1 ? i / (PLAN_DAYS - 1) : 0) * PW; }
+    function Y(v){ return T + (10 - v) / 10 * PH; }
+
+    var pts = [];
+    for(var i=0;i<PLAN_DAYS;i++){
+      var k = key(addDays(info.start, i));
+      var lg = S.logs[k];
+      if(hasPain(lg)){ pts.push({i:i, v:lg.pain, k:k}); }
+    }
+    var scored = 0;
+    for(var kk in S.logs){ if(S.logs.hasOwnProperty(kk) && hasPain(S.logs[kk])) scored++; }
+    $("chartTag").textContent = scored ? ("已记录 " + scored + " 天") : "暂无记录";
+
+    var s = '';
+    s += '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="30 天疼痛评分曲线">';
+    s += '<defs><linearGradient id="pa" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF7B2E" stop-opacity="0.38"/><stop offset="100%" stop-color="#FF7B2E" stop-opacity="0.02"/></linearGradient></defs>';
+
+    // 网格与 Y 轴
+    for(var v=0; v<=10; v+=2){
+      var yy = Y(v);
+      s += '<line x1="' + L + '" y1="' + yy + '" x2="' + (W - R) + '" y2="' + yy + '" stroke="#313845" stroke-width="1"/>';
+      s += '<text x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" font-weight="700" fill="#8B95A7">' + v + '</text>';
+    }
+    // X 轴刻度
+    [1, 7, 14, 21, 30].forEach(function(d){
+      var xx = X(d - 1);
+      s += '<text x="' + xx + '" y="' + (H - 9) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#8B95A7">第' + d + '天</text>';
+    });
+    // 4 分警戒线
+    var y4 = Y(4);
+    s += '<line x1="' + L + '" y1="' + y4 + '" x2="' + (W - R) + '" y2="' + y4 + '" stroke="#FF5C5C" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.85"/>';
+    s += '<text x="' + (W - R) + '" y="' + (y4 - 6) + '" text-anchor="end" font-size="10.5" font-weight="800" fill="#FF7A7A">4 分警戒线</text>';
+
+    if(!pts.length){
+      s += '<text x="' + (W / 2) + '" y="' + (T + PH / 2 - 6) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#98A2B3">还没有疼痛评分记录</text>';
+      s += '<text x="' + (W / 2) + '" y="' + (T + PH / 2 + 16) + '" text-anchor="middle" font-size="12" font-weight="600" fill="#6F7A8C">拖动上方滑杆记下今天的分数，曲线就会开始生长</text>';
+    }else{
+      // 面积
+      var first = pts[0], last = pts[pts.length - 1];
+      var area = 'M ' + X(first.i).toFixed(1) + ' ' + Y(first.v).toFixed(1);
+      for(var a=1;a<pts.length;a++){ area += ' L ' + X(pts[a].i).toFixed(1) + ' ' + Y(pts[a].v).toFixed(1); }
+      area += ' L ' + X(last.i).toFixed(1) + ' ' + Y(0).toFixed(1) + ' L ' + X(first.i).toFixed(1) + ' ' + Y(0).toFixed(1) + ' Z';
+      s += '<path d="' + area + '" fill="url(#pa)"/>';
+      // 折线
+      var line = '';
+      for(var b=0;b<pts.length;b++){
+        line += (b === 0 ? 'M ' : ' L ') + X(pts[b].i).toFixed(1) + ' ' + Y(pts[b].v).toFixed(1);
+      }
+      s += '<path d="' + line + '" fill="none" stroke="#FF7B2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+      // 点与数值
+      var todayIdx = info.rawIdx - 1;
+      pts.forEach(function(p){
+        var isToday = p.i === todayIdx;
+        s += '<circle cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="' + (isToday ? 6.5 : 4.2) + '" fill="' + (isToday ? '#FFA24D' : '#FF7B2E') + '" stroke="' + (isToday ? '#FFFFFF' : '#1E2229') + '" stroke-width="' + (isToday ? 2.5 : 2) + '"/>';
+        s += '<text x="' + X(p.i).toFixed(1) + '" y="' + (Y(p.v) - 10).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#FFC38A">' + p.v + '</text>';
+      });
+    }
+    s += '</svg>';
+    $("painChart").innerHTML = s;
+  }
+
+  /* ---------- 渲染：按周训练计划 ---------- */
+  function renderWeekPlan(){
+    var info = planInfo();
+    var html = '';
+    WEEKS.forEach(function(wk){
+      var cur = wk.w === info.week && !info.ended;
+      html += '<div class="week' + (cur ? ' cur' : '') + '">';
+      html += '<div class="week-h"><span class="week-no">W' + wk.w + '</span><b>' + esc(wk.title.split(" · ")[0]) + '</b>' + (cur ? '<span class="week-cur-tag">本周</span>' : '') + '</div>';
+      html += '<div class="week-focus">' + esc(wk.title.split(" · ")[1] + "：" + wk.focus) + '</div>';
+      html += '<div class="week-ids">';
+      wk.ids.forEach(function(id){
+        var ex = EXMAP[id];
+        if(ex) html += '<span class="wchip">' + esc(ex.name) + '</span>';
+      });
+      html += '</div>';
+      html += '<div class="week-freq">' + esc(wk.freq) + '</div>';
+      html += '</div>';
+    });
+    $("weekPlan").innerHTML = html;
+  }
+
+  /* ---------- 渲染：动作库 ---------- */
+  function renderExerciseLib(){
+    var todayIds = planForToday().map(function(e){ return e.id; });
+    var html = '';
+    EX.forEach(function(ex){
+      var now = todayIds.indexOf(ex.id) >= 0;
+      html += '<div class="excard' + (now ? ' now' : '') + '">';
+      html += '<div class="excard-h"><b>' + esc(ex.name) + '</b><span class="stage-tag">' + esc(ex.stage) + '</span></div>';
+      html += '<div class="ex-target">' + esc(ex.target) + '</div>';
+      html += '<div class="ex-dose">' + esc(ex.dose) + '</div>';
+      html += '<div class="ex-how">' + esc(ex.how) + '</div>';
+      html += '<div class="ex-cue"><b>要点：</b>' + esc(ex.cue) + '</div>';
+      html += '<div class="ex-caution">注意：' + esc(ex.caution) + '</div>';
+      html += '</div>';
+    });
+    $("exList").innerHTML = html;
+  }
+
+  /* ---------- 刷新统计类 ---------- */
+  function refreshStats(){
+    renderKpis();
+    renderCalendar();
+    renderChart();
+    renderWeekPlan();
+    renderExerciseLib();
+    renderTodayFlag();
+  }
+  function renderTodayFlag(){
+    // 不重建今日列表，只同步按钮与进度（保留勾选状态）
+    var plan = planForToday();
+    var log = S.logs[todayKey()] || null;
+    var btn = $("btnCheckin");
+    if(log && log.checked){
+      btn.textContent = "今日已打卡 ✓（再点一次取消）";
+      btn.className = "btn checked";
+    }else{
+      btn.textContent = "完成今日打卡";
+      btn.className = "btn";
+    }
+    updateTodayProgress();
+    var rows = document.querySelectorAll("#todayList .exrow");
+    var done = (log && log.done) ? log.done : [];
+    for(var i=0;i<rows.length;i++){
+      var cb = rows[i].querySelector("input");
+      if(cb){
+        var id = cb.getAttribute("data-ex");
+        var isDone = done.indexOf(id) >= 0;
+        cb.checked = isDone;
+        rows[i].className = "exrow" + (isDone ? " done" : "");
+      }
+    }
+  }
+
+  /* ---------- 示例数据 ---------- */
+  function demo(){
+    var t = today0();
+    S.startDate = key(addDays(t, -18)); // 今天是第 19 天
+    S.logs = {};
+    // 第 1–19 天的疼痛分：逐步下降，第 11 天漏打卡
+    var pains = [5,4,5,4,3,4,3,3,2,3,null,3,2,2,2,2,2,1,2];
+    for(var d=0; d<pains.length; d++){
+      var dt = addDays(t, d - 18);
+      var k = key(dt);
+      if(pains[d] === null){ continue; }
+      var dayNo = d + 1;
+      var wk = Math.min(4, Math.floor((dayNo - 1) / 7) + 1);
+      S.logs[k] = {
+        pain: pains[d],
+        painSet: true,
+        done: WEEKS[wk - 1].ids.slice(),
+        checked: true,
+        note: ""
+      };
+    }
+    var tk = todayKey();
+    ensureLog(tk).note = "打完球第二天，下楼还有一点点酸，静蹲加到 45 秒";
+    S.logs[tk].pain = 2;
+    S.logs[tk].painSet = true;
+    S.logs[tk].checked = true;
+    S.logs[tk].done = planForToday().map(function(e){ return e.id; });
+    save();
+    renderToday();
+    refreshStats();
+    var hint = "示例已填好：第 19 天 · 连续打卡 8 天 · 累计 18 天 · 疼痛从 5 分降到 2 分";
+    if(planInfo().rawIdx !== 19){ hint = "示例已填好：最近 19 天的打卡记录和疼痛曲线已生成"; }
+    toast(hint);
+  }
+
+  function resetAll(){
+    S.startDate = todayKey();
+    S.logs = {};
+    save();
+    renderToday();
+    refreshStats();
+    toast("已重新开始 30 天计划：今天是第 1 天，第 1 周适应期");
+  }
+
+  /* ---------- 事件 ---------- */
+  function bind(){
+    $("btnDemo").onclick = demo;
+    $("btnReset").onclick = resetAll;
+
+    $("todayList").addEventListener("change", function(e){
+      var t = e.target;
+      if(!t || !t.getAttribute) return;
+      var exId = t.getAttribute("data-ex");
+      if(!exId) return;
+      var k = todayKey();
+      var log = ensureLog(k);
+      var idx = log.done.indexOf(exId);
+      if(t.checked){
+        if(idx < 0) log.done.push(exId);
+      }else{
+        if(idx >= 0) log.done.splice(idx, 1);
+      }
+      save();
+      // 更新这一行的样式
+      var row = t.closest ? t.closest(".exrow") : null;
+      if(row) row.className = "exrow" + (t.checked ? " done" : "");
+      updateTodayProgress();
+      renderKpis();
+      renderCalendar();
+      renderChart();
+      renderTodayFlag();
+    });
+
+    $("painRange").addEventListener("input", function(){
+      var v = Number(this.value);
+      var k = todayKey();
+      var log = ensureLog(k);
+      log.pain = v;
+      log.painSet = true;
+      save();
+      updatePainUI(v);
+      renderKpis();
+      renderCalendar();
+      renderChart();
+    });
+
+    $("noteInput").addEventListener("input", function(){
+      var k = todayKey();
+      var log = ensureLog(k);
+      log.note = this.value;
+      save();
+    });
+
+    $("btnCheckin").onclick = function(){
+      var k = todayKey();
+      var log = ensureLog(k);
+      var plan = planForToday();
+      if(!log.checked){
+        // 打卡时自动补上未勾的动作，并把疼痛默认为当前滑杆值
+        var ids = plan.map(function(e){ return e.id; });
+        log.done = ids;
+        if(!log.painSet){ log.pain = Number($("painRange").value) || 0; log.painSet = true; }
+        log.checked = true;
+        save();
+        renderToday();
+        refreshStats();
+        var st = computeStats();
+        toast("第 " + planInfo().day + " 天打卡完成！连续打卡 " + st.streak + " 天，累计 " + st.total + " 天");
+      }else{
+        log.checked = false;
+        save();
+        renderToday();
+        refreshStats();
+        toast("已取消今日打卡，动作勾选保留");
+      }
+    };
+  }
+
+  /* ---------- 启动 ---------- */
+  function init(){
+    load();
+    renderToday();
+    refreshStats();
+    bind();
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  }else{
+    init();
+  }
+})();
+</script>
+</body>
+</html>
