@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>体脂率与减脂热量计算器 · 豆包工作</title>
+<style>
+:root{
+  --main:#7C3AED; --deep:#2E1065; --bg:#F5F3FF; --card:#FFFFFF; --soft:#EDE9FE;
+  --line:#DDD6FE; --muted:#6D5B9E; --ok:#15803D; --okbg:#DCFCE7; --warn:#6D28D9; --warnbg:#EDE9FE; --bad:#B91C1C; --badbg:#FEE2E2;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--deep);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.6;font-size:15px}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:linear-gradient(135deg,#4C1D95 0%,#6D28D9 50%,#8B5CF6 100%);color:#fff;border-radius:22px;padding:22px 22px 20px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;box-shadow:0 10px 26px rgba(76,29,149,.25)}
+.ring{width:136px;height:136px;flex:0 0 136px;position:relative}
+.ring svg{width:136px;height:136px;display:block}
+.ring .bgc{fill:none;stroke:rgba(255,255,255,.22);stroke-width:12}
+.ring .fgc{fill:none;stroke:#C4B5FD;stroke-width:12;stroke-linecap:round;stroke-dasharray:263.89;stroke-dashoffset:263.89}
+.ring .in{position:absolute;left:0;top:0;width:136px;height:136px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct{font-size:27px;font-weight:800;line-height:1.1}
+.ring .lb{font-size:11px;opacity:.88;margin-top:3px}
+.hero-main{flex:1 1 260px;min-width:220px}
+.hero-main h1{margin:0 0 6px;font-size:24px;line-height:1.3;letter-spacing:.5px}
+.hero-sub{font-size:13.5px;opacity:.95}
+.hero-tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:2px 10px;border-radius:999px;font-size:12px;margin-bottom:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 4px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center}
+.kpi b{display:block;font-size:20px;color:var(--main);line-height:1.25;white-space:nowrap}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;margin:14px 0 4px;font-size:14px;border:1px solid transparent}
+.alert.warn{background:var(--warnbg);border-color:#C4B5FD;color:#4C1D95}
+.alert.ok{background:var(--okbg);border-color:#BBF7D0;color:#14532D}
+.alert.bad{background:var(--badbg);border-color:#FECACA;color:#7F1D1D}
+.alert .ic{font-size:18px;line-height:1.3}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;margin-top:18px;box-shadow:0 4px 14px rgba(76,29,149,.05)}
+.sec-h{display:flex;align-items:center;gap:9px;margin:0 0 4px}
+.sec-h .n{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--main);color:#fff;font-weight:700;font-size:14px;align-items:center;justify-content:center;flex:0 0 26px}
+.sec-h h2{margin:0;font-size:18px}
+.sec-d{font-size:13px;color:var(--muted);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:12.5px;color:#5B21B6;font-weight:600}
+.fld input,.fld select{border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14.5px;background:#FCFBFF;color:var(--deep);outline:none;font-family:inherit;width:100%}
+.fld input:focus,.fld select:focus{border-color:var(--main);background:#fff}
+.fld .hint{font-size:11.5px;color:var(--muted)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 6px;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--main);border-color:var(--main);color:#fff}
+.seg button[data-gender="female"].on{background:#DB2777;border-color:#DB2777}
+.scale{margin-top:6px}
+.scale-bar{position:relative;height:26px;border-radius:999px;overflow:hidden;display:flex;margin-top:22px;margin-bottom:22px}
+.scale-bar .sg{height:100%}
+.mark{position:absolute;top:-24px;transform:translateX(-50%);font-size:11.5px;font-weight:800;color:#fff;background:var(--deep);padding:1px 8px;border-radius:999px;white-space:nowrap;z-index:3}
+.mark:after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--deep);border-bottom:none}
+.mark.goal{background:#fff;color:var(--main);border:1.5px solid var(--main);top:auto;bottom:-26px}
+.mark.goal:after{display:none}
+.scale-labels{display:flex;font-size:11px;color:var(--muted)}
+.scale-labels div{text-align:center;line-height:1.35}
+.scale-labels b{display:block;color:var(--deep);font-size:12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.fbox{border:1.5px solid var(--line);border-radius:13px;padding:11px 12px;background:#FCFBFF}
+.fbox .fl{font-size:12px;color:var(--muted)}
+.fbox .fv{font-size:21px;font-weight:800;color:var(--main);line-height:1.35}
+.fbox .fs{font-size:12px;color:var(--muted)}
+.fbox.total{background:var(--main);border-color:var(--main);color:#fff}
+.fbox.total .fl,.fbox.total .fs{color:#DDD6FE}
+.fbox.total .fv{color:#fff}
+.route{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:4px}
+.rbox{border:1.5px solid var(--line);border-radius:13px;padding:10px 12px;background:#FCFBFF}
+.rbox .rl{font-size:12px;color:var(--muted)}
+.rbox .rv{font-size:18px;font-weight:800;color:var(--deep);line-height:1.4}
+.rbox .rs{font-size:11.5px;color:var(--muted)}
+.rbox.hl{background:var(--soft);border-color:#C4B5FD}
+.rbox.hl .rv{color:#5B21B6}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.step{border-radius:13px;padding:9px 6px;text-align:center;border:1.5px solid var(--line);background:#FCFBFF}
+.step .sl{font-size:11px;color:var(--muted)}
+.step .sv{font-size:15px;font-weight:800;color:var(--main)}
+.step .ss{font-size:11px;color:var(--muted)}
+.step.on{background:var(--soft);border-color:#A78BFA}
+.route-note{margin-top:10px;font-size:13px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:none;border-radius:11px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.p{background:var(--main);color:#fff}
+.btn.p:hover{background:#5B21B6}
+.btn.o{background:#fff;color:var(--main);border:1.5px solid var(--main)}
+.btn.g{background:var(--soft);color:var(--deep);border:1.5px solid var(--line)}
+pre.report{background:#1E1040;color:#EDE9FE;border-radius:14px;padding:14px;font-size:12.8px;line-height:1.7;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto;font-family:"PingFang SC","Menlo",monospace;margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1E1040;color:#EDE9FE;padding:10px 18px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;z-index:99;max-width:88vw;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.9}
+footer b{color:var(--main)}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.hero{padding:16px}.hero-main h1{font-size:20px}.ring,.ring svg{width:110px;height:110px;flex-basis:110px}.ring .in{width:110px;height:110px}.ring .pct{font-size:23px}.steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <div class="ring">
+    <svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"></circle><circle class="fgc" id="heroRing" cx="50" cy="50" r="42" transform="rotate(-90 50 50)"></circle></svg>
+    <div class="in"><div class="pct" id="heroPct">—</div><div class="lb" id="heroBand">体脂率估算</div></div>
+  </div>
+  <div class="hero-main">
+    <span class="hero-tag">🔥 豆包工作 · 减脂先算账</span>
+    <h1>体脂率与减脂热量计算器</h1>
+    <div class="hero-sub" id="heroSub">体重没涨、肚子却大了？先量腰围和脖围，算出体脂率再说</div>
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><b id="kBmi">—</b><span>BMI</span><small id="kBmiS">填身高体重</small></div>
+  <div class="kpi"><b id="kBmr">—</b><span>基础代谢 BMR</span><small>kcal / 天</small></div>
+  <div class="kpi"><b id="kTdee">—</b><span>每日总消耗 TDEE</span><small>kcal / 天</small></div>
+  <div class="kpi"><b id="kIntake">—</b><span>每日建议摄入</span><small id="kIntakeS">—</small></div>
+</div>
+
+<div class="alert ok" id="alertBox"><span class="ic" id="alertIc">💡</span><span id="alertText">先把下面的性别、年龄、身高、体重、腰围、脖围填上，体脂率和每日热量目标会自动算出来。</span></div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">1</span><h2>我的基础数据</h2></div>
+  <p class="sec-d">腰围量肚脐水平一圈（软尺贴皮肤不勒紧），脖围量喉结下方最细处；女性多量一个臀围（臀部最宽处）。数据只保存在你自己的浏览器里。</p>
+  <div class="grid">
+    <div class="fld"><label>性别</label><div class="seg"><button type="button" id="gMale" data-gender="male" class="on">男</button><button type="button" id="gFemale" data-gender="female">女</button></div></div>
+    <div class="fld"><label for="fAge">年龄（岁）</label><input type="number" id="fAge" step="1" inputmode="numeric" value="30"></div>
+    <div class="fld"><label for="fHeight">身高（cm）</label><input type="number" id="fHeight" step="0.5" inputmode="decimal" value="175"></div>
+    <div class="fld"><label for="fWeight">体重（kg）</label><input type="number" id="fWeight" step="0.1" inputmode="decimal" value="75"></div>
+    <div class="fld"><label for="fWaist">腰围（cm）</label><input type="number" id="fWaist" step="0.5" inputmode="decimal" value="0"></div>
+    <div class="fld"><label for="fNeck">脖围（cm）</label><input type="number" id="fNeck" step="0.5" inputmode="decimal" value="0"></div>
+    <div class="fld" id="hipFld"><label for="fHip">臀围（cm，女性填）</label><input type="number" id="fHip" step="0.5" inputmode="decimal" value="0"></div>
+    <div class="fld"><label for="fActivity">日常活动水平</label><select id="fActivity"><option value="sedentary">久坐办公室，几乎不运动（×1.2）</option><option value="light">每周轻运动 1–3 次（×1.375）</option><option value="moderate">每周运动 3–5 次（×1.55）</option><option value="active">每周运动 6–7 次（×1.725）</option><option value="very">体力工作或一天两练（×1.9）</option></select></div>
+    <div class="fld"><label for="fRate">每周减重目标</label><select id="fRate"><option value="0.25">温和：每周 0.25 kg</option><option value="0.5">推荐：每周 0.5 kg</option><option value="0.75">进阶：每周 0.75 kg</option></select><span class="hint">1 kg 脂肪约 7700 kcal</span></div>
+    <div class="fld"><label for="fGoalBF">目标体脂率（%）</label><input type="number" id="fGoalBF" step="0.5" inputmode="decimal" value="15"><span class="hint">男 15–18% / 女 22–25% 较常见</span></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">2</span><h2>体脂率区间图解</h2></div>
+  <p class="sec-d">按美国海军围度公式估算，和 DEXA 实测会有几个点误差，但适合自己追踪趋势。看自己在哪一段、离目标还有多远。</p>
+  <div class="scale">
+    <div class="scale-bar" id="scaleBar"></div>
+    <div class="scale-labels" id="scaleLabels"></div>
+    <div class="legend" id="scaleLegend"></div>
+  </div>
+  <div class="note" id="scaleNote">体脂率区间参考美国运动委员会（ACE）常见划分；中心性肥胖按中国成人腰围标准（男 ≥90cm、女 ≥85cm）。</div>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">3</span><h2>每天该吃多少：热量拆解</h2></div>
+  <p class="sec-d">每日总消耗（TDEE）减去热量缺口 = 每日建议摄入。缺口越大掉秤越快，但低于安全下限就伤身体，程序会自动夹住。</p>
+  <div class="flow">
+    <div class="fbox"><div class="fl">基础代谢 BMR</div><div class="fv" id="fBmr">—</div><div class="fs">Mifflin-St Jeor 公式</div></div>
+    <div class="fbox"><div class="fl">每日总消耗 TDEE</div><div class="fv" id="fTdee">—</div><div class="fs" id="fTdeeS">BMR × 活动系数</div></div>
+    <div class="fbox"><div class="fl">每日热量缺口</div><div class="fv" id="fDef">—</div><div class="fs" id="fDefS">每周目标 × 7700 ÷ 7</div></div>
+    <div class="fbox total"><div class="fl">每日建议摄入</div><div class="fv" id="fIntake">—</div><div class="fs" id="fIntakeS">蛋白质目标 —</div></div>
+  </div>
+  <div class="note" id="intakeNote"></div>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">4</span><h2>到目标体脂的路线</h2></div>
+  <p class="sec-d">减脂不是减体重：尽量保住去脂体重（肌肉、骨骼、水分），只减脂肪，目标才不容易反弹。</p>
+  <div class="route">
+    <div class="rbox"><div class="rl">当前体脂率</div><div class="rv" id="rNow">—</div><div class="rs" id="rNowS">—</div></div>
+    <div class="rbox"><div class="rl">脂肪重量</div><div class="rv" id="rFat">—</div><div class="rs" id="rFatS">—</div></div>
+    <div class="rbox"><div class="rl">去脂体重</div><div class="rv" id="rLean">—</div><div class="rs">肌肉、骨骼、水分等</div></div>
+    <div class="rbox hl"><div class="rl">目标体重（保住肌肉）</div><div class="rv" id="rTarget">—</div><div class="rs" id="rTargetS">—</div></div>
+  </div>
+  <div class="steps" id="steps"></div>
+  <div class="route-note" id="routeNote"></div>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">5</span><h2>一键生成减脂方案（可复制 / 导出）</h2></div>
+  <p class="sec-d">把测算结果整理成一份纯文本，存手机里照着吃、照着练。</p>
+  <div class="btns">
+    <button class="btn p" id="btnCopy" type="button">📋 复制测算结果</button>
+    <button class="btn o" id="btnExport" type="button">⬇️ 导出方案 txt</button>
+    <button class="btn g" id="btnDemo" type="button">✨ 填充示例</button>
+    <button class="btn g" id="btnReset" type="button">↺ 清空重来</button>
+  </div>
+  <pre class="report" id="reportPre"></pre>
+</div>
+
+<footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>数据只保存在你自己的浏览器本地（localStorage），关掉页面再打开还在 · 本工具为健康管理参考，不替代医生或营养师诊断</footer>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "w194_tizhilv_jianzhi_resliang_jisuanqi_v1";
+  function pad(n){ return (n<10?"0":"")+n; }
+  function todayDate(){ return new Date(); }
+  function todayStr(){ var d = todayDate(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function addDays(n){ var d = todayDate(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function round2(n){ var s = n<0?-1:1; return Math.round((n + s*Math.abs(n)*Number.EPSILON)*100)/100; }
+  function fmt1(n){ return (Math.round((n + (n<0?-1:1)*Math.abs(n)*Number.EPSILON)*10)/10).toFixed(1); }
+  function fmtInt(n){ var v = Math.round(n); var neg = v < 0; v = Math.abs(v); return (neg?"-":"") + String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function fmtW(n){ return (Math.round((n + (n<0?-1:1)*Math.abs(n)*Number.EPSILON)*10)/10).toFixed(1) + " kg"; }
+  function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function clamp(v,a,b){ return Math.min(b,Math.max(a,v)); }
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+  var ACT = {
+    sedentary:{f:1.2, name:"久坐少动", short:"×1.2"},
+    light:{f:1.375, name:"每周轻运动 1–3 次", short:"×1.375"},
+    moderate:{f:1.55, name:"每周运动 3–5 次", short:"×1.55"},
+    active:{f:1.725, name:"每周运动 6–7 次", short:"×1.725"},
+    very:{f:1.9, name:"体力工作或一天两练", short:"×1.9"}
+  };
+  var RATES = [0.25, 0.5, 0.75];
+  var SCALE_MAX = 40;
+  var BANDS = {
+    male:[
+      {n:"必需脂肪", a:0, b:6, c:"#93C5FD"},
+      {n:"运动型", a:6, b:14, c:"#34D399"},
+      {n:"健康", a:14, b:18, c:"#10B981"},
+      {n:"偏高", a:18, b:25, c:"#F59E0B"},
+      {n:"肥胖", a:25, b:40, c:"#EF4444"}
+    ],
+    female:[
+      {n:"必需脂肪", a:0, b:14, c:"#93C5FD"},
+      {n:"运动型", a:14, b:21, c:"#34D399"},
+      {n:"健康", a:21, b:25, c:"#10B981"},
+      {n:"偏高", a:25, b:32, c:"#F59E0B"},
+      {n:"肥胖", a:32, b:40, c:"#EF4444"}
+    ]
+  };
+
+  function bandOf(gender, bf){
+    var arr = BANDS[gender];
+    for(var i=0;i<arr.length;i++){ if(bf < arr[i].b) return arr[i]; }
+    return arr[arr.length-1];
+  }
+  function bmiOf(weight, height){ if(weight<=0 || height<=0) return null; var m = height/100; return weight/(m*m); }
+  function bmiBand(bmi){
+    if(bmi === null) return "";
+    if(bmi < 18.5) return "偏瘦";
+    if(bmi < 24) return "正常";
+    if(bmi < 28) return "超重";
+    return "肥胖";
+  }
+  function waistBand(gender, waist){
+    if(waist <= 0) return {txt:"未填腰围", lvl:0};
+    if(gender === "male"){
+      if(waist >= 90) return {txt:"中心性肥胖（男 ≥90cm）", lvl:2};
+      if(waist >= 85) return {txt:"中心性肥胖前期（男 85–89.9cm）", lvl:1};
+      return {txt:"腰围正常（男 <85cm）", lvl:0};
+    }
+    if(waist >= 85) return {txt:"中心性肥胖（女 ≥85cm）", lvl:2};
+    if(waist >= 80) return {txt:"中心性肥胖前期（女 80–84.9cm）", lvl:1};
+    return {txt:"腰围正常（女 <80cm）", lvl:0};
+  }
+
+  // 美国海军围度公式
+  function navyBF(gender, height, waist, neck, hip){
+    if(height <= 0 || neck <= 0) return null;
+    if(gender === "male"){
+      if(waist <= neck) return null;
+      var d = 1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(height);
+      if(d <= 0) return null;
+      var v = 495 / d - 450;
+      return (v > 0 && v < 80) ? v : null;
+    }else{
+      if(hip <= 0 || waist + hip <= neck) return null;
+      var d2 = 1.29579 - 0.35004 * Math.log10(waist + hip - neck) + 0.22100 * Math.log10(height);
+      if(d2 <= 0) return null;
+      var v2 = 495 / d2 - 450;
+      return (v2 > 0 && v2 < 80) ? v2 : null;
+    }
+  }
+
+  function defState(){
+    return {v:1, gender:"male", age:30, height:175, weight:75, waist:0, neck:0, hip:0, activity:"light", rate:0.5, goalBF:15};
+  }
+  function load(){
+    var s = defState();
+    try{
+      var raw = localStorage.getItem(LS_KEY); if(!raw) return s;
+      var o = JSON.parse(raw); if(!o || typeof o !== "object") return s;
+      s.gender = o.gender === "female" ? "female" : "male";
+      s.age = clamp(Math.round(num(o.age) || 30), 10, 100);
+      s.height = clamp(num(o.height) || 175, 120, 230);
+      s.weight = clamp(num(o.weight) || 75, 30, 300);
+      s.waist = clamp(num(o.waist), 0, 200);
+      s.neck = clamp(num(o.neck), 0, 80);
+      s.hip = clamp(num(o.hip), 0, 200);
+      s.activity = ACT[o.activity] ? o.activity : "light";
+      s.rate = RATES.indexOf(num(o.rate)) >= 0 ? num(o.rate) : 0.5;
+      s.goalBF = clamp(num(o.goalBF) || 15, 3, 60);
+    }catch(e){ return s; }
+    return s;
+  }
+  var ST = load();
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById("toastBox");
+    el.textContent = msg; el.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+  function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){} }
+
+  function calc(){
+    var g = ST.gender, age = ST.age, h = ST.height, w = ST.weight;
+    var bmi = bmiOf(w, h);
+    var bf = navyBF(g, h, ST.waist, ST.neck, ST.hip);
+    var bmr = null, tdee = null;
+    if(w > 0 && h > 0 && age > 0){
+      bmr = 10*w + 6.25*h - 5*age + (g === "male" ? 5 : -161);
+    }
+    var act = ACT[ST.activity] || ACT.light;
+    if(bmr) tdee = bmr * act.f;
+    var deficit = ST.rate * 7700 / 7;
+    var floor = g === "male" ? 1500 : 1200;
+    var rawIntake = tdee ? tdee - deficit : null;
+    var floored = false, intake = null, actualDeficit = deficit, actualRate = ST.rate;
+    if(rawIntake !== null){
+      intake = rawIntake;
+      if(intake < floor){ intake = floor; floored = true; actualDeficit = Math.max(0, tdee - floor); actualRate = actualDeficit * 7 / 7700; }
+    }
+    var protein = w * 1.6;
+    var res = {bmi:bmi, bmiBand:bmiBand(bmi), bf:bf, band: bf !== null ? bandOf(g, bf) : null, bmr:bmr, tdee:tdee, deficit:deficit, intake:intake, rawIntake:rawIntake, floored:floored, floor:floor, actualDeficit:actualDeficit, actualRate:actualRate, protein:protein, wb:waistBand(g, ST.waist), act:act, validBf: bf !== null};
+    if(bf !== null && w > 0){
+      var fat = w * bf / 100;
+      var lean = w - fat;
+      res.fat = fat; res.lean = lean;
+      var targetW = (ST.goalBF > 0 && ST.goalBF < 100) ? lean / (1 - ST.goalBF/100) : w;
+      res.targetW = targetW;
+      res.needLoss = round2(w - targetW);
+      if(res.needLoss > 0 && actualRate > 0){
+        res.weeks = res.needLoss / actualRate;
+        res.days = Math.ceil(res.weeks * 7);
+        res.targetDate = addDays(res.days);
+      }else{
+        res.weeks = 0; res.days = 0; res.targetDate = "";
+      }
+    }
+    return res;
+  }
+
+  function renderHero(){
+    var c = calc();
+    document.getElementById("heroPct").textContent = c.validBf ? fmt1(c.bf) + "%" : "—";
+    document.getElementById("heroBand").textContent = c.validBf ? ("体脂率 · " + c.band.n) : "体脂率估算";
+    if(c.validBf){
+      document.getElementById("heroRing").setAttribute("stroke-dashoffset", (263.89 * (1 - Math.min(c.bf, SCALE_MAX) / SCALE_MAX)).toFixed(2));
+    }else{
+      document.getElementById("heroRing").setAttribute("stroke-dashoffset", "263.89");
+    }
+    var sub = (ST.gender === "male" ? "男" : "女") + " · " + ST.age + " 岁 · " + ST.height + " cm · " + ST.weight + " kg";
+    if(c.bmi !== null) sub += " · BMI " + fmt1(c.bmi) + "（" + c.bmiBand + "）";
+    if(ST.waist > 0) sub += " · 腰围 " + ST.waist + " cm（" + c.wb.txt.split("（")[0] + "）";
+    document.getElementById("heroSub").textContent = sub;
+
+    document.getElementById("kBmi").textContent = c.bmi !== null ? fmt1(c.bmi) : "—";
+    document.getElementById("kBmiS").textContent = c.bmi !== null ? c.bmiBand : "填身高体重";
+    document.getElementById("kBmr").textContent = c.bmr !== null ? fmtInt(c.bmr) : "—";
+    document.getElementById("kTdee").textContent = c.tdee !== null ? fmtInt(c.tdee) : "—";
+    document.getElementById("kIntake").textContent = c.intake !== null ? fmtInt(c.intake) : "—";
+    document.getElementById("kIntakeS").textContent = c.intake !== null ? ("缺口 " + fmtInt(c.actualDeficit) + " kcal/天" + (c.floored ? "（已夹到下限）" : "")) : "—";
+
+    document.getElementById("fBmr").textContent = c.bmr !== null ? fmtInt(c.bmr) + " kcal" : "—";
+    document.getElementById("fTdee").textContent = c.tdee !== null ? fmtInt(c.tdee) + " kcal" : "—";
+    document.getElementById("fTdeeS").textContent = c.tdee !== null ? ("BMR × " + c.act.f + "（" + c.act.name + "）") : "BMR × 活动系数";
+    document.getElementById("fDef").textContent = fmtInt(c.deficit) + " kcal";
+    document.getElementById("fDefS").textContent = "每周减 " + ST.rate + " kg × 7700 ÷ 7";
+    document.getElementById("fIntake").textContent = c.intake !== null ? fmtInt(c.intake) + " kcal" : "—";
+    document.getElementById("fIntakeS").textContent = c.intake !== null ? ("蛋白质目标 " + Math.round(c.protein) + " g/天（1.6 g/kg 体重）") : "蛋白质目标 —";
+    var nnote = document.getElementById("intakeNote");
+    if(c.intake === null){ nnote.textContent = "把身高、体重、年龄填上，就能算出基础代谢和每日建议摄入。"; }
+    else if(c.floored){
+      nnote.textContent = "⚠️ 按每周减 " + ST.rate + " kg 需要每天少吃 " + fmtInt(c.deficit) + " kcal，但算出来只剩 " + fmtInt(c.rawIntake) + " kcal，低于安全下限 " + c.floor + " kcal/天，已自动夹到 " + fmtInt(c.intake) + " kcal/天——实际每周大约只能减 " + fmt2(c.actualRate) + " kg。想更快，应该增加日常活动量而不是继续少吃。";
+    }else{
+      nnote.textContent = "安全下限：男性不低于 1500 kcal/天、女性不低于 1200 kcal/天。长期吃太少会让基础代谢下降、掉肌肉，反而更难瘦。缺口建议靠“少吃一点 + 多走一点”一起凑。";
+    }
+  }
+  function fmt2(n){ return (Math.round((n + (n<0?-1:1)*Math.abs(n)*Number.EPSILON)*100)/100).toFixed(2); }
+
+  function renderScale(){
+    var c = calc();
+    var g = ST.gender;
+    var arr = BANDS[g];
+    var bar = document.getElementById("scaleBar");
+    var labels = document.getElementById("scaleLabels");
+    var legend = document.getElementById("scaleLegend");
+    var hb = "", hl = "", lg = "";
+    arr.forEach(function(b){
+      var w = ((b.b - b.a) / SCALE_MAX * 100).toFixed(2) + "%";
+      hb += '<div class="sg" style="width:' + w + ';background:' + b.c + '"></div>';
+      var mid = (b.a + b.b) / 2;
+      hl += '<div style="width:' + w + '"><b>' + b.n + '</b>' + fmt1(mid) + '%</div>';
+      lg += '<span><i style="background:' + b.c + '"></i>' + b.n + '（' + b.a + '–' + b.b + '%）</span>';
+    });
+    var mk = "";
+    if(c.validBf){
+      var pos = clamp(c.bf / SCALE_MAX * 100, 1, 99);
+      mk += '<div class="mark" id="bfNow" style="left:' + pos.toFixed(2) + '%">你 ' + fmt1(c.bf) + '%</div>';
+    }
+    if(ST.goalBF >= 3 && ST.goalBF <= SCALE_MAX){
+      var gp = clamp(ST.goalBF / SCALE_MAX * 100, 1, 99);
+      mk += '<div class="mark goal" id="bfGoal" style="left:' + gp.toFixed(2) + '%">目标 ' + ST.goalBF + '%</div>';
+    }
+    bar.innerHTML = hb + mk;
+    labels.innerHTML = hl;
+    legend.innerHTML = lg;
+    document.getElementById("scaleNote").textContent = "体脂率区间参考美国运动委员会（ACE）常见划分（男性：必需 <6% / 运动 6–14% / 健康 14–18% / 偏高 18–25% / 肥胖 ≥25%；女性：必需 <14% / 运动 14–21% / 健康 21–25% / 偏高 25–32% / 肥胖 ≥32%）。中心性肥胖按中国成人腰围标准（男 ≥90cm、女 ≥85cm）。";
+  }
+
+  function renderRoute(){
+    var c = calc();
+    if(!c.validBf){
+      document.getElementById("rNow").textContent = "—"; document.getElementById("rNowS").textContent = "先填腰围、脖围" + (ST.gender === "female" ? "和臀围" : "");
+      document.getElementById("rFat").textContent = "—"; document.getElementById("rFatS").textContent = "需要先算出体脂率";
+      document.getElementById("rLean").textContent = "—";
+      document.getElementById("rTarget").textContent = "—"; document.getElementById("rTargetS").textContent = "—";
+      document.getElementById("steps").innerHTML = "";
+      document.getElementById("routeNote").textContent = "腰围要大于脖围（女性：腰围 + 臀围 > 脖围），体脂率才能算出来。";
+      return;
+    }
+    document.getElementById("rNow").textContent = fmt1(c.bf) + "%";
+    document.getElementById("rNowS").textContent = "区间：" + c.band.n;
+    document.getElementById("rFat").textContent = fmt1(c.fat) + " kg";
+    document.getElementById("rFatS").textContent = ST.weight + " kg × " + fmt1(c.bf) + "%";
+    document.getElementById("rLean").textContent = fmt1(c.lean) + " kg";
+    document.getElementById("rTarget").textContent = fmtW(c.targetW);
+    document.getElementById("rTargetS").textContent = "目标体脂 " + ST.goalBF + "% · 去脂体重不变";
+    var steps = document.getElementById("steps");
+    var rn = document.getElementById("routeNote");
+    if(c.needLoss <= 0){
+      steps.innerHTML = "";
+      rn.innerHTML = "目标体脂 <b>" + ST.goalBF + "%</b> 不低于当前的 <b>" + fmt1(c.bf) + "%</b>，不需要再减脂。把目标体脂调到当前值以下，才能估算要到多少周。";
+      return;
+    }
+    var sh = "";
+    [0.25, 0.5, 0.75, 1].forEach(function(fr, i){
+      var w = ST.weight - c.needLoss * fr;
+      var wk = Math.round(c.weeks * fr * 10) / 10;
+      sh += '<div class="step' + (i === 3 ? " on" : "") + '"><div class="sl">第 ' + (i+1) + ' 阶段 · 完成 ' + Math.round(fr*100) + '%</div><div class="sv">' + fmtW(w) + '</div><div class="ss">' + (i === 3 ? ("第 " + fmt1(c.weeks) + " 周 · 体脂 " + ST.goalBF + "%") : ("约第 " + fmt1(wk) + " 周")) + '</div></div>';
+    });
+    steps.innerHTML = sh;
+    rn.innerHTML = "需减脂肪 <b>" + fmt1(c.needLoss) + " kg</b>（目标体重 " + fmtW(c.targetW) + "）· 按每周减 <b>" + fmt1(c.actualRate) + " kg</b>，预计 <b>" + fmt1(c.weeks) + " 周</b>（约 " + c.days + " 天，目标日期 " + c.targetDate + "）。" + (c.floored ? " （已按安全下限调整，所以比原计划慢一些）" : "");
+  }
+
+  function renderAlert(){
+    var c = calc();
+    var box = document.getElementById("alertBox"), ic = document.getElementById("alertIc"), tx = document.getElementById("alertText");
+    box.className = "alert ok"; ic.textContent = "💡";
+    var essMin = ST.gender === "male" ? 3 : 12;
+    if(c.bmr === null || ST.weight <= 0 || ST.height <= 0){
+      box.className = "alert warn"; ic.textContent = "⚠️";
+      tx.textContent = "先把性别、年龄、身高、体重填上，算出基础代谢和每日热量目标。";
+    }else if(!c.validBf){
+      box.className = "alert warn"; ic.textContent = "⚠️";
+      tx.textContent = "还差围度数据：量一下腰围和脖围" + (ST.gender === "female" ? "（女性还要量臀围）" : "") + "，腰围要大于脖围，体脂率才算得出来。";
+    }else if(c.bf < essMin){
+      box.className = "alert bad"; ic.textContent = "🛑";
+      tx.textContent = "体脂率 " + fmt1(c.bf) + "% 已低于必需脂肪下限（约 " + essMin + "%）：不要再制造热量缺口，建议咨询医生或营养师。";
+    }else if(c.floored){
+      box.className = "alert warn"; ic.textContent = "⚠️";
+      tx.textContent = "按每周减 " + ST.rate + " kg 算，摄入会掉到 " + fmtInt(c.rawIntake) + " kcal，低于安全下限 " + c.floor + " kcal。已自动把每日摄入夹到 " + fmtInt(c.intake) + " kcal，实际大约每周减 " + fmt2(c.actualRate) + " kg——想更快就多走路、多活动，而不是继续少吃。";
+    }else if(c.needLoss <= 0){
+      tx.textContent = "当前体脂 " + fmt1(c.bf) + "%（" + c.band.n + "），目标 " + ST.goalBF + "% 不低于当前值：不需要再减脂，可以把目标调到 " + fmt1(c.bf) + "% 以下再来看周期。";
+    }else{
+      var tail = "";
+      if(c.wb.lvl === 2) tail = " 腰围 " + ST.waist + " cm 已经到" + c.wb.txt + "，先减腰围比盯着体重秤更值得。";
+      else if(c.wb.lvl === 1) tail = " 腰围 " + ST.waist + " cm 属于" + c.wb.txt + "，再往前一步就是中心性肥胖了。";
+      tx.textContent = "按每周减 " + fmt1(c.actualRate) + " kg：每天吃 " + fmtInt(c.intake) + " kcal、蛋白质 " + Math.round(c.protein) + " g，预计 " + fmt1(c.weeks) + " 周（约 " + c.days + " 天）到体脂 " + ST.goalBF + "%。" + tail;
+    }
+  }
+
+  function buildReport(){
+    var c = calc();
+    var L = [];
+    L.push("🔥 体脂率与减脂热量测算方案（豆包工作）");
+    L.push("生成日期：" + todayStr());
+    L.push("");
+    L.push("一、基础数据");
+    L.push("   性别：" + (ST.gender === "male" ? "男" : "女") + " · 年龄：" + ST.age + " 岁 · 身高：" + ST.height + " cm · 体重：" + ST.weight + " kg");
+    L.push("   腰围：" + (ST.waist > 0 ? ST.waist + " cm" : "（未填）") + (ST.gender === "female" ? " · 臀围：" + (ST.hip > 0 ? ST.hip + " cm" : "（未填）") : "") + " · 脖围：" + (ST.neck > 0 ? ST.neck + " cm" : "（未填）"));
+    L.push("   活动水平：" + c.act.name + "（" + c.act.short + "） · 每周减重目标：" + ST.rate + " kg · 目标体脂率：" + ST.goalBF + "%");
+    L.push("");
+    L.push("二、体脂率与 BMI");
+    if(c.validBf){
+      L.push("   估算体脂率：" + fmt1(c.bf) + "%（" + c.band.n + "，美国海军围度公式估算）");
+    }else{
+      L.push("   估算体脂率：（围度数据不足，未能计算）");
+    }
+    if(c.bmi !== null) L.push("   BMI：" + fmt1(c.bmi) + "（" + c.bmiBand + "）");
+    else L.push("   BMI：（未填身高体重）");
+    L.push("   腰围分级：" + c.wb.txt);
+    L.push("");
+    L.push("三、每日热量");
+    if(c.bmr !== null){
+      L.push("   基础代谢 BMR：" + fmtInt(c.bmr) + " kcal");
+      L.push("   每日总消耗 TDEE：" + fmtInt(c.tdee) + " kcal（BMR × " + c.act.f + "）");
+      L.push("   每日热量缺口：" + fmtInt(c.deficit) + " kcal（每周 " + ST.rate + " kg × 7700 ÷ 7）");
+      L.push("   每日建议摄入：" + fmtInt(c.intake) + " kcal" + (c.floored ? "（原计划 " + fmtInt(c.rawIntake) + " kcal，低于安全下限 " + c.floor + " kcal，已自动夹到下限，实际每周约减 " + fmt2(c.actualRate) + " kg）" : ""));
+      L.push("   蛋白质目标：" + Math.round(c.protein) + " g/天（1.6 g/kg 体重）");
+    }else{
+      L.push("   （身高、体重、年龄未填全，暂不能计算）");
+    }
+    L.push("");
+    L.push("四、到目标体脂的路线");
+    if(c.validBf){
+      L.push("   当前体脂：" + fmt1(c.bf) + "% → 目标体脂：" + ST.goalBF + "%");
+      L.push("   脂肪重量：" + fmt1(c.fat) + " kg · 去脂体重：" + fmt1(c.lean) + " kg");
+      L.push("   目标体重（保住去脂体重）：" + fmtW(c.targetW));
+      if(c.needLoss > 0){
+        L.push("   需减脂肪：" + fmt1(c.needLoss) + " kg");
+        L.push("   预计周期：" + fmt1(c.weeks) + " 周（约 " + c.days + " 天），目标日期 " + c.targetDate);
+        L.push("   阶段里程碑：");
+        [0.25, 0.5, 0.75, 1].forEach(function(fr, i){
+          L.push("     第 " + (i+1) + " 阶段（" + Math.round(fr*100) + "%）：体重 " + fmtW(ST.weight - c.needLoss * fr) + "，约第 " + fmt1(c.weeks * fr) + " 周");
+        });
+      }else{
+        L.push("   目标体脂不低于当前体脂，无需继续减脂。");
+      }
+    }else{
+      L.push("   （围度数据不足，未能计算）");
+    }
+    L.push("");
+    L.push("五、执行建议");
+    L.push("   · 蛋白质每餐都吃够（鸡蛋、鱼虾、瘦肉、豆制品、无糖酸奶），更容易保住肌肉、也更抗饿。");
+    L.push("   · 力量训练每周 2–3 次（深蹲、俯卧撑、划船、硬拉），比只跑步更能保住去脂体重。");
+    L.push("   · 每周固定同一天早上空腹量腰围和体重，看 4 周的平均趋势，不用被单日波动影响心情。");
+    L.push("   · 睡够 7 小时：熬夜会让食欲激素失衡，第二天更容易报复性进食。");
+    L.push("   · 减重速度建议不超过每周体重的 1%，掉得太快多半是水和肌肉。");
+    L.push("");
+    L.push("提醒：本测算为健康管理参考，美国海军围度公式与 DEXA 实测存在误差，不替代医生或营养师诊断。");
+    L.push("本方案由 豆包工作 生成 · 豆有绝活投稿作品");
+    return L.join("\n");
+  }
+  function renderReport(){ document.getElementById("reportPre").textContent = buildReport(); }
+
+  function syncInputs(){
+    document.getElementById("fAge").value = ST.age;
+    document.getElementById("fHeight").value = ST.height;
+    document.getElementById("fWeight").value = ST.weight;
+    document.getElementById("fWaist").value = ST.waist;
+    document.getElementById("fNeck").value = ST.neck;
+    document.getElementById("fHip").value = ST.hip;
+    document.getElementById("fActivity").value = ST.activity;
+    document.getElementById("fRate").value = String(ST.rate);
+    document.getElementById("fGoalBF").value = ST.goalBF;
+    document.getElementById("gMale").className = ST.gender === "male" ? "on" : "";
+    document.getElementById("gFemale").className = ST.gender === "female" ? "on" : "";
+    document.getElementById("hipFld").style.opacity = ST.gender === "female" ? "1" : ".55";
+  }
+  function renderAll(){ renderHero(); renderScale(); renderRoute(); renderAlert(); renderReport(); syncInputs(); }
+
+  // 性别
+  document.getElementById("gMale").addEventListener("click", function(){ if(ST.gender !== "male"){ ST.gender = "male"; save(); renderAll(); toast("已切换为男性：用腰围−脖围估算体脂率"); } });
+  document.getElementById("gFemale").addEventListener("click", function(){ if(ST.gender !== "female"){ ST.gender = "female"; save(); renderAll(); toast("已切换为女性：需要多填一个臀围来估算体脂率"); } });
+
+  // 数值字段
+  var FIELDS = [
+    {id:"fAge", key:"age", min:10, max:100, label:"年龄", int:true},
+    {id:"fHeight", key:"height", min:120, max:230, label:"身高", int:false},
+    {id:"fWeight", key:"weight", min:30, max:300, label:"体重", int:false},
+    {id:"fWaist", key:"waist", min:0, max:200, label:"腰围", int:false},
+    {id:"fNeck", key:"neck", min:0, max:80, label:"脖围", int:false},
+    {id:"fHip", key:"hip", min:0, max:200, label:"臀围", int:false},
+    {id:"fGoalBF", key:"goalBF", min:3, max:60, label:"目标体脂率", int:false}
+  ];
+  FIELDS.forEach(function(fd){
+    var el = document.getElementById(fd.id);
+    el.addEventListener("input", function(){
+      var v = num(this.value);
+      if(v < fd.min) v = fd.min; if(v > fd.max) v = fd.max;
+      if(fd.int) v = Math.round(v);
+      ST[fd.key] = v;
+      renderHero(); renderScale(); renderRoute(); renderAlert(); renderReport();
+    });
+    el.addEventListener("change", function(){
+      var v = num(this.value);
+      if(v < fd.min || v > fd.max){
+        v = clamp(v, fd.min, fd.max); if(fd.int) v = Math.round(v);
+        ST[fd.key] = v; this.value = v;
+        renderAll();
+        toast("已调整到合理范围：" + fd.label + " " + v);
+      }else{
+        if(fd.int) v = Math.round(v);
+        ST[fd.key] = v; this.value = v; save(); renderAll();
+      }
+    });
+  });
+  document.getElementById("fActivity").addEventListener("change", function(){
+    ST.activity = ACT[this.value] ? this.value : "light";
+    save(); renderAll();
+    toast("活动水平已切换：" + ACT[ST.activity].name + "（" + ACT[ST.activity].short + "）");
+  });
+  document.getElementById("fRate").addEventListener("change", function(){
+    var v = num(this.value);
+    ST.rate = RATES.indexOf(v) >= 0 ? v : 0.5;
+    this.value = String(ST.rate);
+    save(); renderAll();
+    toast("每周减重目标已切换：每周 " + ST.rate + " kg（每日缺口 " + fmtInt(ST.rate * 7700 / 7) + " kcal）");
+  });
+
+  function copyText(text, okMsg, failMsg){
+    function fallback(){
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.top = "0";
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        var ok = false;
+        try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+        document.body.removeChild(ta);
+        if(ok) toast(okMsg); else toast(failMsg);
+      }catch(e){ toast(failMsg); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    }else{ fallback(); }
+  }
+  document.getElementById("btnCopy").addEventListener("click", function(){
+    copyText(buildReport(), "减脂方案已复制 ✓ 可以贴进备忘录或发给家人", "复制失败，请改用「导出方案 txt」");
+  });
+  document.getElementById("btnExport").addEventListener("click", function(){
+    var txt = buildReport();
+    try{
+      var blob = new Blob([txt], {type:"text/plain;charset=utf-8"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "减脂热量方案_" + todayStr() + ".txt";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
+      toast("已导出减脂方案 txt（共 " + txt.length + " 字）");
+    }catch(e){ toast("导出失败，请改用「复制测算结果」"); }
+  });
+
+  document.getElementById("btnDemo").addEventListener("click", function(){
+    ST = {v:1, gender:"male", age:32, height:178, weight:82, waist:94, neck:39, hip:0, activity:"light", rate:0.5, goalBF:18};
+    save(); renderAll();
+    toast("已填充示例：男 32 岁 · 体脂 22.2% · 每天吃 1,894 kcal · 约 8.5 周到 18%");
+  });
+  document.getElementById("btnReset").addEventListener("click", function(){
+    ST = defState();
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    renderAll();
+    toast("已恢复默认：数据已清空，从填身高体重开始吧");
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
