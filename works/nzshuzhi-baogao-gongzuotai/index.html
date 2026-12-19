@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年终述职报告工作台 · 豆包工作</title>
+<style>
+:root{--ink:#1E1B4B;--brand:#4338CA;--brand2:#6366F1;--amber:#D97706;--amber2:#F59E0B;--bg:#F8FAFC;--card:#FFFFFF;--line:#E2E8F0;--muted:#64748B;--ok:#15803D;--warn:#B45309;--bad:#B91C1C;--soft:#EEF2FF;}
+*{box-sizing:border-box;}
+html{scroll-behavior:auto;}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:#1E293B;line-height:1.65;font-size:15px;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px 44px;}
+.hero{background:linear-gradient(135deg,#312E81 0%,#4338CA 55%,#6D28D9 100%);color:#fff;padding:32px 0 30px;position:relative;overflow:hidden;}
+.hero::after{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.07);}
+.hero::before{content:"";position:absolute;left:-60px;bottom:-120px;width:240px;height:240px;border-radius:50%;background:rgba(245,158,11,.14);}
+.hero-in{max-width:1080px;margin:0 auto;padding:0 18px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:relative;z-index:1;}
+.hero-l{flex:1 1 320px;min-width:280px;}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.4px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:3px 12px;border-radius:999px;color:#E0E7FF;}
+.hero h1{font-size:27px;margin:10px 0 6px;line-height:1.3;letter-spacing:.5px;}
+.hero-sub{font-size:13.5px;color:#E0E7FF;margin:0 0 14px;}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.btn{border:none;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn-amber{background:linear-gradient(135deg,#F59E0B,#D97706);color:#fff;box-shadow:0 4px 14px rgba(217,119,6,.35);}
+.btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);}
+.btn-brand{background:var(--brand);color:#fff;}
+.btn-soft{background:var(--soft);color:var(--brand);border:1px solid #C7D2FE;}
+.btn-line{background:#fff;color:#334155;border:1px solid var(--line);}
+.btn:active{transform:translateY(1px);}
+.hero-r{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:14px 20px;backdrop-filter:blur(4px);}
+.ring-box{position:relative;width:104px;height:104px;flex:0 0 104px;}
+.ring-box svg{width:104px;height:104px;display:block;}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.2);stroke-width:9;}
+.ring-val{fill:none;stroke:#FBBF24;stroke-width:9;stroke-linecap:round;stroke-dasharray:263.89;stroke-dashoffset:263.89;transform:rotate(-90deg);transform-origin:52px 52px;}
+.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-txt b{font-size:26px;line-height:1;}
+.ring-txt span{font-size:11px;color:#E0E7FF;margin-top:2px;}
+.hero-score-side{font-size:13px;color:#E0E7FF;line-height:1.8;}
+.hero-score-side b{color:#fff;font-size:15px;display:block;}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px;}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(15,23,42,.04);}
+.kpi .k-l{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;}
+.kpi .k-v{font-size:22px;font-weight:800;color:var(--ink);margin:3px 0 1px;letter-spacing:.3px;}
+.kpi .k-s{font-size:12px;color:var(--muted);}
+.kpi.k-amber .k-v{color:var(--amber);}
+.kpi.k-brand .k-v{color:var(--brand);}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:12px 16px;font-size:13.5px;margin:16px 0 4px;border:1px solid #C7D2FE;background:#EEF2FF;color:#312E81;}
+.alert.warn{background:#FFFBEB;border-color:#FDE68A;color:#92400E;}
+.alert.bad{background:#FEF2F2;border-color:#FECACA;color:#991B1B;}
+.alert.ok{background:#F0FDF4;border-color:#BBF7D0;color:#166534;}
+.alert .al-ico{font-size:16px;line-height:1.5;flex:0 0 auto;}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:16px;box-shadow:0 1px 3px rgba(15,23,42,.04);}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin:0 0 4px;flex-wrap:wrap;}
+.sec-h .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;background:var(--brand);color:#fff;font-size:13px;font-weight:700;flex:0 0 24px;}
+.sec-h h2{font-size:17px;margin:0;color:var(--ink);}
+.sec-h .hint{font-size:12px;color:var(--muted);font-weight:400;}
+.sec-note{font-size:12.5px;color:var(--muted);margin:2px 0 12px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#475569;font-weight:600;}
+.fld input,.fld select,.fld textarea{font-family:inherit;font-size:14px;font-weight:400;color:#0F172A;border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:#fff;outline:none;width:100%;}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(99,102,241,.15);}
+.fld textarea{resize:vertical;line-height:1.55;}
+.fld .sub{font-size:11.5px;color:var(--muted);font-weight:400;}
+.cards-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:8px;}
+.cards-top b{color:var(--brand);}
+.card-list{display:flex;flex-direction:column;gap:12px;}
+.card-item{border:1px solid #E0E7FF;background:#FCFCFF;border-radius:14px;padding:12px 14px 13px;}
+.ci-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.ci-no{font-size:12px;font-weight:700;color:var(--brand);background:var(--soft);padding:2px 9px;border-radius:999px;}
+.tag-badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;color:#fff;background:#4338CA;}
+.tag-badge[data-tag="增长"]{background:#4338CA;}
+.tag-badge[data-tag="降本"]{background:#0F766E;}
+.tag-badge[data-tag="效率"]{background:#B45309;}
+.tag-badge[data-tag="协作"]{background:#BE185D;}
+.tag-badge[data-tag="创新"]{background:#6D28D9;}
+.ci-head .sp{flex:1;}
+.mini-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer;color:#475569;font-family:inherit;}
+.mini-btn.danger{color:#B91C1C;border-color:#FECACA;background:#FEF2F2;}
+.ci-row{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-bottom:9px;}
+.ci-row .fld{margin-bottom:0;}
+.ci-title{grid-column:span 1;}
+.ci-tag{max-width:170px;}
+.empty{border:1.5px dashed #C7D2FE;border-radius:12px;padding:22px 16px;text-align:center;color:var(--muted);font-size:13.5px;background:#FAFAFF;}
+.add-box{margin-top:12px;border:1px dashed #C7D2FE;border-radius:14px;padding:13px 14px;background:#F8FAFF;}
+.add-box h3{font-size:13.5px;margin:0 0 9px;color:var(--ink);}
+.add-row{display:grid;grid-template-columns:1.4fr .6fr 1.2fr;gap:10px;margin-bottom:9px;}
+.add-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.btn[disabled]{opacity:.5;cursor:not-allowed;}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;}
+.score-item{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;}
+.score-item .sl{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#334155;margin-bottom:2px;}
+.score-item .sl b{color:var(--brand);}
+.score-item .sd{font-size:11.5px;color:var(--muted);margin-bottom:4px;}
+.score-item input[type=range]{width:100%;accent-color:var(--brand);cursor:pointer;}
+.score-res{display:flex;gap:14px;align-items:center;margin-top:14px;border-radius:12px;padding:12px 16px;background:linear-gradient(135deg,#EEF2FF,#FEF3C7);border:1px solid #E0E7FF;flex-wrap:wrap;}
+.score-res .big{font-size:30px;font-weight:800;color:var(--brand);line-height:1;white-space:nowrap;}
+.score-res .grade{font-size:13px;font-weight:700;background:var(--brand);color:#fff;border-radius:999px;padding:2px 12px;white-space:nowrap;}
+.score-res .tip{font-size:13px;color:#475569;flex:1 1 240px;}
+.report-tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 10px;}
+.report-pre{background:#0F172A;color:#E2E8F0;border-radius:14px;padding:18px 20px;font-family:"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;font-size:13px;line-height:1.85;white-space:pre-wrap;word-break:break-word;margin:0;max-height:520px;overflow:auto;}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px;}
+.rule{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#FAFAFF;font-size:12.5px;color:#475569;}
+.rule b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px;}
+.foot{margin-top:22px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.8;}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1E1B4B;color:#fff;padding:10px 18px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;z-index:99;max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,.3);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)!important;}.hero-r{width:100%;justify-content:center;}}
+@media (max-width:640px){
+ .wrap{padding:0 12px 36px;}
+ .hero-in{padding:0 12px;gap:16px;}
+ .hero h1{font-size:22px;}
+ .grid-2,.grid-3,.ci-row,.add-row,.add-row2,.score-grid{grid-template-columns:1fr!important;}
+ .ci-tag{max-width:none;}
+ .rules{grid-template-columns:1fr;}
+ .sec{padding:15px 14px;}
+ .hero-r{justify-content:flex-start;}
+ .kpi .k-v{font-size:19px;}
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-in">
+    <div class="hero-l">
+      <span class="badge">豆包工作 · 年终述职工作台</span>
+      <h1>年终述职报告工作台</h1>
+      <p class="hero-sub">把一年的活儿攒成成果卡片，自动排成能直接念的述职稿。</p>
+      <div class="hero-btns">
+        <button class="btn btn-amber" id="btnDemo" type="button">✨ 一键填充示例</button>
+        <button class="btn btn-ghost" id="btnReset" type="button">恢复默认</button>
+      </div>
+    </div>
+    <div class="hero-r">
+      <div class="ring-box">
+        <svg viewBox="0 0 104 104" aria-hidden="true">
+          <circle class="ring-bg" cx="52" cy="52" r="42"></circle>
+          <circle class="ring-val" id="heroRing" cx="52" cy="52" r="42"></circle>
+        </svg>
+        <div class="ring-txt"><b id="heroScore">0</b><span>综合评分</span></div>
+      </div>
+      <div class="hero-score-side"><b id="heroName">未署名</b><span id="heroMeta">还没有成果卡片</span><br><span id="heroSub">先添加一条成果开始</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi k-brand"><div class="k-l">成果条数</div><div class="k-v" id="kCards">0 条</div><div class="k-s" id="kCardsS">最多写 8 条</div></div>
+    <div class="kpi"><div class="k-l">量化成果</div><div class="k-v" id="kQuant">0 条</div><div class="k-s" id="kQuantS">结果里带数字才算</div></div>
+    <div class="kpi k-amber"><div class="k-l">量化率</div><div class="k-v" id="kRate">0%</div><div class="k-s" id="kRateS">用数字说话最有说服力</div></div>
+    <div class="kpi"><div class="k-l">预估汇报时长</div><div class="k-v" id="kTime">约 1.0 分钟</div><div class="k-s" id="kTimeS">按每分钟 220 字估算</div></div>
+  </div>
+
+  <div class="alert" id="alertBox"><span class="al-ico">💡</span><span id="alertText"></span></div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="num">1</span><h2>基本信息</h2><span class="hint">写进稿件开头，让人知道你是谁、负责什么</span></div>
+    <div class="grid-3">
+      <label class="fld"><span>姓名（或花名）</span><input type="text" id="fName" maxlength="20" placeholder="例：林然"></label>
+      <label class="fld"><span>岗位</span><input type="text" id="fRole" maxlength="30" placeholder="例：增长运营"></label>
+      <label class="fld"><span>述职年份</span><input type="number" id="fYear" min="2015" max="2035" step="1"></label>
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <label class="fld"><span>汇报场合</span><select id="fAudience"></select></label>
+      <label class="fld"><span>一句话核心职责</span><input type="text" id="fDuty" maxlength="120" placeholder="例：公域投放与用户增长"></label>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="num">2</span><h2>成果卡片</h2><span class="hint">每条只写一件事，结果尽量带数字</span></div>
+    <p class="sec-note">别写「负责日常投放」这种流水账，换成「做了什么 + 带来了什么数字」。写满 3 条，述职稿的骨架就立起来了。</p>
+    <div class="cards-top"><span>已有成果 <b id="cardCount">0 / 8</b></span><span>卡片改动会自动更新下方述职稿</span></div>
+    <div class="card-list" id="cardList"></div>
+    <div class="add-box">
+      <h3>➕ 添加一条成果卡片</h3>
+      <div class="add-row">
+        <label class="fld"><span>成果名（必填）</span><input type="text" id="fNewTitle" maxlength="60" placeholder="例：双十一大促投放提效"></label>
+        <label class="fld"><span>标签</span><select id="fNewTag"></select></label>
+        <label class="fld"><span>我做了什么（必填）</span><input type="text" id="fNewAction" maxlength="300" placeholder="例：重排预算，砍掉 3 个低效计划"></label>
+      </div>
+      <div class="add-row2">
+        <label class="fld"><span>量化结果（带数字才算量化）</span><input type="text" id="fNewResult" maxlength="200" placeholder="例：ROI 从 1:2.1 提升到 1:3.4"></label>
+        <label class="fld"><span>业务影响（选填）</span><input type="text" id="fNewImpact" maxlength="200" placeholder="例：超额完成年度目标 12 个百分点"></label>
+      </div>
+      <button class="btn btn-brand" id="btnAdd" type="button">添加成果</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="num">3</span><h2>自评打分与不足改进</h2><span class="hint">给自己打个分，系统会算综合评分并给出补强建议</span></div>
+    <div class="score-grid">
+      <div class="score-item"><div class="sl"><span>成果数量</span><b id="svQty">3 分</b></div><div class="sd">今年拿得出手的成果够不够立体</div><input type="range" id="scoreQty" min="1" max="5" step="1" value="3"></div>
+      <div class="score-item"><div class="sl"><span>量化程度</span><b id="svQuant">3 分</b></div><div class="sd">结果是否用数字说清楚</div><input type="range" id="scoreQuant" min="1" max="5" step="1" value="3"></div>
+      <div class="score-item"><div class="sl"><span>影响力</span><b id="svImpact">3 分</b></div><div class="sd">对团队和业务产生了多大影响</div><input type="range" id="scoreImpact" min="1" max="5" step="1" value="3"></div>
+      <div class="score-item"><div class="sl"><span>复盘深度</span><b id="svReview">3 分</b></div><div class="sd">能不能讲清方法、踩坑和改进</div><input type="range" id="scoreReview" min="1" max="5" step="1" value="3"></div>
+    </div>
+    <div class="score-res">
+      <div class="big" id="scoreBig">60 分</div>
+      <div class="grade" id="scoreGrade">及格</div>
+      <div class="tip" id="scoreTip"></div>
+    </div>
+    <label class="fld" style="margin-top:14px;"><span>不足与改进（选填，留空会按你最弱的一项自动生成一段话）</span><textarea id="fImprove" rows="2" maxlength="300" placeholder="例：今年过程记录偏少，明年每个项目结束 3 天内写 3 行复盘。"></textarea></label>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="num">4</span><h2>明年规划</h2><span class="hint">写 3 条就够，最好带上数字</span></div>
+    <div class="grid-3">
+      <label class="fld"><span>目标 1</span><input type="text" id="fGoal1" maxlength="100" placeholder="例：把大促投放 ROI 稳定在 1:3.5 以上"></label>
+      <label class="fld"><span>目标 2</span><input type="text" id="fGoal2" maxlength="100" placeholder="例：测通 1 个新渠道并跑出可复制打法"></label>
+      <label class="fld"><span>目标 3</span><input type="text" id="fGoal3" maxlength="100" placeholder="例：做一次部门分享，沉淀新人课程"></label>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="num">5</span><h2>述职稿（自动生成）</h2><span class="hint">可以直接念，也可以复制进文档</span></div>
+    <div class="report-tools">
+      <button class="btn btn-brand" id="btnCopy" type="button">复制述职稿</button>
+      <button class="btn btn-soft" id="btnShort" type="button">复制精简版</button>
+      <button class="btn btn-line" id="btnExport" type="button">导出述职稿 txt</button>
+    </div>
+    <pre class="report-pre" id="reportPre"></pre>
+    <div class="report-tools" style="margin-bottom:0;">
+      <button class="btn btn-line" id="btnCopy2" type="button">复制述职稿</button>
+      <button class="btn btn-line" id="btnExport2" type="button">导出述职稿 txt</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>写述职的三条小规则</h2></div>
+    <div class="rules">
+      <div class="rule"><b>① 先讲结果，再讲辛苦</b>听众只记得住「提升了多少」，讲过程的篇幅别超过结果。</div>
+      <div class="rule"><b>② 每条成果都要有数字</b>没有数字就用「多少人、多少天、多少单」凑一个，比「很多、大幅」强十倍。</div>
+      <div class="rule"><b>③ 不足要带改进动作</b>承认一个真实短板，配上一个明年就能执行的动作，比空喊口号可信。</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    所有内容只保存在本机浏览器（localStorage），不会上传到任何地方。
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY = 'w190_nzshuzhi_gongzuotai_v1';
+var TAGS = ['增长', '降本', '效率', '协作', '创新'];
+var AUDIENCES = ['直属领导一对一', '部门年度述职会', '跨部门评审会', '公司年度汇报'];
+var DIMS = [
+  { key: 'qty', label: '成果数量', w: 0.20 },
+  { key: 'quant', label: '量化程度', w: 0.25 },
+  { key: 'impact', label: '影响力', w: 0.35 },
+  { key: 'review', label: '复盘深度', w: 0.20 }
+];
+var ADVICE = {
+  qty: '试着把「日常职责」也拆成可交付的成果，今年写满 3 到 5 条会立体很多。',
+  quant: '把「做了很多」换成「做了多少、提升了多少」，每条结果里至少放一个数字。',
+  impact: '结果之后补一句「这对团队或业务意味着什么」，让听众知道这件事为什么重要。',
+  review: '每个项目结束后写 3 行复盘（目标、实际、下次改什么），把踩过的坑变成能复用的方法。'
+};
+var MAX_CARDS = 8;
+var ST = null;
+var toastTimer = null;
+
+function $(id) { return document.getElementById(id); }
+
+function defaultState() {
+  return {
+    v: 1, name: '', role: '', year: new Date().getFullYear(), audience: AUDIENCES[0], duty: '',
+    improvement: '', cards: [], seq: 0,
+    scores: { qty: 3, quant: 3, impact: 3, review: 3 }, goals: ['', '', '']
+  };
+}
+
+function demoState() {
+  return {
+    v: 1, name: '林然', role: '增长运营', year: 2026, audience: '部门年度述职会', duty: '公域投放与用户增长',
+    improvement: '', seq: 3, scores: { qty: 4, quant: 5, impact: 4, review: 3 },
+    goals: [
+      '把大促投放 ROI 稳定在 1:3.5 以上，并测通 1 个新渠道',
+      '把周报数据看板推广到整个事业部，减少重复报表',
+      '做一次部门内分享，把投放方法论沉淀成新人课程'
+    ],
+    cards: [
+      { id: 'c1', tag: '增长', title: '双十一大促投放提效', action: '重排千川和小红书投放预算，砍掉 3 个低效计划，新增 2 组达人种草测试', result: '整体 ROI 从 1:2.1 提升到 1:3.4，大促 GMV 同比增长 38%', impact: '超额完成年度目标 12 个百分点，投放打法被复用到年货节' },
+      { id: 'c2', tag: '效率', title: '周报自动化数据看板', action: '用多维表格搭了一套自动汇总的周报看板，替代手工复制粘贴', result: '每人每周节省 4 小时，小组 6 人全部用上', impact: '周报按时提交率从 70% 提到 100%，隔壁组也来借用' },
+      { id: 'c3', tag: '协作', title: '新人带教 SOP', action: '整理 3 页上手清单和 8 节录屏小课，给新人排了 3 周带教计划', result: '带教 2 名新人，独立上手时间从 6 周缩短到 3 周', impact: '试用期 2 人全部顺利转正，清单被收入部门新人手册' }
+    ]
+  };
+}
+
+function clampNum(n, lo, hi, dft) {
+  n = Number(n);
+  if (!isFinite(n)) return dft;
+  if (n < lo) return lo;
+  if (n > hi) return hi;
+  return n;
+}
+
+function str(v, max) {
+  if (typeof v !== 'string') return '';
+  v = v.replace(/\s+/g, ' ').trim();
+  return v.slice(0, max);
+}
+
+function normalize(raw) {
+  var s = defaultState();
+  if (!raw || typeof raw !== 'object') return s;
+  s.name = str(raw.name, 20);
+  s.role = str(raw.role, 30);
+  s.year = Math.round(clampNum(raw.year, 2015, 2035, new Date().getFullYear()));
+  s.audience = AUDIENCES.indexOf(raw.audience) >= 0 ? raw.audience : AUDIENCES[0];
+  s.duty = str(raw.duty, 120);
+  s.improvement = str(raw.improvement, 300);
+  if (raw.scores && typeof raw.scores === 'object') {
+    DIMS.forEach(function (d) { s.scores[d.key] = Math.round(clampNum(raw.scores[d.key], 1, 5, 3)); });
+  }
+  if (Array.isArray(raw.goals)) {
+    for (var g = 0; g < 3; g++) s.goals[g] = str(raw.goals[g], 100);
+  }
+  if (Array.isArray(raw.cards)) {
+    raw.cards.slice(0, MAX_CARDS).forEach(function (c, i) {
+      if (!c || typeof c !== 'object') return;
+      var title = str(c.title, 60);
+      if (!title) return;
+      s.cards.push({
+        id: 'c' + (i + 1) + '_' + Math.floor(Math.random() * 1000),
+        tag: TAGS.indexOf(c.tag) >= 0 ? c.tag : TAGS[0],
+        title: title,
+        action: str(c.action, 300),
+        result: str(c.result, 200),
+        impact: str(c.impact, 200)
+      });
+    });
+  }
+  s.seq = s.cards.length;
+  return s;
+}
+
+function load() {
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (raw) return normalize(JSON.parse(raw));
+  } catch (e) {}
+  return defaultState();
+}
+
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+
+function toast(msg) {
+  var t = $('toastBox');
+  t.textContent = msg;
+  t.className = 'toast show';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.className = 'toast'; }, 2600);
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function todayStr() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+
+function isQuant(c) { return /[0-9]/.test(c.result || ''); }
+
+function stats() {
+  var cards = ST.cards, n = cards.length, q = 0;
+  cards.forEach(function (c) { if (isQuant(c)) q++; });
+  var rate = n ? Math.round(q / n * 100) : 0;
+  var sum = 0;
+  DIMS.forEach(function (d) { sum += ST.scores[d.key] * d.w; });
+  var score = Math.round(sum * 20);
+  var grade = score >= 85 ? '优秀' : (score >= 70 ? '良好' : (score >= 60 ? '及格' : '待加强'));
+  var weak = DIMS[0];
+  DIMS.forEach(function (d) { if (ST.scores[d.key] < ST.scores[weak.key]) weak = d; });
+  return { n: n, q: q, rate: rate, score: score, grade: grade, weak: weak };
+}
+
+function autoImprove() {
+  var st = stats();
+  return '今年在「' + st.weak.label + '」上还有提升空间：' + ADVICE[st.weak.key];
+}
+
+function openingLine() {
+  var role = ST.role || '（还没填岗位）';
+  var duty = ST.duty || '本职工作';
+  return ST.year + ' 年，我在' + role + '岗位上，主要负责' + duty + '。下面从重点成果、不足与改进、明年规划三个部分做年度述职。';
+}
+
+function buildReport() {
+  var st = stats();
+  var L = [];
+  var who = ST.name || '（未署名）';
+  var role = ST.role || '（还没填岗位）';
+  var duty = ST.duty || '本职工作';
+  L.push('📊 ' + ST.year + ' 年度述职报告（豆包工作）');
+  L.push('姓名：' + who + ' · 岗位：' + role + ' · 汇报场合：' + ST.audience);
+  L.push('');
+  L.push('一、开场定位');
+  L.push(openingLine());
+  L.push('');
+  L.push('二、重点成果（STAR 结构：情景 - 行动 - 结果 - 影响）');
+  if (!ST.cards.length) {
+    L.push('（还没有成果卡片，先在上方添加一条再生成）');
+  } else {
+    ST.cards.forEach(function (c, i) {
+      L.push((i + 1) + '.【' + c.tag + '】' + c.title);
+      L.push('    S 情景：' + ST.year + ' 年负责' + duty + '，' + c.title + '是今年的重点任务之一。');
+      L.push('    A 行动：' + (c.action || '（还没写具体做了什么）'));
+      L.push('    R 结果：' + (c.result || '（还没写量化结果）'));
+      L.push('    I 影响：' + (c.impact || '（还没写业务影响）'));
+    });
+  }
+  L.push('');
+  L.push('三、不足与改进');
+  L.push(ST.improvement || autoImprove());
+  L.push('');
+  L.push('四、自评与综合评分');
+  L.push('综合自评 ' + st.score + ' 分（' + st.grade + '）：成果数量 ' + ST.scores.qty + ' 分 / 量化程度 ' + ST.scores.quant + ' 分 / 影响力 ' + ST.scores.impact + ' 分 / 复盘深度 ' + ST.scores.review + ' 分；已写成果 ' + st.n + ' 条，其中带数字的 ' + st.q + ' 条（量化率 ' + st.rate + '%）。');
+  L.push('');
+  L.push('五、明年规划');
+  var goals = ST.goals.map(function (g) { return g.trim(); }).filter(function (g) { return g; });
+  if (!goals.length) {
+    L.push('（还没填明年目标）');
+  } else {
+    goals.forEach(function (g, i) { L.push((i + 1) + '. ' + g); });
+  }
+  L.push('');
+  L.push('本述职稿由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function buildShort() {
+  var st = stats();
+  var who = ST.name || '（未署名）';
+  var role = ST.role || '（未填岗位）';
+  var L = [];
+  L.push('【' + ST.year + ' 年度个人总结 · 精简版】');
+  L.push(who + '｜' + role);
+  if (!ST.cards.length) {
+    L.push('今年最拿得出手的事：（还没添加成果）');
+  } else {
+    L.push('今年最拿得出手的 ' + st.n + ' 件事：');
+    ST.cards.forEach(function (c, i) {
+      var line = c.result || c.action || '（待补充）';
+      L.push((i + 1) + '. ' + c.title + '：' + line + '（' + c.tag + '）');
+    });
+  }
+  var goals = ST.goals.map(function (g) { return g.trim(); }).filter(function (g) { return g; });
+  if (goals.length) L.push('明年 ' + goals.length + ' 个目标：' + goals.map(function (g, i) { return (i + 1) + '. ' + g; }).join(' '));
+  L.push('—— 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function spokenMinutes() {
+  var st = stats();
+  var parts = [openingLine(), ST.improvement || autoImprove()];
+  ST.cards.forEach(function (c) { parts.push(c.title + c.action + c.result + c.impact); });
+  ST.goals.forEach(function (g) { parts.push(g); });
+  var len = parts.join('').replace(/\s+/g, '').length + 28 * (st.n + 2);
+  var m = Math.max(1, Math.round(len / 220 * 10) / 10);
+  return m;
+}
+
+function cardHTML(c, i) {
+  var opts = TAGS.map(function (t) { return '<option value="' + t + '"' + (t === c.tag ? ' selected' : '') + '>' + t + '</option>'; }).join('');
+  return '<div class="card-item" data-id="' + esc(c.id) + '">' +
+    '<div class="ci-head"><span class="ci-no">成果 ' + (i + 1) + '</span><span class="tag-badge" data-tag="' + esc(c.tag) + '">' + esc(c.tag) + '</span>' + (isQuant(c) ? '<span class="ci-no ci-status" style="background:#FEF3C7;color:#B45309;">已量化</span>' : '<span class="ci-no ci-status" style="background:#F1F5F9;color:#64748B;">待补数字</span>') + '<span class="sp"></span><button class="mini-btn danger" data-del="' + esc(c.id) + '" type="button">删除</button></div>' +
+    '<div class="ci-row"><label class="fld ci-title"><span>成果名</span><input type="text" data-id="' + esc(c.id) + '" data-f="title" maxlength="60" value="' + esc(c.title) + '" placeholder="例：双十一大促投放提效"></label>' +
+    '<label class="fld ci-tag"><span>标签</span><select data-id="' + esc(c.id) + '" data-f="tag">' + opts + '</select></label></div>' +
+    '<label class="fld" style="margin-bottom:9px;"><span>我做了什么</span><textarea rows="2" data-id="' + esc(c.id) + '" data-f="action" maxlength="300" placeholder="例：重排预算，砍掉 3 个低效计划">' + esc(c.action) + '</textarea></label>' +
+    '<div class="ci-row" style="margin-bottom:0;"><label class="fld"><span>量化结果（带数字才算量化）</span><input type="text" data-id="' + esc(c.id) + '" data-f="result" maxlength="200" value="' + esc(c.result) + '" placeholder="例：ROI 从 1:2.1 提升到 1:3.4"></label>' +
+    '<label class="fld"><span>业务影响</span><input type="text" data-id="' + esc(c.id) + '" data-f="impact" maxlength="200" value="' + esc(c.impact) + '" placeholder="例：超额完成年度目标 12 个百分点"></label></div>' +
+  '</div>';
+}
+
+function renderCards() {
+  var box = $('cardList');
+  if (!ST.cards.length) {
+    box.innerHTML = '<div class="empty">还没有成果卡片。<br>想一想今年哪 3 件事你最想被领导记住，从下面添加第一条吧。</div>';
+  } else {
+    box.innerHTML = ST.cards.map(cardHTML).join('');
+  }
+  $('cardCount').textContent = ST.cards.length + ' / ' + MAX_CARDS;
+  var addBtn = $('btnAdd');
+  addBtn.disabled = ST.cards.length >= MAX_CARDS;
+  addBtn.textContent = ST.cards.length >= MAX_CARDS ? '已写满 8 条' : '添加成果';
+}
+
+function syncForm() {
+  $('fName').value = ST.name;
+  $('fRole').value = ST.role;
+  $('fYear').value = ST.year;
+  $('fAudience').innerHTML = AUDIENCES.map(function (a) { return '<option value="' + a + '"' + (a === ST.audience ? ' selected' : '') + '>' + a + '</option>'; }).join('');
+  $('fDuty').value = ST.duty;
+  $('fImprove').value = ST.improvement;
+  $('fGoal1').value = ST.goals[0] || '';
+  $('fGoal2').value = ST.goals[1] || '';
+  $('fGoal3').value = ST.goals[2] || '';
+  DIMS.forEach(function (d) {
+    $('score' + d.key.charAt(0).toUpperCase() + d.key.slice(1)).value = ST.scores[d.key];
+    $('sv' + d.key.charAt(0).toUpperCase() + d.key.slice(1)).textContent = ST.scores[d.key] + ' 分';
+  });
+  $('fNewTag').innerHTML = TAGS.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
+}
+
+function updateAlert(st) {
+  var box = $('alertBox');
+  var text = '';
+  var cls = '';
+  if (st.n === 0) {
+    cls = 'warn';
+    text = '还没有成果卡片：先写下今年最拿得出手的 3 件事，哪怕每件只有一句话。';
+  } else if (!ST.duty || !ST.role) {
+    cls = 'warn';
+    text = '先把第 1 步的「岗位」和「一句话核心职责」补上，述职稿的开场才完整。';
+  } else if (st.rate < 50) {
+    cls = 'warn';
+    text = '量化率只有 ' + st.rate + '%：把「做了很多」换成「做了多少、提升了多少」，说服力立刻不一样。当前最弱项是「' + st.weak.label + '」——' + ADVICE[st.weak.key];
+  } else if (st.score >= 85) {
+    cls = 'ok';
+    text = '状态很好：综合自评 ' + st.score + ' 分（' + st.grade + '），量化率 ' + st.rate + '%。重点守住「' + st.weak.label + '」，这是你四项里相对最弱的一项。';
+  } else if (st.score < 60) {
+    cls = 'bad';
+    text = '自评只有 ' + st.score + ' 分（' + st.grade + '）：先把成果卡片补到 3 条以上，再逐条加上数字。最该补的是「' + st.weak.label + '」——' + ADVICE[st.weak.key];
+  } else {
+    cls = 'ok';
+    text = '整体不错：综合自评 ' + st.score + ' 分（' + st.grade + '），量化率 ' + st.rate + '%。下一步重点补强「' + st.weak.label + '」——' + ADVICE[st.weak.key];
+  }
+  box.className = 'alert ' + cls;
+  $('alertText').textContent = text;
+}
+
+function update() {
+  var st = stats();
+  var mins = spokenMinutes();
+  $('heroScore').textContent = st.score;
+  var C = 263.89;
+  $('heroRing').setAttribute('stroke-dashoffset', String(Math.round(C * (1 - st.score / 100) * 100) / 100));
+  $('heroName').textContent = ST.name || '未署名';
+  $('heroMeta').textContent = (ST.role || '未填岗位') + ' · ' + ST.year + ' 年度';
+  $('heroSub').textContent = st.n ? (st.n + ' 条成果 · 量化率 ' + st.rate + '% · 自评 ' + st.grade) : '先添加一条成果开始';
+  $('kCards').textContent = st.n + ' 条';
+  $('kCardsS').textContent = st.n >= MAX_CARDS ? '已写满 8 条' : ('最多 8 条，还可以加 ' + (MAX_CARDS - st.n) + ' 条');
+  $('kQuant').textContent = st.q + ' 条';
+  $('kQuantS').textContent = '量化率 ' + st.rate + '%';
+  $('kRate').textContent = st.rate + '%';
+  $('kRateS').textContent = st.rate >= 80 ? '数字说话，很有说服力' : (st.rate >= 50 ? '再给几条补上数字' : '多数成果还没量化');
+  $('kTime').textContent = '约 ' + mins.toFixed(1) + ' 分钟';
+  $('kTimeS').textContent = '按每分钟 220 字估算';
+  $('scoreBig').textContent = st.score + ' 分';
+  $('scoreGrade').textContent = st.grade;
+  $('scoreTip').textContent = '最弱项：' + st.weak.label + '。' + ADVICE[st.weak.key];
+  updateAlert(st);
+  $('reportPre').textContent = buildReport();
+}
+
+function copyText(text, okMsg, failMsg) {
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? okMsg : failMsg);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, function () { fallback(); });
+    } catch (e) { fallback(); }
+  } else {
+    fallback();
+  }
+}
+
+function exportTxt() {
+  var text = buildReport();
+  var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '年终述职报告_' + ST.year + '_' + todayStr() + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  toast('已导出述职稿 txt（共 ' + text.replace(/\s+/g, '').length + ' 字）');
+}
+
+function addCard() {
+  if (ST.cards.length >= MAX_CARDS) { toast('最多写 8 条成果，先删掉一条或合并两条再添加'); return; }
+  var title = $('fNewTitle').value.replace(/\s+/g, ' ').trim();
+  var action = $('fNewAction').value.replace(/\s+/g, ' ').trim();
+  var result = $('fNewResult').value.replace(/\s+/g, ' ').trim();
+  var impact = $('fNewImpact').value.replace(/\s+/g, ' ').trim();
+  if (!title) { toast('先写一个成果名，比如「双十一大促投放提效」'); return; }
+  if (title.length > 60) { toast('成果名最多 60 个字，太长就精简一下'); return; }
+  if (!action) { toast('先写一下这条成果里你具体做了什么'); return; }
+  ST.seq = (ST.seq || 0) + 1;
+  var c = { id: 'c' + ST.seq + '_' + (Date.now() % 100000), tag: $('fNewTag').value || TAGS[0], title: title, action: action.slice(0, 300), result: result.slice(0, 200), impact: impact.slice(0, 200) };
+  ST.cards.push(c);
+  save();
+  renderCards();
+  update();
+  $('fNewTitle').value = '';
+  $('fNewAction').value = '';
+  $('fNewResult').value = '';
+  $('fNewImpact').value = '';
+  if (isQuant(c)) toast('已添加成果：' + c.title + '（第 ' + ST.cards.length + ' 条 · 已量化）');
+  else toast('已添加成果：' + c.title + '（还没有数字，补上量化结果更有说服力）');
+}
+
+function onCardListInput(e) {
+  var el = e.target;
+  var id = el.getAttribute('data-id');
+  var f = el.getAttribute('data-f');
+  if (!id || !f) return;
+  var card = null;
+  ST.cards.forEach(function (c) { if (c.id === id) card = c; });
+  if (!card) return;
+  if (f === 'tag') {
+    if (TAGS.indexOf(el.value) < 0) return;
+    card.tag = el.value;
+    var badge = el.closest('.card-item').querySelector('.tag-badge');
+    if (badge) { badge.textContent = el.value; badge.setAttribute('data-tag', el.value); }
+  } else {
+    var limit = f === 'title' ? 60 : (f === 'action' ? 300 : 200);
+    card[f] = el.value.replace(/\s+/g, ' ').slice(0, limit);
+    if (f === 'result') {
+      var item = el.closest('.card-item');
+      var chip = item.querySelector('.ci-status');
+      if (chip) {
+        chip.textContent = isQuant(card) ? '已量化' : '待补数字';
+        chip.style.background = isQuant(card) ? '#FEF3C7' : '#F1F5F9';
+        chip.style.color = isQuant(card) ? '#B45309' : '#64748B';
+      }
+    }
+  }
+  save();
+  update();
+}
+
+function onCardListClick(e) {
+  var btn = e.target.closest('[data-del]');
+  if (!btn) return;
+  var id = btn.getAttribute('data-del');
+  var idx = -1;
+  ST.cards.forEach(function (c, i) { if (c.id === id) idx = i; });
+  if (idx < 0) { toast('没有找到这条成果，可能已经删掉了'); return; }
+  var name = ST.cards[idx].title;
+  ST.cards.splice(idx, 1);
+  save();
+  renderCards();
+  update();
+  toast('已删除成果：' + name);
+}
+
+function fillDemo() {
+  ST = demoState();
+  save();
+  syncForm();
+  renderCards();
+  update();
+  var st = stats();
+  toast('已填充示例：' + st.n + ' 条成果 · 量化率 ' + st.rate + '% · 综合自评 ' + st.score + ' 分');
+}
+
+function resetAll() {
+  ST = defaultState();
+  save();
+  syncForm();
+  renderCards();
+  update();
+  toast('已恢复默认：所有内容已清空，从第一张成果卡片开始吧');
+}
+
+function wireBasic(id, key, limit) {
+  $(id).addEventListener('input', function () {
+    ST[key] = $(id).value.replace(/\s+/g, ' ').slice(0, limit);
+    save();
+    update();
+  });
+}
+
+function init() {
+  ST = load();
+  syncForm();
+  renderCards();
+  update();
+
+  wireBasic('fName', 'name', 20);
+  wireBasic('fRole', 'role', 30);
+  wireBasic('fDuty', 'duty', 120);
+  wireBasic('fImprove', 'improvement', 300);
+  // 目标单独绑定，写入 goals 数组
+  [1, 2, 3].forEach(function (i) {
+    var id = 'fGoal' + i;
+    $(id).addEventListener('input', function () {
+      ST.goals[i - 1] = $(id).value.replace(/\s+/g, ' ').slice(0, 100);
+      save();
+      update();
+    });
+  });
+
+  $('fYear').addEventListener('change', function () {
+    var y = parseInt($('fYear').value, 10);
+    if (!isFinite(y) || y < 2015 || y > 2035) {
+      $('fYear').value = ST.year;
+      toast('年份格式不对，已还原为 ' + ST.year);
+      return;
+    }
+    ST.year = y;
+    save();
+    update();
+  });
+
+  $('fAudience').addEventListener('change', function () {
+    ST.audience = $('fAudience').value;
+    save();
+    update();
+  });
+
+  DIMS.forEach(function (d) {
+    var cap = d.key.charAt(0).toUpperCase() + d.key.slice(1);
+    $('score' + cap).addEventListener('input', function () {
+      ST.scores[d.key] = Math.round(clampNum($('score' + cap).value, 1, 5, 3));
+      $('sv' + cap).textContent = ST.scores[d.key] + ' 分';
+      save();
+      update();
+    });
+  });
+
+  $('cardList').addEventListener('input', onCardListInput);
+  $('cardList').addEventListener('change', onCardListInput);
+  $('cardList').addEventListener('click', onCardListClick);
+  $('btnAdd').addEventListener('click', addCard);
+
+  $('btnDemo').addEventListener('click', fillDemo);
+  $('btnReset').addEventListener('click', resetAll);
+
+  $('btnCopy').addEventListener('click', function () {
+    copyText(buildReport(), '述职稿已复制 ✓ 可以直接粘进文档或发给领导', '复制失败，请改用「导出述职稿 txt」');
+  });
+  $('btnCopy2').addEventListener('click', function () {
+    copyText(buildReport(), '述职稿已复制 ✓ 可以直接粘进文档或发给领导', '复制失败，请改用「导出述职稿 txt」');
+  });
+  $('btnShort').addEventListener('click', function () {
+    copyText(buildShort(), '精简版已复制 ✓ 适合直接发到群里或朋友圈', '复制失败，请改用「导出述职稿 txt」');
+  });
+  $('btnExport').addEventListener('click', exportTxt);
+  $('btnExport2').addEventListener('click', exportTxt);
+}
+
+init();
+</script>
+</body>
+</html>
