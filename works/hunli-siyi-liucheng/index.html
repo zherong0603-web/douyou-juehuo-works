@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>婚礼司仪 · 流程台 · 豆有绝活</title>
+<style>
+:root{--bg:#f7f4ee;--card:#ffffff;--ink:#2c3440;--sub:#7b8794;--gold:#c7a76a;--blue:#7f9db8;--line:#e6dfd2;--warn:#c0613e;--soft:#f2ede2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 "Songti SC","STSong","Noto Serif SC",Georgia,serif}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+.kick{color:var(--gold);letter-spacing:4px;font-size:12px;font-weight:700}
+h1{margin:6px 0 4px;font-size:34px;font-weight:600;letter-spacing:2px}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+.count{background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;text-align:center;min-width:210px}
+.count .n{font-size:12px;letter-spacing:2px;color:#d9d2c2}.count .v{font-size:20px;font-weight:700;margin-top:2px;font-family:"PingFang SC",sans-serif}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:18px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--ink);letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:18px;height:2px;background:var(--gold);display:inline-block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{background:#fbf9f4;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 9px;font:inherit;font-size:13.5px;outline:none;font-family:"PingFang SC",sans-serif}
+input:focus,textarea:focus{border-color:var(--gold)}
+button{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:7px 13px;cursor:pointer;font-size:13px;font-family:"PingFang SC",sans-serif}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.gold{background:var(--gold)}
+button.sm{padding:3px 9px;font-size:12px}
+button.del{background:transparent;color:var(--warn);border:1px solid #e3c3b6}
+.tl{margin-top:4px}
+.ev{display:flex;gap:10px;padding:10px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fdfcf9;align-items:flex-start}
+.ev.now{border-color:var(--gold);background:#fdf7e9;box-shadow:0 0 0 2px rgba(199,167,106,.18)}
+.ev.done{opacity:.55}
+.ev .tm{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--gold);width:52px;flex:none;font-size:14.5px}
+.ev .bd{flex:1;min-width:0}
+.ev .tt{font-weight:700;font-size:15px}
+.ev .meta{color:var(--sub);font-size:12.5px;font-family:"PingFang SC",sans-serif}
+.ev .meta b{color:var(--blue)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:12px;color:var(--sub);font-family:"PingFang SC",sans-serif;margin-right:4px}
+.plan-toggle{cursor:pointer;color:var(--blue);font-family:"PingFang SC",sans-serif;font-size:13px;user-select:none}
+.plan{margin-top:8px;padding:10px 12px;background:var(--soft);border-radius:10px;font-family:"PingFang SC",sans-serif;font-size:13px;color:#4a5563;white-space:pre-wrap}
+.hide{display:none}
+footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;font-family:"PingFang SC",sans-serif}
+footer b{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-size:13px;font-family:"PingFang SC",sans-serif}
+.toast.show{opacity:1}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div><div class="kick">WEDDING DAY · MC CUE SHEET</div><h1>婚礼流程台</h1>
+      <p>从接亲到敬酒 26 个环节，谁负责、几点、说什么、放什么音乐——堵在路上也能一眼看清下一项。</p></div>
+    <div class="count"><div class="n">距离下一环节</div><div class="v" id="nextBox">—</div></div>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>婚礼当天时间轴</h2>
+        <div class="row" style="margin-bottom:10px">
+          <button class="gold" onclick="focusNext()">跳到下一项</button>
+          <button class="ghost" onclick="resetDemo()">恢复示例流程（26 项）</button>
+          <button class="ghost" onclick="setDateNow()">把最早时间对齐到现在</button>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <input id="a-time" type="time" value="06:30" style="width:110px">
+          <input id="a-title" placeholder="环节名称，如 迎亲车队出发" style="flex:1;min-width:150px">
+          <input id="a-owner" placeholder="负责人" style="width:96px">
+          <input id="a-music" placeholder="音乐" style="width:110px">
+          <button onclick="addEvent()">添加环节</button>
+        </div>
+        <div class="tl" id="tl"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>应急预案（点击展开）</h2>
+        <div class="plan-toggle" onclick="this.nextElementSibling.classList.toggle('hide')">▸ 雨天 / 延误 / 忘词 / 设备故障怎么办</div>
+        <div class="plan hide" id="emergency">· 下雨：接亲改走地下车库→酒店连廊，室外拍摄换到宴会厅前厅，提前 20 分钟把花艺和伞放到动线两侧。
+· 车队延误：先让到场亲友入席、播放成长视频顶 8–10 分钟；司仪用「先请双方父母上台」的预置话术过渡，不冷场。
+· 忘词/紧张：司仪台卡只留 5 个关键词，手卡放「新人姓名 / 父母姓名 / 交换戒指 / 父母致辞 / 举杯」；忘词就说一句「这一刻真的等了很久」。
+· 设备故障：提前把 3 首重点音乐（入场 / 仪式 / 敬酒）下载到本地 U 盘 + 手机；话筒换电池或启用备用话筒；投影坏了直接切「请全场举杯，为新人祝福」。
+· 流程提前：预留 10 分钟缓冲给父母致辞，可临时加「新人向父母鞠躬」环节。</div>
+        <h2 style="margin-top:14px">当前环节台词 / 提示</h2>
+        <textarea id="cue" style="width:100%;min-height:96px;line-height:1.8" placeholder="点击左边任意环节，这里显示它的台词/备注，可直接编辑"></textarea>
+        <div class="row" style="margin-top:8px"><button class="sm" onclick="saveCue()">保存到该环节</button><span class="meta" id="cueWho" style="color:var(--sub);font-family:'PingFang SC',sans-serif;font-size:12.5px"></span></div>
+      </div>
+    </div>
+  </div>
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 · 数据保存在本机浏览器</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const K="wedding_mc_v1";
+const demo26=[
+["06:30","新娘起床化妆","伴娘","轻音乐",""],
+["07:30","摄影摄像进场拍空镜","摄影",""],
+["08:10","接亲车队出发","男方总管","《Sugar》","提前 10 分钟核对花车与红包"],
+["08:50","堵门游戏（3 关）","伴娘团","《爱你》","时间控制在 15 分钟"],
+["09:10","新郎找婚鞋、献花","司仪","",""],
+["09:25","敬茶（女方家）","双方父母","","司仪引导词：感谢养育之恩"],
+["09:45","拍全家福","摄影","",""],
+["10:00","出发去酒店","车队总管","",""],
+["10:45","抵达酒店、补妆换装","化妆师","",""],
+["11:20","宾客签到、合影区开放","迎宾组","",""],
+["11:40","播放成长视频","DJ","《A Thousand Years》","提前测试投影与音量"],
+["11:50","新人候场、最后确认手卡","司仪","",""],
+["11:58","司仪开场（3 分钟）","司仪","婚礼进行曲前奏","开场词"],
+["12:02","新郎入场","司仪","",""],
+["12:04","新娘入场（父亲牵手）","司仪","《婚礼进行曲》",""],
+["12:07","交接仪式","司仪","","司仪：请父亲把女儿的手交给新郎"],
+["12:09","宣誓 / 交换戒指","司仪","",""],
+["12:14","香槟塔 / 切蛋糕","司仪","《Just the Way You Are》",""],
+["12:18","父母代表致辞","女方父亲","",""],
+["12:24","新人致谢、交杯酒","司仪","",""],
+["12:28","抛手捧花 & 合影","伴娘","《Sunny》",""],
+["12:32","婚宴开席","总管","",""],
+["12:55","新人换妆第一套（中/西式）","化妆师","",""],
+["13:20","二次入场","司仪","",""],
+["13:40","逐桌敬酒（按桌号顺序）","总管","","先主桌后亲友桌"],
+["14:10","送客、发伴手礼","迎宾组","",""]
+];
+let S={events:JSON.parse(JSON.stringify(demo26)),cur:null,editing:null};
+try{const d=JSON.parse(localStorage.getItem(K)||"null");if(d&&d.events&&d.events.length)S=d}catch(e){}
+function save(){localStorage.setItem(K,JSON.stringify(S))}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1300)}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]))}
+function mins(t){const [h,m]=t.split(":").map(Number);return h*60+m}
+function fmtText(m0){const d=new Date();d.setHours(0,0,0,0);d.setMinutes(m0);return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function render(){
+  const arr=S.events.slice().sort((a,b)=>a.time.localeCompare(b.time));
+  const cur=document.getElementById("cur");const now=new Date();const nowM=now.getHours()*60+now.getMinutes();
+  let nextIdx=-1;for(let i=0;i<arr.length;i++){if(!arr[i].done&&mins(arr[i].time)>=nowM){nextIdx=i;break}}
+  const box=document.getElementById("tl");box.innerHTML="";
+  arr.forEach((e,i)=>{
+    const isNext=i===nextIdx;const el=document.createElement("div");el.className="ev"+(e.done?" done":"")+(isNext?" now":"");
+    el.innerHTML=`<div class="tm">${esc(e.time)}</div><div class="bd"><div class="tt">${esc(e.title)}</div>
+      <div class="meta">${e.owner?"负责人 <b>"+esc(e.owner)+"</b> · ":""}${e.music?"音乐《"+esc(e.music)+"》":""}</div></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><button class="sm ${e.done?"ghost":"gold"}" onclick="event.stopPropagation();toggle(${S.events.indexOf(e)})">${e.done?"撤销":"完成"}</button><button class="sm ghost" onclick="event.stopPropagation();edit(${S.events.indexOf(e)})">台词</button></div>`;
+    el.onclick=()=>edit(S.events.indexOf(e));
+    box.appendChild(el);
+  });
+  // 倒计时
+  if(nextIdx>=0){const e=arr[nextIdx];const diff=mins(e.time)-nowM;document.getElementById("nextBox").textContent=(diff>=0?"":"—")+(diff>=60?Math.floor(diff/60)+" 小时 "+(diff%60)+" 分":Math.max(0,diff)+" 分钟")+" · "+e.title}
+  else document.getElementById("nextBox").textContent="全部完成 🎉";
+  // cue 面板
+  const ce=S.editing!=null?S.events[S.editing]:null;
+  document.getElementById("cue").value=ce?(ce.cue||""):"";
+  document.getElementById("cueWho").textContent=ce?("当前："+ce.time+" "+ce.title):"未选中环节";
+}
+function addEvent(){
+  const t=document.getElementById("a-time").value,title=document.getElementById("a-title").value.trim();
+  if(!t||!title){toast("时间和名称要填");return}
+  S.events.push({time:t,title,owner:document.getElementById("a-owner").value.trim(),music:document.getElementById("a-music").value.trim(),cue:""});
+  save();document.getElementById("a-title").value="";document.getElementById("a-owner").value="";document.getElementById("a-music").value="";render();
+}
+function toggle(i){S.events[i].done=!S.events[i].done;save();render()}
+function edit(i){S.editing=i;render();document.getElementById("cue").focus()}
+function saveCue(){if(S.editing==null){toast("先点左边一个环节");return}S.events[S.editing].cue=document.getElementById("cue").value;save();toast("台词已保存")}
+function focusNext(){
+  const arr=S.events.slice().sort((a,b)=>a.time.localeCompare(b.time));const now=new Date();const nowM=now.getHours()*60+now.getMinutes();
+  const nx=arr.find(e=>!e.done&&mins(e.time)>=nowM)||arr.find(e=>!e.done);
+  if(nx){S.editing=S.events.indexOf(nx);render();toast("下一项："+nx.time+" "+nx.title)}
+}
+function resetDemo(){S={events:JSON.parse(JSON.stringify(demo26)),editing:null};save();render();toast("已恢复 26 项示例流程")}
+function setDateNow(){const now=new Date();const nowM=now.getHours()*60+now.getMinutes();const arr=S.events.slice().sort((a,b)=>a.time.localeCompare(b.time));const delta=nowM-mins(arr[0].time);arr.forEach(e=>{e.time=fmtText(((mins(e.time)+delta)%1440+1440)%1440)});S.events=arr;save();render();toast("已把首项对齐到当前时间")}
+if(!S.events||!S.events.length)S={events:JSON.parse(JSON.stringify(demo26)),editing:null};
+render();setInterval(render,30000);
+</script></body></html>
