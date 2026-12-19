@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>毕业论文答辩倒计时时间轴 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#f5eedb;color:#1a2c44;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{padding:22px 14px 46px;background-image:radial-gradient(rgba(20,44,71,.05) 1px,transparent 1px);background-size:22px 22px}
+.wrap{max-width:1080px;margin:0 auto}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:inline-flex;align-items:center;gap:8px;background:#142c47;color:#f3e6c4;font-size:12px;font-weight:700;letter-spacing:.5px;padding:5px 12px;border-radius:6px;margin-bottom:10px}
+.brand i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d9b44a;font-style:normal}
+h1{font-size:27px;line-height:1.25;color:#142c47;letter-spacing:.3px}
+.sub{color:#5d6673;font-size:14px;margin-top:6px;max-width:720px}
+.topbtns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;border-radius:9px;font-size:14px;font-weight:700;padding:10px 16px;font-family:inherit}
+.btn-demo{background:#d9b44a;color:#142c47;box-shadow:0 3px 0 #b3902f}
+.btn-demo:active{transform:translateY(2px);box-shadow:none}
+.btn-ghost{background:#fffdf7;color:#142c47;border:1.5px solid #cdbf9f}
+.btn-primary{background:#1c4468;color:#fdf8ec;box-shadow:0 3px 0 #102c47}
+.btn-primary:active{transform:translateY(2px);box-shadow:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-bottom:14px}
+.hcard{border-radius:18px;padding:22px;position:relative;overflow:hidden}
+.hcard.navy{background:linear-gradient(140deg,#0f2338 0%,#16324f 55%,#214b73 100%);color:#fbf3dd;box-shadow:0 10px 24px rgba(16,35,56,.28)}
+.hcard.navy:after{content:"";position:absolute;right:-40px;top:-60px;width:200px;height:200px;border-radius:50%;border:26px solid rgba(217,180,74,.14)}
+.hcard.paper{background:#fffdf7;border:1.5px solid #e2d6ba;box-shadow:0 8px 20px rgba(120,100,60,.10)}
+.hlabel{font-size:13px;letter-spacing:.6px;color:#c7b98f;font-weight:600;position:relative;z-index:1}
+.pill{display:inline-block;background:#d9b44a;color:#142c47;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.big{font-size:60px;font-weight:800;line-height:1.1;margin:8px 0 4px;color:#fdf8ec;position:relative;z-index:1}
+.big small{font-size:20px;font-weight:700;color:#e8c766;margin-left:6px}
+.hsub{font-size:14px;color:#d9d2bd;position:relative;z-index:1}
+.hnote{font-size:12.5px;color:#b9b39f;margin-top:10px;border-top:1px dashed rgba(255,255,255,.22);padding-top:9px;position:relative;z-index:1}
+.pwrap{display:flex;align-items:center;gap:16px}
+.pnum{font-size:44px;font-weight:800;color:#142c47;line-height:1.1}
+.pnum small{font-size:15px;color:#7a7461;font-weight:700;margin-left:4px}
+.plabel{font-size:13px;color:#6d6650;font-weight:700;margin-bottom:6px}
+.pbar{height:12px;background:#ece2c8;border-radius:999px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,#1c4468,#2f6c9e);border-radius:999px}
+.pfill.gold{background:linear-gradient(90deg,#c9a227,#e0bf52)}
+.pfill.green{background:linear-gradient(90deg,#2e7d5b,#4aa37c)}
+.prow{display:flex;justify-content:space-between;font-size:12.5px;color:#4c5a6a;font-weight:700;margin:11px 0 5px}
+.pnote{font-size:12px;color:#8a836f;margin-top:12px;line-height:1.6}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fffdf7;border-radius:13px;padding:13px 15px;border:1px solid #e2d6ba}
+.kpi .kl{font-size:12.5px;color:#7a7461;font-weight:700}
+.kpi .kv{font-size:22px;font-weight:800;color:#142c47;margin:3px 0 2px}
+.kpi .ks{font-size:12px;color:#8a836f}
+.card{background:#fffdf7;border:1px solid #e2d6ba;border-radius:16px;padding:19px 21px;margin-bottom:16px;box-shadow:0 4px 14px rgba(120,100,60,.06)}
+.ct{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ct h2{font-size:18px;color:#142c47;display:flex;align-items:center;gap:8px}
+.ct h2 em{display:inline-flex;width:26px;height:26px;border-radius:7px;background:#142c47;color:#e8c766;font-style:normal;font-size:14px;font-weight:800;align-items:center;justify-content:center}
+.ctip{font-size:12.5px;color:#8a836f}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:10px}
+.field label{display:block;font-size:13px;font-weight:700;color:#31465e;margin-bottom:5px}
+.field .hint{font-weight:400;color:#8f8a7a;font-size:12px;margin-left:4px}
+.field input[type=number],.field input[type=date]{width:100%;border:1.5px solid #d3c7a9;border-radius:9px;padding:10px 12px;font-size:16px;font-weight:700;color:#142c47;background:#fffefb;font-family:inherit;outline:none}
+.field input[type=number]:focus,.field input[type=date]:focus{border-color:#1c4468;background:#fff}
+.formacts{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:12.5px;color:#8a836f;margin-top:10px;line-height:1.6}
+.alerts{display:grid;gap:8px;margin-top:8px}
+.al{display:flex;gap:10px;align-items:flex-start;border-radius:11px;padding:10px 13px;font-size:13.5px;font-weight:600;line-height:1.5}
+.al i{font-style:normal;font-size:15px;line-height:1.35}
+.al-bad{background:#fbe9e5;color:#8f2a1a;border:1px solid #f0c4b9}
+.al-soon{background:#fdf3d6;color:#6f5200;border:1px solid #edd48a}
+.al-info{background:#e9eff6;color:#1c4468;border:1px solid #c9d8e8}
+.al-ok{background:#e3f3ea;color:#1e6445;border:1px solid #b4dcc6}
+.timeline{margin-top:6px}
+.tnode{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;margin-bottom:14px}
+.trail{display:flex;flex-direction:column;align-items:center}
+.dot{width:34px;height:34px;flex:none;border-radius:50%;background:#efe5ca;color:#142c47;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;border:2px solid #c9b88f}
+.line{flex:1;width:3px;background:#e0d3b3;margin-top:5px;border-radius:2px}
+.tcard{background:#fffefb;border:1px solid #e4d9c0;border-left:4px solid #9fb1c4;border-radius:13px;padding:13px 16px 12px}
+.tnode.st-done .dot{background:#2e7d5b;color:#fff;border-color:#236349}
+.tnode.st-done .tcard{border-left-color:#2e7d5b;background:#f7fbf7}
+.tnode.st-overdue .dot{background:#b3402c;color:#fff;border-color:#8c2f1f}
+.tnode.st-overdue .tcard{border-left-color:#b3402c;background:#fff9f7}
+.tnode.st-soon .dot{background:#e0a800;color:#142c47;border-color:#b88a00}
+.tnode.st-soon .tcard{border-left-color:#e0a800}
+.tnode.st-today .dot{background:#c9a227;color:#fff;border-color:#9c7d1a}
+.tnode.st-today .tcard{border-left-color:#c9a227}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tdate b{font-size:15px;color:#142c47;font-weight:800}
+.tdate span{font-size:12px;color:#8a836f;margin-left:8px;font-weight:600}
+.tstate{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap;background:#e9eef5;color:#35506e}
+.st-done .tstate{background:#dff1e7;color:#1e6445}
+.st-overdue .tstate{background:#f9dcd5;color:#9c2f1e}
+.st-soon .tstate,.st-today .tstate{background:#fbecc0;color:#6f5200}
+.ttitle{font-size:16.5px;font-weight:800;color:#142c47;margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ovr{font-style:normal;font-size:11px;font-weight:700;background:#efe5ca;color:#6d5a1e;border:1px solid #d9c99a;border-radius:999px;padding:1px 8px}
+.st-done .ttitle{color:#3c5a4c}
+.tdesc{font-size:13.5px;color:#4b5868;margin-top:4px;line-height:1.6}
+.tmeta{font-size:12px;color:#8a836f;margin-top:6px;font-weight:600}
+.tacts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.abtn{border:0;cursor:pointer;border-radius:8px;font-family:inherit;font-weight:800;font-size:13px;padding:7px 14px}
+.abtn.done{background:#1c4468;color:#fdf8ec}
+.abtn.undo{background:#efe5ca;color:#3c4a5a;border:1px solid #d3c7a9}
+.abtn.mini{background:#fff;color:#5d6673;border:1px solid #d3c7a9;font-size:12px;padding:5px 10px;font-weight:700}
+.dlab{font-size:12px;color:#7a7461;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.tdue{border:1.5px solid #d3c7a9;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:700;color:#142c47;background:#fffefb;font-family:inherit;outline:none}
+.tdue:focus{border-color:#1c4468}
+.exp{width:100%;min-height:210px;border:1.5px solid #d3c7a9;border-radius:11px;padding:12px 14px;font-size:13px;line-height:1.65;color:#1a2c44;background:#fffefb;font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical;outline:none}
+.acts{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+footer{text-align:center;font-size:12.5px;color:#7d7767;margin-top:22px;line-height:1.8}
+#toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:#142c47;color:#fdf8ec;font-size:13.5px;font-weight:600;padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;z-index:99;box-shadow:0 8px 22px rgba(16,35,56,.35);max-width:86vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){
+.hero{grid-template-columns:minmax(0,1fr)}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.big{font-size:48px}
+h1{font-size:23px}
+}
+@media (max-width:540px){
+.form{grid-template-columns:minmax(0,1fr)}
+.card{padding:15px 13px}
+.tnode{grid-template-columns:34px minmax(0,1fr);gap:8px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="brand"><i></i>豆包工作 · 豆有绝活投稿作品</div>
+      <h1>毕业论文答辩倒计时时间轴</h1>
+      <p class="sub">距离答辩还有 45 天：开题报告、初稿、查重、盲审定稿、PPT 演练各该在第几天前完成？填好答辩日期，自动倒排每个节点的截止日。本页由 <b>豆包工作</b> 制作。</p>
+    </div>
+    <div class="topbtns">
+      <button class="btn btn-demo" id="btnDemo" onclick="fillDemo()">填充示例</button>
+      <button class="btn btn-ghost" id="btnReset" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hcard navy">
+      <div class="hhead">
+        <div class="hlabel">🎓 毕业论文答辩倒计时</div>
+        <span class="pill" id="heroPill">距离答辩</span>
+      </div>
+      <div class="big" id="heroBig">--</div>
+      <div class="hsub" id="heroSub">--</div>
+      <div class="hnote" id="heroNote">--</div>
+    </div>
+    <div class="hcard paper">
+      <div class="pwrap">
+        <div class="pnum" id="pOverall">0<small>%</small></div>
+        <div style="flex:1;min-width:0">
+          <div class="plabel">论文整体完成度</div>
+          <div class="pbar"><div class="pfill" id="pFill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="prow"><span>节点完成度</span><b id="pNodesTxt">0 / 8（0%）</b></div>
+      <div class="pbar"><div class="pfill green" id="pNodesBar" style="width:0%"></div></div>
+      <div class="prow"><span>字数进度</span><b id="pWordsTxt">0 / 12000 字（0%）</b></div>
+      <div class="pbar"><div class="pfill gold" id="pWordsBar" style="width:0%"></div></div>
+      <div class="pnote">整体完成度 ＝ 节点完成度 × 60% ＋ 字数进度 × 40%，帮你把「写完」和「走完流程」一起盯住。</div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kl">已完成节点</div><div class="kv" id="kNodes">--</div><div class="ks" id="kNodesS">--</div></div>
+    <div class="kpi"><div class="kl">逾期未完成</div><div class="kv" id="kOver">--</div><div class="ks" id="kOverS">--</div></div>
+    <div class="kpi"><div class="kl">最紧的下一步</div><div class="kv" id="kNext">--</div><div class="ks" id="kNextS">--</div></div>
+    <div class="kpi"><div class="kl">已写字数</div><div class="kv" id="kWords">--</div><div class="ks" id="kWordsS">--</div></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>1</em>填答辩日期与目标字数</h2>
+      <span class="ctip">改完日期，下面 8 个节点自动重新倒排</span>
+    </div>
+    <div class="form">
+      <div class="field">
+        <label>答辩日期<span class="hint">学校通知的那一天</span></label>
+        <input type="date" id="fDate" onchange="onDefDate(this.value)">
+      </div>
+      <div class="field">
+        <label>论文目标字数<span class="hint">字，含正文</span></label>
+        <input type="number" id="fTarget" min="1000" max="200000" step="500" inputmode="numeric" onchange="onTarget(this.value)">
+      </div>
+      <div class="field">
+        <label>当前已写字数<span class="hint">字，大概估一下</span></label>
+        <input type="number" id="fWritten" min="0" max="200000" step="500" inputmode="numeric" onchange="onWritten(this.value)">
+      </div>
+    </div>
+    <div class="formacts">
+      <button class="btn btn-ghost" id="btnAutoDates" onclick="clearAllDates()">全部恢复自动排期</button>
+      <button class="btn btn-primary" id="btnMarkDefense" onclick="toggleNode('n8')">✓ 标记答辩完成</button>
+    </div>
+    <p class="note">倒排规则：开题报告在答辩前 60 天，文献综述与提纲前 48 天，初稿前 30 天，查重降重前 20 天，盲审定稿前 14 天，答辩 PPT 前 7 天，PPT 演练前 3 天，答辩当天为最后节点。单个节点也可以手动改截止日。</p>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>2</em>当前提醒</h2>
+      <span class="ctip">按截止日自动排序</span>
+    </div>
+    <div class="alerts" id="alertBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>3</em>答辩倒排时间轴</h2>
+      <span class="ctip">点「标记完成」打卡，逾期节点会标红</span>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>4</em>导出时间轴与待办</h2>
+      <span class="ctip">复制发给导师或室友，或下载 txt 留存</span>
+    </div>
+    <textarea class="exp" id="exportBox" readonly></textarea>
+    <div class="acts">
+      <button class="btn btn-primary" id="btnCopy" onclick="copyReport()">复制时间轴</button>
+      <button class="btn btn-ghost" id="btnDownload" onclick="downloadReport()">下载 txt</button>
+    </div>
+  </div>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    倒排天数为通用建议节奏，请以学院通知的开题、查重、盲审截止时间为准。
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+var LS_KEY = 'w143_biyelunwen_dabian_daojishi_shijianzhou_v1';
+var NODES = [
+  {id:'n1', title:'开题报告', offset:60, words:1500, desc:'确定选题方向与研究方法，写出开题报告（研究背景、目的、方法、进度安排），提交导师审核。'},
+  {id:'n2', title:'文献综述与提纲', offset:48, words:3000, desc:'读够 20–30 篇近五年文献，写出文献综述和论文三级提纲，和导师对齐章节结构再动笔。'},
+  {id:'n3', title:'完成初稿', offset:30, words:'target', desc:'按提纲把正文所有章节写完整，先凑齐字数和图表，不要一边写一边纠结措辞。'},
+  {id:'n4', title:'查重降重', offset:20, words:0, desc:'用学校指定的系统查重，把重复率降到学院要求以下（一般 ≤15%–20%），逐段改写标红部分。'},
+  {id:'n5', title:'盲审定稿', offset:14, words:'target', desc:'按学院格式模板排版，补全图表编号、参考文献和致谢，提交盲审版定稿并多处备份。'},
+  {id:'n6', title:'答辩 PPT 初版', offset:7, words:0, desc:'做 12–15 页答辩 PPT：研究背景、方法、核心结果、结论与不足，字少图多，重点突出。'},
+  {id:'n7', title:'PPT 演练与问答', offset:3, words:0, desc:'卡时间完整讲 2–3 遍，把陈述控制在 8–10 分钟；提前准备老师最可能问的 5 个问题。'},
+  {id:'n8', title:'正式答辩', offset:0, words:0, desc:'带齐纸质论文、PPT 备份、笔和纸，提前 20 分钟到场抽签，自信讲完，听清问题再作答。'}
+];
+var LIMITS = {target:[1000,200000], written:[0,200000]};
+var ST = null;
+var toastTimer = null;
+var copySettled = false;
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function pad2(n){ n = Math.floor(n); return n < 10 ? '0' + n : '' + n; }
+function parseDate(str){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || '').trim());
+  if(!m) return null;
+  var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+  if(y < 2000 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  var dt = new Date(y, mo - 1, d);
+  if(dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
+function todayDate(){
+  var n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function dateStr(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayStr(){ return dateStr(todayDate()); }
+function addDaysStr(str, n){
+  var d = parseDate(str);
+  if(!d) return '';
+  d.setDate(d.getDate() + n);
+  return dateStr(d);
+}
+function dateDiffDays(aStr, bStr){
+  var a = parseDate(aStr), b = parseDate(bStr);
+  if(!a || !b) return 0;
+  var ua = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+  var ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+  return Math.round((ub - ua) / 86400000);
+}
+function weekdayCn(str){
+  var d = parseDate(str);
+  if(!d) return '';
+  return ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+}
+function fmtMDW(str){
+  var d = parseDate(str);
+  if(!d) return str || '--';
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + weekdayCn(str) + '）';
+}
+function fmtMD(str){
+  var d = parseDate(str);
+  if(!d) return str || '--';
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+}
+function fmtInt(n){
+  var s = String(Math.round(n));
+  return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function defaultNodes(){
+  var o = {};
+  for(var i = 0; i < NODES.length; i++) o[NODES[i].id] = {done:false, due:''};
+  return o;
+}
+function defaultState(){
+  var d = parseDate(addDaysStr(todayStr(), 45));
+  return {d: dateStr(d), target:12000, written:0, nodes:defaultNodes()};
+}
+function normalizeState(o){
+  var d = defaultState();
+  if(!o || typeof o !== 'object') return d;
+  var out = d;
+  if(parseDate(o.d)) out.d = String(o.d).trim();
+  var t = parseFloat(o.target);
+  if(isFinite(t) && t >= LIMITS.target[0] && t <= LIMITS.target[1]) out.target = Math.round(t);
+  var w = parseFloat(o.written);
+  if(isFinite(w) && w >= LIMITS.written[0] && w <= LIMITS.written[1]) out.written = Math.round(w);
+  out.nodes = defaultNodes();
+  if(o.nodes && typeof o.nodes === 'object'){
+    for(var i = 0; i < NODES.length; i++){
+      var id = NODES[i].id;
+      var src = o.nodes[id];
+      if(src && typeof src === 'object'){
+        out.nodes[id].done = !!src.done;
+        if(typeof src.due === 'string' && parseDate(src.due)) out.nodes[id].due = src.due;
+      }
+    }
+  }
+  return out;
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    return normalizeState(JSON.parse(raw));
+  }catch(e){ return defaultState(); }
+}
+function saveState(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+function nodeById(id){
+  for(var i = 0; i < NODES.length; i++){ if(NODES[i].id === id) return NODES[i]; }
+  return null;
+}
+function nodeAutoDue(id){
+  var n = nodeById(id);
+  if(!n) return '';
+  return addDaysStr(ST.d, -n.offset);
+}
+function nodeDue(id){
+  var s = ST.nodes[id];
+  if(s && s.due) return s.due;
+  return nodeAutoDue(id);
+}
+function nodeInfo(id){
+  var n = nodeById(id);
+  var s = ST.nodes[id] || {done:false, due:''};
+  var due = nodeDue(id);
+  var diff = dateDiffDays(todayStr(), due);
+  var isOverride = !!(s.due && s.due !== nodeAutoDue(id));
+  var status = 'normal', label = '';
+  if(s.done){ status = 'done'; label = '已完成 ✓'; }
+  else if(diff < 0){ status = 'overdue'; label = '已逾期 ' + (-diff) + ' 天'; }
+  else if(diff === 0){ status = 'today'; label = '今天截止'; }
+  else if(diff <= 3){ status = 'soon'; label = '还剩 ' + diff + ' 天 · 临近'; }
+  else { status = 'normal'; label = '还剩 ' + diff + ' 天'; }
+  return {id:id, title:n.title, offset:n.offset, due:due, diff:diff, done:!!s.done, isOverride:isOverride, status:status, label:label};
+}
+function summarize(){
+  var doneN = 0, overdueN = 0, soonN = 0, items = [];
+  for(var i = 0; i < NODES.length; i++){
+    var info = nodeInfo(NODES[i].id);
+    items.push(info);
+    if(info.done) doneN++;
+    else if(info.status === 'overdue') overdueN++;
+    else if(info.status === 'soon' || info.status === 'today') soonN++;
+  }
+  var wordPct = ST.target > 0 ? Math.min(100, Math.round(ST.written / ST.target * 100)) : 0;
+  var nodePct = Math.round(doneN / NODES.length * 100);
+  var overall = Math.round(doneN / NODES.length * 60 + wordPct * 0.4);
+  if(overall > 100) overall = 100;
+  var pending = [];
+  for(var j = 0; j < items.length; j++){ if(!items[j].done) pending.push(items[j]); }
+  pending.sort(function(a, b){
+    if(a.due < b.due) return -1;
+    if(a.due > b.due) return 1;
+    return a.offset > b.offset ? -1 : 1;
+  });
+  return {
+    doneN: doneN, total: NODES.length, overdueN: overdueN, soonN: soonN,
+    wordPct: wordPct, nodePct: nodePct, overall: overall,
+    items: items, pending: pending,
+    daysLeft: dateDiffDays(todayStr(), ST.d)
+  };
+}
+
+function renderHero(){
+  var s = summarize();
+  var dl = s.daysLeft;
+  var bigEl = document.getElementById('heroBig');
+  var pillEl = document.getElementById('heroPill');
+  if(dl > 0){
+    bigEl.innerHTML = dl + '<small>天</small>';
+    pillEl.textContent = '距离答辩还有 ' + dl + ' 天';
+  }else if(dl === 0){
+    bigEl.innerHTML = '今天<small>答辩</small>';
+    pillEl.textContent = '就是今天 · 加油';
+  }else{
+    bigEl.innerHTML = (-dl) + '<small>天前已答辩</small>';
+    pillEl.textContent = '答辩已结束 ' + (-dl) + ' 天';
+  }
+  document.getElementById('heroSub').textContent = '答辩日期：' + ST.d + '（' + weekdayCn(ST.d) + '） · 整体完成度 ' + s.overall + '%';
+  document.getElementById('heroNote').textContent = '目标 ' + fmtInt(ST.target) + ' 字 · 已写 ' + fmtInt(ST.written) + ' 字 · 节点 ' + s.doneN + '/' + s.total + ' 已完成' + (s.overdueN > 0 ? ' · 有 ' + s.overdueN + ' 个节点已逾期' : '');
+
+  document.getElementById('pOverall').innerHTML = s.overall + '<small>%</small>';
+  document.getElementById('pFill').style.width = s.overall + '%';
+  document.getElementById('pNodesTxt').textContent = s.doneN + ' / ' + s.total + '（' + s.nodePct + '%）';
+  document.getElementById('pNodesBar').style.width = s.nodePct + '%';
+  document.getElementById('pNodesBar').className = 'pfill green';
+  document.getElementById('pWordsTxt').textContent = fmtInt(ST.written) + ' / ' + fmtInt(ST.target) + ' 字（' + s.wordPct + '%）';
+  document.getElementById('pWordsBar').style.width = s.wordPct + '%';
+}
+
+function renderKpis(){
+  var s = summarize();
+  document.getElementById('kNodes').textContent = s.doneN + ' / ' + s.total;
+  document.getElementById('kNodesS').textContent = '完成度 ' + s.nodePct + '%';
+  document.getElementById('kOver').textContent = s.overdueN + ' 个';
+  document.getElementById('kOverS').textContent = s.overdueN > 0 ? '标红的节点优先补上' : '没有逾期节点，节奏正常';
+  if(s.pending.length === 0){
+    document.getElementById('kNext').textContent = '全部完成';
+    document.getElementById('kNextS').textContent = '8 个节点全部打勾，安心等待答辩';
+  }else{
+    var p = s.pending[0];
+    document.getElementById('kNext').textContent = p.title;
+    document.getElementById('kNextS').textContent = p.label + ' · 截止 ' + fmtMD(p.due);
+  }
+  document.getElementById('kWords').textContent = fmtInt(ST.written) + ' 字';
+  document.getElementById('kWordsS').textContent = '目标 ' + fmtInt(ST.target) + ' 字 · ' + s.wordPct + '%';
+}
+
+function renderAlerts(){
+  var s = summarize();
+  var html = '';
+  var pending = s.pending;
+  var hasOverdue = false, hasSoon = false;
+  for(var i = 0; i < pending.length; i++){
+    var p = pending[i];
+    if(p.status === 'overdue'){
+      hasOverdue = true;
+      html += '<div class="al al-bad" data-id="' + p.id + '"><i>⏰</i><div><b>' + esc(p.title) + '</b> 已逾期 ' + (-p.diff) + ' 天（截止 ' + fmtMD(p.due) + '）。已完成的节点记得回来打勾，还没做的今天就补上。</div></div>';
+    }else if(p.status === 'soon' || p.status === 'today'){
+      hasSoon = true;
+      html += '<div class="al al-soon" data-id="' + p.id + '"><i>📌</i><div><b>' + esc(p.title) + '</b> ' + (p.diff === 0 ? '今天截止' : '还剩 ' + p.diff + ' 天') + '（截止 ' + fmtMD(p.due) + '），这两天优先把它收尾。</div></div>';
+    }
+  }
+  if(pending.length === 0){
+    html += '<div class="al al-ok"><i>🎉</i><div>8 个节点全部完成，论文和答辩准备都到位了，剩下就是保持状态、自信上场。</div></div>';
+  }else if(!hasOverdue && !hasSoon){
+    var n = pending[0];
+    html += '<div class="al al-info" data-id="' + n.id + '"><i>🧭</i><div>当前没有逾期和临近节点。下一节点：<b>' + esc(n.title) + '</b>，截止 ' + fmtMDW(n.due) + '，还剩 ' + n.diff + ' 天。</div></div>';
+  }
+  if(hasOverdue && pending.length > s.overdueN){
+    var next = null;
+    for(var j = 0; j < pending.length; j++){ if(pending[j].status !== 'overdue'){ next = pending[j]; break; } }
+    if(next){
+      html += '<div class="al al-info" data-id="' + next.id + '"><i>🧭</i><div>补完逾期节点后，下一个是 <b>' + esc(next.title) + '</b>：截止 ' + fmtMDW(next.due) + '，还剩 ' + next.diff + ' 天。</div></div>';
+    }
+  }
+  document.getElementById('alertBox').innerHTML = html;
+}
+
+function relText(offset){
+  if(offset === 0) return '答辩当天';
+  return '答辩前 ' + offset + ' 天';
+}
+function wordHint(n){
+  if(n.words === 'target') return '建议字数：写满目标 ' + fmtInt(ST.target) + ' 字';
+  if(n.words > 0) return '建议字数：约 ' + fmtInt(n.words) + ' 字';
+  return '不占字数，重点是按流程走完';
+}
+function renderTimeline(){
+  var html = '';
+  for(var i = 0; i < NODES.length; i++){
+    var n = NODES[i];
+    var info = nodeInfo(n.id);
+    html += '<div class="tnode st-' + info.status + '" data-id="' + n.id + '" data-status="' + info.status + '">';
+    html += '<div class="trail"><div class="dot">' + (info.done ? '✓' : (i + 1)) + '</div>' + (i < NODES.length - 1 ? '<div class="line"></div>' : '') + '</div>';
+    html += '<div class="tcard">';
+    html += '<div class="thead"><div class="tdate"><b>' + fmtMDW(info.due) + '</b><span>' + relText(n.offset) + '</span></div>';
+    html += '<span class="tstate">' + esc(info.label) + '</span></div>';
+    html += '<div class="ttitle">' + esc(n.title) + (info.isOverride ? '<i class="ovr">手动调整</i>' : '') + '</div>';
+    html += '<div class="tdesc">' + esc(n.desc) + '</div>';
+    html += '<div class="tmeta">' + wordHint(n) + (i < NODES.length - 1 ? ' · 之后进入：' + esc(NODES[i + 1].title) : ' · 最后一步') + '</div>';
+    html += '<div class="tacts">';
+    html += '<button type="button" class="abtn ' + (info.done ? 'undo' : 'done') + '" id="tg_' + n.id + '" onclick="toggleNode(\'' + n.id + '\')">' + (info.done ? '↺ 取消完成' : '✓ 标记完成') + '</button>';
+    html += '<label class="dlab">截止日 <input type="date" class="tdue" id="due_' + n.id + '" value="' + info.due + '" onchange="onNodeDate(\'' + n.id + '\',this.value)"></label>';
+    if(info.isOverride){
+      html += '<button type="button" class="abtn mini" id="clr_' + n.id + '" onclick="clearNodeDate(\'' + n.id + '\')">恢复自动排期</button>';
+    }
+    html += '</div></div></div>';
+  }
+  document.getElementById('timeline').innerHTML = html;
+}
+
+function buildExport(){
+  var s = summarize();
+  var L = [];
+  L.push('【毕业论文答辩倒计时时间轴】');
+  L.push('生成时间：' + todayStr() + ' ' + pad2(new Date().getHours()) + ':' + pad2(new Date().getMinutes()));
+  L.push('答辩日期：' + ST.d + '（' + weekdayCn(ST.d) + '）' + (s.daysLeft > 0 ? ' · 距离答辩还有 ' + s.daysLeft + ' 天' : (s.daysLeft === 0 ? ' · 就是今天' : ' · 已答辩 ' + (-s.daysLeft) + ' 天')));
+  L.push('目标字数：' + ST.target + ' 字 · 已写 ' + ST.written + ' 字（' + s.wordPct + '%）');
+  L.push('节点完成：' + s.doneN + ' / ' + s.total + '（' + s.nodePct + '%）');
+  L.push('整体完成度：' + s.overall + '%（节点完成度 × 60% + 字数进度 × 40%）');
+  L.push('');
+  L.push('【倒排时间轴】');
+  for(var i = 0; i < s.items.length; i++){
+    var it = s.items[i];
+    var mark = it.done ? '[✓]' : '[☐]';
+    var stateTxt = it.done ? '已完成' : it.label;
+    var pad = it.title.length < 8 ? '　' : '';
+    L.push(mark + ' ' + it.title + pad + '　截止 ' + it.due + '（' + weekdayCn(it.due) + '）　' + stateTxt + (it.isOverride ? '（手动调整）' : ''));
+  }
+  L.push('');
+  L.push('【待办节点（按截止日排序）】');
+  if(s.pending.length === 0){
+    L.push('（全部节点已完成）');
+  }else{
+    for(var j = 0; j < s.pending.length; j++){
+      var p = s.pending[j];
+      L.push('- ' + p.title + '｜' + p.label + '｜截止 ' + p.due + '｜' + nodeById(p.id).desc);
+    }
+  }
+  L.push('');
+  L.push('【答辩前提醒】');
+  L.push('- 查重请用学校指定系统，重复率控制在学院要求以下（一般 ≤15%–20%）');
+  L.push('- 定稿按学院格式模板排版，参考文献、图表编号、致谢一项都别漏');
+  L.push('- 答辩 PPT 控制在 12–15 页，陈述 8–10 分钟，提前演练 2–3 遍');
+  L.push('- 答辩当天带齐纸质论文、PPT 备份（U 盘 + 网盘各一份），提前 20 分钟到场');
+  return L.join('\n');
+}
+function renderExport(){
+  document.getElementById('exportBox').value = buildExport();
+}
+
+function syncInputs(){
+  document.getElementById('fDate').value = ST.d;
+  document.getElementById('fTarget').value = ST.target;
+  document.getElementById('fWritten').value = ST.written;
+}
+
+function renderAll(){
+  syncInputs();
+  renderHero();
+  renderKpis();
+  renderAlerts();
+  renderTimeline();
+  renderExport();
+}
+
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+function onDefDate(val){
+  var v = String(val || '').trim();
+  if(!parseDate(v)){
+    toast('请选择有效的答辩日期');
+    syncInputs();
+    return;
+  }
+  ST.d = v;
+  saveState();
+  renderAll();
+  toast('已更新答辩日期：' + fmtMDW(v));
+}
+
+function onTarget(val){
+  var v = parseFloat(val);
+  if(!isFinite(v) || v < LIMITS.target[0] || v > LIMITS.target[1]){
+    toast('目标字数需在 1000–200000 字之间');
+    syncInputs();
+    return;
+  }
+  ST.target = Math.round(v);
+  saveState();
+  renderAll();
+}
+
+function onWritten(val){
+  var v = parseFloat(val);
+  if(!isFinite(v) || v < LIMITS.written[0] || v > LIMITS.written[1]){
+    toast('已写字数需在 0–200000 字之间');
+    syncInputs();
+    return;
+  }
+  ST.written = Math.round(v);
+  saveState();
+  renderAll();
+}
+
+function toggleNode(id){
+  var n = nodeById(id);
+  if(!n || !ST.nodes[id]) return;
+  ST.nodes[id].done = !ST.nodes[id].done;
+  saveState();
+  renderAll();
+  toast(ST.nodes[id].done ? '已完成「' + n.title + '」✓' : '已取消「' + n.title + '」的完成标记');
+}
+
+function onNodeDate(id, val){
+  var n = nodeById(id);
+  if(!n) return;
+  var v = String(val || '').trim();
+  if(v === ''){
+    ST.nodes[id].due = '';
+    saveState();
+    renderAll();
+    toast('已恢复「' + n.title + '」的自动排期');
+    return;
+  }
+  if(!parseDate(v)){
+    toast('请选择有效的截止日期');
+    renderAll();
+    return;
+  }
+  ST.nodes[id].due = v;
+  saveState();
+  renderAll();
+  toast('已更新「' + n.title + '」截止日：' + fmtMD(v));
+}
+
+function clearNodeDate(id){
+  var n = nodeById(id);
+  if(!n || !ST.nodes[id].due) return;
+  ST.nodes[id].due = '';
+  saveState();
+  renderAll();
+  toast('已恢复「' + n.title + '」的自动排期');
+}
+
+function clearAllDates(){
+  var cnt = 0;
+  for(var i = 0; i < NODES.length; i++){
+    if(ST.nodes[NODES[i].id] && ST.nodes[NODES[i].id].due){ cnt++; ST.nodes[NODES[i].id].due = ''; }
+  }
+  saveState();
+  renderAll();
+  toast(cnt > 0 ? '已把 ' + cnt + ' 个手动调整的节点恢复为自动排期' : '所有节点本来就是自动排期');
+}
+
+function fillDemo(){
+  var base = defaultState();
+  var t = todayStr();
+  base.d = addDaysStr(t, 45);
+  base.target = 12000;
+  base.written = 6800;
+  base.nodes.n1.done = true;
+  base.nodes.n2.done = true;
+  base.nodes.n3.due = addDaysStr(t, -2);
+  ST = base;
+  saveState();
+  renderAll();
+  toast('已填充示例数据');
+}
+
+function resetAll(){
+  ST = defaultState();
+  saveState();
+  renderAll();
+  toast('已恢复默认数据');
+}
+
+function copyText(text, okMsg, failMsg){
+  if(copySettled) return;
+  copySettled = false;
+  function done(ok){
+    if(copySettled) return;
+    copySettled = true;
+    toast(ok ? okMsg : failMsg);
+    setTimeout(function(){ copySettled = false; }, 400);
+  }
+  function fallback(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }catch(e){ done(false); }
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      var p = navigator.clipboard.writeText(text);
+      if(p && p.then){
+        p.then(function(){ done(true); }, function(){ fallback(); });
+        setTimeout(function(){ if(!copySettled) fallback(); }, 600);
+      }else{ fallback(); }
+    }else{ fallback(); }
+  }catch(e){ fallback(); }
+}
+
+function copyReport(){
+  copyText(buildExport(), '已复制答辩时间轴', '复制失败，请手动全选复制');
+}
+
+function downloadReport(){
+  try{
+    var text = buildExport();
+    var blob = new Blob([text], {type: 'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '毕业论文答辩时间轴_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
+    toast('已开始下载答辩时间轴');
+  }catch(e){
+    toast('下载失败，请点「复制时间轴」手动保存');
+  }
+}
+
+function init(){
+  ST = loadState();
+  saveState();
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
