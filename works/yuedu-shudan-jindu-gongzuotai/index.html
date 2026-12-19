@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阅读书单进度工作台 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#FFF8E7;color:#292524;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:22px 16px 40px;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#78350F,#B45309);color:#FDE68A;display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto;box-shadow:0 6px 16px rgba(120,53,15,.3)}
+.brand h1{font-size:21px;font-weight:800;letter-spacing:.3px;color:#78350F}
+.brand .sub{font-size:12.5px;color:#78716C;margin-top:2px}
+.acts{display:flex;gap:8px;flex:0 0 auto}
+.btn{border:0;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:700;border-radius:11px;padding:10px 16px;background:#78350F;color:#fff;box-shadow:0 4px 12px rgba(120,53,15,.25)}
+.btn.amber{background:#FBBF24;color:#451A03;box-shadow:0 4px 12px rgba(251,191,36,.35)}
+.btn.ghost2{background:#fff;color:#78350F;border:1.5px solid #FDE68A;box-shadow:none}
+.btn:active{transform:translateY(1px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.hcard{border-radius:22px;padding:22px 24px;position:relative;overflow:hidden}
+.hmain{background:linear-gradient(135deg,#FEF3C7 0%,#FDE68A 55%,#FCD34D 100%);border:1.5px solid #FBBF24}
+.hmain:after{content:"📚";position:absolute;right:18px;bottom:-10px;font-size:92px;opacity:.18}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#78350F;background:rgba(255,255,255,.72);border-radius:999px;padding:4px 12px;margin-bottom:10px}
+.hbig{font-size:46px;font-weight:900;color:#451A03;letter-spacing:-.5px;line-height:1.15}
+.hbig small{font-size:19px;font-weight:700;color:#92400E;margin-left:6px}
+.hsub{font-size:14px;color:#78350F;margin-top:6px;font-weight:600}
+.pbar{height:12px;border-radius:999px;background:rgba(255,255,255,.75);margin-top:16px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#78350F,#D97706)}
+.pmeta{display:flex;justify-content:space-between;font-size:12.5px;color:#78350F;margin-top:6px;font-weight:700}
+.hnote{margin-top:14px;font-size:13.5px;color:#451A03;background:rgba(255,255,255,.72);border-radius:12px;padding:10px 13px;line-height:1.6}
+.hside{background:linear-gradient(150deg,#78350F 0%,#451A03 100%);color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 26px rgba(69,26,3,.28)}
+.stag{font-size:12px;color:#FDE68A;font-weight:700;letter-spacing:.4px}
+.sbig{font-size:52px;font-weight:900;line-height:1.1;margin-top:8px;color:#FDE68A}
+.sname{font-size:13.5px;color:#FEF3C7;margin-top:4px;font-weight:600}
+.sfoot{margin-top:18px;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 13px;font-size:13px;color:#FFFBEB;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:#fff;border:1.5px solid #FEF3C7;border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px rgba(120,53,15,.06)}
+.kpi.k-ok{background:#FFFBEB;border-color:#FCD34D}
+.kpi.k-warn{background:#FFF7ED;border-color:#FDBA74}
+.k-label{font-size:12px;color:#78716C;font-weight:700}
+.k-val{font-size:26px;font-weight:900;color:#78350F;margin-top:2px;line-height:1.25}
+.k-sub{font-size:12px;color:#78716C;margin-top:3px}
+.hint{border-radius:14px;padding:12px 16px;font-size:13.5px;font-weight:600;margin-bottom:16px;border:1.5px solid #FDE68A;background:#FEF3C7;color:#78350F}
+.hint.ok{background:#ECFDF5;border-color:#6EE7B7;color:#065F46}
+.hint.warn{background:#FEF2F2;border-color:#FCA5A5;color:#991B1B}
+.hint.info{background:#FFFBEB;border-color:#FCD34D;color:#92400E}
+.panel{background:#fff;border:1.5px solid #FEF3C7;border-radius:20px;padding:18px 20px 20px;margin-bottom:14px;box-shadow:0 6px 20px rgba(120,53,15,.06)}
+.p-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.p-title{display:flex;align-items:center;gap:9px;font-size:16.5px;font-weight:800;color:#78350F}
+.p-no{width:24px;height:24px;border-radius:8px;background:#78350F;color:#FDE68A;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.p-desc{font-size:12.5px;color:#78716C}
+.form-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 0.8fr auto;gap:10px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font-size:12px;font-weight:700;color:#78716C}
+.fld input,.fld select{width:100%;border:1.5px solid #E7E5E4;border-radius:11px;padding:10px 12px;font-size:14px;font-family:inherit;color:#292524;background:#FFFDF7;outline:none}
+.fld input:focus,.fld select:focus{border-color:#D97706}
+.fld input::placeholder{color:#A8A29E}
+.add-note{font-size:12.5px;color:#78716C;margin-top:10px}
+.rcard{display:flex;gap:0;border:1.5px solid #FDE68A;border-radius:16px;overflow:hidden;margin-bottom:12px;background:#FFFDF5;box-shadow:0 4px 14px rgba(120,53,15,.06)}
+.rcard:last-child{margin-bottom:0}
+.spine{width:12px;flex:0 0 auto}
+.b-main{flex:1;min-width:0;padding:13px 15px 14px}
+.b-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.b-title{font-size:16px;font-weight:800;color:#292524}
+.b-cat{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#FEF3C7;color:#92400E;margin-left:auto}
+.b-sub{font-size:12.5px;color:#78716C;margin-top:2px}
+.b-prog{display:flex;align-items:center;gap:10px;margin-top:8px}
+.b-bar{flex:1;height:10px;border-radius:999px;background:#F1F0EC;overflow:hidden}
+.b-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#B45309,#FBBF24)}
+.b-prog span{font-size:12.5px;font-weight:800;color:#78350F;white-space:nowrap}
+.r-pace{font-size:12.5px;color:#92400E;font-weight:600;margin-top:6px}
+.r-ops{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pg-inp{width:78px;border:1.5px solid #FCD34D;border-radius:10px;padding:7px 9px;font-size:13px;font-weight:800;text-align:center;color:#78350F;background:#fff;outline:none;font-family:inherit}
+.pg-inp:focus{border-color:#B45309}
+.pg-lab{font-size:12px;color:#78716C;font-weight:600}
+.ob{border:1.5px solid #FDE68A;background:#fff;color:#78350F;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.ob-main{background:#78350F;color:#fff;border-color:#78350F}
+.ob-del{color:#B91C1C;border-color:#FECACA}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1.5px solid #FDE68A;background:#fff;color:#92400E;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.tab.on{background:#78350F;color:#FDE68A;border-color:#78350F}
+.list-count{font-size:12.5px;color:#78716C;font-weight:600}
+.book{display:flex;align-items:stretch;gap:0;border:1.5px solid #F1F0EC;border-radius:14px;overflow:hidden;margin-bottom:10px;background:#FFFDF7}
+.book:last-child{margin-bottom:0}
+.book[data-status="reading"]{border-color:#FCD34D;background:#FFFCEB}
+.book[data-status="done"]{background:#FAFAF7}
+.bk-spine{width:10px;flex:0 0 auto}
+.bk-main{flex:1;min-width:0;padding:11px 14px}
+.bk-line1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bk-line1 b{font-size:15px;color:#292524}
+.bk-tag{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px}
+.bk-tag.st-want{background:#FEF3C7;color:#92400E}
+.bk-tag.st-reading{background:#78350F;color:#FDE68A}
+.bk-tag.st-done{background:#D1FAE5;color:#065F46}
+.bk-tag.st-paused{background:#E7E5E4;color:#57534E}
+.bk-cat{font-size:11.5px;color:#78716C;font-weight:600}
+.bk-sub{font-size:12.5px;color:#78716C;margin-top:2px}
+.bk-prog{display:flex;align-items:center;gap:10px;margin-top:6px}
+.bk-prog span{font-size:12px;color:#78716C;font-weight:700;white-space:nowrap}
+.bk-ops{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 12px 10px 0;flex:0 0 auto}
+.bk-ops .ob{padding:6px 11px;font-size:12.5px}
+.catrow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.catrow:last-child{margin-bottom:0}
+.cat-ico{font-size:18px;flex:0 0 auto;width:24px;text-align:center}
+.cat-name{font-size:13.5px;font-weight:800;color:#292524;width:78px;flex:0 0 auto}
+.cat-bar{flex:1;height:12px;border-radius:999px;background:#F5F5F4;overflow:hidden}
+.cat-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#D97706,#FBBF24)}
+.cat-val{font-size:12.5px;font-weight:700;color:#78350F;width:104px;text-align:right;flex:0 0 auto}
+.empty{border:1.5px dashed #FDE68A;border-radius:14px;padding:20px;text-align:center;color:#A8A29E;font-size:13.5px;background:#FFFDF7}
+textarea{width:100%;min-height:220px;border:1.5px solid #E7E5E4;border-radius:14px;padding:13px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.7;color:#44403C;background:#FFFDF7;resize:vertical;outline:none}
+textarea:focus{border-color:#D97706}
+.op-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.op-note{font-size:12.5px;color:#78716C;margin-top:9px}
+footer{text-align:center;font-size:12.5px;color:#78716C;padding:14px 0 4px;line-height:1.9}
+footer b{color:#78350F}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,14px);background:#451A03;color:#FEF3C7;padding:11px 20px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;z-index:99;box-shadow:0 10px 26px rgba(69,26,3,.35);max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){
+.hero{grid-template-columns:minmax(0,1fr)}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.form-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hbig{font-size:38px}
+.bk-ops{flex-direction:row;flex-wrap:wrap;padding:0 12px 11px}
+.book{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">📚</div>
+      <div>
+        <h1>阅读书单进度工作台</h1>
+        <p class="sub">登记想读、在读、读完的书 · 页码进度一填就知道还要读几天 · 本页由豆包工作制作</p>
+      </div>
+    </div>
+    <div class="acts">
+      <button type="button" id="btnDemo" class="btn amber" onclick="fillDemo()">填充示例数据</button>
+      <button type="button" id="btnReset" class="btn ghost2" onclick="resetAll()">重置</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hcard hmain">
+      <span class="tag" id="heroTag">年度阅读看板 · 实时统计</span>
+      <div class="hbig" id="heroBig">待登记</div>
+      <div class="hsub" id="heroSub">把在读、想读、已读完的书登记进来，进度一目了然</div>
+      <div class="pbar"><i id="pFill"></i></div>
+      <div class="pmeta"><span id="pMetaL">读完率 0%</span><span id="pMetaR">已读完 0 / 0 本</span></div>
+      <div class="hnote" id="heroNote">书单只保存在当前浏览器本地，随时可以导出年度阅读报告。</div>
+    </div>
+    <div class="hcard hside">
+      <div class="stag">累计已读页数 · 实时更新</div>
+      <div class="sbig" id="sideBig">0</div>
+      <div class="sname" id="sideName">累计已读页数 · 含在读进度</div>
+      <div class="sfoot" id="sideFoot">登记第一本书后开始统计</div>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi" id="kDoneCard">
+      <div class="k-label">读完本数</div>
+      <div class="k-val" id="kDone">0 本</div>
+      <div class="k-sub" id="kDoneS">读完书合计 0 页</div>
+    </div>
+    <div class="kpi" id="kReadingCard">
+      <div class="k-label">在读本数</div>
+      <div class="k-val" id="kReading">0 本</div>
+      <div class="k-sub" id="kReadingS">还没有在读的书</div>
+    </div>
+    <div class="kpi" id="kPagesCard">
+      <div class="k-label">累计已读页数</div>
+      <div class="k-val" id="kPages">0 页</div>
+      <div class="k-sub" id="kPagesS">读完书页数 + 在读已读页数</div>
+    </div>
+    <div class="kpi" id="kTopCard">
+      <div class="k-label">最常读分类</div>
+      <div class="k-val" id="kTop">—</div>
+      <div class="k-sub" id="kTopS">登记书籍后自动统计</div>
+    </div>
+  </section>
+
+  <div class="hint info" id="hintBox">书单还是空的：先把最近想读或正在读的那一本登记进来。</div>
+
+  <section class="panel">
+    <div class="p-head">
+      <div class="p-title"><span class="p-no">1</span>登记新书</div>
+      <div class="p-desc">书名、作者、分类、总页数必填，加入后默认是「想读」</div>
+    </div>
+    <div class="form-grid">
+      <div class="fld">
+        <label for="fTitle">书名</label>
+        <input id="fTitle" type="text" maxlength="40" placeholder="例如：置身事内" oninput="onForm('title', this.value)">
+      </div>
+      <div class="fld">
+        <label for="fAuthor">作者</label>
+        <input id="fAuthor" type="text" maxlength="24" placeholder="例如：兰小欢" oninput="onForm('author', this.value)">
+      </div>
+      <div class="fld">
+        <label for="fCat">分类</label>
+        <select id="fCat" onchange="onForm('cat', this.value)">
+          <option value="lit">文学小说</option>
+          <option value="biz">商业财经</option>
+          <option value="psy">心理成长</option>
+          <option value="his">历史人文</option>
+          <option value="tech">科技效率</option>
+          <option value="other">其他</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label for="fPages">总页数</label>
+        <input id="fPages" type="text" inputmode="numeric" maxlength="4" placeholder="页数" oninput="onForm('pages', this.value)">
+      </div>
+      <button type="button" class="btn" id="btnAdd" onclick="addBook()">加入书单</button>
+    </div>
+    <p class="add-note">小提示：总页数可以看书末最后一页的页码；加入后再点「开始读」就会进入在读清单。</p>
+  </section>
+
+  <section class="panel">
+    <div class="p-head">
+      <div class="p-title"><span class="p-no">2</span>在读清单</div>
+      <span class="list-count" id="readingCount">在读 0 本</span>
+    </div>
+    <div id="readingBox"></div>
+  </section>
+
+  <section class="panel">
+    <div class="p-head">
+      <div class="p-title"><span class="p-no">3</span>全部书单</div>
+      <span class="list-count" id="listCount">共 0 本</span>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab on" id="ft_all" onclick="setFilter('all')">全部</button>
+      <button type="button" class="tab" id="ft_want" onclick="setFilter('want')">想读</button>
+      <button type="button" class="tab" id="ft_reading" onclick="setFilter('reading')">在读</button>
+      <button type="button" class="tab" id="ft_done" onclick="setFilter('done')">读完</button>
+      <button type="button" class="tab" id="ft_paused" onclick="setFilter('paused')">搁置</button>
+    </div>
+    <div id="bookList"></div>
+  </section>
+
+  <section class="panel">
+    <div class="p-head">
+      <div class="p-title"><span class="p-no">4</span>分类占比</div>
+      <div class="p-desc">按书单里的本数统计，看看今年读得偏哪一类</div>
+    </div>
+    <div id="catBox"></div>
+  </section>
+
+  <section class="panel">
+    <div class="p-head">
+      <div class="p-title"><span class="p-no">5</span>导出年度阅读报告</div>
+      <div class="p-desc">复制或下载 txt，年底回看今年读了什么</div>
+    </div>
+    <textarea id="exportTxt" readonly></textarea>
+    <div class="op-row">
+      <button type="button" class="btn" id="btnCopy" onclick="copyReport()">复制报告</button>
+      <button type="button" class="btn amber" id="btnDownload" onclick="downloadReport()">下载 .txt</button>
+    </div>
+    <p class="op-note">报告内容包含：年度总览、书单明细（含进度与预计读完天数）、分类占比和三条阅读小提示；数据只保存在当前浏览器本地。</p>
+  </section>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    预计读完天数按登记开始日期到今天的平均阅读速度估算，仅供参考；书单数据只存在当前浏览器。
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var LS_KEY = 'w155_yuedu_shudan_jindu_gongzuotai_v1';
+var CATS = [
+  {key:'lit', label:'文学小说', icon:'📖', color:'#B45309'},
+  {key:'biz', label:'商业财经', icon:'💼', color:'#78350F'},
+  {key:'psy', label:'心理成长', icon:'🌱', color:'#4D7C0F'},
+  {key:'his', label:'历史人文', icon:'🏛', color:'#1D4ED8'},
+  {key:'tech', label:'科技效率', icon:'⚙️', color:'#6D28D9'},
+  {key:'other', label:'其他', icon:'📚', color:'#57534E'}
+];
+var CAT_MAP = {};
+CATS.forEach(function(c){ CAT_MAP[c.key] = c; });
+var STATUS = [
+  {key:'want', label:'想读'},
+  {key:'reading', label:'在读'},
+  {key:'done', label:'读完'},
+  {key:'paused', label:'搁置'}
+];
+var ST_MAP = {};
+STATUS.forEach(function(s){ ST_MAP[s.key] = s; });
+var FILTER = 'all';
+var ST = null;
+
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function isDateStr(s){
+  if(typeof s !== 'string') return false;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  var p = s.split('-');
+  var y = parseInt(p[0], 10), m = parseInt(p[1], 10), dd = parseInt(p[2], 10);
+  var d = new Date(y, m - 1, dd);
+  return d.getFullYear() === y && d.getMonth() === m - 1 && d.getDate() === dd;
+}
+function dateNum(s){
+  var p = s.split('-');
+  return Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+}
+function shiftDate(s, delta){
+  var p = s.split('-');
+  var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10) + delta);
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function daysBetween(a, b){
+  return Math.round((dateNum(b) - dateNum(a)) / 86400000);
+}
+function mdText(s){
+  if(!isDateStr(s)) return '';
+  var p = s.split('-');
+  return p[1] + '-' + p[2];
+}
+function str(v){ return v == null ? '' : String(v); }
+function cleanDigits(s){ return str(s).replace(/[^\d]/g, ''); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+var _toastTimer = null;
+function toast(msg){
+  var t = document.getElementById('toast');
+  if(!t) return;
+  t.textContent = String(msg == null ? '' : msg);
+  t.className = 'toast show';
+  if(_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(function(){ t.className = 'toast'; }, 2600);
+}
+function emptyForm(){
+  return {title: '', author: '', cat: 'lit', pages: ''};
+}
+function normalizeBook(b){
+  if(!b || typeof b !== 'object') return null;
+  var id = (typeof b.id === 'string' && /^b\d+$/.test(b.id)) ? b.id : '';
+  if(!id) return null;
+  var pages = parseInt(b.pages, 10);
+  if(isNaN(pages) || pages < 1) pages = 1;
+  if(pages > 5000) pages = 5000;
+  var cur = parseInt(b.cur, 10);
+  if(isNaN(cur) || cur < 0) cur = 0;
+  if(cur > pages) cur = pages;
+  var status = (b.status === 'reading' || b.status === 'done' || b.status === 'paused' || b.status === 'want') ? b.status : 'want';
+  if(status === 'done') cur = pages;
+  return {
+    id: id,
+    title: str(b.title).trim().slice(0, 40) || '未命名',
+    author: str(b.author).trim().slice(0, 24) || '佚名',
+    cat: CAT_MAP[b.cat] ? b.cat : 'other',
+    pages: pages,
+    cur: cur,
+    status: status,
+    startDate: isDateStr(b.startDate) ? b.startDate : '',
+    finishDate: isDateStr(b.finishDate) ? b.finishDate : '',
+    added: isDateStr(b.added) ? b.added : todayStr()
+  };
+}
+function normalizeState(raw){
+  var st = {books: [], nextId: 1, form: emptyForm()};
+  if(!raw || typeof raw !== 'object') return st;
+  var maxN = 0, seen = {};
+  if(Array.isArray(raw.books)){
+    raw.books.slice(0, 500).forEach(function(b){
+      var nb = normalizeBook(b);
+      if(!nb || seen[nb.id]) return;
+      seen[nb.id] = 1;
+      var n = parseInt(nb.id.slice(1), 10);
+      if(n > maxN) maxN = n;
+      st.books.push(nb);
+    });
+  }
+  var nid = parseInt(raw.nextId, 10);
+  if(isNaN(nid) || nid <= maxN) nid = maxN + 1;
+  st.nextId = nid;
+  if(raw.form && typeof raw.form === 'object'){
+    st.form.title = str(raw.form.title).slice(0, 60);
+    st.form.author = str(raw.form.author).slice(0, 40);
+    st.form.cat = CAT_MAP[raw.form.cat] ? raw.form.cat : 'lit';
+    st.form.pages = cleanDigits(raw.form.pages).slice(0, 4);
+  }
+  return st;
+}
+function load(){
+  try{
+    var s = localStorage.getItem(LS_KEY);
+    if(!s) return null;
+    return normalizeState(JSON.parse(s));
+  }catch(e){ return null; }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+function findBook(id){
+  for(var i = 0; i < ST.books.length; i++){
+    if(ST.books[i].id === id) return ST.books[i];
+  }
+  return null;
+}
+function bookPct(b){
+  if(b.pages <= 0) return 0;
+  var p = Math.round(b.cur / b.pages * 100);
+  if(p > 100) p = 100;
+  if(p < 0) p = 0;
+  return p;
+}
+function paceInfo(b){
+  if(b.status !== 'reading') return '';
+  if(b.cur <= 0) return '记录当前页码后就能按速度估算还要读几天';
+  var sd = isDateStr(b.startDate) ? b.startDate : todayStr();
+  var elapsed = daysBetween(sd, todayStr()) + 1;
+  if(elapsed < 1) elapsed = 1;
+  var rate = b.cur / elapsed;
+  var remain = b.pages - b.cur;
+  if(remain <= 0) return '已经读到最后一页了';
+  var days = Math.ceil(remain / rate);
+  return '📈 按当前速度（约 ' + rate.toFixed(1) + ' 页/天）还需约 ' + days + ' 天';
+}
+function compute(){
+  var books = ST.books;
+  var total = books.length;
+  var finishedN = 0, readingN = 0, wantN = 0, pausedN = 0;
+  var pagesDone = 0, pagesRead = 0;
+  var catCount = {}, pctSum = 0;
+  CATS.forEach(function(c){ catCount[c.key] = 0; });
+  books.forEach(function(b){
+    catCount[b.cat]++;
+    pagesRead += b.cur;
+    if(b.status === 'done'){ finishedN++; pagesDone += b.pages; }
+    else if(b.status === 'reading'){ readingN++; pctSum += b.cur / b.pages; }
+    else if(b.status === 'want') wantN++;
+    else if(b.status === 'paused') pausedN++;
+  });
+  var readRate = total > 0 ? Math.round(finishedN / total * 100) : 0;
+  var avgReadingPct = readingN > 0 ? Math.round(pctSum / readingN * 100) : 0;
+  var topCat = null, topN = 0;
+  CATS.forEach(function(c){
+    if(catCount[c.key] > topN){ topN = catCount[c.key]; topCat = c; }
+  });
+  var cats = CATS.map(function(c){
+    return {key: c.key, label: c.label, icon: c.icon, color: c.color, n: catCount[c.key], pct: total > 0 ? Math.round(catCount[c.key] / total * 100) : 0};
+  });
+  return {total: total, finishedN: finishedN, readingN: readingN, wantN: wantN, pausedN: pausedN,
+    pagesDone: pagesDone, pagesRead: pagesRead, readRate: readRate, avgReadingPct: avgReadingPct,
+    topCat: topCat, topN: topN, cats: cats};
+}
+function hintInfo(s){
+  if(s.total === 0){
+    return {lvl: 'info', text: '书单还是空的：先把最近想读或正在读的那一本登记进来，填上总页数和当前页码，就能看到完成率和预计读完天数。'};
+  }
+  if(s.finishedN === s.total){
+    return {lvl: 'ok', text: '太棒了！书单里的 ' + s.total + ' 本书全部读完，累计已读 ' + s.pagesRead + ' 页。'};
+  }
+  if(s.readingN === 0){
+    if(s.wantN > 0){
+      return {lvl: 'info', text: '目前还没有在读的书：从「想读」里挑一本点「开始读」，就会进入在读清单并开始估算读完天数。'};
+    }
+    return {lvl: 'info', text: '书单里目前只有搁置的书：挑一本点「继续读」，重新拾起来吧。'};
+  }
+  var b = null;
+  for(var i = 0; i < ST.books.length; i++){
+    if(ST.books[i].status === 'reading'){ b = ST.books[i]; break; }
+  }
+  var tail = s.readingN > 1 ? ('，另有 ' + (s.readingN - 1) + ' 本在读。') : '。';
+  if(b.cur <= 0){
+    return {lvl: 'info', text: '刚开始读《' + b.title + '》：已读 0%，在「在读清单」里填一下当前页码，就能估算还要读几天' + tail};
+  }
+  var sd = isDateStr(b.startDate) ? b.startDate : todayStr();
+  var elapsed = daysBetween(sd, todayStr()) + 1;
+  if(elapsed < 1) elapsed = 1;
+  var days = Math.ceil((b.pages - b.cur) / (b.cur / elapsed));
+  return {lvl: s.readRate >= 50 ? 'ok' : 'info', text: '正在读《' + b.title + '》：已读 ' + bookPct(b) + '%（' + b.cur + ' / ' + b.pages + ' 页），按当前速度还需约 ' + days + ' 天' + tail};
+}
+function renderHero(s){
+  var hb = document.getElementById('heroBig');
+  if(s.total === 0) hb.textContent = '待登记';
+  else hb.innerHTML = esc(s.finishedN) + '<small>本已读完</small>';
+  document.getElementById('heroSub').textContent = s.total === 0
+    ? '把在读、想读、已读完的书登记进来，进度一目了然'
+    : ('书单共 ' + s.total + ' 本 · 在读 ' + s.readingN + ' 本 · 想读 ' + s.wantN + ' 本');
+  document.getElementById('pFill').style.width = s.readRate + '%';
+  document.getElementById('pMetaL').textContent = '读完率 ' + s.readRate + '%';
+  document.getElementById('pMetaR').textContent = '已读完 ' + s.finishedN + ' / ' + s.total + ' 本';
+  document.getElementById('heroNote').textContent = hintInfo(s).text;
+  document.getElementById('sideBig').textContent = String(s.pagesRead);
+  document.getElementById('sideName').textContent = '累计已读页数 · 含在读进度';
+  document.getElementById('sideFoot').textContent = s.total === 0 ? '登记第一本书后开始统计' : ('读完书合计 ' + s.pagesDone + ' 页');
+}
+function renderKpi(s){
+  document.getElementById('kDone').textContent = s.finishedN + ' 本';
+  document.getElementById('kDoneS').textContent = '读完书合计 ' + s.pagesDone + ' 页';
+  document.getElementById('kDoneCard').className = 'kpi' + (s.finishedN > 0 ? ' k-ok' : '');
+  document.getElementById('kReading').textContent = s.readingN + ' 本';
+  document.getElementById('kReadingS').textContent = s.readingN > 0 ? ('平均进度 ' + s.avgReadingPct + '%') : '还没有在读的书';
+  document.getElementById('kReadingCard').className = 'kpi' + (s.readingN > 0 ? ' k-ok' : '');
+  document.getElementById('kPages').textContent = s.pagesRead + ' 页';
+  document.getElementById('kPagesS').textContent = '读完书页数 + 在读已读页数';
+  document.getElementById('kTop').textContent = s.topCat ? s.topCat.label : '—';
+  document.getElementById('kTopS').textContent = s.topCat ? ('共 ' + s.topN + ' 本 · 占书单 ' + (s.total > 0 ? Math.round(s.topN / s.total * 100) : 0) + '%') : '登记书籍后自动统计';
+  document.getElementById('kTopCard').className = 'kpi' + (s.topCat ? ' k-ok' : '');
+}
+function renderHint(s){
+  var h = hintInfo(s);
+  var box = document.getElementById('hintBox');
+  box.className = 'hint ' + h.lvl;
+  box.textContent = h.text;
+}
+function readingCardHtml(b){
+  var cat = CAT_MAP[b.cat];
+  var pct = bookPct(b);
+  var h = '';
+  h += '<div class="rcard" id="rcard_' + b.id + '" data-id="' + b.id + '" data-cat="' + b.cat + '">';
+  h += '<span class="spine" style="background:' + cat.color + '"></span>';
+  h += '<div class="b-main">';
+  h += '<div class="b-top"><b class="b-title">《' + esc(b.title) + '》</b><span class="b-cat">' + esc(cat.icon + ' ' + cat.label) + '</span></div>';
+  h += '<div class="b-sub">' + esc(b.author) + ' · 共 ' + b.pages + ' 页 · ' + (isDateStr(b.startDate) ? (mdText(b.startDate) + ' 开始读') : '今天开始读') + '</div>';
+  h += '<div class="b-prog"><div class="b-bar"><i id="rbar_' + b.id + '" style="width:' + pct + '%"></i></div><span id="rprog_' + b.id + '">已读 ' + b.cur + ' / ' + b.pages + ' 页（' + pct + '%）</span></div>';
+  h += '<div class="r-pace" id="rpace_' + b.id + '">' + esc(paceInfo(b)) + '</div>';
+  h += '<div class="r-ops">';
+  h += '<span class="pg-lab">当前页码</span>';
+  h += '<input class="pg-inp" id="rpg_' + b.id + '" type="text" inputmode="numeric" maxlength="4" value="' + b.cur + '" onchange="onPage(\'' + b.id + '\', this.value)" aria-label="当前页码">';
+  h += '<button type="button" class="ob ob-main" id="r10_' + b.id + '" onclick="bumpPage(\'' + b.id + '\',10)">+10 页</button>';
+  h += '<button type="button" class="ob" id="rfin_' + b.id + '" onclick="finishBook(\'' + b.id + '\')">标记读完</button>';
+  h += '<button type="button" class="ob" id="rpause_' + b.id + '" onclick="pauseBook(\'' + b.id + '\')">搁置</button>';
+  h += '</div></div></div>';
+  return h;
+}
+function renderReading(s){
+  var reading = ST.books.filter(function(b){ return b.status === 'reading'; });
+  document.getElementById('readingCount').textContent = '在读 ' + reading.length + ' 本';
+  if(reading.length === 0){
+    document.getElementById('readingBox').innerHTML = '<div class="empty" id="readingEmpty">还没有在读的书：从下方「全部书单」里挑一本点「开始读」，它就会出现在这里。</div>';
+    return;
+  }
+  var h = '';
+  reading.forEach(function(b){ h += readingCardHtml(b); });
+  document.getElementById('readingBox').innerHTML = h;
+}
+function bookOpsHtml(b){
+  var h = '<div class="bk-ops" id="ops_' + b.id + '">';
+  if(b.status === 'want'){
+    h += '<button type="button" class="ob ob-main" id="btnStart_' + b.id + '" onclick="startBook(\'' + b.id + '\')">开始读</button>';
+  } else if(b.status === 'reading'){
+    h += '<button type="button" class="ob ob-main" id="btn10_' + b.id + '" onclick="bumpPage(\'' + b.id + '\',10)">+10 页</button>';
+    h += '<button type="button" class="ob" id="btnFinish_' + b.id + '" onclick="finishBook(\'' + b.id + '\')">读完</button>';
+    h += '<button type="button" class="ob" id="btnPause_' + b.id + '" onclick="pauseBook(\'' + b.id + '\')">搁置</button>';
+  } else if(b.status === 'paused'){
+    h += '<button type="button" class="ob ob-main" id="btnResume_' + b.id + '" onclick="resumeBook(\'' + b.id + '\')">继续读</button>';
+  } else if(b.status === 'done'){
+    h += '<button type="button" class="ob" id="btnReread_' + b.id + '" onclick="rereadBook(\'' + b.id + '\')">重读</button>';
+  }
+  h += '<button type="button" class="ob ob-del" id="btnDel_' + b.id + '" onclick="delBook(\'' + b.id + '\')">删除</button>';
+  h += '</div>';
+  return h;
+}
+function bookHtml(b){
+  var cat = CAT_MAP[b.cat];
+  var pct = bookPct(b);
+  var txt;
+  if(b.status === 'want') txt = '还没开始 · 共 ' + b.pages + ' 页';
+  else if(b.status === 'done') txt = '已读完 · ' + b.pages + ' 页' + (isDateStr(b.finishDate) ? ('（' + mdText(b.finishDate) + '）') : '');
+  else if(b.status === 'paused') txt = '已读 ' + b.cur + ' / ' + b.pages + ' 页（' + pct + '%）· 搁置中';
+  else txt = '已读 ' + b.cur + ' / ' + b.pages + ' 页（' + pct + '%）';
+  var h = '';
+  h += '<div class="book" id="book_' + b.id + '" data-id="' + b.id + '" data-status="' + b.status + '" data-cat="' + b.cat + '">';
+  h += '<span class="bk-spine" style="background:' + cat.color + '"></span>';
+  h += '<div class="bk-main">';
+  h += '<div class="bk-line1"><b>《' + esc(b.title) + '》</b><span class="bk-tag st-' + b.status + '" id="st_' + b.id + '">' + ST_MAP[b.status].label + '</span><span class="bk-cat">' + esc(cat.icon + ' ' + cat.label) + '</span></div>';
+  h += '<div class="bk-sub">' + esc(b.author) + ' · ' + b.pages + ' 页</div>';
+  h += '<div class="bk-prog"><div class="b-bar"><i id="bar_' + b.id + '" style="width:' + pct + '%"></i></div><span id="txt_' + b.id + '">' + esc(txt) + '</span></div>';
+  h += '</div>' + bookOpsHtml(b) + '</div>';
+  return h;
+}
+function renderList(s){
+  var list = ST.books.filter(function(b){ return FILTER === 'all' || b.status === FILTER; });
+  document.getElementById('listCount').textContent = '显示 ' + list.length + ' / ' + s.total + ' 本';
+  ['all', 'want', 'reading', 'done', 'paused'].forEach(function(k){
+    var el = document.getElementById('ft_' + k);
+    if(el) el.className = 'tab' + (FILTER === k ? ' on' : '');
+  });
+  if(list.length === 0){
+    var msg = s.total === 0 ? '书单还是空的：先在上方「登记新书」里加一本，或者点右上角「填充示例数据」看看效果。' : '这个状态下暂时没有书，换个标签看看。';
+    document.getElementById('bookList').innerHTML = '<div class="empty" id="listEmpty">' + esc(msg) + '</div>';
+    return;
+  }
+  var h = '';
+  list.forEach(function(b){ h += bookHtml(b); });
+  document.getElementById('bookList').innerHTML = h;
+}
+function renderCats(s){
+  var h = '';
+  s.cats.forEach(function(c){
+    h += '<div class="catrow" id="catrow_' + c.key + '" data-cat="' + c.key + '" data-n="' + c.n + '">';
+    h += '<span class="cat-ico">' + esc(c.icon) + '</span>';
+    h += '<span class="cat-name">' + esc(c.label) + '</span>';
+    h += '<div class="cat-bar"><i id="catbar_' + c.key + '" style="width:' + c.pct + '%"></i></div>';
+    h += '<span class="cat-val" id="catval_' + c.key + '">' + c.n + ' 本 · ' + c.pct + '%</span>';
+    h += '</div>';
+  });
+  document.getElementById('catBox').innerHTML = h;
+}
+function renderExport(s){
+  document.getElementById('exportTxt').value = buildReport(s);
+}
+function buildReport(s){
+  var t = todayStr();
+  var L = [];
+  L.push('📚 年度阅读书单报告（豆包工作）');
+  L.push('导出日期：' + t + ' ｜ 书单共 ' + s.total + ' 本');
+  L.push('读完 ' + s.finishedN + ' 本 ｜ 在读 ' + s.readingN + ' 本 ｜ 想读 ' + s.wantN + ' 本 ｜ 搁置 ' + s.pausedN + ' 本');
+  L.push('累计已读 ' + s.pagesRead + ' 页 ｜ 读完书页数 ' + s.pagesDone + ' 页 ｜ 读完率 ' + s.readRate + '%');
+  if(s.total === 0){
+    L.push('');
+    L.push('（书单还是空的，先登记一本正在读的书吧）');
+  } else {
+    L.push('');
+    L.push('【书单明细】');
+    ST.books.forEach(function(b, i){
+      var line = (i + 1) + '. [' + ST_MAP[b.status].label + '] 《' + b.title + '》 ' + b.author + ' · ' + CAT_MAP[b.cat].label + ' · ' + b.cur + ' / ' + b.pages + ' 页（' + bookPct(b) + '%）';
+      if(b.status === 'done' && isDateStr(b.finishDate)) line += ' · ' + mdText(b.finishDate) + ' 读完';
+      else if(b.status === 'reading'){
+        if(b.cur > 0){
+          var sd = isDateStr(b.startDate) ? b.startDate : t;
+          var elapsed = daysBetween(sd, t) + 1;
+          if(elapsed < 1) elapsed = 1;
+          line += ' · 按当前速度约需 ' + Math.ceil((b.pages - b.cur) / (b.cur / elapsed)) + ' 天';
+        } else {
+          line += ' · 刚开始读，记录页码后估算天数';
+        }
+      } else if(b.status === 'paused') line += ' · 搁置中';
+      L.push(line);
+    });
+    L.push('');
+    L.push('【分类占比】');
+    s.cats.forEach(function(c){
+      L.push('- ' + c.label + '：' + c.n + ' 本（' + c.pct + '%）');
+    });
+  }
+  L.push('');
+  L.push('【小提示】');
+  L.push('- 每天固定 20 分钟读 15–20 页，一个月大约能读完 1–2 本书。');
+  L.push('- 在读不超过 3 本，读完一本再开新书，完成率会更高。');
+  L.push('- 搁置超过半个月的书，可以随便翻到一页先读 5 分钟，往往就能重新接上。');
+  L.push('');
+  L.push('—— 本页由 豆包工作 制作 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function renderAll(){
+  var s = compute();
+  renderHero(s);
+  renderKpi(s);
+  renderHint(s);
+  renderReading(s);
+  renderList(s);
+  renderCats(s);
+  renderExport(s);
+}
+function syncForm(){
+  var ft = document.getElementById('fTitle');
+  var fa = document.getElementById('fAuthor');
+  var fc = document.getElementById('fCat');
+  var fp = document.getElementById('fPages');
+  if(ft) ft.value = ST.form.title;
+  if(fa) fa.value = ST.form.author;
+  if(fc) fc.value = ST.form.cat;
+  if(fp) fp.value = ST.form.pages;
+}
+function onForm(key, val){
+  if(key === 'title') ST.form.title = str(val).slice(0, 60);
+  else if(key === 'author') ST.form.author = str(val).slice(0, 40);
+  else if(key === 'cat') ST.form.cat = CAT_MAP[val] ? val : 'lit';
+  else if(key === 'pages') ST.form.pages = cleanDigits(val).slice(0, 4);
+  save();
+}
+function addBook(){
+  var title = str(ST.form.title).trim();
+  if(!title){
+    toast('请先填写书名');
+    var ft = document.getElementById('fTitle');
+    if(ft) ft.focus();
+    return;
+  }
+  if(title.length > 40){
+    ST.form.title = title.slice(0, 40);
+    syncForm(); save();
+    toast('书名太长了，最多 40 个字');
+    return;
+  }
+  var author = str(ST.form.author).trim();
+  if(author.length > 24){
+    ST.form.author = author.slice(0, 24);
+    syncForm(); save();
+    toast('作者名太长了，最多 24 个字');
+    return;
+  }
+  if(!author) author = '佚名';
+  var pagesRaw = str(ST.form.pages).trim();
+  if(!pagesRaw){
+    toast('请填写总页数');
+    var fp = document.getElementById('fPages');
+    if(fp) fp.focus();
+    return;
+  }
+  if(!/^\d+$/.test(pagesRaw)){
+    ST.form.pages = cleanDigits(pagesRaw).slice(0, 4);
+    syncForm(); save();
+    toast('总页数只能填整数');
+    return;
+  }
+  var pages = parseInt(pagesRaw, 10);
+  if(isNaN(pages) || pages < 1 || pages > 5000){
+    ST.form.pages = '';
+    syncForm(); save();
+    toast('总页数请填 1–5000 之间的整数');
+    return;
+  }
+  var dup = null;
+  ST.books.forEach(function(b){ if(b.title === title) dup = b; });
+  if(dup){
+    toast('书单里已经有《' + title + '》了');
+    return;
+  }
+  var cat = CAT_MAP[ST.form.cat] ? ST.form.cat : 'lit';
+  var b = {id: 'b' + ST.nextId, title: title, author: author, cat: cat, pages: pages, cur: 0, status: 'want', startDate: '', finishDate: '', added: todayStr()};
+  ST.nextId++;
+  ST.books.push(b);
+  ST.form.title = '';
+  ST.form.author = '';
+  ST.form.pages = '';
+  save();
+  syncForm();
+  renderAll();
+  toast('已加入书单：《' + title + '》 · 共 ' + pages + ' 页');
+}
+function startBook(id){
+  var b = findBook(id);
+  if(!b){ toast('未找到这本书'); return; }
+  if(b.status === 'reading'){ toast('《' + b.title + '》已经在读了'); return; }
+  b.status = 'reading';
+  if(!isDateStr(b.startDate)) b.startDate = todayStr();
+  b.finishDate = '';
+  save();
+  renderAll();
+  toast('开始读《' + b.title + '》：已读 ' + b.cur + ' / ' + b.pages + ' 页');
+}
+function bumpPage(id, delta){
+  var b = findBook(id);
+  if(!b){ toast('未找到这本书'); return; }
+  if(b.status !== 'reading'){ toast('《' + b.title + '》现在不是在读状态'); return; }
+  var d = parseInt(delta, 10);
+  if(isNaN(d) || d === 0) d = 10;
+  var nv = b.cur + d;
+  if(nv < 0) nv = 0;
+  if(nv >= b.pages){
+    b.cur = b.pages;
+    b.status = 'done';
+    b.finishDate = todayStr();
+    save();
+    renderAll();
+    var s = compute();
+    toast('🎉 读完《' + b.title + '》！累计读完 ' + s.finishedN + ' 本');
+    return;
+  }
+  b.cur = nv;
+  save();
+  renderAll();
+  toast('已更新《' + b.title + '》：' + b.cur + ' / ' + b.pages + ' 页（' + bookPct(b) + '%）');
+}
+function onPage(id, val){
+  var b = findBook(id);
+  if(!b){ toast('未找到这本书'); return; }
+  var inp = document.getElementById('rpg_' + id);
+  var sVal = str(val).trim();
+  if(!/^\d+$/.test(sVal)){
+    if(inp) inp.value = String(b.cur);
+    toast('页码只能填整数数字');
+    return;
+  }
+  var n = parseInt(sVal, 10);
+  if(n > b.pages){
+    n = b.pages;
+    if(inp) inp.value = String(n);
+    b.cur = n;
+    b.status = 'done';
+    b.finishDate = todayStr();
+    save();
+    renderAll();
+    var s0 = compute();
+    toast('页码超过总页数，已按读完处理：累计读完 ' + s0.finishedN + ' 本');
+    return;
+  }
+  b.cur = n;
+  if(b.cur >= b.pages){
+    b.status = 'done';
+    b.finishDate = todayStr();
+    save();
+    renderAll();
+    var s = compute();
+    toast('🎉 读完《' + b.title + '》！累计读完 ' + s.finishedN + ' 本');
+    return;
+  }
+  save();
+  renderAll();
+  toast('已更新《' + b.title + '》进度：' + b.cur + ' / ' + b.pages + ' 页（' + bookPct(b) + '%）');
+}
+function finishBook(id){
+  var b = findBook(id);
+  if(!b){ toast('未找到这本书'); return; }
+  if(b.status === 'done'){ toast('《' + b.title + '》已经标记为读完了'); return; }
+  b.cur = b.pages;
+  b.status = 'done';
+  b.finishDate = todayStr();
+  if(!isDateStr(b.startDate)) b.startDate = todayStr();
+  save();
+  renderAll();
+  var s = compute();
+  toast('🎉 标记读完：《' + b.title + '》 · 累计读完 ' + s.finishedN + ' 本');
+}
+function pauseBook(id){
+  var b = findBook(id);
+  if(!b){ toast('未找到这本书'); return; }
+  if(b.status !== 'reading'){ toast('只有「在读」的书才能搁置'); return; }
+  b.status = 'paused';
+  save();
+  renderAll();
+  toast('已搁置《' + b.title + '》，想读的时候随时点「继续读」');
+}
+function resumeBook(id){
+  var b = findBook(id);
+  if(!b){ toast('未找到这本书'); return; }
+  if(b.status !== 'paused'){ toast('这本书现在不是搁置状态'); return; }
+  b.status = 'reading';
+  if(!isDateStr(b.startDate)) b.startDate = todayStr();
+  save();
+  renderAll();
+  toast('继续读《' + b.title + '》：已读 ' + b.cur + ' / ' + b.pages + ' 页');
+}
+function rereadBook(id){
+  var b = findBook(id);
+  if(!b){ toast('未找到这本书'); return; }
+  if(b.status !== 'done'){ toast('只有「读完」的书才能重读'); return; }
+  b.status = 'reading';
+  b.cur = 0;
+  b.startDate = todayStr();
+  b.finishDate = '';
+  save();
+  renderAll();
+  toast('重新开始读《' + b.title + '》：进度已清零');
+}
+function delBook(id){
+  var b = findBook(id);
+  if(!b){ toast('未找到这本书'); return; }
+  var title = b.title;
+  ST.books = ST.books.filter(function(x){ return x.id !== id; });
+  save();
+  renderAll();
+  toast('已删除《' + title + '》');
+}
+function setFilter(f){
+  var ok = (f === 'all' || f === 'want' || f === 'reading' || f === 'done' || f === 'paused');
+  FILTER = ok ? f : 'all';
+  renderList(compute());
+}
+function fillDemo(){
+  var t = todayStr();
+  ST.books = [
+    {id:'b1', title:'置身事内', author:'兰小欢', cat:'biz', pages:320, cur:320, status:'done', startDate:shiftDate(t,-38), finishDate:shiftDate(t,-20), added:shiftDate(t,-40)},
+    {id:'b2', title:'被讨厌的勇气', author:'岸见一郎', cat:'psy', pages:240, cur:240, status:'done', startDate:shiftDate(t,-45), finishDate:shiftDate(t,-33), added:shiftDate(t,-46)},
+    {id:'b3', title:'额尔古纳河右岸', author:'迟子建', cat:'lit', pages:320, cur:148, status:'reading', startDate:shiftDate(t,-9), finishDate:'', added:shiftDate(t,-12)},
+    {id:'b4', title:'原则', author:'瑞·达利欧', cat:'biz', pages:560, cur:96, status:'reading', startDate:shiftDate(t,-11), finishDate:'', added:shiftDate(t,-15)},
+    {id:'b5', title:'人类简史', author:'尤瓦尔·赫拉利', cat:'his', pages:440, cur:0, status:'want', startDate:'', finishDate:'', added:shiftDate(t,-6)},
+    {id:'b6', title:'深度工作', author:'卡尔·纽波特', cat:'tech', pages:280, cur:210, status:'paused', startDate:shiftDate(t,-40), finishDate:'', added:shiftDate(t,-41)},
+    {id:'b7', title:'穷查理宝典', author:'查理·芒格', cat:'biz', pages:480, cur:0, status:'want', startDate:'', finishDate:'', added:shiftDate(t,-3)}
+  ];
+  ST.nextId = 8;
+  ST.form = emptyForm();
+  FILTER = 'all';
+  save();
+  syncForm();
+  renderAll();
+  var s = compute();
+  toast('已填充示例数据：' + s.total + ' 本书 · 读完 ' + s.finishedN + ' 本 · 在读 ' + s.readingN + ' 本 · 累计已读 ' + s.pagesRead + ' 页');
+}
+function resetAll(){
+  ST = normalizeState(null);
+  FILTER = 'all';
+  save();
+  syncForm();
+  renderAll();
+  toast('已重置为初始状态');
+}
+function copyText(txt, cb){
+  var settled = false;
+  function done(ok){
+    if(settled) return;
+    settled = true;
+    if(cb) cb(ok);
+  }
+  function fallback(){
+    if(settled) return;
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', 'readonly');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try{ ta.setSelectionRange(0, ta.value.length); }catch(e){}
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e2){ ok = false; }
+      document.body.removeChild(ta);
+      done(!!ok);
+    }catch(e3){ done(false); }
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      var p = navigator.clipboard.writeText(txt);
+      if(p && p.then){
+        p.then(function(){ done(true); }, function(){ fallback(); });
+        setTimeout(function(){ fallback(); }, 600);
+        return;
+      }
+    }
+  }catch(e){}
+  fallback();
+}
+function copyReport(){
+  var txt = document.getElementById('exportTxt').value || '';
+  if(!txt){ toast('暂无可复制的报告'); return; }
+  copyText(txt, function(ok){
+    if(ok) toast('已复制年度阅读报告到剪贴板');
+    else toast('复制失败，请手动全选文本框内容复制');
+  });
+}
+function downloadReport(){
+  var txt = document.getElementById('exportTxt').value || '';
+  if(!txt){ toast('暂无可下载的报告'); return; }
+  try{
+    var name = '年度阅读报告_' + todayStr() + '.txt';
+    var blob = new Blob([txt], {type: 'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1200);
+    toast('已开始下载：' + name);
+  }catch(e){
+    toast('下载失败，请改用「复制报告」');
+  }
+}
+function init(){
+  ST = load();
+  if(!ST) ST = normalizeState(null);
+  ST = normalizeState(ST);
+  syncForm();
+  save();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
