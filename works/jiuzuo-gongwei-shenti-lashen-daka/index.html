@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工位拉伸打卡表 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#F3FCE0;color:#1F2937;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:22px 16px 40px;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#5B21B6,#7C3AED);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto;box-shadow:0 6px 16px rgba(91,33,182,.28)}
+.brand h1{font-size:21px;font-weight:800;letter-spacing:.3px;color:#2E1065}
+.brand .sub{font-size:12.5px;color:#6B7280;margin-top:2px}
+.acts{display:flex;gap:8px;flex:0 0 auto}
+.btn{border:0;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:700;border-radius:11px;padding:10px 16px;background:#5B21B6;color:#fff;box-shadow:0 4px 12px rgba(91,33,182,.25)}
+.btn.ghost{background:#FDE047;color:#422006;box-shadow:0 4px 12px rgba(250,204,21,.35)}
+.btn.ghost2{background:#fff;color:#5B21B6;border:1.5px solid #DDD6FE;box-shadow:none}
+.btn:active{transform:translateY(1px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.hcard{border-radius:22px;padding:22px 24px;position:relative;overflow:hidden}
+.hmain{background:linear-gradient(135deg,#ECFCCB 0%,#D9F99D 55%,#BEF264 100%);border:1.5px solid #A3E635}
+.hmain:after{content:"🧘";position:absolute;right:18px;bottom:-12px;font-size:96px;opacity:.16}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#3F6212;background:rgba(255,255,255,.72);border-radius:999px;padding:4px 12px;margin-bottom:10px}
+.hbig{font-size:46px;font-weight:900;color:#1A2E05;letter-spacing:-.5px;line-height:1.15}
+.hbig small{font-size:19px;font-weight:700;color:#3F6212;margin-left:6px}
+.hsub{font-size:14px;color:#365314;margin-top:6px;font-weight:600}
+.pbar{height:12px;border-radius:999px;background:rgba(255,255,255,.75);margin-top:16px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#5B21B6,#8B5CF6)}
+.pmeta{display:flex;justify-content:space-between;font-size:12.5px;color:#3F6212;margin-top:6px;font-weight:700}
+.hnote{margin-top:14px;font-size:13.5px;color:#1A2E05;background:rgba(255,255,255,.72);border-radius:12px;padding:10px 13px;line-height:1.6}
+.hside{background:linear-gradient(150deg,#5B21B6 0%,#4C1D95 100%);color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 26px rgba(76,29,149,.25)}
+.stag{font-size:12px;color:#DDD6FE;font-weight:700;letter-spacing:.4px}
+.sbig{font-size:52px;font-weight:900;line-height:1.1;margin-top:8px;color:#FEF08A}
+.sname{font-size:13.5px;color:#EDE9FE;margin-top:4px;font-weight:600}
+.sfoot{margin-top:18px;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 13px;font-size:13px;color:#F5F3FF;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:#fff;border:1.5px solid #E5F5C4;border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px rgba(63,98,18,.06)}
+.kpi.k-ok{background:#F7FEE7;border-color:#BEF264}
+.kpi.k-warn{background:#FFFBEB;border-color:#FDE68A}
+.kpi.k-red{background:#FEF2F2;border-color:#FECACA}
+.k-lab{font-size:12px;color:#6B7280;font-weight:700}
+.k-val{font-size:26px;font-weight:900;color:#2E1065;margin-top:2px;line-height:1.25}
+.k-sub{font-size:12px;color:#6B7280;margin-top:3px}
+.hint{border-radius:14px;padding:12px 16px;font-size:13.5px;font-weight:600;margin-bottom:16px;border:1.5px solid #A3E635;background:#ECFCCB;color:#365314}
+.hint.ok{background:#ECFDF5;border-color:#6EE7B7;color:#065F46}
+.hint.warn{background:#FEF2F2;border-color:#FCA5A5;color:#991B1B}
+.hint.info{background:#F5F3FF;border-color:#DDD6FE;color:#4C1D95}
+.panel{background:#fff;border:1.5px solid #E9F5D0;border-radius:20px;padding:18px 20px 20px;margin-bottom:14px;box-shadow:0 6px 20px rgba(63,98,18,.06)}
+.p-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.p-title{display:flex;align-items:center;gap:9px;font-size:16.5px;font-weight:800;color:#2E1065}
+.p-no{width:24px;height:24px;border-radius:8px;background:#5B21B6;color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.p-desc{font-size:12.5px;color:#6B7280}
+.slot{margin-bottom:16px}
+.slot:last-child{margin-bottom:0}
+.slot-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;padding:9px 13px;border-radius:13px;background:#F7FEE7;border:1px dashed #BEF264}
+.slot[data-slot="pm"] .slot-head{background:#FFFBEB;border-color:#FDE68A}
+.slot[data-slot="eod"] .slot-head{background:#F5F3FF;border-color:#DDD6FE}
+.s-ico{font-size:20px}
+.s-ttl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.s-ttl b{font-size:15px;color:#2E1065}
+.s-time{font-size:12.5px;color:#6B7280;font-weight:600}
+.s-desc{font-size:12.5px;color:#6B7280;margin-left:auto}
+.slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.acard{border:1.5px solid #E5E7EB;border-radius:16px;padding:13px 14px;background:#FCFCFD;display:flex;flex-direction:column;gap:5px}
+.acard[data-done="1"]{background:linear-gradient(160deg,#F7FEE7,#ECFCCB);border-color:#84CC16;box-shadow:0 5px 14px rgba(101,163,13,.16)}
+.a-top{display:flex;align-items:center;gap:8px}
+.a-ico{font-size:20px;flex:0 0 auto}
+.a-name{font-size:15px;font-weight:800;color:#1F2937;min-width:0}
+.a-tag{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#EDE9FE;color:#5B21B6;flex:0 0 auto;margin-left:auto}
+.acard[data-done="1"] .a-tag{background:#5B21B6;color:#fff}
+.a-chk{font-size:17px;font-weight:900;color:#9CA3AF;flex:0 0 auto}
+.acard[data-done="1"] .a-chk{color:#4D7C0F}
+.a-meta{font-size:12.5px;color:#5B21B6;font-weight:700}
+.a-tip{font-size:12.5px;color:#6B7280;line-height:1.55;min-height:38px}
+.a-ops{display:flex;align-items:center;gap:8px;margin-top:3px}
+.op-btn{border:1.5px solid #DDD6FE;background:#fff;color:#5B21B6;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.op-btn.op-main{background:#5B21B6;color:#fff;border-color:#5B21B6;flex:1}
+.acard[data-done="1"] .op-btn.op-main{background:#4D7C0F;border-color:#4D7C0F}
+.op-btn.op-off{opacity:.38;cursor:default}
+.op-cnt{font-size:12.5px;font-weight:800;color:#6B7280;min-width:58px;text-align:center}
+.acard[data-done="1"] .op-cnt{color:#3F6212}
+.arow{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:14px;background:#FAFAFA;border:1.5px solid #EEF2F7;margin-bottom:9px}
+.arow:last-child{margin-bottom:0}
+.arow[data-done="0"]{background:#FFFBEB;border-color:#FDE68A}
+.arow[data-done="1"]{background:#F7FEE7;border-color:#BEF264}
+.a-ico2{font-size:22px;flex:0 0 auto}
+.a-main{flex:1;min-width:0}
+.a-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.a-line b{font-size:14.5px;color:#1F2937}
+.a-line span{font-size:12.5px;color:#6B7280;font-weight:700}
+.a-bar{height:9px;border-radius:999px;background:#E5E7EB;margin-top:6px;overflow:hidden}
+.a-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#65A30D,#A3E635)}
+.arow[data-done="0"] .a-bar i{background:#F59E0B}
+.a-badge{font-size:12px;font-weight:800;border-radius:999px;padding:4px 11px;flex:0 0 auto;background:#5B21B6;color:#fff}
+.a-badge.miss{background:#FEF3C7;color:#92400E}
+.hgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+.hcol{display:flex;flex-direction:column;align-items:center;gap:5px}
+.hbar-wrap{height:110px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:#F7FEE7;border-radius:10px;padding:5px 0}
+.hcol.today .hbar-wrap{background:#ECFCCB;border:1.5px solid #A3E635}
+.hbar{display:block;width:62%;max-width:38px;border-radius:7px 7px 4px 4px;background:#A3E635}
+.hcol.today .hbar{background:#5B21B6}
+.hcol.zero .hbar{background:#E5E7EB}
+.hnum{font-size:13px;font-weight:900;color:#2E1065}
+.hlab{font-size:11.5px;color:#6B7280;font-weight:600;white-space:nowrap}
+.hcol.today .hlab{color:#5B21B6;font-weight:800}
+.hsum{margin-top:12px;font-size:13px;color:#4C1D95;background:#F5F3FF;border-radius:12px;padding:9px 13px;font-weight:600}
+textarea{width:100%;min-height:220px;border:1.5px solid #E5E7EB;border-radius:14px;padding:13px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.7;color:#374151;background:#FAFAFA;resize:vertical;outline:none}
+textarea:focus{border-color:#8B5CF6}
+.op-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.op-note{font-size:12.5px;color:#6B7280;margin-top:9px}
+footer{text-align:center;font-size:12.5px;color:#6B7280;padding:14px 0 4px;line-height:1.9}
+footer b{color:#5B21B6}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,14px);background:#2E1065;color:#fff;padding:11px 20px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;z-index:99;box-shadow:0 10px 26px rgba(46,16,101,.35);max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:820px){
+.hero{grid-template-columns:minmax(0,1fr)}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slot-grid{grid-template-columns:minmax(0,1fr)}
+.hbig{font-size:38px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🧘</div>
+      <div>
+        <h1>工位拉伸打卡表</h1>
+        <p class="sub">12 个不用离开工位的拉伸动作 · 上午 / 下午 / 下班前三个时段打卡 · 本页由豆包工作制作</p>
+      </div>
+    </div>
+    <div class="acts">
+      <button type="button" id="btnDemo" class="btn ghost" onclick="fillDemo()">填充示例数据</button>
+      <button type="button" id="btnReset" class="btn ghost2" onclick="resetAll()">重置</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hcard hmain">
+      <span class="tag" id="heroTag">今日打卡 · 实时统计</span>
+      <div class="hbig" id="heroBig">待打卡</div>
+      <div class="hsub" id="heroSub">跟着 12 个工位拉伸动作，每小时动一动</div>
+      <div class="pbar"><i id="pFill"></i></div>
+      <div class="pmeta"><span id="pMetaL">今日完成度 0%</span><span id="pMetaR">0 / 12 个动作</span></div>
+      <div class="hnote" id="heroNote">每天自动重置，打卡记录只保存在本机浏览器里。</div>
+    </div>
+    <div class="hcard hside">
+      <div class="stag">完成度 · 实时更新</div>
+      <div class="sbig" id="sideBig">0%</div>
+      <div class="sname" id="sideName">今日完成度 · 已完成 0 个动作</div>
+      <div class="sfoot" id="sideFoot">点下方卡片开始打卡</div>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi" id="kDoneCard">
+      <div class="k-lab">今日完成</div>
+      <div class="k-val" id="kDone">0 个</div>
+      <div class="k-sub" id="kDoneS">共 12 个工位拉伸动作</div>
+    </div>
+    <div class="kpi" id="kAreaCard">
+      <div class="k-lab">覆盖部位</div>
+      <div class="k-val" id="kArea">0 / 4</div>
+      <div class="k-sub" id="kAreaS">颈肩 · 腰背 · 手腕 · 眼睛</div>
+    </div>
+    <div class="kpi" id="kStreakCard">
+      <div class="k-lab">连续打卡</div>
+      <div class="k-val" id="kStreak">0 天</div>
+      <div class="k-sub" id="kStreakS">今天打卡后开始累计</div>
+    </div>
+    <div class="kpi" id="kMinCard">
+      <div class="k-lab">今日放松时长</div>
+      <div class="k-val" id="kMin">0 分钟</div>
+      <div class="k-sub" id="kMinS">已完成动作的建议时长合计</div>
+    </div>
+  </section>
+
+  <div class="hint info" id="hintBox">今天还没有打卡：一坐一整天肩颈腰背最容易僵，先从上午的「下巴后缩收颈」开始。</div>
+
+  <section class="panel">
+    <div class="p-head">
+      <div class="p-title"><span class="p-no">1</span>今日打卡清单</div>
+      <div class="p-desc">按上午 / 下午 / 下班前三个时段分组，做完一个点一下「打卡 +1」</div>
+    </div>
+    <div id="slotBody"></div>
+  </section>
+
+  <section class="panel">
+    <div class="p-head">
+      <div class="p-title"><span class="p-no">2</span>部位覆盖</div>
+      <div class="p-desc">看看今天哪个部位还没放松到</div>
+    </div>
+    <div id="areaBox"></div>
+  </section>
+
+  <section class="panel">
+    <div class="p-head">
+      <div class="p-title"><span class="p-no">3</span>近 7 天打卡记录</div>
+      <div class="p-desc">每天完成任意 1 个动作就算打卡一天</div>
+    </div>
+    <div id="histBox"></div>
+  </section>
+
+  <section class="panel">
+    <div class="p-head">
+      <div class="p-title"><span class="p-no">4</span>导出今日打卡记录</div>
+      <div class="p-desc">复制或下载 txt，发给同事一起动一动</div>
+    </div>
+    <textarea id="exportTxt" readonly></textarea>
+    <div class="op-row">
+      <button type="button" class="btn" id="btnCopy" onclick="copyReport()">复制记录</button>
+      <button type="button" class="btn ghost" id="btnDownload" onclick="downloadReport()">下载 .txt</button>
+    </div>
+    <p class="op-note">导出内容包含：今日按时段打卡明细、部位覆盖、近 7 天记录和三条拉伸小提示；数据只保存在当前浏览器本地。</p>
+  </section>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    拉伸以轻微牵拉感为宜，出现刺痛或麻木请立即停止；本页仅作日常活动提醒，不替代专业医疗建议。
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var LS_KEY = 'w154_jiuzuo_gongwei_shenti_lashen_daka_v1';
+var MAX_CNT = 9;
+var SLOTS = [
+  {key:'am', label:'上午', time:'10:00 前后', icon:'🌅', desc:'刚坐满一上午，先唤醒肩颈'},
+  {key:'pm', label:'下午', time:'15:00 前后', icon:'☀️', desc:'午后最僵的时候，站起来动 2 分钟'},
+  {key:'eod', label:'下班前', time:'17:45 前后', icon:'🌇', desc:'收工前卸下一整天的紧绷'}
+];
+var AREAS = [
+  {key:'neck', label:'颈肩', icon:'💆'},
+  {key:'back', label:'腰背', icon:'🧘'},
+  {key:'wrist', label:'手腕', icon:'✋'},
+  {key:'eyes', label:'眼睛', icon:'👀'}
+];
+var ACTIONS = [
+  {id:'s1', slot:'am', area:'neck', name:'下巴后缩收颈', icon:'🧍', dur:20, reps:'3 次 × 5 秒', tip:'坐直目视前方，下巴水平向后收停 5 秒再放松。'},
+  {id:'s2', slot:'am', area:'back', name:'坐姿脊柱扭转', icon:'🪑', dur:30, reps:'左右各 2 次', tip:'左手扶椅背，吸气延展脊柱，呼气向右后方转，换侧。'},
+  {id:'s3', slot:'am', area:'wrist', name:'手腕屈伸拉伸', icon:'🤲', dur:20, reps:'左右各 2 次', tip:'一臂前伸掌心朝前，另一手轻拉指尖 10 秒，换手。'},
+  {id:'s4', slot:'am', area:'eyes', name:'远眺放松眼睛', icon:'👀', dur:20, reps:'1 轮', tip:'看向 6 米外最远的物体，缓慢眨眼 10 次。'},
+  {id:'s5', slot:'pm', area:'neck', name:'颈侧拉伸', icon:'💆', dur:20, reps:'左右各 2 次', tip:'右手越过头顶轻扶左耳，头倒向右肩，换侧。'},
+  {id:'s6', slot:'pm', area:'back', name:'站姿后仰伸腰', icon:'🧘', dur:30, reps:'2 次 × 10 秒', tip:'起身站立双手叉腰，吸气缓慢向后仰，呼气回正。'},
+  {id:'s7', slot:'pm', area:'neck', name:'扶墙开肩扩胸', icon:'🚪', dur:30, reps:'1 组', tip:'手肘搭在门框两侧，身体前倾，胸口向前打开。'},
+  {id:'s8', slot:'pm', area:'wrist', name:'手腕绕环', icon:'🔄', dur:20, reps:'顺逆各 10 圈', tip:'十指交叉，顺时针、逆时针各转 10 圈。'},
+  {id:'s9', slot:'eod', area:'neck', name:'耸肩绕环放松', icon:'🙆', dur:30, reps:'1 组', tip:'双肩向上、向后、向下画圈 10 次，再垂肩放松。'},
+  {id:'s10', slot:'eod', area:'back', name:'坐姿前屈折叠', icon:'🧎', dur:30, reps:'1 次 × 15 秒', tip:'坐满椅面双脚踩实，呼气从髋部向前折叠，放松腰背。'},
+  {id:'s11', slot:'eod', area:'wrist', name:'手指反向压桌', icon:'✋', dur:20, reps:'左右各 2 次', tip:'手掌平放桌面指尖朝后，上身微微抬起感受前臂拉伸。'},
+  {id:'s12', slot:'eod', area:'eyes', name:'闭眼转眼球', icon:'😌', dur:30, reps:'1 轮', tip:'闭眼顺逆时针各转 5 圈，再搓热掌心轻敷双眼。'}
+];
+var ACT_MAP = {};
+ACTIONS.forEach(function(a){ ACT_MAP[a.id] = a; });
+var AREA_MAP = {};
+AREAS.forEach(function(a){ AREA_MAP[a.key] = a; });
+var SLOT_MAP = {};
+SLOTS.forEach(function(s){ SLOT_MAP[s.key] = s; });
+var ST = null;
+
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function isDateStr(s){
+  if(typeof s !== 'string') return false;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  var p = s.split('-');
+  var y = parseInt(p[0], 10), m = parseInt(p[1], 10), dd = parseInt(p[2], 10);
+  var d = new Date(y, m - 1, dd);
+  return d.getFullYear() === y && d.getMonth() === m - 1 && d.getDate() === dd;
+}
+function shiftDate(s, delta){
+  var p = s.split('-');
+  var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10) + delta);
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function weekName(s){
+  var p = s.split('-');
+  var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  return ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+var _toastTimer = null;
+function toast(msg){
+  var t = document.getElementById('toast');
+  if(!t) return;
+  t.textContent = String(msg == null ? '' : msg);
+  t.className = 'toast show';
+  if(_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(function(){ t.className = 'toast'; }, 2600);
+}
+function emptyCounts(){
+  var o = {};
+  ACTIONS.forEach(function(a){ o[a.id] = 0; });
+  return o;
+}
+function normalizeState(raw){
+  var st = {day: todayStr(), counts: emptyCounts(), history: {}};
+  if(!raw || typeof raw !== 'object') return st;
+  if(isDateStr(raw.day)) st.day = raw.day;
+  if(raw.counts && typeof raw.counts === 'object'){
+    ACTIONS.forEach(function(a){
+      var n = parseInt(raw.counts[a.id], 10);
+      if(isNaN(n) || n < 0) n = 0;
+      if(n > MAX_CNT) n = MAX_CNT;
+      st.counts[a.id] = n;
+    });
+  }
+  if(raw.history && typeof raw.history === 'object'){
+    var keys = Object.keys(raw.history).filter(isDateStr).sort();
+    if(keys.length > 90) keys = keys.slice(keys.length - 90);
+    keys.forEach(function(k){
+      var n = parseInt(raw.history[k], 10);
+      if(isNaN(n) || n < 1) return;
+      if(n > ACTIONS.length) n = ACTIONS.length;
+      st.history[k] = n;
+    });
+  }
+  return st;
+}
+function load(){
+  try{
+    var s = localStorage.getItem(LS_KEY);
+    if(!s) return null;
+    return normalizeState(JSON.parse(s));
+  }catch(e){ return null; }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+function sumCounts(){
+  var sum = 0;
+  ACTIONS.forEach(function(a){ sum += (ST.counts[a.id] || 0); });
+  return sum;
+}
+function rollDay(){
+  var t = todayStr();
+  if(ST.day === t) return false;
+  var old = ST.day, sum = sumCounts();
+  if(isDateStr(old) && old < t && sum > 0){
+    ST.history[old] = Math.min(sum, ACTIONS.length);
+    var keys = Object.keys(ST.history).sort();
+    if(keys.length > 90){
+      keys.slice(0, keys.length - 90).forEach(function(k){ delete ST.history[k]; });
+    }
+  }
+  ST.day = t;
+  ST.counts = emptyCounts();
+  return true;
+}
+function areaTip(key){
+  if(key === 'neck') return '试试「颈侧拉伸」或「扶墙开肩扩胸」';
+  if(key === 'back') return '试试「坐姿脊柱扭转」或「站姿后仰伸腰」';
+  if(key === 'wrist') return '试试「手腕屈伸拉伸」或「手腕绕环」';
+  if(key === 'eyes') return '试试「远眺放松眼睛」或「闭眼转眼球」';
+  return '挑一个该部位的动作做一下';
+}
+function hist7Data(s){
+  var out = [];
+  var t = todayStr();
+  for(var i = 6; i >= 0; i--){
+    var d = shiftDate(t, -i);
+    var n = i === 0 ? s.doneN : (s.hist[d] || 0);
+    var lab = i === 0 ? '今天' : (i === 1 ? '昨天' : weekName(d));
+    out.push({date: d, lab: lab, n: n, today: i === 0});
+  }
+  return out;
+}
+function compute(){
+  var c = ST.counts;
+  var doneN = 0, cntTotal = 0, durSec = 0;
+  var byArea = {}, bySlot = {}, doneSet = {};
+  AREAS.forEach(function(a){ byArea[a.key] = {total: 0, done: 0}; });
+  SLOTS.forEach(function(s){ bySlot[s.key] = {total: 0, done: 0}; });
+  ACTIONS.forEach(function(a){
+    var n = c[a.id] || 0;
+    byArea[a.area].total++;
+    bySlot[a.slot].total++;
+    if(n > 0){
+      doneN++;
+      doneSet[a.id] = true;
+      byArea[a.area].done++;
+      bySlot[a.slot].done++;
+      durSec += a.dur;
+    }
+    cntTotal += n;
+  });
+  var total = ACTIONS.length;
+  var pct = Math.round(doneN / total * 100);
+  var areaCovered = 0;
+  AREAS.forEach(function(a){ if(byArea[a.key].done > 0) areaCovered++; });
+  var mins = Math.round(durSec / 60);
+  var hist = {};
+  Object.keys(ST.history).forEach(function(k){ hist[k] = ST.history[k]; });
+  if(doneN > 0) hist[ST.day] = doneN;
+  var streak = 0, cur = todayStr(), guard = 0;
+  if(!(hist[cur] > 0)) cur = shiftDate(cur, -1);
+  while(hist[cur] > 0 && guard < 3660){ streak++; cur = shiftDate(cur, -1); guard++; }
+  return {doneN: doneN, total: total, pct: pct, cntTotal: cntTotal, durSec: durSec, mins: mins,
+    byArea: byArea, bySlot: bySlot, doneSet: doneSet, areaCovered: areaCovered, areaTotal: AREAS.length,
+    streak: streak, hist: hist};
+}
+function hintInfo(s){
+  if(s.doneN === 0){
+    return {lvl: 'info', text: '今天还没有打卡：一坐一整天肩颈腰背最容易僵，先从上午的「下巴后缩收颈」开始，点卡片上的「打卡 +1」就行。'};
+  }
+  var missing = [], missingNames = [];
+  AREAS.forEach(function(a){ if(s.byArea[a.key].done === 0){ missing.push(a); missingNames.push(a.label); } });
+  if(s.doneN >= s.total){
+    return {lvl: 'ok', text: '太棒了！今日 12 个拉伸动作全部完成，颈肩、腰背、手腕、眼睛都放松到了，明天继续保持 ✓'};
+  }
+  if(missing.length > 0){
+    return {lvl: 'info', text: '今天已放松 ' + s.areaCovered + ' / ' + s.areaTotal + ' 个部位，' + missingNames.join('、') + '还没有放松到：' + areaTip(missing[0].key) + '。'};
+  }
+  if(s.pct >= 60){
+    return {lvl: 'ok', text: '今日已完成 ' + s.doneN + ' / ' + s.total + ' 个动作，4 个部位都照顾到了，还差 ' + (s.total - s.doneN) + ' 个就全部打卡完成。'};
+  }
+  return {lvl: 'info', text: '今日已完成 ' + s.doneN + ' / ' + s.total + ' 个动作，4 个部位都放松到了，再把下午和下班前的几组补上更好。'};
+}
+function renderHero(s){
+  var hb = document.getElementById('heroBig');
+  if(s.doneN === 0) hb.textContent = '待打卡';
+  else hb.innerHTML = esc(s.doneN) + '<small>/ ' + s.total + ' 个</small>';
+  document.getElementById('heroSub').textContent = s.doneN === 0
+    ? '跟着 12 个工位拉伸动作，每小时动一动'
+    : ('已完成 ' + s.doneN + ' 个动作 · 已覆盖 ' + s.areaCovered + ' / ' + s.areaTotal + ' 个部位');
+  document.getElementById('pFill').style.width = s.pct + '%';
+  document.getElementById('pMetaL').textContent = '今日完成度 ' + s.pct + '%';
+  document.getElementById('pMetaR').textContent = s.doneN + ' / ' + s.total + ' 个动作';
+  document.getElementById('heroNote').textContent = hintInfo(s).text;
+  document.getElementById('sideBig').textContent = s.pct + '%';
+  document.getElementById('sideName').textContent = '今日完成度 · 已完成 ' + s.doneN + ' 个动作';
+  var sf;
+  if(s.doneN === 0) sf = '点下方卡片开始打卡';
+  else if(s.doneN >= s.total) sf = '🎉 今日 12 个动作全部完成！';
+  else sf = '还差 ' + (s.total - s.doneN) + ' 个动作达标';
+  document.getElementById('sideFoot').textContent = sf;
+}
+function renderKpi(s){
+  document.getElementById('kDone').textContent = s.doneN + ' 个';
+  document.getElementById('kDoneS').textContent = s.doneN === 0 ? '共 12 个工位拉伸动作' : ('已完成 ' + s.pct + '% · 共 ' + s.total + ' 个动作');
+  document.getElementById('kDoneCard').className = 'kpi' + (s.doneN >= s.total ? ' k-ok' : '');
+  document.getElementById('kArea').textContent = s.areaCovered + ' / ' + s.areaTotal;
+  document.getElementById('kAreaS').textContent = s.areaCovered === 0 ? '颈肩 · 腰背 · 手腕 · 眼睛' : (s.areaCovered >= s.areaTotal ? '4 个部位全部放松到了 ✓' : '还有部位没放松到');
+  document.getElementById('kAreaCard').className = 'kpi' + (s.areaCovered >= s.areaTotal ? ' k-ok' : (s.doneN > 0 ? ' k-warn' : ''));
+  document.getElementById('kStreak').textContent = s.streak + ' 天';
+  document.getElementById('kStreakS').textContent = s.streak === 0 ? '今天打卡后开始累计' : '连续打卡（含今天已完成的）';
+  document.getElementById('kStreakCard').className = 'kpi' + (s.streak >= 3 ? ' k-ok' : '');
+  document.getElementById('kMin').textContent = s.mins + ' 分钟';
+  document.getElementById('kMinS').textContent = s.durSec > 0 ? ('已完成动作的建议时长合计 ' + s.durSec + ' 秒') : '已完成动作的建议时长合计';
+}
+function renderHint(s){
+  var h = hintInfo(s);
+  var box = document.getElementById('hintBox');
+  box.className = 'hint ' + h.lvl;
+  box.textContent = h.text;
+}
+function acardHtml(a, n){
+  var done = n > 0;
+  var ar = AREA_MAP[a.area];
+  var html = '';
+  html += '<div class="acard" id="card_' + a.id + '" data-id="' + a.id + '" data-area="' + a.area + '" data-slot="' + a.slot + '" data-done="' + (done ? '1' : '0') + '">';
+  html += '<div class="a-top"><span class="a-ico">' + esc(a.icon) + '</span><span class="a-name">' + esc(a.name) + '</span><span class="a-tag">' + esc(ar.label) + '</span><span class="a-chk" id="chk_' + a.id + '">' + (done ? '✓' : '○') + '</span></div>';
+  html += '<div class="a-meta">' + a.dur + ' 秒 · ' + esc(a.reps) + '</div>';
+  html += '<div class="a-tip">' + esc(a.tip) + '</div>';
+  html += '<div class="a-ops">';
+  html += '<button type="button" class="op-btn' + (done ? '' : ' op-off') + '" id="undo_' + a.id + '" onclick="bump(\'' + a.id + '\',-1)">−1</button>';
+  html += '<span class="op-cnt" id="cnt_' + a.id + '">' + (done ? ('已完成 ×' + n) : '未打卡') + '</span>';
+  html += '<button type="button" class="op-btn op-main" id="btn_' + a.id + '" onclick="bump(\'' + a.id + '\',1)">打卡 +1</button>';
+  html += '</div></div>';
+  return html;
+}
+function renderSlots(s){
+  var out = '';
+  SLOTS.forEach(function(sl){
+    var bs = s.bySlot[sl.key];
+    var allDone = bs.done >= bs.total;
+    out += '<div class="slot" id="slot_' + sl.key + '" data-slot="' + sl.key + '">';
+    out += '<div class="slot-head"><span class="s-ico">' + esc(sl.icon) + '</span>';
+    out += '<div class="s-ttl"><b>' + esc(sl.label) + '</b><span class="s-time">' + esc(sl.time) + ' · 已完成 ' + bs.done + ' / ' + bs.total + (allDone ? ' ✓' : '') + '</span></div>';
+    out += '<span class="s-desc">' + esc(sl.desc) + '</span></div>';
+    out += '<div class="slot-grid">';
+    ACTIONS.forEach(function(a){
+      if(a.slot !== sl.key) return;
+      out += acardHtml(a, ST.counts[a.id] || 0);
+    });
+    out += '</div></div>';
+  });
+  document.getElementById('slotBody').innerHTML = out;
+}
+function renderAreas(s){
+  var out = '';
+  AREAS.forEach(function(ar){
+    var b = s.byArea[ar.key];
+    var pct = b.total > 0 ? Math.round(b.done / b.total * 100) : 0;
+    out += '<div class="arow" id="areaRow_' + ar.key + '" data-area="' + ar.key + '" data-done="' + (b.done > 0 ? '1' : '0') + '">';
+    out += '<span class="a-ico2">' + esc(ar.icon) + '</span>';
+    out += '<div class="a-main"><div class="a-line"><b>' + esc(ar.label) + '</b><span id="areaTxt_' + ar.key + '">' + (b.done > 0 ? ('已放松 ' + b.done + ' / ' + b.total + ' 个动作') : ('0 / ' + b.total + ' · ' + esc(areaTip(ar.key)))) + '</span></div>';
+    out += '<div class="a-bar"><i id="areaBar_' + ar.key + '" style="width:' + pct + '%"></i></div></div>';
+    out += '<span class="a-badge' + (b.done > 0 ? '' : ' miss') + '" id="areaBadge_' + ar.key + '">' + (b.done > 0 ? '已覆盖' : '没放松到') + '</span>';
+    out += '</div>';
+  });
+  document.getElementById('areaBox').innerHTML = out;
+}
+function renderHist(s){
+  var days = hist7Data(s);
+  var out = '<div class="hgrid">';
+  var wk = 0, sum = 0;
+  days.forEach(function(d){
+    if(d.n > 0) wk++;
+    sum += d.n;
+    var h = d.n > 0 ? Math.max(8, Math.round(d.n / ACTIONS.length * 100)) : 3;
+    out += '<div class="hcol' + (d.today ? ' today' : '') + (d.n > 0 ? '' : ' zero') + '" data-date="' + d.date + '" data-n="' + d.n + '">';
+    out += '<div class="hbar-wrap"><i class="hbar" style="height:' + h + '%"></i></div>';
+    out += '<span class="hnum">' + d.n + '</span>';
+    out += '<span class="hlab">' + esc(d.lab) + '</span>';
+    out += '</div>';
+  });
+  out += '</div>';
+  out += '<div class="hsum" id="histSum">近 7 天共打卡 ' + wk + ' 天，累计完成 ' + sum + ' 个动作。</div>';
+  document.getElementById('histBox').innerHTML = out;
+}
+function renderExport(s){
+  document.getElementById('exportTxt').value = buildReport(s);
+}
+function buildReport(s){
+  var t = todayStr();
+  var L = [];
+  L.push('🧘 工位拉伸打卡记录（豆包工作）');
+  L.push('统计日期：' + t + ' ｜ 连续打卡 ' + s.streak + ' 天');
+  L.push('今日完成：' + s.doneN + ' / ' + s.total + ' 个动作（' + s.pct + '%）｜ 覆盖部位 ' + s.areaCovered + ' / ' + s.areaTotal + ' ｜ 放松约 ' + s.mins + ' 分钟 ｜ 累计打卡次数 ' + s.cntTotal + ' 次');
+  if(s.doneN === 0){
+    L.push('');
+    L.push('（今天还没有打卡，先从「下巴后缩收颈」开始吧）');
+  } else {
+    L.push('');
+    L.push('【按时段打卡明细】');
+    SLOTS.forEach(function(sl){
+      var bs = s.bySlot[sl.key];
+      L.push(sl.icon + ' ' + sl.label + '（' + sl.time + '）  ' + bs.done + ' / ' + bs.total + ' 已完成');
+      ACTIONS.forEach(function(a){
+        if(a.slot !== sl.key) return;
+        var n = ST.counts[a.id] || 0;
+        if(n > 0) L.push('- [✓ ×' + n + '] ' + a.name + '：' + AREA_MAP[a.area].label + ' · ' + a.dur + ' 秒 · ' + a.reps);
+        else L.push('- [ ] ' + a.name + '：' + AREA_MAP[a.area].label + ' · ' + a.dur + ' 秒 · ' + a.reps);
+      });
+    });
+    L.push('');
+    L.push('【部位覆盖】');
+    AREAS.forEach(function(ar){
+      var b = s.byArea[ar.key];
+      if(b.done > 0) L.push('- ' + ar.label + '：已放松 ' + b.done + ' / ' + b.total + ' 个动作');
+      else L.push('- ' + ar.label + '：还没有放松到（' + areaTip(ar.key) + '）');
+    });
+  }
+  L.push('');
+  L.push('【近 7 天记录】');
+  var days = hist7Data(s);
+  var wk = 0, sum = 0;
+  days.forEach(function(d){
+    if(d.n > 0) wk++;
+    sum += d.n;
+    L.push('- ' + d.date + ' ' + d.lab + '：' + (d.n > 0 ? ('完成 ' + d.n + ' 个动作') : '未打卡'));
+  });
+  L.push('近 7 天共打卡 ' + wk + ' 天，累计完成 ' + sum + ' 个动作。');
+  L.push('');
+  L.push('【小提示】');
+  L.push('- 每坐 45–60 分钟起来动 1 次，比一次性拉伸很久更有效。');
+  L.push('- 拉伸以轻微牵拉感为宜，出现刺痛、麻木请立即停止。');
+  L.push('- 工位空间有限时，优先做颈侧拉伸、手腕绕环和远眺放松眼睛。');
+  L.push('');
+  L.push('—— 本页由 豆包工作 制作 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function renderAll(){
+  rollDay();
+  var s = compute();
+  renderHero(s);
+  renderKpi(s);
+  renderHint(s);
+  renderSlots(s);
+  renderAreas(s);
+  renderHist(s);
+  renderExport(s);
+}
+function bump(id, delta){
+  var changed = rollDay();
+  if(!ACT_MAP[id]){ toast('未找到这个拉伸动作'); return; }
+  var a = ACT_MAP[id];
+  var d = parseInt(delta, 10);
+  if(isNaN(d) || d === 0) d = 1;
+  var cur = ST.counts[id] || 0;
+  var nv = cur + d;
+  if(nv < 0) nv = 0;
+  if(nv > MAX_CNT){
+    toast('「' + a.name + '」今天已经打卡 ' + MAX_CNT + ' 次了，够了够了');
+    return;
+  }
+  if(nv === cur){
+    save();
+    renderAll();
+    toast('「' + a.name + '」还没有打卡记录，先点「打卡 +1」');
+    return;
+  }
+  ST.counts[id] = nv;
+  save();
+  if(changed && nv === 0) toast('新的一天已重置，先打个卡吧');
+  renderAll();
+  var s = compute();
+  if(nv === 0) toast('已撤销「' + a.name + '」，今日完成 ' + s.doneN + ' / ' + s.total);
+  else if(d < 0) toast('已撤销 1 次：' + a.name + ' · 今日 ×' + nv);
+  else if(cur === 0) toast('已打卡：' + a.name + '（' + AREA_MAP[a.area].label + '）· 今日 ' + s.doneN + ' / ' + s.total);
+  else toast('已加练 1 次：' + a.name + ' · 今日 ×' + nv);
+}
+function fillDemo(){
+  var t = todayStr();
+  var counts = emptyCounts();
+  counts.s1 = 1; counts.s2 = 1; counts.s3 = 1; counts.s4 = 1;
+  counts.s5 = 1; counts.s6 = 2; counts.s7 = 1;
+  counts.s9 = 1; counts.s12 = 1;
+  var hist = {};
+  hist[shiftDate(t, -1)] = 10;
+  hist[shiftDate(t, -2)] = 8;
+  hist[shiftDate(t, -3)] = 12;
+  ST.day = t;
+  ST.counts = counts;
+  ST.history = hist;
+  save();
+  renderAll();
+  var s2 = compute();
+  toast('已填充示例数据：' + s2.doneN + ' / ' + s2.total + ' 个动作 · 覆盖 ' + s2.areaCovered + ' 个部位 · 连续 ' + s2.streak + ' 天');
+}
+function resetAll(){
+  ST = normalizeState(null);
+  save();
+  renderAll();
+  toast('已重置为初始状态');
+}
+function copyText(txt, cb){
+  var settled = false;
+  function done(ok){
+    if(settled) return;
+    settled = true;
+    if(cb) cb(ok);
+  }
+  function fallback(){
+    if(settled) return;
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', 'readonly');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try{ ta.setSelectionRange(0, ta.value.length); }catch(e){}
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e2){ ok = false; }
+      document.body.removeChild(ta);
+      done(!!ok);
+    }catch(e3){ done(false); }
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      var p = navigator.clipboard.writeText(txt);
+      if(p && p.then){
+        p.then(function(){ done(true); }, function(){ fallback(); });
+        setTimeout(function(){ fallback(); }, 600);
+        return;
+      }
+    }
+  }catch(e){}
+  fallback();
+}
+function copyReport(){
+  var txt = document.getElementById('exportTxt').value || '';
+  if(!txt){ toast('暂无可复制的记录'); return; }
+  copyText(txt, function(ok){
+    if(ok) toast('已复制今日打卡记录到剪贴板');
+    else toast('复制失败，请手动全选文本框内容复制');
+  });
+}
+function downloadReport(){
+  var txt = document.getElementById('exportTxt').value || '';
+  if(!txt){ toast('暂无可下载的记录'); return; }
+  try{
+    var name = '工位拉伸打卡记录_' + todayStr() + '.txt';
+    var blob = new Blob([txt], {type: 'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1200);
+    toast('已开始下载：' + name);
+  }catch(e){
+    toast('下载失败，请改用「复制记录」');
+  }
+}
+function init(){
+  ST = load();
+  if(!ST) ST = normalizeState(null);
+  ST = normalizeState(ST);
+  rollDay();
+  save();
+  renderAll();
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden){
+      if(rollDay()){ save(); renderAll(); }
+    }
+  });
+  setInterval(function(){
+    if(rollDay()){ save(); renderAll(); }
+  }, 60000);
+}
+init();
+</script>
+</body>
+</html>
