@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>民宿运营看板 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;background:#f3ede1;background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);background-size:26px 26px;color:#2c2a24;line-height:1.55;padding:22px 16px 36px}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#1e4a3c;color:#f6f1e4;border-radius:20px;padding:20px 24px;box-shadow:0 10px 24px rgba(30,74,60,.22);margin-bottom:16px}
+.hero-l{display:flex;align-items:center;gap:16px}
+.logo{width:56px;height:56px;border-radius:14px;background:#e0b05c;color:#1e4a3c;font-family:"Songti SC","STSong","SimSun",serif;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+h1{font-size:29px;letter-spacing:2px;color:#fffaf0}
+.sub{font-size:14px;color:#cfe0d4;margin-top:2px}
+.dim{opacity:.8;font-size:13px}
+.hero-r{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1.5px solid #e0b05c;border-radius:11px;padding:8px 15px;font-size:14px;font-weight:600;background:transparent;color:#f6f1e4}
+.btn.primary{background:#e0b05c;color:#1e3a2f;border-color:#e0b05c}
+.btn.sm2{padding:6px 12px;font-size:13px}
+.btn:active{transform:translateY(1px)}
+.weekbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#fffdf8;border:1px solid #e6dccb;border-radius:14px;padding:10px 16px;margin-bottom:16px;font-size:14px}
+.weekbar b{color:#1e4a3c;font-size:15px}
+.weekbar .wb-r{color:#7d7466;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:4px}
+.kpi{background:#fffdf8;border:1px solid #e6dccb;border-radius:16px;padding:14px 16px 13px;position:relative;overflow:hidden;box-shadow:0 2px 0 #eadfce}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#1e4a3c}
+.kpi.k2:before{background:#b0713a}
+.kpi.k3:before{background:#c9963e}
+.kpi.k4:before{background:#4d7d6a}
+.k-label{font-size:12.5px;color:#7d7466;font-weight:700;letter-spacing:1px}
+.k-val{font-family:"Songti SC","STSong","SimSun",serif;font-size:32px;font-weight:700;color:#1e3a2f;line-height:1.25;margin-top:2px}
+.k-val small{font-size:15px;color:#7d7466;margin-left:3px;font-weight:400}
+.k-sub{font-size:12.5px;color:#8a8172;margin-top:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.grid2b{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.card{background:#fffdf8;border:1px solid #e6dccb;border-radius:18px;padding:18px 20px;box-shadow:0 3px 0 #eadfce}
+h2{font-size:20px;color:#1e3a2f;display:flex;align-items:center;gap:9px;margin-bottom:12px;letter-spacing:1px}
+.hno{width:26px;height:26px;border-radius:8px;background:#1e4a3c;color:#f6f1e4;font-size:14px;font-family:"PingFang SC",sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 8px;border-radius:11px;background:#b0713a;color:#fffaf0;font-size:12.5px;font-family:"PingFang SC",sans-serif}
+.hint{font-size:12.5px;color:#8a8172;margin-top:8px;line-height:1.6}
+/* calendar */
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;font-size:12.5px;color:#6f6657}
+.lg{display:inline-flex;align-items:center;gap:5px}
+.lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.cal-wrap{overflow-x:auto;padding-bottom:4px}
+.cal{display:grid;grid-template-columns:118px repeat(7,minmax(0,1fr));gap:6px;min-width:720px}
+.hd-corner{font-size:12px;color:#9a9081;display:flex;align-items:center;padding:0 4px}
+.hd{background:#f4ecdd;border-radius:10px;padding:6px 6px;text-align:center;position:relative}
+.hd b{display:block;font-size:13.5px;color:#3c372d}
+.hd span{font-size:11.5px;color:#8a8172}
+.hd.today{background:#1e4a3c}
+.hd.today b,.hd.today span{color:#fffaf0}
+.hd i{position:absolute;top:-7px;right:-4px;background:#e0b05c;color:#1e3a2f;font-style:normal;font-size:10px;font-weight:700;border-radius:8px;padding:1px 6px}
+.rl{background:#f8f2e6;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.rl b{font-size:14px;color:#1e3a2f}
+.rl span{font-size:11.5px;color:#8a8172}
+.cell{min-height:82px;background:#fbf7ef;border:1px solid #ece3d2;border-radius:10px;padding:4px;display:flex;flex-direction:column;gap:3px}
+.cell.today{background:#f2f5ec;border-color:#a9c3b5}
+.cotag{font-size:10.5px;color:#a3652f;font-weight:700;line-height:1.3;background:#fbecd9;border-radius:6px;padding:1px 5px}
+.cotag.swap{color:#7a4a6a;background:#f3e2ee}
+.bk{border-radius:8px;padding:4px 6px;cursor:pointer;border-left:4px solid #1e4a3c;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:34px}
+.bk b{font-size:12.5px;display:block;line-height:1.3}
+.bk span{font-size:10.5px;opacity:.82;display:block;line-height:1.3}
+.bk i{font-style:normal;font-size:10px;font-weight:700;display:inline-block;margin-top:1px;border-radius:5px;padding:0 4px;background:rgba(255,255,255,.65)}
+.bk.ch0{background:#dcefe8;border-left-color:#2e6f5e;color:#1d4a3e}
+.bk.ch1{background:#fbefd6;border-left-color:#c78a2c;color:#6d4a12}
+.bk.ch2{background:#fbe2db;border-left-color:#b0503a;color:#7d2f1f}
+.bk.ch3{background:#f7e3ec;border-left-color:#a85a82;color:#6e2f4f}
+.bk.ch4{background:#e9efdc;border-left-color:#6d7f4b;color:#3f4d28}
+.bk.ch5{background:#f0e2d2;border-left-color:#8a5a33;color:#5a3820}
+.bk.sel{outline:2.5px solid #1e4a3c;outline-offset:1px}
+.vac{flex:1;display:flex;align-items:center;justify-content:center;border:1.5px dashed #d6c8b0;border-radius:8px;font-size:11.5px;color:#a39885;cursor:pointer;background:transparent}
+.vac:hover{background:#f4ecdd;color:#6f6657}
+.bkdetail{margin-top:12px;background:#f6f0e3;border:1.5px solid #d8c8a9;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.bd-main b{color:#1e3a2f;font-size:16px}
+.bd-main p{font-size:13px;color:#5f574a;margin-top:2px}
+.bd-acts{display:flex;gap:8px;flex-wrap:wrap}
+.obtn{border:1.5px solid #1e4a3c;background:#fffdf8;color:#1e4a3c;border-radius:9px;font-size:12.5px;font-weight:700;padding:5px 11px}
+.obtn.danger{border-color:#b0503a;color:#b0503a}
+.obtn.fill{background:#1e4a3c;color:#fffaf0}
+.addbox{margin-top:14px;background:#f8f2e6;border-radius:14px;padding:12px 14px}
+.addtitle{font-size:13px;font-weight:700;color:#1e4a3c;letter-spacing:1px;margin-bottom:8px}
+.addrow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end}
+.addrow label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#7d7466;font-weight:700}
+.addrow label.grow{flex:1;min-width:180px}
+.addrow label.ckl{flex-direction:row;align-items:center;gap:5px;padding-bottom:6px;font-size:13px;color:#5f574a}
+.addrow select,.addrow input[type=text],.addrow input[type=number]{height:34px;border:1.5px solid #d3c5ab;border-radius:9px;padding:0 9px;font-size:13.5px;background:#fffdf8;color:#2c2a24;min-width:104px}
+.addrow input[type=checkbox]{width:16px;height:16px;accent-color:#1e4a3c}
+.btn.wood{background:#b0713a;border-color:#b0713a;color:#fffaf0}
+/* tasks */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid #d3c5ab;background:#fffdf8;border-radius:20px;padding:4px 12px;font-size:12.5px;color:#5f574a;font-weight:600}
+.chip.on{background:#1e4a3c;border-color:#1e4a3c;color:#fffaf0}
+.tklist{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:430px;overflow:auto;padding-right:2px}
+.tk{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e8dfcf;border-radius:12px;padding:9px 10px}
+.tk.done{opacity:.6;background:#f8f4ec}
+.tk.done .tk-title{text-decoration:line-through}
+.tick{width:24px;height:24px;flex:none;border-radius:7px;border:2px solid #1e4a3c;background:#fffdf8;color:#fffaf0;font-size:14px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.tick.on{background:#1e4a3c}
+.tk-body{flex:1;min-width:0}
+.tk-title{font-size:14px;font-weight:600;color:#2c2a24;line-height:1.45}
+.tk-meta{font-size:12px;color:#8a8172;margin-top:2px}
+.tp{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px;vertical-align:1px}
+.tp-clean{background:#dcefe8;color:#1d4a3e}
+.tp-fix{background:#fbe2db;color:#8f3a26}
+.tp-stock{background:#fbefd6;color:#7a5415}
+.urg{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:4px;background:#b0503a;color:#fffaf0;vertical-align:1px}
+.del{width:24px;height:24px;flex:none;border:none;background:transparent;color:#b3a794;font-size:19px;line-height:1;border-radius:6px}
+.del:hover{background:#f3e6de;color:#b0503a}
+.empty{border:1.5px dashed #d6c8b0;border-radius:12px;padding:18px;text-align:center;color:#a39885;font-size:13.5px}
+/* revenue */
+.chart{display:flex;gap:8px;align-items:flex-end;padding:6px 2px 0}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.cval{font-size:12px;font-weight:700;color:#1e3a2f;height:18px;white-space:nowrap}
+.ctrack{height:148px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:#f4ecdd;border-radius:8px 8px 4px 4px;overflow:hidden}
+.cbar{width:72%;background:linear-gradient(180deg,#d9a05b,#b0713a);border-radius:6px 6px 0 0;min-height:3px}
+.cbar.full{background:linear-gradient(180deg,#3f7a66,#1e4a3c)}
+.cbar.today{outline:2px solid #e0b05c;outline-offset:-2px}
+.clab{font-size:12px;color:#5f574a;font-weight:700;margin-top:5px;text-align:center;line-height:1.3}
+.clab span{font-weight:400;color:#9a9081;font-size:11px}
+.cocc{font-size:10.5px;color:#8a8172;margin-top:1px;white-space:nowrap}
+.cocc.hi{color:#1e4a3c;font-weight:700}
+.unitlist{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.unit{display:grid;grid-template-columns:118px minmax(0,1fr) 76px;gap:10px;align-items:center;font-size:13px}
+.unit .un{font-weight:700;color:#1e3a2f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unit .ubar{height:12px;background:#f0e7d6;border-radius:6px;overflow:hidden}
+.unit .ubar i{display:block;height:100%;background:#b0713a;border-radius:6px}
+.unit .um{text-align:right;font-weight:700;color:#2c2a24;white-space:nowrap}
+.unit .usub{grid-column:2 / span 2;font-size:11.5px;color:#8a8172;margin-top:-6px}
+/* reviews */
+.rvw-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f6f0e3;border-radius:14px;padding:10px 14px}
+.rvw-score{display:flex;align-items:baseline;gap:8px}
+.rvw-score b{font-family:"Songti SC","STSong","SimSun",serif;font-size:32px;color:#1e3a2f;line-height:1}
+.rvw-score span{font-size:12.5px;color:#7d7466}
+.stars span{color:#dcd2c0;font-size:15px;letter-spacing:1px}
+.stars span.on{color:#e0a23a}
+.rvw-split{display:flex;gap:12px;font-size:12.5px;color:#6f6657;flex-wrap:wrap}
+.kw-title{font-size:13px;font-weight:700;color:#1e4a3c;letter-spacing:.5px;margin:14px 0 8px}
+.kw-title em{font-style:normal;font-weight:400;font-size:12px;color:#9a9081;margin-left:6px}
+.kw-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}
+.kw-top{display:flex;justify-content:space-between;font-size:12.5px;color:#3c372d;line-height:1.4}
+.kw-top b{color:#1e4a3c}
+.kw-track{height:8px;background:#f0e7d6;border-radius:4px;overflow:hidden;margin-top:2px}
+.kw-bar{height:100%;background:#4d7d6a;border-radius:4px}
+.kw.neg .kw-top b{color:#b0503a}
+.kw.neg .kw-bar{background:#d08a72}
+.rvlist{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.rv{background:#fff;border:1px solid #e8dfcf;border-radius:12px;padding:9px 11px}
+.rv-t{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#7d7466;flex-wrap:wrap}
+.rv-t b{color:#1e3a2f;font-size:13px}
+.rv-t .del{margin-left:auto}
+.rv p{font-size:13.5px;color:#3c372d;margin-top:4px;line-height:1.6}
+.morebtn{border:none;background:transparent;color:#1e4a3c;font-weight:700;font-size:13px;margin-top:10px;text-decoration:underline}
+footer{text-align:center;font-size:13px;color:#8a8172;margin-top:26px;padding-top:14px;border-top:1px dashed #cfc2aa}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#1e4a3c;color:#fffaf0;padding:10px 20px;border-radius:24px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1000px){.grid2,.grid2b{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.kw-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-l">
+      <div class="logo">宿</div>
+      <div>
+        <h1>民宿运营看板</h1>
+        <p class="sub">本周入住、清洁、维修、评价，全在一屏。<span class="dim">· 本页由 豆包工作 制作</span></p>
+      </div>
+    </div>
+    <div class="hero-r">
+      <button id="btnDemo" class="btn primary" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn" onclick="resetAll()">恢复默认</button>
+      <button class="btn" onclick="copyWeekly()">复制本周简报</button>
+    </div>
+  </header>
+
+  <div class="weekbar" id="weekBar"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <main class="grid2">
+    <section class="card">
+      <h2><span class="hno">1</span>房态日历</h2>
+      <div class="cal-legend" id="calLegend"></div>
+      <div class="cal-wrap"><div class="cal" id="calGrid"></div></div>
+      <div id="bkDetail"></div>
+      <div class="addbox">
+        <div class="addtitle">新增预订</div>
+        <div class="addrow">
+          <label>房型<select id="bkUnit"></select></label>
+          <label>入住日<select id="bkCi"></select></label>
+          <label>晚数<select id="bkNights"><option value="1">1 晚</option><option value="2">2 晚</option><option value="3">3 晚</option><option value="4">4 晚</option><option value="5">5 晚</option></select></label>
+          <label>客人<input id="bkGuest" type="text" placeholder="如：王先生" maxlength="10"></label>
+          <label>渠道<select id="bkCh"></select></label>
+          <label>金额（元）<input id="bkAmount" type="number" min="0" step="10" placeholder="如：1398"></label>
+          <button type="button" class="btn wood sm2" onclick="addBooking()">添加预订</button>
+        </div>
+        <p class="hint">点日历里的空房格可以快速带入房型和入住日；添加成功后会在退房日自动生成一条「退房清洁」待办。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="hno">2</span>清洁 / 维修待办 <span class="badge" id="tkBadge">0</span></h2>
+      <div class="chips" id="tkFilter"></div>
+      <div class="tklist" id="tkList"></div>
+      <div class="addbox">
+        <div class="addtitle">新增待办</div>
+        <div class="addrow">
+          <label>类型<select id="tkType"><option value="clean">清洁</option><option value="fix">维修</option><option value="stock">补给</option></select></label>
+          <label>房型<select id="tkUnit"></select></label>
+          <label>日期<select id="tkDay"></select></label>
+          <label class="grow">内容<input id="tkTitle" type="text" placeholder="如：退房清洁 · 换洗四件套" maxlength="30"></label>
+          <label class="ckl"><input id="tkUrgent" type="checkbox">紧急</label>
+          <button type="button" class="btn wood sm2" onclick="addTask()">添加待办</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <main class="grid2b">
+    <section class="card">
+      <h2><span class="hno">3</span>收入与入住率</h2>
+      <div id="revChart"></div>
+      <div class="unitlist" id="unitList"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="hno">4</span>评价关键词统计</h2>
+      <div id="rvwHead"></div>
+      <div class="kw-title">高频关键词<em>从评价文字里自动归类统计</em></div>
+      <div class="kw-list" id="kwList"></div>
+      <div class="rvlist" id="rvList"></div>
+      <button type="button" class="morebtn" id="moreBtn" onclick="toggleMoreReviews()" style="display:none"></button>
+      <div class="addbox">
+        <div class="addtitle">记一条评价</div>
+        <div class="addrow">
+          <label>房型<select id="rvUnit"></select></label>
+          <label>评分<span class="chips" id="rvStars"></span></label>
+          <label class="grow">评价内容<input id="rvText" type="text" placeholder="如：房间很干净，房东回复很快，下次还来" maxlength="120"></label>
+          <button type="button" class="btn wood sm2" onclick="addReview()">添加评价</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY='w073_minshi_v1';
+var UNITS=[
+  {id:'u1',short:'听松',name:'听松 · 一楼大床房',sub:'一楼大床房'},
+  {id:'u2',short:'望山',name:'望山 · 二楼露台房',sub:'二楼露台房'},
+  {id:'u3',short:'栖云',name:'栖云 · 阁楼亲子房',sub:'阁楼亲子房'}
+];
+var CHANNELS=[
+  {name:'途家',color:'#2e6f5e'},
+  {name:'美团民宿',color:'#c78a2c'},
+  {name:'小红书',color:'#b0503a'},
+  {name:'Airbnb',color:'#a85a82'},
+  {name:'朋友介绍',color:'#6d7f4b'},
+  {name:'复购',color:'#8a5a33'}
+];
+var TP={clean:{label:'清洁',cls:'tp-clean'},fix:{label:'维修',cls:'tp-fix'},stock:{label:'补给',cls:'tp-stock'}};
+var WD=['周一','周二','周三','周四','周五','周六','周日'];
+var KWS=[
+  {label:'干净卫生',type:'pos',words:['干净','整洁','卫生']},
+  {label:'房东热情',type:'pos',words:['热情','回复快','回复很快','贴心']},
+  {label:'位置好',type:'pos',words:['位置好','位置很方便','交通方便','好找']},
+  {label:'设施齐全',type:'pos',words:['设施齐全','用具很全','设备全']},
+  {label:'拍照好看',type:'pos',words:['拍照','出片']},
+  {label:'床品舒服',type:'pos',words:['床品','床垫']},
+  {label:'安静',type:'pos',words:['安静']},
+  {label:'性价比高',type:'pos',words:['性价比']},
+  {label:'入住方便',type:'pos',words:['入住方便','入住指引','入住很快']},
+  {label:'早餐',type:'pos',words:['早餐']},
+  {label:'停车方便',type:'pos',words:['停车']},
+  {label:'热水充足',type:'pos',words:['热水']},
+  {label:'隔音一般',type:'neg',words:['隔音']},
+  {label:'蚊虫困扰',type:'neg',words:['蚊','虫']}
+];
+var state=null;
+var taskFilter='all';
+var toastTimer=null;
+
+function pad2(n){ return n<10?'0'+n:''+n; }
+function toISO(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function parseISO(s){ var p=String(s).split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
+function mondayISO(d){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); var wd=(x.getDay()+6)%7; x.setDate(x.getDate()-wd); return toISO(x); }
+function addDaysISO(iso,n){ var d=parseISO(iso); d.setDate(d.getDate()+n); return toISO(d); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function money(n){ return '¥'+Math.round(n).toLocaleString('en-US'); }
+function toast(msg){ var el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('show'); },1900); }
+function unitById(id){ for(var i=0;i<UNITS.length;i++){ if(UNITS[i].id===id) return UNITS[i]; } return UNITS[0]; }
+function chIndex(name){ for(var i=0;i<CHANNELS.length;i++){ if(CHANNELS[i].name===name) return i; } return 0; }
+function todayOffset(){ return (new Date().getDay()+6)%7; }
+
+function days(){
+  var out=[];
+  for(var i=0;i<7;i++){
+    var iso=addDaysISO(state.week,i), d=parseISO(iso);
+    out.push({i:i,iso:iso,wd:WD[i],md:(d.getMonth()+1)+'/'+d.getDate()});
+  }
+  return out;
+}
+
+function defaultData(){
+  return {
+    bookings:[
+      {id:'d1',unit:'u1',ci:0,co:2,guest:'王先生',ch:'途家',amount:936},
+      {id:'d2',unit:'u2',ci:3,co:5,guest:'李女士',ch:'小红书',amount:1056},
+      {id:'d3',unit:'u3',ci:5,co:7,guest:'孙先生',ch:'Airbnb',amount:820}
+    ],
+    tasks:[
+      {id:'dk1',type:'clean',unit:'u1',day:2,due:'10:00',title:'退房清洁 · 换洗四件套',done:false,urgent:false},
+      {id:'dk2',type:'stock',unit:'u2',day:3,due:'12:00',title:'入住前补充洗护用品',done:false,urgent:false},
+      {id:'dk3',type:'clean',unit:'u3',day:1,due:'15:00',title:'客房吸尘 · 整理阁楼玩具',done:true,urgent:false}
+    ],
+    reviews:[
+      {id:'dr1',unit:'u1',day:1,stars:5,text:'房间很干净，床品舒服，房东回复很快，入住指引也很清楚。'},
+      {id:'dr2',unit:'u2',day:4,stars:5,text:'露台视野很好，设施齐全，拍照特别出片，性价比高。'}
+    ],
+    sel:null,
+    rvStars:5,
+    showAll:false
+  };
+}
+function sampleData(){
+  return {
+    bookings:[
+      {id:'s1',unit:'u1',ci:0,co:3,guest:'张先生',ch:'途家',amount:1398},
+      {id:'s2',unit:'u1',ci:3,co:6,guest:'周女士',ch:'小红书',amount:1450},
+      {id:'s3',unit:'u1',ci:6,co:7,guest:'林先生',ch:'复购',amount:480},
+      {id:'s4',unit:'u2',ci:0,co:2,guest:'陈小姐',ch:'美团民宿',amount:1056},
+      {id:'s5',unit:'u2',ci:4,co:7,guest:'吴先生',ch:'Airbnb',amount:1580},
+      {id:'s6',unit:'u3',ci:1,co:3,guest:'何先生',ch:'途家',amount:796},
+      {id:'s7',unit:'u3',ci:5,co:7,guest:'赵女士',ch:'小红书',amount:820}
+    ],
+    tasks:[
+      {id:'k1',type:'stock',unit:'u1',day:0,due:'14:00',title:'入住前补齐迷你吧饮品与茶包',done:true,urgent:false},
+      {id:'k2',type:'clean',unit:'u3',day:0,due:'12:00',title:'入住前深度清洁 · 卫生间除垢',done:true,urgent:false},
+      {id:'k3',type:'clean',unit:'u1',day:3,due:'10:00',title:'退房清洁 · 换洗四件套',done:true,urgent:false},
+      {id:'k4',type:'fix',unit:'u2',day:2,due:'09:00',title:'露台门把手松动，联系师傅更换',done:false,urgent:true},
+      {id:'k5',type:'clean',unit:'u2',day:2,due:'11:00',title:'退房清洁 · 补充洗护用品',done:false,urgent:false},
+      {id:'k6',type:'clean',unit:'u3',day:3,due:'11:00',title:'退房清洁 · 阁楼玩具归位',done:false,urgent:false},
+      {id:'k7',type:'fix',unit:'u1',day:4,due:'10:00',title:'花洒水压偏小，检查起泡器滤网',done:false,urgent:false}
+    ],
+    reviews:[
+      {id:'r1',unit:'u1',day:1,stars:5,text:'房间很干净，床品舒服，晚上很安静，房东回复很快，入住指引也清楚。'},
+      {id:'r2',unit:'u1',day:4,stars:5,text:'院子拍照特别好看，早餐是现做的，孩子很喜欢，位置好，去景区开车十分钟。'},
+      {id:'r3',unit:'u2',day:1,stars:5,text:'露台视野太棒了，设施齐全，房东热情，还送了自己烤的小饼干。'},
+      {id:'r4',unit:'u2',day:5,stars:4,text:'整体很干净，入住方便，就是楼上走路隔音一般，热水很足。'},
+      {id:'r5',unit:'u3',day:2,stars:5,text:'亲子房细节到位，有玩具和绘本，卫生很干净，性价比高。'},
+      {id:'r6',unit:'u3',day:6,stars:4,text:'位置好找，停车方便，房间安静，就是蚊子有点多，建议备好蚊香。'},
+      {id:'r7',unit:'u1',day:0,stars:5,text:'第二次来了，还是那么干净整洁，床品舒服，房东热情像回到家一样。'},
+      {id:'r8',unit:'u2',day:4,stars:5,text:'拍照超出片，设施齐全，厨房用具很全，性价比高，下次还来。'}
+    ],
+    sel:null,
+    rvStars:5,
+    showAll:false
+  };
+}
+
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(!raw) return null;
+    var o=JSON.parse(raw);
+    if(!o||typeof o!=='object') return null;
+    var base=defaultData();
+    base.bookings=Array.isArray(o.bookings)?o.bookings:[];
+    base.tasks=Array.isArray(o.tasks)?o.tasks:[];
+    base.reviews=Array.isArray(o.reviews)?o.reviews:[];
+    base.rvStars=Number(o.rvStars)||5;
+    return base;
+  }catch(e){ return null; }
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify({week:state.week,bookings:state.bookings,tasks:state.tasks,reviews:state.reviews,rvStars:state.rvStars})); }catch(e){} }
+
+function stats(){
+  var weekNights=UNITS.length*7;
+  var total=0, nights=0;
+  var perUnit={}, dayRev=[0,0,0,0,0,0,0], dayOcc=[0,0,0,0,0,0,0];
+  UNITS.forEach(function(u){ perUnit[u.id]={nights:0,rev:0}; });
+  state.bookings.forEach(function(b){
+    var n=Math.max(0,b.co-b.ci);
+    if(n<=0) return;
+    total+=Number(b.amount)||0;
+    var per=(Number(b.amount)||0)/n;
+    for(var d=b.ci; d<b.co; d++){
+      if(d>=0 && d<7){
+        nights++;
+        dayRev[d]+=per;
+        dayOcc[d]++;
+        if(perUnit[b.unit]){ perUnit[b.unit].nights++; perUnit[b.unit].rev+=per; }
+      }
+    }
+  });
+  var pend=0, pClean=0, pFix=0, pStock=0, pUrg=0, done=0;
+  state.tasks.forEach(function(t){
+    if(t.done){ done++; return; }
+    pend++;
+    if(t.type==='clean') pClean++; else if(t.type==='fix') pFix++; else pStock++;
+    if(t.urgent) pUrg++;
+  });
+  var avg=0, five=0, four=0, low=0;
+  state.reviews.forEach(function(r){ avg+=r.stars; if(r.stars===5) five++; else if(r.stars===4) four++; else low++; });
+  if(state.reviews.length) avg=avg/state.reviews.length;
+  var fullDays=0;
+  for(var i=0;i<7;i++){ if(dayOcc[i]>=UNITS.length) fullDays++; }
+  return {weekNights:weekNights,total:total,nights:nights,occ:weekNights?nights/weekNights:0,perUnit:perUnit,dayRev:dayRev,dayOcc:dayOcc,pend:pend,pClean:pClean,pFix:pFix,pStock:pStock,pUrg:pUrg,done:done,avg:avg,five:five,four:four,low:low,fullDays:fullDays,count:state.reviews.length};
+}
+
+function starHTML(v){ var s=''; for(var i=1;i<=5;i++){ s+='<span class="'+(v>=i-0.25?'on':'')+'">★</span>'; } return s; }
+
+function keywordStats(){
+  var out=[];
+  KWS.forEach(function(k){
+    var c=0;
+    state.reviews.forEach(function(r){
+      var txt=String(r.text||'');
+      for(var i=0;i<k.words.length;i++){ if(txt.indexOf(k.words[i])>=0){ c++; break; } }
+    });
+    if(c>0) out.push({label:k.label,type:k.type,count:c});
+  });
+  out.sort(function(a,b){ if(b.count!==a.count) return b.count-a.count; return a.type==='neg'?1:-1; });
+  return out;
+}
+
+function fillSelects(){
+  var uOpts='',dOpts='',cOpts='',nOpts='';
+  UNITS.forEach(function(u){ uOpts+='<option value="'+u.id+'">'+u.name+'</option>'; });
+  days().forEach(function(d){ dOpts+='<option value="'+d.i+'">'+d.wd+' '+d.md+'</option>'; });
+  CHANNELS.forEach(function(c){ cOpts+='<option value="'+c.name+'">'+c.name+'</option>'; });
+  ['bkUnit','tkUnit','rvUnit'].forEach(function(id){ document.getElementById(id).innerHTML=uOpts; });
+  ['bkCi','tkDay'].forEach(function(id){ document.getElementById(id).innerHTML=dOpts; });
+  document.getElementById('bkCh').innerHTML=cOpts;
+  for(var n=1;n<=5;n++){ nOpts+='<option value="'+n+'">'+n+' 晚</option>'; }
+  document.getElementById('bkNights').innerHTML=nOpts;
+}
+
+function renderWeekBar(){
+  var ds=days(), t=todayOffset();
+  document.getElementById('weekBar').innerHTML=
+    '<div><b>本周 '+ds[0].md+' – '+ds[6].md+'</b>　<span style="color:#7d7466">共 3 个房型 × 7 晚 = 21 个间夜</span></div>'+
+    '<div class="wb-r">今天：'+WD[t]+' '+ds[t].md+' · 数据自动保存在这台电脑上</div>';
+}
+
+function renderKpis(){
+  var s=stats();
+  var adr=s.nights>0?s.total/s.nights:0;
+  document.getElementById('kpis').innerHTML=
+    '<div class="kpi k1"><div class="k-label">本周营收</div><div class="k-val">'+money(s.total)+'</div><div class="k-sub">'+state.bookings.length+' 笔预订 · 已售间夜均价 '+money(adr)+'</div></div>'+
+    '<div class="kpi k2"><div class="k-label">入住率</div><div class="k-val">'+Math.round(s.occ*100)+'<small>%</small></div><div class="k-sub">'+s.nights+' / '+s.weekNights+' 间夜 · 满房 '+s.fullDays+' 天</div></div>'+
+    '<div class="kpi k3"><div class="k-label">待办事项</div><div class="k-val">'+s.pend+'<small>项</small></div><div class="k-sub">清洁 '+s.pClean+' · 维修 '+s.pFix+' · 补给 '+s.pStock+(s.pUrg>0?' · 紧急 '+s.pUrg:'')+'</div></div>'+
+    '<div class="kpi k4"><div class="k-label">评价口碑</div><div class="k-val">'+(s.count?s.avg.toFixed(2):'—')+'<small>分</small></div><div class="k-sub">'+s.count+' 条评价 · 五星 '+s.five+' 条 · 四星 '+s.four+' 条</div></div>';
+}
+
+function findBooking(id){ for(var i=0;i<state.bookings.length;i++){ if(state.bookings[i].id===id) return state.bookings[i]; } return null; }
+
+function renderCalendar(){
+  var ds=days(), t=todayOffset();
+  var lg='';
+  CHANNELS.forEach(function(c){ lg+='<span class="lg"><i style="background:'+c.color+'"></i>'+c.name+'</span>'; });
+  document.getElementById('calLegend').innerHTML=lg;
+
+  var h='<div class="hd-corner">房型 / 日期</div>';
+  ds.forEach(function(d){
+    h+='<div class="hd'+(d.i===t?' today':'')+'"><b>'+d.wd+'</b><span>'+d.md+'</span>'+(d.i===t?'<i>今天</i>':'')+'</div>';
+  });
+  UNITS.forEach(function(u){
+    h+='<div class="rl"><b>'+u.short+'</b><span>'+u.sub+'</span></div>';
+    for(var d=0; d<7; d++){
+      var bk=null, co=null;
+      state.bookings.forEach(function(b){
+        if(b.unit!==u.id) return;
+        if(b.ci<=d && d<b.co && !bk) bk=b;
+        if(b.co===d && d<7 && !co) co=b;
+      });
+      var inner='';
+      if(co){ inner+='<div class="cotag'+(bk&&bk.ci===d?' swap':'')+'">'+(bk&&bk.ci===d?'换客日 · 12 点前退 / 14 点后住':'退房 · 12 点前')+'</div>'; }
+      if(bk){
+        var ch=chIndex(bk.ch);
+        var isCI=(bk.ci===d);
+        inner+='<div class="bk ch'+ch+(state.sel===bk.id?' sel':'')+'" onclick="openBooking(\''+esc(bk.id)+'\')" title="点击查看预订详情"><b>'+esc(bk.guest)+'</b><span>'+esc(bk.ch)+' · '+(bk.co-bk.ci)+' 晚</span>'+(isCI?'<i>今日入住</i>':'')+'</div>';
+      } else if(!co){
+        inner+='<div class="vac" onclick="pickCell(\''+u.id+'\', '+d+')">空房 · 点此登记</div>';
+      } else {
+        inner+='<div class="vac" onclick="pickCell(\''+u.id+'\', '+d+')">空房 · 点此登记</div>';
+      }
+      h+='<div class="cell'+(d===t?' today':'')+'">'+inner+'</div>';
+    }
+  });
+  document.getElementById('calGrid').innerHTML=h;
+
+  var det=document.getElementById('bkDetail');
+  var sel=state.sel?findBooking(state.sel):null;
+  if(!sel){ det.innerHTML=''; return; }
+  var u=unitById(sel.unit), n=sel.co-sel.ci;
+  var ciTxt=ds[sel.ci]?ds[sel.ci].wd+' '+ds[sel.ci].md:'—';
+  var coTxt=ds[sel.co]?ds[sel.co].wd+' '+ds[sel.co].md:'下周一';
+  det.innerHTML=
+    '<div class="bkdetail">'+
+      '<div class="bd-main">'+
+        '<b>'+esc(sel.guest)+' · '+esc(u.name)+'</b>'+
+        '<p>'+ciTxt+' 入住（14:00 后）→ '+coTxt+' 退房（12:00 前）· '+n+' 晚 · '+esc(sel.ch)+' · '+money(sel.amount)+'</p>'+
+      '</div>'+
+      '<div class="bd-acts">'+
+        (sel.co<7?'<button type="button" class="obtn fill" onclick="genClean(\''+esc(sel.id)+'\')">生成退房清洁待办</button>':'')+
+        '<button type="button" class="obtn danger" onclick="delBooking(\''+esc(sel.id)+'\')">删除预订</button>'+
+        '<button type="button" class="obtn" onclick="closeDetail()">关闭</button>'+
+      '</div>'+
+    '</div>';
+}
+
+function renderTasks(){
+  var s=stats();
+  document.getElementById('tkBadge').textContent=s.pend+' 待办';
+  var filters=[['all','全部'],['todo','待完成'],['done','已完成']];
+  var fh='';
+  filters.forEach(function(f){
+    var cnt=f[0]==='all'?state.tasks.length:(f[0]==='todo'?s.pend:s.done);
+    fh+='<button type="button" class="chip'+(taskFilter===f[0]?' on':'')+'" onclick="setTaskFilter(\''+f[0]+'\')">'+f[1]+' '+cnt+'</button>';
+  });
+  document.getElementById('tkFilter').innerHTML=fh;
+
+  var list=state.tasks.filter(function(tk){
+    if(taskFilter==='todo') return !tk.done;
+    if(taskFilter==='done') return tk.done;
+    return true;
+  });
+  var h='';
+  if(!list.length){ h='<div class="empty">没有符合条件的待办。点下方「新增待办」记一条。</div>'; }
+  list.forEach(function(tk){
+    var u=unitById(tk.unit), tp=TP[tk.type]||TP.clean;
+    var d=days()[tk.day]||days()[0];
+    h+='<div class="tk'+(tk.done?' done':'')+'">'+
+        '<button type="button" class="tick'+(tk.done?' on':'')+'" onclick="toggleTask(\''+esc(tk.id)+'\')" title="切换完成状态">'+(tk.done?'✓':'')+'</button>'+
+        '<div class="tk-body">'+
+          '<div class="tk-title"><span class="tp '+tp.cls+'">'+tp.label+'</span>'+esc(tk.title)+'</div>'+
+          '<div class="tk-meta">'+u.short+' · '+d.wd+' '+d.md+(tk.due?' · '+esc(tk.due):'')+'</div>'+
+        '</div>'+
+        (tk.urgent&&!tk.done?'<span class="urg">紧急</span>':'')+
+        '<button type="button" class="del" onclick="delTask(\''+esc(tk.id)+'\')" title="删除待办">×</button>'+
+      '</div>';
+  });
+  document.getElementById('tkList').innerHTML=h;
+}
+
+function renderRevenue(){
+  var s=stats(), ds=days(), t=todayOffset();
+  var max=1;
+  s.dayRev.forEach(function(v){ if(v>max) max=v; });
+  var h='<div class="chart">';
+  ds.forEach(function(d){
+    var v=s.dayRev[d.i], occ=s.dayOcc[d.i];
+    var pctH=v>0?Math.max(4,Math.round(v/max*100)):0;
+    var cls='cbar'+(occ>=UNITS.length?' full':'')+(d.i===t?' today':'');
+    h+='<div class="col">'+
+        '<div class="cval">'+(v>0?money(v):'—')+'</div>'+
+        '<div class="ctrack"><div class="'+cls+'" style="height:'+pctH+'%"></div></div>'+
+        '<div class="clab">'+d.wd+'<br><span>'+d.md+'</span></div>'+
+        '<div class="cocc'+(occ>=UNITS.length?' hi':'')+'">'+(occ>=UNITS.length?'满房':(occ+'/'+UNITS.length+' 间'))+'</div>'+
+      '</div>';
+  });
+  h+='</div>';
+  document.getElementById('revChart').innerHTML=h;
+
+  var uh='';
+  UNITS.forEach(function(u){
+    var pu=s.perUnit[u.id];
+    var pct=Math.round(pu.nights/7*100);
+    uh+='<div class="unit">'+
+          '<div class="un">'+u.name+'</div>'+
+          '<div class="ubar"><i style="width:'+pct+'%"></i></div>'+
+          '<div class="um">'+money(pu.rev)+'</div>'+
+          '<div class="usub">入住 '+pu.nights+'/7 晚（'+pct+'%）· 平均每晚 '+money(pu.nights?pu.rev/pu.nights:0)+'</div>'+
+        '</div>';
+  });
+  document.getElementById('unitList').innerHTML=uh;
+}
+
+function renderReviews(){
+  var s=stats();
+  document.getElementById('rvwHead').innerHTML=
+    '<div class="rvw-head">'+
+      '<div class="rvw-score"><b>'+(s.count?s.avg.toFixed(2):'—')+'</b><div><div class="stars">'+starHTML(s.avg)+'</div><span>'+s.count+' 条评价</span></div></div>'+
+      '<div class="rvw-split"><span>五星 '+s.five+' 条</span><span>四星 '+s.four+' 条</span><span>三星及以下 '+s.low+' 条</span></div>'+
+    '</div>';
+
+  var kws=keywordStats();
+  var max=kws.length?kws[0].count:1;
+  var kh='';
+  if(!kws.length){ kh='<div class="empty" style="grid-column:1/-1">还没有评价。在下面记一条，关键词会自动统计。</div>'; }
+  kws.forEach(function(k){
+    kh+='<div class="kw'+(k.type==='neg'?' neg':'')+'">'+
+          '<div class="kw-top"><span>'+k.label+'</span><b>'+k.count+' 次</b></div>'+
+          '<div class="kw-track"><div class="kw-bar" style="width:'+Math.round(k.count/max*100)+'%"></div></div>'+
+        '</div>';
+  });
+  document.getElementById('kwList').innerHTML=kh;
+
+  var list=state.showAll?state.reviews:state.reviews.slice(0,3);
+  var rh='';
+  if(!state.reviews.length){ rh='<div class="empty">还没有评价记录。</div>'; }
+  list.forEach(function(r){
+    var u=unitById(r.unit), d=days()[r.day]||days()[6];
+    rh+='<div class="rv">'+
+          '<div class="rv-t"><b>'+u.short+'</b><span class="stars">'+starHTML(r.stars)+'</span><span>'+d.wd+' '+d.md+'</span>'+
+            '<button type="button" class="del" onclick="delReview(\''+esc(r.id)+'\')" title="删除评价">×</button>'+
+          '</div>'+
+          '<p>'+esc(r.text)+'</p>'+
+        '</div>';
+  });
+  document.getElementById('rvList').innerHTML=rh;
+  var mb=document.getElementById('moreBtn');
+  if(state.reviews.length>3){ mb.style.display='inline-block'; mb.textContent=state.showAll?'收起评价 ▲':'查看全部 '+state.reviews.length+' 条评价 ▼'; }
+  else { mb.style.display='none'; }
+
+  var sh='';
+  for(var n=5;n>=1;n--){ sh+='<button type="button" class="chip'+(state.rvStars===n?' on':'')+'" onclick="setRvStars('+n+')">'+n+'★</button>'; }
+  document.getElementById('rvStars').innerHTML=sh;
+}
+
+function render(){
+  save();
+  renderWeekBar();
+  renderKpis();
+  renderCalendar();
+  renderTasks();
+  renderRevenue();
+  renderReviews();
+}
+
+function copyText(text,okMsg){
+  function done(){ toast(okMsg); }
+  function fallback(){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      done();
+    }catch(e){ toast('复制失败，请手动整理'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done,fallback); }
+  else { fallback(); }
+}
+
+window.setTaskFilter=function(f){ taskFilter=f; renderTasks(); };
+window.setRvStars=function(n){ state.rvStars=n; renderReviews(); };
+window.toggleMoreReviews=function(){ state.showAll=!state.showAll; renderReviews(); };
+window.openBooking=function(id){ state.sel=(state.sel===id?null:id); renderCalendar(); };
+window.closeDetail=function(){ state.sel=null; renderCalendar(); };
+window.delBooking=function(id){
+  state.bookings=state.bookings.filter(function(b){ return b.id!==id; });
+  if(state.sel===id) state.sel=null;
+  render(); toast('已删除这笔预订，房态和收入已同步更新');
+};
+window.genClean=function(id){
+  var b=findBooking(id); if(!b) return;
+  if(b.co>=7){ toast('这笔预订周日之后才退房，不在本周待办里'); return; }
+  var exists=state.tasks.some(function(t){ return t.unit===b.unit && t.day===b.co && t.type==='clean'; });
+  if(exists){ toast('这一天已经有退房清洁待办，不用重复生成'); return; }
+  state.tasks.unshift({id:'t'+Date.now()+Math.floor(Math.random()*1000),type:'clean',unit:b.unit,day:b.co,due:'12:00',title:'退房清洁 · '+b.guest+' 退房后换洗布草',done:false,urgent:false});
+  render(); toast('已在退房日生成退房清洁待办');
+};
+window.pickCell=function(unitId,d){
+  state.sel=null;
+  document.getElementById('bkUnit').value=unitId;
+  document.getElementById('bkCi').value=String(d);
+  renderCalendar();
+  var u=unitById(unitId), dd=days()[d];
+  toast('已带入：'+u.short+' · '+dd.wd+' 入住，填好客人信息点「添加预订」');
+  try{ document.getElementById('bkGuest').focus(); }catch(e){}
+};
+window.addBooking=function(){
+  var unit=document.getElementById('bkUnit').value;
+  var ci=parseInt(document.getElementById('bkCi').value,10);
+  var n=parseInt(document.getElementById('bkNights').value,10)||1;
+  var guest=(document.getElementById('bkGuest').value||'').trim()||'客人';
+  var ch=document.getElementById('bkCh').value||CHANNELS[0].name;
+  var amt=Number(document.getElementById('bkAmount').value)||0;
+  var co=ci+n;
+  if(!(ci>=0&&ci<=6)){ toast('请选择入住日'); return; }
+  if(co>7){ toast('本周最多住到周日晚上，请减少晚数或换个入住日'); return; }
+  if(amt<=0){ toast('请填写订单金额'); return; }
+  var clash=state.bookings.some(function(b){ return b.unit===unit && ci<b.co && b.ci<co; });
+  if(clash){ toast('该房型这个时段已有预订，换个日期或房型试试'); return; }
+  var id='b'+Date.now()+Math.floor(Math.random()*1000);
+  state.bookings.push({id:id,unit:unit,ci:ci,co:co,guest:guest,ch:ch,amount:amt});
+  if(co<7){
+    state.tasks.unshift({id:'t'+Date.now()+Math.floor(Math.random()*1000)+7,type:'clean',unit:unit,day:co,due:'12:00',title:'退房清洁 · '+guest+' 退房后换洗布草',done:false,urgent:false});
+  }
+  document.getElementById('bkGuest').value='';
+  document.getElementById('bkAmount').value='';
+  render();
+  toast('已添加预订'+(co<7?'，并在退房日生成了退房清洁待办':''));
+};
+window.toggleTask=function(id){
+  state.tasks.forEach(function(t){ if(t.id===id) t.done=!t.done; });
+  render();
+};
+window.delTask=function(id){
+  state.tasks=state.tasks.filter(function(t){ return t.id!==id; });
+  render(); toast('已删除这条待办');
+};
+window.addTask=function(){
+  var type=document.getElementById('tkType').value||'clean';
+  var unit=document.getElementById('tkUnit').value||'u1';
+  var day=parseInt(document.getElementById('tkDay').value,10)||0;
+  var title=(document.getElementById('tkTitle').value||'').trim();
+  var urgent=document.getElementById('tkUrgent').checked;
+  if(!title){ toast('请先写下待办内容，比如「退房清洁 · 换洗四件套」'); return; }
+  state.tasks.unshift({id:'t'+Date.now()+Math.floor(Math.random()*1000),type:type,unit:unit,day:day,due:'12:00',title:title,done:false,urgent:urgent});
+  document.getElementById('tkTitle').value='';
+  document.getElementById('tkUrgent').checked=false;
+  if(taskFilter==='done') taskFilter='all';
+  render(); toast('已添加待办');
+};
+window.addReview=function(){
+  var unit=document.getElementById('rvUnit').value||'u1';
+  var text=(document.getElementById('rvText').value||'').trim();
+  if(!text){ toast('请先写一句评价内容'); return; }
+  var day=todayOffset();
+  state.reviews.unshift({id:'v'+Date.now()+Math.floor(Math.random()*1000),unit:unit,day:day,stars:state.rvStars,text:text});
+  document.getElementById('rvText').value='';
+  render(); toast('已添加评价，关键词统计已更新');
+};
+window.delReview=function(id){
+  state.reviews=state.reviews.filter(function(r){ return r.id!==id; });
+  render(); toast('已删除这条评价');
+};
+window.fillDemo=function(){
+  var d=sampleData();
+  state.bookings=d.bookings; state.tasks=d.tasks; state.reviews=d.reviews; state.sel=null; state.rvStars=5; state.showAll=false;
+  taskFilter='all';
+  render(); toast('已填入示例：3 个房型 · 7 笔预订 · 7 条待办 · 8 条评价');
+};
+window.resetAll=function(){
+  var d=defaultData();
+  state.bookings=d.bookings; state.tasks=d.tasks; state.reviews=d.reviews; state.sel=null; state.rvStars=5; state.showAll=false;
+  taskFilter='all';
+  render(); toast('已恢复默认数据');
+};
+window.copyWeekly=function(){
+  var s=stats(), ds=days();
+  var lines=[];
+  lines.push('【民宿本周简报】'+ds[0].md+'–'+ds[6].md);
+  lines.push('营收 '+money(s.total)+' · 入住率 '+Math.round(s.occ*100)+'%（'+s.nights+'/'+s.weekNights+' 间夜）· '+state.bookings.length+' 笔预订 · 满房 '+s.fullDays+' 天');
+  var us=[];
+  UNITS.forEach(function(u){ var pu=s.perUnit[u.id]; us.push(u.short+' '+pu.nights+'/7 晚 '+money(pu.rev)); });
+  lines.push('房态：'+us.join('｜'));
+  lines.push('待办：'+s.pend+' 项未完成（清洁 '+s.pClean+' / 维修 '+s.pFix+' / 补给 '+s.pStock+(s.pUrg>0?'，其中紧急 '+s.pUrg:'')+'）');
+  var kws=keywordStats();
+  var pos=kws.filter(function(k){return k.type==='pos';}).slice(0,4).map(function(k){return k.label+' '+k.count;}).join('、');
+  var neg=kws.filter(function(k){return k.type==='neg';}).map(function(k){return k.label+' '+k.count;}).join('、');
+  lines.push('口碑：均分 '+(s.count?s.avg.toFixed(2):'—')+'（'+s.count+' 条）'+(pos?'；高频好评：'+pos:'')+(neg?'；待改进：'+neg:''));
+  copyText(lines.join('\n'),'本周简报已复制，可以直接发给合伙人');
+};
+
+state=load()||defaultData();
+state.week=mondayISO(new Date());
+fillSelects();
+render();
+})();
+</script>
+</body>
+</html>
