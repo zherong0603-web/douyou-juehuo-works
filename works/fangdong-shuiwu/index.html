@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>房东收租台账 · 房源·收租·水电分摊·合同提醒 | 豆包工作</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#33231d; --ink2:#5e4a40; --muted:#96837a;
+    --brick:#a6402d; --brick-d:#7c2d1e; --brick-l:#d07a5e; --gold:#c99442;
+    --paper:#fffdf8; --cream:#fbf5ea; --line:#eadbc8; --line2:#f2e6d6;
+    --good:#1c8a63; --warn:#c97a12; --bad:#c0392b;
+  }
+  html,body{min-height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink); line-height:1.55;
+    background-color:var(--cream);
+    background-image:
+      linear-gradient(90deg, rgba(166,64,45,.05) 0 1px, transparent 1px),
+      repeating-linear-gradient(180deg, transparent 0 35px, rgba(166,64,45,.075) 35px 36px);
+    background-size: 120px 100%, 100% 36px;
+    padding:20px 20px 34px;
+  }
+  .wrap{max-width:1400px;margin:0 auto}
+  /* ── 顶栏：账本封面 ── */
+  .hero{
+    position:relative;overflow:hidden;border-radius:14px;padding:24px 26px 26px;color:#fff7ea;
+    background:linear-gradient(115deg,#5f2216 0%,#8a3323 42%,#ad452f 78%,#c25a3f 100%);
+    box-shadow:0 16px 36px rgba(95,34,22,.30);
+    display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  }
+  .hero::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:6px;
+    background:repeating-linear-gradient(90deg,var(--gold) 0 18px, transparent 18px 36px);opacity:.85;
+  }
+  .hero::after{
+    content:"";position:absolute;right:-70px;bottom:-90px;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,205,130,.35), transparent 68%);pointer-events:none;
+  }
+  .bk-ico{
+    width:68px;height:68px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-size:34px;position:relative;z-index:1;
+    background:linear-gradient(160deg,#f6dca8,#e2b56b 55%,#c99442);color:#5f2216;
+    box-shadow:0 6px 0 #8a5e1e, 0 12px 20px rgba(0,0,0,.25);
+  }
+  .hero-txt{flex:1;min-width:260px;position:relative;z-index:1}
+  .hero h1{font-size:28px;font-weight:900;letter-spacing:1px}
+  .hero h1 em{font-style:normal;color:#ffd998}
+  .hero p{font-size:13.5px;opacity:.85;margin-top:3px}
+  .hero-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+  .hero-tags span{font-size:12px;padding:4px 11px;border-radius:6px;background:rgba(255,240,220,.12);border:1px solid rgba(255,220,180,.3);color:#ffe9c9}
+  .btn-demo{
+    position:relative;z-index:1;flex:none;cursor:pointer;border:none;border-radius:11px;padding:13px 22px;font-size:15px;font-weight:900;color:#5a2412;
+    background:linear-gradient(180deg,#ffe9bf,#f0c272);box-shadow:0 6px 0 #8a5e1e, 0 12px 22px rgba(0,0,0,.22);
+    transition:transform .12s, box-shadow .12s;font-family:inherit;
+  }
+  .btn-demo:hover{transform:translateY(-1px)}
+  .btn-demo:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5e1e}
+  /* ── 卡片：账本页 ── */
+  .card{
+    background:var(--paper) repeating-linear-gradient(180deg, transparent 0 35px, rgba(166,64,45,.055) 35px 36px);
+    border:1px solid var(--line);border-left:5px solid var(--brick);border-radius:6px 14px 14px 6px;
+    padding:17px 19px 18px;box-shadow:0 8px 22px rgba(110,55,30,.07);
+  }
+  .card + .card{margin-top:14px}
+  .ct{display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:900;margin-bottom:3px;letter-spacing:.3px}
+  .ct .no{width:24px;height:24px;border-radius:6px;background:var(--brick);color:#fff3df;font-size:13px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 0 var(--brick-d)}
+  .ct .tag{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--brick);background:#f8e6da;padding:2px 9px;border-radius:6px}
+  .cs{font-size:12px;color:var(--muted);margin-bottom:12px}
+  /* ── 布局 ── */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+  @media(max-width:1150px){ .kpis{grid-template-columns:repeat(2,1fr)} }
+  .kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px 13px;box-shadow:0 6px 16px rgba(110,55,30,.06);position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--kc,var(--brick))}
+  .kpi .k-t{font-size:12px;color:var(--muted);font-weight:700}
+  .kpi .k-v{font-size:25px;font-weight:900;margin:2px 0 1px;letter-spacing:-.3px}
+  .kpi .k-v small{font-size:13px;font-weight:700;color:var(--ink2);margin-left:2px}
+  .kpi .k-s{font-size:11.5px;color:var(--ink2)}
+  .grid{display:grid;grid-template-columns:380px 1fr;gap:16px;margin-top:14px;align-items:start}
+  @media(max-width:1040px){ .grid{grid-template-columns:1fr} }
+  .right-col{min-width:0}
+  /* ── 表单 ── */
+  .field{margin-bottom:12px}
+  .ft{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+  .ft label{font-size:12.5px;font-weight:800;color:var(--ink2)}
+  .ft .hint{font-size:11px;color:var(--muted)}
+  .inp-row{display:flex;align-items:center;gap:7px}
+  .inp-row input[type=text],.inp-row input[type=number],.inp-row input[type=date],.inp-row select{
+    flex:1;min-width:0;width:100%;font-family:inherit;font-size:14px;font-weight:800;color:var(--ink);
+    padding:8px 10px;border-radius:9px;border:1.5px solid #e4d4bf;background:#fffaf2;outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  .inp-row input[type=number]{font-size:18px;font-weight:900}
+  .inp-row input:focus,.inp-row select:focus{border-color:var(--brick-l);box-shadow:0 0 0 3px rgba(166,64,45,.14);background:#fff}
+  .unit{font-size:12.5px;color:var(--muted);flex:none;min-width:30px}
+  .two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{cursor:pointer;border:1.5px solid #e4d4bf;background:#fffaf2;border-radius:9px;padding:6px 11px;font-size:12.5px;font-weight:800;color:var(--ink2);font-family:inherit}
+  .seg button:hover{border-color:var(--brick-l)}
+  .seg button.on{background:var(--brick);color:#fff3df;border-color:var(--brick)}
+  .btn{
+    cursor:pointer;border:none;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:900;font-family:inherit;
+    background:linear-gradient(135deg,#a6402d,#c25a3f);color:#fff7ea;box-shadow:0 3px 0 #7c2d1e;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7c2d1e}
+  .btn-ghost{cursor:pointer;border:1.5px solid #e0cfb8;background:#fff;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:800;color:var(--ink2);font-family:inherit}
+  .btn-ghost:hover{background:#fff6ea;border-color:var(--brick-l)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  /* ── 表格 ── */
+  .tb-wrap{overflow-x:auto}
+  table.tb{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+  table.tb th{
+    text-align:left;font-size:11.5px;font-weight:900;color:var(--brick);padding:7px 8px;border-bottom:2px solid var(--brick);
+    background:rgba(246,233,220,.65);white-space:nowrap;
+  }
+  table.tb td{padding:9px 8px;border-bottom:1px dashed #e6d6c2;vertical-align:middle}
+  table.tb tr:last-child td{border-bottom:none}
+  table.tb td.num,table.tb th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.tb .r-name{font-weight:900;color:var(--ink)}
+  table.tb .r-sub{font-size:11.5px;color:var(--muted)}
+  table.tb tr.total td{border-top:2px solid var(--brick);border-bottom:none;font-weight:900;color:var(--brick-d);background:rgba(246,233,220,.5);padding-top:10px}
+  table.tb tr.unpaid td{background:rgba(255,240,225,.5)}
+  .pill{display:inline-block;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .p-ok{background:#dff3e9;color:#0f6e51}
+  .p-warn{background:#fff0d2;color:#985608}
+  .p-bad{background:#ffe1d9;color:#a82c19}
+  .p-idle{background:#efe8df;color:#7a6a5c}
+  .mini-btn{cursor:pointer;border:1.5px solid #e0cfb8;background:#fff;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:800;color:var(--ink2);font-family:inherit;white-space:nowrap}
+  .mini-btn:hover{border-color:var(--brick-l);background:#fff6ea}
+  .mini-btn.del{color:#a33;border-color:#f0d3cb}
+  .mini-btn.del:hover{background:#fff0ec}
+  .mini-btn.paid{color:#0f6e51;border-color:#bfe5d2}
+  /* ── 提醒 ── */
+  .remind{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:#fffaf3;border:1px solid var(--line2);border-left:4px solid var(--rc,#c97a12);margin-bottom:7px}
+  .remind:last-child{margin-bottom:0}
+  .remind .r-ico{font-size:18px;flex:none;line-height:1.3}
+  .remind .r-t{font-size:13px;font-weight:900;color:var(--ink)}
+  .remind .r-d{font-size:12px;color:var(--ink2);line-height:1.55}
+  .remind .r-d b{color:var(--brick-d)}
+  .remind .r-side{margin-left:auto;flex:none;text-align:right}
+  .remind .r-days{font-size:15px;font-weight:900;color:var(--rc,#c97a12);white-space:nowrap}
+  .remind .r-days small{font-size:10.5px;font-weight:700;color:var(--muted);display:block}
+  .remind .r-go{cursor:pointer;border:none;background:transparent;font-size:11.5px;font-weight:900;color:var(--brick);text-decoration:underline;padding:0;font-family:inherit;margin-top:2px}
+  .empty{font-size:12.5px;color:var(--muted);padding:12px 4px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+  /* ── 收租记录表单行 ── */
+  .rec-form{display:grid;grid-template-columns:1.3fr repeat(5,1fr) auto;gap:7px;align-items:end;margin-bottom:12px}
+  @media(max-width:1200px){ .rec-form{grid-template-columns:repeat(4,1fr)} }
+  @media(max-width:640px){ .rec-form{grid-template-columns:repeat(2,1fr)} }
+  .rec-form .rf{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .rec-form .rf label{font-size:11px;font-weight:800;color:var(--muted)}
+  .rec-form .rf input,.rec-form .rf select{
+    width:100%;min-width:0;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--ink);padding:7px 8px;border-radius:8px;
+    border:1.5px solid #e4d4bf;background:#fffaf2;outline:none;
+  }
+  .rec-form .rf input:focus,.rec-form .rf select:focus{border-color:var(--brick-l);box-shadow:0 0 0 3px rgba(166,64,45,.13);background:#fff}
+  .rec-form .btn{padding:8px 14px;font-size:13px;white-space:nowrap}
+  /* ── 分摊器结果 ── */
+  .util-res{
+    margin-top:10px;border-radius:12px;padding:13px 15px;color:#fff7ea;position:relative;overflow:hidden;
+    background:linear-gradient(115deg,#7c2d1e,#a6402d 55%,#c25a3f);box-shadow:0 8px 20px rgba(124,45,30,.24);
+  }
+  .util-res .u-k{font-size:12px;opacity:.85;font-weight:700}
+  .util-res .u-big{font-size:31px;font-weight:900;letter-spacing:-.5px;color:#ffe2ae;line-height:1.15}
+  .util-res .u-big small{font-size:13px;color:#fff3df;font-weight:700}
+  .util-res .u-line{font-size:12.5px;opacity:.95;margin-top:4px}
+  .util-res .u-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .util-res .u-chips span{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,225,190,.3)}
+  .util-res .u-btn{
+    margin-top:10px;cursor:pointer;border:none;border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:900;font-family:inherit;
+    background:linear-gradient(180deg,#ffe9bf,#f0c272);color:#5a2412;box-shadow:0 3px 0 #8a5e1e;
+  }
+  .util-res .u-btn:active{transform:translateY(2px);box-shadow:none}
+  .tip-list{padding-left:17px;font-size:12.5px;color:var(--ink2);line-height:1.95}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#4a1c11;color:#ffe2ae;font-size:13px;font-weight:800;padding:10px 18px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.28);transition:all .2s;z-index:99}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;font-size:12.5px;color:#8f7a6c;margin-top:24px;padding:14px 0 4px}
+  footer b{color:#a6402d}
+  .foot-fine{font-size:11.5px;color:#a8988a;margin-top:3px}
+  @media print{
+    body{background:#fff;padding:0}
+    .btn-demo,.btn,.btn-ghost,.mini-btn,.rec-form,.actions,.util-res .u-btn{display:none!important}
+    .card,.hero{box-shadow:none}
+    .grid{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 顶栏 -->
+  <header class="hero">
+    <div class="bk-ico">🏠</div>
+    <div class="hero-txt">
+      <h1>房东<em>收租台账</em></h1>
+      <p>几套房、几号交租、水电燃气多少、合同哪天到期，一张账本全收着，收没收一目了然。</p>
+      <div class="hero-tags">
+        <span>🏘 房源列表</span>
+        <span>💰 收租记录</span>
+        <span>💡 水电燃气分摊</span>
+        <span>⏰ 合同到期提醒</span>
+        <span>🔒 账本只存本机</span>
+      </div>
+    </div>
+    <button id="btnDemo" class="btn-demo" onclick="fillDemo()">填充示例数据</button>
+  </header>
+
+  <!-- KPI -->
+  <section class="kpis">
+    <div class="kpi" style="--kc:#a6402d">
+      <div class="k-t">在租房源</div>
+      <div class="k-v" id="kRooms">0<small>套</small></div>
+      <div class="k-s" id="kRoomsSub">月租金合计 ¥0</div>
+    </div>
+    <div class="kpi" style="--kc:#1c8a63">
+      <div class="k-t">本月已收</div>
+      <div class="k-v" id="kPaid">¥0</div>
+      <div class="k-s" id="kPaidSub">—</div>
+    </div>
+    <div class="kpi" style="--kc:#c97a12">
+      <div class="k-t">本月待收</div>
+      <div class="k-v" id="kDue">¥0</div>
+      <div class="k-s" id="kDueSub">—</div>
+    </div>
+    <div class="kpi" style="--kc:#c0392b">
+      <div class="k-t">60 天内到期合同</div>
+      <div class="k-v" id="kExp">0<small>份</small></div>
+      <div class="k-s" id="kExpSub">—</div>
+    </div>
+  </section>
+
+  <main class="grid">
+    <!-- 左栏 -->
+    <section>
+      <div class="card">
+        <div class="ct"><span class="no">1</span>添加房源</div>
+        <div class="cs">把在租的房子登记进来，交租日和合同到期日会自动算提醒</div>
+
+        <div class="field">
+          <div class="ft"><label for="rmName">房源名称</label><span class="hint">小区 + 楼栋 + 房号</span></div>
+          <div class="inp-row"><input id="rmName" type="text" maxlength="30" placeholder="如：锦绣文华 3 栋 502 主卧"></div>
+        </div>
+
+        <div class="two-in" style="margin-bottom:12px">
+          <div class="field" style="margin:0">
+            <div class="ft"><label for="rmTenant">租客称呼</label></div>
+            <div class="inp-row"><input id="rmTenant" type="text" maxlength="16" placeholder="如：林小姐"></div>
+          </div>
+          <div class="field" style="margin:0">
+            <div class="ft"><label for="rmRent">月租金</label></div>
+            <div class="inp-row"><input id="rmRent" type="number" min="0" step="50" placeholder="3200"><span class="unit">元</span></div>
+          </div>
+        </div>
+
+        <div class="two-in" style="margin-bottom:12px">
+          <div class="field" style="margin:0">
+            <div class="ft"><label for="rmPayDay">每月交租日</label><span class="hint">几号</span></div>
+            <div class="inp-row"><input id="rmPayDay" type="number" min="1" max="28" step="1" value="25"><span class="unit">号</span></div>
+          </div>
+          <div class="field" style="margin:0">
+            <div class="ft"><label for="rmPeople">住几人</label><span class="hint">分摊用</span></div>
+            <div class="inp-row"><input id="rmPeople" type="number" min="1" max="20" step="1" value="1"><span class="unit">人</span></div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px">
+          <div class="ft"><label for="rmEnd">合同到期日</label><span class="hint">到期前 60 天开始提醒</span></div>
+          <div class="inp-row"><input id="rmEnd" type="date"></div>
+        </div>
+
+        <button class="btn" style="width:100%" onclick="addRoom()">＋ 记入台账</button>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="no">4</span>水电燃气分摊器</div>
+        <div class="cs">合租或整租都能算：填入本月账单总额和人数，自动算出每人应付</div>
+
+        <div class="field">
+          <div class="ft"><label for="utRoom">算哪套房源</label><span class="hint">人数会自动带出</span></div>
+          <div class="inp-row"><select id="utRoom" onchange="onUtilRoomChange()"></select></div>
+        </div>
+
+        <div class="field">
+          <div class="ft"><label>本月账单总额</label><span class="hint">按账单填</span></div>
+          <div class="two-in" style="margin-bottom:8px">
+            <div class="inp-row"><input id="utElec" type="number" min="0" step="1" value="186" oninput="renderUtil()"><span class="unit">电费</span></div>
+            <div class="inp-row"><input id="utWater" type="number" min="0" step="1" value="42" oninput="renderUtil()"><span class="unit">水费</span></div>
+          </div>
+          <div class="two-in">
+            <div class="inp-row"><input id="utGas" type="number" min="0" step="1" value="55" oninput="renderUtil()"><span class="unit">燃气</span></div>
+            <div class="inp-row"><input id="utPeople" type="number" min="1" max="20" step="1" value="2" oninput="renderUtil()"><span class="unit">人数</span></div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:4px">
+          <div class="ft"><label>房东承担一部分</label><span class="hint">剩下的租客均摊</span></div>
+          <div class="seg" id="utShareSeg"></div>
+        </div>
+
+        <div class="util-res" id="utRes"></div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="no">?</span>收租小提醒</div>
+        <div class="cs">房东最容易吃亏的 4 个细节</div>
+        <ol class="tip-list">
+          <li>押金单独记：退租时对照交房清单扣减，别和当月租金混在一起。</li>
+          <li>水电燃气抄表拍照留存，账单和读数一起发租客，避免月底扯皮。</li>
+          <li>合同到期前 30–60 天问续租，空置 1 个月等于少收一个月租金。</li>
+          <li>每笔收款备注「几月房租+水电」，年底对账一眼就能对上。</li>
+        </ol>
+        <div class="actions">
+          <button class="btn-ghost" onclick="copyLedger()">📋 复制本月台账摘要</button>
+          <button class="btn-ghost" onclick="window.print()">🖨 打印台账</button>
+          <button class="btn-ghost" onclick="resetAll()">↺ 清空重来</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右栏 -->
+    <section class="right-col">
+      <!-- 房源列表 -->
+      <div class="card">
+        <div class="ct"><span class="no">2</span>房源列表<span class="tag" id="roomTag">共 0 套</span></div>
+        <div class="cs">交租日按今天自动推算下一次收租日期；合同到期 60 天内、30 天内分别用黄标和红标提醒</div>
+        <div class="tb-wrap"><table class="tb" id="roomTb"></table></div>
+      </div>
+
+      <!-- 收租记录 -->
+      <div class="card">
+        <div class="ct"><span class="no">3</span>收租记录<span class="tag" id="recTag">2026-12</span></div>
+        <div class="cs">选房源后房租自动带出，水电燃气按账单填；默认记为「待收」，收到钱点一下「标为已收」</div>
+
+        <div class="rec-form">
+          <div class="rf"><label for="recRoom">房源</label><select id="recRoom" onchange="onRecRoomChange()"></select></div>
+          <div class="rf"><label for="recRent">房租</label><input id="recRent" type="number" min="0" step="10" value="0"></div>
+          <div class="rf"><label for="recElec">电费</label><input id="recElec" type="number" min="0" step="1" value="0"></div>
+          <div class="rf"><label for="recWater">水费</label><input id="recWater" type="number" min="0" step="1" value="0"></div>
+          <div class="rf"><label for="recGas">燃气费</label><input id="recGas" type="number" min="0" step="1" value="0"></div>
+          <div class="rf"><label for="recMonth">记账月份</label><input id="recMonth" type="month"></div>
+          <button class="btn" onclick="addRecord()">＋ 记一笔</button>
+        </div>
+
+        <div class="tb-wrap"><table class="tb" id="recTb"></table></div>
+      </div>
+
+      <!-- 提醒中心 -->
+      <div class="card">
+        <div class="ct"><span class="no">5</span>到期与交租提醒<span class="tag" id="remindTag">0 条</span></div>
+        <div class="cs">合同 60 天内到期、7 天内要交租、以及本月还没收齐的账单，都会排在这里</div>
+        <div id="remindList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b>
+    <div class="foot-fine">房东收租台账 · 应收 = 在租房源月租 + 当月水电燃气 · 数据只保存在本机浏览器，请定期自行备份</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast">已保存</div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "w063_fangdong_ledger_v1";
+  var DAY = 86400000;
+  var SHARES = [0, 10, 20, 50];
+
+  function $(id){ return document.getElementById(id); }
+  function num(v, d){ v = parseFloat(v); return isFinite(v) ? v : d; }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function yuan(v){ var n = Math.round(v); return (n < 0 ? "-" : "") + "¥" + Math.abs(n).toLocaleString("zh-CN"); }
+  function today0(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
+  function iso(d){ return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function parseISO(s){
+    if(!s) return null;
+    var p = String(s).split("-");
+    if(p.length < 3) return null;
+    var d = new Date(parseInt(p[0],10), parseInt(p[1],10) - 1, parseInt(p[2],10));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function addDays(d, n){ return new Date(d.getTime() + n * DAY); }
+  function curMonth(){ var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1); }
+  function fmtMD(d){ return (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
+  function fmtYM(ym){
+    var p = String(ym).split("-");
+    return p.length >= 2 ? parseInt(p[0],10) + " 年 " + parseInt(p[1],10) + " 月" : ym;
+  }
+  function daysBetween(a, b){ return Math.round((b.getTime() - a.getTime()) / DAY); }
+
+  var st = {rooms: [], records: [], utilRoomId: null, share: 0, month: curMonth(), seq: 1};
+  var toastTimer = null;
+
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2000);
+  }
+
+  function nextPayDate(payDay){
+    var t = today0();
+    var pd = clamp(Math.round(payDay || 1), 1, 28);
+    var c = new Date(t.getFullYear(), t.getMonth(), pd);
+    if(c.getTime() < t.getTime()) c = new Date(t.getFullYear(), t.getMonth() + 1, pd);
+    return c;
+  }
+  function roomById(id){
+    for(var i=0;i<st.rooms.length;i++) if(st.rooms[i].id === id) return st.rooms[i];
+    return null;
+  }
+  function recTotal(r){ return num(r.rent,0) + num(r.elec,0) + num(r.water,0) + num(r.gas,0); }
+
+  /* ────────── 渲染 ────────── */
+  function render(){
+    renderRooms();
+    renderRecords();
+    renderReminders();
+    renderUtil();
+    syncSelects();
+    saveState();
+  }
+
+  function renderRooms(){
+    var tb = $("roomTb");
+    $("roomTag").textContent = "共 " + st.rooms.length + " 套";
+    if(!st.rooms.length){
+      tb.innerHTML = '<tbody><tr><td><div class="empty">还没有房源，先在左边「添加房源」记一套，或者点右上角「填充示例数据」。</div></td></tr></tbody>';
+      return;
+    }
+    var t = today0();
+    var head = '<thead><tr><th>房源</th><th>租客</th><th class="num">月租金</th><th>交租日</th><th>下次交租</th><th>合同到期</th><th>状态</th><th></th></tr></thead>';
+    var rows = st.rooms.map(function(r){
+      var np = nextPayDate(r.payDay);
+      var dPay = daysBetween(t, np);
+      var payTxt = fmtMD(np) + " · " + (dPay === 0 ? "就是今天" : dPay + " 天后");
+      var end = parseISO(r.end);
+      var dLeft = end ? daysBetween(t, end) : null;
+      var expTxt = end ? iso(end) : "未填";
+      var pill;
+      if(dLeft === null){ pill = '<span class="pill p-idle">未填到期日</span>'; }
+      else if(dLeft < 0){ pill = '<span class="pill p-bad">已到期 ' + (-dLeft) + ' 天</span>'; }
+      else if(dLeft <= 30){ pill = '<span class="pill p-bad">剩 ' + dLeft + ' 天 · 尽快续租</span>'; }
+      else if(dLeft <= 60){ pill = '<span class="pill p-warn">剩 ' + dLeft + ' 天 · 可问续租</span>'; }
+      else { pill = '<span class="pill p-ok">剩 ' + dLeft + ' 天</span>'; }
+      var payPill = '<span class="pill ' + (dPay <= 3 ? 'p-bad' : dPay <= 7 ? 'p-warn' : 'p-idle') + '">' + (dPay === 0 ? "今天交租" : dPay + " 天后") + '</span>';
+      return '<tr><td><div class="r-name">' + esc(r.name) + '</div><div class="r-sub">' + r.people + ' 人住</div></td>' +
+        '<td>' + esc(r.tenant || "—") + '</td>' +
+        '<td class="num"><b>' + yuan(r.rent) + '</b></td>' +
+        '<td>每月 ' + r.payDay + ' 号</td>' +
+        '<td>' + payTxt + ' ' + payPill + '</td>' +
+        '<td>' + expTxt + '</td>' +
+        '<td>' + pill + '</td>' +
+        '<td><button class="mini-btn del" onclick="delRoom(' + r.id + ')">删除</button></td></tr>';
+    }).join("");
+    tb.innerHTML = head + '<tbody>' + rows + '</tbody>';
+  }
+
+  function renderRecords(){
+    var m = st.month;
+    $("recTag").textContent = fmtYM(m);
+    var recs = st.records.filter(function(r){ return r.month === m; });
+    recs.sort(function(a, b){ return a.id - b.id; });
+
+    var rentAll = 0;
+    st.rooms.forEach(function(r){ rentAll += num(r.rent, 0); });
+    var utilAll = 0, paidTotal = 0, paidCnt = 0;
+    recs.forEach(function(r){
+      utilAll += num(r.elec,0) + num(r.water,0) + num(r.gas,0);
+      if(r.paid){ paidTotal += recTotal(r); paidCnt++; }
+    });
+    var due = rentAll + utilAll;
+    var unpaid = Math.max(due - paidTotal, 0);
+
+    var tb = $("recTb");
+    if(!recs.length){
+      tb.innerHTML = '<tbody><tr><td><div class="empty">' + fmtYM(m) + '还没有收租记录，在上面表单记一笔吧。</div></td></tr></tbody>';
+    }else{
+      var head = '<thead><tr><th>房源 / 租客</th><th class="num">房租</th><th class="num">电费</th><th class="num">水费</th><th class="num">燃气</th><th class="num">合计</th><th>状态</th><th></th></tr></thead>';
+      var rows = recs.map(function(r){
+        var tot = recTotal(r);
+        return '<tr class="' + (r.paid ? '' : 'unpaid') + '"><td><div class="r-name">' + esc(r.roomName) + '</div><div class="r-sub">' + esc(r.tenant || "") + ' · ' + fmtYM(r.month) + '</div></td>' +
+          '<td class="num">' + yuan(r.rent) + '</td><td class="num">' + yuan(r.elec) + '</td><td class="num">' + yuan(r.water) + '</td><td class="num">' + yuan(r.gas) + '</td>' +
+          '<td class="num"><b>' + yuan(tot) + '</b></td>' +
+          '<td><span class="pill ' + (r.paid ? 'p-ok' : 'p-warn') + '">' + (r.paid ? '已收' : '待收') + '</span></td>' +
+          '<td style="white-space:nowrap"><button class="mini-btn ' + (r.paid ? '' : 'paid') + '" onclick="togglePaid(' + r.id + ')">' + (r.paid ? '改待收' : '✓ 标为已收') + '</button> ' +
+          '<button class="mini-btn del" onclick="delRecord(' + r.id + ')">删</button></td></tr>';
+      }).join("");
+      var totalRow = '<tr class="total"><td>本月合计（应收 ' + yuan(due) + '）</td><td class="num">' + yuan(recs.reduce(function(a,r){ return a + num(r.rent,0); },0)) + '</td>' +
+        '<td class="num">' + yuan(recs.reduce(function(a,r){ return a + num(r.elec,0); },0)) + '</td>' +
+        '<td class="num">' + yuan(recs.reduce(function(a,r){ return a + num(r.water,0); },0)) + '</td>' +
+        '<td class="num">' + yuan(recs.reduce(function(a,r){ return a + num(r.gas,0); },0)) + '</td>' +
+        '<td class="num">' + yuan(recs.reduce(function(a,r){ return a + recTotal(r); },0)) + '</td>' +
+        '<td colspan="2">已收 ' + yuan(paidTotal) + ' · 待收 ' + yuan(unpaid) + '</td></tr>';
+      tb.innerHTML = head + '<tbody>' + rows + totalRow + '</tbody>';
+    }
+
+    // KPI
+    $("kRooms").innerHTML = st.rooms.length + '<small>套</small>';
+    $("kRoomsSub").textContent = "月租金合计 " + yuan(rentAll) + (st.rooms.length ? " · 平均 " + yuan(rentAll / st.rooms.length) + "/套" : "");
+    $("kPaid").textContent = yuan(paidTotal);
+    $("kPaidSub").textContent = fmtYM(m) + " · 已收 " + paidCnt + " 笔 · 收缴率 " + (due > 0 ? Math.round(paidTotal / due * 100) : 0) + "%";
+    $("kDue").textContent = yuan(unpaid);
+    $("kDueSub").textContent = "本月应收 " + yuan(due) + "（房租 " + yuan(rentAll) + " + 水电燃气 " + yuan(utilAll) + "）";
+
+    var expSoon = 0;
+    var t = today0();
+    st.rooms.forEach(function(r){ var e = parseISO(r.end); if(e){ var dl = daysBetween(t, e); if(dl <= 60) expSoon++; } });
+    $("kExp").innerHTML = expSoon + '<small>份</small>';
+    var paySoon = 0;
+    st.rooms.forEach(function(r){ var d = daysBetween(t, nextPayDate(r.payDay)); if(d <= 7) paySoon++; });
+    $("kExpSub").textContent = "其中 7 天内要交租的有 " + paySoon + " 套";
+  }
+
+  function renderReminders(){
+    var t = today0();
+    var items = [];
+    st.rooms.forEach(function(r){
+      var e = parseISO(r.end);
+      if(e){
+        var dl = daysBetween(t, e);
+        if(dl <= 60){
+          var col = dl <= 30 ? "#c0392b" : "#c97a12";
+          var title = dl < 0 ? "合同已到期 " + (-dl) + " 天" : "合同 " + dl + " 天后到期";
+          var advice = dl < 0
+            ? "合同已过期还在住：尽快补签新合同，或确认搬离时间并结清水电。"
+            : dl <= 30
+              ? "就快到租期了：本周联系" + esc(r.tenant || "租客") + "确认是否续租，续租要谈好新租金和起止日期。"
+              : "可以提前问问" + esc(r.tenant || "租客") + "的续租意向，早定下来少空置。";
+          items.push({
+            urg: dl <= 30 ? 0 : 1, ico:"📄", color:col, days: dl < 0 ? "已过期" : "剩 " + dl + " 天", daysSub: iso(e),
+            title: "【合同】" + esc(r.name) + " · " + esc(r.tenant || "租客") + " · " + title,
+            detail: "到期日 " + iso(e) + "。" + advice,
+            roomId: r.id
+          });
+        }
+      }
+      var np = nextPayDate(r.payDay);
+      var dPay = daysBetween(t, np);
+      if(dPay <= 7){
+        items.push({
+          urg: 0, ico:"💰", color: dPay <= 3 ? "#c0392b" : "#c97a12", days: dPay === 0 ? "今天" : dPay + " 天后", daysSub: fmtMD(np),
+          title: "【交租】" + esc(r.name) + " · " + esc(r.tenant || "租客") + " 应交 " + yuan(r.rent) + "（不含水电）",
+          detail: fmtMD(np) + " 是本月交租日（每月 " + r.payDay + " 号）。提前一天发消息提醒，收款后在上方「收租记录」标记已收。",
+          roomId: r.id, pay: true
+        });
+      }
+    });
+    // 本月待收记录提醒
+    var recs = st.records.filter(function(r){ return r.month === st.month && !r.paid; });
+    recs.forEach(function(r){
+      items.push({
+        urg: 2, ico:"🧾", color:"#a6402d", days: "待收", daysSub: yuan(recTotal(r)),
+        title: "【未收】" + esc(r.roomName) + " · " + esc(r.tenant || "租客") + " 的 " + fmtYM(r.month) + " 账单还没收",
+        detail: "合计 " + yuan(recTotal(r)) + "（房租 " + yuan(r.rent) + " + 水电燃气 " + yuan(num(r.elec,0)+num(r.water,0)+num(r.gas,0)) + "）。收到后点「标为已收」，台账会自动更新。",
+        roomId: r.roomId
+      });
+    });
+
+    items.sort(function(a, b){ return a.urg - b.urg; });
+    $("remindTag").textContent = items.length + " 条";
+    if(!items.length){
+      $("remindList").innerHTML = '<div class="empty">🎉 近 60 天没有合同到期，7 天内也没有要交租的房间，本月账单都收齐了。</div>';
+      return;
+    }
+    $("remindList").innerHTML = items.map(function(it){
+      return '<div class="remind" style="--rc:' + it.color + '"><div class="r-ico">' + it.ico + '</div>' +
+        '<div style="flex:1;min-width:0"><div class="r-t">' + it.title + '</div><div class="r-d">' + it.detail + '</div></div>' +
+        '<div class="r-side"><div class="r-days">' + it.days + '<small>' + it.daysSub + '</small></div>' +
+        (it.pay ? '<button class="r-go" onclick="prefillRecord(' + it.roomId + ')">去记一笔 →</button>' : '') + '</div></div>';
+    }).join("");
+  }
+
+  function syncSelects(){
+    var rsel = $("recRoom"), usel = $("utRoom");
+    var opts = st.rooms.map(function(r){ return '<option value="' + r.id + '">' + esc(r.name) + ' · ' + esc(r.tenant || "租客") + '</option>'; }).join("");
+    rsel.innerHTML = opts || '<option value="0">（先添加房源）</option>';
+    usel.innerHTML = opts || '<option value="0">（先添加房源）</option>';
+    if(st.rooms.length){
+      if(!roomById(num(rsel.value, 0))) rsel.value = st.rooms[0].id;
+      if(!roomById(st.utilRoomId)) st.utilRoomId = st.rooms[0].id;
+      usel.value = st.utilRoomId;
+    }
+    if(!$("recMonth").value) $("recMonth").value = st.month;
+  }
+
+  /* ────────── 水电分摊 ────────── */
+  function renderUtil(){
+    $("utShareSeg").innerHTML = SHARES.map(function(p){
+      return '<button class="' + (st.share === p ? 'on' : '') + '" onclick="pickShare(' + p + ')">' + (p === 0 ? '全由租客承担' : '房东承担 ' + p + '%') + '</button>';
+    }).join("");
+
+    var elec = Math.max(0, num($("utElec").value, 0));
+    var water = Math.max(0, num($("utWater").value, 0));
+    var gas = Math.max(0, num($("utGas").value, 0));
+    var people = clamp(Math.round(num($("utPeople").value, 1)), 1, 20);
+    var total = elec + water + gas;
+    var landlord = total * st.share / 100;
+    var tenantPool = total - landlord;
+    var perPerson = tenantPool / people;
+    var perE = elec * (1 - st.share / 100) / people;
+    var perW = water * (1 - st.share / 100) / people;
+    var perG = gas * (1 - st.share / 100) / people;
+
+    var room = roomById(st.utilRoomId);
+    $("utRes").innerHTML = '<div class="u-k">租客每人应付（共 ' + people + ' 人 · ' + (room ? esc(room.name) : "未选房源") + '）</div>' +
+      '<div class="u-big">' + yuan(perPerson) + ' <small>/ 人 / 月</small></div>' +
+      '<div class="u-line">账单合计 ' + yuan(total) + '，房东承担 ' + yuan(landlord) + '，租客共承担 ' + yuan(tenantPool) + '</div>' +
+      '<div class="u-chips"><span>电费 ' + yuan(perE) + '</span><span>水费 ' + yuan(perW) + '</span><span>燃气 ' + yuan(perG) + '</span><span>合计 × ' + people + ' 人 = ' + yuan(tenantPool) + '</span></div>' +
+      '<button class="u-btn" onclick="applyUtil()">✓ 记入「' + (room ? esc(room.short || room.name) : "房源") + '」' + fmtYM(st.month) + '账单</button>';
+
+    // 暂存，供 applyUtil 使用
+    _util = {perE: perE, perW: perW, perG: perG, people: people, total: total};
+  }
+  var _util = null;
+
+  window.pickShare = function(p){ st.share = p; renderUtil(); saveState(); };
+
+  window.onUtilRoomChange = function(){
+    st.utilRoomId = num($("utRoom").value, 0);
+    var r = roomById(st.utilRoomId);
+    if(r) $("utPeople").value = r.people;
+    renderUtil();
+  };
+
+  window.applyUtil = function(){
+    var r = roomById(st.utilRoomId);
+    if(!r){ toast("先在左边添加一套房源"); return; }
+    if(!_util){ return; }
+    var m = st.month;
+    var e = Math.round(_util.perE), w = Math.round(_util.perW), g = Math.round(_util.perG);
+    var rec = null;
+    for(var i=0;i<st.records.length;i++){ if(st.records[i].roomId === r.id && st.records[i].month === m){ rec = st.records[i]; break; } }
+    if(rec){
+      rec.elec = e; rec.water = w; rec.gas = g;
+      toast("已更新「" + r.name + "」" + fmtYM(m) + "账单：电 " + e + " / 水 " + w + " / 气 " + g);
+    }else{
+      st.records.push({id: st.seq++, roomId: r.id, roomName: r.name, tenant: r.tenant, month: m, rent: r.rent, elec: e, water: w, gas: g, paid: false});
+      toast("已为「" + r.name + "」新建 " + fmtYM(m) + "待收账单（水电燃气按分摊结果填入）");
+    }
+    render();
+  };
+
+  /* ────────── 房源 / 记录操作 ────────── */
+  window.addRoom = function(){
+    var name = $("rmName").value.trim();
+    if(!name){ toast("先填房源名称，比如：锦绣文华 3 栋 502 主卧"); return; }
+    var rent = Math.max(0, num($("rmRent").value, 0));
+    if(rent <= 0){ toast("月租金要大于 0"); return; }
+    var endVal = $("rmEnd").value;
+    var endD = parseISO(endVal);
+    if(!endD){
+      // 没填到期日：默认按一年后
+      var t = today0(); endD = new Date(t.getFullYear() + 1, t.getMonth(), t.getDate());
+    }
+    var room = {
+      id: st.seq++,
+      name: name,
+      tenant: $("rmTenant").value.trim() || "租客",
+      rent: rent,
+      payDay: clamp(Math.round(num($("rmPayDay").value, 1)), 1, 28),
+      people: clamp(Math.round(num($("rmPeople").value, 1)), 1, 20),
+      end: iso(endD)
+    };
+    room.short = room.name.length > 10 ? room.name.slice(0, 10) + "…" : room.name;
+    st.rooms.push(room);
+    $("rmName").value = ""; $("rmTenant").value = ""; $("rmRent").value = ""; $("rmEnd").value = "";
+    $("rmPayDay").value = 25; $("rmPeople").value = 1;
+    render();
+    toast("已记入房源：" + room.name);
+  };
+
+  window.delRoom = function(id){
+    var r = roomById(id);
+    if(!r) return;
+    st.rooms = st.rooms.filter(function(x){ return x.id !== id; });
+    if(st.utilRoomId === id) st.utilRoomId = st.rooms.length ? st.rooms[0].id : null;
+    render();
+    toast("已删除房源：" + r.name + "（历史收租记录保留）");
+  };
+
+  window.onRecRoomChange = function(){
+    var r = roomById(num($("recRoom").value, 0));
+    if(r) $("recRent").value = r.rent;
+  };
+
+  window.prefillRecord = function(id){
+    var r = roomById(id);
+    if(!r) return;
+    $("recRoom").value = r.id;
+    $("recRent").value = r.rent;
+    $("recElec").value = ""; $("recWater").value = ""; $("recGas").value = "";
+    $("recMonth").value = st.month;
+    $("recRent").focus();
+    toast("已带入「" + r.name + "」，补上水电燃气后点「记一笔」");
+  };
+
+  window.addRecord = function(){
+    var r = roomById(num($("recRoom").value, 0));
+    if(!r){ toast("先在左边添加一套房源"); return; }
+    var m = $("recMonth").value || st.month;
+    var rent = Math.max(0, num($("recRent").value, 0));
+    var elec = Math.max(0, num($("recElec").value, 0));
+    var water = Math.max(0, num($("recWater").value, 0));
+    var gas = Math.max(0, num($("recGas").value, 0));
+    if(rent + elec + water + gas <= 0){ toast("房租和水电燃气至少填一项"); return; }
+    for(var i=0;i<st.records.length;i++){
+      if(st.records[i].roomId === r.id && st.records[i].month === m){ toast("「" + r.name + "」" + fmtYM(m) + "已经有记录了，可以直接改那条"); return; }
+    }
+    st.records.push({id: st.seq++, roomId: r.id, roomName: r.name, tenant: r.tenant, month: m, rent: rent, elec: elec, water: water, gas: gas, paid: false});
+    $("recElec").value = ""; $("recWater").value = ""; $("recGas").value = "";
+    render();
+    toast("已记一笔：" + r.name + " · " + yuan(rent + elec + water + gas) + "（待收）");
+  };
+
+  window.togglePaid = function(id){
+    for(var i=0;i<st.records.length;i++){
+      if(st.records[i].id === id){
+        st.records[i].paid = !st.records[i].paid;
+        toast(st.records[i].paid ? "已标为已收：" + st.records[i].roomName + " " + yuan(recTotal(st.records[i])) : "已改回待收");
+        break;
+      }
+    }
+    render();
+  };
+
+  window.delRecord = function(id){
+    st.records = st.records.filter(function(r){ return r.id !== id; });
+    render();
+    toast("已删除这笔记录");
+  };
+
+  function copyText(text, msg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); }catch(e){}
+      document.body.removeChild(ta);
+      toast(msg || "已复制");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(msg || "已复制"); }, fallback);
+    }else{ fallback(); }
+  }
+
+  window.copyLedger = function(){
+    var m = st.month;
+    var recs = st.records.filter(function(r){ return r.month === m; });
+    var rentAll = 0; st.rooms.forEach(function(r){ rentAll += num(r.rent, 0); });
+    var utilAll = 0, paid = 0;
+    recs.forEach(function(r){ utilAll += num(r.elec,0)+num(r.water,0)+num(r.gas,0); if(r.paid) paid += recTotal(r); });
+    var due = rentAll + utilAll;
+    var lines = [];
+    lines.push("【房东收租台账 · " + fmtYM(m) + "】");
+    lines.push("在租房源 " + st.rooms.length + " 套，月租合计 " + yuan(rentAll));
+    lines.push("本月应收 " + yuan(due) + "（房租 " + yuan(rentAll) + " + 水电燃气 " + yuan(utilAll) + "）");
+    lines.push("已收 " + yuan(paid) + "，待收 " + yuan(Math.max(due - paid, 0)));
+    st.rooms.forEach(function(r){
+      var rec = null; for(var i=0;i<recs.length;i++) if(recs[i].roomId === r.id) rec = recs[i];
+      var stTxt, amt;
+      if(rec){ amt = recTotal(rec); stTxt = rec.paid ? "已收" : "待收"; }
+      else { amt = r.rent; stTxt = "未记水电"; }
+      lines.push("· " + r.name + "（" + r.tenant + "）每月 " + r.payDay + " 号交租：" + yuan(amt) + " " + stTxt);
+    });
+    lines.push("—— 由豆包工作·房东收租台账生成");
+    copyText(lines.join("\n"), "本月台账摘要已复制");
+  };
+
+  /* ────────── 示例 / 重置 ────────── */
+  function buildDemo(){
+    var t = today0();
+    var m = curMonth();
+    var rooms = [
+      {id:1, name:"锦绣文华 3 栋 502 · 主卧", short:"502 主卧", tenant:"林小姐", rent:3200, payDay:25, people:1, end: iso(addDays(t, 20))},
+      {id:2, name:"锦绣文华 3 栋 502 · 次卧", short:"502 次卧", tenant:"周先生", rent:2300, payDay:25, people:1, end: iso(addDays(t, 95))},
+      {id:3, name:"阳光公寓 1201 · 整租", short:"阳光公寓 1201", tenant:"陈先生", rent:4800, payDay:5, people:2, end: iso(addDays(t, 28))},
+      {id:4, name:"城东花园 2 栋 301 · 整租", short:"城东花园 301", tenant:"王女士", rent:3600, payDay:1, people:3, end: iso(addDays(t, 210))}
+    ];
+    var records = [
+      {id:5, roomId:3, roomName:"阳光公寓 1201 · 整租", tenant:"陈先生", month:m, rent:4800, elec:186, water:42, gas:55, paid:true},
+      {id:6, roomId:4, roomName:"城东花园 2 栋 301 · 整租", tenant:"王女士", month:m, rent:3600, elec:128, water:36, gas:40, paid:true},
+      {id:7, roomId:1, roomName:"锦绣文华 3 栋 502 · 主卧", tenant:"林小姐", month:m, rent:3200, elec:65, water:15, gas:12, paid:true},
+      {id:8, roomId:2, roomName:"锦绣文华 3 栋 502 · 次卧", tenant:"周先生", month:m, rent:2300, elec:50, water:12, gas:10, paid:false}
+    ];
+    return {rooms:rooms, records:records, month:m, seq:20};
+  }
+
+  window.fillDemo = function(){
+    var d = buildDemo();
+    st.rooms = d.rooms; st.records = d.records; st.month = d.month; st.seq = d.seq;
+    st.utilRoomId = 3; st.share = 0;
+    $("recMonth").value = st.month;
+    $("utElec").value = 186; $("utWater").value = 42; $("utGas").value = 55; $("utPeople").value = 2;
+    render();
+    $("recRent").value = "";
+    onRecRoomChange();
+    toast("已填充示例数据：4 套房源 · 本月已收 3 笔 · 2 份合同 60 天内到期");
+  };
+
+  window.resetAll = function(){
+    st.rooms = []; st.records = []; st.seq = 1; st.month = curMonth(); st.utilRoomId = null; st.share = 0;
+    $("recMonth").value = st.month;
+    render();
+    toast("台账已清空，可以重新记账了");
+  };
+
+  /* ────────── 存储 ────────── */
+  function saveState(){
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify({rooms:st.rooms, records:st.records, utilRoomId:st.utilRoomId, share:st.share, month:st.month, seq:st.seq}));
+    }catch(e){}
+  }
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(!raw) return null;
+      var o = JSON.parse(raw);
+      if(!o || !Array.isArray(o.rooms)) return null;
+      return o;
+    }catch(e){ return null; }
+  }
+
+  function init(){
+    var saved = loadState();
+    if(saved){
+      st.rooms = saved.rooms.map(function(r){
+        var x = {id:num(r.id, 1), name:String(r.name || "房源"), tenant:String(r.tenant || "租客"), rent:Math.max(0, num(r.rent, 0)), payDay:clamp(Math.round(num(r.payDay, 1)), 1, 28), people:clamp(Math.round(num(r.people, 1)), 1, 20), end:r.end || ""};
+        x.short = x.name.length > 10 ? x.name.slice(0, 10) + "…" : x.name;
+        return x;
+      });
+      st.records = (saved.records || []).map(function(r){
+        return {id:num(r.id, 1), roomId:num(r.roomId, 0), roomName:String(r.roomName || ""), tenant:String(r.tenant || ""), month:String(r.month || curMonth()),
+          rent:Math.max(0, num(r.rent, 0)), elec:Math.max(0, num(r.elec, 0)), water:Math.max(0, num(r.water, 0)), gas:Math.max(0, num(r.gas, 0)), paid:!!r.paid};
+      });
+      st.utilRoomId = num(saved.utilRoomId, null);
+      st.share = SHARES.indexOf(num(saved.share, 0)) >= 0 ? num(saved.share, 0) : 0;
+      st.month = saved.month || curMonth();
+      st.seq = num(saved.seq, 100);
+    }else{
+      st.month = curMonth();
+    }
+    // 默认到期日 = 一年后
+    var t = today0();
+    $("rmEnd").value = iso(new Date(t.getFullYear() + 1, t.getMonth(), t.getDate()));
+    $("recMonth").value = st.month;
+
+    $("recMonth").addEventListener("change", function(){
+      st.month = $("recMonth").value || curMonth();
+      render();
+    });
+    var utRoom = $("utRoom");
+    utRoom.addEventListener("change", function(){
+      var r = roomById(num(utRoom.value, 0));
+      if(r && document.activeElement === utRoom) $("utPeople").value = r.people;
+    });
+    render();
+  }
+
+  if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", init); }
+  else{ init(); }
+})();
+</script>
+</body>
+</html>
