@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宠物医生 · 术后随访台 · 豆有绝活</title>
+<style>
+:root{--bg:#f2faf7;--card:#ffffff;--line:#d6e8e2;--ink:#173a38;--sub:#6a8a86;--blue:#2a7fd4;--blue2:#e4f1fd;--mint:#3cc7a5;--mint2:#e2f7f1;--red:#e05555;--red2:#fdecec;--warn:#e59a2f;--warn2:#fff5e2;--ok:#2eaf7d;--ok2:#e4f7ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.kick{color:var(--blue);font-weight:800;letter-spacing:2.5px;font-size:12px}
+h1{margin:4px 0 4px;font-size:30px;font-weight:800;letter-spacing:.5px}
+.hero p{margin:0;color:var(--sub)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 16px;min-width:102px;text-align:center}
+.st b{display:block;font-size:24px;font-family:ui-monospace,Menlo,monospace;color:var(--blue)}
+.st.due b{color:var(--red)}.st.ok b{color:var(--ok)}
+.st span{font-size:12px;color:var(--sub)}
+.layout{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:15.5px;display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:4px;height:15px;background:var(--mint);border-radius:2px;display:inline-block}
+.card h2 small{color:var(--sub);font-weight:400;font-size:12px;margin-left:auto}
+input,select,textarea{background:#f8fcfb;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 9px;font:inherit;font-size:13px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--mint)}
+button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:600}
+button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+button.sm{padding:3px 9px;font-size:12px;border-radius:6px}
+button.mint{background:var(--mint)}
+button.danger{background:transparent;color:var(--red);border:1px solid #f0c9c9}
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.form-grid label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub)}
+.form-grid input,.form-grid select{width:100%}
+.pet-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:9px;cursor:pointer;transition:.12s;background:#fbfefd}
+.pet-card:hover{border-color:var(--mint)}
+.pet-card.active{border-color:var(--blue);box-shadow:0 0 0 2px rgba(42,127,212,.15);background:#f7fbff}
+.pet-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pet-name{font-weight:800;font-size:15px}
+.pet-sub{color:var(--sub);font-size:12.5px}
+.daytag{margin-left:auto;font-family:ui-monospace,Menlo,monospace;font-weight:700;background:var(--blue2);color:var(--blue);border-radius:999px;padding:2px 10px;font-size:12.5px}
+.daytag.hot{background:var(--red2);color:var(--red)}
+.pet-nodes{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.node{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--sub)}
+.node.done{background:var(--ok2);color:var(--ok);border-color:#bfe8d6}
+.node.today{background:var(--red2);color:var(--red);border-color:#f2c4c4;font-weight:700}
+.node.miss{background:var(--warn2);color:var(--warn);border-color:#f3ddb5}
+.badge{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 8px;font-weight:700}
+.badge.red{background:var(--red2);color:var(--red)}.badge.warn{background:var(--warn2);color:var(--warn)}.badge.ok{background:var(--ok2);color:var(--ok)}
+.q-item{display:flex;align-items:center;gap:8px;padding:7px 6px;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.q-item:last-child{border-bottom:0}
+.q-item .qt{flex:1;min-width:150px;font-size:13.5px}
+.opt{display:inline-flex;gap:4px}
+.opt label{font-size:12.5px;border:1px solid var(--line);border-radius:7px;padding:3px 9px;cursor:pointer;user-select:none;background:#fbfefd}
+.opt input{display:none}
+.opt input:checked + span{font-weight:700}
+.opt label.ok:has(input:checked){background:var(--ok2);border-color:#a9e0c8;color:var(--ok)}
+.opt label.warn:has(input:checked){background:var(--warn2);border-color:#f0d196;color:var(--warn)}
+.opt label.bad:has(input:checked){background:var(--red2);border-color:#f0b8b8;color:var(--red)}
+.alert-row{background:var(--red2);border:1px solid #f3c8c8;color:#9c2d2d;border-radius:9px;padding:8px 11px;margin-top:8px;font-size:13px}
+.verdict{border-radius:12px;padding:12px 14px;margin-top:10px;border:1px solid var(--line)}
+.verdict.red{background:var(--red2);border-color:#f0bdbd}.verdict.red h3{color:var(--red)}
+.verdict.warn{background:var(--warn2);border-color:#f0d7a4}.verdict.warn h3{color:#b5741c}
+.verdict.ok{background:var(--ok2);border-color:#b8e2d0}.verdict.ok h3{color:var(--ok)}
+.verdict h3{margin:0 0 4px;font-size:14.5px}
+.verdict p{margin:0;font-size:13px;color:#33514e}
+.hist{border-left:2px solid var(--line);margin-left:6px;padding-left:12px}
+.hist-item{position:relative;margin-bottom:10px;font-size:13px}
+.hist-item:before{content:"";position:absolute;left:-18px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--mint)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#173a38;color:#fff;padding:8px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-size:13px;z-index:99}
+.toast.show{opacity:1}
+footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:22px}
+footer b{color:var(--blue)}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div><div class="kick">POST-OP FOLLOW-UP · VET DESK</div>
+      <h1>术后随访台</h1>
+      <p>今天该回访哪只猫狗、问了什么、主人说恢复得怎样——按术后天数自动排好名单，一张表跟到底。</p></div>
+    <div class="stats">
+      <div class="st due"><b id="s-today">0</b><span>今天待回访</span></div>
+      <div class="st"><b id="s-total">0</b><span>在访宠物</span></div>
+      <div class="st ok"><b id="s-done">0</b><span>本月已回访</span></div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>在访名单（按术后天数自动排） <small>点卡片进入右侧回访问卷</small></h2>
+        <div class="form-grid" style="margin-bottom:10px">
+          <label>宠物名<input id="n-name" placeholder="如 球球"></label>
+          <label>主人 / 电话<input id="n-owner" placeholder="王先生 138…"></label>
+          <label>术式<select id="n-type"><option>绝育（公/母）</option><option>软组织外科</option><option>骨科/髌骨</option><option>口腔/拔牙</option><option>皮肤病/耳道</option><option>其他手术</option></select></label>
+          <label>手术日期<input id="n-date" type="date"></label>
+          <label>复查日期（自动算）<input id="n-recheck" type="date"></label>
+          <label style="justify-content:flex-end"><button class="mint" onclick="addPet()">+ 加入随访</button></label>
+        </div>
+        <div id="pets"></div>
+        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+          <button class="ghost sm" onclick="resetDemo()">恢复演示数据</button>
+          <button class="ghost sm" onclick="exportList()">复制今日回访清单</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="surveyCard">
+        <h2>标准化回访问卷 <small id="surveyWho">未选择宠物</small></h2>
+        <div id="surveyBody"></div>
+      </div>
+      <div class="card">
+        <h2>随访记录 <small id="histWho"></small></h2>
+        <div class="hist" id="hist"></div>
+      </div>
+    </div>
+  </div>
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 · 数据保存在本机浏览器，回访结论仅供医生参考</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const K="vet_followup_v1";
+const NODES=[1,3,7,14,30];
+const TODAY=new Date(); TODAY.setHours(0,0,0,0);
+function dayDiff(a,b){return Math.round((b-a)/86400000)}
+function ds(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function pdate(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
+const Q=[
+ {k:"spirit",t:"精神状态",opts:[["正常",0,"ok"],["略差/嗜睡",1,"warn"],["叫不应/昏迷",2,"bad"]]},
+ {k:"appetite",t:"食欲",opts:[["正常进食",0,"ok"],["吃得少",1,"warn"],["完全不吃",2,"bad"]]},
+ {k:"water",t:"饮水",opts:[["正常",0,"ok"],["明显增多或减少",1,"warn"],["不喝/狂饮",2,"bad"]]},
+ {k:"vomit",t:"呕吐 / 干呕",opts:[["没有",0,"ok"],["1 次",1,"warn"],["≥2 次或连水都吐",2,"bad"]]},
+ {k:"stool",t:"排便",opts:[["正常",0,"ok"],["偏软/便秘",1,"warn"],["便血/黑便/腹泻水样",2,"bad"]]},
+ {k:"wound",t:"伤口情况",opts:[["干燥无渗出",0,"ok"],["轻微红肿",1,"warn"],["渗液/化脓/裂开",2,"bad"]]},
+ {k:"pain",t:"疼痛表现",opts:[["没有",0,"ok"],["偶尔舔咬/弓背",1,"warn"],["持续颤抖/躲避触碰/尖叫",2,"bad"]]},
+ {k:"med",t:"用药依从性",opts:[["按时按量",0,"ok"],["偶有漏服",1,"warn"],["已停药/喂不进去",2,"warn"]]},
+ {k:"temp",t:"体温（如有测量）",opts:[["正常 38–39.2℃",0,"ok"],["39.3–39.9℃",1,"warn"],[">40℃ 或 <37.5℃",2,"bad"]]},
+ {k:"other",t:"其他异常（呼吸急促/呻吟等）",opts:[["无",0,"ok"],["轻微，可观察",1,"warn"],["明显异常",2,"bad"]]}
+];
+const DEMO={
+ pets:[
+  {id:"p1",name:"球球",owner:"王先生 138****2210",type:"软组织外科",date:"2026-12-16",recheck:"2026-12-30",checked:true},
+  {id:"p2",name:"元宝",owner:"李女士 136****7788",type:"绝育（公/母）",date:"2026-12-17",recheck:"2026-12-31",checked:false},
+  {id:"p3",name:"年糕",owner:"陈小姐 139****0021",type:"骨科/髌骨",date:"2026-12-11",recheck:"2026-12-25",checked:false},
+  {id:"p4",name:"可乐",owner:"周先生 137****5566",type:"口腔/拔牙",date:"2026-12-18",recheck:"2026-12-25",checked:false}
+ ],
+ visits:[
+  {pet:"球球",at:"2026-12-17",day:1,score:0,level:"ok",answers:{spirit:0,appetite:0,water:0,vomit:0,stool:0,wound:0,pain:0,med:0,temp:0,other:0}},
+  {pet:"球球",at:"2026-12-18",day:2,score:1,level:"warn",answers:{spirit:0,appetite:1,water:0,vomit:0,stool:1,wound:0,pain:0,med:0,temp:0,other:0}},
+  {pet:"年糕",at:"2026-12-18",day:7,score:4,level:"red",answers:{spirit:1,appetite:1,water:0,vomit:2,stool:0,wound:1,pain:0,med:0,temp:0,other:0}}
+ ]
+};
+let S=JSON.parse(localStorage.getItem(K)||"null")||JSON.parse(JSON.stringify(DEMO));
+function save(){localStorage.setItem(K,JSON.stringify(S))}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1500)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]))}
+let curId=null, curAns={};
+function postDay(p){return dayDiff(pdate(p.date),TODAY)}
+function nodeState(p,day){
+  const d=postDay(p);
+  if(S.visits.some(v=>v.pet===p.name&&v.day===day)) return "done";
+  if(d===day) return "today";
+  if(d>day) return "miss";
+  return "future";
+}
+function renderPets(){
+  const box=document.getElementById("pets");box.innerHTML="";
+  const list=S.pets.slice().sort((a,b)=>postDay(a)-postDay(b));
+  list.forEach(p=>{
+    const d=postDay(p);const hasVisit=(date)=>S.visits.some(v=>v.pet===p.name&&v.at===date);
+    const doneToday=hasVisit(ds(TODAY));
+    const el=document.createElement("div");el.className="pet-card"+(p.id===curId?" active":"");
+    const nodes=NODES.map(n=>`<span class="node ${nodeState(p,n)==="done"?"done":nodeState(p,n)==="today"?"today":nodeState(p,n)==="miss"?"miss":""}">术后第 ${n} 天</span>`).join("");
+    const rd=dayDiff(TODAY,pdate(p.recheck));
+    el.innerHTML=`<div class="pet-top"><span class="pet-name">${esc(p.name)}</span><span class="pet-sub">${esc(p.type)} · ${esc(p.owner)}</span>
+      <span class="daytag ${doneToday?"":"hot"}">术后第 ${d} 天${doneToday?" · 今日已回访":" · 今日待回访"}</span></div>
+      <div class="pet-nodes">${nodes}<span class="node">复查 ${esc(p.recheck)} ${rd>=0?"（还有 "+rd+" 天）":"（已过期 "+(-rd)+" 天）"}</span></div>`;
+    el.onclick=()=>{curId=p.id;curAns={};renderAll()};
+    box.appendChild(el);
+  });
+  const due=S.pets.filter(p=>!S.visits.some(v=>v.pet===p.name&&v.at===ds(TODAY))).length;
+  document.getElementById("s-today").textContent=due;
+  document.getElementById("s-total").textContent=S.pets.length;
+  document.getElementById("s-done").textContent=S.visits.filter(v=>v.at.slice(0,7)===ds(TODAY).slice(0,7)).length;
+}
+function addPet(){
+  const name=document.getElementById("n-name").value.trim();
+  const owner=document.getElementById("n-owner").value.trim();
+  const type=document.getElementById("n-type").value;
+  const date=document.getElementById("n-date").value;
+  if(!name||!date){toast("宠物名和手术日期必填");return}
+  let recheck=document.getElementById("n-recheck").value;
+  if(!recheck){const d=pdate(date);d.setDate(d.getDate()+14);recheck=ds(d)}
+  S.pets.push({id:"p"+Date.now(),name,owner,type,date,recheck,checked:false});
+  save();document.getElementById("n-name").value="";document.getElementById("n-owner").value="";document.getElementById("n-date").value="";document.getElementById("n-recheck").value="";
+  renderAll();toast("已加入随访，复查日期："+recheck);
+}
+function renderSurvey(){
+  const p=S.pets.find(x=>x.id===curId);
+  const body=document.getElementById("surveyBody");const who=document.getElementById("surveyWho");
+  if(!p){
+    who.textContent="未选择宠物";
+    body.innerHTML='<div style="color:var(--sub);font-size:13px">👈 先在左侧点一只宠物，自动带出它术后第几天、该问哪些问题。</div>';
+    document.getElementById("hist").innerHTML='<div style="color:var(--sub);font-size:13px">选择宠物后显示历次回访记录。</div>';
+    document.getElementById("histWho").textContent="";
+    return;
+  }
+  who.textContent=p.name+" · 术后第 "+postDay(p)+" 天";
+  let html="";
+  Q.forEach(q=>{
+    const cur=curAns[q.k];
+    html+=`<div class="q-item"><span class="qt">${q.t}</span><span class="opt">`+
+      q.opts.map((o,i)=>`<label class="${o[2]}"><input type="radio" name="q_${q.k}" value="${i}" ${cur===i?"checked":""} onchange="ans('${q.k}',${i})"><span>${o[0]}</span></label>`).join("")+`</span></div>`;
+  });
+  html+=`<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="mint" onclick="submitSurvey()">保存回访并给出分级建议</button><button class="ghost sm" onclick="quickFill(0)">一键全部正常</button></div><div id="result"></div>`;
+  body.innerHTML=html;
+  // 渲染历史
+  const hist=S.visits.filter(v=>v.pet===p.name).sort((a,b)=>b.at.localeCompare(a.at));
+  const hb=document.getElementById("hist");
+  document.getElementById("histWho").textContent=p.name+"（"+hist.length+" 次）";
+  hb.innerHTML=hist.length?hist.map(v=>{
+    const arr=Object.entries(v.answers||{}).filter(([k,val])=>val>0).map(([k,val])=>{const q=Q.find(x=>x.k===k);const o=q?q.opts[val]:null;return q?q.t+"："+(o?o[0]:val):""});
+    return `<div class="hist-item"><b>${v.at}</b>（术后第 ${v.day} 天） <span class="badge ${v.level}">${v.level==="red"?"需立即复诊":v.level==="warn"?"24–48h 内复诊":"恢复良好"}</span><div style="color:var(--sub)">${v.score>0?esc(arr.join("；")):"全部正常"}</div></div>`;
+  }).join(""):'<div style="color:var(--sub);font-size:13px">还没有回访记录</div>';
+  if(curAnswersReady()) showResult(false);
+}
+function ans(k,i){curAns[k]=i;if(ready()) showResult(false);}
+function curAnswersReady(){return Q.every(q=>curAns[q.k]!==undefined)}
+function ready(){return curAnswersReady()}
+function quickFill(v){Q.forEach(q=>curAns[q.k]=0);renderSurvey();}
+function grade(){
+  let score=0,reds=[];
+  Q.forEach(q=>{const idx=curAns[q.k];if(idx===undefined)return;const o=q.opts[idx];score+=o[1];if(o[2]==="bad")reds.push(q.t+"："+o[0])});
+  let level= reds.length? "red" : score>=3? "warn" : score===0? "ok" : "warn";
+  if(score>0&&score<3&&reds.length===0){ level="warn"; }
+  const advice = level==="red"
+    ? "出现危险信号，建议立即回院复查/联系主刀医生，并让主人拍摄伤口和视频发来确认。"
+    : level==="warn"
+      ? "有轻度异常，建议 24–48 小时内复诊或电话加密随访（明天再问一次），提醒主人按时用药、戴好伊丽莎白圈。"
+      : "恢复良好，按计划继续居家护理，到复查日（"+ (S.pets.find(x=>x.id===curId)||{}).recheck +"）回院复查。";
+  return {score,reds,level,advice};
+}
+function showResult(){
+  const box=document.getElementById("result");if(!box)return;
+  if(!curAnswersReady()){box.innerHTML="";return}
+  const g=grade();
+  let html=`<div class="verdict ${g.level}"><h3>${g.level==="red"?"🔴 建议立即复诊":g.level==="warn"?"🟠 建议 24–48 小时内复诊/加密随访":"🟢 恢复良好，按计划复查"}</h3><p>异常得分 ${g.score} 分${g.reds.length?"；危险项："+esc(g.reds.join("；")):""}。${g.advice}</p></div>`;
+  if(g.reds.length){html+=`<div class="alert-row">⚠ 异常回答已标红：${esc(g.reds.join("；"))}</div>`}
+  box.innerHTML=html;
+}
+function submitSurvey(){
+  const p=S.pets.find(x=>x.id===curId);if(!p){toast("先选择宠物");return}
+  if(!curAnswersReady()){toast("还有问题没选完");return}
+  const g=grade();
+  S.visits.push({pet:p.name,at:ds(TODAY),day:postDay(p),score:g.score,level:g.level,answers:Object.assign({},curAns)});
+  save();toast("已保存："+p.name+" · "+(g.level==="red"?"建议立即复诊":g.level==="warn"?"24–48h 复诊":"恢复良好"));
+  renderAll();
+}
+function exportList(){
+  const txt=S.pets.map(p=>{const d=postDay(p);const due=!S.visits.some(v=>v.pet===p.name&&v.at===ds(TODAY));return `${due?"[ ]":"[x]"} ${p.name}（${p.type}）术后第${d}天 · ${p.owner} · 复查${p.recheck}`}).join("\n");
+  copyText("今日回访清单 "+ds(TODAY)+"\n"+txt);
+}
+function copyText(t){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.left="-9999px";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("已复制今日回访清单")}catch(e){toast("复制失败")}document.body.removeChild(ta)}
+function resetDemo(){S=JSON.parse(JSON.stringify(DEMO));save();curId=null;renderAll();toast("已恢复演示数据")}
+function renderAll(){renderPets();renderSurvey()}
+document.getElementById("n-date").addEventListener("change",function(){const v=this.value;if(!v)return;const d=pdate(v);d.setDate(d.getDate()+14);document.getElementById("n-recheck").value=ds(d)});
+renderAll();
+</script></body></html>
