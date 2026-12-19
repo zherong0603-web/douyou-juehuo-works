@@ -555,7 +555,11 @@ function renderKpis(s){
   document.getElementById('kNormal').textContent = s.normalN + ' 项';
   document.getElementById('kBorder').textContent = s.borderN + ' 项';
   document.getElementById('kHigh').textContent = (s.highN + s.lowN) + ' 项';
-  document.getElementById('kHighS').textContent = (s.highN > 0 ? ('偏高 ' + s.highN + ' 项') : '暂无偏高') + (s.lowN > 0 ? (' · 偏低 ' + s.lowN + ' 项') : '');
+  var hs = '暂无偏高';
+  if(s.highN > 0 && s.lowN > 0) hs = '偏高 ' + s.highN + ' 项 · 偏低 ' + s.lowN + ' 项';
+  else if(s.highN > 0) hs = '偏高 ' + s.highN + ' 项';
+  else if(s.lowN > 0) hs = '偏低 ' + s.lowN + ' 项';
+  document.getElementById('kHighS').textContent = hs;
   document.getElementById('kRate').textContent = s.pct + '%';
   document.getElementById('kRateS').textContent = '已填 ' + s.measured + ' / ' + s.total + ' 项';
   document.getElementById('kNormalCard').className = 'kpi';
