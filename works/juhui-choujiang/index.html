@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年会抽奖器 · 豆包工作</title>
+<style>
+:root{
+  --red:#c8102e; --red-deep:#7a0618; --red-dark:#3d0410;
+  --gold:#f2b93b; --gold-light:#ffe9a8; --gold-deep:#a86a00;
+  --ink:#2a1212; --muted:#8c6a5a; --line:#f0d9c4; --paper:#fff8ef; --card:#ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(242,185,59,.22), transparent 40%),
+    radial-gradient(circle at 90% 10%, rgba(200,16,46,.10), transparent 42%),
+    var(--paper);
+  min-height:100vh;padding-bottom:44px;
+}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px;}
+/* 顶部 */
+.hero{
+  margin-top:16px;border-radius:24px;padding:22px 28px;
+  background:
+    radial-gradient(circle at 86% 20%, rgba(255,225,150,.32), transparent 40%),
+    linear-gradient(135deg,#5c0616 0%,#a80d28 52%,#d0142f 100%);
+  border:2px solid #edb845;color:#fff3d6;position:relative;overflow:hidden;
+  box-shadow:0 12px 30px rgba(122,6,24,.3);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,233,168,.35) 1.5px, transparent 1.6px);
+  background-size:26px 26px;opacity:.45;
+}
+.hero-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+.hero-title{display:flex;align-items:center;gap:16px;}
+.mic{
+  width:62px;height:62px;border-radius:18px;flex:none;display:flex;align-items:center;justify-content:center;font-size:32px;
+  background:linear-gradient(145deg,#ffe9a8,#f2b93b);box-shadow:0 4px 14px rgba(0,0,0,.28), inset 0 0 0 2px rgba(168,106,0,.3);
+}
+.hero h1{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:32px;letter-spacing:2px;color:#fff4d8;text-shadow:0 2px 0 rgba(60,4,14,.55);}
+.hero .sub{margin-top:5px;font-size:14px;color:#ffe4b0;}
+.tagrow{position:relative;display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+.tag{font-size:13px;padding:5px 12px;border-radius:999px;background:rgba(255,240,205,.14);border:1px solid rgba(255,233,168,.5);color:#fff0cf;}
+.tag.solid{background:linear-gradient(135deg,#ffe9a8,#f2b93b);color:#7a0618;font-weight:800;border-color:transparent;}
+.btn-demo{
+  background:linear-gradient(135deg,#ffe9a8,#f2b93b);color:#7a0618;font-weight:800;font-size:15px;
+  border:none;border-radius:999px;padding:11px 20px;cursor:pointer;white-space:nowrap;
+  box-shadow:0 4px 0 #a86a00, 0 8px 18px rgba(0,0,0,.24);
+}
+.btn-demo:active{transform:translateY(2px);}
+/* 大屏舞台 */
+.stage{
+  margin-top:18px;border-radius:26px;padding:26px 28px 24px;position:relative;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, #9d1229 0%, #5c0616 48%, #2e030c 100%);
+  border:3px solid #edb845;
+  box-shadow:0 16px 36px rgba(61,4,16,.4), inset 0 0 60px rgba(0,0,0,.35);
+  color:#fff4d8;min-height:420px;display:flex;flex-direction:column;
+}
+.stage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,233,168,.30) 2px, transparent 2.4px);
+  background-size:34px 34px;opacity:.35;
+}
+.stage-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+.prize-pill{
+  display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border-radius:999px;
+  background:linear-gradient(135deg,#ffe9a8,#f2b93b);color:#7a0618;font-weight:900;font-size:20px;letter-spacing:1px;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+.prize-pill.idle{background:rgba(255,233,168,.14);color:#ffe9a8;border:1.5px dashed rgba(255,233,168,.5);box-shadow:none;}
+.stage-stat{font-size:14px;color:#ffd98a;display:flex;gap:14px;flex-wrap:wrap;}
+.stage-stat b{color:#fff4d8;}
+.roll-area{
+  position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 0 6px;min-height:190px;
+}
+.roll-name{
+  font-family:"Arial Black","Impact","PingFang SC","Microsoft YaHei",sans-serif;
+  font-weight:900;font-size:clamp(54px,8vw,104px);letter-spacing:6px;line-height:1.1;text-align:center;
+  color:#ffe9a8;text-shadow:0 0 26px rgba(242,185,59,.65), 0 4px 0 rgba(60,4,14,.6);
+  word-break:break-all;
+}
+.roll-name.rolling{opacity:.92;}
+.roll-sub{margin-top:8px;font-size:18px;color:#ffcf7a;letter-spacing:2px;min-height:26px;}
+.win-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:6px;max-width:1180px;}
+.win-chip{
+  background:linear-gradient(135deg,#fff3d0,#ffd76a);color:#7a0618;font-weight:900;
+  font-size:clamp(22px,2.4vw,34px);padding:10px 24px;border-radius:16px;letter-spacing:2px;
+  box-shadow:0 6px 0 #a86a00, 0 10px 20px rgba(0,0,0,.3);
+  animation:pop .35s cubic-bezier(.2,1.6,.5,1) both;
+}
+.win-chip small{display:block;font-size:13px;font-weight:600;letter-spacing:0;color:#9a5a0a;margin-top:2px;}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.idle-tip{font-size:20px;color:#ffd98a;text-align:center;line-height:1.8;letter-spacing:1px;}
+.idle-tip small{display:block;font-size:14px;color:#e9b98c;margin-top:6px;letter-spacing:0;}
+.stage-actions{position:relative;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:8px;}
+.btn-draw{
+  font-family:"Arial Black","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:24px;font-weight:900;letter-spacing:3px;padding:16px 46px;border-radius:999px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#ffe9a8 0%,#f2b93b 55%,#e0a020 100%);color:#7a0618;
+  box-shadow:0 6px 0 #a86a00, 0 14px 28px rgba(0,0,0,.35);
+  transition:transform .08s ease;
+}
+.btn-draw:active{transform:translateY(3px);}
+.btn-draw.stop{background:linear-gradient(135deg,#ff7a7a,#d0142f);color:#fff4d8;box-shadow:0 6px 0 #7a0618, 0 14px 28px rgba(0,0,0,.35);}
+.btn-draw:disabled{opacity:.55;cursor:not-allowed;}
+.btn-stage-ghost{
+  border:1.5px solid rgba(255,233,168,.55);background:rgba(255,233,168,.10);color:#ffe9a8;
+  border-radius:999px;padding:12px 22px;font-size:15px;font-weight:700;cursor:pointer;
+}
+.btn-stage-ghost:hover{background:rgba(255,233,168,.2);}
+.confetti-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5;}
+.confetti{
+  position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;opacity:.95;
+  animation:fall linear forwards;
+}
+@keyframes fall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:1}
+  100%{transform:translateY(480px) rotate(540deg);opacity:0}
+}
+/* 内容区 */
+.grid{display:grid;grid-template-columns:1fr 1fr 1.05fr;gap:18px;margin-top:18px;align-items:start;}
+@media(max-width:1000px){.grid{grid-template-columns:1fr;}}
+.panel{
+  background:var(--card);border-radius:20px;border:1px solid var(--line);
+  box-shadow:0 6px 18px rgba(122,6,24,.07);padding:20px;
+}
+.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.panel-ico{
+  width:32px;height:32px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;
+  background:linear-gradient(145deg,#ffe9a8,#f2b93b);box-shadow:0 2px 6px rgba(168,106,0,.25);
+}
+.panel-head h2{font-size:18px;color:var(--red-deep);}
+.panel-head .hint{font-size:12px;color:var(--muted);margin-left:auto;}
+textarea.input{
+  width:100%;min-height:230px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;
+  padding:10px 12px;font-size:14px;line-height:1.75;color:var(--ink);background:#fffdf9;outline:none;
+  font-family:inherit;
+}
+textarea.input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,185,59,.2);}
+.input{
+  border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14px;color:var(--ink);
+  background:#fffdf9;outline:none;min-width:0;
+}
+.input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,185,59,.2);}
+.btn{
+  border:none;border-radius:10px;padding:9px 15px;font-size:14px;font-weight:700;cursor:pointer;
+  background:linear-gradient(135deg,#d0142f,#8f0d21);color:#fff3d6;box-shadow:0 3px 10px rgba(143,13,33,.25);
+}
+.btn:hover{filter:brightness(1.06);}
+.btn.gold{background:linear-gradient(135deg,#ffe9a8,#f2b93b);color:#7a0618;box-shadow:0 3px 10px rgba(168,106,0,.22);}
+.btn.ghost{background:#fff;color:var(--red-deep);border:1.5px solid var(--line);box-shadow:none;}
+.btn.small{padding:6px 11px;font-size:12px;border-radius:8px;}
+.form-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;}
+.roster-bar{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--muted);gap:8px;flex-wrap:wrap;}
+.roster-bar b{color:var(--red);font-size:16px;}
+.roster-preview{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:92px;overflow:auto;}
+.r-chip{font-size:12px;padding:3px 9px;border-radius:999px;background:#fff3e3;border:1px solid #f3ddc2;color:#7a4a2a;}
+.r-chip.out{background:#f4efe9;color:#b29d8e;text-decoration:line-through;}
+.toggle-row{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:#5c3a2a;cursor:pointer;user-select:none;}
+.switch{width:40px;height:22px;border-radius:999px;background:#e3cdb8;position:relative;transition:background .15s ease;flex:none;}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s ease;}
+.switch.on{background:var(--red);}
+.switch.on::after{left:20px;}
+/* 奖项列表 */
+.prize-list{display:flex;flex-direction:column;gap:9px;margin-top:6px;}
+.prize-row{
+  border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fffdf8;
+  display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;
+}
+.prize-row.active{border-color:#f2b93b;background:#fff9ea;box-shadow:0 0 0 3px rgba(242,185,59,.18);}
+.prize-row.finished{background:#f6f1ea;opacity:.78;}
+.prize-emoji{width:38px;height:38px;border-radius:11px;background:#fff0d2;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.prize-name{font-weight:900;font-size:16px;color:var(--red-deep);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.prize-sub{font-size:12px;color:var(--muted);margin-top:3px;}
+.prize-sub b{color:var(--red);}
+.pz-state{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e8f5ec;color:#1f7a4a;}
+.pz-state.wait{background:#fff0d2;color:#a86a00;}
+.pz-state.done{background:#efe7de;color:#8a6a5a;}
+.mini-bar{height:6px;border-radius:999px;background:#f4e3cf;overflow:hidden;margin-top:6px;max-width:170px;}
+.mini-bar>i{display:block;height:100%;background:linear-gradient(90deg,#f2b93b,#d0142f);border-radius:999px;}
+.x-btn{border:none;background:transparent;color:#c9a698;font-size:18px;cursor:pointer;line-height:1;padding:4px;}
+.x-btn:hover{color:var(--red);}
+.arrow{font-size:12px;color:#c9a698;}
+/* 中奖名单 */
+.winner-empty{font-size:13px;color:var(--muted);padding:16px 10px;border:1.5px dashed var(--line);border-radius:12px;background:#fffdf8;text-align:center;line-height:1.7;}
+.winner-group{margin-bottom:12px;}
+.winner-group-title{font-size:14px;font-weight:900;color:var(--red-deep);display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.winner-group-title span{font-size:12px;font-weight:600;color:var(--muted);}
+.winner-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.w-chip{font-size:13px;font-weight:700;padding:5px 11px;border-radius:9px;background:linear-gradient(135deg,#fff3d0,#ffe09a);border:1px solid #efc66c;color:#7a0618;}
+.w-chip small{font-weight:500;color:#a86a00;margin-left:4px;font-size:11px;}
+.export-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px;}
+footer{margin-top:24px;text-align:center;font-size:13px;color:#8c6a5a;line-height:1.8;}
+footer b{color:var(--red-deep);}
+.toast{
+  position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(16px);
+  background:#3d0410;color:#ffe9a8;border:1px solid #edb845;padding:10px 20px;border-radius:999px;
+  font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;z-index:99;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-top">
+      <div class="hero-title">
+        <div class="mic">🎤</div>
+        <div>
+          <h1>年会抽奖器</h1>
+          <div class="sub">导入名单、设好奖项、点一下滚屏——公平透明，大屏直接投 · 豆包工作 出品</div>
+        </div>
+      </div>
+      <button class="btn-demo" id="btnDemo" onclick="fillDemo()">✨ 填充示例数据</button>
+    </div>
+    <div class="tagrow">
+      <span class="tag solid">🎤 年会主持人</span>
+      <span class="tag">名单导入</span>
+      <span class="tag">多奖项设置</span>
+      <span class="tag">滚动抽奖动画</span>
+      <span class="tag">中奖名单导出</span>
+      <span class="tag">🖥 本机运行，不联网</span>
+    </div>
+  </header>
+
+  <!-- 大屏舞台 -->
+  <section class="stage">
+    <div class="confetti-layer" id="confettiLayer"></div>
+    <div class="stage-top">
+      <div class="prize-pill idle" id="stagePrize">🎁 等待开奖</div>
+      <div class="stage-stat">
+        <span>参与抽奖：<b id="stPool">0</b> 人</span>
+        <span>已中奖：<b id="stWon">0</b> 人</span>
+        <span>剩余奖池：<b id="stLeft">0</b> 个</span>
+      </div>
+    </div>
+    <div class="roll-area" id="rollArea">
+      <div class="idle-tip" id="idleTip">🎉 欢迎来到年会抽奖现场<small>点右上角「填充示例数据」马上体验，或在下方导入名单、添加奖项</small></div>
+      <div class="roll-name" id="rollName" style="display:none">—</div>
+      <div class="roll-sub" id="rollSub" style="display:none"></div>
+      <div class="win-grid" id="winGrid" style="display:none"></div>
+    </div>
+    <div class="stage-actions">
+      <button class="btn-draw" id="btnDraw" onclick="toggleDraw()">🎲 开始抽奖</button>
+      <button class="btn-stage-ghost" id="btnNextPrize" onclick="switchNextPrize()" style="display:none">⏭ 切换到下一个奖项</button>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- 名单导入 -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-ico">📋</div>
+        <h2>参与名单</h2>
+        <span class="hint">每行一个人，可写「姓名,部门」</span>
+      </div>
+      <textarea class="input" id="rosterText" placeholder="张伟,产品部&#10;王芳,技术部&#10;李娜,运营部&#10;……每行一位，姓名和部门用逗号隔开（不写部门也可以）"></textarea>
+      <div class="form-row">
+        <button class="btn" onclick="importRoster()">📥 导入名单</button>
+        <button class="btn ghost small" onclick="loadSampleRoster()">载入示例名单（30 人）</button>
+        <button class="btn ghost small" onclick="clearRoster()">清空名单</button>
+      </div>
+      <div class="roster-bar">
+        <span>当前在场：<b id="rosterCount">0</b> 人 · 已中奖 <b id="rosterWon" style="color:#a86a00">0</b> 人</span>
+        <span>抽奖资格：<b id="rosterPool" style="color:#1f7a4a">0</b> 人</span>
+      </div>
+      <div class="roster-preview" id="rosterPreview"></div>
+      <label class="toggle-row" onclick="toggleRepeat(event)">
+        <span class="switch" id="swRepeat"></span>
+        <span>允许同一人重复中奖（默认关闭：中过奖的同事不再参与后面的奖项）</span>
+      </label>
+      <p class="note">💡 名单里的每个人都会被放入独立抽奖池，系统用浏览器加密级随机数抽取，抽中即从池中移出（关闭重复中奖时），结果当场公示、不可更改。</p>
+    </section>
+
+    <!-- 奖项设置 -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-ico">🏆</div>
+        <h2>奖项设置</h2>
+        <span class="hint">从下往上依次开奖</span>
+      </div>
+      <div class="prize-list" id="prizeList"></div>
+      <div class="form-row">
+        <input class="input" id="newPrizeName" placeholder="奖项名，如：阳光普照奖" maxlength="12" style="flex:1.3;min-width:120px" onkeydown="if(event.key==='Enter')addPrize()">
+        <input class="input" id="newPrizeCount" type="number" min="1" max="99" value="3" style="width:74px" onkeydown="if(event.key==='Enter')addPrize()">
+        <button class="btn" onclick="addPrize()">＋ 添加奖项</button>
+      </div>
+      <div class="export-row" style="margin-top:10px">
+        <button class="btn ghost small" onclick="resetWinners()">🔄 清空开奖结果（保留名单和奖项）</button>
+      </div>
+      <p class="note">💡 想让特等奖最后压轴？按「小奖在前、大奖在后」的顺序添加即可，比如：幸运奖 → 三等奖 → 二等奖 → 一等奖 → 特等奖。</p>
+    </section>
+
+    <!-- 中奖名单 -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-ico">🎁</div>
+        <h2>中奖名单</h2>
+        <span class="hint">实时汇总 · 可导出</span>
+      </div>
+      <div id="winnerBox"></div>
+      <div class="export-row">
+        <button class="btn gold small" onclick="copyWinners()">📋 复制名单</button>
+        <button class="btn small" onclick="downloadCSV()">⬇️ 下载 CSV</button>
+        <button class="btn ghost small" onclick="window.print()">🖨 打印</button>
+      </div>
+      <p class="note">💡 抽完奖把 CSV 发到年会群，或者打印出来贴公告栏。主持人也可以按空格键开始 / 停止抽奖。</p>
+    </section>
+  </div>
+
+  <footer>
+    <div><b>🎤 年会抽奖器 · 豆包工作</b></div>
+    <div>本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast">已保存</div>
+
+<script>
+var STORE_KEY = 'w058_juhui_choujiang_v1';
+var PRIZE_EMOJI = ['🎁','🥉','🥈','🥇','👑','💎','🧧','🎉','🍀','⭐'];
+var S = { roster:[], prizes:[], allowedRepeat:false, currentPrizeId:'' };
+var rolling = false;
+var rollTimer = null;
+var stopTimer = null;
+var toastTimer = null;
+
+function showToast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1900);
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function uid(p){ return (p || 'p') + Date.now().toString(36) + Math.floor(Math.random() * 1e5).toString(36); }
+function randInt(n){
+  if(window.crypto && window.crypto.getRandomValues){
+    var arr = new Uint32Array(1);
+    var limit = Math.floor(4294967295 / n) * n;
+    var v = 0;
+    do{ window.crypto.getRandomValues(arr); v = arr[0]; }while(v >= limit);
+    return v % n;
+  }
+  return Math.floor(Math.random() * n);
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return false;
+    var d = JSON.parse(raw);
+    if(!d || !Array.isArray(d.roster) || !Array.isArray(d.prizes)) return false;
+    S.roster = d.roster.filter(function(p){ return p && p.name; }).map(function(p){ return {id:p.id || uid('r'), name:String(p.name), dept:String(p.dept || '')}; });
+    S.prizes = d.prizes.filter(function(p){ return p && p.name; }).map(function(p){
+      return {id:p.id || uid('z'), name:String(p.name), count:Math.max(1, parseInt(p.count, 10) || 1), winners:Array.isArray(p.winners) ? p.winners : []};
+    });
+    S.allowedRepeat = !!d.allowedRepeat;
+    S.currentPrizeId = d.currentPrizeId || '';
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ============ 抽奖池逻辑 ============ */
+function allWinnerKeys(){
+  var map = {};
+  S.prizes.forEach(function(p){
+    (p.winners || []).forEach(function(w){ map[w.key] = true; });
+  });
+  return map;
+}
+function eligiblePool(){
+  if(S.allowedRepeat) return S.roster.slice();
+  var won = allWinnerKeys();
+  return S.roster.filter(function(p){ return !won[p.key]; });
+}
+function prizeLeft(p){ return Math.max(0, p.count - (p.winners || []).length); }
+function totalLeft(){
+  var n = 0;
+  S.prizes.forEach(function(p){ n += prizeLeft(p); });
+  return n;
+}
+function activePrize(){
+  // 优先当前选中且还有名额的奖项
+  var cur = null;
+  S.prizes.forEach(function(p){ if(p.id === S.currentPrizeId) cur = p; });
+  if(cur && prizeLeft(cur) > 0) return cur;
+  for(var i=0;i<S.prizes.length;i++){ if(prizeLeft(S.prizes[i]) > 0) return S.prizes[i]; }
+  return null;
+}
+
+/* ============ 渲染 ============ */
+function renderStageIdle(){
+  var p = activePrize();
+  var pool = eligiblePool();
+  document.getElementById('rollName').style.display = 'none';
+  document.getElementById('rollSub').style.display = 'none';
+  document.getElementById('winGrid').style.display = 'none';
+  document.getElementById('idleTip').style.display = 'block';
+  var stagePrize = document.getElementById('stagePrize');
+  var btnDraw = document.getElementById('btnDraw');
+  var btnNext = document.getElementById('btnNextPrize');
+  if(!p){
+    stagePrize.textContent = '🎁 全部奖项已抽完';
+    stagePrize.className = 'prize-pill idle';
+    if(totalLeft() === 0 && S.prizes.length > 0 && S.prizes.some(function(x){ return x.winners.length > 0; })){
+      document.getElementById('idleTip').innerHTML = '🎊 所有奖项已经全部抽完！<small>中奖名单在右侧，可复制或下载 CSV；想再来一轮点「清空开奖结果」</small>';
+    }else{
+      document.getElementById('idleTip').innerHTML = '🎉 欢迎来到年会抽奖现场<small>先在下方导入名单、添加奖项，或者点右上角「填充示例数据」</small>';
+    }
+    btnDraw.textContent = '🎲 开始抽奖';
+    btnDraw.className = 'btn-draw';
+    btnDraw.disabled = true;
+    btnNext.style.display = 'none';
+  }else{
+    stagePrize.textContent = prizeEmoji(S.prizes.indexOf(p)) + ' ' + p.name + ' · ' + p.count + ' 名';
+    stagePrize.className = 'prize-pill';
+    document.getElementById('idleTip').innerHTML = '🏆 本轮抽【' + esc(p.name) + '】，共 ' + p.count + ' 个名额，还有 ' + (p.count - p.winners.length) + ' 个没开出<small>点下面的「开始抽奖」，名字滚动时再点一次「立即停止」锁定结果</small>';
+    if(pool.length === 0){
+      document.getElementById('idleTip').innerHTML = '😮 抽奖池里已经没有人了<small>可以在左侧补充名单，或打开「允许重复中奖」开关</small>';
+      btnDraw.disabled = true;
+      btnDraw.textContent = '抽奖池已空';
+    }else{
+      btnDraw.disabled = false;
+      btnDraw.textContent = '🎲 开始抽奖 · ' + p.name;
+    }
+    btnDraw.className = 'btn-draw';
+    btnNext.style.display = 'none';
+  }
+  // 顶部统计
+  document.getElementById('stPool').textContent = pool.length + (S.allowedRepeat ? '（可重复）' : '');
+  document.getElementById('stWon').textContent = allWinnerKeysCount();
+  document.getElementById('stLeft').textContent = totalLeft();
+}
+function allWinnerKeysCount(){
+  var n = 0;
+  S.prizes.forEach(function(p){ n += (p.winners || []).length; });
+  return n;
+}
+function prizeEmoji(idx){
+  if(idx < 0) return '🎁';
+  // 奖项越靠后（越贵重）越用后面的 emoji；小奖在前用普通图标
+  var total = S.prizes.length;
+  var table = total <= 1 ? ['🎁'] : (total <= 3 ? ['🎁','🥈','🏆'] : (total <= 5 ? ['🍀','🥉','🥈','🥇','👑'] : ['🍀','🎁','🥉','🥈','🥇','👑','💎']));
+  return table[Math.min(idx, table.length - 1)] || '🎁';
+}
+function renderPrizes(){
+  var box = document.getElementById('prizeList');
+  if(S.prizes.length === 0){
+    box.innerHTML = '<div class="winner-empty">还没有奖项。在下面输入奖项名和人数，点「添加奖项」就能开始设置，比如：三等奖 5 人。</div>';
+    return;
+  }
+  var active = activePrize();
+  var html = '';
+  S.prizes.forEach(function(p, idx){
+    var won = p.winners.length;
+    var left = prizeLeft(p);
+    var cls = 'prize-row';
+    if(left === 0) cls += ' finished';
+    else if(active && active.id === p.id) cls += ' active';
+    var stateHtml = left === 0 ? '<span class="pz-state done">已抽完</span>' : (active && active.id === p.id ? '<span class="pz-state">正在开奖</span>' : '<span class="pz-state wait">待开奖</span>');
+    var pct = p.count ? Math.round(won / p.count * 100) : 0;
+    html += '<div class="' + cls + '">'
+      + '<div class="prize-emoji">' + prizeEmoji(idx) + '</div>'
+      + '<div>'
+      + '<div class="prize-name">' + esc(p.name) + ' ' + stateHtml + '</div>'
+      + '<div class="prize-sub">共 <b>' + p.count + '</b> 名 · 已抽 <b>' + won + '</b> 名 · 还剩 ' + left + ' 名</div>'
+      + '<div class="mini-bar"><i style="width:' + pct + '%"></i></div>'
+      + '</div>'
+      + '<button class="x-btn" title="删除奖项" onclick="removePrize(\'' + p.id + '\')">×</button>'
+      + '</div>';
+  });
+  box.innerHTML = html;
+}
+function renderRoster(){
+  var pool = eligiblePool();
+  document.getElementById('rosterCount').textContent = S.roster.length;
+  document.getElementById('rosterWon').textContent = allWinnerKeysCount();
+  document.getElementById('rosterPool').textContent = pool.length;
+  var wonMap = allWinnerKeys();
+  var box = document.getElementById('rosterPreview');
+  if(S.roster.length === 0){
+    box.innerHTML = '<span style="font-size:12px;color:var(--muted)">名单为空——把同事的名字粘贴到上面的输入框里，再点「导入名单」。</span>';
+  }else{
+    var html = '';
+    S.roster.slice(0, 60).forEach(function(p){
+      html += '<span class="r-chip' + ((!S.allowedRepeat && wonMap[p.key]) ? ' out' : '') + '">' + esc(p.name) + '</span>';
+    });
+    if(S.roster.length > 60) html += '<span class="r-chip">…等 ' + S.roster.length + ' 人</span>';
+    box.innerHTML = html;
+  }
+  var sw = document.getElementById('swRepeat');
+  if(S.allowedRepeat) sw.classList.add('on'); else sw.classList.remove('on');
+}
+function renderWinners(){
+  var box = document.getElementById('winnerBox');
+  var has = false;
+  var html = '';
+  S.prizes.forEach(function(p, idx){
+    if(!p.winners || p.winners.length === 0) return;
+    has = true;
+    html += '<div class="winner-group"><div class="winner-group-title">' + prizeEmoji(idx) + ' ' + esc(p.name) + ' <span>' + p.winners.length + ' / ' + p.count + ' 名</span></div><div class="winner-chips">';
+    p.winners.forEach(function(w){
+      html += '<span class="w-chip">' + esc(w.name) + (w.dept ? '<small>' + esc(w.dept) + '</small>' : '') + '</span>';
+    });
+    html += '</div></div>';
+  });
+  if(!has){
+    box.innerHTML = '<div class="winner-empty">还没有开出奖项。抽中的人会实时出现在这里，按奖项分组排列，可一键复制或导出 CSV。</div>';
+  }else{
+    box.innerHTML = html;
+  }
+}
+function renderAll(){
+  renderRoster();
+  renderPrizes();
+  renderWinners();
+  if(!rolling) renderStageIdle();
+  save();
+}
+
+/* ============ 名单操作 ============ */
+function parseRosterText(text){
+  var lines = String(text || '').split(/\r?\n/);
+  var out = [];
+  var seen = {};
+  lines.forEach(function(line){
+    var t = line.trim();
+    if(!t) return;
+    var parts = t.split(/[,，\t]+/).map(function(x){ return x.trim(); }).filter(function(x){ return x.length > 0; });
+    var name = parts[0] || '';
+    var dept = parts.slice(1).join(' ');
+    if(!name) return;
+    var key = name + '|' + dept;
+    if(seen[key]) return;
+    seen[key] = true;
+    out.push({id:uid('r'), name:name.slice(0, 16), dept:dept.slice(0, 16), key:key});
+  });
+  return out;
+}
+function importRoster(){
+  var txt = document.getElementById('rosterText').value;
+  var list = parseRosterText(txt);
+  if(list.length === 0){ showToast('输入框里还没有名单，每行写一个人就行'); return; }
+  // 保留本次已经中奖的旧记录匹配（按 name|dept 重映射）
+  S.roster = list;
+  var validKeys = {};
+  list.forEach(function(p){ validKeys[p.key] = true; });
+  S.prizes.forEach(function(p){
+    p.winners = (p.winners || []).filter(function(w){ return validKeys[w.key]; });
+  });
+  if(!rolling) stopRollStateOnly();
+  renderAll();
+  showToast('已导入 ' + list.length + ' 位同事');
+}
+function loadSampleRoster(){
+  document.getElementById('rosterText').value = SAMPLE_ROSTER_TEXT;
+  importRoster();
+}
+function clearRoster(){
+  if(S.roster.length === 0){ showToast('名单本来就是空的'); return; }
+  S.roster = [];
+  S.prizes.forEach(function(p){ p.winners = []; });
+  S.currentPrizeId = '';
+  renderAll();
+  showToast('已清空名单与开奖结果');
+}
+function toggleRepeat(ev){
+  if(ev) ev.preventDefault();
+  S.allowedRepeat = !S.allowedRepeat;
+  renderAll();
+  showToast(S.allowedRepeat ? '已开启：中过奖的同事还能再中' : '已关闭：中过奖的同事不再参与后面的奖项');
+}
+
+/* ============ 奖项操作 ============ */
+function addPrize(){
+  var nameEl = document.getElementById('newPrizeName');
+  var countEl = document.getElementById('newPrizeCount');
+  var name = nameEl.value.trim();
+  if(!name){ showToast('先填一个奖项名称，比如「三等奖」'); nameEl.focus(); return; }
+  var count = parseInt(countEl.value, 10);
+  if(!count || count < 1){ showToast('中奖人数至少填 1'); countEl.focus(); return; }
+  if(count > 99) count = 99;
+  S.prizes.push({id:uid('z'), name:name, count:count, winners:[]});
+  nameEl.value = ''; countEl.value = 3;
+  renderAll();
+  showToast('已添加奖项：' + name + '（' + count + ' 名）');
+}
+function removePrize(id){
+  var idx = -1;
+  S.prizes.forEach(function(p, i){ if(p.id === id) idx = i; });
+  if(idx < 0) return;
+  var nm = S.prizes[idx].name;
+  S.prizes.splice(idx, 1);
+  if(S.currentPrizeId === id) S.currentPrizeId = '';
+  renderAll();
+  showToast('已删除奖项：' + nm);
+}
+function resetWinners(){
+  if(!S.prizes.some(function(p){ return p.winners.length > 0; })){ showToast('还没有开奖结果需要清空'); return; }
+  S.prizes.forEach(function(p){ p.winners = []; });
+  S.currentPrizeId = '';
+  renderAll();
+  showToast('开奖结果已清空，名单和奖项都保留');
+}
+function toggleRepeatNoop(){}
+
+/* ============ 抽奖动画 ============ */
+function setStageRollingName(p){
+  var nameEl = document.getElementById('rollName');
+  var subEl = document.getElementById('rollSub');
+  nameEl.style.display = 'block';
+  subEl.style.display = 'block';
+  document.getElementById('idleTip').style.display = 'none';
+  document.getElementById('winGrid').style.display = 'none';
+  var pool = eligiblePool();
+  if(pool.length === 0) return;
+  var pick = pool[randInt(pool.length)];
+  nameEl.textContent = pick.name;
+  nameEl.className = 'roll-name rolling';
+  subEl.textContent = pick.dept ? (pick.dept + ' · 名字飞速滚动中…') : '名字飞速滚动中…';
+}
+function toggleDraw(){
+  if(rolling){ stopDraw(); return; }
+  startDraw();
+}
+function startDraw(){
+  if(rolling) return;
+  var p = activePrize();
+  if(!p){ showToast('所有奖项都已经抽完啦'); return; }
+  var pool = eligiblePool();
+  if(pool.length === 0){ showToast('抽奖池里已经没有人了，先在左侧补充名单'); return; }
+  if(prizeLeft(p) <= 0) return;
+  S.currentPrizeId = p.id;
+  rolling = true;
+  var btn = document.getElementById('btnDraw');
+  btn.textContent = '🛑 立即停止';
+  btn.className = 'btn-draw stop';
+  document.getElementById('btnNextPrize').style.display = 'none';
+  setStageRollingName(p);
+  rollTimer = setInterval(function(){ setStageRollingName(p); }, 55);
+  stopTimer = setTimeout(function(){ stopDraw(); }, 1700);
+}
+function stopRollStateOnly(){
+  rolling = false;
+  if(rollTimer){ clearInterval(rollTimer); rollTimer = null; }
+  if(stopTimer){ clearTimeout(stopTimer); stopTimer = null; }
+}
+function stopDraw(){
+  if(!rolling) return;
+  stopRollStateOnly();
+  var p = activePrize();
+  if(!p) return;
+  var pool = eligiblePool();
+  var need = Math.min(prizeLeft(p), pool.length);
+  if(need <= 0){ renderAll(); return; }
+  // 从池里随机抽 need 个不重复的人
+  var picked = [];
+  var working = pool.slice();
+  for(var i=0;i<need;i++){
+    var idx = randInt(working.length);
+    picked.push(working.splice(idx, 1)[0]);
+  }
+  picked.forEach(function(w){ p.winners.push({name:w.name, dept:w.dept || '', key:w.key}); });
+  if(prizeLeft(p) <= 0){ S.currentPrizeId = ''; }
+  rolling = false;
+  save();
+  renderRoster();
+  renderPrizes();
+  renderWinners();
+  // 舞台展示中奖者
+  var nameEl = document.getElementById('rollName');
+  var subEl = document.getElementById('rollSub');
+  nameEl.style.display = 'none';
+  subEl.style.display = 'none';
+  var winGrid = document.getElementById('winGrid');
+  winGrid.style.display = 'flex';
+  var html = '';
+  picked.forEach(function(w){
+    html += '<div class="win-chip">' + esc(w.name) + (w.dept ? '<small>' + esc(w.dept) + '</small>' : '') + '</div>';
+  });
+  winGrid.innerHTML = html;
+  document.getElementById('idleTip').style.display = 'none';
+  // 顶部横幅更新
+  var stagePrize = document.getElementById('stagePrize');
+  stagePrize.textContent = '🎉 ' + p.name + ' 开奖结果';
+  stagePrize.className = 'prize-pill';
+  document.getElementById('stPool').textContent = eligiblePool().length + (S.allowedRepeat ? '（可重复）' : '');
+  document.getElementById('stWon').textContent = allWinnerKeysCount();
+  document.getElementById('stLeft').textContent = totalLeft();
+  // 按钮状态
+  var btn = document.getElementById('btnDraw');
+  var next = activePrize();
+  if(next){
+    btn.className = 'btn-draw';
+    btn.disabled = false;
+    btn.textContent = '🎲 继续抽 · ' + next.name;
+  }else{
+    btn.className = 'btn-draw';
+    btn.disabled = true;
+    btn.textContent = '🎊 全部奖项已抽完';
+  }
+  burstConfetti(picked.length);
+  showToast('🎉 恭喜 ' + picked.map(function(x){ return x.name; }).join('、') + '！');
+  save();
+}
+function switchNextPrize(){
+  var p = activePrize();
+  if(!p){ renderStageIdle(); return; }
+  S.currentPrizeId = p.id;
+  renderPrizes();
+  if(!rolling) renderStageIdle();
+  save();
+}
+function burstConfetti(n){
+  var layer = document.getElementById('confettiLayer');
+  var colors = ['#f2b93b','#ffe9a8','#ff5a6e','#fff4d8','#e8415a','#ffd76a'];
+  var count = 54;
+  var frag = document.createDocumentFragment();
+  for(var i=0;i<count;i++){
+    var s = document.createElement('span');
+    s.className = 'confetti';
+    s.style.left = (randInt(100)) + '%';
+    s.style.background = colors[randInt(colors.length)];
+    s.style.animationDuration = (1.3 + randInt(12) / 10) + 's';
+    s.style.animationDelay = (randInt(45) / 100) + 's';
+    s.style.transform = 'rotate(' + randInt(180) + 'deg)';
+    if(i % 3 === 0){ s.style.borderRadius = '50%'; s.style.width = '9px'; s.style.height = '9px'; }
+    frag.appendChild(s);
+  }
+  layer.innerHTML = '';
+  layer.appendChild(frag);
+  setTimeout(function(){ layer.innerHTML = ''; }, 3200);
+}
+
+/* ============ 导出 ============ */
+function winnerLines(){
+  var lines = [];
+  S.prizes.forEach(function(p){
+    (p.winners || []).forEach(function(w){
+      lines.push(p.name + '\t' + w.name + (w.dept ? '\t' + w.dept : ''));
+    });
+  });
+  return lines;
+}
+function copyWinners(){
+  var lines = winnerLines();
+  if(lines.length === 0){ showToast('还没有中奖名单可以复制'); return; }
+  var text = '【年会中奖名单】\n' + lines.map(function(l){ return l.replace(/\t/g, ' · '); }).join('\n');
+  function ok(){ showToast('中奖名单已复制，直接粘贴到群里就行'); }
+  function fail(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-999px';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      ok();
+    }catch(e){ showToast('复制没成功，可以用「下载 CSV」'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(ok, fail);
+  }else{ fail(); }
+}
+function downloadCSV(){
+  var lines = winnerLines();
+  if(lines.length === 0){ showToast('还没有中奖名单可以导出'); return; }
+  var csv = '奖项,姓名,部门\n';
+  lines.forEach(function(l){
+    var cols = l.split('\t');
+    csv += cols.map(function(c){ return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',') + '\n';
+  });
+  try{
+    var blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '年会中奖名单.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    showToast('已导出：年会中奖名单.csv（' + lines.length + ' 条）');
+  }catch(e){
+    showToast('当前环境不支持直接下载，请用「复制名单」');
+  }
+}
+
+/* ============ 示例数据 ============ */
+var SAMPLE_PEOPLE = [
+  ['张伟','产品部'],['王芳','技术部'],['李娜','运营部'],['刘洋','市场部'],['陈静','设计部'],
+  ['杨帆','销售部'],['赵磊','技术部'],['黄敏','人事部'],['周杰','财务部'],['吴倩','运营部'],
+  ['徐强','技术部'],['孙悦','产品部'],['马超','销售部'],['胡蓉','市场部'],['郭涛','客服部'],
+  ['林雪','设计部'],['何平','技术部'],['高翔','销售部'],['罗琳','财务部'],['郑凯','产品部'],
+  ['梁爽','运营部'],['谢楠','市场部'],['宋佳','人事部'],['唐宁','设计部'],['许晨','技术部'],
+  ['韩梅','客服部'],['冯磊','销售部'],['邓超','运营部'],['曹颖','产品部'],['彭博','技术部']
+];
+var SAMPLE_ROSTER_TEXT = SAMPLE_PEOPLE.map(function(p){ return p[0] + ',' + p[1]; }).join('\n');
+function fillDemo(){
+  stopRollStateOnly();
+  S.roster = SAMPLE_PEOPLE.map(function(p){ return {id:uid('r'), name:p[0], dept:p[1], key:p[0] + '|' + p[1]}; });
+  S.prizes = [
+    {id:'z1', name:'幸运奖', count:3, winners:[]},
+    {id:'z2', name:'三等奖', count:5, winners:[]},
+    {id:'z3', name:'二等奖', count:3, winners:[]},
+    {id:'z4', name:'一等奖', count:1, winners:[]},
+    {id:'z5', name:'特等奖', count:1, winners:[]}
+  ];
+  S.allowedRepeat = false;
+  S.currentPrizeId = 'z1';
+  document.getElementById('rosterText').value = SAMPLE_ROSTER_TEXT;
+  renderAll();
+  showToast('已载入示例：30 位同事 · 5 个奖项 · 共 13 个奖');
+}
+
+/* ============ 键盘快捷键 ============ */
+document.addEventListener('keydown', function(e){
+  var tag = (e.target && e.target.tagName || '').toUpperCase();
+  if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if(e.code === 'Space' || e.key === ' '){
+    e.preventDefault();
+    var btn = document.getElementById('btnDraw');
+    if(!btn.disabled) toggleDraw();
+  }
+});
+
+/* ============ 启动 ============ */
+(function init(){
+  var had = load();
+  if(had){
+    // 恢复输入框、名单 key 归一化
+    S.roster.forEach(function(p){ if(!p.key) p.key = p.name + '|' + p.dept; });
+    document.getElementById('rosterText').value = S.roster.map(function(p){ return p.dept ? (p.name + ',' + p.dept) : p.name; }).join('\n');
+  }
+  renderAll();
+  if(had){ showToast('已恢复上次的名单与开奖进度'); }
+})();
+</script>
+</body>
+</html>
