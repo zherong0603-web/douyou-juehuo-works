@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>排课冲突检查器 · 教务老师的小工具</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#f2f6fc;color:#0f172a;line-height:1.55;padding:18px 14px 40px}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#2563eb 100%);color:#fff;border-radius:20px;padding:26px 28px 24px;box-shadow:0 12px 30px rgba(30,58,138,.25);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-70px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08)}
+.badges{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.badge{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);letter-spacing:.3px}
+.badge.gold{background:#fbbf24;color:#1e3a8a;border-color:#fbbf24;font-weight:700}
+.hero h1{font-size:32px;letter-spacing:1px;font-weight:800;margin-bottom:8px}
+.hero p{font-size:14px;opacity:.92;max-width:760px}
+.hbtns{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:9px 18px;line-height:1.3}
+.btn.gold{background:#fbbf24;color:#1e3a8a}
+.btn.gold:hover{background:#fcd34d}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.btn.ghost:hover{background:rgba(255,255,255,.2)}
+.btn.blue{background:#1d4ed8;color:#fff}
+.btn.blue:hover{background:#1e40af}
+.btn.line{background:#fff;color:#1d4ed8;border:1px solid #bfdbfe}
+.btn.line:hover{background:#eff6ff}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.kpi{background:#fff;border-radius:14px;padding:14px 16px;border:1px solid #dbeafe;border-left:5px solid #1d4ed8;min-width:0}
+.kpi.warn{border-left-color:#dc2626}
+.kpi.green{border-left-color:#059669}
+.kpi.amber{border-left-color:#d97706}
+.kl{font-size:12px;color:#64748b;font-weight:600}
+.kv{font-size:28px;font-weight:800;color:#1e3a8a;line-height:1.25;margin:2px 0}
+.kpi.warn .kv{color:#b91c1c}
+.kpi.green .kv{color:#047857}
+.ks{font-size:12px;color:#64748b;overflow:hidden;text-overflow:ellipsis}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:14px;margin-top:14px;align-items:start}
+.cols>*{min-width:0}
+.card{background:#fff;border-radius:16px;padding:18px 20px;border:1px solid #dbeafe;box-shadow:0 4px 14px rgba(30,58,138,.06);margin-bottom:14px;min-width:0}
+.h2{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800;color:#1e3a8a;margin-bottom:6px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;background:#1d4ed8;color:#fff;font-size:13px;font-weight:800;flex:none}
+.num.alt{background:#0f766e}
+.num.amber{background:#b45309}
+.desc{font-size:13px;color:#64748b;margin-bottom:12px}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+.fld{min-width:0}
+.fld label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:3px}
+.fld input,.fld select{width:100%;height:38px;border:1px solid #cbd5e1;border-radius:9px;padding:0 10px;font-size:14px;font-family:inherit;background:#fff;color:#0f172a}
+.fld input:focus,.fld select:focus{outline:2px solid #93c5fd;border-color:#3b82f6}
+.fbtn{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ftip{font-size:12px;color:#64748b}
+.gridwrap{overflow-x:auto}
+.gtable{min-width:760px;border:1px solid #dbeafe;border-radius:12px;overflow:hidden}
+.grow{display:grid;grid-template-columns:92px repeat(5,minmax(0,1fr));border-top:1px solid #e2e8f0}
+.grow:first-child{border-top:0}
+.grow.ghead{background:#1e3a8a;color:#fff;font-weight:700;font-size:13px}
+.gday{padding:8px 6px;text-align:center;border-left:1px solid rgba(255,255,255,.18)}
+.gtime{padding:6px 8px;background:#eff6ff;border-right:1px solid #dbeafe;font-size:12px;display:flex;flex-direction:column;justify-content:center}
+.ghead .gtime{background:#1e3a8a;border-right:1px solid rgba(255,255,255,.18)}
+.gtime b{color:#1e3a8a;font-size:12px}
+.gtime span{color:#64748b;font-size:11px;line-height:1.2}
+.gcell{min-height:58px;padding:4px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.gcell:first-of-type{border-left:0}
+.chip{border-radius:8px;padding:4px 6px;background:#eff6ff;border:1px solid #bfdbfe;cursor:pointer;font-size:11px;line-height:1.35;min-width:0;overflow:hidden}
+.chip b{display:block;color:#1e3a8a;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip i{display:block;font-style:normal;font-weight:700;color:#0f172a;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip span{display:block;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.bad{background:#fef2f2;border-color:#f87171;border-left:4px solid #dc2626}
+.chip.bad i{color:#b91c1c}
+.chip.sel{outline:2px solid #f59e0b;outline-offset:1px;background:#fffbeb}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.tab.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.lrow{display:flex;gap:10px;align-items:center;border:1px solid #e2e8f0;border-radius:12px;padding:9px 10px;margin-bottom:8px;background:#fff;min-width:0}
+.lrow.bad{border-color:#fca5a5;background:#fff7f7}
+.lrow.sel{border-color:#f59e0b;box-shadow:0 0 0 2px #fde68a}
+.ltime{flex:none;width:58px;text-align:center;background:#eff6ff;border-radius:9px;padding:5px 2px}
+.ltime b{display:block;font-size:13px;color:#1e3a8a}
+.ltime span{font-size:11px;color:#64748b}
+.lmain{flex:1;min-width:0}
+.ltitle{font-weight:800;font-size:15px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ltitle em{font-style:normal;font-weight:600;font-size:12px;color:#1d4ed8;background:#eff6ff;border-radius:6px;padding:1px 7px;margin-left:6px}
+.lmeta{font-size:12px;color:#64748b;margin-top:1px}
+.ltags{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid transparent}
+.tag.t1{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.tag.t2{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.tag.t3{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
+.tag.tok{background:#d1fae5;color:#047857;border-color:#6ee7b7}
+.lacts{flex:none;display:flex;flex-direction:column;gap:5px}
+.mini{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;color:#334155;cursor:pointer;font-family:inherit;white-space:nowrap}
+.mini:hover{background:#f1f5f9}
+.mini.danger{color:#b91c1c;border-color:#fca5a5}
+.mini.danger:hover{background:#fef2f2}
+.empty{border:1px dashed #cbd5e1;border-radius:10px;padding:16px;text-align:center;font-size:13px;color:#64748b;background:#f8fafc}
+.empty.ok{border-color:#6ee7b7;background:#ecfdf5;color:#047857;font-weight:600}
+.cf{border-radius:10px;padding:9px 11px;margin-bottom:8px;border:1px solid;border-left-width:4px}
+.cf.t1{background:#fffbeb;border-color:#fcd34d;border-left-color:#d97706}
+.cf.t2{background:#eff6ff;border-color:#93c5fd;border-left-color:#2563eb}
+.cf.t3{background:#f5f3ff;border-color:#c4b5fd;border-left-color:#7c3aed}
+.cft{display:flex;align-items:center;gap:8px;font-size:13px;color:#0f172a;margin-bottom:3px}
+.cfb{font-size:11px;font-weight:800;padding:1px 7px;border-radius:6px;color:#fff;flex:none}
+.cf.t1 .cfb{background:#d97706}
+.cf.t2 .cfb{background:#2563eb}
+.cf.t3 .cfb{background:#7c3aed}
+.cfm{font-size:13px;color:#334155;line-height:1.5;word-break:break-all}
+.cstat{font-size:12px;font-weight:700;color:#b91c1c;margin-left:auto}
+.side .card{padding:16px 16px}
+.sth{font-size:12px;font-weight:800;color:#1e3a8a;margin:8px 0 5px}
+.sth:first-child{margin-top:0}
+.srow{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:5px}
+.sn{flex:none;width:74px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar{flex:1;height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.sfill{height:100%;background:#2563eb;border-radius:999px}
+.sfill.t{background:#0d9488}
+.srow b{flex:none;width:22px;text-align:right;color:#0f172a}
+.exprow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.exprow select{flex:1;height:36px;border:1px solid #cbd5e1;border-radius:9px;padding:0 8px;font-size:14px;font-family:inherit;background:#fff}
+#expText{width:100%;height:170px;border:1px solid #cbd5e1;border-radius:10px;padding:9px 10px;font-size:12px;line-height:1.6;font-family:"SF Mono",Menlo,Consolas,monospace;background:#f8fafc;color:#0f172a;resize:vertical}
+.teal{color:#0f766e!important}
+.tips{font-size:12px;color:#64748b;padding-left:16px;line-height:1.8}
+.tips li{margin-bottom:2px}
+footer{margin-top:8px;text-align:center;font-size:12px;color:#64748b;line-height:1.9}
+footer b{color:#1e3a8a}
+.toast{display:none;position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:99;max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{display:block}
+@media (max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.form{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badges"><span class="badge gold">豆有绝活 · 投稿作品</span><span class="badge">小工具</span><span class="badge">豆包工作</span></div>
+    <h1>排课冲突检查器</h1>
+    <p>豆包工作给教务老师做的排课小工具：老师、教室、时间三个一填，同一时段撞车的地方马上标红。支持课程录入、教师 / 教室 / 班级三方冲突检测、周课表视图和一键导出课表文本，数据只存在这台设备的浏览器里。</p>
+    <div class="hbtns">
+      <button class="btn gold" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn ghost" id="btnReset" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kl">已排课程</div><div class="kv" id="kvLessons">0</div><div class="ks" id="ksLessons">还没有排课</div></div>
+    <div class="kpi amber"><div class="kl">占用时段</div><div class="kv" id="kvOcc">0/40</div><div class="ks">5 天 × 8 节，共 40 个时段</div></div>
+    <div class="kpi warn"><div class="kl">冲突组</div><div class="kv" id="kvConf">0</div><div class="ks" id="ksConf">全部时段无冲突</div></div>
+    <div class="kpi green"><div class="kl">空闲时段</div><div class="kv" id="kvFree">40</div><div class="ks">还可以继续排课</div></div>
+  </section>
+
+  <div class="cols">
+    <div class="main">
+      <section class="card">
+        <div class="h2"><span class="num">1</span>课程录入</div>
+        <div class="desc">选好班级、星期和节次，填上课程、教师、教室，点「排进课表」。同一个时段排多节课也没关系，下面的冲突检测会把撞车的地方全部标出来。</div>
+        <div class="form">
+          <div class="fld"><label for="fCls">班级</label><select id="fCls"></select></div>
+          <div class="fld"><label for="fCourse">课程名称</label><input id="fCourse" type="text" maxlength="20" placeholder="如：数学"></div>
+          <div class="fld"><label for="fTeacher">任课教师</label><input id="fTeacher" type="text" maxlength="12" placeholder="如：王芳"></div>
+          <div class="fld"><label for="fRoom">上课教室</label><input id="fRoom" type="text" maxlength="12" placeholder="如：101教室"></div>
+          <div class="fld"><label for="fDay">星期</label><select id="fDay"></select></div>
+          <div class="fld"><label for="fPeriod">节次</label><select id="fPeriod"></select></div>
+        </div>
+        <div class="fbtn"><button class="btn blue" id="btnAdd" onclick="addLesson()">＋ 排进课表</button><span class="ftip">录入后自动做三方冲突检测并刷新右侧明细</span></div>
+      </section>
+
+      <section class="card">
+        <div class="h2"><span class="num">2</span>周课表视图</div>
+        <div class="desc">周一到周五、每天 8 节。白底蓝边的格子是正常课程，红边格子里就是有冲突的课；点任意一节课可以在下方列表里定位并高亮。</div>
+        <div class="gridwrap" id="gridWrap"></div>
+      </section>
+
+      <section class="card">
+        <div class="h2"><span class="num">3</span>课程列表</div>
+        <div class="desc">按星期和节次排好序。每一行标出这节课撞了哪位老师、哪间教室或哪个班级，方便逐个处理。</div>
+        <div class="tabs" id="filterTabs"></div>
+        <div id="lessonList"></div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="card">
+        <div class="h2"><span class="num alt">A</span>冲突明细<span class="cstat" id="confStat"></span></div>
+        <div class="desc">三类冲突：同一时段同一位教师、同一间教室、同一个班级被排了两节及以上的课。</div>
+        <div id="conflictBox"></div>
+      </section>
+
+      <section class="card">
+        <div class="h2"><span class="num alt">B</span>课时统计</div>
+        <div class="desc">按班级和按教师分别统计课时量，一眼看出谁排得多、谁排得少。</div>
+        <div id="statBox"></div>
+      </section>
+
+      <section class="card">
+        <div class="h2"><span class="num alt">C</span>导出课表</div>
+        <div class="desc">选一个班级，生成可以直接发到微信或贴进文档的纯文本课表。</div>
+        <div class="exprow"><select id="expClass" onchange="onExpClass(this.value)"></select><button class="btn blue" id="btnCopyExp" onclick="copyExp()">复制</button></div>
+        <textarea id="expText" readonly spellcheck="false"></textarea>
+        <div class="fbtn"><button class="btn line" id="btnDlExp" onclick="downloadExp()">下载 TXT 文件</button></div>
+      </section>
+
+      <section class="card">
+        <div class="h2"><span class="num amber">D</span>排课小贴士</div>
+        <ul class="tips">
+          <li>先排「教师共用」的课：一位老师带多个班时，最容易撞的就是教师冲突。</li>
+          <li>专用教室（实验室、机房）跨班共用，优先看教室冲突那一栏。</li>
+          <li>同一班级同一节排了两门课，就是班级冲突，多了一节忘了删。</li>
+          <li>调整完一类冲突再刷新一遍右侧明细，直到变成绿色的「没有检测到冲突」。</li>
+          <li>数据保存在本机浏览器（localStorage），换电脑或清缓存前请先导出课表文本。</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <footer>
+    <div><b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b></div>
+    <div>排课冲突检查器是一个教务排课辅助小工具，判断口径为同一时段教师 / 教室 / 班级是否重复占用；实际排课请以学校教务系统和书面课表为准。数据仅保存在本机浏览器。</div>
+  </footer>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+var LS='w109_jiaowu_paike_chongtu_v1';
+var CLASSES=['高一(1)班','高一(2)班','高一(3)班','高二(1)班','高二(2)班','高二(3)班','高三(1)班','高三(2)班'];
+var DAYS=[{k:1,n:'周一'},{k:2,n:'周二'},{k:3,n:'周三'},{k:4,n:'周四'},{k:5,n:'周五'}];
+var PERIODS=[{k:1,n:'第1节',t:'08:00–08:45'},{k:2,n:'第2节',t:'08:55–09:40'},{k:3,n:'第3节',t:'10:00–10:45'},{k:4,n:'第4节',t:'10:55–11:40'},{k:5,n:'第5节',t:'14:00–14:45'},{k:6,n:'第6节',t:'14:55–15:40'},{k:7,n:'第7节',t:'16:00–16:45'},{k:8,n:'第8节',t:'16:55–17:40'}];
+var TYPE={teacher:{n:'教师冲突',c:'t1'},room:{n:'教室冲突',c:'t2'},cls:{n:'班级冲突',c:'t3'}};
+var state=defaultState();
+
+function defaultState(){return {lessons:[],seq:100,filter:'all',sel:'',expClass:CLASSES[0]};}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad2(n){return n<10?'0'+n:''+n;}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function dayName(k){for(var i=0;i<DAYS.length;i++){if(DAYS[i].k===k)return DAYS[i].n;}return '';}
+function periodObj(k){for(var i=0;i<PERIODS.length;i++){if(PERIODS[i].k===k)return PERIODS[i];}return {k:k,n:'第'+k+'节',t:''};}
+function periodName(k){return periodObj(k).n;}
+function periodTime(k){return periodObj(k).t;}
+
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+function load(){
+  try{
+    var raw=localStorage.getItem(LS);
+    if(!raw)return;
+    var o=JSON.parse(raw);
+    if(!o||typeof o!=='object')return;
+    var st=defaultState();
+    if(Array.isArray(o.lessons))st.lessons=o.lessons.filter(function(l){return l&&l.id&&l.cls&&l.course&&l.teacher&&l.room&&l.day>=1&&l.day<=5&&l.period>=1&&l.period<=8;});
+    if(typeof o.seq==='number'&&o.seq>=100)st.seq=o.seq;
+    if(o.filter==='all'||o.filter==='bad'||o.filter==='ok')st.filter=o.filter;
+    if(typeof o.sel==='string')st.sel=o.sel;
+    if(CLASSES.indexOf(o.expClass)>=0)st.expClass=o.expClass;
+    state=st;
+    if(state.sel&&!lessonById(state.sel))state.sel='';
+  }catch(e){}
+}
+
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show';
+  if(toast._t)clearTimeout(toast._t);
+  toast._t=setTimeout(function(){t.className='toast';},2600);
+}
+
+function lessonById(id){
+  for(var i=0;i<state.lessons.length;i++){if(state.lessons[i].id===id)return state.lessons[i];}
+  return null;
+}
+
+function computeConflicts(){
+  var res={list:[],map:{}};
+  state.lessons.forEach(function(l){res.map[l.id]={teacher:[],room:[],cls:[],n:0};});
+  DAYS.forEach(function(d){
+    PERIODS.forEach(function(p){
+      var grp=state.lessons.filter(function(l){return l.day===d.k&&l.period===p.k;});
+      if(grp.length<2)return;
+      ['teacher','room','cls'].forEach(function(tp){
+        var buckets={};
+        grp.forEach(function(l){var key=String(l[tp]);if(!buckets[key])buckets[key]=[];buckets[key].push(l);});
+        Object.keys(buckets).forEach(function(key){
+          var arr=buckets[key];
+          if(arr.length<2)return;
+          res.list.push({type:tp,key:key,day:d.k,period:p.k,ids:arr.map(function(x){return x.id;})});
+          arr.forEach(function(a){
+            arr.forEach(function(b){
+              if(a.id!==b.id){
+                if(res.map[a.id][tp].indexOf(b.id)<0)res.map[a.id][tp].push(b.id);
+                res.map[a.id].n=res.map[a.id].teacher.length+res.map[a.id].room.length+res.map[a.id].cls.length;
+              }
+            });
+          });
+        });
+      });
+    });
+  });
+  return res;
+}
+function isBad(cf,l){var m=cf.map[l.id];return !!(m&&m.n>0);}
+
+function renderKpi(){
+  var cf=computeConflicts();
+  var n=state.lessons.length;
+  var slots={};
+  state.lessons.forEach(function(l){slots[l.day+'-'+l.period]=1;});
+  var occ=Object.keys(slots).length;
+  var bad=0;
+  state.lessons.forEach(function(l){if(isBad(cf,l))bad++;});
+  document.getElementById('kvLessons').textContent=n;
+  document.getElementById('ksLessons').textContent=n?(bad?('其中 '+bad+' 节处于冲突中'):'全部课程当前无冲突'):'还没有排课';
+  document.getElementById('kvOcc').textContent=occ+'/40';
+  document.getElementById('kvConf').textContent=cf.list.length;
+  document.getElementById('ksConf').textContent=cf.list.length?('涉及 '+bad+' 节课程，见右栏明细'):'全部时段无冲突';
+  document.getElementById('kvFree').textContent=40-occ;
+}
+
+function renderGrid(){
+  var cf=computeConflicts();
+  var h='<div class="gtable"><div class="grow ghead"><div class="gtime">节次</div>';
+  DAYS.forEach(function(d){h+='<div class="gday">'+d.n+'</div>';});
+  h+='</div>';
+  PERIODS.forEach(function(p){
+    h+='<div class="grow"><div class="gtime"><b>'+p.n+'</b><span>'+p.t+'</span></div>';
+    DAYS.forEach(function(d){
+      var ls=state.lessons.filter(function(l){return l.day===d.k&&l.period===p.k;});
+      h+='<div class="gcell">';
+      ls.forEach(function(l){
+        var bad=isBad(cf,l);
+        h+='<div class="chip'+(bad?' bad':'')+(state.sel===l.id?' sel':'')+'" id="chip_'+l.id+'" onclick="pickLesson(\''+l.id+'\')" title="'+esc(l.cls+' '+l.course+' '+l.teacher+' '+l.room)+'"><b>'+esc(l.cls)+'</b><i>'+esc(l.course)+'</i><span>'+esc(l.teacher)+' · '+esc(l.room)+'</span></div>';
+      });
+      h+='</div>';
+    });
+    h+='</div>';
+  });
+  h+='</div>';
+  document.getElementById('gridWrap').innerHTML=h;
+}
+
+function renderList(){
+  var cf=computeConflicts();
+  var total=state.lessons.length;
+  var badN=0;
+  state.lessons.forEach(function(l){if(isBad(cf,l))badN++;});
+  var tabs=[{k:'all',n:'全部',c:total},{k:'bad',n:'有冲突',c:badN},{k:'ok',n:'无冲突',c:total-badN}];
+  var th='';
+  tabs.forEach(function(t){
+    th+='<button class="tab'+(state.filter===t.k?' on':'')+'" id="ftab_'+t.k+'" onclick="setFilter(\''+t.k+'\')">'+t.n+' '+t.c+'</button>';
+  });
+  document.getElementById('filterTabs').innerHTML=th;
+  var arr=state.lessons.filter(function(l){
+    var b=isBad(cf,l);
+    return state.filter==='all'||(state.filter==='bad'&&b)||(state.filter==='ok'&&!b);
+  });
+  arr.sort(function(a,b){return a.day-b.day||a.period-b.period||(a.id<b.id?-1:a.id>b.id?1:0);});
+  if(!arr.length){
+    document.getElementById('lessonList').innerHTML='<div class="empty">'+(total?'这个筛选条件下没有课程，换个标签看看。':'还没有课程，在上方「课程录入」里排第一节课吧。')+'</div>';
+    return;
+  }
+  var h='';
+  arr.forEach(function(l){
+    var m=cf.map[l.id];
+    var bad=isBad(cf,l);
+    var tags='';
+    if(m.teacher.length)tags+='<span class="tag t1">教师冲突：'+esc(l.teacher)+'</span>';
+    if(m.room.length)tags+='<span class="tag t2">教室冲突：'+esc(l.room)+'</span>';
+    if(m.cls.length)tags+='<span class="tag t3">班级冲突：'+esc(l.cls)+'</span>';
+    if(!bad)tags='<span class="tag tok">无冲突</span>';
+    h+='<div class="lrow'+(bad?' bad':'')+(state.sel===l.id?' sel':'')+'" id="lr_'+l.id+'">'
+      +'<div class="ltime"><b>'+dayName(l.day)+'</b><span>'+periodName(l.period)+'</span></div>'
+      +'<div class="lmain"><div class="ltitle">'+esc(l.course)+'<em>'+esc(l.cls)+'</em></div>'
+      +'<div class="lmeta">'+esc(l.teacher)+' · '+esc(l.room)+' · '+periodTime(l.period)+'</div>'
+      +'<div class="ltags">'+tags+'</div></div>'
+      +'<div class="lacts"><button class="mini" onclick="pickLesson(\''+l.id+'\')">'+(state.sel===l.id?'取消定位':'定位')+'</button><button class="mini danger" onclick="delLesson(\''+l.id+'\')">删除</button></div></div>';
+  });
+  document.getElementById('lessonList').innerHTML=h;
+}
+
+function renderConflicts(){
+  var cf=computeConflicts();
+  var box=document.getElementById('conflictBox');
+  var stat=document.getElementById('confStat');
+  if(!cf.list.length){
+    stat.textContent='0 处冲突';
+    box.innerHTML='<div class="empty ok">没有检测到冲突：同一时段里教师、教室、班级都没有撞车，课表可以直接用。</div>';
+    return;
+  }
+  stat.textContent=cf.list.length+' 处待调整';
+  var h='';
+  cf.list.forEach(function(c,i){
+    var tp=TYPE[c.type];
+    var names=c.ids.map(function(id){var l=lessonById(id);return l?('「'+l.cls+' '+l.course+'（'+l.teacher+'）'):'';}).join(' 与 ');
+    var label=c.type==='teacher'?'教师':c.type==='room'?'教室':'班级';
+    h+='<div class="cf '+tp.c+'" id="cf_'+i+'"><div class="cft"><span class="cfb">'+tp.n+'</span><b>'+dayName(c.day)+' '+periodName(c.period)+'</b></div><div class="cfm">'+label+'「'+esc(c.key)+'」同一时段被排了 '+c.ids.length+' 节课：'+esc(names)+'</div></div>';
+  });
+  box.innerHTML=h;
+}
+
+function renderStats(){
+  var l=state.lessons;
+  var box=document.getElementById('statBox');
+  if(!l.length){box.innerHTML='<div class="empty">排课后这里会统计每个班级、每位老师的课时量。</div>';return;}
+  var bcls={},bt={};
+  l.forEach(function(x){bcls[x.cls]=(bcls[x.cls]||0)+1;bt[x.teacher]=(bt[x.teacher]||0)+1;});
+  var maxC=0,maxT=0;
+  Object.keys(bcls).forEach(function(k){if(bcls[k]>maxC)maxC=bcls[k];});
+  Object.keys(bt).forEach(function(k){if(bt[k]>maxT)maxT=bt[k];});
+  var h='<div class="sth">班级课时</div>';
+  CLASSES.forEach(function(c){
+    var v=bcls[c]||0;
+    if(!v)return;
+    h+='<div class="srow"><span class="sn">'+esc(c)+'</span><div class="sbar"><div class="sfill" style="width:'+Math.round(v/maxC*100)+'%"></div></div><b>'+v+'</b></div>';
+  });
+  h+='<div class="sth">教师课时</div>';
+  Object.keys(bt).sort(function(a,b){return bt[b]-bt[a];}).forEach(function(t){
+    var v=bt[t];
+    h+='<div class="srow"><span class="sn">'+esc(t)+'</span><div class="sbar"><div class="sfill t" style="width:'+Math.round(v/maxT*100)+'%"></div></div><b>'+v+'</b></div>';
+  });
+  box.innerHTML=h;
+}
+
+function buildExport(cls){
+  var cf=computeConflicts();
+  var arr=state.lessons.filter(function(l){return l.cls===cls;}).sort(function(a,b){return a.day-b.day||a.period-b.period||(a.id<b.id?-1:a.id>b.id?1:0);});
+  var lines=[cls+' 课表（导出日期 '+today()+'）','===================================='];
+  if(!arr.length)lines.push('（该班级还没有排课）');
+  DAYS.forEach(function(d){
+    var ds=arr.filter(function(l){return l.day===d.k;});
+    if(!ds.length)return;
+    lines.push('【'+d.n+'】');
+    ds.forEach(function(l){
+      lines.push('  '+periodName(l.period)+' '+periodTime(l.period)+'  '+l.course+'　'+l.teacher+'　'+l.room+(isBad(cf,l)?'  ⚠有冲突':''));
+    });
+  });
+  lines.push('');
+  lines.push('合计 '+arr.length+' 节课；该班级当前处于冲突的课程 '+arr.filter(function(l){return isBad(cf,l);}).length+' 节。');
+  lines.push('由 豆包工作 · 排课冲突检查器 生成');
+  return lines.join('\n');
+}
+
+function renderExport(){
+  var sel=document.getElementById('expClass');
+  var oh='';
+  CLASSES.forEach(function(c){oh+='<option value="'+esc(c)+'">'+esc(c)+'</option>';});
+  sel.innerHTML=oh;
+  if(CLASSES.indexOf(state.expClass)<0)state.expClass=CLASSES[0];
+  sel.value=state.expClass;
+  document.getElementById('expText').value=buildExport(state.expClass);
+}
+
+function renderAll(){
+  renderKpi();
+  renderGrid();
+  renderList();
+  renderConflicts();
+  renderStats();
+  renderExport();
+}
+
+function syncControls(){
+  var cs=document.getElementById('fCls');
+  var oh='';CLASSES.forEach(function(c){oh+='<option value="'+esc(c)+'">'+esc(c)+'</option>';});
+  cs.innerHTML=oh;cs.value=CLASSES[0];
+  var ds=document.getElementById('fDay');
+  var dh='';DAYS.forEach(function(d){dh+='<option value="'+d.k+'">'+d.n+'</option>';});
+  ds.innerHTML=dh;ds.value='1';
+  var ps=document.getElementById('fPeriod');
+  var ph='';PERIODS.forEach(function(p){ph+='<option value="'+p.k+'">'+p.n+' '+p.t+'</option>';});
+  ps.innerHTML=ph;ps.value='1';
+  document.getElementById('fCourse').value='';
+  document.getElementById('fTeacher').value='';
+  document.getElementById('fRoom').value='';
+}
+
+function addLesson(){
+  var cls=document.getElementById('fCls').value;
+  var course=document.getElementById('fCourse').value.replace(/^\s+|\s+$/g,'');
+  var teacher=document.getElementById('fTeacher').value.replace(/^\s+|\s+$/g,'');
+  var room=document.getElementById('fRoom').value.replace(/^\s+|\s+$/g,'');
+  var day=parseInt(document.getElementById('fDay').value,10);
+  var period=parseInt(document.getElementById('fPeriod').value,10);
+  if(!cls||CLASSES.indexOf(cls)<0){toast('请选择班级');return;}
+  if(!course){toast('请填写课程名称');return;}
+  if(course.length>20){toast('课程名称不超过 20 个字');return;}
+  if(!teacher){toast('请填写任课教师');return;}
+  if(teacher.length>12){toast('教师姓名不超过 12 个字');return;}
+  if(!room){toast('请填写上课教室');return;}
+  if(room.length>12){toast('教室名称不超过 12 个字');return;}
+  if(state.lessons.length>=200){toast('课表最多排 200 节课，先删掉一些再添加');return;}
+  var id='l'+(state.seq++);
+  var l={id:id,cls:cls,course:course,teacher:teacher,room:room,day:day,period:period};
+  state.lessons.push(l);
+  var cf=computeConflicts();
+  var m=cf.map[id];
+  var warn=[];
+  if(m.teacher.length)warn.push('教师冲突');
+  if(m.room.length)warn.push('教室冲突');
+  if(m.cls.length)warn.push('班级冲突');
+  document.getElementById('fCourse').value='';
+  document.getElementById('fTeacher').value='';
+  document.getElementById('fRoom').value='';
+  state.sel=id;
+  save();
+  renderAll();
+  toast('已排进课表：'+cls+' '+course+'（'+dayName(day)+' '+periodName(period)+' · '+teacher+' · '+room+'）'+(warn.length?'，注意有'+warn.join('、'):'，没有冲突'));
+}
+
+function delLesson(id){
+  var l=lessonById(id);
+  if(!l)return;
+  state.lessons=state.lessons.filter(function(x){return x.id!==id;});
+  if(state.sel===id)state.sel='';
+  save();
+  renderAll();
+  toast('已删除：'+l.cls+' '+l.course+'（'+dayName(l.day)+' '+periodName(l.period)+'）');
+}
+
+function pickLesson(id){
+  if(state.sel===id){state.sel='';}
+  else{state.sel=id;}
+  save();
+  renderGrid();
+  renderList();
+  if(state.sel){
+    var row=document.getElementById('lr_'+state.sel);
+    if(row&&row.scrollIntoView){
+      try{row.scrollIntoView({block:'nearest'});}catch(e){}
+    }
+  }
+}
+
+function setFilter(k){
+  if(k!=='all'&&k!=='bad'&&k!=='ok')return;
+  state.filter=k;
+  save();
+  renderList();
+}
+
+function onExpClass(v){
+  if(CLASSES.indexOf(v)<0)return;
+  state.expClass=v;
+  save();
+  renderExport();
+}
+
+function copyExp(){
+  var ta=document.getElementById('expText');
+  var ok=false;
+  try{ta.focus();ta.select();ok=document.execCommand('copy');}catch(e){ok=false;}
+  toast(ok?'已复制课表文本，可直接粘贴到微信或文档':'复制失败，请手动全选文本复制');
+  try{ta.setSelectionRange(0,0);ta.blur();}catch(e){}
+}
+
+function downloadExp(){
+  var name='排课表_'+state.expClass+'_'+today()+'.txt';
+  var txt=buildExport(state.expClass);
+  try{
+    var blob=new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url;a.download=name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url);},600);
+    toast('已下载：'+name);
+  }catch(e){
+    toast('下载失败，请手动复制文本框里的课表');
+  }
+}
+
+function demoLessons(){
+  var raw=[
+    [0,'数学','王芳','101教室',1,1],
+    [1,'数学','王芳','102教室',1,1],
+    [3,'英语','李娜','101教室',1,1],
+    [0,'语文','张伟','101教室',1,2],
+    [1,'语文','刘洋','102教室',1,2],
+    [3,'物理','陈强','201教室',1,3],
+    [2,'化学','赵敏','301教室',1,3],
+    [0,'英语','李娜','101教室',1,4],
+    [1,'英语','李娜','102教室',1,4],
+    [6,'数学','王芳','201教室',2,1],
+    [4,'语文','刘洋','202教室',2,1],
+    [3,'化学','赵敏','301教室',2,2],
+    [2,'物理','陈强','201教室',2,2],
+    [0,'化学','赵敏','301教室',2,3],
+    [1,'物理','陈强','201教室',2,3],
+    [6,'英语','李娜','202教室',3,1],
+    [4,'数学','王芳','202教室',3,2],
+    [5,'数学','王芳','203教室',3,2],
+    [2,'语文','张伟','103教室',3,3],
+    [3,'数学','王芳','201教室',4,1],
+    [1,'化学','赵敏','301教室',4,2],
+    [7,'语文','张伟','103教室',5,1],
+    [0,'物理','陈强','201教室',4,5],
+    [0,'班会','孙丽','101教室',4,5]
+  ];
+  var out=[];
+  raw.forEach(function(r,i){
+    out.push({id:'l'+(100+i),cls:CLASSES[r[0]],course:r[1],teacher:r[2],room:r[3],day:r[4],period:r[5]});
+  });
+  return out;
+}
+
+function fillDemo(){
+  state=defaultState();
+  state.lessons=demoLessons();
+  state.seq=100+state.lessons.length;
+  state.filter='all';
+  state.sel='';
+  state.expClass=CLASSES[0];
+  syncControls();
+  save();
+  renderAll();
+  var cf=computeConflicts();
+  toast('已填充示例课表：'+state.lessons.length+' 节课，检测到 '+cf.list.length+' 处冲突');
+}
+
+function resetAll(){
+  state=defaultState();
+  syncControls();
+  save();
+  renderAll();
+  toast('已恢复默认：课表已清空');
+}
+
+load();
+syncControls();
+renderAll();
+</script>
+</body>
+</html>
