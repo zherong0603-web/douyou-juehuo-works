@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>增肌热量与蛋白质计算器 · 增肌新手 · 豆有绝活投稿作品</title>
+<style>
+:root{
+  --pur:#7a5cc4; --pur-d:#4d3580; --pur-l:#a98fe6; --pur-bg:#efe8fb;
+  --cream:#fbf6ee; --cream2:#fffdf9; --ink:#2c2340; --muted:#6f6685;
+  --line:#e6dcf5; --ok:#2f9e6f; --warn:#c9772b; --peach:#f0a94a;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,#f3ecfb 0,#fbf7f0 520px,#fbf7f0 100%);
+  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.hero{
+  background:radial-gradient(circle at 88% 12%,rgba(255,255,255,.22) 0 90px,transparent 91px),
+             radial-gradient(circle at 10% 96%,rgba(255,255,255,.12) 0 130px,transparent 131px),
+             linear-gradient(135deg,#5d3fae 0,#8161d4 52%,#b297ef 100%);
+  color:#fff; border-radius:0 0 30px 30px; padding:34px 24px 30px;
+}
+.hero-in{max-width:1060px;margin:0 auto;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.tag{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.42);padding:4px 12px;border-radius:999px;font-size:12.5px;letter-spacing:.3px;}
+.hero h1{margin:0 0 10px;font-size:34px;line-height:1.25;letter-spacing:.5px;font-weight:800;}
+.hero .sub{margin:0 0 18px;font-size:15.5px;max-width:760px;color:#f3edff;}
+.hero-btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.hero-note{font-size:12.5px;color:#e4d9ff;}
+main{max-width:1060px;margin:0 auto;padding:18px 18px 8px;}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:2px 0 6px;}
+.kpi{background:var(--cream2);border:1px solid var(--line);border-radius:18px;padding:14px 14px 13px;box-shadow:0 6px 16px rgba(90,60,150,.06);}
+.kpi .kl{font-size:12.5px;color:var(--muted);margin-bottom:4px;letter-spacing:.3px;}
+.kpi .kv{font-size:24px;font-weight:800;color:var(--pur-d);line-height:1.25;word-break:break-word;}
+.kpi .kv small{font-size:13px;font-weight:600;color:var(--muted);margin-left:2px;}
+.kpi .ks{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45;}
+.kpi.hi{background:linear-gradient(160deg,#efe6ff,#fffdf9);border-color:#cdb8f3;}
+.card{background:var(--cream2);border:1px solid var(--line);border-radius:22px;padding:22px 24px 20px;margin:16px 0;box-shadow:0 8px 22px rgba(90,60,150,.06);}
+.card h2{margin:0 0 4px;font-size:19px;font-weight:800;color:var(--pur-d);display:inline-block;vertical-align:middle;}
+.card .tagline{display:inline-block;margin-left:10px;vertical-align:middle;background:var(--pur-bg);color:var(--pur-d);font-size:12.5px;padding:3px 10px;border-radius:999px;font-weight:600;}
+.card .tagline.peach{background:#ffe9cf;color:#9a5a12;}
+.card .hint{margin:6px 0 14px;font-size:13px;color:var(--muted);}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600;}
+.field input[type=number],.field select{
+  width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  font-size:15px;background:#fff;color:var(--ink);font-family:inherit;outline:none;
+}
+.field input[type=number]:focus,.field select:focus{border-color:var(--pur-l);box-shadow:0 0 0 3px rgba(169,143,230,.22);}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px;color:var(--ink);font-family:inherit;}
+.chip.on{background:var(--pur);border-color:var(--pur);color:#fff;font-weight:700;}
+.chip small{font-size:11.5px;opacity:.8;margin-left:3px;}
+.btn{border:none;border-radius:12px;padding:10px 17px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
+.btn.light{background:#fff;color:var(--pur-d);}
+.btn.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55);}
+.btn.solid{background:var(--pur);color:#fff;}
+.btn.peach{background:#c9772b;color:#fff;}
+.plan{border-radius:18px;padding:18px 18px 16px;border:1px solid var(--line);min-height:120px;}
+.plan.trn{background:linear-gradient(160deg,#f0e7ff,#fbf7ff);}
+.plan.rst{background:linear-gradient(160deg,#fff0dc,#fffaf2);border-color:#f5dcbb;}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;}
+.ptitle{font-size:18px;font-weight:800;color:var(--pur-d);}
+.plan.rst .ptitle{color:#8a4c0f;}
+.psub{font-size:12.5px;color:var(--muted);margin-top:2px;}
+.pkcal{font-size:28px;font-weight:800;color:var(--pur-d);line-height:1.1;white-space:nowrap;}
+.plan.rst .pkcal{color:#8a4c0f;}
+.pkcal span{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px;}
+.mbar{display:flex;height:12px;border-radius:7px;overflow:hidden;background:#ece5f7;margin-bottom:12px;}
+.mbar i{display:block;height:12px;}
+.mbar .mp{background:#6a4bb8;}
+.mbar .mc{background:#e9a23b;}
+.mbar .mf{background:#dd7d93;}
+.mrow{display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px dashed rgba(122,92,196,.18);}
+.mrow:last-of-type{border-bottom:none;}
+.mrow .dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;}
+.mrow .dot.p{background:#6a4bb8;}
+.mrow .dot.c{background:#e9a23b;}
+.mrow .dot.f{background:#dd7d93;}
+.mrow b{margin-left:2px;font-size:15px;}
+.mrow em{margin-left:auto;font-style:normal;color:var(--muted);font-size:12.5px;white-space:nowrap;}
+.meals{margin-top:10px;padding-top:10px;border-top:1px solid rgba(122,92,196,.16);font-size:12.5px;color:var(--muted);line-height:1.7;}
+.meals b{color:var(--ink);font-weight:700;}
+.plan-empty{padding:14px 0;font-size:13.5px;color:var(--muted);}
+.wdrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:2px 0 14px;}
+.wd{padding:10px 0;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:14.5px;font-weight:700;color:var(--muted);cursor:pointer;width:100%;font-family:inherit;}
+.wd.on{background:var(--pur);color:#fff;border-color:var(--pur);}
+.tblwrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line);}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px;}
+th{background:#f3edfc;color:var(--pur-d);padding:10px 8px;text-align:left;font-weight:700;font-size:13px;white-space:nowrap;}
+td{padding:10px 8px;border-top:1px solid var(--line);white-space:nowrap;}
+tr.trn td:first-child{color:var(--pur-d);font-weight:800;}
+tr.rst td:first-child{color:#8a4c0f;font-weight:800;}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;}
+.p-tr{background:#e6dbfa;color:#54379c;}
+.p-rs{background:#ffe6c7;color:#9a5a12;}
+.foods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:10px;}
+.food{background:#f7f2ff;border:1px solid var(--line);border-radius:16px;padding:12px 13px;}
+.food:nth-child(2n){background:#fdf6ec;border-color:#f3dfc6;}
+.food .fneed{font-size:12px;color:var(--muted);margin-bottom:3px;}
+.food .fval{font-size:19px;font-weight:800;color:var(--pur-d);line-height:1.3;}
+.food:nth-child(2n) .fval{color:#8a4c0f;}
+.food .fbasis{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45;}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 12px;}
+textarea#exportText{
+  width:100%;min-height:310px;border-radius:14px;border:1px solid var(--line);
+  padding:12px 14px;background:#faf8ff;color:#3a3154;font-size:12.5px;line-height:1.65;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;
+  resize:vertical;outline:none;
+}
+.tips ul{margin:8px 0 0;padding-left:20px;}
+.tips li{margin:6px 0;font-size:14px;color:#3d3356;}
+.tips li b{color:var(--pur-d);}
+footer{max-width:1060px;margin:10px auto 0;padding:16px 20px 34px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.8;}
+footer b{color:var(--pur-d);}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2c2340;color:#fff;
+  padding:12px 18px;border-radius:12px;font-size:14px;max-width:86vw;z-index:99;opacity:0;
+  pointer-events:none;box-shadow:0 8px 24px rgba(30,20,60,.28);
+}
+.toast.show{opacity:1;}
+@media (max-width:880px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .grid2{grid-template-columns:minmax(0,1fr);}
+  .foods{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .hero h1{font-size:26px;}
+  .wdrow{grid-template-columns:repeat(4,minmax(0,1fr));}
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-in">
+    <div class="tags"><span class="tag">增肌新手</span><span class="tag">计算器</span><span class="tag">豆有绝活投稿作品</span></div>
+    <h1>增肌热量与蛋白质计算器</h1>
+    <p class="sub">想长肌肉又怕吃成肚子？先算清每天该吃多少热量、多少蛋白质，训练日和休息日分开配。</p>
+    <div class="hero-btns">
+      <button class="btn light" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn ghost" onclick="resetAll()">重置默认</button>
+    </div>
+    <div class="hero-note">数据只保存在你的浏览器里 · 不联网、不上传 · 本页由 豆包工作 制作</div>
+  </div>
+</div>
+
+<main>
+  <section class="kpis" id="kpis">
+    <div class="kpi">
+      <div class="kl">基础代谢 BMR</div>
+      <div class="kv" id="kvBmr">—</div>
+      <div class="ks" id="ksBmr">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">每日总消耗 TDEE</div>
+      <div class="kv" id="kvTdee">—</div>
+      <div class="ks" id="ksTdee">—</div>
+    </div>
+    <div class="kpi hi">
+      <div class="kl">增肌目标热量 / 天</div>
+      <div class="kv" id="kvTarget">—</div>
+      <div class="ks" id="ksTarget">—</div>
+    </div>
+    <div class="kpi hi">
+      <div class="kl">每日蛋白质</div>
+      <div class="kv" id="kvProtein">—</div>
+      <div class="ks" id="ksProtein">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">预计每周增重</div>
+      <div class="kv" id="kvGain">—</div>
+      <div class="ks" id="ksGain">—</div>
+    </div>
+  </section>
+
+  <section class="card" id="secProfile">
+    <h2>① 你的身体数据</h2><span class="tagline">改一个数，下面全部重算</span>
+    <p class="hint">基础代谢用 Mifflin-St Jeor 公式估算，再乘以活动系数得到每日总消耗。数字不用很精确，先有个靠谱的起点。</p>
+    <div class="grid2">
+      <div>
+        <div class="field">
+          <label>性别（影响基础代谢公式）</label>
+          <div class="chips">
+            <button class="chip" id="sex_male" onclick="pickSex('male')">男</button>
+            <button class="chip" id="sex_female" onclick="pickSex('female')">女</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>年龄（岁 · 14–80）</label>
+          <input type="number" id="fAge" min="14" max="80" step="1" oninput="numEdit('age', this.value)">
+        </div>
+        <div class="field">
+          <label>身高（cm · 120–230）</label>
+          <input type="number" id="fHeight" min="120" max="230" step="1" oninput="numEdit('height', this.value)">
+        </div>
+        <div class="field">
+          <label>体重（kg · 35–250）</label>
+          <input type="number" id="fWeight" min="35" max="250" step="0.5" oninput="numEdit('weight', this.value)">
+        </div>
+      </div>
+      <div>
+        <div class="field">
+          <label>日常活动水平</label>
+          <select id="fActivity" onchange="actEdit(this.value)">
+            <option value="1.2">久坐少动 ×1.2（办公室久坐，几乎不运动）</option>
+            <option value="1.375">轻度活动 ×1.375（每周运动 1–3 天）</option>
+            <option value="1.55">中度活动 ×1.55（每周运动 3–5 天）</option>
+            <option value="1.725">高度活动 ×1.725（每周运动 6–7 天）</option>
+            <option value="1.9">极高活动 ×1.9（每天高强度 + 体力工作）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>增肌热量盈余（在每日总消耗上再加多少）</label>
+          <div class="chips">
+            <button class="chip" id="sur_200" onclick="pickSurplus(200)">保守<small>+200</small></button>
+            <button class="chip" id="sur_300" onclick="pickSurplus(300)">标准<small>+300</small></button>
+            <button class="chip" id="sur_500" onclick="pickSurplus(500)">积极<small>+500</small></button>
+          </div>
+          <div class="hint" id="surHint" style="margin:8px 0 0;">—</div>
+        </div>
+        <div class="field">
+          <label>蛋白质系数（每公斤体重吃多少克）</label>
+          <select id="fProtein" onchange="pfEdit(this.value)">
+            <option value="1.6">1.6 g/kg · 新手保守起点</option>
+            <option value="1.8">1.8 g/kg · 稳妥</option>
+            <option value="2.0">2.0 g/kg · 推荐</option>
+            <option value="2.2">2.2 g/kg · 训练量大</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="secPlans">
+    <h2>② 训练日 / 休息日两套方案</h2><span class="tagline">一周总盈余不变</span>
+    <p class="hint">蛋白质每天吃够且一样多；训练日多给碳水、少给脂肪，休息日反过来。七天加起来的总盈余照样等于你设定的目标。</p>
+    <div class="grid2">
+      <div class="plan trn" id="planTrain"></div>
+      <div class="plan rst" id="planRest"></div>
+    </div>
+  </section>
+
+  <section class="card" id="secWeek">
+    <h2>③ 一周训练安排</h2><span class="tagline" id="wkTag">—</span>
+    <p class="hint">点一下星期几，切换当天是训练日还是休息日；下面表格、食物换算和导出内容会跟着变。</p>
+    <div class="wdrow" id="wdRow">
+      <button class="wd" id="wd_0" onclick="toggleDay(0)">周一</button>
+      <button class="wd" id="wd_1" onclick="toggleDay(1)">周二</button>
+      <button class="wd" id="wd_2" onclick="toggleDay(2)">周三</button>
+      <button class="wd" id="wd_3" onclick="toggleDay(3)">周四</button>
+      <button class="wd" id="wd_4" onclick="toggleDay(4)">周五</button>
+      <button class="wd" id="wd_5" onclick="toggleDay(5)">周六</button>
+      <button class="wd" id="wd_6" onclick="toggleDay(6)">周日</button>
+    </div>
+    <div class="tblwrap">
+      <table>
+        <thead><tr><th>星期</th><th>方案</th><th>热量</th><th>蛋白质</th><th>碳水</th><th>脂肪</th></tr></thead>
+        <tbody id="weekBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="secFood">
+    <h2>④ 这些克数大概是多少食物</h2><span class="tagline peach" id="foodTag">按训练日估算</span>
+    <div class="foods" id="foodList"></div>
+    <p class="hint">只是帮你对克数有个感觉：蛋白粉、牛奶、豆制品、鱼虾也都算蛋白质来源。实际吃的时候 ±10% 完全没关系，看一周的平均。</p>
+  </section>
+
+  <section class="card" id="secExport">
+    <h2>⑤ 一周增肌饮食计划导出</h2><span class="tagline">存备忘录 / 发教练</span>
+    <div class="btnrow">
+      <button class="btn solid" id="btnCopy" onclick="copyPlan()">复制计划</button>
+      <button class="btn peach" id="btnDownload" onclick="downloadPlan()">下载 TXT</button>
+    </div>
+    <textarea id="exportText" readonly></textarea>
+  </section>
+
+  <section class="card tips" id="secTips">
+    <h2>增肌新手 5 条提醒</h2><span class="tagline">豆包工作 整理</span>
+    <ul>
+      <li><b>先吃够，再谈练。</b>热量和蛋白质长期不够，练得再狠也不长肉；先用这张表吃满两周，再看体重和围度变化。</li>
+      <li><b>体重每周涨 0.2–0.4 kg 比较稳。</b>涨太快多半是脂肪，涨不动就每天再加 100–200 kcal，或者检查是不是吃少了。</li>
+      <li><b>蛋白质分散到 3–5 餐。</b>每餐 25–40 g 蛋白比一顿全塞进去更利于利用，早餐别只吃碳水。</li>
+      <li><b>训练日碳水放在训练前后。</b>练前 1–2 小时吃一份主食，练后正餐补足碳水和蛋白质，状态明显不一样。</li>
+      <li><b>这是估算，不是诊断。</b>本页由「豆包工作」制作，仅供参考；有慢性病、甲状腺问题或未成年，请先问医生或注册营养师。</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+  计算结果为估算值，不替代医生或注册营养师建议 · 数据仅保存在你的本机浏览器
+</footer>
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY = 'w127_zengji_xinshou_reliang_danbaizhi_jisuanqi_v1';
+const WD = ['周一','周二','周三','周四','周五','周六','周日'];
+const ACT = [
+  {k:1.2, name:'久坐少动'},
+  {k:1.375, name:'轻度活动'},
+  {k:1.55, name:'中度活动'},
+  {k:1.725, name:'高度活动'},
+  {k:1.9, name:'极高活动'}
+];
+const SUR = [
+  {v:200, name:'保守', desc:'+200 kcal/天 · 少长脂肪，适合新手第一个月'},
+  {v:300, name:'标准', desc:'+300 kcal/天 · 大多数人的推荐起点'},
+  {v:500, name:'积极', desc:'+500 kcal/天 · 偏瘦、训练量大或体重长期不涨'}
+];
+const MEALS = [
+  {n:'早餐', k:0.25, p:0.25},
+  {n:'午餐', k:0.35, p:0.30},
+  {n:'晚餐', k:0.30, p:0.30},
+  {n:'加餐', k:0.10, p:0.15}
+];
+const TODAY = ymd(new Date());
+
+function ymd(d){
+  const m = d.getMonth()+1, dd = d.getDate();
+  return d.getFullYear()+'-'+(m<10?'0'+m:m)+'-'+(dd<10?'0'+dd:dd);
+}
+function weekdayCN(){
+  return '周'+'日一二三四五六'.charAt(new Date().getDay());
+}
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function fmt(n){
+  n = Math.round(Number(n)||0);
+  const neg = n < 0;
+  const t = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg?'-':'') + t;
+}
+function defState(){
+  return {sex:'male', age:28, height:175, weight:65, activity:1.55, surplus:300, pf:2.0, days:[0,1,3,5]};
+}
+let state = defState();
+let toastTimer = null;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    const o = JSON.parse(raw);
+    const d = defState();
+    if(o && typeof o === 'object'){
+      if(o.sex==='male' || o.sex==='female') d.sex = o.sex;
+      if(isFinite(o.age)) d.age = Math.min(80, Math.max(14, Math.round(o.age)));
+      if(isFinite(o.height)) d.height = Math.min(230, Math.max(120, Math.round(o.height)));
+      if(isFinite(o.weight)) d.weight = Math.min(250, Math.max(35, Math.round(o.weight)));
+      if(isFinite(o.activity) && ACT.some(a=>a.k===Number(o.activity))) d.activity = Number(o.activity);
+      if(SUR.some(s=>s.v===Number(o.surplus))) d.surplus = Number(o.surplus);
+      if([1.6,1.8,2.0,2.2].indexOf(Number(o.pf))>=0) d.pf = Number(o.pf);
+      if(Array.isArray(o.days)){
+        const ds = o.days.map(Number).filter(x=>x>=0 && x<=6 && Math.floor(x)===x);
+        d.days = Array.from(new Set(ds)).sort();
+      }
+      state = d;
+    }
+  }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+function actName(k){
+  const a = ACT.find(x=>x.k===k);
+  return a ? a.name : '中度活动';
+}
+function surName(v){
+  const s = SUR.find(x=>x.v===v);
+  return s ? s.name : '标准';
+}
+
+function calc(){
+  const s = state;
+  const w = s.weight, h = s.height, a = s.age;
+  const bmr = s.sex === 'male' ? (10*w + 6.25*h - 5*a + 5) : (10*w + 6.25*h - 5*a - 161);
+  const tdee = bmr * s.activity;
+  const avgTarget = tdee + s.surplus;
+  const tn = s.days.length, rn = 7 - tn;
+  let trainC = 0, restC = 0;
+  if(tn === 0){
+    restC = tdee + s.surplus;
+  }else if(rn === 0){
+    trainC = tdee + s.surplus;
+  }else{
+    const denom = tn*1.25 + rn*0.75;
+    trainC = Math.round(tdee + 7*s.surplus*1.25/denom);
+    restC = Math.round(tdee + 7*s.surplus*0.75/denom);
+  }
+  const protein = Math.round(w * s.pf);
+  const fatT = Math.round(w * 0.8);
+  const fatR = Math.round(w * 1.0);
+  const carbsT = Math.max(0, Math.round((trainC - protein*4 - fatT*9)/4));
+  const carbsR = Math.max(0, Math.round((restC - protein*4 - fatR*9)/4));
+  const weeklySurplus = tn*trainC + rn*restC - 7*tdee;
+  const gainWeek = weeklySurplus / 7700;
+  return {
+    bmr:bmr, tdee:tdee, avgTarget:avgTarget, tn:tn, rn:rn,
+    trainC:trainC, restC:restC,
+    protein:protein, fatT:fatT, fatR:fatR, carbsT:carbsT, carbsR:carbsR,
+    weeklySurplus:weeklySurplus, gainWeek:gainWeek, gainMonth:gainWeek*4.345,
+    actName:actName(s.activity), surName:surName(s.surplus)
+  };
+}
+function macros(cal, p, c, f){
+  const pPct = cal>0 ? Math.round(p*4*100/cal) : 0;
+  const cPct = cal>0 ? Math.round(c*4*100/cal) : 0;
+  const fPct = Math.max(0, 100 - pPct - cPct);
+  return {pPct:pPct, cPct:cPct, fPct:fPct, pk:p*4, ck:c*4, fk:f*9};
+}
+
+function render(){
+  const c = calc();
+  const s = state;
+  // KPI
+  document.getElementById('kvBmr').textContent = fmt(c.bmr) + ' kcal';
+  document.getElementById('ksBmr').textContent = '基础代谢 · Mifflin-St Jeor 公式（' + (s.sex==='male'?'男':'女') + '）';
+  document.getElementById('kvTdee').textContent = fmt(c.tdee) + ' kcal';
+  document.getElementById('ksTdee').textContent = '每日总消耗 · 活动系数 ×' + s.activity + ' ' + c.actName;
+  document.getElementById('kvTarget').textContent = fmt(c.avgTarget) + ' kcal';
+  document.getElementById('ksTarget').textContent = c.tn && c.rn
+    ? ('平均每日 · 训练日 ' + fmt(c.trainC) + ' / 休息日 ' + fmt(c.restC) + ' kcal')
+    : ('平均每日 · ' + (c.tn ? '7 天都是训练日' : '7 天都是休息日'));
+  const pKcal = c.protein * 4;
+  document.getElementById('kvProtein').textContent = c.protein + ' g';
+  document.getElementById('ksProtein').textContent = '每日蛋白质 · ' + s.pf.toFixed(1) + ' g/kg（约 ' + fmt(pKcal) + ' kcal · 占目标 ' + Math.round(pKcal*100/c.avgTarget) + '%）';
+  document.getElementById('kvGain').textContent = c.gainWeek.toFixed(2) + ' kg';
+  document.getElementById('ksGain').textContent = '预计每周增重 · 每周总盈余 ' + (c.weeklySurplus>=0?'+':'') + fmt(c.weeklySurplus) + ' kcal（约 1 kg ≈ 7700 kcal）';
+
+  // chips
+  document.getElementById('sex_male').className = 'chip' + (s.sex==='male' ? ' on' : '');
+  document.getElementById('sex_female').className = 'chip' + (s.sex==='female' ? ' on' : '');
+  [200,300,500].forEach(function(v){
+    document.getElementById('sur_'+v).className = 'chip' + (s.surplus===v ? ' on' : '');
+  });
+  const so = SUR.find(x=>x.v===s.surplus);
+  document.getElementById('surHint').textContent = so ? so.desc : '';
+
+  // plans
+  document.getElementById('planTrain').innerHTML = planHtml('train', c);
+  document.getElementById('planRest').innerHTML = planHtml('rest', c);
+
+  // weekdays
+  for(let i=0;i<7;i++){
+    document.getElementById('wd_'+i).className = 'wd' + (s.days.indexOf(i)>=0 ? ' on' : '');
+  }
+  document.getElementById('wkTag').textContent = '每周训练 ' + c.tn + ' 天 · 休息 ' + c.rn + ' 天';
+
+  // week table
+  let rows = '';
+  for(let i=0;i<7;i++){
+    const isT = s.days.indexOf(i)>=0;
+    const cal = isT ? c.trainC : c.restC;
+    const carbs = isT ? c.carbsT : c.carbsR;
+    const fat = isT ? c.fatT : c.fatR;
+    rows += '<tr class="' + (isT?'trn':'rst') + '" id="day_'+i+'">' +
+      '<td>' + WD[i] + '</td>' +
+      '<td><span class="pill ' + (isT?'p-tr':'p-rs') + '">' + (isT?'训练日':'休息日') + '</span></td>' +
+      '<td>' + fmt(cal) + ' kcal</td>' +
+      '<td>' + c.protein + ' g</td>' +
+      '<td>' + carbs + ' g</td>' +
+      '<td>' + fat + ' g</td></tr>';
+  }
+  document.getElementById('weekBody').innerHTML = rows;
+
+  // food
+  renderFoods(c);
+
+  // export
+  document.getElementById('exportText').value = buildExport(c);
+  save();
+}
+
+function planHtml(kind, c){
+  const isT = kind === 'train';
+  const n = isT ? c.tn : c.rn;
+  const title = isT ? '训练日方案' : '休息日方案';
+  const subTxt = isT ? '力量训练当天 · 碳水多给一点' : '不训练的日子 · 脂肪多一点、碳水收一点';
+  if(n === 0){
+    return '<div class="ph"><div><div class="ptitle">' + title + '</div><div class="psub">每周 0 天</div></div><div class="pkcal">—</div></div>' +
+      '<div class="plan-empty">' + (isT ? '这一周还没有安排训练日。在下面「一周训练安排」里点选你要练的星期几，这里就会出现对应方案。' : '这一周 7 天都排成训练日了，没有休息日方案。建议至少留 1–2 天休息，肌肉是在休息时长的。') + '</div>';
+  }
+  const cal = isT ? c.trainC : c.restC;
+  const carbs = isT ? c.carbsT : c.carbsR;
+  const fat = isT ? c.fatT : c.fatR;
+  const m = macros(cal, c.protein, carbs, fat);
+  let meals = MEALS.map(function(x){
+    return '<span>' + x.n + ' <b>' + fmt(cal*x.k) + '</b> kcal / 蛋白 <b>' + Math.round(c.protein*x.p) + 'g</b></span>';
+  }).join('　·　');
+  return '<div class="ph"><div><div class="ptitle">' + title + '</div><div class="psub">每周 ' + n + ' 天 · ' + subTxt + '</div></div>' +
+    '<div class="pkcal">' + fmt(cal) + '<span>kcal</span></div></div>' +
+    '<div class="mbar" id="mbar_' + kind + '"><i class="mp" style="width:' + m.pPct + '%"></i><i class="mc" style="width:' + m.cPct + '%"></i><i class="mf" style="width:' + m.fPct + '%"></i></div>' +
+    '<div class="mrow"><span class="dot p"></span>蛋白质<b>' + c.protein + ' g</b><em>' + fmt(m.pk) + ' kcal · ' + m.pPct + '%</em></div>' +
+    '<div class="mrow"><span class="dot c"></span>碳水<b>' + carbs + ' g</b><em>' + fmt(m.ck) + ' kcal · ' + m.cPct + '%</em></div>' +
+    '<div class="mrow"><span class="dot f"></span>脂肪<b>' + fat + ' g</b><em>' + fmt(m.fk) + ' kcal · ' + m.fPct + '%</em></div>' +
+    '<div class="meals">三餐分配：' + meals + '</div>';
+}
+
+function renderFoods(c){
+  const cal = c.tn ? c.trainC : c.restC;
+  const carbs = c.tn ? c.carbsT : c.carbsR;
+  const fat = c.tn ? c.fatT : c.fatR;
+  document.getElementById('foodTag').textContent = c.tn ? '按训练日估算' : '按休息日估算';
+  const items = [
+    {need:'补 ' + c.protein + 'g 蛋白质', val:'≈ 鸡胸肉 ' + fmt(c.protein/23*100) + ' g', basis:'鸡胸肉每 100g（生重）约 23g 蛋白质'},
+    {need:'补 ' + c.protein + 'g 蛋白质', val:'≈ 鸡蛋 ' + fmt(c.protein/6) + ' 个', basis:'一个普通鸡蛋约 6g 蛋白质（蛋黄蛋清都算）'},
+    {need:'补 ' + carbs + 'g 碳水', val:'≈ 熟米饭 ' + fmt(carbs/26*100) + ' g', basis:'熟米饭每 100g 约 26g 碳水（约小半碗）'},
+    {need:'补 ' + fat + 'g 脂肪', val:'≈ 巴旦木 ' + fmt(fat/50*100) + ' g', basis:'巴旦木每 100g 约 50g 脂肪（约一小把 20–25 颗）'}
+  ];
+  let h = '';
+  items.forEach(function(it){
+    h += '<div class="food"><div class="fneed">' + esc(it.need) + '</div><div class="fval">' + esc(it.val) + '</div><div class="fbasis">' + esc(it.basis) + '</div></div>';
+  });
+  document.getElementById('foodList').innerHTML = h;
+}
+
+function planLines(cal, p, carbs, fat, L){
+  const m = macros(cal, p, carbs, fat);
+  L.push('目标热量：' + fmt(cal) + ' kcal');
+  L.push('蛋白质：' + p + ' g（' + m.pPct + '% · ' + fmt(m.pk) + ' kcal）');
+  L.push('碳水：' + carbs + ' g（' + m.cPct + '% · ' + fmt(m.ck) + ' kcal）');
+  L.push('脂肪：' + fat + ' g（' + m.fPct + '% · ' + fmt(m.fk) + ' kcal）');
+  L.push('三餐分配：');
+  MEALS.forEach(function(x){
+    L.push('　' + x.n + '　约 ' + fmt(cal*x.k) + ' kcal ｜ 蛋白质约 ' + Math.round(p*x.p) + ' g');
+  });
+}
+
+function buildExport(c){
+  const s = state;
+  const L = [];
+  L.push('════ 增肌热量与蛋白质计算器 · 一周饮食计划 ════');
+  L.push('生成日期：' + TODAY + '（' + weekdayCN() + '）· 豆有绝活投稿作品');
+  L.push('');
+  L.push('【一、身体数据与估算】');
+  L.push('性别：' + (s.sex==='male'?'男':'女') + ' ｜ 年龄：' + s.age + ' 岁 ｜ 身高：' + s.height + ' cm ｜ 体重：' + s.weight + ' kg');
+  L.push('活动水平：' + c.actName + '（系数 ×' + s.activity + '）');
+  L.push('基础代谢（BMR）：' + fmt(c.bmr) + ' kcal');
+  L.push('每日总消耗（TDEE）：' + fmt(c.tdee) + ' kcal');
+  L.push('增肌盈余：+' + s.surplus + ' kcal/天（' + c.surName + '档）→ 平均每日目标 ' + fmt(c.avgTarget) + ' kcal');
+  L.push('蛋白质系数：' + s.pf.toFixed(1) + ' g/kg → 每日蛋白质 ' + c.protein + ' g');
+  L.push('每周训练 ' + c.tn + ' 天 · 休息 ' + c.rn + ' 天');
+  L.push('每周总盈余：' + (c.weeklySurplus>=0?'+':'') + fmt(c.weeklySurplus) + ' kcal ≈ 体重增加约 ' + c.gainWeek.toFixed(2) + ' kg/周（约 ' + c.gainMonth.toFixed(2) + ' kg/月）');
+  L.push('');
+  L.push('【二、训练日方案】' + (c.tn ? '每周 ' + c.tn + ' 天' : '（本周没有安排训练日）'));
+  if(c.tn) planLines(c.trainC, c.protein, c.carbsT, c.fatT, L);
+  L.push('');
+  L.push('【三、休息日方案】' + (c.rn ? '每周 ' + c.rn + ' 天' : '（本周 7 天都是训练日）'));
+  if(c.rn) planLines(c.restC, c.protein, c.carbsR, c.fatR, L);
+  L.push('');
+  L.push('【四、一周安排】');
+  for(let i=0;i<7;i++){
+    const isT = s.days.indexOf(i)>=0;
+    const cal = isT ? c.trainC : c.restC;
+    const carbs = isT ? c.carbsT : c.carbsR;
+    const fat = isT ? c.fatT : c.fatR;
+    L.push(WD[i] + '　' + (isT?'训练日':'休息日') + '　热量 ' + fmt(cal) + ' kcal ｜ 蛋白 ' + c.protein + 'g ｜ 碳水 ' + carbs + 'g ｜ 脂肪 ' + fat + 'g');
+  }
+  L.push('');
+  L.push('【五、食物换算参考（按' + (c.tn?'训练日':'休息日') + '）】');
+  const carbs = c.tn ? c.carbsT : c.carbsR;
+  const fat = c.tn ? c.fatT : c.fatR;
+  L.push('蛋白质 ' + c.protein + ' g ≈ 鸡胸肉 ' + fmt(c.protein/23*100) + ' g（生重）≈ 鸡蛋 ' + fmt(c.protein/6) + ' 个');
+  L.push('碳水 ' + carbs + ' g ≈ 熟米饭 ' + fmt(carbs/26*100) + ' g');
+  L.push('脂肪 ' + fat + ' g ≈ 巴旦木 ' + fmt(fat/50*100) + ' g');
+  L.push('');
+  L.push('【六、增肌新手提醒】');
+  L.push('1. 先吃够热量和蛋白质，再谈训练强度；连续吃满两周再看体重趋势。');
+  L.push('2. 体重每周涨 0.2–0.4 kg 比较稳；涨太快多半是脂肪，涨不动就每天再加 100–200 kcal。');
+  L.push('3. 蛋白质分散到 3–5 餐，每餐 25–40 g 更利于利用，早餐别只吃碳水。');
+  L.push('4. 训练日的碳水尽量放在练前 1–2 小时和练后正餐。');
+  L.push('5. 本计划是估算值，仅供参考，不替代医生或注册营养师建议。');
+  L.push('');
+  L.push('本计划由「豆包工作」制作的豆有绝活投稿作品生成 · 数据仅保存在你的本机浏览器');
+  return L.join('\n');
+}
+
+function pickSex(v){
+  state.sex = v;
+  render();
+  toast('已切换性别：' + (v==='male' ? '男' : '女'));
+}
+function pickSurplus(v){
+  state.surplus = v;
+  render();
+  toast('已切换盈余档位：' + surName(v) + ' +' + v + ' kcal/天');
+}
+function actEdit(v){
+  const n = parseFloat(v);
+  if(ACT.some(a=>a.k===n)){ state.activity = n; render(); }
+}
+function pfEdit(v){
+  const n = parseFloat(v);
+  if([1.6,1.8,2.0,2.2].indexOf(n)>=0){ state.pf = n; render(); }
+}
+function numEdit(k, v){
+  const lim = {age:[14,80], height:[120,230], weight:[35,250]}[k];
+  if(!lim) return;
+  const n = parseFloat(v);
+  if(!isFinite(n)) return;
+  let x = Math.round(n);
+  x = Math.max(lim[0], Math.min(lim[1], x));
+  state[k] = x;
+  render();
+}
+function toggleDay(i){
+  const idx = state.days.indexOf(i);
+  if(idx >= 0){
+    if(state.days.length <= 1){
+      toast('至少要留 1 天训练日，不然就不叫增肌计划啦');
+      return;
+    }
+    state.days.splice(idx, 1);
+    render();
+    toast(WD[i] + ' 设为休息日 · 每周训练 ' + state.days.length + ' 天');
+  }else{
+    state.days.push(i);
+    state.days.sort(function(a,b){return a-b;});
+    render();
+    toast(WD[i] + ' 设为训练日 · 每周训练 ' + state.days.length + ' 天');
+  }
+}
+function syncInputs(){
+  document.getElementById('fAge').value = state.age;
+  document.getElementById('fHeight').value = state.height;
+  document.getElementById('fWeight').value = state.weight;
+  document.getElementById('fActivity').value = String(state.activity);
+  document.getElementById('fProtein').value = state.pf.toFixed(1);
+}
+function copyPlan(){
+  const t = document.getElementById('exportText');
+  const txt = t.value;
+  const done = function(){ toast('已复制一周饮食计划，可以直接粘贴发给教练或存进备忘录'); };
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){
+        try{ t.focus(); t.select(); document.execCommand('copy'); }catch(e){}
+        done();
+      });
+      return;
+    }
+  }catch(e){}
+  try{ t.focus(); t.select(); document.execCommand('copy'); }catch(e){}
+  done();
+}
+function downloadPlan(){
+  const txt = document.getElementById('exportText').value;
+  try{
+    const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '增肌饮食计划_' + TODAY + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 1500);
+    toast('已开始下载 TXT 饮食计划');
+  }catch(e){
+    toast('当前环境不支持自动下载，请手动复制文本框内容');
+  }
+}
+function fillDemo(){
+  state = {sex:'male', age:28, height:178, weight:68, activity:1.55, surplus:300, pf:2.0, days:[0,1,3,5]};
+  syncInputs();
+  render();
+  toast('已填充示例数据：男 28 岁 · 178cm · 68kg · 活动中度 · 训练日 4 天');
+}
+function resetAll(){
+  state = defState();
+  syncInputs();
+  render();
+  toast('已重置为默认参数');
+}
+function init(){
+  load();
+  syncInputs();
+  render();
+}
+init();
+</script>
+</body>
+</html>
