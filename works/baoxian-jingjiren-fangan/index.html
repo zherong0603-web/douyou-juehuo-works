@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家庭保障整理台 · 一家人的保单和缺口一张图看清 · 豆有绝活</title>
+<style>
+:root{--bg:#0f1a30;--card:#152441;--card2:#1a2c4e;--line:#2a3f66;--gold:#d9a441;--gold2:#f0cf8a;--ink:#eef2fa;--sub:#93a4c4;--ok:#4cc79a;--ok2:#173a34;--warn:#e2b155;--warn2:#3c3218;--red:#f07a6a;--red2:#42221f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1260px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--gold);padding-bottom:12px}
+.kick{color:var(--gold2);font-weight:800;letter-spacing:3px;font-size:12px}
+h1{margin:4px 0;font-size:30px;font-weight:800;color:#fff}
+h1 span{color:var(--gold2)}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:9px;padding:6px 12px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
+button.p{background:var(--gold);border-color:var(--gold);color:#2b1e05;font-weight:700}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 4px}
+@media(max-width:860px){.sum{grid-template-columns:repeat(2,1fr)}}
+.sum .s{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+.sum .l{font-size:12px;color:var(--sub)}
+.sum .v{font-size:27px;font-weight:800;font-family:ui-monospace,Menlo,monospace;color:var(--gold2)}
+.sum .s2{font-size:12px;color:var(--sub)}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:12px}
+@media(max-width:960px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:15px;color:var(--gold2);display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--gold)}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+.mcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--card2)}
+.mcard .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+.mcard .mh b{font-size:16px}
+.mcard .mh select{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:3px 6px;font:inherit;font-size:12.5px}
+.mcard .mh input.nm{background:transparent;border:none;border-bottom:1px dashed var(--line);color:#fff;font:inherit;font-weight:800;font-size:16px;width:110px;outline:none}
+.gaps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media(max-width:720px){.gaps{grid-template-columns:repeat(2,1fr)}}
+.g{border-radius:9px;padding:6px 8px;font-size:12px;line-height:1.45}
+.g.ok{background:var(--ok2);border:1px solid #28604f}
+.g.needa{background:var(--warn2);border:1px solid #5a4a1e}
+.g.miss{background:var(--red2);border:1px solid #6a2f2a}
+.g .t{font-weight:700}
+.g .d{color:var(--sub)}
+.g.ok .t{color:var(--ok)}.g.needa .t{color:var(--warn)}.g.miss .t{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 4px;border-bottom:1px dashed var(--line);text-align:left}
+th{color:var(--sub);font-size:11.5px;font-weight:600}
+td.num,th.num{text-align:right;font-family:ui-monospace,Menlo,monospace}
+td select,td input{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 6px;font:inherit;font-size:12.5px;color:var(--ink);outline:none}
+td input[type=number]{width:74px;text-align:right}
+td input[type=text]{width:110px}
+td select{width:82px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:720px){.cmp{grid-template-columns:1fr}}
+.plan{border-radius:12px;padding:11px 13px;border:1px solid var(--line)}
+.plan.a{background:#132038}
+.plan.b{background:linear-gradient(160deg,#1f3357,#1a2c4e);border-color:#4a6596}
+.plan h3{margin:0 0 6px;font-size:14px;color:var(--gold2)}
+.plan .row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.plan .row b{font-family:ui-monospace,Menlo,monospace}
+.plan .note{font-size:11.5px;color:var(--sub);margin-top:6px;line-height:1.6}
+.hint{font-size:12px;color:var(--sub);line-height:1.7}
+footer{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--gold);color:#2b1e05;padding:8px 16px;border-radius:9px;font-size:13px;font-weight:700;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kick">FAMILY PROTECTION · 豆有绝活</div>
+      <h1>家庭<span>保障整理台</span></h1>
+      <p>一家人的保单放一张图：谁缺什么、保额够不够、每年交多少，一眼看清；再给一份补齐方案对比。</p>
+    </div>
+    <div class="tools">
+      <button class="p" id="btnDemo">填充示例数据</button>
+      <button id="btnClear">清空重来</button>
+    </div>
+  </div>
+
+  <div class="sum">
+    <div class="s"><div class="l">家庭成员</div><div class="v" id="vMem">0 人</div><div class="s2" id="sMem"></div></div>
+    <div class="s"><div class="l">保单张数</div><div class="v" id="vPol">0 张</div><div class="s2" id="sPol"></div></div>
+    <div class="s"><div class="l">每年要交的保费</div><div class="v" id="vPrem">¥0</div><div class="s2" id="sPrem"></div></div>
+    <div class="s"><div class="l">全家保障缺口</div><div class="v" id="vGap">0 项</div><div class="s2" id="sGap"></div></div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>① 家庭成员与保障缺口 <small>绿色=够了 · 黄色=不够 · 红色=还没有</small></h2>
+        <div id="members"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="btnAddMem">＋ 添加成员</button><button id="btnAddPol">＋ 添加保单</button></div>
+      </div>
+      <div class="card">
+        <h2>② 保单台账 <small>保额：重疾/寿险/意外按万元，医疗险按份数(1)</small></h2>
+        <table>
+          <thead><tr><th>谁</th><th>险种</th><th>产品名</th><th class="num">保额</th><th class="num">年缴(元)</th><th></th></tr></thead>
+          <tbody id="polBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>③ 现状 vs 补齐方案 <small>按建议保额自动估</small></h2>
+        <div class="cmp" id="cmp"></div>
+        <div class="hint" style="margin-top:8px">建议保额只是通用经验值（重疾 30–50 万、家庭支柱寿险 100 万起、意外 50–100 万、百万医疗人手一份），具体要按收入、负债和预算调整；补齐方案的保费是估算值，实际以产品条款为准。</div>
+      </div>
+      <div class="card">
+        <h2>④ 保费预算检查</h2>
+        <div class="row" style="display:grid;grid-template-columns:1fr 140px;gap:8px;align-items:center;margin-bottom:8px">
+          <label style="font-size:13px">家庭税后年收入（元）</label>
+          <input type="number" id="income" step="10000" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-weight:700;color:var(--gold2);text-align:right;outline:none">
+        </div>
+        <div id="budget" class="hint"></div>
+      </div>
+      <div class="card">
+        <h2>⑤ 经纪人小抄</h2>
+        <div class="hint">
+          · 先大人后小孩：家庭经济支柱的保障优先买足。<br>
+          · 先保额后期限：预算有限时，先把保额做够，别为了“保终身”把保额买太少。<br>
+          · 保费占家庭年收入 5%–15% 比较从容，超过 15% 要先看有没有交费压力。<br>
+          · 给孩子优先配：少儿医保 + 百万医疗 + 意外 + 重疾，寿险不用单独买。<br>
+          · 每年做一次“保单体检”：换工作、买房、添孩子后，保额要重新看。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本页由 豆包工作 制作 · 豆有绝活投稿作品</span>
+    <span>数据只保存在本机浏览器；保额建议与保费估算仅供参考，以保险合同为准</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY="family_protect_v1";
+var TYPES=["重疾险","医疗险","寿险","意外险"];
+var ROLES=["支柱","配偶","孩子","老人"];
+var REQ={
+ "支柱":{重疾险:50,医疗险:1,寿险:100,意外险:100},
+ "配偶":{重疾险:30,医疗险:1,寿险:50,意外险:50},
+ "孩子":{重疾险:30,医疗险:1,寿险:0,意外险:20},
+ "老人":{重疾险:0,医疗险:1,寿险:0,意外险:10}
+};
+var UNIT={重疾险:"万",医疗险:"份",寿险:"万",意外险:"万"};
+var EST={重疾险:100,医疗险:400,寿险:20,意外险:5}; // 每万/每份 的估算年保费(元)
+function blank(){return {income:300000,members:[{name:"本人",role:"支柱"}],policies:[]};}
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&r.members)return r;}catch(e){}return blank();}
+var S=load();
+if(!S.members.length)S.members=blank().members;
+if(!S.policies)S.policies=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function fm(n){return "¥"+Math.round(n||0).toLocaleString("zh-CN");}
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("show");},1500);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function have(mname,type){
+  var s=0;S.policies.forEach(function(p){if(p.member===mname&&p.type===type)s+=+p.amount||0;});
+  return s;
+}
+function renderMembers(){
+  var box=document.getElementById("members");box.innerHTML="";
+  S.members.forEach(function(m,i){
+    var d=document.createElement("div");d.className="mcard";
+    var opts=ROLES.map(function(r){return '<option'+(r===m.role?' selected':'')+'>'+r+'</option>';}).join("");
+    var gaps="";
+    TYPES.forEach(function(t){
+      var need=REQ[m.role]?REQ[m.role][t]||0:0;
+      var hv=have(m.name,t);
+      if(need<=0){gaps+='<div class="g ok"><div class="t">'+t+' · 不强制</div><div class="d">已有 '+hv+UNIT[t]+'</div></div>';return;}
+      var cls=hv<=0?"miss":(hv<need?"needa":"ok");
+      var txt=hv<=0?"还没有":(hv<need?"缺 "+(need-hv)+UNIT[t]:"保额够");
+      gaps+='<div class="g '+cls+'"><div class="t">'+t+' · '+txt+'</div><div class="d">已有 '+hv+' / 建议 '+need+UNIT[t]+'</div></div>';
+    });
+    d.innerHTML='<div class="mh"><input class="nm" type="text" data-mi="'+i+'" data-mf="name" value="'+esc(m.name)+'"><select data-mi="'+i+'" data-mf="role">'+opts+'</select><button data-mdel="'+i+'" style="padding:2px 8px;font-size:12px">删除成员</button></div><div class="gaps">'+gaps+'</div>';
+    box.appendChild(d);
+  });
+}
+function renderPolicies(){
+  var tb=document.getElementById("polBody");tb.innerHTML="";
+  S.policies.forEach(function(p,i){
+    var mopts=S.members.map(function(m){return '<option'+(m.name===p.member?' selected':'')+'>'+esc(m.name)+'</option>';}).join("");
+    var topts=TYPES.map(function(t){return '<option'+(t===p.type?' selected':'')+'>'+t+'</option>';}).join("");
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td><select data-pi="'+i+'" data-pf="member">'+mopts+'</select></td>'+
+      '<td><select data-pi="'+i+'" data-pf="type">'+topts+'</select></td>'+
+      '<td><input type="text" data-pi="'+i+'" data-pf="name" value="'+esc(p.name||"")+'" placeholder="产品名"></td>'+
+      '<td class="num"><input type="number" min="0" step="1" data-pi="'+i+'" data-pf="amount" value="'+(+p.amount||0)+'"></td>'+
+      '<td class="num"><input type="number" min="0" step="100" data-pi="'+i+'" data-pf="premium" value="'+(+p.premium||0)+'"></td>'+
+      '<td><button data-pdel="'+i+'" style="padding:2px 7px">✕</button></td>';
+    tb.appendChild(tr);
+  });
+  if(!S.policies.length)tb.innerHTML='<tr><td colspan="6" class="hint">还没有保单，点「添加保单」把家里的保单一条条录进来。</td></tr>';
+}
+function renderSummary(){
+  var prem=0;S.policies.forEach(function(p){prem+=+p.premium||0;});
+  var gapItems=[],gapPrem=0;
+  S.members.forEach(function(m){
+    TYPES.forEach(function(t){
+      var need=REQ[m.role]?REQ[m.role][t]||0:0;if(need<=0)return;
+      var hv=have(m.name,t);
+      if(hv<need){
+        var lack=need-hv;gapItems.push({m:m.name,t:t,lack:lack});
+        gapPrem+=lack*(EST[t]||0);
+      }
+    });
+  });
+  document.getElementById("vMem").textContent=S.members.length+" 人";
+  document.getElementById("sMem").textContent=S.members.map(function(m){return m.name+"("+m.role+")";}).join("、")||"—";
+  document.getElementById("vPol").textContent=S.policies.length+" 张";
+  document.getElementById("sPol").textContent="重疾 "+S.policies.filter(function(p){return p.type==="重疾险";}).length+" · 医疗 "+S.policies.filter(function(p){return p.type==="医疗险";}).length+" · 寿险 "+S.policies.filter(function(p){return p.type==="寿险";}).length+" · 意外 "+S.policies.filter(function(p){return p.type==="意外险";}).length;
+  document.getElementById("vPrem").textContent=fm(prem);
+  document.getElementById("vGap").textContent=gapItems.length+" 项";
+  document.getElementById("vGap").style.color=gapItems.length?"var(--gold2)":"var(--ok)";
+  document.getElementById("sGap").textContent=gapItems.length?("补齐估算每月多 "+fm(gapPrem/12)):"全家保障基本齐全";
+
+  // 方案对比
+  var idealPrem=prem+gapPrem;
+  var cmp=document.getElementById("cmp");
+  cmp.innerHTML='<div class="plan a"><h3>方案 A · 现状</h3>'+
+    '<div class="row"><span>已配置保单</span><b>'+S.policies.length+' 张</b></div>'+
+    '<div class="row"><span>已覆盖缺口项</span><b>'+(gapItems.length?"仍有 "+gapItems.length+" 项缺口":"无缺口")+'</b></div>'+
+    '<div class="row"><span>年缴保费</span><b>'+fm(prem)+'</b></div>'+
+    '<div class="note">'+(gapItems.length?("主要缺口："+gapItems.slice(0,4).map(function(g){return g.m+"·"+g.t+"("+ (g.lack>1?g.lack+UNIT[g.t]:g.lack+UNIT[g.t]) +")";}).join("、")):"目前没有明显缺口，保持每年保单体检即可。")+'</div></div>'+
+    '<div class="plan b"><h3>方案 B · 补齐后</h3>'+
+    '<div class="row"><span>预计保单</span><b>'+(S.policies.length+gapItems.length)+' 张</b></div>'+
+    '<div class="row"><span>缺口项</span><b>'+(gapItems.length?"补完 "+gapItems.length+" 项":"无需新增")+'</b></div>'+
+    '<div class="row"><span>年缴保费（估算）</span><b>'+fm(idealPrem)+'</b></div>'+
+    '<div class="note">'+(gapItems.length?("预计新增年保费约 "+fm(gapPrem)+"（"+gapItems.slice(0,4).map(function(g){return g.m+"·"+g.t;}).join("、")+(gapItems.length>4?" 等":"")+"），可分批补齐，先补大人重疾与医疗。"):"维持现有配置即可。")+'</div></div>';
+
+  // 预算
+  var inc=Math.max(0,+S.income||0);
+  var bd=document.getElementById("budget");
+  if(inc<=0){bd.innerHTML="填一下家庭年收入，看看保费占比是否合理。";}
+  else{
+    var r=prem/inc*100,r2=idealPrem/inc*100;
+    var msg="现状保费占家庭年收入 <b>"+r.toFixed(1)+"%</b>（"+(r<5?"偏低，可能保额不足":(r<=15?"在 5%–15% 的合理区间内":"偏高，注意交费压力"))+"）；补齐后约 <b>"+r2.toFixed(1)+"%</b>（"+(r2<=15?"仍可控":"超过 15%，建议优先补保额高、保费低的产品")+"）。";
+    bd.innerHTML=msg+"<br>预算公式：家庭年缴保费 ÷ 家庭年收入，建议 5%–15%。";
+  }
+}
+function renderAll(){renderMembers();renderPolicies();renderSummary();document.getElementById("income").value=S.income||0;}
+document.getElementById("members").addEventListener("input",function(e){
+  var t=e.target,i=t.getAttribute("data-mi");if(i===null)return;i=+i;
+  var f=t.getAttribute("data-mf");
+  if(f==="name"){
+    var old=S.members[i].name;S.members[i].name=t.value;
+    S.policies.forEach(function(p){if(p.member===old)p.member=t.value;});
+  }else S.members[i].role=t.value;
+  save();renderPolicies();renderSummary();
+});
+document.getElementById("members").addEventListener("change",function(e){
+  var t=e.target;if(t.getAttribute("data-mf")!=="role")return;
+  S.members[+t.getAttribute("data-mi")].role=t.value;save();renderMembers();renderSummary();
+});
+document.getElementById("members").addEventListener("click",function(e){
+  var b=e.target.closest("[data-mdel]");if(!b)return;
+  if(S.members.length<=1){toast("至少留一位家庭成员");return;}
+  var nm=S.members[+b.getAttribute("data-mdel")].name;
+  S.members.splice(+b.getAttribute("data-mdel"),1);
+  S.policies=S.policies.filter(function(p){return p.member!==nm;});
+  save();renderAll();
+});
+document.getElementById("polBody").addEventListener("input",function(e){
+  var t=e.target,i=t.getAttribute("data-pi");if(i===null)return;i=+i;
+  var f=t.getAttribute("data-pf");
+  if(f==="amount")S.policies[i].amount=Math.max(0,+t.value||0);
+  else if(f==="premium")S.policies[i].premium=Math.max(0,+t.value||0);
+  else S.policies[i][f]=t.value;
+  save();renderSummary();
+});
+document.getElementById("polBody").addEventListener("change",function(e){
+  var t=e.target,i=t.getAttribute("data-pi");if(i===null)return;
+  var f=t.getAttribute("data-pf");if(f==="member"||f==="type"){S.policies[+i][f]=t.value;save();renderSummary();renderMembers();}
+});
+document.getElementById("polBody").addEventListener("click",function(e){
+  var b=e.target.closest("[data-pdel]");if(!b)return;
+  S.policies.splice(+b.getAttribute("data-pdel"),1);save();renderAll();
+});
+document.getElementById("btnAddMem").addEventListener("click",function(){
+  S.members.push({name:"成员"+(S.members.length+1),role:"配偶"});save();renderAll();toast("已添加成员，可改名字和角色");
+});
+document.getElementById("btnAddPol").addEventListener("click",function(){
+  S.policies.push({member:S.members[0].name,type:"重疾险",name:"",amount:30,premium:3000});save();renderAll();
+});
+document.getElementById("income").addEventListener("input",function(){S.income=Math.max(0,+this.value||0);save();renderSummary();});
+document.getElementById("btnDemo").addEventListener("click",function(){
+  S.income=360000;
+  S.members=[{name:"张先生",role:"支柱"},{name:"李女士",role:"配偶"},{name:"小葡萄",role:"孩子"}];
+  S.policies=[
+    {member:"张先生",type:"重疾险",name:"某多次赔付重疾",amount:30,premium:6200},
+    {member:"张先生",type:"医疗险",name:"百万医疗",amount:1,premium:380},
+    {member:"张先生",type:"意外险",name:"综合意外",amount:50,premium:290},
+    {member:"李女士",type:"重疾险",name:"单次赔付重疾",amount:20,premium:4100},
+    {member:"李女士",type:"医疗险",name:"百万医疗",amount:1,premium:410},
+    {member:"小葡萄",type:"重疾险",name:"少儿重疾",amount:30,premium:1150},
+    {member:"小葡萄",type:"医疗险",name:"少儿医疗",amount:1,premium:350}
+  ];
+  save();renderAll();toast("已填入一家三口的保单示例");
+});
+document.getElementById("btnClear").addEventListener("click",function(){
+  S=blank();save();renderAll();toast("已清空");
+});
+renderAll();
+})();
+</script>
+</body></html>
