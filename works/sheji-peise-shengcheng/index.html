@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配色方案生成器 · 豆包工作</title>
+<style>
+:root{
+  --bg:#f5f5f2;
+  --card:#ffffff;
+  --soft:#f6f6f3;
+  --line:#e6e6e1;
+  --line2:#d6d6cf;
+  --txt:#1b1b19;
+  --muted:#71716b;
+  --ink:#1b1b19;
+  --grn:#15803d;
+  --blu:#1d4ed8;
+  --org:#b45309;
+  --red:#b91c1c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;
+  padding:22px 16px 40px;
+}
+.wrap{max-width:1340px;margin:0 auto}
+.hero{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:24px 28px;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  box-shadow:0 2px 10px rgba(0,0,0,.035);
+}
+.icon{
+  width:64px;height:64px;border-radius:17px;flex:none;
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:8px;
+  background:#f3f3ef;border:1px solid var(--line);
+}
+.icon i{display:block;border-radius:5px}
+.htxt{flex:1;min-width:280px}
+.htxt h1{font-size:26px;font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:#efefea;color:#4a4a45;border:1px solid var(--line2)}
+.htxt p{color:var(--muted);margin-top:6px;font-size:13.5px}
+.hact{display:flex;gap:10px;flex-wrap:wrap}
+button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:10px;border:1px solid var(--line2);background:#fff;color:var(--txt);padding:9px 15px;font-weight:600;line-height:1.4}
+button:hover{border-color:#a9a9a1}
+.btnDark{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:800}
+.btnDark:hover{border-color:#3a3a36}
+.btnGhost{background:transparent}
+.btnSm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.btnDanger{color:var(--red);border-color:#f0caca;background:#fff7f7}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 18px;min-width:0}
+.kpi .lb{font-size:12.5px;color:var(--muted)}
+.kpi .val{font-size:25px;font-weight:800;margin-top:4px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px}
+.kpi .val small{font-size:13px;font-weight:600;color:var(--muted)}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chipSw{width:26px;height:26px;border-radius:8px;display:inline-block;border:1px solid rgba(0,0,0,.12);flex:none}
+.mono{font-family:"SF Mono",Menlo,Consolas,"Courier New",monospace}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;margin-top:16px;align-items:start}
+.main > *{min-width:0}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;min-width:0}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ch h2{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.ch h2:before{content:"";width:4px;height:16px;border-radius:2px;background:var(--ink);display:inline-block}
+.ch .hint{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;font-size:11.5px;padding:1px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--soft);white-space:nowrap}
+.pillG{color:var(--grn);border-color:#bfe3c8;background:#effaf1;font-weight:700}
+.pillB{color:var(--blu);border-color:#c5d5f7;background:#f0f5ff;font-weight:700}
+.pillO{color:var(--org);border-color:#f0d6aa;background:#fff8ec;font-weight:700}
+.pillR{color:var(--red);border-color:#f0caca;background:#fff5f5;font-weight:700}
+
+.inp,.sel{background:#fff;border:1px solid var(--line2);color:var(--txt);border-radius:9px;padding:8px 10px;font-size:13.5px;font-family:inherit;outline:none;min-width:0;width:100%}
+.inp:focus,.sel:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(27,27,25,.08)}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld label{font-size:11.5px;color:var(--muted);font-weight:700}
+
+.baseRow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.pickWrap{width:60px;height:42px;border-radius:11px;border:1px solid var(--line2);overflow:hidden;flex:none;position:relative;background:#eee}
+.pickWrap input[type=color]{position:absolute;left:-4px;top:-4px;width:calc(100% + 8px);height:calc(100% + 8px);border:none;padding:0;cursor:pointer;background:transparent}
+.baseRow .fld{flex:0 0 140px}
+.baseRow .btnDark{white-space:nowrap}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;align-items:center}
+.presets .plb{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px}
+.psw{width:30px;height:30px;border-radius:9px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2);cursor:pointer;padding:0}
+.psw:hover{transform:none;box-shadow:0 0 0 2px var(--ink)}
+.psw.on{box-shadow:0 0 0 2px var(--ink)}
+.msg{font-size:12.5px;margin-top:8px;min-height:18px;color:var(--muted);font-weight:600}
+
+/* palette cards */
+.pal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 16px;min-width:0}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ptitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.pno{width:24px;height:24px;border-radius:8px;background:var(--ink);color:#fff;font-weight:800;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.pname{font-size:15.5px;font-weight:800}
+.pdesc{font-size:12.5px;color:var(--muted)}
+.pact{display:flex;gap:6px;flex-wrap:wrap}
+.pact button{white-space:nowrap}
+.swRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sw{border-radius:13px;padding:9px 10px;height:88px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:1px solid rgba(0,0,0,.06);min-width:0;position:relative;overflow:hidden}
+.sw:hover{outline:2px solid var(--ink);outline-offset:1px}
+.sw .role{font-size:11.5px;font-weight:700;opacity:.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw .hex{font-family:"SF Mono",Menlo,Consolas,"Courier New",monospace;font-size:13.5px;font-weight:800;white-space:nowrap;letter-spacing:.2px}
+.sw .cpy{position:absolute;right:7px;top:7px;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.22);opacity:0}
+.sw:hover .cpy{opacity:1}
+.pfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--muted)}
+.pfoot b{color:var(--txt);font-weight:800}
+.puse{flex:1 1 260px;min-width:0}
+.fav.on{border-color:#e6b800;background:#fff9e6;color:#8a6d00}
+
+/* check panel */
+.chkRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chkRow .fld label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chkPreview{margin-top:12px;border-radius:14px;border:1px solid var(--line2);overflow:hidden}
+.chkPreview .pvTop{height:34px;display:flex;align-items:center;padding:0 14px;font-size:12px;font-weight:700}
+.chkPreview .pvBody{padding:14px 14px 16px}
+.chkPreview .pvBig{font-size:24px;font-weight:800;line-height:1.3}
+.chkPreview .pvMid{font-size:14px;font-weight:600;margin-top:4px}
+.chkPreview .pvSm{font-size:12px;margin-top:6px;opacity:.95}
+.chkRes{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ratio{font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.ratio small{font-size:13px;font-weight:700;color:var(--muted);margin-left:3px}
+.chkNote{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.65}
+
+/* favorites */
+.favItem{border:1px solid var(--line);border-radius:13px;padding:10px 12px;background:var(--soft);margin-bottom:9px}
+.favTop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.favName{font-weight:800;font-size:13.5px}
+.favBase{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.favBase i{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid rgba(0,0,0,.12)}
+.favSw{display:flex;gap:0;border-radius:8px;overflow:hidden;margin-top:8px;height:22px;border:1px solid rgba(0,0,0,.08)}
+.favSw i{flex:1;display:block;cursor:pointer}
+.favBtns{display:flex;gap:6px;margin-top:8px}
+.favBtns button{flex:1;padding:4px 6px;font-size:12px}
+.empty{font-size:13px;color:var(--muted);padding:16px;text-align:center;border:1px dashed var(--line2);border-radius:12px}
+
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tip{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:13px 15px;font-size:12.5px;color:#45453f;line-height:1.75}
+.tip b{display:block;color:var(--txt);font-size:13px;margin-bottom:4px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-size:13.5px;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.22);opacity:0;pointer-events:none;z-index:99;max-width:88vw;text-align:center}
+.toast.show{opacity:1}
+footer{text-align:center;color:#98988f;font-size:12.5px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+@media (max-width:1040px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tips{grid-template-columns:minmax(0,1fr)}
+  .swRow{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="icon" id="heroDots"><i></i><i></i><i></i><i></i></div>
+    <div class="htxt">
+      <h1>配色方案生成器 <span class="badge">本页由 豆包工作 制作</span></h1>
+      <p>选一个主色，自动给出 5 组协调配色和色值 —— 豆包工作 制作，打开就能用</p>
+    </div>
+    <div class="hact">
+      <button id="btnDemo" class="btnDark" onclick="loadDemo()">填充示例数据</button>
+      <button class="btnGhost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lb">当前主色</div><div class="val" id="kBase">—</div><div class="sub" id="kBaseSub">—</div></div>
+    <div class="kpi"><div class="lb">生成方案</div><div class="val" id="kPal">—</div><div class="sub" id="kPalSub">—</div></div>
+    <div class="kpi"><div class="lb">收藏方案</div><div class="val" id="kFav">—</div><div class="sub" id="kFavSub">—</div></div>
+    <div class="kpi"><div class="lb">当前对比度</div><div class="val" id="kRatio">—</div><div class="sub" id="kRatioSub">—</div></div>
+  </div>
+
+  <div class="main">
+    <div class="col">
+      <div class="card">
+        <div class="ch">
+          <h2>选一个主色</h2>
+          <span class="hint">改颜色或点预设色块，下面 5 组配色与对比度立即重算</span>
+        </div>
+        <div class="baseRow">
+          <div class="pickWrap"><input type="color" id="pickInp" value="#2F6FED" oninput="setBase(this.value)" title="点击选一个主色"></div>
+          <div class="fld"><label>HEX 色值（回车生效）</label><input class="inp mono" id="hexInp" value="#2F6FED" maxlength="7" onchange="applyHex(this.value)"></div>
+          <button class="btnDark" onclick="regen()">↻ 重新生成 5 组配色</button>
+          <button class="btnGhost" onclick="copyAllCss()">复制全部 CSS 变量</button>
+        </div>
+        <div class="presets" id="presetWrap"></div>
+        <div class="msg" id="baseMsg"></div>
+      </div>
+
+      <div id="palWrap" class="col"></div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="ch"><h2>明暗对比检查</h2><span class="hint">WCAG 对比度：看文字能否看清</span></div>
+        <div class="chkRow">
+          <div class="fld"><label>取自哪组配色</label><select class="sel" id="chkPal" onchange="setChk('p',this.value)"></select></div>
+          <div class="fld"><label>前景（文字色）</label><select class="sel" id="chkFg" onchange="setChk('fg',this.value)"></select></div>
+          <div class="fld"><label>背景色</label><select class="sel" id="chkBg" onchange="setChk('bg',this.value)"></select></div>
+        </div>
+        <div class="chkPreview" id="chkPreview"></div>
+        <div class="chkRes" id="chkRes"></div>
+        <div class="chkNote">口径（WCAG 2.1）：正文小字 ≥ 4.5 : 1 为 AA、≥ 7 : 1 为 AAA；大号文字（18pt 以上或 14pt 加粗）≥ 3 : 1 即可读。低于 3 : 1 不建议用于文字。</div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><h2>收藏方案</h2><span class="hint" id="favCount">—</span></div>
+        <div id="favWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><h2>用色 3 个小提示</h2><span class="hint">配色不纠结</span></div>
+        <div class="tips" style="grid-template-columns:minmax(0,1fr)">
+          <div class="tip"><b>① 60 / 30 / 10 法则</b>画面里 60% 是浅底或留白，30% 是主色的邻近色，只有 10% 用最跳的强调色。一组配色 5 个颜色不是每个都要等量用。</div>
+          <div class="tip"><b>② 主色别直接用纯色写正文</b>主色通常明度中等，直接做正文对比度常常不到 4.5 : 1；正文用同色相的「深字」，主色留给按钮、图标、标题装饰，阅读会舒服很多。</div>
+          <div class="tip"><b>③ 多分类图表用分裂互补或三角配色</b>同色系适合层级，互补色适合只有「主 / 次」两类，分裂互补和三角配色能给出 3 个彼此区分又协调的色相，最适合标签、图表、数据看板。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var LS_KEY = 'w093_sheji_peise_v1';
+var PRESETS = ['#2F6FED','#7C3AED','#E11D48','#F97316','#EAB308','#10B981','#0D9488','#0EA5E9','#EC4899','#334155'];
+var PAL_META = [
+  {key:'mono', name:'同色系', en:'MONO', desc:'同一个色相，只调明暗，最稳、最不容易出错', use:'适合：品牌官网、仪表盘、企业产品界面'},
+  {key:'ana', name:'邻近色', en:'ANALOGOUS', desc:'色相环上左右各 30°，过渡自然柔和', use:'适合：插画、内容专题、生活方式产品'},
+  {key:'comp', name:'互补色', en:'COMPLEMENT', desc:'色相环正对面 180°，一冷一暖，冲击力强', use:'适合：促销 Banner、活动页、按钮强调'},
+  {key:'split', name:'分裂互补', en:'SPLIT', desc:'主色加上对面两侧，比互补更耐看、层次更多', use:'适合：信息图、数据可视化、多分类标签'},
+  {key:'tri', name:'三角配色', en:'TRIADIC', desc:'色相环三等分，活泼有节奏，适合大胆一点的画面', use:'适合：创意品牌、活动主视觉、社交配图'}
+];
+var state = defaultState();
+
+/* ---------- 颜色换算 ---------- */
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function hexToRgb(hex){
+  hex = String(hex).replace('#','');
+  if(hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+  var n = parseInt(hex, 16);
+  return [(n>>16)&255, (n>>8)&255, n&255];
+}
+function rgbToHex(r,g,b){
+  function t(x){ x = Math.round(clamp(x,0,255)); var s = x.toString(16); return s.length < 2 ? '0'+s : s; }
+  return ('#' + t(r) + t(g) + t(b)).toUpperCase();
+}
+function rgbToHsl(r,g,b){
+  r/=255; g/=255; b/=255;
+  var mx = Math.max(r,g,b), mn = Math.min(r,g,b), h = 0, s = 0, l = (mx+mn)/2, d = mx-mn;
+  if(d !== 0){
+    s = l > 0.5 ? d/(2-mx-mn) : d/(mx+mn);
+    if(mx === r) h = (g-b)/d + (g < b ? 6 : 0);
+    else if(mx === g) h = (b-r)/d + 2;
+    else h = (r-g)/d + 4;
+    h /= 6;
+  }
+  return [h*360, s*100, l*100];
+}
+function hslToRgb(h,s,l){
+  h = ((h%360)+360)%360; s = clamp(s,0,100)/100; l = clamp(l,0,100)/100;
+  var c = (1-Math.abs(2*l-1))*s, x = c*(1-Math.abs((h/60)%2-1)), m = l-c/2, r=0,g=0,b=0;
+  if(h<60){r=c;g=x;b=0;} else if(h<120){r=x;g=c;b=0;} else if(h<180){r=0;g=c;b=x;}
+  else if(h<240){r=0;g=x;b=c;} else if(h<300){r=x;g=0;b=c;} else {r=c;g=0;b=x;}
+  return [(r+m)*255,(g+m)*255,(b+m)*255];
+}
+function hexToHsl(hex){ var c = hexToRgb(hex); return rgbToHsl(c[0],c[1],c[2]); }
+function hsl(h,s,l){ var c = hslToRgb(h,s,l); return rgbToHex(c[0],c[1],c[2]); }
+function luminance(hex){
+  var c = hexToRgb(hex), a = [];
+  for(var i=0;i<3;i++){ var v = c[i]/255; a.push(v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4)); }
+  return 0.2126*a[0] + 0.7152*a[1] + 0.0722*a[2];
+}
+function contrast(a,b){
+  var l1 = luminance(a), l2 = luminance(b);
+  var hi = Math.max(l1,l2), lo = Math.min(l1,l2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+function inkOn(hex){ return luminance(hex) > 0.42 ? '#151513' : '#FFFFFF'; }
+function normHex(v){
+  var s = String(v || '').trim().replace(/^#/, '');
+  if(/^[0-9a-fA-F]{3}$/.test(s)) s = s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
+  if(!/^[0-9a-fA-F]{6}$/.test(s)) return null;
+  return ('#' + s).toUpperCase();
+}
+
+/* ---------- 配色算法 ---------- */
+function makePalette(type, hex){
+  var h0 = hexToHsl(hex), h = h0[0], s = h0[1], l = h0[2];
+  var lt = Math.min(96, Math.max(l + 28, 88));
+  var ld = Math.max(15, Math.min(l - 26, 28));
+  if(type === 0) return [
+    {name:'主色', hex:hsl(h, s, l)},
+    {name:'浅一档', hex:hsl(h, s, clamp(l+14, 6, 96))},
+    {name:'深一档', hex:hsl(h, s, clamp(l-14, 4, 94))},
+    {name:'浅底', hex:hsl(h, s*0.72, lt)},
+    {name:'深字', hex:hsl(h, Math.min(100, s*0.9), ld)}
+  ];
+  if(type === 1) return [
+    {name:'主色', hex:hsl(h, s, l)},
+    {name:'邻近色 A', hex:hsl(h+30, s, l)},
+    {name:'邻近色 B', hex:hsl(h-30, s, l)},
+    {name:'浅底', hex:hsl(h, s*0.75, lt)},
+    {name:'深字', hex:hsl(h, s, ld)}
+  ];
+  if(type === 2) return [
+    {name:'主色', hex:hsl(h, s, l)},
+    {name:'互补色', hex:hsl(h+180, s, l)},
+    {name:'互补浅色', hex:hsl(h+180, s, clamp(l+18, 8, 86))},
+    {name:'浅底', hex:hsl(h, s*0.7, lt)},
+    {name:'深字', hex:hsl(h, s, ld)}
+  ];
+  if(type === 3) return [
+    {name:'主色', hex:hsl(h, s, l)},
+    {name:'分裂色 A', hex:hsl(h+150, s, l)},
+    {name:'分裂色 B', hex:hsl(h+210, s, l)},
+    {name:'浅底', hex:hsl(h, s*0.72, lt)},
+    {name:'深字', hex:hsl(h, s, ld)}
+  ];
+  return [
+    {name:'主色', hex:hsl(h, s, l)},
+    {name:'三角色 A', hex:hsl(h+120, s, l)},
+    {name:'三角色 B', hex:hsl(h+240, s, l)},
+    {name:'浅底', hex:hsl(h, s*0.7, lt)},
+    {name:'深字', hex:hsl(h, s, ld)}
+  ];
+}
+function allPalettes(){ return [0,1,2,3,4].map(function(i){ return makePalette(i, state.base); }); }
+function favKey(type, base){ return 'p' + type + '|' + String(base).toUpperCase(); }
+
+/* ---------- 状态 ---------- */
+function defaultState(){
+  var s = {base:'#2F6FED', favs:[], chk:{p:0, fg:4, bg:3}, seq:1};
+  var p0 = makePalette(0, '#2F6FED');
+  s.favs.push({id:favKey(0,'#2F6FED'), type:0, typeName:'同色系', base:'#2F6FED', colors:p0});
+  var p2 = makePalette(3, '#F97316');
+  s.favs.push({id:favKey(3,'#F97316'), type:3, typeName:'分裂互补', base:'#F97316', colors:p2});
+  return s;
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    var o = JSON.parse(raw);
+    if(!o || !normHex(o.base)) return defaultState();
+    o.base = normHex(o.base);
+    if(!o.favs) o.favs = [];
+    o.chk = o.chk || {p:0, fg:4, bg:3};
+    o.chk.p = clamp(parseInt(o.chk.p,10) || 0, 0, 4);
+    o.chk.fg = clamp(parseInt(o.chk.fg,10) || 0, 0, 4);
+    o.chk.bg = clamp(parseInt(o.chk.bg,10) || 0, 0, 4);
+    if(!o.seq) o.seq = 1;
+    return o;
+  }catch(e){ return defaultState(); }
+}
+
+/* ---------- 提示 ---------- */
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = 'toast'; }, 1800);
+}
+function setBaseMsg(t, cls){
+  var el = document.getElementById('baseMsg');
+  if(!el) return;
+  el.textContent = t || '';
+  el.className = 'msg' + (cls ? ' ' + cls : '');
+}
+function doCopy(txt, okMsg){
+  var ok = false;
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly','');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+  }catch(e){ ok = false; }
+  if(ok){ toast(okMsg || ('已复制 ' + txt)); return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast(okMsg || ('已复制 ' + txt)); }, function(){ toast('复制失败，请手动选择色值复制'); });
+  } else {
+    toast('复制失败，请手动选择色值复制');
+  }
+}
+
+/* ---------- 操作 ---------- */
+function setBase(hex){
+  var n = normHex(hex);
+  if(!n) return;
+  state.base = n;
+  save();
+  renderAll();
+}
+function applyHex(v){
+  var n = normHex(v);
+  var hexInp = document.getElementById('hexInp');
+  if(!n){
+    if(hexInp) hexInp.value = state.base;
+    toast('请输入 6 位十六进制色值，例如 #2F6FED');
+    return;
+  }
+  state.base = n;
+  save();
+  renderAll();
+  setBaseMsg('已按主色 ' + n + ' 重新生成 5 组配色。', '');
+}
+function pickPreset(hex){
+  state.base = hex;
+  save();
+  renderAll();
+  setBaseMsg('已切换到预设主色 ' + hex + '，5 组配色已重算。', '');
+}
+function regen(){
+  var n = 0;
+  var ps = allPalettes();
+  for(var i=0;i<ps.length;i++) n += ps[i].length;
+  save();
+  renderAll();
+  setBaseMsg('已按主色 ' + state.base + ' 重新生成 5 组配色，共 ' + n + ' 个色值；点任意色块即可复制 HEX。', '');
+}
+function copyHex(hex){
+  doCopy(hex, '已复制色值 ' + hex);
+}
+function copyPalette(idx){
+  var p = makePalette(idx, state.base);
+  var parts = [];
+  for(var i=0;i<p.length;i++) parts.push(p[i].name + ' ' + p[i].hex);
+  doCopy(parts.join(' / '), '已复制「' + PAL_META[idx].name + '」整组色值');
+}
+function copyAllCss(){
+  var lines = ['/* ' + '配色方案 · 主色 ' + state.base + ' · 豆包工作 配色方案生成器 */', ':root {'];
+  for(var t=0;t<5;t++){
+    var p = makePalette(t, state.base);
+    var key = PAL_META[t].key;
+    for(var i=0;i<p.length;i++){
+      var varName = '--' + key + '-' + (i+1) + '; /* ' + p[i].name + ' */';
+      lines.push('  ' + ('--' + key + '-' + (i+1) + ':').padEnd(16) + ' ' + p[i].hex + '; /* ' + p[i].name + ' */');
+    }
+  }
+  lines.push('}');
+  doCopy(lines.join('\n'), '已复制全部 25 个 CSS 变量');
+}
+function toggleFav(idx){
+  var id = favKey(idx, state.base);
+  var pos = -1;
+  for(var i=0;i<state.favs.length;i++) if(state.favs[i].id === id) pos = i;
+  if(pos >= 0){
+    state.favs.splice(pos,1);
+    save(); renderAll();
+    toast('已取消收藏「' + PAL_META[idx].name + '」');
+  } else {
+    state.favs.unshift({id:id, type:idx, typeName:PAL_META[idx].name, base:state.base, colors:makePalette(idx, state.base)});
+    save(); renderAll();
+    toast('已收藏「' + PAL_META[idx].name + ' · ' + state.base + '」');
+  }
+}
+function applyFav(id){
+  for(var i=0;i<state.favs.length;i++){
+    if(state.favs[i].id === id){
+      state.base = state.favs[i].base;
+      save(); renderAll();
+      toast('已切换主色为 ' + state.base + '（来自收藏「' + state.favs[i].typeName + '」）');
+      return;
+    }
+  }
+}
+function copyFav(id){
+  for(var i=0;i<state.favs.length;i++){
+    if(state.favs[i].id === id){
+      var f = state.favs[i], parts = [];
+      for(var k=0;k<f.colors.length;k++) parts.push(f.colors[k].name + ' ' + f.colors[k].hex);
+      doCopy(f.typeName + ' · 主色 ' + f.base + ' → ' + parts.join(' / '), '已复制收藏方案「' + f.typeName + '」');
+      return;
+    }
+  }
+}
+function delFav(id){
+  for(var i=0;i<state.favs.length;i++){
+    if(state.favs[i].id === id){ state.favs.splice(i,1); break; }
+  }
+  save(); renderAll();
+  toast('已删除该收藏');
+}
+function setChk(field, val){
+  var n = parseInt(val, 10);
+  if(isNaN(n)) n = 0;
+  n = clamp(n, 0, 4);
+  state.chk[field] = n;
+  save();
+  renderAll();
+}
+
+/* ---------- 渲染 ---------- */
+function renderAll(){
+  syncForm();
+  renderHero();
+  renderKpi();
+  renderPresets();
+  renderPalettes();
+  renderCheck();
+  renderFavs();
+}
+function syncForm(){
+  var p = document.getElementById('pickInp');
+  var h = document.getElementById('hexInp');
+  if(p && p.value.toUpperCase() !== state.base) p.value = state.base;
+  if(h && document.activeElement !== h) h.value = state.base;
+}
+function renderHero(){
+  var p = makePalette(0, state.base);
+  var dots = document.getElementById('heroDots');
+  dots.innerHTML = '<i style="background:' + p[0].hex + '"></i><i style="background:' + p[3].hex + '"></i><i style="background:' + p[1].hex + '"></i><i style="background:' + p[2].hex + '"></i>';
+}
+function renderKpi(){
+  document.getElementById('kBase').innerHTML = '<span class="chipSw" style="background:' + state.base + '"></span><span class="mono">' + state.base + '</span>';
+  var h0 = hexToHsl(state.base);
+  document.getElementById('kBaseSub').textContent = 'H ' + Math.round(h0[0]) + '° · S ' + Math.round(h0[1]) + '% · L ' + Math.round(h0[2]) + '%';
+  document.getElementById('kPal').innerHTML = '5<small>组</small>';
+  document.getElementById('kPalSub').textContent = '共 25 个色值 · 每组 5 色';
+  document.getElementById('kFav').innerHTML = state.favs.length + '<small>组</small>';
+  document.getElementById('kFavSub').textContent = state.favs.length ? '最新：' + state.favs[0].typeName + ' · ' + state.favs[0].base : '点配色卡上的「☆ 收藏」保存';
+
+  var p = makePalette(state.chk.p, state.base);
+  var fg = p[state.chk.fg], bg = p[state.chk.bg];
+  var r = contrast(fg.hex, bg.hex);
+  var lv = levelOf(r);
+  document.getElementById('kRatio').innerHTML = r.toFixed(1) + '<small>: 1</small>';
+  document.getElementById('kRatioSub').textContent = lv.short + ' · ' + fg.name + ' 对 ' + bg.name;
+}
+function levelOf(r){
+  if(r >= 7) return {cls:'pillG', short:'AAA 对比充足', long:'AAA · 对比充足，正文小字也清晰'};
+  if(r >= 4.5) return {cls:'pillB', short:'AA 正文可用', long:'AA · 正文小字可用，长文阅读没问题'};
+  if(r >= 3) return {cls:'pillO', short:'AA 大字可用', long:'AA 大字 · 只能用于 18pt 以上大字或图形，别写正文'};
+  return {cls:'pillR', short:'不达标', long:'不达标 · 低于 3 : 1，换一个更深或更浅的搭配'};
+}
+function renderPresets(){
+  var h = '<span class="plb">预设主色</span>';
+  for(var i=0;i<PRESETS.length;i++){
+    var c = PRESETS[i];
+    h += '<button class="psw' + (c === state.base ? ' on' : '') + '" style="background:' + c + '" title="' + c + '" onclick="pickPreset(\'' + c + '\')"></button>';
+  }
+  document.getElementById('presetWrap').innerHTML = h;
+}
+
+function renderPalettes(){
+  var box = document.getElementById('palWrap');
+  var h = '';
+  for(var t=0;t<PAL_META.length;t++){
+    var meta = PAL_META[t];
+    var p = makePalette(t, state.base);
+    var id = favKey(t, state.base);
+    var isFav = false;
+    for(var f=0;f<state.favs.length;f++) if(state.favs[f].id === id) isFav = true;
+    var lr = contrast(p[3].hex, p[4].hex);
+    var lv = levelOf(lr);
+    h += '<div class="pal">';
+    h += '<div class="ptop"><div class="ptitle"><span class="pno">' + (t+1) + '</span><span class="pname">' + meta.name + '</span><span class="pill">' + meta.en + '</span><span class="pdesc">' + meta.desc + '</span></div>';
+    h += '<div class="pact"><button class="btnSm btnGhost" onclick="copyPalette(' + t + ')">复制本组色值</button><button class="btnSm ' + (isFav ? 'fav on' : 'btnGhost') + '" onclick="toggleFav(' + t + ')">' + (isFav ? '★ 已收藏' : '☆ 收藏') + '</button></div></div>';
+    h += '<div class="swRow">';
+    for(var i=0;i<p.length;i++){
+      var c = p[i];
+      h += '<div class="sw" style="background:' + c.hex + ';color:' + inkOn(c.hex) + '" onclick="copyHex(\'' + c.hex + '\')" title="点击复制 ' + c.hex + '">';
+      h += '<span class="role">' + c.name + '</span><span class="hex">' + c.hex + '</span><span class="cpy">点击复制</span>';
+      h += '</div>';
+    }
+    h += '</div>';
+    h += '<div class="pfoot"><span class="puse">' + meta.use + '</span><span>浅底 ＋ 深字对比 <b>' + lr.toFixed(1) + ' : 1</b></span><span class="pill ' + lv.cls + '">' + lv.short + '</span></div>';
+    h += '</div>';
+  }
+  box.innerHTML = h;
+}
+
+function renderCheck(){
+  var p = makePalette(state.chk.p, state.base);
+  var palSel = document.getElementById('chkPal');
+  var fgSel = document.getElementById('chkFg');
+  var bgSel = document.getElementById('chkBg');
+  var hp = '';
+  for(var t=0;t<PAL_META.length;t++){
+    hp += '<option value="' + t + '"' + (t === state.chk.p ? ' selected' : '') + '>' + (t+1) + '. ' + PAL_META[t].name + '</option>';
+  }
+  palSel.innerHTML = hp;
+  var hf = '', hb = '';
+  for(var i=0;i<p.length;i++){
+    hf += '<option value="' + i + '"' + (i === state.chk.fg ? ' selected' : '') + '>' + p[i].name + ' ' + p[i].hex + '</option>';
+    hb += '<option value="' + i + '"' + (i === state.chk.bg ? ' selected' : '') + '>' + p[i].name + ' ' + p[i].hex + '</option>';
+  }
+  fgSel.innerHTML = hf;
+  bgSel.innerHTML = hb;
+  palSel.value = String(state.chk.p);
+  fgSel.value = String(state.chk.fg);
+  bgSel.value = String(state.chk.bg);
+
+  var fg = p[state.chk.fg], bg = p[state.chk.bg];
+  var r = contrast(fg.hex, bg.hex);
+  var lv = levelOf(r);
+  var pv = '<div class="pvTop" style="background:' + p[0].hex + ';color:' + inkOn(p[0].hex) + '">' + PAL_META[state.chk.p].name + ' · 主色条 ' + p[0].hex + '</div>';
+  pv += '<div class="pvBody" style="background:' + bg.hex + ';color:' + fg.hex + '">';
+  pv += '<div class="pvBig">标题示例 Aa 123</div>';
+  pv += '<div class="pvMid">正文示例：这是一段用来检查对比度的文字。</div>';
+  pv += '<div class="pvSm">小字示例 12px：前景 ' + fg.hex + ' × 背景 ' + bg.hex + '</div>';
+  pv += '</div>';
+  document.getElementById('chkPreview').innerHTML = pv;
+  document.getElementById('chkRes').innerHTML = '<div class="ratio" style="color:' + (r >= 4.5 ? '#15803d' : (r >= 3 ? '#b45309' : '#b91c1c')) + '">' + r.toFixed(2) + '<small>: 1</small></div><span class="pill ' + lv.cls + '">' + lv.long + '</span>';
+}
+
+function renderFavs(){
+  var box = document.getElementById('favWrap');
+  document.getElementById('favCount').textContent = state.favs.length ? '共 ' + state.favs.length + ' 组 · 存在本机浏览器，下次打开还在' : '还没有收藏';
+  if(!state.favs.length){
+    box.innerHTML = '<div class="empty">还没有收藏。在左侧配色卡上点「☆ 收藏」，方案就会存在这里，下次打开还在。</div>';
+    return;
+  }
+  var h = '';
+  for(var i=0;i<state.favs.length;i++){
+    var f = state.favs[i];
+    h += '<div class="favItem">';
+    h += '<div class="favTop"><span class="favName">' + esc(f.typeName) + '</span><span class="favBase"><i style="background:' + f.base + '"></i><span class="mono">' + esc(f.base) + '</span></span></div>';
+    h += '<div class="favSw">';
+    for(var k=0;k<f.colors.length;k++){
+      var c = f.colors[k];
+      h += '<i style="background:' + c.hex + '" title="' + esc(c.name) + ' ' + c.hex + '（点击复制）" onclick="copyHex(\'' + c.hex + '\')"></i>';
+    }
+    h += '</div>';
+    h += '<div class="favBtns"><button class="btnSm btnDark" onclick="applyFav(\'' + f.id + '\')">应用这个主色</button><button class="btnSm" onclick="copyFav(\'' + f.id + '\')">复制色值</button><button class="btnSm btnDanger" onclick="delFav(\'' + f.id + '\')">删除</button></div>';
+    h += '</div>';
+  }
+  box.innerHTML = h;
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ---------- 示例 / 重置 ---------- */
+function loadDemo(){
+  state = defaultState();
+  save();
+  renderAll();
+  setBaseMsg('已填入示例数据：主色 #2F6FED，生成 5 组配色；收藏夹里有 2 组示例方案，对比检查默认看第 1 组的「深字 × 浅底」。', '');
+}
+function resetAll(){
+  state = defaultState();
+  state.favs = [];
+  state.chk = {p:0, fg:4, bg:3};
+  save();
+  renderAll();
+  setBaseMsg('已恢复默认：主色 #2F6FED，收藏夹已清空。', '');
+}
+
+state = load();
+renderAll();
+</script>
+</body>
+</html>
