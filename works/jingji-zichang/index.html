@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>进销存小账本 · 进货、卖出、库存、欠款、利润一本账记清（豆有绝活）</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --kraft:#E3CDA4;
+    --paper:#FBF4E4;
+    --paper2:#F5EAD4;
+    --ink:#2B2118;
+    --muted:#7A6650;
+    --line:#D8C39E;
+    --green:#1E5B4F;
+    --green-l:#DCEBE4;
+    --red:#B23A2C;
+    --red-l:#F6DFD9;
+    --navy:#26456E;
+    --navy-l:#DCE4EF;
+    --gold:#B47B22;
+    --gold-l:#F8EBCF;
+  }
+  html,body{min-height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;
+    color:var(--ink);line-height:1.55;background-color:var(--kraft);
+    background-image:repeating-linear-gradient(0deg,rgba(43,33,24,.035) 0,rgba(43,33,24,.035) 1px,transparent 1px,transparent 5px),
+      radial-gradient(rgba(43,33,24,.09) 1px,transparent 1px);
+    background-size:100% 5px, 18px 18px;
+    padding:22px 18px 42px;
+  }
+  .wrap{max-width:1340px;margin:0 auto}
+  .card{
+    background:var(--paper);border:2px solid var(--ink);border-radius:10px;
+    box-shadow:5px 5px 0 rgba(43,33,24,.28);padding:16px 18px;
+  }
+  .num{font-family:"DIN Alternate","Songti SC","Georgia",serif;font-variant-numeric:tabular-nums}
+
+  /* ============ HERO ============ */
+  .hero{
+    position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:20px;
+    background:var(--paper);border:2.5px solid var(--ink);border-radius:12px;padding:18px 26px;margin-bottom:16px;
+    box-shadow:6px 6px 0 rgba(43,33,24,.3);
+    background-image:repeating-linear-gradient(0deg,transparent 0,transparent 27px,rgba(216,195,158,.45) 27px,rgba(216,195,158,.45) 28px);
+  }
+  .hero::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:repeating-linear-gradient(0deg,var(--red) 0,var(--red) 12px,transparent 12px,transparent 20px);
+  }
+  .hero-l{position:relative;z-index:1;padding-left:8px}
+  .kicker{
+    display:inline-block;background:var(--ink);color:var(--paper);font-size:11.5px;font-weight:900;
+    letter-spacing:3px;padding:2px 12px;margin-bottom:7px;
+  }
+  h1{font-size:38px;font-weight:900;letter-spacing:1.5px;line-height:1.15;font-family:"Songti SC","STSong",serif}
+  h1 span{color:var(--red);border-bottom:3px double var(--red);padding-bottom:1px}
+  .sub{font-size:13.5px;font-weight:700;margin-top:8px;max-width:800px;color:#5A4735}
+  .hero-r{display:flex;align-items:center;gap:16px;flex:0 0 auto;z-index:1}
+  .seal{
+    width:76px;height:76px;border:3px solid var(--red);border-radius:10px;color:var(--red);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:"Songti SC","STSong",serif;font-size:19px;font-weight:900;line-height:1.12;letter-spacing:1px;
+    background:rgba(178,58,44,.06);flex:0 0 auto;
+  }
+  .hero-btns{display:flex;flex-direction:column;gap:9px}
+  .btn{
+    font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;border:2px solid var(--ink);
+    padding:9px 17px;white-space:nowrap;background:var(--paper);color:var(--ink);border-radius:8px;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .btn-red{background:var(--red);color:#FFF6E8}
+  .btn-green{background:var(--green);color:#FFF6E8}
+  .btn-sm{font-size:12.5px;padding:5px 11px;border-width:2px;box-shadow:2px 2px 0 var(--ink)}
+
+  /* ============ KPI STRIP ============ */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .kpi{
+    background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;
+    box-shadow:4px 4px 0 rgba(43,33,24,.25);position:relative;overflow:hidden;
+  }
+  .kpi::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--kc,var(--navy))}
+  .kpi .kl{font-size:12px;font-weight:900;color:var(--muted);letter-spacing:1px}
+  .kpi .kv{font-size:30px;font-weight:900;line-height:1.2;color:var(--ink);white-space:nowrap}
+  .kpi .kv small{font-size:15px;margin-right:1px}
+  .kpi .ks{font-size:11.5px;font-weight:800;color:var(--kc,var(--navy))}
+
+  /* ============ STAGE ============ */
+  .stage{display:grid;grid-template-columns:1fr 1.02fr;gap:18px;align-items:start;margin-bottom:18px}
+  .leftcol,.rightcol{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .sec-title{display:flex;align-items:center;gap:9px;font-size:17.5px;font-weight:900;margin-bottom:2px;color:var(--ink);flex-wrap:wrap;font-family:"Songti SC","STSong",serif}
+  .sec-title .no{
+    display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 7px;
+    background:var(--ink);color:var(--paper);border-radius:5px;font-size:12.5px;font-weight:900;flex:0 0 auto;font-family:"PingFang SC",sans-serif;
+  }
+  .sec-title .pill{
+    margin-left:auto;font-size:11.5px;font-weight:900;color:var(--ink);background:var(--gold-l);
+    border:1.5px solid var(--gold);border-radius:999px;padding:1px 10px;white-space:nowrap;font-family:"PingFang SC",sans-serif;
+  }
+  .sec-sub{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 10px 37px}
+
+  /* ---------- record form ---------- */
+  .typetabs{display:flex;gap:0;margin-bottom:11px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;width:fit-content}
+  .ttab{
+    font-family:inherit;cursor:pointer;border:none;background:var(--paper2);color:var(--muted);
+    font-size:14px;font-weight:900;padding:7px 26px;
+  }
+  .ttab + .ttab{border-left:2px solid var(--ink)}
+  .ttab.on.out{background:var(--green);color:#FFF6E8}
+  .ttab.on.in{background:var(--navy);color:#FFF6E8}
+  .fgrid{display:grid;grid-template-columns:1.35fr 0.8fr 0.9fr 1fr;gap:9px 11px;margin-bottom:10px}
+  .fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .fld label{font-size:11.5px;font-weight:900;color:var(--muted)}
+  .fld select,.fld input{
+    font-family:inherit;font-size:13.5px;font-weight:800;color:var(--ink);background:#FFFDF6;
+    border:2px solid var(--line);border-radius:6px;padding:6px 8px;outline:none;width:100%;min-width:0;
+  }
+  .fld select:focus,.fld input:focus{border-color:var(--ink);background:#fff}
+  .fld input[type=date]{font-size:12.5px}
+  .creditrow{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .creditrow label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--ink);cursor:pointer}
+  .creditrow input[type=checkbox]{width:17px;height:17px;accent-color:var(--red);cursor:pointer}
+  .creditrow .chint{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .creditrow.hide{display:none}
+  .fsubmit{display:flex;align-items:center;gap:10px}
+  .fsubmit .fcalc{font-size:12.5px;font-weight:800;color:var(--muted);flex:1;line-height:1.45}
+  .fsubmit .fcalc b{color:var(--ink);font-weight:900}
+
+  /* ---------- profit chart ---------- */
+  .profitrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .profitrow .pm{font-size:12px;font-weight:800;color:var(--muted);line-height:1.5}
+  .profitrow .pm b{display:block;font-size:15px;font-weight:900;color:var(--ink)}
+  .chartbox{background:#FFFDF6;border:2px solid var(--line);border-radius:8px;padding:6px 8px 2px;margin-bottom:10px}
+  .chartbox svg{width:100%;height:auto;display:block}
+  .mtable{width:100%;border-collapse:collapse;font-size:12.5px}
+  .mtable th{font-size:11px;font-weight:900;color:var(--muted);text-align:right;padding:4px 6px;border-bottom:2px solid var(--ink);white-space:nowrap}
+  .mtable th:first-child,.mtable td:first-child{text-align:left}
+  .mtable td{padding:5px 6px;text-align:right;font-weight:900;border-bottom:1.5px dashed var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .mtable tr:last-child td{border-bottom:none}
+  .mtable td.pos{color:var(--green)}
+  .mtable td.neg{color:var(--red)}
+  .mtable tr.cur td{background:var(--gold-l)}
+
+  /* ---------- stock ---------- */
+  .stockrow{
+    display:grid;grid-template-columns:22px 1fr auto 74px;gap:8px;align-items:center;
+    padding:6px 4px;border-bottom:1.5px dashed var(--line);
+  }
+  .stockrow:last-child{border-bottom:none}
+  .stockrow .si{font-size:16px;text-align:center}
+  .stockrow .sn b{display:block;font-size:13px;font-weight:900;line-height:1.3}
+  .stockrow .sn span{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+  .stockrow .sq{font-size:17px;font-weight:900;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .stockrow .sq small{font-size:10.5px;font-weight:800;color:var(--muted);margin-left:2px}
+  .stockrow .sb{font-size:11px;font-weight:900;border-radius:999px;padding:1px 8px;text-align:center;white-space:nowrap;border:1.5px solid var(--ink)}
+  .sb.ok{background:var(--green-l);color:var(--green)}
+  .sb.low{background:var(--gold-l);color:var(--gold);border-color:var(--gold)}
+  .sb.zero{background:var(--red-l);color:var(--red);border-color:var(--red)}
+  .stockfoot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding-top:8px;border-top:2px solid var(--ink);font-size:12.5px;font-weight:800;color:var(--muted)}
+  .stockfoot b{font-size:16px;font-weight:900;color:var(--ink)}
+
+  /* ---------- debts ---------- */
+  .debtrow{
+    display:flex;align-items:center;gap:9px;padding:7px 4px;border-bottom:1.5px dashed var(--line);
+  }
+  .debtrow:last-child{border-bottom:none}
+  .debtrow .da{
+    width:36px;height:36px;border-radius:50%;background:var(--red-l);border:2px solid var(--red);color:var(--red);
+    display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex:0 0 auto;
+  }
+  .debtrow.paid .da{background:var(--green-l);border-color:var(--green);color:var(--green)}
+  .debtrow .dn{flex:1;min-width:0}
+  .debtrow .dn b{display:block;font-size:13.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .debtrow .dn span{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+  .debtrow .dv{font-size:16px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .debtrow.paid .dv{color:var(--green);text-decoration:line-through;text-decoration-thickness:1.5px}
+  .debtsum{display:flex;gap:16px;margin-top:9px;padding-top:8px;border-top:2px solid var(--ink);font-size:12px;font-weight:800;color:var(--muted);flex-wrap:wrap}
+  .debtsum b{font-size:15px;font-weight:900;color:var(--red);margin-left:4px}
+  .debtsum .g b{color:var(--green)}
+  .emptyline{font-size:12.5px;font-weight:800;color:var(--muted);text-align:center;padding:14px 6px}
+
+  /* ---------- ledger table ---------- */
+  .ledgerwrap{max-height:330px;overflow:auto;border:2px solid var(--line);border-radius:8px;background:#FFFDF6}
+  .ltable{width:100%;border-collapse:collapse;font-size:12.5px}
+  .ltable th{
+    position:sticky;top:0;background:var(--paper2);font-size:11px;font-weight:900;color:var(--muted);
+    text-align:left;padding:6px 8px;border-bottom:2px solid var(--ink);white-space:nowrap;z-index:1;
+  }
+  .ltable td{padding:5px 8px;border-bottom:1.5px dashed var(--line);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ltable tr:last-child td{border-bottom:none}
+  .ltable td.r{text-align:right}
+  .ltable td.goods{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+  .ltable td.note{max-width:170px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+  .tbadge{display:inline-block;font-size:10.5px;font-weight:900;border-radius:4px;padding:1px 6px;border:1.5px solid var(--ink);white-space:nowrap}
+  .tbadge.out{background:var(--green);color:#FFF6E8;border-color:var(--green)}
+  .tbadge.in{background:var(--navy);color:#FFF6E8;border-color:var(--navy)}
+  .tbadge.init{background:var(--paper2);color:var(--muted);border-color:var(--line)}
+  .creditflag{display:inline-block;font-size:10px;font-weight:900;color:var(--red);border:1.5px solid var(--red);border-radius:4px;padding:0 4px;margin-left:4px}
+  .delbtn{
+    font-family:inherit;cursor:pointer;font-size:11px;font-weight:900;border:1.5px solid var(--line);background:#fff;color:var(--red);
+    border-radius:5px;padding:1px 7px;
+  }
+  .delbtn:hover{border-color:var(--red);background:var(--red-l)}
+  .ledgerfoot{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:9px;font-size:11.5px;font-weight:800;color:var(--muted)}
+  .ledgerfoot b{color:var(--ink);font-weight:900}
+
+  footer{
+    text-align:center;font-size:13px;font-weight:800;color:#5E4B37;
+    margin-top:24px;padding:16px 0 6px;border-top:3px double var(--ink);
+  }
+  footer b{color:var(--ink)}
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,30px);
+    background:var(--ink);color:#FFE9C2;font-weight:900;font-size:14px;
+    padding:11px 22px;border-radius:8px;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:99;max-width:90vw;text-align:center;
+    box-shadow:3px 3px 0 rgba(0,0,0,.3);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width: 980px){
+    .stage{grid-template-columns:1fr}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .fgrid{grid-template-columns:1fr 1fr}
+    .hero{flex-direction:column;align-items:flex-start}
+    .hero-r{align-self:flex-end}
+    h1{font-size:29px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-l">
+      <div class="kicker">SHOP LEDGER · 豆有绝活</div>
+      <h1>进销存<span>小账本</span></h1>
+      <p class="sub">四个格子记清一家小店的日常：<b>进货</b>、<b>卖出</b>、<b>库存</b>、<b>欠款</b>。记一笔就自动更新库存和利润，月末不用翻计算器。本页由 <b>豆包工作</b> 制作。</p>
+    </div>
+    <div class="hero-r">
+      <div class="seal">豆有<br>绝活</div>
+      <div class="hero-btns">
+        <button id="btnDemo" class="btn btn-red">填充示例数据</button>
+        <button id="btnReset" class="btn">恢复默认</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KPI -->
+  <section class="kpis" id="kpis"></section>
+
+  <main class="stage">
+    <!-- 左：记一笔 + 月度利润 -->
+    <div class="leftcol">
+      <section class="card">
+        <div class="sec-title"><span class="no">①</span>记一笔<span class="pill" id="formPill">—</span></div>
+        <p class="sec-sub">选类型、选商品、填数量，单价会自动带出参考价，也可以改成实际成交价</p>
+        <div class="typetabs" id="typeTabs">
+          <button class="ttab out on" data-type="out">销售 · 卖出</button>
+          <button class="ttab in" data-type="in">进货 · 买入</button>
+        </div>
+        <div class="fgrid">
+          <div class="fld"><label for="selGoods">商品</label><select id="selGoods"></select></div>
+          <div class="fld"><label for="inQty">数量</label><input id="inQty" type="number" min="1" max="999" step="1" value="1"></div>
+          <div class="fld"><label for="inPrice">单价 ¥</label><input id="inPrice" type="number" min="0" max="99999" step="0.1" value="28"></div>
+          <div class="fld"><label for="inDate">日期</label><input id="inDate" type="date"></div>
+        </div>
+        <div class="creditrow" id="creditRow">
+          <label><input id="inCredit" type="checkbox"> 这笔赊账（记入应收欠款）</label>
+          <div class="fld" style="flex:1"><input id="inCustomer" type="text" maxlength="12" placeholder="客户姓名，例如：王姐（散客可不填）"></div>
+        </div>
+        <div class="fsubmit">
+          <div class="fcalc" id="formCalc">—</div>
+          <button class="btn btn-green btn-sm" id="btnSave">记一笔</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="sec-title"><span class="no">④</span>月度利润统计<span class="pill" id="profitPill">—</span></div>
+        <p class="sec-sub">销售额 − 销售成本 = 毛利（赊账也算进当月销售，收没收回来看右边「应收欠款」）</p>
+        <div class="profitrow" id="profitRow"></div>
+        <div class="chartbox"><svg id="chart" viewBox="0 0 520 210" xmlns="http://www.w3.org/2000/svg"></svg></div>
+        <table class="mtable" id="mTable"></table>
+      </section>
+    </div>
+
+    <!-- 右：库存 + 应收 + 流水 -->
+    <div class="rightcol">
+      <section class="card">
+        <div class="sec-title"><span class="no">②</span>库存自动更新<span class="pill" id="stockPill">—</span></div>
+        <p class="sec-sub">期初 + 进货 − 销售，实时算出来；低于 5 件标黄，卖光了标红</p>
+        <div id="stockList"></div>
+        <div class="stockfoot"><span>库存成本合计（按进价）</span><b id="stockCost">¥0</b></div>
+      </section>
+
+      <section class="card">
+        <div class="sec-title"><span class="no">③</span>应收欠款<span class="pill" id="debtPill">—</span></div>
+        <p class="sec-sub">赊出去的账记在这里，收到钱点「已收」，不用靠脑子记谁还欠多少</p>
+        <div id="debtList"></div>
+        <div class="debtsum" id="debtSum"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 流水 -->
+  <section class="card" style="margin-bottom:18px">
+    <div class="sec-title"><span class="no">⑤</span>进出流水<span class="pill" id="ledgerPill">—</span></div>
+    <p class="sec-sub">最新记录排最上面；记错了点「删」，库存和利润会自动重算回来</p>
+    <div class="ledgerwrap"><table class="ltable" id="ledgerTable"></table></div>
+    <div class="ledgerfoot" id="ledgerFoot"></div>
+  </section>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "shop_ledger_v1";
+
+  var GOODS = [
+    { id:"g1", icon:"💧", name:"矿泉水(箱)", unit:"箱", cost:18,   price:28 },
+    { id:"g2", icon:"🍞", name:"吐司面包",   unit:"袋", cost:6.5,  price:12 },
+    { id:"g3", icon:"🥛", name:"鲜牛奶(1L)", unit:"盒", cost:7.5,  price:13.5 },
+    { id:"g4", icon:"☕", name:"咖啡豆(500g)", unit:"袋", cost:38, price:68 },
+    { id:"g5", icon:"🧻", name:"抽纸(提)",   unit:"提", cost:11,   price:19.9 },
+    { id:"g6", icon:"🥚", name:"鸡蛋(30枚)", unit:"盘", cost:22,   price:32 },
+    { id:"g7", icon:"🥤", name:"可乐(瓶)",   unit:"瓶", cost:2.6,  price:4.5 },
+    { id:"g8", icon:"🍟", name:"薯片(桶)",   unit:"桶", cost:5,    price:9.9 }
+  ];
+
+  var S = { records:[], debts:[] };
+  var formType = "out";
+  var toastTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function money(n){
+    var v = Math.round((Number(n) || 0) * 100) / 100;
+    var s = (Math.abs(v - Math.round(v)) < 0.005) ? String(Math.round(Math.abs(v))) : Math.abs(v).toFixed(2).replace(/0$/, "");
+    var parts = s.split(".");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (v < 0 ? "-¥" : "¥") + parts.join(".");
+  }
+  function fmtNum(n){
+    var v = Math.round((Number(n) || 0) * 100) / 100;
+    var s = (Math.abs(v - Math.round(v)) < 0.005) ? String(Math.round(v)) : v.toFixed(2).replace(/0$/, "");
+    var parts = s.split(".");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return parts.join(".");
+  }
+  function pad(n){ return n < 10 ? "0" + n : "" + n; }
+  function fmtDate(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function relDate(monthOffset, day){
+    var n = new Date();
+    var d = new Date(n.getFullYear(), n.getMonth() + monthOffset, 1);
+    var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    var dd = Math.min(day, last);
+    if(monthOffset === 0) dd = Math.min(dd, n.getDate());
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(dd);
+  }
+  function monthKey(dateStr){ return String(dateStr || "").slice(0, 7); }
+  function gOf(id){
+    for(var i = 0; i < GOODS.length; i++){ if(GOODS[i].id === id) return GOODS[i]; }
+    return GOODS[0];
+  }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "toast show";
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.className = "toast"; }, 2600);
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ /* 本地存储不可用时仅在内存中运行 */ }
+  }
+
+  /* ---------- 示例数据 ---------- */
+  function buildSample(){
+    var recs = [], id = 1;
+    function add(date, type, gid, qty, price, extra){
+      var r = { id:"r" + (id++), date:date, type:type, gid:gid, qty:qty, price:price, customer:"", credit:false };
+      if(extra){ for(var k in extra){ r[k] = extra[k]; } }
+      recs.push(r);
+      return r;
+    }
+    // 期初库存（上个月 1 号）
+    add(relDate(-1, 1), "init", "g1", 60, 18);
+    add(relDate(-1, 1), "init", "g2", 40, 6.5);
+    add(relDate(-1, 1), "init", "g3", 36, 7.5);
+    add(relDate(-1, 1), "init", "g4", 24, 38);
+    add(relDate(-1, 1), "init", "g5", 60, 11);
+    add(relDate(-1, 1), "init", "g6", 30, 22);
+    add(relDate(-1, 1), "init", "g7", 120, 2.6);
+    add(relDate(-1, 1), "init", "g8", 72, 5);
+    // 上月进货
+    add(relDate(-1, 6), "in", "g1", 40, 18);
+    add(relDate(-1, 9), "in", "g2", 30, 6.5);
+    add(relDate(-1, 12), "in", "g4", 12, 38);
+    // 上月销售
+    add(relDate(-1, 8), "out", "g1", 32, 28);
+    add(relDate(-1, 10), "out", "g2", 38, 12);
+    add(relDate(-1, 14), "out", "g3", 30, 13.5);
+    add(relDate(-1, 18), "out", "g4", 14, 68);
+    add(relDate(-1, 22), "out", "g5", 26, 19.9);
+    add(relDate(-1, 25), "out", "g7", 80, 4.5);
+    var oldDebt = add(relDate(-1, 26), "out", "g8", 30, 9.9, { customer:"林姐", credit:true });
+    // 本月进货
+    add(relDate(0, 2), "in", "g2", 30, 6.5);
+    add(relDate(0, 3), "in", "g3", 40, 7.5);
+    add(relDate(0, 4), "in", "g7", 96, 2.6);
+    // 本月销售
+    add(relDate(0, 3), "out", "g1", 28, 28);
+    add(relDate(0, 4), "out", "g2", 32, 12);
+    add(relDate(0, 6), "out", "g3", 34, 13.5);
+    var debt1 = add(relDate(0, 8), "out", "g4", 12, 68, { customer:"王姐", credit:true });
+    add(relDate(0, 10), "out", "g5", 24, 19.9);
+    var debt2 = add(relDate(0, 12), "out", "g6", 14, 32, { customer:"老周", credit:true });
+    add(relDate(0, 14), "out", "g7", 70, 4.5);
+    add(relDate(0, 15), "out", "g8", 36, 9.9);
+    var debt3 = add(relDate(0, 17), "out", "g1", 22, 28, { customer:"林姐", credit:true });
+
+    var debts = [
+      { id:"d1", rid:oldDebt.id, customer:"林姐", amount: Math.round(30 * 9.9 * 100) / 100, date:oldDebt.date, paid:true },
+      { id:"d2", rid:debt1.id, customer:"王姐", amount: 12 * 68, date:debt1.date, paid:false },
+      { id:"d3", rid:debt2.id, customer:"老周", amount: 14 * 32, date:debt2.date, paid:false },
+      { id:"d4", rid:debt3.id, customer:"林姐", amount: 22 * 28, date:debt3.date, paid:false }
+    ];
+    return { records:recs, debts:debts };
+  }
+
+  function sanitize(o){
+    if(!o || typeof o !== "object" || !Array.isArray(o.records)) return null;
+    var validG = {};
+    GOODS.forEach(function(g){ validG[g.id] = true; });
+    var recs = [];
+    o.records.forEach(function(r, i){
+      if(!r || typeof r !== "object") return;
+      if(!validG[r.gid]) return;
+      if(r.type !== "init" && r.type !== "in" && r.type !== "out") return;
+      var qty = Math.round(Number(r.qty));
+      var price = Number(r.price);
+      if(!isFinite(qty) || qty <= 0) return;
+      if(!isFinite(price) || price < 0) price = 0;
+      recs.push({
+        id: String(r.id || ("r" + Date.now() + i)),
+        date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || "") ? r.date : relDate(0, 1),
+        type: r.type, gid: r.gid, qty: Math.min(qty, 99999), price: price,
+        customer: String(r.customer || "").slice(0, 12),
+        credit: !!r.credit
+      });
+    });
+    var debts = [];
+    if(Array.isArray(o.debts)){
+      o.debts.forEach(function(d, i){
+        if(!d || typeof d !== "object") return;
+        var amt = Number(d.amount);
+        if(!isFinite(amt) || amt <= 0) return;
+        debts.push({
+          id: String(d.id || ("d" + Date.now() + i)),
+          rid: String(d.rid || ""),
+          customer: String(d.customer || "老顾客").slice(0, 12),
+          amount: Math.round(amt * 100) / 100,
+          date: /^\d{4}-\d{2}-\d{2}$/.test(d.date || "") ? d.date : relDate(0, 1),
+          paid: !!d.paid
+        });
+      });
+    }
+    return { records:recs, debts:debts };
+  }
+  function load(){
+    var raw = null, o = null;
+    try{ raw = localStorage.getItem(KEY); }catch(e){ raw = null; }
+    try{ o = raw ? JSON.parse(raw) : null; }catch(e){ o = null; }
+    var s = sanitize(o);
+    if(s && s.records.length){
+      S = s;
+    }else{
+      S = buildSample();
+      save();
+    }
+  }
+
+  /* ---------- 计算 ---------- */
+  function stockMap(){
+    var st = {};
+    GOODS.forEach(function(g){ st[g.id] = 0; });
+    S.records.forEach(function(r){
+      if(r.type === "init" || r.type === "in") st[r.gid] += r.qty;
+      else if(r.type === "out") st[r.gid] -= r.qty;
+    });
+    return st;
+  }
+  function totals(){
+    var stock = stockMap();
+    var costValue = 0;
+    GOODS.forEach(function(g){ costValue += stock[g.id] * g.cost; });
+    var month = monthKey(fmtDate(new Date()));
+    var mSales = 0, mCost = 0, mIn = 0;
+    S.records.forEach(function(r){
+      if(monthKey(r.date) !== month) return;
+      if(r.type === "out"){
+        mSales += r.qty * r.price;
+        mCost += r.qty * gOf(r.gid).cost;
+      }else if(r.type === "in"){
+        mIn += r.qty * r.price;
+      }
+    });
+    var unpaid = 0, paid = 0;
+    S.debts.forEach(function(d){ if(d.paid) paid += d.amount; else unpaid += d.amount; });
+    return {
+      stock:stock, costValue:costValue, month:month,
+      mSales:mSales, mCost:mCost, mProfit:mSales - mCost, mIn:mIn,
+      mRate: mSales > 0 ? (mSales - mCost) / mSales * 100 : 0,
+      unpaid:unpaid, paid:paid
+    };
+  }
+  function monthlyStats(){
+    var map = {};
+    S.records.forEach(function(r){
+      if(r.type !== "out" && r.type !== "in") return;
+      var mk = monthKey(r.date);
+      if(!map[mk]) map[mk] = { month:mk, sales:0, cost:0, profit:0, buyIn:0 };
+      if(r.type === "out"){
+        map[mk].sales += r.qty * r.price;
+        map[mk].cost += r.qty * gOf(r.gid).cost;
+      }else{
+        map[mk].buyIn += r.qty * r.price;
+      }
+    });
+    var arr = [];
+    Object.keys(map).forEach(function(k){
+      map[k].profit = map[k].sales - map[k].cost;
+      arr.push(map[k]);
+    });
+    arr.sort(function(a, b){ return a.month < b.month ? 1 : (a.month > b.month ? -1 : 0); });
+    return arr;
+  }
+
+  /* ---------- 渲染：KPI ---------- */
+  function renderKpis(){
+    var t = totals();
+    var items = [
+      { l:"本月销售额", v:money(t.mSales), s:"记账月份 " + t.month, c:"var(--green)" },
+      { l:"本月毛利", v:money(t.mProfit), s:"毛利率 " + t.mRate.toFixed(1) + "% · 成本 " + money(t.mCost), c:"var(--red)" },
+      { l:"库存成本", v:money(t.costValue), s:"按进价算，共 " + GOODS.length + " 种商品", c:"var(--navy)" },
+      { l:"应收欠款", v:money(t.unpaid), s:"已收回 " + money(t.paid), c:"var(--gold)" }
+    ];
+    var h = "";
+    items.forEach(function(it){
+      h += '<div class="kpi" style="--kc:' + it.c + '"><div class="kl">' + it.l + '</div><div class="kv">' + it.v + '</div><div class="ks">' + esc(it.s) + '</div></div>';
+    });
+    $("kpis").innerHTML = h;
+  }
+
+  /* ---------- 渲染：表单 ---------- */
+  function fillGoodsSelect(keep){
+    var cur = keep ? $("selGoods").value : "g1";
+    var st = stockMap();
+    var h = "";
+    GOODS.forEach(function(g){
+      h += '<option value="' + g.id + '">' + g.icon + ' ' + g.name + '（库存 ' + st[g.id] + ' ' + g.unit + '）</option>';
+    });
+    $("selGoods").innerHTML = h;
+    if(cur && gOf(cur).id === cur) $("selGoods").value = cur;
+  }
+  function setDefaultPrice(){
+    var g = gOf($("selGoods").value);
+    $("inPrice").value = formType === "out" ? g.price : g.cost;
+    updateFormCalc();
+  }
+  function updateFormCalc(){
+    var g = gOf($("selGoods").value);
+    var qty = Math.max(0, Number($("inQty").value) || 0);
+    var price = Math.max(0, Number($("inPrice").value) || 0);
+    var amount = qty * price;
+    var calc = $("formCalc");
+    if(formType === "out"){
+      var profit = qty * (price - g.cost);
+      var st = stockMap()[g.id];
+      calc.innerHTML = '预计收入 <b>' + money(amount) + '</b> · 成本 ' + money(qty * g.cost) + ' · 毛利 <b>' + money(profit) + '</b> · 库存现有 ' + st + ' ' + g.unit;
+    }else{
+      calc.innerHTML = '预计进货支出 <b>' + money(amount) + '</b>，记完库存 +' + qty + ' ' + g.unit;
+    }
+    $("creditRow").className = "creditrow" + (formType === "out" ? "" : " hide");
+  }
+  function syncFormUI(){
+    var tabs = $("typeTabs").children;
+    for(var i = 0; i < tabs.length; i++){
+      var isOut = tabs[i].getAttribute("data-type") === "out";
+      tabs[i].className = "ttab " + (tabs[i].getAttribute("data-type")) + ((formType === "out") === isOut ? " on" : "");
+    }
+    $("formPill").textContent = formType === "out" ? "销售：库存自动 −数量" : "进货：库存自动 +数量";
+    $("btnSave").textContent = formType === "out" ? "记一笔销售" : "记一笔进货";
+    $("btnSave").className = "btn btn-sm " + (formType === "out" ? "btn-green" : "");
+  }
+
+  /* ---------- 渲染：库存 ---------- */
+  function renderStock(){
+    var st = stockMap();
+    var h = "";
+    GOODS.forEach(function(g){
+      var q = st[g.id];
+      var cls = q <= 0 ? "zero" : (q < 5 ? "low" : "ok");
+      var label = q <= 0 ? "缺货" : (q < 5 ? "偏低" : "正常");
+      h += '<div class="stockrow"><span class="si">' + g.icon + '</span>';
+      h += '<span class="sn"><b>' + g.name + '</b><span>进价 ' + money(g.cost) + ' · 售价 ' + money(g.price) + ' / ' + g.unit + '</span></span>';
+      h += '<span class="sq">' + q + '<small>' + g.unit + '</small></span>';
+      h += '<span class="sb ' + cls + '">' + label + '</span></div>';
+    });
+    $("stockList").innerHTML = h;
+    var t = totals();
+    $("stockCost").textContent = money(t.costValue);
+    var lowN = 0;
+    GOODS.forEach(function(g){ if(st[g.id] < 5) lowN++; });
+    $("stockPill").textContent = lowN > 0 ? ("共 " + GOODS.length + " 种 · " + lowN + " 种低于 5 件") : ("共 " + GOODS.length + " 种 · 库存充足");
+  }
+
+  /* ---------- 渲染：欠款 ---------- */
+  function renderDebts(){
+    var t = totals();
+    var list = S.debts.slice().sort(function(a, b){
+      if(a.paid !== b.paid) return a.paid ? 1 : -1;
+      return a.date < b.date ? 1 : -1;
+    });
+    var h = "";
+    if(list.length === 0){
+      h = '<div class="emptyline">还没有赊账记录。卖东西时勾上「这笔赊账」并填客户名字，就会出现在这里。</div>';
+    }else{
+      list.forEach(function(d){
+        h += '<div class="debtrow' + (d.paid ? ' paid' : '') + '">';
+        h += '<span class="da">' + (d.paid ? '✓' : '欠') + '</span>';
+        h += '<span class="dn"><b>' + esc(d.customer) + '</b><span>' + esc(d.date) + (d.paid ? ' · 已收款' : ' · 待收') + '</span></span>';
+        h += '<span class="dv">' + money(d.amount) + '</span>';
+        if(!d.paid) h += '<button class="btn btn-sm" data-paid="' + esc(d.id) + '">已收</button>';
+        h += '</div>';
+      });
+    }
+    $("debtList").innerHTML = h;
+    $("debtSum").innerHTML = '<span>待收 <b>' + money(t.unpaid) + '</b></span><span class="g">已收 <b>' + money(t.paid) + '</b></span><span>共 ' + S.debts.length + ' 笔 · 未收 ' + S.debts.filter(function(d){ return !d.paid; }).length + ' 笔</span>';
+    $("debtPill").textContent = "待收 " + money(t.unpaid);
+  }
+
+  /* ---------- 渲染：月度利润 ---------- */
+  function renderProfit(){
+    var stats = monthlyStats();
+    var cur = monthKey(fmtDate(new Date()));
+    var profitRow = $("profitRow");
+    if(stats.length === 0){
+      profitRow.innerHTML = '<div class="pm">还没有销售和进货记录，记一笔之后这里会出现图表。</div>';
+      $("chart").innerHTML = "";
+      $("mTable").innerHTML = "";
+      $("profitPill").textContent = "暂无数据";
+      return;
+    }
+    var curStat = null, prevStat = null;
+    stats.forEach(function(s){
+      if(s.month === cur) curStat = s;
+      if(prevStat === null && s.month < cur) prevStat = s;
+    });
+    // 如果本月还没有记录，取最近有记录的月份做趋势对比
+    var latest = curStat || stats[0];
+    var prevOfLatest = null;
+    stats.forEach(function(s){ if(s.month < latest.month && prevOfLatest === null) prevOfLatest = s; });
+    var mom = "";
+    if(prevOfLatest && prevOfLatest.sales > 0){
+      var rate = (latest.sales - prevOfLatest.sales) / prevOfLatest.sales * 100;
+      mom = '<div class="pm">较上月销售额<b style="color:' + (rate >= 0 ? "var(--green)" : "var(--red)") + '">' + (rate >= 0 ? "+" : "") + rate.toFixed(1) + '%</b>' + latest.month + ' vs ' + prevOfLatest.month + '</div>';
+    }
+    profitRow.innerHTML =
+      '<div class="pm">最新月份<b>' + latest.month + '</b></div>' +
+      '<div class="pm">销售额<b>' + money(latest.sales) + '</b></div>' +
+      '<div class="pm">毛利<b style="color:var(--green)">' + money(latest.profit) + '</b>（' + (latest.sales > 0 ? (latest.profit / latest.sales * 100).toFixed(1) : "0.0") + '%）</b></div>' +
+      '<div class="pm">进货支出<b style="color:var(--navy)">' + money(latest.buyIn) + '</b></div>' + mom;
+    $("profitPill").textContent = "最近 " + Math.min(stats.length, 4) + " 个月";
+
+    // 柱状图（最多 4 个月，从旧到新）
+    var show = stats.slice(0, 4).reverse();
+    var W = 520, H = 210, left = 44, right = 14, top = 20, bottom = 34;
+    var plotW = W - left - right, plotH = H - top - bottom;
+    var maxV = 0;
+    show.forEach(function(s){ if(s.sales > maxV) maxV = s.sales; if(s.profit > maxV) maxV = s.profit; });
+    if(maxV <= 0) maxV = 100;
+    maxV = Math.ceil(maxV / 500) * 500 || 500;
+    var svg = "";
+    // 网格与刻度
+    for(var k = 0; k <= 4; k++){
+      var val = maxV * k / 4;
+      var y = top + plotH - plotH * (k / 4);
+      svg += '<line x1="' + left + '" y1="' + y.toFixed(1) + '" x2="' + (W - right) + '" y2="' + y.toFixed(1) + '" stroke="#D8C39E" stroke-width="1" stroke-dasharray="4 4"/>';
+      svg += '<text x="' + (left - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="800" fill="#7A6650">' + fmtNum(val) + '</text>';
+    }
+    svg += '<line x1="' + left + '" y1="' + (top + plotH) + '" x2="' + (W - right) + '" y2="' + (top + plotH) + '" stroke="#2B2118" stroke-width="2"/>';
+    var n = show.length, groupW = plotW / n, barW = Math.min(42, groupW * 0.26);
+    show.forEach(function(s, i){
+      var cx = left + groupW * i + groupW / 2;
+      var hS = Math.max(2, plotH * s.sales / maxV);
+      var hP = Math.max(2, plotH * Math.max(0, s.profit) / maxV);
+      var xS = cx - barW - 3, xP = cx + 3;
+      var yS = top + plotH - hS, yP = top + plotH - hP;
+      svg += '<rect x="' + xS.toFixed(1) + '" y="' + yS.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hS.toFixed(1) + '" fill="#1E5B4F" rx="2"/>';
+      svg += '<text x="' + (xS + barW / 2).toFixed(1) + '" y="' + (yS - 4).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="900" fill="#1E5B4F">' + fmtNum(s.sales) + '</text>';
+      svg += '<rect x="' + xP.toFixed(1) + '" y="' + yP.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hP.toFixed(1) + '" fill="#B23A2C" rx="2"/>';
+      svg += '<text x="' + (xP + barW / 2).toFixed(1) + '" y="' + (yP - 4).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="900" fill="#B23A2C">' + fmtNum(s.profit) + '</text>';
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + (top + plotH + 17) + '" text-anchor="middle" font-size="11.5" font-weight="900" fill="#2B2118">' + s.month + '</text>';
+      if(s.month === cur){
+        svg += '<text x="' + cx.toFixed(1) + '" y="' + (top + plotH + 30) + '" text-anchor="middle" font-size="10" font-weight="900" fill="#B47B22">本月</text>';
+      }
+    });
+    // 图例
+    svg += '<rect x="' + (W - 176) + '" y="4" width="11" height="11" fill="#1E5B4F" rx="2"/><text x="' + (W - 161) + '" y="14" font-size="11" font-weight="900" fill="#2B2118">销售额</text>';
+    svg += '<rect x="' + (W - 104) + '" y="4" width="11" height="11" fill="#B23A2C" rx="2"/><text x="' + (W - 89) + '" y="14" font-size="11" font-weight="900" fill="#2B2118">毛利</text>';
+    $("chart").innerHTML = svg;
+
+    // 月度表格
+    var th = '<tr><th>月份</th><th>销售额</th><th>销售成本</th><th>毛利</th><th>毛利率</th><th>进货支出</th></tr>';
+    var tb = "";
+    stats.slice(0, 4).forEach(function(s){
+      tb += '<tr' + (s.month === cur ? ' class="cur"' : '') + '><td>' + s.month + (s.month === cur ? '（本月）' : '') + '</td><td>' + money(s.sales) + '</td><td>' + money(s.cost) + '</td><td class="' + (s.profit >= 0 ? "pos" : "neg") + '">' + money(s.profit) + '</td><td>' + (s.sales > 0 ? (s.profit / s.sales * 100).toFixed(1) + "%" : "—") + '</td><td>' + money(s.buyIn) + '</td></tr>';
+    });
+    $("mTable").innerHTML = th + tb;
+  }
+
+  /* ---------- 渲染：流水 ---------- */
+  function renderLedger(){
+    var recs = S.records.slice().sort(function(a, b){
+      if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return a.id < b.id ? 1 : -1;
+    });
+    var totalOut = 0, totalIn = 0, totalOutQty = 0, totalInQty = 0;
+    S.records.forEach(function(r){
+      if(r.type === "out"){ totalOut += r.qty * r.price; totalOutQty += r.qty; }
+      if(r.type === "in"){ totalIn += r.qty * r.price; totalInQty += r.qty; }
+    });
+    var h = '<tr><th>日期</th><th>类型</th><th>商品</th><th class="r">数量</th><th class="r">单价</th><th class="r">金额</th><th>备注</th><th></th></tr>';
+    if(recs.length === 0){
+      h += '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:16px">还没有任何记录，点上面「记一笔」开始</td></tr>';
+    }
+    recs.forEach(function(r){
+      var g = gOf(r.gid);
+      var badge = r.type === "out" ? '<span class="tbadge out">销售</span>' : (r.type === "in" ? '<span class="tbadge in">进货</span>' : '<span class="tbadge init">期初</span>');
+      var note = "";
+      if(r.type === "init") note = "期初库存";
+      else if(r.type === "out") note = (r.customer ? esc(r.customer) : "散客") + (r.credit ? '<span class="creditflag">赊</span>' : "");
+      else note = "补货入库";
+      h += '<tr><td>' + esc(r.date) + '</td><td>' + badge + '</td><td class="goods">' + g.icon + ' ' + esc(g.name) + '</td>';
+      h += '<td class="r">' + r.qty + ' ' + g.unit + '</td><td class="r">' + money(r.price) + '</td><td class="r">' + money(r.qty * r.price) + '</td>';
+      h += '<td class="note">' + note + '</td><td><button class="delbtn" data-del="' + esc(r.id) + '">删</button></td></tr>';
+    });
+    $("ledgerTable").innerHTML = h;
+    $("ledgerPill").textContent = "共 " + recs.length + " 条记录";
+    $("ledgerFoot").innerHTML =
+      '<span>累计销售 <b>' + money(totalOut) + '</b>（' + totalOutQty + ' 件）</span>' +
+      '<span>累计进货 <b>' + money(totalIn) + '</b>（' + totalInQty + ' 件）</span>' +
+      '<span>毛利口径：销售额 − 销售数量 × 商品进价</span>';
+  }
+
+  /* ---------- 总渲染 ---------- */
+  function renderAll(){
+    fillGoodsSelect(true);
+    syncFormUI();
+    updateFormCalc();
+    renderKpis();
+    renderStock();
+    renderDebts();
+    renderProfit();
+    renderLedger();
+  }
+
+  /* ---------- 示例 / 重置 ---------- */
+  function demo(){
+    S = buildSample();
+    formType = "out";
+    save();
+    renderAll();
+    setDefaultPrice();
+    $("inQty").value = 1;
+    $("inCredit").checked = false;
+    $("inCustomer").value = "";
+    toast("示例已填好：8 种商品 · 30 条进出流水 · 本月销售 ¥4,656 / 毛利 ¥1,903 · 应收待收 ¥1,880");
+  }
+  function resetAll(){
+    S = buildSample();
+    formType = "out";
+    save();
+    renderAll();
+    setDefaultPrice();
+    toast("已恢复默认账本：上月 + 本月示例流水，库存、欠款和利润全部按示例重算");
+  }
+
+  /* ---------- 事件 ---------- */
+  function addRecord(){
+    var g = gOf($("selGoods").value);
+    var qty = Math.round(Number($("inQty").value));
+    var price = Number($("inPrice").value);
+    var date = $("inDate").value || fmtDate(new Date());
+    if(!isFinite(qty) || qty <= 0){ toast("数量要填大于 0 的整数"); $("inQty").focus(); return; }
+    if(!isFinite(price) || price < 0){ toast("单价不能是负数"); $("inPrice").focus(); return; }
+    price = Math.round(price * 100) / 100;
+    var st = stockMap();
+    if(formType === "out" && qty > st[g.id]){
+      toast("库存不够：仓库里只有 " + st[g.id] + " " + g.unit + "「" + g.name + "」，先记一笔进货或改小数量");
+      return;
+    }
+    var credit = formType === "out" && $("inCredit").checked;
+    var customer = ($("inCustomer").value || "").trim().slice(0, 12);
+    if(credit && !customer){ toast("赊账要填客户姓名，方便之后对账收款"); $("inCustomer").focus(); return; }
+    if(formType === "out" && !customer) customer = "散客";
+    var rec = {
+      id: "r" + Date.now() + Math.floor(Math.random() * 1000),
+      date: date, type: formType, gid: g.id, qty: qty, price: price,
+      customer: formType === "out" ? customer : "",
+      credit: credit
+    };
+    S.records.push(rec);
+    if(credit){
+      S.debts.push({
+        id: "d" + Date.now() + Math.floor(Math.random() * 1000),
+        rid: rec.id, customer: customer, amount: Math.round(qty * price * 100) / 100, date: date, paid: false
+      });
+    }
+    save();
+    renderAll();
+    var newStock = stockMap()[g.id];
+    if(formType === "out"){
+      toast("已记销售：" + g.name + " ×" + qty + " = " + money(qty * price) + (credit ? "（赊账记入应收）" : "") + " · 库存剩 " + newStock + " " + g.unit);
+    }else{
+      toast("已记进货：" + g.name + " ×" + qty + " = " + money(qty * price) + " · 库存变为 " + newStock + " " + g.unit);
+    }
+  }
+  function delRecord(id){
+    var target = null;
+    S.records.forEach(function(r){ if(r.id === id) target = r; });
+    if(!target) return;
+    S.records = S.records.filter(function(r){ return r.id !== id; });
+    var removedDebt = 0;
+    S.debts = S.debts.filter(function(d){
+      if(d.rid === id && !d.paid){ removedDebt++; return false; }
+      return true;
+    });
+    save();
+    renderAll();
+    var g = gOf(target.gid);
+    toast("已删除一条" + (target.type === "out" ? "销售" : "进货") + "记录（" + g.name + " ×" + target.qty + "）" + (removedDebt ? "，对应未收欠款一并撤掉" : "") + "，库存和利润已重算");
+  }
+
+  function bind(){
+    $("btnDemo").onclick = demo;
+    $("btnReset").onclick = resetAll;
+
+    // 默认日期
+    $("inDate").value = fmtDate(new Date());
+    $("inDate").max = fmtDate(new Date());
+
+    $("typeTabs").onclick = function(e){
+      var t = e.target;
+      var btn = t && t.closest ? t.closest("[data-type]") : null;
+      if(!btn) return;
+      formType = btn.getAttribute("data-type");
+      syncFormUI();
+      setDefaultPrice();
+    };
+    $("selGoods").onchange = setDefaultPrice;
+    $("inQty").addEventListener("input", updateFormCalc);
+    $("inPrice").addEventListener("input", updateFormCalc);
+    $("btnSave").onclick = addRecord;
+
+    $("debtList").onclick = function(e){
+      var t = e.target;
+      var btn = t && t.closest ? t.closest("[data-paid]") : null;
+      if(!btn) return;
+      var id = btn.getAttribute("data-paid");
+      var hit = null;
+      S.debts.forEach(function(d){ if(d.id === id && !d.paid) hit = d; });
+      if(!hit) return;
+      hit.paid = true;
+      save();
+      renderAll();
+      toast("已收：" + hit.customer + " 还的 " + money(hit.amount) + "，从待收里划掉啦");
+    };
+
+    $("ledgerTable").onclick = function(e){
+      var t = e.target;
+      var btn = t && t.closest ? t.closest("[data-del]") : null;
+      if(!btn) return;
+      delRecord(btn.getAttribute("data-del"));
+    };
+  }
+
+  function init(){
+    load();
+    renderAll();
+    setDefaultPrice();
+    bind();
+  }
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  }else{
+    init();
+  }
+})();
+</script>
+</body>
+</html>
