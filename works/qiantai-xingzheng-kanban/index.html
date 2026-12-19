@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>前台行政每日事务看板 · 豆包工作</title>
+<style>
+:root{
+  --bg:#eef4f3;--card:#ffffff;--card2:#f7fbfa;--ink:#12332d;--muted:#5f7a74;--muted2:#8aa39d;
+  --line:#d7e5e1;--line2:#c3d8d3;
+  --green:#14532d;--green2:#166534;--green3:#15803d;--mint:#d1fae5;--mint2:#ecfdf5;
+  --sky:#0e7490;--sky2:#0891b2;--sky-bg:#e0f2fe;--sky-line:#a5dbe9;
+  --amber:#b45309;--amber-bg:#fef3c7;--red:#b91c1c;--red-bg:#fee2e2;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#edf5f4 0%,#e7f0ee 50%,#e9f2ec 100%);background-attachment:fixed;
+  color:var(--ink);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:1260px;margin:0 auto;padding:20px 18px 44px}
+h1,h2{margin:0}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit}
+
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  background:linear-gradient(120deg,#0f3d33 0%,#12554c 45%,#0e7490 100%);
+  border-radius:22px;padding:24px 26px;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(15,61,51,.22)}
+.hero::before{content:"";position:absolute;right:-50px;top:-80px;width:240px;height:240px;border-radius:50%;background:rgba(103,232,249,.22)}
+.hero::after{content:"";position:absolute;right:150px;bottom:-110px;width:200px;height:200px;border-radius:50%;background:rgba(209,250,229,.16)}
+.hero-l{position:relative;z-index:1;min-width:0;flex:1 1 420px}
+.hero-tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.5px;color:#0f3d33;background:#d1fae5;border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.hero h1{font-size:30px;line-height:1.25;letter-spacing:.5px;font-weight:900;color:#fff}
+.hero-sub{margin:8px 0 0;font-size:15px;color:#cdeee9}
+.hero-btns{position:relative;z-index:1;display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:none;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;background:#e3efec;color:#16463d;line-height:1.4}
+.btn:hover{filter:brightness(.97)}
+.btn.demo{background:#a7f3d0;color:#0f3d33;box-shadow:0 6px 16px rgba(2,44,34,.3);padding:10px 16px}
+.btn.green{background:#14532d;color:#fff}
+.btn.green:hover{background:#166534}
+.btn.ghost{background:#fff;border:1.5px solid var(--line2);color:#1f4f46}
+.btn.ghost:hover{border-color:#0e7490;color:#0e7490}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:8px}
+.btn.xs{padding:3px 8px;font-size:11.5px;border-radius:7px}
+
+/* time bar */
+.bar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;background:#ffffff;border:1px solid var(--line);border-radius:16px;padding:10px 16px;margin-top:14px}
+.bar-t{font-size:14px;font-weight:800;color:#16463d;white-space:nowrap}
+.bar-t b{font-size:20px;color:var(--sky);letter-spacing:.5px}
+.bar-s{font-size:12px;color:var(--muted);flex:1 1 200px;min-width:0}
+.bar-inp{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.bar-inp input{border:1.5px solid var(--line2);border-radius:9px;padding:4px 8px;font-size:13px;background:#f7fbfa;color:var(--ink);outline:none;font-weight:700}
+.bar-inp input:focus{border-color:var(--sky)}
+
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 15px;min-width:0;position:relative;overflow:hidden;box-shadow:0 4px 14px rgba(18,51,45,.05)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sky2)}
+.kpi.k-g::before{background:#15803d}
+.kpi.k-d::before{background:#0f3d33}
+.kpi.k-a::before{background:#d97706}
+.kpi .kl{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.3px}
+.kpi .kv{font-size:23px;font-weight:900;line-height:1.3;color:#0f3d33;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.k-g .kv{color:#166534}
+.kpi.k-d .kv{color:#0e7490}
+.kpi.k-a .kv{color:#b45309}
+.kpi .ks{font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-width:0;box-shadow:0 6px 18px rgba(18,51,45,.05)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.card-head h2{font-size:16px;font-weight:900;color:#0f3d33}
+.hint{font-size:12px;color:var(--muted);font-weight:600}
+.sub-t{font-size:12px;font-weight:800;color:var(--sky);margin:12px 0 6px;letter-spacing:.3px}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:700;min-width:0}
+.fld input,.fld select{border:1.5px solid var(--line2);border-radius:9px;padding:7px 9px;font-size:13.5px;background:#f8fbfa;color:var(--ink);outline:none;width:100%;min-width:0;font-weight:600}
+.fld input:focus,.fld select:focus{border-color:#0e7490;box-shadow:0 0 0 3px rgba(14,116,144,.14)}
+.fld-wide{grid-column:span 2}
+.add-row{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+.empty{font-size:13px;color:var(--muted);background:var(--card2);border:1px dashed var(--line2);border-radius:12px;padding:13px;text-align:center}
+
+/* rooms */
+.rb-head{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;margin-bottom:2px}
+.rb-hours{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted2);font-weight:700;padding:0 1px}
+.room-row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:center;padding:5px 0}
+.room-name{font-size:13px;font-weight:900;color:#0f3d33;line-height:1.3}
+.room-cap{font-size:11px;color:var(--muted);font-weight:600}
+.room-st{font-weight:800;border-radius:6px;padding:0 5px}
+.st-live{background:var(--sky);color:#fff}
+.st-idle{background:var(--mint);color:#166534}
+.st-off{background:#e7ecea;color:#7b8d89}
+.room-track{position:relative;height:34px;border:1px solid var(--line);border-radius:9px;background-color:#f2f8f7;
+  background-image:linear-gradient(90deg,#d9e6e3 1px,transparent 1px);background-size:calc(100% / 12) 100%}
+.bk{position:absolute;top:3px;bottom:3px;border-radius:6px;padding:0 6px;font-size:10.5px;font-weight:800;line-height:26px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-sizing:border-box}
+.bk-todo{background:#cdeef7;color:#0b5566;border:1px solid #86cfe0}
+.bk-live{background:linear-gradient(90deg,#0e7490,#0f8a8a);color:#fff;box-shadow:0 0 0 2px rgba(14,116,144,.22);z-index:2}
+.bk-done{background:#e3eae8;color:#7f938f;border:1px solid #d3dedb}
+.nowline{position:absolute;top:-3px;bottom:-3px;width:2px;background:#dc2626;z-index:4;border-radius:2px}
+.nowline::before{content:"";position:absolute;left:-3px;top:-2px;width:8px;height:8px;border-radius:50%;background:#dc2626}
+
+.booking-list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.brow{display:flex;align-items:center;gap:9px;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:6px 10px;font-size:13px;min-width:0}
+.brow.br-live{background:#e8f7f9;border-color:#8fd0dd}
+.brow.br-done{opacity:.72}
+.broom{font-size:11.5px;font-weight:800;background:#e0f2fe;color:#0b5566;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.btime{font-weight:800;color:#0f3d33;white-space:nowrap;font-size:12.5px}
+.binfo{flex:1 1 auto;min-width:0;display:flex;gap:6px;align-items:baseline;overflow:hidden}
+.binfo b{font-weight:800;color:#16463d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.binfo em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
+.bst{font-size:11px;font-weight:800;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.bst-live{background:#0e7490;color:#fff}
+.bst-todo{background:#e0f2fe;color:#0b5566}
+.bst-done{background:#e7ecea;color:#7b8d89}
+
+/* rows: visitor */
+.vrow,.prow,.trow{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.vlist,.plist,.tlist{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.vrow.vr-in{border-left:4px solid #0e7490}
+.vrow.vr-out{opacity:.78}
+.vrow.vr-over{border-left-color:#d97706;background:#fffaf0}
+.v-ava{width:32px;height:32px;border-radius:50%;background:#0f3d33;color:#d1fae5;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none;font-size:14px}
+.v-main{flex:1 1 auto;min-width:0}
+.v-name{font-weight:900;color:#0f3d33;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-co{font-weight:600;color:var(--muted);font-size:12px;margin-left:6px}
+.v-reason{font-size:11px;background:#e0f2fe;color:#0b5566;border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:700}
+.v-sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-right{display:flex;align-items:center;gap:6px;flex:none}
+.v-badge{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#0e7490;color:#fff;white-space:nowrap}
+.v-badge.over{background:#fef3c7;color:#92400e;border:1px solid #f5d27a}
+.v-badge.out{background:#e7ecea;color:#6f827e}
+
+/* rows: parcel */
+.p-ico{width:30px;height:30px;border-radius:9px;background:#e0f2fe;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
+.p-main{flex:1 1 auto;min-width:0}
+.p-name{font-weight:900;color:#0f3d33;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-co{font-weight:600;color:var(--muted);font-size:12px;margin-left:6px}
+.p-urg{font-size:11px;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:800}
+.p-sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-right{display:flex;align-items:center;gap:6px;flex:none}
+.p-badge{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#fef3c7;color:#92400e;white-space:nowrap}
+.p-badge.done{background:#e7ecea;color:#6f827e}
+.prow.pr-done{opacity:.74;background:#f4f7f6}
+.prow.pr-urgent{border-left:4px solid #dc2626}
+.prow.pr-done.pr-urgent{border-left-color:#e3eae8}
+
+/* rows: todo */
+.todo-prog{height:9px;border-radius:99px;background:#e6efed;overflow:hidden;margin-bottom:8px}
+.todo-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#15803d,#22c55e)}
+.trow.pr-hi{border-left:4px solid #dc2626}
+.trow.pr-mid{border-left:4px solid #d97706}
+.trow.pr-lo{border-left:4px solid #94a3a0}
+.trow.tr-done{opacity:.72;background:#f4f7f6}
+.tchk{width:24px;height:24px;border-radius:8px;border:2px solid #9fc0b9;background:#fff;color:#fff;font-weight:900;font-size:14px;cursor:pointer;flex:none;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.tchk.on{background:#15803d;border-color:#15803d}
+.t-main{flex:1 1 auto;min-width:0}
+.t-text{font-weight:800;color:#0f3d33;font-size:13.5px;word-break:break-all}
+.tr-done .t-text{text-decoration:line-through;color:#6c817d;font-weight:600}
+.t-sub{font-size:11.5px;color:var(--muted)}
+.tlist .trow>.btn{flex:none}
+
+.exp{width:100%;border:1.5px solid var(--line2);border-radius:12px;background:#f8fbfa;padding:10px;font-size:12px;color:#16463d;line-height:1.65;resize:vertical;outline:none;font-family:ui-monospace,Menlo,Consolas,monospace}
+.exp-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.foot{margin-top:22px;text-align:center;font-size:13px;color:#2c5e55;font-weight:800;line-height:1.8}
+.foot span{font-weight:400;font-size:11.5px;color:#7f9993}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#0f3d33;color:#ecfdf5;padding:9px 18px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;z-index:99;max-width:86vw;text-align:center;box-shadow:0 8px 24px rgba(15,61,51,.3)}
+.toast.show{opacity:1}
+
+@media (max-width:980px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero h1{font-size:24px}
+}
+@media (max-width:640px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rb-head,.room-row{grid-template-columns:84px minmax(0,1fr)}
+  .fld-wide{grid-column:span 1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-l">
+      <div class="hero-tag">豆包工作 · 前台行政 · 每日看板</div>
+      <h1>前台行政每日事务看板</h1>
+      <p class="hero-sub">访客、快递、会议室、待办，一个页面顶住一天。</p>
+    </div>
+    <div class="hero-btns">
+      <button class="btn demo" id="btnDemo" onclick="fillDemo()">✨ 填充示例数据</button>
+      <button class="btn ghost" onclick="resetAll()">清空今日看板</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <span class="bar-t">🕒 当前时间：<b id="barNow">--:--</b></span>
+    <span class="bar-s" id="barNowSub">真实时间</span>
+    <label class="bar-inp">模拟时间 <input type="time" id="nowInp" oninput="onNowInput(this.value)"></label>
+    <button class="btn ghost sm" onclick="useRealNow()">跟随真实时间</button>
+  </div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="main">
+    <div class="col">
+      <!-- 会议室占用 -->
+      <section class="card">
+        <div class="card-head"><h2>🏢 会议室占用</h2><span class="hint" id="roomHint">08:00–20:00 · 红线为当前时间</span></div>
+        <div id="roomBoard"></div>
+        <div class="booking-list" id="bookingList"></div>
+        <div class="add-row">
+          <div class="frow">
+            <label class="fld"><span>会议室</span><select id="bRoom"><option value="A">大会议室 A（12 人）</option><option value="B">小会议室 B（6 人）</option><option value="C">洽谈室 C（4 人）</option></select></label>
+            <label class="fld"><span>开始时间</span><select id="bStart"></select></label>
+            <label class="fld"><span>时长</span><select id="bDur"><option value="30">30 分钟</option><option value="60" selected>1 小时</option><option value="90">1.5 小时</option><option value="120">2 小时</option><option value="180">3 小时</option></select></label>
+            <label class="fld"><span>预订人</span><input id="bWho" type="text" maxlength="10" placeholder="如：王总"></label>
+            <label class="fld"><span>用途</span><input id="bTopic" type="text" maxlength="16" placeholder="如：客户复盘"></label>
+            <button class="btn green" id="btnAddBooking" onclick="addBooking()">＋ 添加预约</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 访客登记 -->
+      <section class="card">
+        <div class="card-head"><h2>🧑‍💼 访客登记</h2><span class="hint" id="visitorStat">在访 0 人 · 今日累计 0 人</span></div>
+        <div class="frow">
+          <label class="fld"><span>访客姓名</span><input id="vName" type="text" maxlength="10" placeholder="如：张伟"></label>
+          <label class="fld"><span>公司 / 单位</span><input id="vCompany" type="text" maxlength="14" placeholder="如：海辰科技"></label>
+          <label class="fld"><span>受访人</span><input id="vHost" type="text" maxlength="10" placeholder="如：王经理"></label>
+          <label class="fld"><span>来访事由</span><select id="vReason"><option>商务洽谈</option><option>面试</option><option>送货</option><option>维修</option><option>参观</option><option>其他</option></select></label>
+          <button class="btn green" id="btnAddVisitor" onclick="addVisitor()">＋ 登记到访</button>
+        </div>
+        <div class="vlist" id="visitorList"></div>
+      </section>
+
+      <!-- 待办清单 -->
+      <section class="card">
+        <div class="card-head"><h2>✅ 今日待办清单</h2><span class="hint" id="todoStat">已完成 0 / 0 项 · 0%</span></div>
+        <div class="todo-prog"><div class="todo-fill" id="todoFill" style="width:0%"></div></div>
+        <div class="frow">
+          <label class="fld fld-wide"><span>新待办事项</span><input id="tdText" type="text" maxlength="30" placeholder="如：打印下午客户拜访的签到表"></label>
+          <label class="fld"><span>优先级</span><select id="tdPri"><option>高</option><option selected>中</option><option>低</option></select></label>
+          <button class="btn green" id="btnAddTodo" onclick="addTodo()">＋ 添加待办</button>
+        </div>
+        <div class="tlist" id="todoList"></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <!-- 快递收发 -->
+      <section class="card">
+        <div class="card-head"><h2>📦 快递收发</h2><span class="hint" id="parcelHint">收件代收 · 寄件代发</span></div>
+        <div class="frow">
+          <label class="fld"><span>类型</span><select id="pType"><option value="in">收件（帮同事代收）</option><option value="out">寄件（帮同事寄出）</option></select></label>
+          <label class="fld"><span>收件人 / 寄件人</span><input id="pWho" type="text" maxlength="10" placeholder="如：李娜"></label>
+          <label class="fld"><span>快递公司</span><select id="pCo"><option>顺丰</option><option>京东</option><option>中通</option><option>圆通</option><option>韵达</option><option>EMS</option><option>其他</option></select></label>
+          <label class="fld"><span>物品 / 备注</span><input id="pItem" type="text" maxlength="16" placeholder="如：文件、生鲜"></label>
+          <button class="btn green" id="btnAddParcel" onclick="addParcel()">＋ 登记快递</button>
+        </div>
+        <div class="sub-t">代收包裹 <span class="hint" id="parcelInStat"></span></div>
+        <div class="plist" id="parcelInList"></div>
+        <div class="sub-t">代寄件 <span class="hint" id="parcelOutStat"></span></div>
+        <div class="plist" id="parcelOutList"></div>
+      </section>
+
+      <!-- 导出交接班记录 -->
+      <section class="card">
+        <div class="card-head"><h2>📤 导出交接班记录</h2><span class="hint">自动保存在本机浏览器</span></div>
+        <textarea id="exportText" class="exp" readonly rows="10"></textarea>
+        <div class="exp-btns">
+          <button class="btn green" onclick="copyExport()">复制文本</button>
+          <button class="btn ghost" onclick="downloadExport()">下载 TXT</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>📋 前台小提醒</h2><span class="hint">每天开工前扫一眼</span></div>
+        <div class="advice" id="tips">
+          <div class="adv-line"><i></i><span>访客到访先登记再放行，离开时记得点「办理离访」，在访超过 30 分钟会变橙色提醒。</span></div>
+          <div class="adv-line"><i></i><span>生鲜、易碎、药品类包裹优先电话通知本人；代收超过 2 天记得再催一次。</span></div>
+          <div class="adv-line"><i></i><span>会议室预订有冲突时系统会拦下来，先和对方协商换时间，再重新添加。</span></div>
+          <div class="adv-line"><i></i><span>交班前导出一次「交接班记录」，未完成的待办和待取快递要口头再核一遍。</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="foot">本页由 豆包工作 制作 · 豆有绝活投稿作品<br><span>所有登记只保存在本机浏览器里，换台电脑看不到；涉及访客个人信息请按公司制度妥善保管。</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'w114_qiantai_xingzheng_kanban_v1';
+const ROOMS = [
+  { id:'A', name:'大会议室 A', short:'A', cap:12 },
+  { id:'B', name:'小会议室 B', short:'B', cap:6 },
+  { id:'C', name:'洽谈室 C', short:'C', cap:4 }
+];
+const DAY_START = 480;   // 08:00
+const DAY_END = 1200;    // 20:00
+const DAY_SPAN = DAY_END - DAY_START;
+const PRI_RANK = { '高':0, '中':1, '低':2 };
+
+function defaultState(){
+  return { simNow:'', visitors:[], parcels:[], bookings:[], todos:[] };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && typeof s === 'object'){
+        const d = defaultState();
+        d.simNow = (typeof s.simNow === 'string' && /^\d{2}:\d{2}$/.test(s.simNow)) ? s.simNow : '';
+        if(Array.isArray(s.visitors)) d.visitors = s.visitors.filter(function(x){ return x && typeof x.id === 'string' && typeof x.name === 'string'; });
+        if(Array.isArray(s.parcels)) d.parcels = s.parcels.filter(function(x){ return x && typeof x.id === 'string' && typeof x.who === 'string'; });
+        if(Array.isArray(s.bookings)) d.bookings = s.bookings.filter(function(x){ return x && typeof x.id === 'string' && typeof x.start === 'number' && typeof x.end === 'number'; });
+        if(Array.isArray(s.todos)) d.todos = s.todos.filter(function(x){ return x && typeof x.id === 'string' && typeof x.text === 'string'; });
+        return d;
+      }
+    }
+  }catch(e){}
+  return defaultState();
+}
+let state = loadState();
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function fmtHM(min){ min = Math.max(0, Math.round(min)); return pad2(Math.floor(min / 60) % 24) + ':' + pad2(min % 60); }
+function parseHM(str){
+  if(typeof str !== 'string') return 0;
+  const m = str.match(/^(\d{1,2}):(\d{2})$/);
+  if(!m) return 0;
+  return (parseInt(m[1], 10) || 0) * 60 + (parseInt(m[2], 10) || 0);
+}
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function newId(prefix){
+  return prefix + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+}
+function isSim(){ return /^\d{2}:\d{2}$/.test(state.simNow || ''); }
+function nowMinutes(){
+  if(isSim()){
+    const p = state.simNow.split(':');
+    return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+  }
+  const d = new Date();
+  return d.getHours() * 60 + d.getMinutes();
+}
+function nowHHMM(){ return fmtHM(nowMinutes()); }
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+}
+function roomName(id){
+  for(let i = 0; i < ROOMS.length; i++){ if(ROOMS[i].id === id) return ROOMS[i].name; }
+  return id || '';
+}
+function urgentItem(item){ return /生鲜|冷藏|冷冻|易碎|蛋糕|鲜花|水果|药/.test(item || ''); }
+
+/* ---------- 时间控制 ---------- */
+function syncInputs(){
+  const el = document.getElementById('nowInp');
+  if(el) el.value = state.simNow || '';
+}
+function onNowInput(v){
+  state.simNow = /^\d{2}:\d{2}$/.test(v || '') ? v : '';
+  save();
+  renderAll();
+}
+function useRealNow(){
+  state.simNow = '';
+  save(); syncInputs(); renderAll();
+  toast('已切换为真实时间 ' + nowHHMM());
+}
+
+/* ---------- 计算辅助 ---------- */
+function bookState(b, now){
+  if(now >= b.end) return 'done';
+  if(now >= b.start) return 'live';
+  return 'todo';
+}
+function roomStatus(roomId, now){
+  if(now >= DAY_END) return '已打烊';
+  const live = state.bookings.some(function(b){ return b.room === roomId && now >= b.start && now < b.end; });
+  return live ? '使用中' : '空闲';
+}
+function stKey(st){ return st === '使用中' ? 'live' : (st === '已打烊' ? 'off' : 'idle'); }
+function nextBooking(now){
+  const arr = state.bookings.filter(function(b){ return b.start > now; }).sort(function(a, b){ return a.start - b.start; });
+  return arr.length ? arr[0] : null;
+}
+function visitorStats(now){
+  const vin = state.visitors.filter(function(v){ return v.status === 'in'; });
+  const over = vin.filter(function(v){ return now - parseHM(v.inAt) > 30; }).length;
+  return { inN:vin.length, total:state.visitors.length, over:over };
+}
+function parcelStats(){
+  const pin = state.parcels.filter(function(p){ return p.type === 'in'; });
+  const pout = state.parcels.filter(function(p){ return p.type === 'out'; });
+  const inPend = pin.filter(function(p){ return p.status === 'pending'; });
+  const outPend = pout.filter(function(p){ return p.status === 'pending'; });
+  return { pin:pin, pout:pout, inPend:inPend, outPend:outPend, urgent:inPend.filter(function(p){ return urgentItem(p.item); }).length };
+}
+function sortVisitors(){
+  return state.visitors.slice().sort(function(a, b){
+    if(a.status !== b.status) return a.status === 'in' ? -1 : 1;
+    return parseHM(b.inAt) - parseHM(a.inAt);
+  });
+}
+function sortParcels(arr){
+  return arr.slice().sort(function(a, b){
+    if(a.status !== b.status) return a.status === 'pending' ? -1 : 1;
+    return parseHM(b.at) - parseHM(a.at);
+  });
+}
+function sortTodos(){
+  return state.todos.slice().sort(function(a, b){
+    if(a.done !== b.done) return a.done ? 1 : -1;
+    const d = (PRI_RANK[a.pri] === undefined ? 1 : PRI_RANK[a.pri]) - (PRI_RANK[b.pri] === undefined ? 1 : PRI_RANK[b.pri]);
+    if(d !== 0) return d;
+    return 0;
+  });
+}
+
+/* ---------- 渲染：顶栏与 KPI ---------- */
+function renderTop(){
+  const now = nowMinutes();
+  const t = nowHHMM();
+  const sim = isSim();
+  document.getElementById('barNow').textContent = t;
+  document.getElementById('barNowSub').textContent = sim ? '模拟时间（预览各时段占用，点右侧按钮可改回真实时间）' : '真实时间 · 在右侧选个时间可模拟预览任意时段';
+
+  const vs = visitorStats(now);
+  const ps = parcelStats();
+  const activeRooms = ROOMS.filter(function(r){ return roomStatus(r.id, now) === '使用中'; }).length;
+  const closed = now >= DAY_END;
+  let roomVal, roomSub;
+  if(closed){
+    roomVal = '已打烊';
+    roomSub = '今日共 ' + state.bookings.length + ' 场会议';
+  }else{
+    roomVal = activeRooms + ' / ' + ROOMS.length + ' 使用中';
+    const nb = nextBooking(now);
+    roomSub = nb ? ('下一场 ' + fmtHM(nb.start) + ' ' + roomName(nb.room)) : (state.bookings.length ? '今天没有待开始的会议' : '今天还没有预约');
+  }
+  const tdDone = state.todos.filter(function(x){ return x.done; }).length;
+  const tdHi = state.todos.filter(function(x){ return !x.done && x.pri === '高'; }).length;
+  const tdRate = state.todos.length ? Math.round(tdDone / state.todos.length * 100) : 0;
+
+  document.getElementById('kpis').innerHTML =
+    '<div class="kpi k-d"><div class="kl">今日访客</div><div class="kv" id="kvVisitor">' + vs.inN + ' 人在访</div><div class="ks" id="ksVisitor">今日累计 ' + vs.total + ' 人 · 超 30 分钟 ' + vs.over + ' 人</div></div>' +
+    '<div class="kpi k-g"><div class="kl">待取快递</div><div class="kv" id="kvParcel">' + ps.inPend.length + ' 件待取</div><div class="ks" id="ksParcel">待寄出 ' + ps.outPend.length + ' 件 · 优先通知 ' + ps.urgent + ' 件</div></div>' +
+    '<div class="kpi"><div class="kl">会议室</div><div class="kv" id="kvRoom">' + roomVal + '</div><div class="ks" id="ksRoom">' + esc(roomSub) + '</div></div>' +
+    '<div class="kpi k-g"><div class="kl">今日待办</div><div class="kv" id="kvTodo">' + tdDone + ' / ' + state.todos.length + '</div><div class="ks" id="ksTodo">完成率 ' + tdRate + '% · 高优先级未完成 ' + tdHi + ' 项</div></div>' +
+    '<div class="kpi k-a"><div class="kl">当前时间</div><div class="kv" id="kvNow">' + t + '</div><div class="ks" id="ksNow">' + (sim ? '模拟时间 · 可改右上角时间预览' : '真实时间 · 跟随系统时钟') + '</div></div>';
+}
+
+/* ---------- 渲染：会议室 ---------- */
+function renderRooms(){
+  const now = nowMinutes();
+  const inRange = now >= DAY_START && now <= DAY_END;
+  const nowLeft = inRange ? ((now - DAY_START) / DAY_SPAN * 100).toFixed(2) : null;
+  let hours = '';
+  for(let h = 8; h <= 20; h++){ hours += '<span>' + pad2(h) + '</span>'; }
+  let html = '<div class="rb-head"><span></span><div class="rb-hours">' + hours + '</div></div>';
+  ROOMS.forEach(function(r){
+    const st = roomStatus(r.id, now);
+    const list = state.bookings.filter(function(b){ return b.room === r.id; }).sort(function(a, b){ return a.start - b.start; });
+    const blocks = list.map(function(b){
+      const left = ((b.start - DAY_START) / DAY_SPAN * 100).toFixed(2);
+      const w = ((b.end - b.start) / DAY_SPAN * 100).toFixed(2);
+      const s = bookState(b, now);
+      const tip = fmtHM(b.start) + '–' + fmtHM(b.end) + ' ' + b.who + ' · ' + b.topic;
+      return '<div class="bk bk-' + s + '" style="left:' + left + '%;width:' + w + '%" title="' + esc(tip) + '">' + esc(fmtHM(b.start) + ' ' + b.who) + '</div>';
+    }).join('');
+    html += '<div class="room-row" id="room_' + r.id + '">' +
+      '<div class="room-info"><div class="room-name">' + esc(r.name) + '</div><div class="room-cap">' + r.cap + ' 人 · <span class="room-st st-' + stKey(st) + '" id="roomst_' + r.id + '">' + st + '</span></div></div>' +
+      '<div class="room-track">' + (nowLeft !== null ? '<div class="nowline" style="left:' + nowLeft + '%"></div>' : '') + blocks + '</div>' +
+    '</div>';
+  });
+  document.getElementById('roomBoard').innerHTML = html;
+
+  const all = state.bookings.slice().sort(function(a, b){ return a.start - b.start || (a.room < b.room ? -1 : (a.room > b.room ? 1 : 0)); });
+  const listEl = document.getElementById('bookingList');
+  if(!all.length){
+    listEl.innerHTML = '<div class="empty">今天还没有会议预约。填好上面的会议室、时间和预订人，点「添加预约」。</div>';
+    return;
+  }
+  listEl.innerHTML = all.map(function(b){
+    const s = bookState(b, now);
+    const stTxt = s === 'live' ? '进行中' : (s === 'done' ? '已结束' : '待开始');
+    return '<div class="brow br-' + s + '" id="br_' + b.id + '">' +
+      '<span class="broom">' + esc(roomName(b.room)) + '</span>' +
+      '<span class="btime">' + fmtHM(b.start) + '–' + fmtHM(b.end) + '</span>' +
+      '<span class="binfo"><b>' + esc(b.topic || '会议') + '</b><em>' + esc(b.who) + '</em></span>' +
+      '<span class="bst bst-' + s + '">' + stTxt + '</span>' +
+      '<button class="btn ghost xs" onclick="delBooking(\'' + esc(b.id) + '\')">删</button></div>';
+  }).join('');
+}
+function addBooking(){
+  const room = document.getElementById('bRoom').value;
+  const start = parseInt(document.getElementById('bStart').value, 10);
+  const dur = parseInt(document.getElementById('bDur').value, 10);
+  const who = (document.getElementById('bWho').value || '').trim().slice(0, 10);
+  const topic = (document.getElementById('bTopic').value || '').trim().slice(0, 16);
+  if(!who){ toast('请填写预订人'); return; }
+  if(isNaN(start) || isNaN(dur)){ toast('请选择开始时间和时长'); return; }
+  const end = start + dur;
+  if(start < DAY_START || end > DAY_END){ toast('超出 20:00 打烊时间，请缩短时长或提前开始'); return; }
+  const hit = state.bookings.filter(function(b){ return b.room === room && b.start < end && start < b.end; })[0];
+  if(hit){ toast('时间冲突：' + roomName(room) + ' ' + fmtHM(hit.start) + '–' + fmtHM(hit.end) + ' 已被 ' + hit.who + ' 占用'); return; }
+  state.bookings.push({ id:newId('b'), room:room, start:start, end:end, who:who, topic:topic || '会议' });
+  save();
+  document.getElementById('bWho').value = '';
+  document.getElementById('bTopic').value = '';
+  renderAll();
+  toast('已预约：' + roomName(room) + ' ' + fmtHM(start) + '–' + fmtHM(end) + ' · ' + who);
+}
+function delBooking(id){
+  const before = state.bookings.length;
+  state.bookings = state.bookings.filter(function(b){ return b.id !== id; });
+  if(state.bookings.length !== before){ save(); renderAll(); toast('已删除会议预约'); }
+}
+
+/* ---------- 渲染：访客 ---------- */
+function renderVisitors(){
+  const now = nowMinutes();
+  const vs = visitorStats(now);
+  document.getElementById('visitorStat').textContent = '在访 ' + vs.inN + ' 人 · 今日累计 ' + vs.total + ' 人';
+  const box = document.getElementById('visitorList');
+  if(!state.visitors.length){
+    box.innerHTML = '<div class="empty">今天还没有访客登记。访客到前台时，填好左边信息点「登记到访」。</div>';
+    return;
+  }
+  box.innerHTML = sortVisitors().map(function(v){
+    const stay = v.status === 'in' ? Math.max(0, now - parseHM(v.inAt)) : (parseHM(v.outAt) - parseHM(v.inAt));
+    const over = v.status === 'in' && stay > 30;
+    return '<div class="vrow ' + (v.status === 'in' ? 'vr-in' : 'vr-out') + (over ? ' vr-over' : '') + '" id="vw_' + esc(v.id) + '">' +
+      '<div class="v-ava">' + esc((v.name || '访').slice(0, 1)) + '</div>' +
+      '<div class="v-main"><div class="v-name">' + esc(v.name) + (v.company ? '<span class="v-co">' + esc(v.company) + '</span>' : '') + '<span class="v-reason">' + esc(v.reason) + '</span></div>' +
+      '<div class="v-sub">受访 ' + esc(v.host) + ' · ' + esc(v.inAt) + ' 到访' + (v.status === 'out' ? (' · ' + esc(v.outAt) + ' 离访 · 停留 ' + stay + ' 分钟') : (' · 已在访 ' + stay + ' 分钟')) + '</div></div>' +
+      '<div class="v-right">' + (v.status === 'in' ? '<span class="v-badge' + (over ? ' over' : '') + '">' + (over ? '⚠ 超 30 分钟' : '在访') + '</span><button class="btn green sm" id="vleave_' + esc(v.id) + '" onclick="leaveVisitor(\'' + esc(v.id) + '\')">办理离访</button>' : '<span class="v-badge out">已离访</span>') +
+      '<button class="btn ghost xs" onclick="delVisitor(\'' + esc(v.id) + '\')">删</button></div></div>';
+  }).join('');
+}
+function addVisitor(){
+  const name = (document.getElementById('vName').value || '').trim().slice(0, 10);
+  if(!name){ toast('请填写访客姓名'); return; }
+  const company = (document.getElementById('vCompany').value || '').trim().slice(0, 14);
+  const host = (document.getElementById('vHost').value || '').trim().slice(0, 10);
+  const reason = document.getElementById('vReason').value;
+  const v = { id:newId('v'), name:name, company:company, host:host || '前台', reason:reason, inAt:nowHHMM(), outAt:'', status:'in' };
+  state.visitors.unshift(v);
+  save();
+  document.getElementById('vName').value = '';
+  document.getElementById('vCompany').value = '';
+  document.getElementById('vHost').value = '';
+  renderAll();
+  toast('已登记访客：' + name + '（来访 ' + v.host + '）· 到访时间 ' + v.inAt);
+}
+function leaveVisitor(id){
+  const v = state.visitors.filter(function(x){ return x.id === id; })[0];
+  if(!v || v.status !== 'in') return;
+  v.status = 'out'; v.outAt = nowHHMM();
+  save(); renderAll();
+  toast(v.name + ' 已办理离访（' + v.outAt + '）');
+}
+function delVisitor(id){
+  state.visitors = state.visitors.filter(function(x){ return x.id !== id; });
+  save(); renderAll();
+  toast('已删除访客记录');
+}
+
+/* ---------- 渲染：快递 ---------- */
+function parcelRow(p){
+  const isIn = p.type === 'in';
+  const ur = isIn && p.status === 'pending' && urgentItem(p.item);
+  const badge = p.status === 'done' ? (isIn ? '已取件' : '已寄出') : (isIn ? '待取件' : '待寄出');
+  const btnTxt = isIn ? '已取件' : '已寄出';
+  return '<div class="prow' + (p.status === 'done' ? ' pr-done' : '') + (ur ? ' pr-urgent' : '') + '" id="pw_' + esc(p.id) + '">' +
+    '<div class="p-ico">' + (isIn ? '📦' : '📮') + '</div>' +
+    '<div class="p-main"><div class="p-name">' + esc(p.who) + '<span class="p-co">' + esc(p.company) + '</span>' + (ur ? '<span class="p-urg">⚠ 优先通知</span>' : '') + '</div>' +
+    '<div class="p-sub">' + esc(p.item) + ' · ' + esc(p.at) + (isIn ? ' 到达' : ' 登记') + (p.status === 'done' && p.doneAt ? (' · ' + esc(p.doneAt) + (isIn ? ' 已取件' : ' 已寄出')) : '') + '</div></div>' +
+    '<div class="p-right">' + (p.status === 'pending' ? '<span class="p-badge">' + badge + '</span><button class="btn green sm" id="pbtn_' + esc(p.id) + '" onclick="markParcel(\'' + esc(p.id) + '\')">' + btnTxt + '</button>' : '<span class="p-badge done">' + badge + '</span>') +
+    '<button class="btn ghost xs" onclick="delParcel(\'' + esc(p.id) + '\')">删</button></div></div>';
+}
+function renderParcels(){
+  const ps = parcelStats();
+  document.getElementById('parcelInStat').textContent = '待取 ' + ps.inPend.length + ' / 共 ' + ps.pin.length + ' 件';
+  document.getElementById('parcelOutStat').textContent = '待寄 ' + ps.outPend.length + ' / 共 ' + ps.pout.length + ' 件';
+  const inBox = document.getElementById('parcelInList');
+  if(!ps.pin.length) inBox.innerHTML = '<div class="empty">还没有代收的包裹。</div>';
+  else inBox.innerHTML = sortParcels(ps.pin).map(parcelRow).join('');
+  const outBox = document.getElementById('parcelOutList');
+  if(!ps.pout.length) outBox.innerHTML = '<div class="empty">还没有要代寄的件。</div>';
+  else outBox.innerHTML = sortParcels(ps.pout).map(parcelRow).join('');
+}
+function addParcel(){
+  const type = document.getElementById('pType').value;
+  const who = (document.getElementById('pWho').value || '').trim().slice(0, 10);
+  if(!who){ toast(type === 'in' ? '请填写收件人' : '请填写寄件人'); return; }
+  const co = document.getElementById('pCo').value;
+  const item = (document.getElementById('pItem').value || '').trim().slice(0, 16) || (type === 'in' ? '包裹' : '文件');
+  const p = { id:newId('p'), type:type, who:who, company:co, item:item, at:nowHHMM(), status:'pending' };
+  state.parcels.unshift(p);
+  save();
+  document.getElementById('pWho').value = '';
+  document.getElementById('pItem').value = '';
+  renderAll();
+  toast((type === 'in' ? '已登记收件：' : '已登记寄件：') + who + ' · ' + co + ' · ' + item);
+}
+function markParcel(id){
+  const p = state.parcels.filter(function(x){ return x.id === id; })[0];
+  if(!p || p.status !== 'pending') return;
+  p.status = 'done'; p.doneAt = nowHHMM();
+  save(); renderAll();
+  toast(p.type === 'in' ? (p.who + ' 的' + p.company + '包裹已标记取件') : (p.who + ' 的' + p.company + '寄件已标记寄出'));
+}
+function delParcel(id){
+  state.parcels = state.parcels.filter(function(x){ return x.id !== id; });
+  save(); renderAll();
+  toast('已删除快递记录');
+}
+
+/* ---------- 渲染：待办 ---------- */
+function priKey(p){ return p === '高' ? 'hi' : (p === '中' ? 'mid' : 'lo'); }
+function renderTodos(){
+  const td = state.todos;
+  const done = td.filter(function(x){ return x.done; }).length;
+  const rate = td.length ? Math.round(done / td.length * 100) : 0;
+  document.getElementById('todoStat').textContent = '已完成 ' + done + ' / ' + td.length + ' 项 · ' + rate + '%';
+  document.getElementById('todoFill').style.width = rate + '%';
+  const box = document.getElementById('todoList');
+  if(!td.length){
+    box.innerHTML = '<div class="empty">今天还没有待办。想到什么先记下来，做完点左边的方框打勾。</div>';
+    return;
+  }
+  box.innerHTML = sortTodos().map(function(t){
+    return '<div class="trow pr-' + priKey(t.pri) + (t.done ? ' tr-done' : '') + '" id="tw_' + esc(t.id) + '">' +
+      '<button class="tchk' + (t.done ? ' on' : '') + '" id="tchk_' + esc(t.id) + '" onclick="toggleTodo(\'' + esc(t.id) + '\')">' + (t.done ? '✓' : '') + '</button>' +
+      '<div class="t-main"><div class="t-text">' + esc(t.text) + '</div><div class="t-sub">' + esc(t.pri) + '优先级 · ' + esc(t.at) + ' 记录' + (t.done && t.doneAt ? (' · ' + esc(t.doneAt) + ' 完成') : '') + '</div></div>' +
+      '<button class="btn ghost xs" onclick="delTodo(\'' + esc(t.id) + '\')">删</button></div>';
+  }).join('');
+}
+function addTodo(){
+  const text = (document.getElementById('tdText').value || '').trim().slice(0, 30);
+  if(!text){ toast('请填写待办事项'); return; }
+  const pri = document.getElementById('tdPri').value;
+  state.todos.unshift({ id:newId('t'), text:text, pri:pri, done:false, at:nowHHMM() });
+  save();
+  document.getElementById('tdText').value = '';
+  renderAll();
+  toast('已添加待办：' + text + '（' + pri + '优先级）');
+}
+function toggleTodo(id){
+  const t = state.todos.filter(function(x){ return x.id === id; })[0];
+  if(!t) return;
+  t.done = !t.done;
+  if(t.done) t.doneAt = nowHHMM();
+  save(); renderAll();
+  toast(t.done ? ('已完成：' + t.text) : ('已恢复未完成：' + t.text));
+}
+function delTodo(id){
+  state.todos = state.todos.filter(function(x){ return x.id !== id; });
+  save(); renderAll();
+  toast('已删除待办');
+}
+
+/* ---------- 导出交接班记录 ---------- */
+function exportText(){
+  const now = nowMinutes();
+  const L = [];
+  L.push('前台行政每日事务看板 · 交接班记录（豆包工作）');
+  L.push('日期：' + todayStr() + '　当前时间：' + nowHHMM() + (isSim() ? '（模拟时间）' : '（真实时间）'));
+  const vs = visitorStats(now);
+  L.push('');
+  L.push('—— 访客（在访 ' + vs.inN + ' / 今日累计 ' + vs.total + '）——');
+  if(!state.visitors.length) L.push('（暂无访客登记）');
+  sortVisitors().forEach(function(v){
+    const stay = v.status === 'in' ? Math.max(0, now - parseHM(v.inAt)) : (parseHM(v.outAt) - parseHM(v.inAt));
+    const over = v.status === 'in' && stay > 30;
+    L.push((v.status === 'in' ? '● ' : '○ ') + v.inAt + ' ' + v.name + (v.company ? '（' + v.company + '）' : '') + '→ 受访 ' + v.host + ' · ' + v.reason + ' · ' +
+      (v.status === 'in' ? ('在访 ' + stay + ' 分钟' + (over ? ' ⚠ 已超 30 分钟' : '')) : ('已于 ' + v.outAt + ' 离访，停留 ' + stay + ' 分钟')));
+  });
+  const ps = parcelStats();
+  L.push('');
+  L.push('—— 快递（收件 ' + ps.pin.length + ' 件 / 待取 ' + ps.inPend.length + '；寄件 ' + ps.pout.length + ' 件 / 待寄 ' + ps.outPend.length + '）——');
+  if(!state.parcels.length) L.push('（暂无快递登记）');
+  sortParcels(ps.pin).concat(sortParcels(ps.pout)).forEach(function(p){
+    const isIn = p.type === 'in';
+    const stTxt = p.status === 'pending' ? (isIn ? '待取' : '待寄') : (isIn ? '已取' : '已寄');
+    L.push('[' + (isIn ? '收件' : '寄件') + '·' + stTxt + '] ' + p.who + ' · ' + p.company + ' · ' + p.item + ' · ' + p.at + (isIn && p.status === 'pending' && urgentItem(p.item) ? ' ⚠ 优先通知' : ''));
+  });
+  L.push('');
+  L.push('—— 会议室（' + ROOMS.length + ' 间 · 今日 ' + state.bookings.length + ' 场）——');
+  if(!state.bookings.length) L.push('（暂无会议预约）');
+  state.bookings.slice().sort(function(a, b){ return a.start - b.start; }).forEach(function(b){
+    const s = bookState(b, now);
+    const stTxt = s === 'live' ? '进行中' : (s === 'done' ? '已结束' : '待开始');
+    L.push('[' + roomName(b.room) + '] ' + fmtHM(b.start) + '–' + fmtHM(b.end) + ' ' + b.who + ' · ' + b.topic + ' · ' + stTxt);
+  });
+  L.push('');
+  const tdDone = state.todos.filter(function(x){ return x.done; }).length;
+  L.push('—— 待办（已完成 ' + tdDone + ' / ' + state.todos.length + '）——');
+  if(!state.todos.length) L.push('（暂无待办）');
+  sortTodos().forEach(function(t){
+    L.push((t.done ? '[x] ' : '[ ] ') + t.pri + ' ' + t.text + '（' + t.at + (t.done && t.doneAt ? ' · ' + t.doneAt + ' 完成' : '') + '）');
+  });
+  L.push('');
+  L.push('由 豆包工作 生成的交接班记录，未完成事项请与晚班同事口头再核对一遍。');
+  return L.join('\n');
+}
+function renderExport(){
+  const el = document.getElementById('exportText');
+  if(el) el.value = exportText();
+}
+function copyExport(){
+  const t = document.getElementById('exportText');
+  let ok = false;
+  try{ t.focus(); t.select(); ok = document.execCommand('copy'); }catch(e){ ok = false; }
+  toast(ok ? '已复制交接班记录，可直接粘贴到工作群或备忘录' : '复制失败，请手动全选文本框内容复制');
+}
+function downloadExport(){
+  try{
+    const blob = new Blob([exportText()], { type:'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '前台交接班记录_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} }, 800);
+    toast('已导出交接班记录 TXT 到下载目录');
+  }catch(e){
+    toast('导出失败，请手动复制文本');
+  }
+}
+
+/* ---------- 总渲染 ---------- */
+function renderAll(){
+  renderTop();
+  renderRooms();
+  renderVisitors();
+  renderParcels();
+  renderTodos();
+  renderExport();
+}
+
+/* ---------- 示例 / 清空 ---------- */
+function fillDemo(){
+  state.simNow = '10:30';
+  state.visitors = [
+    { id:'v1', name:'张伟', company:'海辰科技', host:'王经理', reason:'商务洽谈', inAt:'10:05', outAt:'', status:'in' },
+    { id:'v2', name:'刘倩', company:'校招候选人', host:'人事部李姐', reason:'面试', inAt:'09:40', outAt:'', status:'in' },
+    { id:'v3', name:'顺丰小哥', company:'顺丰速运', host:'前台', reason:'送货', inAt:'09:10', outAt:'09:18', status:'out' },
+    { id:'v4', name:'陈工', company:'恒达设备', host:'行政部', reason:'维修', inAt:'09:55', outAt:'10:20', status:'out' }
+  ];
+  state.parcels = [
+    { id:'p1', type:'in', who:'李娜', company:'顺丰', item:'文件', at:'10:10', status:'pending' },
+    { id:'p2', type:'in', who:'王经理', company:'京东', item:'生鲜（车厘子）', at:'10:05', status:'pending' },
+    { id:'p3', type:'in', who:'行政部', company:'中通', item:'宣传物料', at:'09:30', status:'pending' },
+    { id:'p4', type:'in', who:'陈工', company:'圆通', item:'文件', at:'09:15', status:'done', doneAt:'09:50' },
+    { id:'p5', type:'out', who:'财务部', company:'顺丰', item:'合同原件', at:'10:00', status:'pending' },
+    { id:'p6', type:'out', who:'人事部', company:'EMS', item:'入职材料', at:'09:05', status:'done', doneAt:'09:25' }
+  ];
+  state.bookings = [
+    { id:'b1', room:'A', start:540, end:600, who:'张敏', topic:'周例会' },
+    { id:'b2', room:'A', start:600, end:690, who:'王总', topic:'Q4 客户复盘' },
+    { id:'b3', room:'A', start:840, end:900, who:'李娜', topic:'面试复试' },
+    { id:'b4', room:'B', start:600, end:660, who:'陈工', topic:'产品评审' },
+    { id:'b5', room:'B', start:930, end:990, who:'赵敏', topic:'新人入职沟通' },
+    { id:'b6', room:'C', start:660, end:720, who:'刘洋', topic:'供应商洽谈' }
+  ];
+  state.todos = [
+    { id:'t1', text:'联系物业更换门禁电池', pri:'高', done:true, at:'09:05', doneAt:'09:40' },
+    { id:'t2', text:'打印下午客户拜访的签到表', pri:'高', done:false, at:'09:30' },
+    { id:'t3', text:'提醒保洁清理 3 楼茶水间冰箱', pri:'中', done:false, at:'09:50' },
+    { id:'t4', text:'更新会议室门口的预约白板', pri:'中', done:true, at:'08:50', doneAt:'09:10' },
+    { id:'t5', text:'给前台的绿植浇水', pri:'低', done:false, at:'08:40' }
+  ];
+  save(); syncInputs(); renderAll();
+  toast('已填充示例数据：4 位访客 · 6 件快递 · 6 场会议 · 5 项待办');
+}
+function resetAll(){
+  state = defaultState();
+  save(); syncInputs(); renderAll();
+  toast('已清空今日看板');
+}
+
+function fillBookingSelects(){
+  const sel = document.getElementById('bStart');
+  let html = '';
+  for(let m = DAY_START; m <= DAY_END - 30; m += 30){ html += '<option value="' + m + '">' + fmtHM(m) + '</option>'; }
+  sel.innerHTML = html;
+  sel.value = '600';
+}
+function init(){
+  fillBookingSelects();
+  syncInputs();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
