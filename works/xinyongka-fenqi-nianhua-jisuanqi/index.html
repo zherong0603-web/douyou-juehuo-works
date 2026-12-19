@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分期真实年化利率计算器 · 豆包工作</title>
+<style>
+:root{
+  --ink:#111827; --ink2:#1F2937; --paper:#FAFAF9; --card:#FFFFFF;
+  --gold:#D4A017; --gold2:#B8860B; --gold-soft:#FDF6E3;
+  --line:#E7E5E4; --muted:#6B7280; --muted2:#9CA3AF;
+  --ok:#15803D; --ok-soft:#DCFCE7; --warn:#B45309; --warn-soft:#FEF3C7; --bad:#B91C1C; --bad-soft:#FEE2E2;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 18px 60px}
+.hero{background:var(--ink);color:#F9FAFB;border-radius:22px;padding:26px 26px 22px;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(17,24,39,.22)}
+.hero:before{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(212,160,23,.34),rgba(212,160,23,0) 70%)}
+.hero:after{content:"";position:absolute;left:-40px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(212,160,23,.16),rgba(212,160,23,0) 70%)}
+.brandrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.04em;color:#E5E7EB}
+.brand b{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--gold);color:var(--ink);align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(212,160,23,.16);color:#F5D57A;border:1px solid rgba(212,160,23,.4);border-radius:999px;padding:3px 11px;font-size:12px;white-space:nowrap}
+.hero h1{font-size:26px;line-height:1.3;font-weight:800;letter-spacing:.01em;position:relative;z-index:2}
+.hero .lead{font-size:13.5px;color:#D1D5DB;margin-top:6px;position:relative;z-index:2}
+.heroCore{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin-top:18px;position:relative;z-index:2}
+.heroNum{flex:1 1 260px}
+.heroNum .lab{font-size:12.5px;color:#C9B47A;letter-spacing:.05em;margin-bottom:2px}
+.heroNum .big{font-size:52px;font-weight:800;line-height:1.05;color:#F5D57A;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.heroNum .sub{font-size:13px;color:#D1D5DB;margin-top:6px}
+.heroSide{flex:0 1 290px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
+.heroSide .row{display:flex;justify-content:space-between;font-size:12.5px;color:#D1D5DB;padding:3px 0}
+.heroSide .row b{color:#F9FAFB;font-variant-numeric:tabular-nums}
+.hbar{height:10px;border-radius:999px;background:#374151;overflow:hidden;display:flex;margin-top:12px;position:relative;z-index:2}
+.hbar span{display:block;height:100%}
+.hbar .p{background:var(--gold)}
+.hbar .f{background:#F97316}
+.hbarLegend{display:flex;gap:16px;font-size:12px;color:#D1D5DB;margin-top:7px;position:relative;z-index:2;flex-wrap:wrap}
+.hbarLegend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px}
+.kpi .k{font-size:12px;color:var(--muted);margin-bottom:4px}
+.kpi .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .s{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.kpi.gold .v{color:var(--gold2)}
+.kpi.ok .v{color:var(--ok)}
+.kpi.bad .v{color:var(--bad)}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;margin-top:16px}
+.grid .card{margin-top:0}
+.card h2{font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card h2 .n{display:inline-flex;width:24px;height:24px;border-radius:8px;background:var(--ink);color:#F5D57A;font-size:12.5px;align-items:center;justify-content:center;font-weight:800}
+.card .desc{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+.field label em{font-style:normal;color:var(--muted);font-weight:500;margin-left:4px}
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:11px;background:#fff;overflow:hidden}
+.inp:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,160,23,.16)}
+.inp .pre,.inp .suf{padding:0 11px;font-size:13px;color:var(--muted);background:#F5F5F4;align-self:stretch;display:flex;align-items:center;white-space:nowrap}
+.inp input{flex:1;min-width:0;border:0;outline:0;padding:10px 10px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);background:transparent;width:100%}
+.seg{display:inline-flex;background:#F5F5F4;border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:7px 13px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--ink);color:#F5D57A;box-shadow:0 2px 6px rgba(17,24,39,.18)}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.quick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;font-family:inherit}
+.quick button.on{border-color:var(--gold);background:var(--gold-soft);color:var(--gold2)}
+.hint{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;border-radius:11px;padding:10px 15px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.btn.dark{background:var(--ink);color:#F5D57A}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink2)}
+.btn.soft{background:#F5F5F4;color:var(--ink2)}
+.btn:active{transform:translateY(1px)}
+.alert{border-radius:12px;padding:10px 13px;font-size:13px;line-height:1.55;margin-top:13px;border:1px solid transparent}
+.alert.ok{background:var(--ok-soft);color:#166534;border-color:#BBF7D0}
+.alert.warn{background:var(--warn-soft);color:#92400E;border-color:#FDE68A}
+.alert.bad{background:var(--bad-soft);color:#991B1B;border-color:#FECACA}
+.cmpRow{display:flex;align-items:center;gap:9px;margin-bottom:9px;font-size:12.5px}
+.cmpRow .nm{flex:0 0 104px;font-weight:700;color:var(--ink2)}
+.cmpRow .bar{flex:1;height:11px;background:#F5F5F4;border-radius:999px;overflow:hidden}
+.cmpRow .bar i{display:block;height:100%;border-radius:999px}
+.cmpRow .pc{flex:0 0 62px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.cmpNote{font-size:12.5px;color:var(--ink2);background:var(--gold-soft);border:1px dashed #E8D28C;border-radius:11px;padding:9px 12px;margin-top:11px;line-height:1.6}
+.curve{display:flex;align-items:flex-end;gap:10px;height:150px;padding:8px 4px 0;border-bottom:2px solid var(--line);margin-top:8px}
+.curve .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.curve .cv{width:100%;max-width:44px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#E8B93A,#B8860B)}
+.curve .col.cur .cv{background:linear-gradient(180deg,#111827,#374151);outline:3px solid rgba(212,160,23,.45);outline-offset:2px}
+.curve .pv{font-size:11.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
+.curve .pl{font-size:11.5px;color:var(--muted);margin-top:5px;text-align:center}
+.curveWrap{overflow-x:auto}
+.curveLabels{display:flex;gap:10px;padding:0 4px}
+.curveLabels div{flex:1;text-align:center;font-size:11.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--muted);font-weight:700;padding:8px 8px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid #F0EFEE;vertical-align:middle;font-variant-numeric:tabular-nums}
+tr.best td{background:var(--gold-soft)}
+tr.best td:first-child{font-weight:800;color:var(--gold2)}
+.tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;margin-left:5px}
+.tag.best{background:var(--gold);color:var(--ink)}
+.tag.del{border:1px solid #FECACA;background:#fff;color:var(--bad);cursor:pointer;font-family:inherit}
+.tblWrap{overflow-x:auto}
+.empty{font-size:13px;color:var(--muted);padding:10px 2px}
+pre.report{white-space:pre-wrap;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;line-height:1.75;background:#FAFAF9;border:1px solid var(--line);border-radius:12px;padding:14px;color:#1F2937;max-height:420px;overflow:auto}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.rule{background:#FAFAF9;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.rule b{display:block;font-size:13px;margin-bottom:3px;color:var(--ink)}
+.rule span{font-size:12px;color:var(--muted);line-height:1.55}
+.copyfield{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+footer{margin-top:26px;text-align:center;font-size:12px;color:var(--muted);line-height:1.8}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#F9FAFB;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;max-width:90vw;text-align:center;z-index:99;box-shadow:0 10px 26px rgba(17,24,39,.3)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.rules{grid-template-columns:1fr}}
+@media (max-width:520px){.two{grid-template-columns:1fr}.hero h1{font-size:22px}.heroNum .big{font-size:44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="brandrow">
+      <div class="brand"><b>豆</b><span>豆包工作 · 分期真实成本测算</span></div>
+      <span class="chip">💳 接分期电话前先算一算</span>
+    </div>
+    <h1>分期真实年化利率计算器</h1>
+    <p class="lead">客服嘴里的「月费率 0.6%」，换算成真实年化到底是多少？填三个数，马上算清楚。</p>
+    <div class="heroCore">
+      <div class="heroNum">
+        <div class="lab">真实年化利率（复利口径）</div>
+        <div class="big" id="heroBig">13.84%</div>
+        <div class="sub" id="heroSub">每借 1 万元一年，真实利息约 ¥1,384</div>
+      </div>
+      <div class="heroSide">
+        <div class="row"><span>分期本金</span><b id="hsP">¥10,000</b></div>
+        <div class="row"><span>总手续费 / 利息</span><b id="hsF">¥720</b></div>
+        <div class="row"><span>名义年化（客服口径）</span><b id="hsN">7.20%</b></div>
+      </div>
+    </div>
+    <div class="hbar"><span class="p" id="hbarP" style="width:93.3%"></span><span class="f" id="hbarF" style="width:6.7%"></span></div>
+    <div class="hbarLegend">
+      <span><i style="background:var(--gold)"></i>本金 <b id="legP">93.3%</b></span>
+      <span><i style="background:#F97316"></i>多付的钱 <b id="legF">6.7%</b></span>
+    </div>
+  </section>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">每期还款</div><div class="v" id="kMonthly">¥893.33</div><div class="s" id="kMonthlyS">共 12 期</div></div>
+    <div class="kpi bad"><div class="k">总手续费 / 利息</div><div class="v" id="kFee">¥720</div><div class="s" id="kFeeS">总还款 ¥10,720</div></div>
+    <div class="kpi gold"><div class="k">名义年化</div><div class="v" id="kNominal">7.20%</div><div class="s" id="kNominalS">月费率 × 12</div></div>
+    <div class="kpi"><div class="k">真实成本倍数</div><div class="v" id="kMult">1.92 倍</div><div class="s" id="kMultS">真实年化 ÷ 名义年化</div></div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2><span class="n">1</span>填一下分期方案</h2>
+      <p class="desc">数据只保存在你自己的浏览器里，不会上传。</p>
+      <div class="two">
+        <div class="field">
+          <label for="fAmount">分期本金 <em>元</em></label>
+          <div class="inp"><span class="pre">¥</span><input id="fAmount" type="number" inputmode="decimal" value="10000" min="100" max="1000000" step="100"></div>
+        </div>
+        <div class="field">
+          <label for="fPeriod">分期期数 <em>月</em></label>
+          <div class="inp"><input id="fPeriod" type="number" inputmode="numeric" value="12" min="1" max="60" step="1"><span class="suf">期</span></div>
+          <div class="quick" id="quickBox">
+            <button type="button" data-q="3" id="seg-q3">3 期</button>
+            <button type="button" data-q="6" id="seg-q6">6 期</button>
+            <button type="button" data-q="12" id="seg-q12">12 期</button>
+            <button type="button" data-q="24" id="seg-q24">24 期</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>还款方式</label>
+        <div class="seg" id="modeSeg">
+          <button type="button" id="seg-flat" class="on">信用卡分期 · 每期固定手续费</button>
+          <button type="button" id="seg-amort">等额本息 · 已知年化利率</button>
+        </div>
+        <div class="hint" id="modeHint">账单分期最常见：每期手续费 = 本金 × 月费率，哪怕本金越还越少，手续费也按最初本金全额收。</div>
+      </div>
+      <div class="field">
+        <label for="fRate" id="rateLabel">月费率 <em>%</em></label>
+        <div class="inp"><input id="fRate" type="number" inputmode="decimal" value="0.6" min="0" max="50" step="0.01"><span class="suf" id="rateSuf">% / 月</span></div>
+        <div class="hint" id="rateHint">银行电话里说的「月手续费 0.6%」就填这里；如果对方直接报了年化利率，请切到「等额本息」。</div>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn gold" id="btnDemo">✨ 填充示例</button>
+        <button type="button" class="btn ghost" id="btnReset">恢复默认</button>
+        <button type="button" class="btn dark" id="btnSave">＋ 保存为对比方案</button>
+      </div>
+      <div class="alert ok" id="alertBox">月费率 0.6% 听起来不高，但按复利口径真实年化约 13.84%，是名义年化 7.20% 的 1.92 倍。</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span>和常见借钱方式比一比</h2>
+      <p class="desc">同一根尺子量一量，贵不贵一眼看穿。</p>
+      <div id="cmpBox">
+        <div class="cmpRow"><div class="nm">你的分期</div><div class="bar"><i id="cmpBar0" style="width:75.8%;background:#D4A017"></i></div><div class="pc" id="cmpPc0">13.84%</div></div>
+        <div class="cmpRow"><div class="nm">日息万五</div><div class="bar"><i style="width:100%;background:#9CA3AF"></i></div><div class="pc">18.25%</div></div>
+        <div class="cmpRow"><div class="nm">银行理财收益</div><div class="bar"><i style="width:21.9%;background:#15803D"></i></div><div class="pc">4.00%</div></div>
+      </div>
+      <div class="cmpNote" id="cmpText">借 1 万元一年：你的分期真实利息约 ¥1,384，比放 4% 理财一年赚的 ¥400 多出 ¥984。</div>
+      <h2 style="margin-top:18px"><span class="n">3</span>期数越长，真实年化越高</h2>
+      <p class="desc" id="curveTip">按当前月费率 0.6%，不同期数下的真实年化（复利口径）。</p>
+      <div class="curveWrap"><div class="curve" id="curveBox"></div><div class="curveLabels" id="curveLabels"></div></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2><span class="n">4</span>已保存方案对比 <span style="font-size:12px;color:var(--muted);font-weight:500" id="planCount">（0 / 3）</span></h2>
+    <p class="desc">拿客服给你的几个方案分别存进来，系统自动标出真实成本最低的那个。最多存 3 个。</p>
+    <div class="tblWrap">
+      <table id="planTbl">
+        <thead><tr><th>方案</th><th>本金</th><th>期数</th><th>每期还</th><th>总手续费</th><th>名义年化</th><th>真实年化</th><th></th></tr></thead>
+        <tbody id="planBody"><tr><td colspan="8" class="empty">还没有保存方案。填好上面的数字后点「保存为对比方案」。</td></tr></tbody>
+      </table>
+    </div>
+    <div class="alert warn" id="planTip" style="display:none"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">5</span>测算单</h2>
+    <p class="desc">可以直接复制发给家人朋友，或者导出成 txt 存起来，等客服再打电话时对着念。</p>
+    <pre class="report" id="reportPre"></pre>
+    <div class="copyfield">
+      <button type="button" class="btn dark" id="btnCopy">📋 复制测算单</button>
+      <button type="button" class="btn ghost" id="btnExport">⬇️ 导出 txt</button>
+      <button type="button" class="btn soft" id="btnCopy2">复制精简版</button>
+      <button type="button" class="btn soft" id="btnExport2">再导出一份</button>
+    </div>
+    <div class="rules">
+      <div class="rule"><b>① 名义年化 ≠ 真实年化</b><span>月费率 × 12 只是客服口径。本金每月都在减少，但手续费按全额本金收，真实成本接近名义的 1.8 到 1.9 倍。</span></div>
+      <div class="rule"><b>② 还得起的账才叫分期</b><span>如果每月还款超过月结余的三分之一，说明这个分期已经超出承受范围，优先考虑延后消费而不是拉长期数。</span></div>
+      <div class="rule"><b>③ 提前还款先问手续费</b><span>很多银行分期提前还清，剩余期数的手续费照收或收违约金。办之前一定问清楚这一条。</span></div>
+    </div>
+  </section>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    测算结果基于标准等额现金流模型，仅供个人比价参考，具体费率与规则以银行账单及合同为准。
+  </footer>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY = 'w187_fenqi_nianhua_jisuanqi_v1';
+var REF_DAILY = 0.1825; // 日息万五，单利年化
+var REF_WEALTH = 0.04;
+
+function q(id){ return document.getElementById(id); }
+function clampNum(v, min, max, dft){
+  var n = parseFloat(v);
+  if(!isFinite(n)) return dft;
+  if(n < min) return min;
+  if(n > max) return max;
+  return n;
+}
+function clampInt(v, min, max, dft){
+  var n = parseInt(v, 10);
+  if(!isFinite(n)) return dft;
+  if(n < min) return min;
+  if(n > max) return max;
+  return n;
+}
+function round2(n){ var s = n < 0 ? -1 : 1; return Math.round((n + s * Math.abs(n) * Number.EPSILON) * 100) / 100; }
+function round4(n){ var s = n < 0 ? -1 : 1; return Math.round((n + s * Math.abs(n) * Number.EPSILON) * 10000) / 10000; }
+function fmtMoney(n){
+  var v = Math.abs(n) < 0.005 ? 0 : n;
+  var neg = v < 0; v = Math.abs(v);
+  var str = v.toFixed(2).replace(/\.?0+$/, '');
+  var parts = str.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-¥' : '¥') + parts.join('.');
+}
+function fmtPct(x){ return (x * 100).toFixed(2) + '%'; }
+function fmtRateStr(r){ return String(round4(r)); }
+function todayStr(){
+  var d = new Date();
+  var m = String(d.getMonth() + 1).padStart(2, '0');
+  var day = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+function irrMonthly(amount, pay, n){
+  if(pay * n <= amount + 1e-9) return 0;
+  var lo = 1e-9, hi = 1;
+  for(var k = 0; k < 200; k++){
+    var mid = (lo + hi) / 2;
+    var f = pay * (1 - Math.pow(1 + mid, -n)) / mid;
+    if(f > amount) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+function defaultState(){
+  return { v:1, amount:10000, periods:12, mode:'flat', rate:0.6, plans:[] };
+}
+function normalize(st){
+  var d = defaultState();
+  if(!st || typeof st !== 'object') return d;
+  return {
+    v:1,
+    amount: clampNum(st.amount, 100, 1000000, 10000),
+    periods: clampInt(st.periods, 1, 60, 12),
+    mode: st.mode === 'amort' ? 'amort' : 'flat',
+    rate: clampNum(st.rate, 0, 50, 0.6),
+    plans: Array.isArray(st.plans) ? st.plans.filter(function(p){
+      return p && typeof p === 'object' && isFinite(p.amount) && isFinite(p.periods) && isFinite(p.rate) && (p.mode === 'flat' || p.mode === 'amort');
+    }).slice(0, 3).map(function(p){
+      return { name:String(p.name || ''), amount: Number(p.amount), periods: Number(p.periods), mode:p.mode, rate: Number(p.rate) };
+    }) : []
+  };
+}
+function loadState(){
+  try{ var raw = localStorage.getItem(LS_KEY); if(!raw) return defaultState(); return normalize(JSON.parse(raw)); }catch(e){ return defaultState(); }
+}
+var ST = loadState();
+
+function calcPlan(p){
+  var P = p.amount, n = p.periods, mode = p.mode, rate = p.rate;
+  var payExact, total, fee, nominal, real, simple, iMonthly;
+  if(mode === 'flat'){
+    var r = rate / 100;
+    fee = round2(P * r * n);
+    total = round2(P + fee);
+    payExact = P / n + P * r;
+    nominal = r * 12;
+    iMonthly = irrMonthly(P, payExact, n);
+    simple = iMonthly * 12;
+    real = Math.pow(1 + iMonthly, 12) - 1;
+  }else{
+    var i = rate / 100 / 12;
+    nominal = rate / 100;
+    if(i === 0){
+      payExact = P / n; total = P; fee = 0; iMonthly = 0; simple = 0; real = 0;
+    }else{
+      payExact = P * i * Math.pow(1 + i, n) / (Math.pow(1 + i, n) - 1);
+      total = round2(payExact * n);
+      fee = round2(total - P);
+      iMonthly = i;
+      simple = i * 12;
+      real = Math.pow(1 + i, 12) - 1;
+    }
+  }
+  return {
+    amount: P, periods: n, mode: mode, rate: rate,
+    pay: round2(payExact), total: total, fee: fee,
+    nominal: nominal, real: real, simple: simple
+  };
+}
+
+function planName(p){
+  return p.periods + ' 期 · ' + (p.mode === 'flat' ? '月费率 ' : '年化 ') + fmtRateStr(p.rate) + '%';
+}
+
+function buildReport(){
+  var r = calcPlan(ST);
+  var L = [];
+  L.push('💳 分期真实年化测算单（豆包工作）');
+  L.push('生成日期：' + todayStr());
+  L.push('');
+  L.push('一、测算条件');
+  L.push('   分期本金：' + fmtMoney(r.amount));
+  L.push('   分期期数：' + r.periods + ' 期（月）');
+  L.push('   还款方式：' + (r.mode === 'flat' ? '信用卡分期 · 每期固定手续费' : '等额本息 · 已知年化利率'));
+  L.push('   ' + (r.mode === 'flat' ? '月费率' : '年化利率') + '：' + fmtRateStr(r.rate) + '%');
+  L.push('');
+  L.push('二、测算结果');
+  L.push('   每期还款：' + fmtMoney(r.pay));
+  L.push('   总手续费 / 利息：' + fmtMoney(r.fee));
+  L.push('   总还款：' + fmtMoney(r.total));
+  L.push('   名义年化（客服口径）：' + fmtPct(r.nominal));
+  L.push('   单利口径 IRR×12：' + fmtPct(r.simple));
+  L.push('   真实年化（复利口径）：' + fmtPct(r.real));
+  if(r.nominal > 0){
+    L.push('   实际成本倍数：' + (r.real / r.nominal).toFixed(2) + ' 倍（真实年化 ÷ 名义年化）');
+  }
+  L.push('   每借 1 万元一年，真实利息约：' + fmtMoney(round2(10000 * r.real)));
+  L.push('');
+  L.push('三、和常见借钱方式比一比');
+  L.push('   你的分期：' + fmtPct(r.real));
+  L.push('   日息万五：18.25%');
+  L.push('   银行理财收益：4.00%');
+  L.push('   借 1 万元一年，真实利息比 4% 理财收益多出：' + fmtMoney(round2(10000 * (r.real - REF_WEALTH))));
+  L.push('');
+  L.push('四、已保存方案对比');
+  if(ST.plans.length === 0){
+    L.push('   （还没有保存对比方案）');
+  }else{
+    var rows = ST.plans.map(function(p, idx){ var c = calcPlan(p); return { idx:idx, name: p.name || planName(p), c:c }; });
+    var best = 0;
+    rows.forEach(function(x, i){ if(x.c.real < rows[best].c.real) best = i; });
+    rows.forEach(function(x){
+      var c = x.c;
+      L.push('   ' + (x.idx + 1) + '. ' + x.name + '：本金 ' + fmtMoney(c.amount) + ' ｜ 每期 ' + fmtMoney(c.pay) + ' ｜ 总手续费 ' + fmtMoney(c.fee) + ' ｜ 名义 ' + fmtPct(c.nominal) + ' ｜ 真实年化 ' + fmtPct(c.real) + (x.idx === best ? '  ← 真实成本最低' : ''));
+    });
+  }
+  L.push('');
+  L.push('五、省钱小提醒');
+  L.push('   · 客服报的「月费率」乘以 12 只是名义年化，12 期分期的真实年化通常是它的 1.8～1.9 倍。');
+  L.push('   · 能全款就不分期；一定要分期，优先选期数更短、月费率更低的方案。');
+  L.push('   · 提前还清前问清楚：剩余手续费是否照收、有没有违约金。');
+  L.push('   · 每月还款最好不要超过月结余的三分之一。');
+  L.push('');
+  L.push('本测算单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+var toastTimer = null;
+function toast(msg){
+  var el = q('toastBox'); el.textContent = msg; el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2400);
+}
+
+function render(){
+  var r = calcPlan(ST);
+  q('heroBig').textContent = fmtPct(r.real);
+  q('heroSub').textContent = '每借 1 万元一年，真实利息约 ' + fmtMoney(round2(10000 * r.real));
+  q('hsP').textContent = fmtMoney(r.amount);
+  q('hsF').textContent = fmtMoney(r.fee);
+  q('hsN').textContent = fmtPct(r.nominal);
+  var pRatio = r.total > 0 ? (r.amount / r.total) * 100 : 100;
+  var fRatio = 100 - pRatio;
+  q('hbarP').style.width = pRatio.toFixed(1) + '%';
+  q('hbarF').style.width = Math.max(0, fRatio).toFixed(1) + '%';
+  q('legP').textContent = pRatio.toFixed(1) + '%';
+  q('legF').textContent = Math.max(0, fRatio).toFixed(1) + '%';
+
+  q('kMonthly').textContent = fmtMoney(r.pay);
+  q('kMonthlyS').textContent = '共 ' + r.periods + ' 期';
+  q('kFee').textContent = fmtMoney(r.fee);
+  q('kFeeS').textContent = '总还款 ' + fmtMoney(r.total);
+  q('kNominal').textContent = fmtPct(r.nominal);
+  q('kNominalS').textContent = r.mode === 'flat' ? '月费率 × 12' : '银行直接报的年利率';
+  var mult = r.nominal > 0 ? (r.real / r.nominal) : 0;
+  q('kMult').textContent = mult > 0 ? mult.toFixed(2) + ' 倍' : '—';
+  q('kMultS').textContent = mult > 0 ? '真实年化 ÷ 名义年化' : '没有利息成本';
+
+  // comparison bars
+  var maxV = Math.max(r.real, REF_DAILY, REF_WEALTH, 0.0001);
+  q('cmpBar0').style.width = ((r.real / maxV) * 100).toFixed(1) + '%';
+  q('cmpPc0').textContent = fmtPct(r.real);
+  var extra = 10000 * (r.real - REF_WEALTH);
+  q('cmpText').textContent = '借 1 万元一年：你的分期真实利息约 ' + fmtMoney(round2(10000 * r.real)) + '，比放 4% 理财一年赚的 ¥400 ' + (extra >= 0 ? '多出 ' : '少 ') + fmtMoney(Math.abs(round2(extra))) + '。';
+
+  // alert
+  var a = q('alertBox');
+  if(r.amount <= 100){
+    a.className = 'alert warn';
+    a.textContent = '分期本金不到 100 元，成本再高也有限；填一个真实的分期金额再算吧。';
+  }else if(r.real > 0.36){
+    a.className = 'alert bad';
+    a.textContent = '这个方案真实年化高达 ' + fmtPct(r.real) + '，已经超过很多信用卡取现的水平，强烈建议不要办。';
+  }else if(r.real > 0.18){
+    a.className = 'alert warn';
+    a.textContent = '真实年化 ' + fmtPct(r.real) + '，比日息万五（18.25%）还高，成本偏贵，能不分期就不分期。';
+  }else if(r.mode === 'amort'){
+    a.className = 'alert ok';
+    a.textContent = '银行报的年化利率 ' + fmtRateStr(ST.rate) + '%，换算成复利口径真实年化约 ' + fmtPct(r.real) + '，等额本息每月按剩余本金计息，没有重复收手续费。';
+  }else if(r.real === 0){
+    a.className = 'alert ok';
+    a.textContent = '费率是 0，这相当于免息分期；记得确认有没有手续费、违约金等其他费用。';
+  }else{
+    a.className = 'alert ok';
+    a.textContent = (r.mode === 'flat' ? '月费率 ' + fmtRateStr(ST.rate) + '%' : '年化 ' + fmtRateStr(ST.rate) + '%') + ' 听起来不高，但按复利口径真实年化约 ' + fmtPct(r.real) + '，是名义年化 ' + fmtPct(r.nominal) + ' 的 ' + mult.toFixed(2) + ' 倍。';
+  }
+  if(r.periods > 24){
+    a.className = 'alert warn';
+    a.textContent = '分 ' + r.periods + ' 期拉得太长，真实年化 ' + fmtPct(r.real) + '，总手续费 ' + fmtMoney(r.fee) + '，建议尽量缩短期数。';
+  }
+
+  // curve
+  var periodsList = [3, 6, 9, 12, 18, 24, 36];
+  var vals = periodsList.map(function(n){
+    var c = calcPlan({ amount: ST.amount, periods:n, mode:ST.mode, rate:ST.rate });
+    return { n:n, v:c.real };
+  });
+  var maxCurve = Math.max.apply(null, vals.map(function(x){ return x.v; }).concat([0.01]));
+  var ch = '';
+  vals.forEach(function(x){
+    var h = Math.max(4, (x.v / maxCurve) * 100);
+    ch += '<div class="col ' + (x.n === ST.periods ? 'cur' : '') + '"><div class="pv">' + (x.v * 100).toFixed(1) + '%</div><div class="cv" style="height:' + h.toFixed(1) + '%"></div></div>';
+  });
+  q('curveBox').innerHTML = ch;
+  q('curveLabels').innerHTML = vals.map(function(x){ return '<div>' + x.n + ' 期</div>'; }).join('');
+  q('curveTip').textContent = '按当前' + (ST.mode === 'flat' ? '月费率 ' + fmtRateStr(ST.rate) + '%' : '年化 ' + fmtRateStr(ST.rate) + '%') + '，不同期数下的真实年化（复利口径）。金框是你当前选的期数。';
+
+  renderPlans();
+  q('reportPre').textContent = buildReport();
+}
+
+function renderPlans(){
+  var body = q('planBody');
+  q('planCount').textContent = '（' + ST.plans.length + ' / 3）';
+  if(ST.plans.length === 0){
+    body.innerHTML = '<tr><td colspan="8" class="empty">还没有保存方案。填好上面的数字后点「保存为对比方案」。</td></tr>';
+    q('planTip').style.display = 'none';
+    return;
+  }
+  var rows = ST.plans.map(function(p, idx){ return { idx:idx, name: p.name || planName(p), c: calcPlan(p) }; });
+  var best = 0;
+  rows.forEach(function(x, i){ if(x.c.real < rows[best].c.real - 1e-12) best = i; });
+  body.innerHTML = rows.map(function(x){
+    var c = x.c;
+    return '<tr class="' + (x.idx === best ? 'best' : '') + '">' +
+      '<td>' + escapeHtml(x.name) + (x.idx === best ? '<span class="tag best">最省</span>' : '') + '</td>' +
+      '<td>' + fmtMoney(c.amount) + '</td>' +
+      '<td>' + c.periods + ' 期</td>' +
+      '<td>' + fmtMoney(c.pay) + '</td>' +
+      '<td>' + fmtMoney(c.fee) + '</td>' +
+      '<td>' + fmtPct(c.nominal) + '</td>' +
+      '<td><b>' + fmtPct(c.real) + '</b></td>' +
+      '<td><button type="button" class="tag del" data-del="' + x.idx + '">删除</button></td></tr>';
+  }).join('');
+  var tip = q('planTip');
+  if(ST.plans.length >= 2){
+    var b = rows[best];
+    var worst = rows[0];
+    rows.forEach(function(x){ if(x.c.real > worst.c.real) worst = x; });
+    var gapPct = (worst.c.real - b.c.real) * 100;
+    var gapMoney = Math.round(10000 * (worst.c.real - b.c.real));
+    tip.style.display = 'block';
+    tip.textContent = '对比结论：「' + b.name + '」真实成本最低（真实年化 ' + fmtPct(b.c.real) + '）。如果按「' + worst.name + '」办，真实年化高出 ' + gapPct.toFixed(2) + ' 个百分点，借 1 万元一年多付约 ' + fmtMoney(gapMoney) + '。';
+  }else{
+    tip.style.display = 'block';
+    tip.textContent = '再保存一个方案，就能自动帮你比出哪个更省。';
+  }
+}
+function escapeHtml(s){
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+function syncInputs(){
+  q('fAmount').value = ST.amount;
+  q('fPeriod').value = ST.periods;
+  q('fRate').value = ST.rate;
+  q('seg-flat').classList.toggle('on', ST.mode === 'flat');
+  q('seg-amort').classList.toggle('on', ST.mode === 'amort');
+  ['3','6','12','24'].forEach(function(n){
+    var b = q('seg-q' + n); if(b) b.classList.toggle('on', parseInt(n, 10) === ST.periods);
+  });
+  if(ST.mode === 'flat'){
+    q('rateLabel').innerHTML = '月费率 <em>%</em>';
+    q('rateSuf').textContent = '% / 月';
+    q('modeHint').textContent = '账单分期最常见：每期手续费 = 本金 × 月费率，哪怕本金越还越少，手续费也按最初本金全额收。';
+    q('rateHint').textContent = '银行电话里说的「月手续费 0.6%」就填这里；如果对方直接报了年化利率，请切到「等额本息」。';
+  }else{
+    q('rateLabel').innerHTML = '年化利率 <em>%</em>';
+    q('rateSuf').textContent = '% / 年';
+    q('modeHint').textContent = '现金分期 / 消费贷常见：按年化利率等额本息还款，每月还款额固定，利息按剩余本金计算。';
+    q('rateHint').textContent = '填合同或 APP 上写的「年化利率（单利）」，系统会再换算成复利口径的真实年化方便对比。';
+  }
+}
+
+function onInputAmount(){
+  ST.amount = clampNum(q('fAmount').value, 100, 1000000, 10000);
+  if(q('fAmount').value !== '' && Number(q('fAmount').value) !== ST.amount) q('fAmount').value = ST.amount;
+  save(); render();
+}
+function onInputPeriod(){
+  ST.periods = clampInt(q('fPeriod').value, 1, 60, 12);
+  ['3','6','12','24'].forEach(function(n){ q('seg-q' + n).classList.toggle('on', parseInt(n, 10) === ST.periods); });
+  save(); render();
+}
+function onInputRate(){
+  ST.rate = clampNum(q('fRate').value, 0, 50, 0.6);
+  save(); render();
+}
+function setMode(mode){
+  ST.mode = mode; syncInputs(); save(); render();
+  toast(mode === 'flat' ? '已切换：信用卡分期（每期固定手续费）' : '已切换：等额本息（已知年化利率）');
+}
+function addPlan(){
+  if(ST.plans.length >= 3){ toast('最多保存 3 个方案，先删掉一个再存'); return; }
+  var p = { name: planName(ST), amount: ST.amount, periods: ST.periods, mode: ST.mode, rate: ST.rate };
+  ST.plans.push(p); save(); renderPlans();
+  q('reportPre').textContent = buildReport();
+  var c = calcPlan(p);
+  toast('已保存方案：' + p.name + '（真实年化 ' + fmtPct(c.real) + '）');
+}
+function delPlan(idx){
+  if(idx < 0 || idx >= ST.plans.length){ toast('没有找到这个方案，可能已经删掉了'); return; }
+  var name = ST.plans[idx].name || planName(ST.plans[idx]);
+  ST.plans.splice(idx, 1); save(); renderPlans();
+  q('reportPre').textContent = buildReport();
+  toast('已删除方案：' + name);
+}
+function fillDemo(){
+  ST.amount = 30000; ST.periods = 12; ST.mode = 'flat'; ST.rate = 0.6;
+  ST.plans = [
+    { name:'12 期 · 月费率 0.6%', amount:30000, periods:12, mode:'flat', rate:0.6 },
+    { name:'24 期 · 月费率 0.55%', amount:30000, periods:24, mode:'flat', rate:0.55 },
+    { name:'6 期 · 月费率 0.65%', amount:30000, periods:6, mode:'flat', rate:0.65 }
+  ];
+  syncInputs(); save(); render();
+  var c = calcPlan(ST);
+  toast('已填充示例：30,000 元 · 12 期 · 月费率 0.6% · 真实年化 ' + fmtPct(c.real));
+}
+function resetAll(){
+  ST = defaultState(); syncInputs(); save(); render();
+  toast('已恢复默认：10,000 元 · 12 期 · 月费率 0.6%');
+}
+function copyText(txt, okMsg){
+  function fallback(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast(okMsg); }, function(){ toast(fallback() ? okMsg : '复制失败，请改用「导出 txt」'); });
+  }else{
+    toast(fallback() ? okMsg : '复制失败，请改用「导出 txt」');
+  }
+}
+function exportTxt(){
+  var txt = buildReport();
+  var name = '分期真实年化测算单_' + todayStr() + '.txt';
+  try{
+    var blob = new Blob([txt], { type:'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+  }catch(e){}
+  var r = calcPlan(ST);
+  toast('已导出测算单 txt（真实年化 ' + fmtPct(r.real) + '）');
+}
+
+function init(){
+  syncInputs();
+  q('fAmount').addEventListener('input', onInputAmount);
+  q('fAmount').addEventListener('change', onInputAmount);
+  q('fPeriod').addEventListener('input', onInputPeriod);
+  q('fPeriod').addEventListener('change', onInputPeriod);
+  q('fRate').addEventListener('input', onInputRate);
+  q('fRate').addEventListener('change', onInputRate);
+  Array.prototype.forEach.call(document.querySelectorAll('#quickBox button'), function(b){
+    b.addEventListener('click', function(){
+      ST.periods = parseInt(b.getAttribute('data-q'), 10);
+      q('fPeriod').value = ST.periods;
+      ['3','6','12','24'].forEach(function(n){ q('seg-q' + n).classList.toggle('on', parseInt(n, 10) === ST.periods); });
+      save(); render();
+    });
+  });
+  q('seg-flat').addEventListener('click', function(){ setMode('flat'); });
+  q('seg-amort').addEventListener('click', function(){ setMode('amort'); });
+  q('btnDemo').addEventListener('click', fillDemo);
+  q('btnReset').addEventListener('click', resetAll);
+  q('btnSave').addEventListener('click', addPlan);
+  q('planBody').addEventListener('click', function(ev){
+    var t = ev.target;
+    if(t && t.getAttribute && t.getAttribute('data-del') !== null){
+      delPlan(parseInt(t.getAttribute('data-del'), 10));
+    }
+  });
+  q('btnCopy').addEventListener('click', function(){ copyText(buildReport(), '测算单已复制 ✓ 可以直接发给家人朋友一起算'); });
+  q('btnCopy2').addEventListener('click', function(){
+    var r = calcPlan(ST);
+    var s = '【分期真实年化】' + fmtMoney(r.amount) + ' 分 ' + r.periods + ' 期，' + (r.mode === 'flat' ? '月费率 ' : '年化 ') + fmtRateStr(r.rate) + '%：每期 ' + fmtMoney(r.pay) + '，总手续费 ' + fmtMoney(r.fee) + '，名义年化 ' + fmtPct(r.nominal) + '，真实年化 ' + fmtPct(r.real) + '。';
+    copyText(s, '精简版已复制 ✓ 适合直接发微信');
+  });
+  q('btnExport').addEventListener('click', exportTxt);
+  q('btnExport2').addEventListener('click', exportTxt);
+  render();
+}
+init();
+</script>
+</body>
+</html>
