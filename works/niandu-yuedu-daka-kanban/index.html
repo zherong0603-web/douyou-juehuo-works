@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年度阅读打卡看板 · 豆包工作</title>
+<style>
+  :root{
+    --bg:#f4efe2; --card:#fffdf7; --card2:#f3efe1; --line:#dcd5c1; --ink:#1e3329; --sub:#6c7566;
+    --green:#1f5c45; --green-d:#173f31; --green-m:#2f7d5f; --green-l:#e2ece0; --green-p:#eef4ea;
+    --gold:#c9932e; --gold-p:#faf0d6; --amber:#b07a12; --red:#a8452a; --red-p:#f7e3da; --white:#fff;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px;}
+  .hero{background:linear-gradient(135deg,#173f31 0%,#1f5c45 55%,#2f6a52 100%);color:#f6f1e3;border-radius:18px;padding:26px 26px 22px;position:relative;overflow:hidden;}
+  .hero::after{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(201,147,46,.4),rgba(201,147,46,0) 70%);pointer-events:none;}
+  .hero::before{content:"";position:absolute;right:140px;bottom:-100px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(255,255,255,0) 70%);pointer-events:none;}
+  .hero .tag{display:inline-block;background:rgba(201,147,46,.22);border:1px solid rgba(222,180,96,.6);color:#f0d28f;font-size:12px;padding:3px 10px;border-radius:999px;letter-spacing:.5px;}
+  .hero h1{font-size:28px;margin:12px 0 8px;letter-spacing:.5px;line-height:1.3;}
+  .hero p.hook{margin:0 0 14px;color:#d6dfd2;font-size:14.5px;max-width:760px;}
+  .hero .btns{display:flex;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;border-radius:10px;padding:9px 16px;font-size:13.5px;cursor:pointer;font-family:inherit;font-weight:600;line-height:1.4;}
+  .btn-gold{background:#e2b558;color:#3b2a08;}
+  .btn-gold:hover{background:#eac36c;}
+  .btn-g{background:rgba(255,255,255,.12);color:#eef3ea;border:1px solid rgba(255,255,255,.3);}
+  .btn-g:hover{background:rgba(255,255,255,.22);}
+  .btn-gr{background:var(--green);color:#f6f1e3;}
+  .btn-gr:hover{background:var(--green-d);}
+  .btn-s{padding:5px 10px;font-size:12px;border-radius:8px;background:#e8e3d3;color:#333d30;font-weight:600;}
+  .btn-s:hover{background:#ddd6c2;}
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px;}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0;}
+  .kpi .k{font-size:12px;color:var(--sub);}
+  .kpi .v{font-size:22px;font-weight:700;margin:2px 0;color:var(--ink);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .kpi .s{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .kpi.hl{background:var(--green-l);border-color:#b9d2bd;}
+  .kpi.hl .v{color:var(--green-d);}
+  .kpi.gold{background:var(--gold-p);border-color:#e6cf96;}
+  .kpi.gold .v{color:#8a640c;}
+  .prog{height:10px;background:#e4dfcf;border-radius:999px;overflow:hidden;margin-top:12px;border:1px solid #d0c9b4;}
+  .prog > span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--green-m));border-radius:999px;}
+  .prog-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:5px;}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:16px;margin-top:16px;align-items:start;}
+  .grid2 > *{min-width:0;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px;}
+  .card h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px;}
+  .card h2 .no{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--green);color:#f0d28f;font-size:12px;font-weight:700;}
+  .card .sub{font-size:12.5px;color:var(--sub);margin:0 0 12px;}
+  .fld{min-width:0;}
+  .fld label{display:block;font-size:12px;color:var(--sub);margin-bottom:3px;}
+  .fld input, .fld select, .fld textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:13.5px;background:#fff;color:var(--ink);font-family:inherit;}
+  .fld input:focus, .fld select:focus, .fld textarea:focus{outline:none;border-color:var(--green-m);box-shadow:0 0 0 2px rgba(47,125,95,.15);}
+  .add-form{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 104px 96px 110px;gap:8px;align-items:end;background:#f4f0e2;border:1px dashed var(--line);border-radius:12px;padding:10px;margin-bottom:12px;}
+  .add-form .fld input, .add-form .fld select{padding:6px 8px;font-size:13px;}
+  .add-form .btn-add{grid-column:1 / -1;width:100%;}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .tab{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 14px;font-size:12.5px;cursor:pointer;font-family:inherit;color:#3c4a3e;font-weight:600;}
+  .tab:hover{border-color:var(--green-m);}
+  .tab.on{background:var(--green);border-color:var(--green);color:#f6f1e3;}
+  .bcard{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:10px;background:#fff;}
+  .bcard.st-reading{border-left:4px solid var(--green-m);}
+  .bcard.st-wish{border-left:4px solid #c9b78a;background:#fffcf3;}
+  .bcard.st-read{border-left:4px solid var(--green-d);background:#fbfdf9;}
+  .b-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .b-title{font-size:14px;font-weight:700;line-height:1.45;}
+  .b-author{font-size:12px;color:var(--sub);font-weight:400;margin-left:6px;}
+  .b-badge{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0;}
+  .b-badge.b-reading{background:var(--green-l);color:var(--green-d);}
+  .b-badge.b-wish{background:var(--gold-p);color:#8a640c;}
+  .b-badge.b-read{background:var(--green);color:#f0d28f;}
+  .b-prog{margin:8px 0 4px;}
+  .b-bar{height:9px;background:#e7e2d2;border-radius:999px;overflow:hidden;border:1px solid #d3ccb7;}
+  .b-bar > span{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--green-m));}
+  .b-stat{font-size:12px;color:var(--sub);margin-top:4px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .b-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;}
+  .ab{border:1px solid #cfc8b3;background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit;color:#37453a;font-weight:600;white-space:nowrap;}
+  .ab:hover{border-color:var(--green-m);}
+  .ab.pri{background:var(--green);border-color:var(--green);color:#f6f1e3;}
+  .ab.pri:hover{background:var(--green-d);}
+  .ab.warn:hover{border-color:var(--red);color:var(--red);}
+  .ab.cur-on{background:var(--green-l);border-color:var(--green-m);}
+  .cur-input{width:82px;border:1px solid var(--line);border-radius:8px;padding:4px 7px;font-size:12.5px;font-family:inherit;text-align:right;color:var(--ink);}
+  .cur-input:focus{outline:none;border-color:var(--green-m);}
+  .cur-lbl{font-size:12px;color:var(--sub);}
+  .stars{display:inline-flex;gap:2px;}
+  .star{border:none;background:transparent;cursor:pointer;font-size:17px;line-height:1;padding:0 1px;color:#d5ccb4;font-family:inherit;}
+  .star.on{color:var(--gold);}
+  .star:hover{color:var(--gold);}
+  .note-wrap{margin-top:8px;}
+  .note-wrap textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px;min-height:44px;background:#fbfaf4;font-family:inherit;color:#33402f;resize:vertical;}
+  .note-wrap textarea:focus{outline:none;border-color:var(--green-m);}
+  .empty{font-size:12.5px;color:var(--sub);padding:12px;text-align:center;background:var(--card2);border-radius:10px;border:1px dashed var(--line);}
+  .mchart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;background:#f6f2e5;border:1px solid var(--line);border-radius:12px;padding:12px 10px 8px;}
+  .mcol{display:flex;flex-direction:column;align-items:center;min-width:0;}
+  .mc{font-size:11px;color:#3f5246;margin-bottom:3px;font-weight:700;height:16px;}
+  .mbar{width:100%;height:96px;display:flex;align-items:flex-end;background:#e8e3d3;border-radius:6px 6px 3px 3px;overflow:hidden;border:1px solid #d2cbb6;}
+  .mbar > span{display:block;width:100%;height:0%;background:linear-gradient(180deg,#3a8a6a,#1f5c45);border-radius:4px 4px 0 0;}
+  .ml{font-size:11px;color:var(--sub);margin-top:4px;white-space:nowrap;}
+  #mSummary{font-size:12.5px;color:#3f5246;margin-top:10px;background:var(--green-p);border-radius:9px;padding:8px 11px;border-left:3px solid var(--green-m);}
+  .goal-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12.5px;color:var(--sub);flex-wrap:wrap;}
+  .goal-row input{width:72px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13.5px;font-weight:700;text-align:right;font-family:inherit;color:var(--ink);}
+  #exportText{width:100%;min-height:200px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.7;background:#f7f4e9;resize:vertical;font-family:inherit;color:#2f3a30;}
+  .exp-btns{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;}
+  .tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .tip{background:var(--card2);border-radius:10px;padding:8px 11px;font-size:12.5px;border-left:3px solid var(--gold);}
+  .tip b{display:block;font-size:13px;margin-bottom:2px;}
+  .foot{text-align:center;font-size:12.5px;color:var(--sub);margin-top:22px;padding-top:14px;border-top:1px solid var(--line);}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#173f31;color:#f3efe0;font-size:13px;padding:9px 18px;border-radius:999px;opacity:0;pointer-events:none;z-index:99;max-width:90vw;text-align:center;box-shadow:0 6px 22px rgba(23,63,49,.35);}
+  #toast.show{opacity:1;}
+  @media (max-width:900px){
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .grid2{grid-template-columns:minmax(0,1fr);}
+    .add-form{grid-template-columns:1fr 1fr;}
+    .tips{grid-template-columns:1fr;}
+    .hero h1{font-size:22px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="tag">豆包工作 · 读书打卡工具</span>
+    <h1>年度阅读打卡看板</h1>
+    <p class="hook">今年读了几本、在读哪本、想读的书单，一张看板管一整年。记进度、打星、写一句笔记，年底导出就是你的年度阅读报告。</p>
+    <div class="btns">
+      <button class="btn btn-gold" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-g" onclick="resetAll()">清空重来</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi hl"><div class="k">今年已读</div><div class="v" id="kvRead">0 本</div><div class="s" id="ksRead">2026 年读完 · 共 0 页</div></div>
+    <div class="kpi"><div class="k">正在读</div><div class="v" id="kvReading">0 本</div><div class="s" id="ksReading">平均进度 0%</div></div>
+    <div class="kpi"><div class="k">想读清单</div><div class="v" id="kvWish">0 本</div><div class="s" id="ksWish">想读清单，慢慢来</div></div>
+    <div class="kpi"><div class="k">读完总页数</div><div class="v" id="kvPages">0 页</div><div class="s" id="ksPages">今年读完书籍的总页数</div></div>
+    <div class="kpi gold"><div class="k">年度目标</div><div class="v" id="kvGoal">—</div><div class="s" id="ksGoal">年度目标 24 本 · 已完成 0 本</div></div>
+  </div>
+  <div class="prog"><span id="progFill" style="width:0%"></span></div>
+  <div class="prog-lbl"><span id="progLbl">年度目标完成 0%（0 / 24 本）</span><span>一张看板管一整年 · 数据只存在你的浏览器里</span></div>
+
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h2><span class="no">1</span>往书架上添一本书</h2>
+        <p class="sub">选好它现在的位置：想读、在读还是已读完。在读的书之后随时更新页码。</p>
+        <div class="add-form">
+          <div class="fld"><label>书名</label><input id="bTitle" placeholder="如：万历十五年"></div>
+          <div class="fld"><label>作者（选填）</label><input id="bAuthor" placeholder="如：黄仁宇"></div>
+          <div class="fld"><label>放在哪个书架</label><select id="bStatus"><option value="wish">想读</option><option value="reading">在读</option><option value="read">已读完</option></select></div>
+          <div class="fld"><label>总页数</label><input id="bPages" type="number" min="0" step="1" placeholder="页数"></div>
+          <div class="fld"><label>已读到第几页</label><input id="bCur" type="number" min="0" step="1" placeholder="在读填"></div>
+          <button class="btn btn-gr btn-add" id="btnAddBook" onclick="addBook()">＋ 放上书架</button>
+        </div>
+        <div class="tabs">
+          <button class="tab on" id="btnTabAll" onclick="setTab('all')">全部 (0)</button>
+          <button class="tab" id="btnTabReading" onclick="setTab('reading')">在读 (0)</button>
+          <button class="tab" id="btnTabWish" onclick="setTab('wish')">想读 (0)</button>
+          <button class="tab" id="btnTabRead" onclick="setTab('read')">已读 (0)</button>
+        </div>
+        <div id="shelf"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="no">2</span>月度阅读统计</h2>
+        <p class="sub">按每本书的读完日期，统计 2026 年每个月读完了几本，看看你的阅读节奏。</p>
+        <div class="goal-row"><span>今年想读完</span><input id="gGoal" type="number" min="0" step="1" value="24" oninput="goalEdit(this.value)"><span>本（改目标会立刻更新进度）</span></div>
+        <div class="mchart" id="mChart"></div>
+        <div id="mSummary"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2><span class="no">3</span>读书笔记与年度报告导出</h2>
+        <p class="sub">把书架、月度统计和每本书的读书笔记导出成纯文本，贴进日记或发给书友都行。</p>
+        <textarea id="exportText" readonly></textarea>
+        <div class="exp-btns">
+          <button class="btn btn-gr" id="btnCopy" onclick="copyExport()">复制年度报告</button>
+          <button class="btn btn-s" id="btnDownload" onclick="downloadTxt()">下载 TXT</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="no">4</span>读书打卡小技巧</h2>
+        <p class="sub">不求读得多，只求读得下去。</p>
+        <div class="tips">
+          <div class="tip"><b>同时只读两本</b>一本硬书配一本轻松的书，读累了就换着看，不容易弃书。</div>
+          <div class="tip"><b>每天读 10 页</b>一年 10 页 × 330 天就是 3300 页，目标拆小了才坚持得住。</div>
+          <div class="tip"><b>读完立刻写一句</b>不写长书评，只记一句最打动你的话，年底回看很有用。</div>
+          <div class="tip"><b>想读清单别太长</b>超过 10 本会挑花眼，每月只从想读里挑 1 本转成在读。</div>
+          <div class="tip"><b>弃书不丢人</b>读了 50 页还不喜欢就体面地放下，把时间留给对的书。</div>
+          <div class="tip"><b>固定一个阅读时段</b>睡前 20 分钟或通勤路上，手机放远一点，书放在手边。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">本页由 豆包工作 制作 · 豆有绝活投稿作品<br>阅读记录只保存在本机浏览器（localStorage），清理浏览器数据前请先导出年度报告。</div>
+</div>
+<div id="toast"></div>
+
+<script>
+var LS_KEY = 'w120_niandu_yuedu_daka_kanban_v1';
+
+var STATUS_NAME = { wish:'想读', reading:'在读', read:'已读' };
+var STATUS_ORDER = { reading:0, wish:1, read:2 };
+
+var state = { year:new Date().getFullYear(), goal:'24', books:[], seq:0, tab:'all' };
+
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      var o = JSON.parse(raw);
+      state.year = o.year || state.year;
+      state.goal = (o.goal === undefined) ? '24' : o.goal;
+      state.books = o.books || [];
+      state.seq = o.seq || 0;
+      state.tab = o.tab || 'all';
+    }
+  }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = ''; }, 2600);
+}
+function numv(v){
+  var n = parseFloat(String(v == null ? '' : v).replace(/,/g,''));
+  return (isNaN(n) || n < 0) ? 0 : n;
+}
+function intv(v){ return Math.round(numv(v)); }
+function fmtInt(n){ return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function findBook(id){
+  for(var i = 0; i < state.books.length; i++){ if(state.books[i].id === id) return state.books[i]; }
+  return null;
+}
+
+function syncInputs(){
+  document.getElementById('gGoal').value = state.goal;
+}
+function syncAddInputs(){
+  document.getElementById('bTitle').value = '';
+  document.getElementById('bAuthor').value = '';
+  document.getElementById('bPages').value = '';
+  document.getElementById('bCur').value = '';
+  document.getElementById('bStatus').value = 'wish';
+}
+
+function compute(){
+  var out = { read:0, reading:0, wish:0, readPages:0, readProgressSum:0, goal:numv(state.goal), goalPct:0, monthly:[] };
+  for(var m = 0; m < 12; m++) out.monthly.push(0);
+  state.books.forEach(function(b){
+    if(b.status === 'read'){
+      out.read++;
+      out.readPages += intv(b.pages);
+      var y = String(b.finishDate || '').slice(0, 4);
+      if(y === String(state.year)){
+        var mi = parseInt(String(b.finishDate || '').slice(5, 7), 10) - 1;
+        if(mi >= 0 && mi < 12) out.monthly[mi]++;
+      }
+    }else if(b.status === 'reading'){
+      out.reading++;
+      var pg = intv(b.pages);
+      out.readProgressSum += pg > 0 ? Math.min(1, numv(b.cur) / pg) : 0;
+    }else{
+      out.wish++;
+    }
+  });
+  out.goalPct = out.goal > 0 ? Math.round(out.read / out.goal * 100) : 0;
+  out.avgProgress = out.reading > 0 ? Math.round(out.readProgressSum / out.reading * 100) : 0;
+  return out;
+}
+
+function renderKPI(){
+  var c = compute();
+  document.getElementById('kvRead').textContent = c.read + ' 本';
+  document.getElementById('ksRead').textContent = state.year + ' 年读完 · 共 ' + fmtInt(c.readPages) + ' 页';
+  document.getElementById('kvReading').textContent = c.reading + ' 本';
+  document.getElementById('ksReading').textContent = '平均进度 ' + c.avgProgress + '%';
+  document.getElementById('kvWish').textContent = c.wish + ' 本';
+  document.getElementById('ksWish').textContent = c.wish > 0 ? '想读清单，慢慢来' : '还没有想读的书';
+  document.getElementById('kvPages').textContent = fmtInt(c.readPages) + ' 页';
+  document.getElementById('ksPages').textContent = '今年读完书籍的总页数';
+  if(c.goal > 0){
+    document.getElementById('kvGoal').textContent = c.goalPct + '%';
+  }else{
+    document.getElementById('kvGoal').textContent = '—';
+  }
+  document.getElementById('ksGoal').textContent = '年度目标 ' + c.goal + ' 本 · 已完成 ' + c.read + ' 本';
+  var w = c.goal > 0 ? Math.min(100, c.goalPct) : 0;
+  document.getElementById('progFill').style.width = w + '%';
+  document.getElementById('progLbl').textContent = '年度目标完成 ' + c.goalPct + '%（' + c.read + ' / ' + c.goal + ' 本）';
+}
+
+function renderTabs(){
+  var c = compute();
+  document.getElementById('btnTabAll').textContent = '全部 (' + state.books.length + ')';
+  document.getElementById('btnTabReading').textContent = '在读 (' + c.reading + ')';
+  document.getElementById('btnTabWish').textContent = '想读 (' + c.wish + ')';
+  document.getElementById('btnTabRead').textContent = '已读 (' + c.read + ')';
+  var map = { all:'btnTabAll', reading:'btnTabReading', wish:'btnTabWish', read:'btnTabRead' };
+  for(var k in map){
+    var el = document.getElementById(map[k]);
+    if(el) el.className = 'tab' + (state.tab === k ? ' on' : '');
+  }
+}
+
+function starHtml(b){
+  var html = '<span class="stars">';
+  for(var n = 1; n <= 5; n++){
+    html += '<button class="star' + (intv(b.rating) >= n ? ' on' : '') + '" id="star_' + b.id + '_' + n + '" onclick="rateBook(\'' + b.id + '\',' + n + ')" title="' + n + ' 星">★</button>';
+  }
+  html += '</span>';
+  return html;
+}
+
+function cardHtml(b){
+  var pages = intv(b.pages), cur = intv(b.cur);
+  if(b.status === 'read') cur = pages;
+  if(b.status === 'wish') cur = 0;
+  var pct = pages > 0 ? Math.round(Math.min(1, cur / pages) * 100) : 0;
+  var html = '';
+  html += '<div class="bcard st-' + b.status + '" id="book_' + b.id + '">';
+  html += '<div class="b-top"><div class="b-title">《' + esc(b.title) + '》<span class="b-author">' + esc(b.author || '佚名') + '</span></div>';
+  html += '<span class="b-badge b-' + b.status + '" id="badge_' + b.id + '">' + STATUS_NAME[b.status] + '</span></div>';
+
+  if(b.status === 'reading'){
+    html += '<div class="b-prog"><div class="b-bar"><span id="pfill_' + b.id + '" style="width:' + pct + '%"></span></div>';
+    html += '<div class="b-stat"><span id="pstat_' + b.id + '">已读 ' + fmtInt(cur) + ' / ' + fmtInt(pages) + ' 页 · ' + pct + '%</span><span>开始于 ' + esc(b.startDate || '—') + '</span></div></div>';
+    html += '<div class="b-acts"><span class="cur-lbl">总页数</span><input class="cur-input" id="pg_' + b.id + '" type="number" min="0" step="1" value="' + pages + '" onchange="pagesEdit(\'' + b.id + '\', this.value)"><span class="cur-lbl">读到第</span><input class="cur-input" id="cur_' + b.id + '" type="number" min="0" max="' + pages + '" step="1" value="' + cur + '" onchange="curEdit(\'' + b.id + '\', this.value)"><span class="cur-lbl">页</span>';
+    html += '<button class="ab pri" id="fin_' + b.id + '" onclick="markRead(\'' + b.id + '\')">读完了 ✓</button>';
+    html += '<button class="ab warn" id="del_' + b.id + '" onclick="delBook(\'' + b.id + '\')">移除</button></div>';
+  }else if(b.status === 'wish'){
+    html += '<div class="b-stat"><span id="pstat_' + b.id + '">' + (pages > 0 ? ('共 ' + fmtInt(pages) + ' 页 · 还没开始') : '页数待定 · 还没开始') + '</span></div>';
+    html += '<div class="b-acts"><button class="ab pri" id="start_' + b.id + '" onclick="startBook(\'' + b.id + '\')">开始读</button>';
+    html += '<button class="ab warn" id="del_' + b.id + '" onclick="delBook(\'' + b.id + '\')">移除</button></div>';
+  }else{
+    html += '<div class="b-prog"><div class="b-bar"><span id="pfill_' + b.id + '" style="width:100%"></span></div>';
+    html += '<div class="b-stat"><span id="pstat_' + b.id + '">已读完 · ' + fmtInt(pages) + ' 页 · ' + pct + '%</span><span>读完于 ' + esc(b.finishDate || '—') + '</span></div></div>';
+    html += '<div class="b-acts"><span class="cur-lbl">评分</span>' + starHtml(b) + '<span class="cur-lbl" id="rtxt_' + b.id + '">' + (intv(b.rating) > 0 ? (intv(b.rating) + ' 星') : '未评分') + '</span>';
+    html += '<button class="ab" id="reread_' + b.id + '" onclick="rereadBook(\'' + b.id + '\')">重新在读</button>';
+    html += '<button class="ab warn" id="del_' + b.id + '" onclick="delBook(\'' + b.id + '\')">移除</button></div>';
+  }
+  html += '<div class="note-wrap"><textarea id="note_' + b.id + '" placeholder="写一句读书笔记或摘抄（会出现在导出的年度报告里）" oninput="noteEdit(\'' + b.id + '\', this.value)">' + esc(b.note || '') + '</textarea></div>';
+  html += '</div>';
+  return html;
+}
+
+function renderShelf(){
+  var list = state.books.filter(function(b){ return state.tab === 'all' || b.status === state.tab; });
+  list = list.slice().sort(function(a, b){
+    var pa = STATUS_ORDER[a.status] === undefined ? 9 : STATUS_ORDER[a.status];
+    var pb = STATUS_ORDER[b.status] === undefined ? 9 : STATUS_ORDER[b.status];
+    if(pa !== pb) return pa - pb;
+    if(a.status === 'read'){
+      var fa = String(a.finishDate || ''), fb = String(b.finishDate || '');
+      if(fa !== fb) return fa < fb ? 1 : -1;
+    }
+    return 0;
+  });
+  var html = '';
+  list.forEach(function(b){ html += cardHtml(b); });
+  if(!html){
+    if(state.books.length === 0) html = '<div class="empty">书架还是空的。先在上面添一本想读的书，或者点右上角「填充示例数据」看看效果。</div>';
+    else html = '<div class="empty">这个书架上还没有书，换个标签看看，或者再添一本。</div>';
+  }
+  document.getElementById('shelf').innerHTML = html;
+}
+
+function addBook(){
+  var title = document.getElementById('bTitle').value.trim();
+  var author = document.getElementById('bAuthor').value.trim();
+  var status = document.getElementById('bStatus').value;
+  var pages = intv(document.getElementById('bPages').value);
+  var curRaw = document.getElementById('bCur').value;
+  if(!title){ toast('请填写书名'); return; }
+  if(!STATUS_NAME[status]) status = 'wish';
+  if(status !== 'wish' && !(pages > 0)){ toast('请填写大于 0 的总页数'); return; }
+  var cur = 0;
+  if(status === 'read') cur = pages;
+  else if(status === 'reading'){ cur = Math.min(pages, intv(curRaw)); }
+  state.seq = (state.seq || 0) + 1;
+  var book = { id:'b' + state.seq, title:title, author:author || '佚名', status:status, pages:pages, cur:cur, rating:0,
+               startDate: status === 'reading' ? todayStr() : '', finishDate: status === 'read' ? todayStr() : '', note:'' };
+  state.books.push(book);
+  syncAddInputs();
+  save();
+  renderAll();
+  if(status === 'read') toast('已加入书架：《' + title + '》· 已读（计入今年书单）');
+  else toast('已加入书架：《' + title + '》· ' + STATUS_NAME[status]);
+}
+
+function startBook(id){
+  var b = findBook(id);
+  if(!b) return;
+  b.status = 'reading';
+  b.cur = 0;
+  b.startDate = todayStr();
+  b.finishDate = '';
+  save();
+  renderAll();
+  toast('已开始在读：《' + b.title + '》');
+}
+
+function curEdit(id, v){
+  var b = findBook(id);
+  if(!b) return;
+  var pages = intv(b.pages);
+  var cur = intv(v);
+  if(cur < 0) cur = 0;
+  if(pages > 0 && cur > pages) cur = pages;
+  b.cur = cur;
+  save();
+  renderAll();
+  var pct = pages > 0 ? Math.round(cur / pages * 100) : 0;
+  toast('《' + b.title + '》进度已更新至 ' + pct + '%');
+}
+
+function pagesEdit(id, v){
+  var b = findBook(id);
+  if(!b) return;
+  var pages = intv(v);
+  if(pages < 0) pages = 0;
+  b.pages = pages;
+  if(b.status === 'read') b.cur = pages;
+  if(intv(b.cur) > pages) b.cur = pages;
+  save();
+  renderAll();
+  toast('《' + b.title + '》总页数已更新为 ' + pages + ' 页');
+}
+
+function markRead(id){
+  var b = findBook(id);
+  if(!b) return;
+  b.status = 'read';
+  b.cur = intv(b.pages);
+  b.finishDate = todayStr();
+  if(!b.startDate) b.startDate = todayStr();
+  save();
+  renderAll();
+  toast('恭喜读完《' + b.title + '》✓ 已计入 ' + state.year + ' 年度书单');
+}
+
+function rereadBook(id){
+  var b = findBook(id);
+  if(!b) return;
+  b.status = 'reading';
+  b.cur = 0;
+  b.startDate = todayStr();
+  b.finishDate = '';
+  save();
+  renderAll();
+  toast('已重新加入在读：《' + b.title + '》');
+}
+
+function rateBook(id, n){
+  var b = findBook(id);
+  if(!b) return;
+  var v = intv(n);
+  if(v < 1) v = 1;
+  if(v > 5) v = 5;
+  if(intv(b.rating) === v) v = 0;
+  b.rating = v;
+  save();
+  renderAll();
+  if(v === 0) toast('已取消《' + b.title + '》的评分');
+  else toast('已为《' + b.title + '》打 ' + v + ' 星');
+}
+
+function delBook(id){
+  var b = findBook(id);
+  if(!b) return;
+  state.books = state.books.filter(function(x){ return x.id !== id; });
+  save();
+  renderAll();
+  toast('已移除《' + b.title + '》');
+}
+
+function noteEdit(id, v){
+  var b = findBook(id);
+  if(!b) return;
+  b.note = v;
+  save();
+  renderExport();
+}
+
+function setTab(t){
+  if(t !== 'all' && t !== 'reading' && t !== 'wish' && t !== 'read') t = 'all';
+  state.tab = t;
+  save();
+  renderTabs();
+  renderShelf();
+}
+
+function goalEdit(v){
+  state.goal = v;
+  save();
+  renderKPI();
+  renderExport();
+}
+
+function monthMax(){
+  var c = compute();
+  var mx = 0;
+  c.monthly.forEach(function(n){ if(n > mx) mx = n; });
+  return mx;
+}
+
+function renderChart(){
+  var c = compute();
+  var mx = monthMax();
+  var html = '';
+  for(var i = 0; i < 12; i++){
+    var n = c.monthly[i];
+    var pct = mx > 0 ? Math.round(n / mx * 100) : 0;
+    html += '<div class="mcol" id="mcol_' + (i + 1) + '" title="' + (i + 1) + ' 月：' + n + ' 本">';
+    html += '<div class="mc" id="mc_' + (i + 1) + '">' + n + '</div>';
+    html += '<div class="mbar"><span id="mb_' + (i + 1) + '" style="height:' + pct + '%"></span></div>';
+    html += '<div class="ml">' + (i + 1) + '月</div></div>';
+  }
+  document.getElementById('mChart').innerHTML = html;
+  var sum = 0;
+  c.monthly.forEach(function(n){ sum += n; });
+  var el = document.getElementById('mSummary');
+  if(sum === 0){
+    el.textContent = state.year + ' 年还没有读完的书。从「在读」里挑一本收个尾，图表就会亮起来。';
+  }else{
+    var tops = [];
+    for(var m = 0; m < 12; m++){ if(c.monthly[m] === mx) tops.push((m + 1) + ' 月'); }
+    el.textContent = state.year + ' 年共读完 ' + sum + ' 本；读得最多的月份是 ' + tops.join('、') + '（各 ' + mx + ' 本）；平均每月 ' + (Math.round(sum / 12 * 10) / 10) + ' 本。';
+  }
+}
+
+function buildExport(){
+  var c = compute();
+  var L = [];
+  L.push('━━ ' + state.year + ' 年度阅读打卡看板 ━━');
+  L.push('生成日期：' + todayStr() + '　由 豆包工作 生成');
+  L.push('年度目标：' + c.goal + ' 本　已读完：' + c.read + ' 本（' + c.goalPct + '%）　在读：' + c.reading + ' 本　想读：' + c.wish + ' 本');
+  L.push('今年读完总页数：' + fmtInt(c.readPages) + ' 页　在读平均进度：' + c.avgProgress + '%');
+  L.push('');
+  L.push('【一、在读 / 想读 / 已读书架】');
+  var reading = state.books.filter(function(b){ return b.status === 'reading'; });
+  var wish = state.books.filter(function(b){ return b.status === 'wish'; });
+  var read = state.books.filter(function(b){ return b.status === 'read'; }).slice().sort(function(a, b){
+    var fa = String(a.finishDate || ''), fb = String(b.finishDate || '');
+    return fa < fb ? 1 : (fa > fb ? -1 : 0);
+  });
+  L.push('◆ 在读（' + reading.length + ' 本）');
+  if(reading.length === 0) L.push(' （暂无）');
+  reading.forEach(function(b){
+    var pages = intv(b.pages);
+    var pct = pages > 0 ? Math.round(numv(b.cur) / pages * 100) : 0;
+    L.push(' - 《' + b.title + '》' + (b.author || '佚名') + '｜已读 ' + fmtInt(intv(b.cur)) + ' / ' + fmtInt(pages) + ' 页（' + pct + '%）｜开始于 ' + (b.startDate || '—'));
+  });
+  L.push('◆ 想读（' + wish.length + ' 本）');
+  if(wish.length === 0) L.push(' （暂无）');
+  wish.forEach(function(b){
+    L.push(' - 《' + b.title + '》' + (b.author || '佚名') + '｜' + (intv(b.pages) > 0 ? (fmtInt(intv(b.pages)) + ' 页') : '页数待定'));
+  });
+  L.push('◆ 已读（' + read.length + ' 本）');
+  if(read.length === 0) L.push(' （暂无）');
+  read.forEach(function(b){
+    var r = intv(b.rating);
+    L.push(' - 《' + b.title + '》' + (b.author || '佚名') + '｜' + fmtInt(intv(b.pages)) + ' 页｜' + (r > 0 ? ('★'.repeat(r) + ' ' + r + ' 星') : '未评分') + '｜读完 ' + (b.finishDate || '—'));
+  });
+  L.push('');
+  L.push('【二、月度阅读统计】');
+  var m1 = [], m2 = [];
+  for(var i = 0; i < 6; i++) m1.push((i + 1) + ' 月：' + c.monthly[i] + ' 本');
+  for(var j = 6; j < 12; j++) m2.push((j + 1) + ' 月：' + c.monthly[j] + ' 本');
+  L.push(' ' + m1.join('　'));
+  L.push(' ' + m2.join('　'));
+  var mx = monthMax();
+  if(mx > 0){
+    var tops = [];
+    for(var m = 0; m < 12; m++){ if(c.monthly[m] === mx) tops.push((m + 1) + ' 月'); }
+    L.push('读得最多的月份：' + tops.join('、') + '（各 ' + mx + ' 本）');
+  }else{
+    L.push('今年还没有读完的书');
+  }
+  L.push('');
+  L.push('【三、读书笔记】');
+  var noted = 0;
+  state.books.forEach(function(b){
+    var nt = String(b.note || '').trim();
+    if(nt){
+      noted++;
+      L.push(' 《' + b.title + '》：' + nt);
+    }
+  });
+  if(noted === 0) L.push(' 还没有读书笔记，读完一本就写一句吧。');
+  L.push('');
+  L.push('【四、接下来读什么】');
+  var nexts = reading.concat(wish).slice(0, 3);
+  if(nexts.length === 0) L.push(' 书架空了，去添几本想读的书吧。');
+  nexts.forEach(function(b, i){
+    L.push(' ' + (i + 1) + '. 《' + b.title + '》' + (b.author || '佚名') + '（' + STATUS_NAME[b.status] + '）');
+  });
+  L.push('');
+  L.push('—— 本看板由 豆包工作 生成，记录保存在本机浏览器，清缓存前记得先导出 ——');
+  return L.join('\n');
+}
+
+function renderExport(){
+  var el = document.getElementById('exportText');
+  if(el) el.value = buildExport();
+}
+
+function renderAll(){
+  renderKPI();
+  renderTabs();
+  renderShelf();
+  renderChart();
+  renderExport();
+}
+
+function copyExport(){
+  var ta = document.getElementById('exportText');
+  var txt = ta.value;
+  var ok = false;
+  try{
+    ta.focus();
+    ta.select();
+    ok = document.execCommand('copy');
+  }catch(e){ ok = false; }
+  if(ok){
+    toast('已复制年度阅读报告，可以直接粘贴发给书友或存档');
+    return;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){
+      toast('已复制年度阅读报告，可以直接粘贴发给书友或存档');
+    }, function(){
+      toast('复制失败，请点进文本框全选后手动复制');
+    });
+  }else{
+    toast('复制失败，请点进文本框全选后手动复制');
+  }
+}
+
+function downloadTxt(){
+  var txt = document.getElementById('exportText').value;
+  try{
+    var blob = new Blob([txt], { type:'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    var url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = state.year + '年度阅读报告_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast('已开始下载 TXT 年度阅读报告');
+  }catch(e){
+    toast('当前环境不支持下载，请手动复制报告');
+  }
+}
+
+function fillDemo(){
+  state.year = new Date().getFullYear();
+  state.goal = '24';
+  state.tab = 'all';
+  state.seq = 100;
+  state.books = [
+    { id:'b1', title:'人类简史', author:'尤瓦尔·赫拉利', status:'read', pages:440, cur:440, rating:5, startDate:'2026-01-02', finishDate:'2026-01-12', note:'认知革命那段值得重读：讲故事的能力让智人胜出。' },
+    { id:'b2', title:'活着', author:'余华', status:'read', pages:191, cur:191, rating:5, startDate:'2026-01-20', finishDate:'2026-01-26', note:'福贵的一生，读完沉默了很久。' },
+    { id:'b3', title:'原则', author:'瑞·达利欧', status:'read', pages:560, cur:560, rating:4, startDate:'2026-02-01', finishDate:'2026-02-18', note:'' },
+    { id:'b4', title:'被讨厌的勇气', author:'岸见一郎', status:'read', pages:256, cur:256, rating:4, startDate:'2026-03-02', finishDate:'2026-03-15', note:'' },
+    { id:'b5', title:'长安的荔枝', author:'马伯庸', status:'read', pages:224, cur:224, rating:4, startDate:'2026-04-10', finishDate:'2026-04-20', note:'' },
+    { id:'b6', title:'置身事内', author:'兰小欢', status:'read', pages:336, cur:336, rating:5, startDate:'2026-05-20', finishDate:'2026-06-08', note:'地方政府投融资那一章，终于看懂了房价背后的逻辑。' },
+    { id:'b7', title:'纳瓦尔宝典', author:'埃里克·乔根森', status:'read', pages:248, cur:248, rating:4, startDate:'2026-09-28', finishDate:'2026-10-11', note:'用专长和杠杆赚钱，而不是用时间换钱。' },
+    { id:'b8', title:'你当像鸟飞往你的山', author:'塔拉·韦斯特弗', status:'read', pages:388, cur:388, rating:5, startDate:'2026-10-15', finishDate:'2026-10-26', note:'' },
+    { id:'b9', title:'思考，快与慢', author:'丹尼尔·卡尼曼', status:'reading', pages:424, cur:180, rating:0, startDate:'2026-11-20', finishDate:'', note:'系统 1 和系统 2 的比喻很好懂，但案例有点多。' },
+    { id:'b10', title:'红楼梦', author:'曹雪芹', status:'reading', pages:1606, cur:402, rating:0, startDate:'2026-08-15', finishDate:'', note:'每天睡前读两回，慢慢来。' },
+    { id:'b11', title:'枪炮、病菌与钢铁', author:'贾雷德·戴蒙德', status:'reading', pages:480, cur:264, rating:0, startDate:'2026-12-01', finishDate:'', note:'' },
+    { id:'b12', title:'万历十五年', author:'黄仁宇', status:'wish', pages:320, cur:0, rating:0, startDate:'', finishDate:'', note:'' },
+    { id:'b13', title:'小镇喧嚣', author:'吴毅', status:'wish', pages:620, cur:0, rating:0, startDate:'', finishDate:'', note:'' },
+    { id:'b14', title:'也许你该找个人聊聊', author:'洛莉·戈特利布', status:'wish', pages:456, cur:0, rating:0, startDate:'', finishDate:'', note:'' },
+    { id:'b15', title:'始于极限', author:'上野千鹤子', status:'wish', pages:288, cur:0, rating:0, startDate:'', finishDate:'', note:'' }
+  ];
+  syncInputs();
+  syncAddInputs();
+  save();
+  renderAll();
+  var c = compute();
+  toast('已填充示例数据：已读 ' + c.read + ' 本 · 在读 ' + c.reading + ' 本 · 想读 ' + c.wish + ' 本 · 年度目标完成 ' + c.goalPct + '%');
+}
+
+function resetAll(){
+  state = { year:new Date().getFullYear(), goal:'24', books:[], seq:0, tab:'all' };
+  syncInputs();
+  syncAddInputs();
+  save();
+  renderAll();
+  toast('已清空书架和阅读记录');
+}
+
+function init(){
+  load();
+  syncInputs();
+  syncAddInputs();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
