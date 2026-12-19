@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社团活动筹备看板 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f2fc; --paper:#ffffff; --ink:#241b47; --purple:#5b3ecb; --purple2:#7458e0; --deep:#4a30b3;
+  --mut:#7d74a3; --sage:#5f5884; --line:#e4def5; --line2:#cfc6ea;
+  --lemon:#ffe14d; --lemon2:#f5cf1a; --soft:#f3effc;
+  --bad:#c8443a; --badbg:#fdeeec; --soon:#b06a10; --soonbg:#fff4da; --ok:#2f7d54; --okbg:#e9f5ee;
+}
+html{color-scheme:light}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--ink);line-height:1.55;min-height:100vh;background:radial-gradient(900px 480px at 92% -6%, rgba(255,225,77,.24), transparent 60%),radial-gradient(760px 460px at -6% 24%, rgba(116,88,224,.16), transparent 62%),linear-gradient(180deg,#f7f4ff,#f3effb 60%,#f6f2ff);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 20px 44px}
+.top{margin-bottom:16px}
+.brandrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.brand{display:inline-flex;align-items:center;gap:6px;background:#efeaff;border:1px solid #c9bcf5;color:var(--purple);font-size:12.5px;font-weight:700;letter-spacing:.04em;padding:4px 12px;border-radius:999px}
+.brandsub{font-size:12.5px;color:var(--mut)}
+h1{font-size:34px;letter-spacing:.01em;line-height:1.22;font-weight:800;color:var(--deep)}
+.lead{margin-top:8px;color:var(--sage);font-size:14.5px;max-width:820px}
+.topbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;font-size:13.5px;font-weight:700;padding:9px 18px;border-radius:12px;font-family:inherit}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-purple:hover{background:var(--purple2)}
+.btn-ghost{background:rgba(91,62,203,.07);color:var(--purple);border:1px solid #cfc6ea}
+.btn-ghost:hover{background:rgba(91,62,203,.13)}
+.btn-lemon{background:linear-gradient(180deg,#ffea77,#f5cf1a);color:#3a2b00}
+.btn-lemon:hover{filter:brightness(1.04)}
+.btn-line{background:#fff;color:var(--purple);border:1px solid #cfc6ea;padding:7px 13px;font-size:12.5px;border-radius:10px}
+.btn-line:hover{background:#f3effc}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin-bottom:12px}
+.hero-main{position:relative;overflow:hidden;border-radius:24px;padding:26px 28px;background:linear-gradient(135deg,#5436bd 0%,#7458e0 56%,#5c3fd0 100%);color:#fff;border:1px solid #462da6}
+.hero-main:before{content:"";position:absolute;right:-70px;top:-100px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle at 40% 40%, rgba(255,225,77,.5), rgba(255,225,77,.08) 55%, transparent 70%)}
+.hero-main:after{content:"";position:absolute;left:36%;bottom:-160px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle, rgba(255,255,255,.14), transparent 70%)}
+.hero-tag{display:inline-block;font-size:12.5px;font-weight:700;color:#3a2b00;background:var(--lemon);padding:3px 12px;border-radius:999px;letter-spacing:.03em;position:relative;z-index:1}
+.hero-name{font-size:32px;font-weight:800;line-height:1.22;margin:12px 0 6px;position:relative;z-index:1;overflow-wrap:anywhere}
+.hero-sub{font-size:14.5px;font-weight:600;color:#eae4ff;position:relative;z-index:1}
+.hero-prog{margin-top:14px;position:relative;z-index:1;max-width:560px}
+.hero-prog .lbl{display:flex;justify-content:space-between;font-size:12.5px;color:#e2dbff;font-weight:700;margin-bottom:6px}
+.hero-bar{height:11px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden}
+.hero-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ffe14d,#fff3a8)}
+.hero-side{background:var(--lemon);color:#33260a;border-radius:24px;padding:20px 22px;display:flex;flex-direction:column}
+.hs-k{font-size:12.5px;font-weight:800;letter-spacing:.06em;opacity:.7}
+.hs-big{font-size:38px;font-weight:800;line-height:1.2;margin:2px 0 10px;letter-spacing:-.01em}
+.hs-rows{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.hs-rows div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed rgba(51,38,10,.24);padding-top:6px;font-size:13px}
+.hs-rows span{font-weight:600;opacity:.74}
+.hs-rows b{font-weight:800;font-size:15px}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px;min-width:0}
+.kpi .k{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.03em}
+.kpi .v{font-size:23px;font-weight:800;margin:3px 0 2px;color:var(--ink);overflow-wrap:anywhere}
+.kpi .s{font-size:12px;color:var(--sage);line-height:1.45;overflow-wrap:anywhere}
+.kpi.k-prog .v{color:var(--purple)}
+.kpi.k-bad .v{color:var(--bad)}
+.kpi.k-bad.good .v{color:var(--ok)}
+.kpi.k-money .v{color:var(--ink)}
+.kpi.k-money .v.neg{color:var(--bad)}
+
+.alertbox{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:15px 18px;margin-bottom:12px}
+.al-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.al-head b{font-size:15px;font-weight:800}
+.al-head span{font-size:12px;color:var(--mut)}
+.al{display:flex;align-items:center;gap:10px;border-radius:12px;padding:8px 12px;margin-bottom:7px;font-size:13px;line-height:1.5}
+.al:last-child{margin-bottom:0}
+.al b{flex:0 0 auto;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.al span{overflow-wrap:anywhere}
+.al.al-bad{background:var(--badbg);border:1px solid #f1c6c2}
+.al.al-bad b{background:var(--bad);color:#fff}
+.al.al-soon{background:var(--soonbg);border:1px solid #f0dba8}
+.al.al-soon b{background:#cf8420;color:#fff}
+.al.al-info{background:#eef3fd;border:1px solid #cfdcf3}
+.al.al-info b{background:#4a6fc0;color:#fff}
+.al.al-ok{background:var(--okbg);border:1px solid #c6e2d1;color:#245f40;font-weight:600}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:20px 22px 20px;margin-bottom:14px}
+.cardhead{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.num{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:#efeaff;color:var(--purple);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:1px solid #d4c9f6}
+.cardhead h2{font-size:18px;font-weight:800;line-height:1.3}
+.cardhead p{font-size:12.5px;color:var(--mut);margin-top:2px}
+
+/* 看板 */
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.col{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:12px 12px 12px;min-width:0}
+.col[data-status="todo"]{background:#f4f2fb;border-color:#ddd6f2}
+.col[data-status="doing"]{background:#fff8dc;border-color:#f0dfa0}
+.col[data-status="done"]{background:#edf6f0;border-color:#c9e2d2}
+.colhead{display:flex;align-items:center;gap:8px;padding:2px 4px 10px}
+.colhead i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.col[data-status="todo"] .colhead i{background:#8a7ec4}
+.col[data-status="doing"] .colhead i{background:#d9a21b}
+.col[data-status="done"] .colhead i{background:#3c8f63}
+.colhead b{font-size:14.5px;font-weight:800}
+.colhead em{margin-left:auto;font-style:normal;font-size:12px;font-weight:800;background:#fff;border:1px solid var(--line2);color:var(--sage);padding:1px 9px;border-radius:999px}
+.colbody{display:flex;flex-direction:column;gap:9px;min-height:60px}
+.cempty{font-size:12.5px;color:var(--mut);text-align:center;padding:16px 6px;border:1px dashed var(--line2);border-radius:12px}
+.tcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;box-shadow:0 1px 0 rgba(60,40,140,.04)}
+.tcard .ttitle{font-size:13.5px;font-weight:700;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.tmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
+.owner{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--sage);background:#f4f1fc;border-radius:999px;padding:2px 9px 2px 3px}
+.owner i{width:19px;height:19px;border-radius:50%;background:var(--purple);color:#fff;font-style:normal;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.owner.unassigned{background:#fdf1dc;color:#9a6a14;padding:2px 9px}
+.owner.unassigned i{background:#cf9a35}
+.due{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.due.normal{background:#f1eefb;color:var(--sage)}
+.due.overdue{background:var(--bad);color:#fff}
+.due.today{background:#cf8420;color:#fff}
+.due.soon{background:#fff1cc;color:#9a6a14;border:1px solid #f0d99a}
+.due.okd{background:var(--okbg);color:var(--ok)}
+.tacts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.abtn{border:1px solid var(--line2);background:#fff;color:var(--purple);font-family:inherit;font-size:12px;font-weight:700;padding:4px 10px;border-radius:9px;cursor:pointer}
+.abtn:hover{background:#f3effc}
+.abtn.go{background:var(--purple);color:#fff;border-color:var(--purple)}
+.abtn.go:hover{background:var(--purple2)}
+.abtn.finish{background:#2f7d54;color:#fff;border-color:#2f7d54}
+.abtn.finish:hover{background:#39945f}
+.abtn.del{color:#b04a42;border-color:#eac9c5;margin-left:auto}
+.abtn.del:hover{background:#fdeeec}
+
+.newtask{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr) minmax(0,1.1fr) auto;gap:10px;margin-top:14px;align-items:end}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field>span{font-size:12px;color:var(--sage);font-weight:700}
+input[type=text],input[type=number],input[type=date],select,textarea{font-family:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line2);border-radius:11px;padding:9px 11px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--purple2);box-shadow:0 0 0 3px rgba(116,88,224,.14)}
+input::placeholder{color:#b0a8cf}
+
+/* 预算 */
+.budget{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.blist{display:flex;flex-direction:column;gap:7px;max-height:520px;overflow:auto}
+.brow{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.bdir{flex:0 0 auto;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.bdir.in{background:var(--okbg);color:var(--ok)}
+.bdir.out{background:#fdeeec;color:var(--bad)}
+.bname{flex:1;font-size:13.5px;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.bname em{font-style:normal;font-size:11px;font-weight:800;color:#9a6a14;background:#fff1cc;border:1px solid #f0d99a;padding:0 6px;border-radius:999px;margin-left:6px}
+.bamt{font-size:14px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bamt.in{color:var(--ok)}
+.bamt.out{color:var(--bad)}
+.bdel{border:0;background:transparent;cursor:pointer;color:#b3a9d0;font-size:16px;font-weight:800;line-height:1;padding:3px 5px;border-radius:7px;font-family:inherit}
+.bdel:hover{color:var(--bad);background:#fdeeec}
+.bform{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px 14px 14px}
+.bform h3{font-size:14px;font-weight:800;margin-bottom:9px}
+.bform .row{display:flex;flex-direction:column;gap:9px}
+.bsum{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.bsum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.bsum span{display:block;font-size:11.5px;color:var(--mut);font-weight:700}
+.bsum b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.bsum b.up{color:var(--ok)}
+.bsum b.down{color:var(--bad)}
+.bnote{font-size:12px;color:var(--mut);line-height:1.6;margin-top:9px}
+.barline{height:9px;border-radius:999px;background:#e8e2f6;overflow:hidden;margin-top:10px}
+.barline i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#7458e0,#a58ef0)}
+
+.setrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+
+#exportBox{min-height:240px;font-size:13px;line-height:1.75;resize:vertical;white-space:pre;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;background:#fbfaff}
+.expbtns{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+
+.footer{text-align:center;color:var(--mut);font-size:12.5px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);background:#3a2b8a;color:#fff;font-weight:700;font-size:13.5px;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;max-width:86vw;text-align:center;box-shadow:0 10px 30px rgba(40,25,110,.3);z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .board{grid-template-columns:1fr}
+  .budget{grid-template-columns:1fr}
+  .newtask{grid-template-columns:1fr 1fr}
+  .setrow{grid-template-columns:1fr}
+  h1{font-size:27px}
+  .hero-name{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brandrow">
+      <span class="brand">豆有绝活 · 投稿作品</span>
+      <span class="brandsub">本页由 豆包工作 制作</span>
+    </div>
+    <h1>社团活动筹备看板</h1>
+    <p class="lead">一场社团招新或晚会，场地申请、海报、物资、志愿者、预算每一项卡在谁手里？把任务放进「待办 / 进行中 / 已完成」三列看板，谁负责、还有几天截止、预算超没超，一眼看全。</p>
+    <div class="topbtns">
+      <button type="button" class="btn btn-purple" id="btnDemo" onclick="fillDemo()">填充示例</button>
+      <button type="button" class="btn btn-ghost" id="btnReset" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <div class="hero-tag">社团活动筹备看板</div>
+      <div class="hero-name" id="heroName">—</div>
+      <div class="hero-sub" id="heroSub">—</div>
+      <div class="hero-prog">
+        <div class="lbl"><span id="heroProgLabel">筹备进度</span><span id="heroPct">0%</span></div>
+        <div class="hero-bar"><i id="heroBar"></i></div>
+      </div>
+    </div>
+    <div class="hero-side">
+      <div class="hs-k">经费结余</div>
+      <div class="hs-big" id="heroBalance">¥0</div>
+      <div class="hs-rows">
+        <div><span>收入合计</span><b id="hIncome">¥0</b></div>
+        <div><span>支出合计</span><b id="hExpense">¥0</b></div>
+        <div><span>其中赞助费用</span><b id="hSponsor">¥0</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi k-prog"><div class="k">任务完成进度</div><div class="v" id="kvProg">0%</div><div class="s" id="ksProg">—</div></div>
+    <div class="kpi k-bad" id="kpiBad"><div class="k">逾期提醒</div><div class="v" id="kvBad">0 项</div><div class="s" id="ksBad">—</div></div>
+    <div class="kpi"><div class="k">距活动还有</div><div class="v" id="kvDays">—</div><div class="s" id="ksDays">—</div></div>
+    <div class="kpi k-money"><div class="k">预算结余</div><div class="v" id="kvBalance">¥0</div><div class="s" id="ksBalance">—</div></div>
+  </section>
+
+  <section class="alertbox" id="alertBox"></section>
+
+  <section class="card">
+    <div class="cardhead">
+      <div class="num">01</div>
+      <div><h2>任务看板</h2><p>点卡片下方的按钮在 待办 → 进行中 → 已完成 之间前后移动；新任务从「待办」开始</p></div>
+    </div>
+    <div class="board" id="board">
+      <div class="col" data-status="todo">
+        <div class="colhead"><i></i><b>待办</b><em id="cnt_todo">0</em></div>
+        <div class="colbody" id="col_todo"></div>
+      </div>
+      <div class="col" data-status="doing">
+        <div class="colhead"><i></i><b>进行中</b><em id="cnt_doing">0</em></div>
+        <div class="colbody" id="col_doing"></div>
+      </div>
+      <div class="col" data-status="done">
+        <div class="colhead"><i></i><b>已完成</b><em id="cnt_done">0</em></div>
+        <div class="colbody" id="col_done"></div>
+      </div>
+    </div>
+    <div class="newtask">
+      <label class="field"><span>新任务名称</span><input type="text" id="fTitle" maxlength="40" placeholder="如：场地申请 — 递交 110 教室借用表" onkeydown="if(event.key==='Enter')addTask()"></label>
+      <label class="field"><span>负责人</span><input type="text" id="fOwner" maxlength="12" placeholder="如：林晓（可留空）" onkeydown="if(event.key==='Enter')addTask()"></label>
+      <label class="field"><span>截止日期</span><input type="date" id="fDue" onkeydown="if(event.key==='Enter')addTask()"></label>
+      <button type="button" class="btn btn-purple" id="btnAddTask" onclick="addTask()">添加任务</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead">
+      <div class="num">02</div>
+      <div><h2>活动预算与收支</h2><p>收入、支出逐笔记账；名称里带「赞助」的收入会自动计入赞助费用</p></div>
+    </div>
+    <div class="budget">
+      <div>
+        <div class="blist" id="budgetList"></div>
+      </div>
+      <div class="bform">
+        <h3>记一笔</h3>
+        <div class="row">
+          <label class="field"><span>项目名称</span><input type="text" id="bName" maxlength="30" placeholder="如：外联赞助 / 海报印刷"></label>
+          <label class="field"><span>收支类型</span>
+            <select id="bDir">
+              <option value="out">支出</option>
+              <option value="in">收入</option>
+            </select>
+          </label>
+          <label class="field"><span>金额（元）</span><input type="number" id="bAmt" min="0" step="0.01" placeholder="如：300"></label>
+          <button type="button" class="btn btn-lemon" id="btnAddBudget" onclick="addBudget()">添加收支</button>
+        </div>
+        <div class="bsum">
+          <div><span>收入合计</span><b class="up" id="bsIncome">¥0</b></div>
+          <div><span>支出合计</span><b class="down" id="bsExpense">¥0</b></div>
+          <div><span>赞助费用</span><b id="bsSponsor">¥0</b></div>
+          <div><span>当前结余</span><b id="bsBalance">¥0</b></div>
+        </div>
+        <div class="barline"><i id="bsBar"></i></div>
+        <div class="bnote" id="bsNote">预算使用率 = 支出合计 ÷ 收入合计</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead">
+      <div class="num">03</div>
+      <div><h2>活动设置</h2><p>改活动名称和日期，倒计时与提醒会立刻跟着变</p></div>
+    </div>
+    <div class="setrow">
+      <label class="field"><span>活动名称</span><input type="text" id="fEvent" maxlength="30" onchange="setEventName(this)"></label>
+      <label class="field"><span>活动日期</span><input type="date" id="fEventDate" onchange="setEventDate(this)"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead">
+      <div class="num">04</div>
+      <div><h2>导出筹备清单</h2><p>把三列任务、截止倒计时和预算收支一键复制或下载，发到社团群里对齐进度</p></div>
+    </div>
+    <textarea id="exportBox" readonly rows="12" aria-label="社团活动筹备看板导出文本"></textarea>
+    <div class="expbtns">
+      <button type="button" class="btn btn-purple" id="btnCopy" onclick="copyReport()">复制筹备清单</button>
+      <button type="button" class="btn btn-ghost" id="btnDownload" onclick="downloadReport()">下载 txt</button>
+    </div>
+  </section>
+
+  <div class="footer">本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const LS_KEY='w141_xuexiao_shetuan_huodong_choubei_kanban_v1';
+const WD=['周日','周一','周二','周三','周四','周五','周六'];
+const TODAY=fmtDate(new Date());
+const STATUS=['todo','doing','done'];
+const COL={todo:{name:'待办'},doing:{name:'进行中'},done:{name:'已完成'}};
+
+function pad2(n){ return (n<10?'0':'')+n; }
+function fmtDate(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function parseDateStr(s){
+  if(typeof s!=='string') return null;
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
+  if(!m) return null;
+  const y=+m[1], mo=+m[2], d=+m[3];
+  const dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y || dt.getMonth()!==mo-1 || dt.getDate()!==d) return null;
+  return dt;
+}
+function addDaysStr(ds,n){ const dt=parseDateStr(ds); if(!dt) return ds; dt.setDate(dt.getDate()+n); return fmtDate(dt); }
+function dateDiff(a,b){
+  const A=parseDateStr(a), B=parseDateStr(b);
+  if(!A||!B) return 0;
+  return Math.round((Date.UTC(B.getFullYear(),B.getMonth(),B.getDate())-Date.UTC(A.getFullYear(),A.getMonth(),A.getDate()))/86400000);
+}
+function wdOf(ds){ const dt=parseDateStr(ds); return dt?WD[dt.getDay()]:''; }
+function mdOf(ds){ const dt=parseDateStr(ds); return dt?((dt.getMonth()+1)+'月'+dt.getDate()+'日'):ds; }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function fmtMoney(n){
+  const neg=n<0;
+  n=Math.abs(Math.round(n*100)/100);
+  let s=n.toFixed(2);
+  if(s.slice(-3)==='.00') s=s.slice(0,-3);
+  else if(s.slice(-1)==='0') s=s.slice(0,-1);
+  const parts=s.split('.');
+  parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return (neg?'-¥':'¥')+parts.join('.');
+}
+
+function defaultState(){
+  return {
+    eventName:'2026 社团招新晚会',
+    eventDate:addDaysStr(TODAY,21),
+    nextId:5,
+    nextBid:2,
+    tasks:[
+      {id:'t1',title:'确定活动主题与时间地点',owner:'未分配',due:addDaysStr(TODAY,3),status:'todo'},
+      {id:'t2',title:'场地申请：提交教室 / 礼堂借用表',owner:'未分配',due:addDaysStr(TODAY,5),status:'todo'},
+      {id:'t3',title:'主视觉海报与招新文案',owner:'未分配',due:addDaysStr(TODAY,7),status:'todo'},
+      {id:'t4',title:'物资清单与活动预算表',owner:'未分配',due:addDaysStr(TODAY,10),status:'todo'}
+    ],
+    budget:[
+      {id:'b1',dir:'in',name:'社团活动经费拨款',amount:500}
+    ]
+  };
+}
+let state=defaultState();
+
+function save(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(!raw) return;
+    const o=JSON.parse(raw);
+    if(!o || typeof o!=='object') return;
+    const st=defaultState();
+    if(typeof o.eventName==='string' && o.eventName.trim()!=='') st.eventName=o.eventName.trim().slice(0,30);
+    if(parseDateStr(o.eventDate)) st.eventDate=o.eventDate;
+    if(Array.isArray(o.tasks)){
+      const list=[];
+      o.tasks.forEach(function(t){
+        if(!t || typeof t!=='object') return;
+        const title=String(t.title||'').trim().slice(0,40);
+        if(!title) return;
+        const status=STATUS.indexOf(t.status)>=0?t.status:'todo';
+        const due=parseDateStr(t.due)?t.due:addDaysStr(TODAY,7);
+        const owner=String(t.owner||'').trim().slice(0,12)||'未分配';
+        list.push({id:String(t.id||('t'+(list.length+1))),title:title,owner:owner,due:due,status:status});
+      });
+      st.tasks=list;
+    }
+    if(Array.isArray(o.budget)){
+      const bs=[];
+      o.budget.forEach(function(b){
+        if(!b || typeof b!=='object') return;
+        const name=String(b.name||'').trim().slice(0,30);
+        const amt=parseFloat(b.amount);
+        if(!name || isNaN(amt) || amt<=0) return;
+        bs.push({id:String(b.id||('b'+(bs.length+1))),dir:b.dir==='in'?'in':'out',name:name,amount:Math.round(amt*100)/100});
+      });
+      st.budget=bs;
+    }
+    let maxT=0, maxB=0;
+    st.tasks.forEach(function(t){ const n=parseInt(String(t.id).replace(/[^0-9]/g,''),10); if(!isNaN(n)&&n>maxT) maxT=n; });
+    st.budget.forEach(function(b){ const n=parseInt(String(b.id).replace(/[^0-9]/g,''),10); if(!isNaN(n)&&n>maxB) maxB=n; });
+    st.nextId=maxT+1; st.nextBid=maxB+1;
+    state=st;
+  }catch(e){ state=defaultState(); }
+}
+
+/* ---------- 统计 ---------- */
+
+function taskCounts(){
+  const c={todo:0,doing:0,done:0};
+  state.tasks.forEach(function(t){ if(c[t.status]!=null) c[t.status]++; });
+  return {todo:c.todo,doing:c.doing,done:c.done,total:state.tasks.length};
+}
+function dueInfo(t){
+  const d=dateDiff(TODAY,t.due);
+  if(t.status==='done') return {cls:'okd',text:'已完成 · '+mdOf(t.due)};
+  if(d<0) return {cls:'overdue',text:'已逾期 '+(-d)+' 天'};
+  if(d===0) return {cls:'today',text:'今天截止'};
+  if(d<=3) return {cls:'soon',text:'还有 '+d+' 天'};
+  return {cls:'normal',text:'还有 '+d+' 天 · '+mdOf(t.due)};
+}
+function overdueTasks(){
+  return state.tasks.filter(function(t){ return t.status!=='done' && dateDiff(TODAY,t.due)<0; })
+    .sort(function(a,b){ return dateDiff(TODAY,a.due)-dateDiff(TODAY,b.due); });
+}
+function soonTasks(){
+  return state.tasks.filter(function(t){ const d=dateDiff(TODAY,t.due); return t.status!=='done' && d>=0 && d<=3; })
+    .sort(function(a,b){ return dateDiff(TODAY,a.due)-dateDiff(TODAY,b.due); });
+}
+function unassignedTasks(){
+  return state.tasks.filter(function(t){ return t.status!=='done' && t.owner==='未分配'; });
+}
+function eventCountdown(){
+  const d=dateDiff(TODAY,state.eventDate);
+  if(d>0) return {d:d,v:d+' 天',s:mdOf(state.eventDate)+' '+wdOf(state.eventDate)+' · 距活动还有 '+d+' 天'};
+  if(d===0) return {d:0,v:'就是今天',s:mdOf(state.eventDate)+' '+wdOf(state.eventDate)+' · 祝活动顺利'};
+  return {d:d,v:'已过 '+(-d)+' 天',s:mdOf(state.eventDate)+' '+wdOf(state.eventDate)+' · 活动已结束'};
+}
+function budgetStat(){
+  let inc=0, exp=0, sponsor=0;
+  state.budget.forEach(function(b){
+    if(b.dir==='in'){ inc+=b.amount; if(b.name.indexOf('赞助')>=0) sponsor+=b.amount; }
+    else exp+=b.amount;
+  });
+  inc=Math.round(inc*100)/100; exp=Math.round(exp*100)/100; sponsor=Math.round(sponsor*100)/100;
+  return {inc:inc,exp:exp,sponsor:sponsor,balance:Math.round((inc-exp)*100)/100,rate:inc>0?Math.round(exp/inc*100):null};
+}
+function findTask(id){
+  for(let i=0;i<state.tasks.length;i++){ if(state.tasks[i].id===id) return state.tasks[i]; }
+  return null;
+}
+
+/* ---------- 渲染 ---------- */
+
+function renderTop(){
+  const c=taskCounts();
+  const pct=c.total?Math.round(c.done/c.total*100):0;
+  const ec=eventCountdown();
+  const bs=budgetStat();
+  const od=overdueTasks();
+  const sn=soonTasks();
+  const ua=unassignedTasks();
+  const g=function(id){ return document.getElementById(id); };
+
+  g('heroName').textContent=state.eventName;
+  g('heroSub').textContent=(ec.d>0?('距活动还有 '+ec.d+' 天 · '):ec.d===0?'活动就是今天 · ':'活动已结束 '+(-ec.d)+' 天 · ')+mdOf(TODAY)+' → '+mdOf(state.eventDate)+' '+wdOf(state.eventDate);
+  g('heroProgLabel').textContent='筹备进度 · '+c.done+' / '+c.total+' 个任务已完成';
+  g('heroPct').textContent=pct+'%';
+  g('heroBar').style.width=pct+'%';
+  g('heroBalance').textContent=fmtMoney(bs.balance);
+  g('hIncome').textContent=fmtMoney(bs.inc);
+  g('hExpense').textContent=fmtMoney(bs.exp);
+  g('hSponsor').textContent=fmtMoney(bs.sponsor);
+
+  g('kvProg').textContent=pct+'%';
+  g('ksProg').textContent=c.total?(c.done+' / '+c.total+' 已完成 · 待办 '+c.todo+' · 进行中 '+c.doing):'还没有任务，先在看板里加一条';
+  const kb=g('kpiBad');
+  kb.classList.toggle('good', od.length===0);
+  g('kvBad').textContent=od.length+' 项';
+  if(od.length>0){
+    g('ksBad').textContent='最急：'+od[0].title.slice(0,16)+(od[0].title.length>16?'…':'')+'（已逾期 '+(-dateDiff(TODAY,od[0].due))+' 天）';
+  } else if(sn.length>0){
+    g('ksBad').textContent='没有逾期 · '+sn.length+' 项 '+Math.max(0,dateDiff(TODAY,sn[0].due))+' 天内到期';
+  } else {
+    g('ksBad').textContent='没有逾期，也没有 3 天内到期的任务';
+  }
+  g('kvDays').textContent=ec.v;
+  g('ksDays').textContent=ec.s;
+  const kb2=g('kvBalance');
+  kb2.textContent=fmtMoney(bs.balance);
+  kb2.classList.toggle('neg', bs.balance<0);
+  g('ksBalance').textContent='收入 '+fmtMoney(bs.inc)+' · 支出 '+fmtMoney(bs.exp);
+
+  // budget summary
+  g('bsIncome').textContent=fmtMoney(bs.inc);
+  g('bsExpense').textContent=fmtMoney(bs.exp);
+  g('bsSponsor').textContent=fmtMoney(bs.sponsor);
+  g('bsBalance').textContent=fmtMoney(bs.balance);
+  g('bsBar').style.width=(bs.rate==null?0:Math.min(100,bs.rate))+'%';
+  g('bsNote').textContent=bs.rate==null?'预算使用率 = 支出合计 ÷ 收入合计（还没录入收入）':('预算使用率：支出占收入的 '+bs.rate+'%'+(bs.rate>100?' · 已经超支，注意压缩开销':(bs.rate>80?' · 接近上限，花每一笔前再确认一下':' · 花费还算克制')));
+}
+
+function renderAlerts(){
+  const od=overdueTasks(), sn=soonTasks(), ua=unassignedTasks();
+  let h='<div class="al-head"><b>逾期与到期提醒</b><span>按今天的日期实时计算，完成任务后自动消失</span></div>';
+  let rows=0;
+  od.forEach(function(t){
+    const n=-dateDiff(TODAY,t.due);
+    h+='<div class="al al-bad"><b>逾期 '+n+' 天</b><span>'+esc(t.title)+' · 负责人 '+esc(t.owner)+' · 截止 '+mdOf(t.due)+'（'+t.due+'）</span></div>';
+    rows++;
+  });
+  sn.forEach(function(t){
+    const d=dateDiff(TODAY,t.due);
+    const tag=d===0?'今天截止':('还有 '+d+' 天到期');
+    h+='<div class="al al-soon"><b>'+tag+'</b><span>'+esc(t.title)+' · 负责人 '+esc(t.owner)+' · 截止 '+mdOf(t.due)+'（'+t.due+'）</span></div>';
+    rows++;
+  });
+  if(ua.length>0 && rows<5){
+    h+='<div class="al al-info"><b>待认领</b><span>还有 '+ua.length+' 项任务没分配负责人：'+esc(ua.slice(0,2).map(function(t){return t.title;}).join('；'))+(ua.length>2?' 等':'')+'</span></div>';
+    rows++;
+  }
+  if(od.length===0 && sn.length===0){
+    h+='<div class="al al-ok">没有逾期任务，3 天内也没有到期任务，按节奏推进即可 ✓</div>';
+  }
+  document.getElementById('alertBox').innerHTML=h;
+}
+
+function renderBoard(){
+  const buckets={todo:[],doing:[],done:[]};
+  state.tasks.forEach(function(t){ if(buckets[t.status]) buckets[t.status].push(t); });
+  let total=0;
+  STATUS.forEach(function(st){
+    const list=buckets[st];
+    total+=list.length;
+    document.getElementById('cnt_'+st).textContent=String(list.length);
+    let h='';
+    if(list.length===0){
+      const tips={todo:'待办空了，先添加新任务吧',doing:'把「待办」里的任务推进到这里',done:'完成的任务会出现在这里'};
+      h='<div class="cempty">'+tips[st]+'</div>';
+    } else {
+      list.forEach(function(t){
+        const di=dueInfo(t);
+        const ownerHtml=t.owner==='未分配'
+          ? '<span class="owner unassigned"><i>?</i>未分配</span>'
+          : '<span class="owner"><i>'+esc(t.owner.slice(0,1))+'</i>'+esc(t.owner)+'</span>';
+        let acts='';
+        if(st==='todo') acts='<button type="button" class="abtn go" id="mv_'+t.id+'_next" onclick="moveTask(\''+t.id+'\',\'next\')">推进 → 进行中</button>';
+        else if(st==='doing') acts='<button type="button" class="abtn" id="mv_'+t.id+'_prev" onclick="moveTask(\''+t.id+'\',\'prev\')">← 退回待办</button><button type="button" class="abtn finish" id="mv_'+t.id+'_next" onclick="moveTask(\''+t.id+'\',\'next\')">完成 ✓</button>';
+        else acts='<button type="button" class="abtn" id="mv_'+t.id+'_prev" onclick="moveTask(\''+t.id+'\',\'prev\')">← 撤回进行中</button>';
+        acts+='<button type="button" class="abtn del" aria-label="删除任务" onclick="delTask(\''+t.id+'\')">删除</button>';
+        h+='<div class="tcard" data-id="'+t.id+'" data-status="'+st+'">'
+          +'<div class="ttitle">'+esc(t.title)+'</div>'
+          +'<div class="tmeta">'+ownerHtml+'<span class="due '+di.cls+'">'+esc(di.text)+'</span></div>'
+          +'<div class="tacts">'+acts+'</div>'
+          +'</div>';
+      });
+    }
+    document.getElementById('col_'+st).innerHTML=h;
+  });
+  return total;
+}
+
+function renderBudget(){
+  const bs=budgetStat();
+  let h='';
+  if(state.budget.length===0){
+    h='<div class="cempty">还没有收支记录，从右边「记一笔」开始</div>';
+  } else {
+    state.budget.forEach(function(b){
+      const isIn=b.dir==='in';
+      const sp=isIn && b.name.indexOf('赞助')>=0;
+      h+='<div class="brow" data-id="'+b.id+'">'
+        +'<span class="bdir '+(isIn?'in':'out')+'">'+(isIn?'收入':'支出')+'</span>'
+        +'<span class="bname">'+esc(b.name)+(sp?'<em>赞助</em>':'')+'</span>'
+        +'<span class="bamt '+(isIn?'in':'out')+'">'+(isIn?'+':'-')+fmtMoney(b.amount)+'</span>'
+        +'<button type="button" class="bdel" aria-label="删除收支项" onclick="delBudget(\''+b.id+'\')">×</button>'
+        +'</div>';
+    });
+  }
+  document.getElementById('budgetList').innerHTML=h;
+}
+
+function buildExport(){
+  const c=taskCounts();
+  const pct=c.total?Math.round(c.done/c.total*100):0;
+  const ec=eventCountdown();
+  const bs=budgetStat();
+  const lines=[];
+  lines.push('社团活动筹备看板｜社团活动筹备看板（豆包工作）');
+  lines.push('活动：'+state.eventName);
+  lines.push('活动日期：'+state.eventDate+' '+wdOf(state.eventDate)+'（'+(ec.d>0?('距活动还有 '+ec.d+' 天'):ec.d===0?'就是今天':('已过 '+(-ec.d)+' 天'))+'）');
+  lines.push('筹备进度：'+c.done+' / '+c.total+' 个任务完成（'+pct+'%）· 待办 '+c.todo+' · 进行中 '+c.doing+' · 已完成 '+c.done);
+  lines.push('');
+  lines.push('【任务看板】');
+  STATUS.forEach(function(st){
+    const list=state.tasks.filter(function(t){ return t.status===st; });
+    lines.push('■ '+COL[st].name+'（'+list.length+'）');
+    if(list.length===0){ lines.push('  （空）'); }
+    list.forEach(function(t){
+      const mark=st==='done'?'[x]':st==='doing'?'[~]':'[ ]';
+      lines.push('  '+mark+' '+t.title+' ｜负责人：'+t.owner+' ｜截止：'+t.due+'（'+dueInfo(t).text+'）');
+    });
+  });
+  lines.push('');
+  lines.push('【逾期与到期提醒】');
+  const od=overdueTasks(), sn=soonTasks(), ua=unassignedTasks();
+  if(od.length===0 && sn.length===0){ lines.push('- 没有逾期任务，3 天内也没有到期任务'); }
+  od.forEach(function(t){ lines.push('- 逾期 '+(-dateDiff(TODAY,t.due))+' 天：'+t.title+'（负责人 '+t.owner+'，截止 '+t.due+'）'); });
+  sn.forEach(function(t){ const d=dateDiff(TODAY,t.due); lines.push('- '+(d===0?'今天截止':'还有 '+d+' 天到期')+'：'+t.title+'（负责人 '+t.owner+'，截止 '+t.due+'）'); });
+  ua.forEach(function(t){ lines.push('- 待认领负责人：'+t.title); });
+  lines.push('');
+  lines.push('【活动预算与收支】');
+  lines.push('收入合计：'+fmtMoney(bs.inc)+'（其中赞助费用 '+fmtMoney(bs.sponsor)+'）');
+  lines.push('支出合计：'+fmtMoney(bs.exp));
+  lines.push('当前结余：'+fmtMoney(bs.balance));
+  lines.push('预算使用率：'+(bs.rate==null?'—（无收入）':bs.rate+'%'));
+  state.budget.forEach(function(b){
+    lines.push('- ['+(b.dir==='in'?'收入':'支出')+'] '+b.name+' '+fmtMoney(b.amount));
+  });
+  lines.push('');
+  lines.push('由 豆包工作 制作的社团活动筹备看板生成，可直接发到社团群里对齐进度。');
+  return lines.join('\n');
+}
+
+function renderExport(){ document.getElementById('exportBox').value=buildExport(); }
+
+function syncStaticInputs(){
+  document.getElementById('fEvent').value=state.eventName;
+  document.getElementById('fEventDate').value=state.eventDate;
+  document.getElementById('fDue').value=addDaysStr(TODAY,7);
+}
+
+function renderAll(){
+  renderTop();
+  renderAlerts();
+  renderBoard();
+  renderBudget();
+  renderExport();
+}
+
+/* ---------- 交互 ---------- */
+
+let toastTimer=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  if(!el) return;
+  el.textContent=msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ el.classList.remove('show'); },2600);
+}
+
+function moveTask(id,dir){
+  const t=findTask(id);
+  if(!t) return;
+  const i=STATUS.indexOf(t.status);
+  let j=i;
+  if(dir==='next') j=Math.min(2,i+1);
+  else if(dir==='prev') j=Math.max(0,i-1);
+  if(j===i) return;
+  t.status=STATUS[j];
+  save();
+  renderAll();
+  toast(t.status==='done'?('已完成「'+t.title.slice(0,14)+(t.title.length>14?'…':'')+'」✓'):('已移到：'+COL[t.status].name));
+}
+
+function delTask(id){
+  const t=findTask(id);
+  if(!t) return;
+  state.tasks=state.tasks.filter(function(x){ return x.id!==id; });
+  save();
+  renderAll();
+  toast('已删除任务：'+t.title.slice(0,14)+(t.title.length>14?'…':''));
+}
+
+function addTask(){
+  const ti=document.getElementById('fTitle');
+  const ow=document.getElementById('fOwner');
+  const du=document.getElementById('fDue');
+  const title=String(ti.value||'').trim();
+  const owner=String(ow.value||'').trim();
+  const due=String(du.value||'').trim();
+  if(title===''){ toast('请填写任务名称'); return; }
+  if(!parseDateStr(due)){ toast('请选择有效的截止日期'); return; }
+  const t={id:'t'+(state.nextId++),title:title.slice(0,40),owner:(owner||'未分配').slice(0,12),due:due,status:'todo'};
+  state.tasks.push(t);
+  ti.value='';
+  ow.value='';
+  save();
+  renderAll();
+  toast('已添加任务：'+t.title.slice(0,12)+(t.title.length>12?'…':''));
+}
+
+function addBudget(){
+  const nm=document.getElementById('bName');
+  const dr=document.getElementById('bDir');
+  const am=document.getElementById('bAmt');
+  const name=String(nm.value||'').trim();
+  const dir=dr.value==='in'?'in':'out';
+  const amt=parseFloat(am.value);
+  if(name===''){ toast('请填写收支项目名称'); return; }
+  if(isNaN(amt) || amt<=0 || amt>10000000){ toast('金额请输入 0 以上的数字'); return; }
+  const amount=Math.round(amt*100)/100;
+  state.budget.push({id:'b'+(state.nextBid++),dir:dir,name:name.slice(0,30),amount:amount});
+  nm.value='';
+  am.value='';
+  save();
+  renderAll();
+  toast((dir==='in'?'已添加收入：':'已添加支出：')+name.slice(0,12));
+}
+
+function delBudget(id){
+  const b=state.budget.filter(function(x){ return x.id===id; })[0];
+  if(!b) return;
+  state.budget=state.budget.filter(function(x){ return x.id!==id; });
+  save();
+  renderAll();
+  toast('已删除收支项目：'+b.name.slice(0,12));
+}
+
+function setEventName(el){
+  const v=String(el.value||'').trim();
+  if(v===''){ toast('活动名称不能为空'); el.value=state.eventName; return; }
+  state.eventName=v.slice(0,30);
+  el.value=state.eventName;
+  save();
+  renderTop();
+  renderExport();
+  toast('已更新活动名称');
+}
+
+function setEventDate(el){
+  const v=String(el.value||'').trim();
+  if(!parseDateStr(v)){ toast('请选择有效的活动日期'); el.value=state.eventDate; return; }
+  state.eventDate=v;
+  el.value=v;
+  save();
+  renderTop();
+  renderAlerts();
+  renderExport();
+  toast('已更新活动日期：'+mdOf(v));
+}
+
+function fillDemo(){
+  state={
+    eventName:'2026 社团招新嘉年华',
+    eventDate:addDaysStr(TODAY,21),
+    nextId:9,
+    nextBid:9,
+    tasks:[
+      {id:'t1',title:'场地申请：向学生会递交 110 教室借用表',owner:'林晓',due:addDaysStr(TODAY,-2),status:'todo'},
+      {id:'t2',title:'主视觉海报设计（含朋友圈九宫格）',owner:'阿哲',due:addDaysStr(TODAY,1),status:'doing'},
+      {id:'t3',title:'招新推文文案 + 社团介绍长图',owner:'小满',due:addDaysStr(TODAY,4),status:'doing'},
+      {id:'t4',title:'物资采买：桌牌、气球、荧光棒、贴纸',owner:'大鹏',due:addDaysStr(TODAY,7),status:'todo'},
+      {id:'t5',title:'志愿者排班表（签到 2 人 + 引导 4 人）',owner:'未分配',due:addDaysStr(TODAY,9),status:'todo'},
+      {id:'t6',title:'确定晚会流程与节目单初稿',owner:'林晓',due:addDaysStr(TODAY,-5),status:'done'},
+      {id:'t7',title:'申请社团活动经费 800 元',owner:'阿哲',due:addDaysStr(TODAY,-8),status:'done'},
+      {id:'t8',title:'邀请往届社长 / 指导老师录 30 秒祝福视频',owner:'小满',due:addDaysStr(TODAY,12),status:'todo'}
+    ],
+    budget:[
+      {id:'b1',dir:'in',name:'社团活动经费拨款',amount:800},
+      {id:'b2',dir:'in',name:'外联赞助（奶茶店 500 + 摄影工作室 300）',amount:800},
+      {id:'b3',dir:'in',name:'入场会费（预计 40 人 × 10 元）',amount:400},
+      {id:'b4',dir:'out',name:'场地布置（气球、桌牌、背景布）',amount:320},
+      {id:'b5',dir:'out',name:'海报与传单印刷',amount:180},
+      {id:'b6',dir:'out',name:'饮料零食采买',amount:260},
+      {id:'b7',dir:'out',name:'抽奖奖品与伴手礼',amount:300},
+      {id:'b8',dir:'out',name:'荧光棒、贴纸等小物料',amount:120}
+    ]
+  };
+  save();
+  syncStaticInputs();
+  renderAll();
+  toast('已填充示例数据');
+}
+
+function resetAll(){
+  state=defaultState();
+  save();
+  syncStaticInputs();
+  renderAll();
+  toast('已恢复默认数据');
+}
+
+function copyText(txt){
+  return new Promise(function(resolve){
+    let done=false;
+    function settled(ok){ if(done) return; done=true; resolve(ok); }
+    function fallback(){
+      try{
+        const ta=document.createElement('textarea');
+        ta.value=txt;
+        ta.setAttribute('readonly','');
+        ta.style.position='fixed';
+        ta.style.top='-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok=false;
+        try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+        document.body.removeChild(ta);
+        settled(ok);
+      }catch(e){ settled(false); }
+    }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ settled(true); }, function(){ fallback(); });
+        setTimeout(function(){ if(!done) fallback(); }, 600);
+        return;
+      }
+    }catch(e){}
+    fallback();
+  });
+}
+
+function copyReport(){
+  const txt=document.getElementById('exportBox').value;
+  copyText(txt).then(function(ok){ toast(ok?'已复制筹备清单':'复制失败，请手动全选复制'); });
+}
+
+function downloadReport(){
+  const txt=document.getElementById('exportBox').value;
+  const name='社团活动筹备看板_'+TODAY+'.txt';
+  try{
+    const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode) a.parentNode.removeChild(a); }, 800);
+    toast('已开始下载筹备清单');
+  }catch(e){
+    toast('下载失败，请手动复制');
+  }
+}
+
+function init(){
+  load();
+  syncStaticInputs();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
