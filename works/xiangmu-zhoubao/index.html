@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目周报生成器 · 豆包工作</title>
+<style>
+:root{
+  --bg:#0e1017; --card:#181d2c; --card2:#1f2639; --line:#2b3349;
+  --txt:#e8ecf6; --mut:#8e99b3; --ind:#6366f1; --ind2:#818cf8;
+  --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(900px 480px at 88% -8%, rgba(99,102,241,.24), transparent 62%), var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:14px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1360px;margin:0 auto;padding:22px 22px 40px}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,#6366f1,#4338ca);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;box-shadow:0 8px 22px rgba(79,70,229,.45);flex:none}
+h1{margin:0;font-size:23px;font-weight:800;letter-spacing:.4px}
+.sub{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.sub .by{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:rgba(99,102,241,.16);color:#a5b4fc;font-size:12px;border:1px solid rgba(99,102,241,.35)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#161b29;color:var(--txt);padding:10px 16px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s}
+.btn:hover{background:#1e2538;border-color:#3b4664}
+.btn.primary{background:linear-gradient(135deg,#6366f1,#4f46e5);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.4)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:8px}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:linear-gradient(180deg,#1b2133,#161b29);border:1px solid var(--line);border-radius:14px;padding:15px 18px 14px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ind)}
+.kpi:nth-child(2)::before{background:#38bdf8}
+.kpi:nth-child(3)::before{background:var(--warn)}
+.kpi:nth-child(4)::before{background:var(--ok)}
+.kpi .k-lab{font-size:12.5px;color:var(--mut)}
+.kpi .k-val{font-size:27px;font-weight:800;line-height:1.25;margin:2px 0 1px;font-variant-numeric:tabular-nums}
+.kpi .k-sub{font-size:12px;color:#7e8aab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.main{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr);gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.side{position:sticky;top:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.panel-h h2{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.secno{width:24px;height:24px;border-radius:7px;background:rgba(99,102,241,.2);color:#a5b4fc;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.hint{font-size:12px;color:var(--mut);font-weight:400}
+
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field.span2{grid-column:1 / -1}
+.field label,.plabel{font-size:12px;color:var(--mut);font-weight:600;letter-spacing:.3px}
+input[type=text],input[type=number],select,textarea{
+  width:100%;background:#111624;border:1px solid #303a55;color:var(--txt);
+  border-radius:9px;padding:8px 10px;font-size:13.5px;font-family:inherit;line-height:1.55;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--ind2);box-shadow:0 0 0 3px rgba(99,102,241,.18)}
+input::placeholder,textarea::placeholder{color:#55617f}
+textarea{resize:vertical;min-height:74px}
+
+.pcard{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px 13px 12px;margin-bottom:12px}
+.phead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pidx{font:700 11.5px/1 ui-monospace,Menlo,monospace;color:#a5b4fc;background:rgba(99,102,241,.18);padding:6px 7px;border-radius:6px;flex:none}
+.f-name{flex:1;min-width:130px;font-weight:700;font-size:14px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#131a2a;color:var(--mut);padding:4px 9px;border-radius:999px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.chip:hover{border-color:#46527a}
+.chip.on.ok{background:rgba(52,211,153,.16);color:var(--ok);border-color:rgba(52,211,153,.55)}
+.chip.on.watch{background:rgba(251,191,36,.16);color:var(--warn);border-color:rgba(251,191,36,.55)}
+.chip.on.risk{background:rgba(248,113,113,.18);color:var(--bad);border-color:rgba(248,113,113,.6)}
+.del{width:28px;height:28px;border-radius:8px;border:1px solid transparent;background:transparent;color:#67738f;font-size:17px;line-height:1;cursor:pointer;flex:none;font-family:inherit}
+.del:hover{background:rgba(248,113,113,.15);color:var(--bad)}
+.prow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.prow .plabel{flex:none}
+.prow input[type=range]{flex:1;accent-color:var(--ind2);height:4px;padding:0;cursor:pointer;min-width:60px}
+.pval{font-weight:800;font-size:13px;min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.pbar{height:6px;background:#0f1420;border-radius:99px;overflow:hidden;margin:6px 0 11px}
+.pbar i{display:block;height:100%;border-radius:99px;background:var(--ind2)}
+.pbar i.ok{background:var(--ok)} .pbar i.watch{background:var(--warn)} .pbar i.risk{background:var(--bad)}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tgrid textarea{min-height:88px;font-size:13px}
+.irow{margin-top:10px}
+
+.rrow{display:grid;grid-template-columns:1.1fr 84px 1.2fr 28px;gap:7px;margin-bottom:8px;align-items:center}
+.nrow{display:grid;grid-template-columns:1.45fr 94px 82px 28px;gap:7px;margin-bottom:8px;align-items:center}
+.rrow select{padding:8px 4px;text-align:center}
+.addbtn{width:100%;border:1px dashed #3b4664;background:transparent;color:#98a5c9;border-radius:10px;padding:9px;cursor:pointer;font-size:13px;font-family:inherit;margin-top:2px}
+.addbtn:hover{border-color:var(--ind2);color:#c7d2fe;background:rgba(99,102,241,.07)}
+
+.pv-actions{display:flex;gap:7px;flex-wrap:wrap}
+.pv-hint{font-size:12px;color:var(--mut);margin:-4px 0 12px}
+.paper{background:#f6f7fb;color:#1b2233;border-radius:12px;padding:22px 24px 22px;box-shadow:0 12px 32px rgba(0,0,0,.38);line-height:1.62}
+.paper-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.kicker{font-size:11.5px;font-weight:700;color:#4f46e5;letter-spacing:1.2px}
+.paper h2{margin:3px 0 3px;font-size:21px;font-weight:800;letter-spacing:.3px;color:#111827}
+.pmeta{font-size:12.5px;color:#5b6580}
+.stamp{flex:none;font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;white-space:nowrap;margin-top:4px}
+.stamp.ok{background:#e0f7ef;color:#0f8a5f}
+.stamp.watch{background:#fdf1d7;color:#a16207}
+.stamp.risk{background:#fde2e1;color:#b91c1c}
+.stamp:not(.ok):not(.watch):not(.risk){background:#e8eaf3;color:#4b5567}
+.lead{background:#eceeff;border-left:4px solid #6366f1;padding:10px 12px;border-radius:6px;font-size:13.2px;margin:14px 0 2px;color:#28304a}
+.paper h3{font-size:14.5px;font-weight:800;margin:18px 0 8px;display:flex;align-items:center;gap:8px;color:#111827}
+.paper h3 b{width:22px;height:22px;border-radius:6px;background:#1f2937;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ovgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ov{border:1px solid #dde2f0;border-radius:9px;padding:8px 10px;background:#fff}
+.ov b{display:block;font-size:17px;font-weight:800;color:#111827;font-variant-numeric:tabular-nums}
+.ov span{font-size:11.2px;color:#6b7590;display:block;line-height:1.35}
+.pb{border:1px solid #dde2f0;background:#fff;border-radius:10px;padding:11px 13px 12px;margin-bottom:10px}
+.pb-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pb-name{font-weight:800;font-size:14.2px;color:#111827}
+.pill{font-size:11.2px;padding:2px 8px;border-radius:99px;font-weight:700;white-space:nowrap}
+.pill.ok{background:#e0f7ef;color:#0f8a5f}
+.pill.watch{background:#fdf1d7;color:#a16207}
+.pill.risk{background:#fde2e1;color:#b91c1c}
+.pb-p{margin-left:auto;font-weight:800;font-size:13px;color:#374151;font-variant-numeric:tabular-nums}
+.pbar2{height:6px;background:#e7e9f5;border-radius:99px;margin:8px 0 10px;overflow:hidden}
+.pbar2 i{display:block;height:100%;border-radius:99px;background:#6366f1}
+.pbar2 i.ok{background:#10b981} .pbar2 i.watch{background:#f59e0b} .pbar2 i.risk{background:#ef4444}
+.pb-sec{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plab{font-size:11.2px;font-weight:800;color:#4f46e5;letter-spacing:.6px;margin-bottom:2px}
+.pb ul{margin:0;padding-left:16px;font-size:12.6px;color:#2b3448}
+.pb ul li{margin:2px 0}
+.none{font-size:12.4px;color:#7c869e;margin:2px 0}
+.pb-issue{margin-top:8px;background:#fff5f5;border:1px solid #fbd5d5;color:#9b2c2c;font-size:12.4px;padding:6px 9px;border-radius:7px;line-height:1.5}
+.rk{display:flex;gap:9px;align-items:flex-start;border:1px solid #dde2f0;background:#fff;border-radius:9px;padding:9px 11px;margin-bottom:7px}
+.lv{font-size:11.2px;font-weight:800;padding:2px 8px;border-radius:6px;flex:none;margin-top:1px}
+.lv-h{background:#fde2e1;color:#b91c1c} .lv-m{background:#fdf1d7;color:#a16207} .lv-l{background:#e0e7ff;color:#4338ca}
+.rk-t{font-size:13px;font-weight:700;color:#1f2937}
+.rk-p{font-size:12.3px;color:#4b5567;margin-top:2px}
+.nx{display:grid;grid-template-columns:56px 1fr auto;gap:9px;align-items:baseline;padding:7px 2px;border-bottom:1px dashed #d9deee;font-size:13px}
+.nx:last-child{border-bottom:none}
+.nx .due{font:700 12px/1.5 ui-monospace,Menlo,monospace;color:#4f46e5;white-space:nowrap}
+.nx .nxt-t{color:#1f2937;font-weight:600}
+.nx .own{font-size:12px;color:#5b6580;white-space:nowrap}
+.empty{background:#f6f7fb;color:#4b5567;border-radius:12px;padding:46px 26px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.38)}
+.empty-ico{width:52px;height:52px;border-radius:14px;background:#e6e9fb;color:#4f46e5;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.empty h3{margin:0 0 6px;font-size:16px;color:#1f2937}
+.empty p{margin:0 auto;max-width:360px;font-size:13px;line-height:1.75}
+
+.chk-sum{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(52,211,153,.16);color:var(--ok)}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:13px;border-bottom:1px dashed rgba(255,255,255,.06)}
+.chk:last-child{border-bottom:none}
+.ci{flex:none;width:19px;height:19px;border-radius:50%;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;margin-top:1px}
+.ci.p{background:rgba(52,211,153,.18);color:var(--ok)}
+.ci.f{background:rgba(251,191,36,.18);color:var(--warn)}
+
+.tips{margin-top:18px}
+.tipg{display:grid;grid-template-columns:1fr 1fr;gap:2px 26px}
+.tip{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line);align-items:flex-start}
+.tip .tn{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(99,102,241,.18);color:#a5b4fc;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.tip b{display:block;font-size:13.5px;margin-bottom:2px}
+.tip span{font-size:12.6px;color:var(--mut);line-height:1.65}
+
+.foot{margin-top:24px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.9}
+.foot .dot{opacity:.5;margin:0 6px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#242e49;border:1px solid #3d4a70;color:#eef1fa;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1080px){
+  .main{grid-template-columns:1fr}
+  .side{position:static}
+}
+@media(max-width:720px){
+  .wrap{padding:16px 13px 30px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .meta,.tgrid,.tipg,.pb-sec{grid-template-columns:1fr}
+  .rrow{grid-template-columns:1fr 76px 28px}
+  .rrow .f-plan{grid-column:1 / -1;grid-row:2}
+  .nrow{grid-template-columns:1fr 1fr 28px}
+  .nrow .f-text{grid-column:1 / -1}
+  .ovgrid{grid-template-columns:1fr 1fr}
+  h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">周</div>
+      <div>
+        <h1>项目周报生成器</h1>
+        <p class="sub">本周做了什么、卡在哪、下周怎么排，填进格子就能生成一份像样的周报。<span class="by">本页由 豆包工作 制作</span></p>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button type="button" class="btn" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="k-lab">在跟进项目</div><div class="k-val" id="kpiProj">0</div><div class="k-sub" id="kpiProjSub">正常 0 · 需关注 0 · 有风险 0</div></div>
+    <div class="kpi"><div class="k-lab">平均进度</div><div class="k-val" id="kpiAvg">0%</div><div class="k-sub" id="kpiAvgSub">按所有项目的进度取平均</div></div>
+    <div class="kpi"><div class="k-lab">风险与需协调</div><div class="k-val" id="kpiRisk">0</div><div class="k-sub" id="kpiRiskSub">高风险 0 项</div></div>
+    <div class="kpi"><div class="k-lab">下周重点</div><div class="k-val" id="kpiNext">0</div><div class="k-sub" id="kpiNextSub">本周完成事项 0 条</div></div>
+  </section>
+
+  <main class="main">
+    <!-- 左列：填写区 -->
+    <div class="col">
+      <section class="panel">
+        <div class="panel-h">
+          <h2><span class="secno">基</span>基本信息</h2>
+          <span class="hint">会自动写进周报抬头</span>
+        </div>
+        <div class="meta">
+          <div class="field"><label>汇报人</label><input type="text" id="inAuthor" placeholder="例：林晓" oninput="metaChange('author',this.value)"></div>
+          <div class="field"><label>部门 / 团队</label><input type="text" id="inTeam" placeholder="例：产品研发部" oninput="metaChange('team',this.value)"></div>
+          <div class="field"><label>报告周期</label><input type="text" id="inPeriod" placeholder="例：12-15 ~ 12-19" oninput="metaChange('period',this.value)"></div>
+          <div class="field"><label>一句话亮点（可选）</label><input type="text" id="inHighlight" placeholder="例：会员中心改版按期达成阶段目标" oninput="metaChange('highlight',this.value)"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h">
+          <h2><span class="secno">一</span>项目进展</h2>
+          <span class="hint">一行写一件事，尽量带结果和数字</span>
+        </div>
+        <div id="projList"></div>
+        <button type="button" class="addbtn" onclick="addProj()">＋ 添加项目</button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h">
+          <h2><span class="secno">二</span>风险与需协调事项</h2>
+          <span class="hint">只提问题不够，补一句打算怎么处理</span>
+        </div>
+        <div id="riskList"></div>
+        <button type="button" class="addbtn" onclick="addRisk()">＋ 添加风险 / 需协调事项</button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h">
+          <h2><span class="secno">三</span>下周重点</h2>
+          <span class="hint">建议 1–5 条，写清事项、负责人和截止时间</span>
+        </div>
+        <div id="nextList"></div>
+        <button type="button" class="addbtn" onclick="addNext()">＋ 添加下周重点</button>
+      </section>
+    </div>
+
+    <!-- 右列：预览 + 自检 -->
+    <div class="col side">
+      <section class="panel" id="pv">
+        <div class="panel-h">
+          <h2><span class="secno">稿</span>周报预览</h2>
+          <div class="pv-actions">
+            <button type="button" class="btn primary sm" id="btnGen" onclick="genReport()">一键生成周报</button>
+            <button type="button" class="btn sm" onclick="copyReport()">复制周报</button>
+            <button type="button" class="btn sm" onclick="downloadReport()">下载 .md</button>
+          </div>
+        </div>
+        <div class="pv-hint">左侧每次修改都会实时同步到这里；「一键生成周报」会把当前内容整理成成稿并提示字数。</div>
+        <div id="reportPreview"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h">
+          <h2><span class="secno">检</span>发出前自检</h2>
+          <span class="chk-sum" id="chkSum">0 / 6 项通过</span>
+        </div>
+        <div id="chkList"></div>
+      </section>
+    </div>
+  </main>
+
+  <section class="panel tips">
+    <div class="panel-h">
+      <h2><span class="secno">贴</span>写好周报的 5 个小习惯</h2>
+      <span class="hint">豆包工作整理，写之前扫一眼</span>
+    </div>
+    <div class="tipg">
+      <div class="tip"><span class="tn">1</span><div><b>写结果，不写过程</b><span>「跟进会员中心改版」不如「会员中心改版完成积分兑换页，走查修复 11 个问题」。领导看的是走到了哪一步，不是忙了什么。</span></div></div>
+      <div class="tip"><span class="tn">2</span><div><b>能量化就带数字</b><span>进度百分比、耗时、数量、金额、增长率，带数字的那一行最容易被记住，也方便下周对照。</span></div></div>
+      <div class="tip"><span class="tn">3</span><div><b>风险要带方案</b><span>光说「有风险」是在抛问题；补上「我打算怎么处理、需要谁配合、最晚什么时候要答复」，才是解决方案。</span></div></div>
+      <div class="tip"><span class="tn">4</span><div><b>下周计划写「动作 + 交付物 + 时间」</b><span>「12-24 前提交测试环境」可以直接验收；「继续推进」这种话下周没法复盘。</span></div></div>
+      <div class="tip"><span class="tn">5</span><div><b>一页能读完</b><span>项目超过 5 个时只展开重点，其余合并成一段；风险和需要拍板的事放前面，别埋到最后。</span></div></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<span class="dot">|</span>项目周报生成器 · 所有内容只保存在本机浏览器，刷新不丢
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var KEY = 'w075_zhoubao_v1';
+var STATUS = {
+  ontrack: { label: '正常推进', cls: 'ok' },
+  watch: { label: '需关注', cls: 'watch' },
+  risk: { label: '有风险', cls: 'risk' }
+};
+var LEVELS = ['高', '中', '低'];
+var uidN = 0;
+var lastReportText = '';
+var toastTimer = null;
+
+function uid(pre) { uidN++; return pre + Date.now().toString(36) + uidN; }
+function num(v) { var n = parseFloat(v); if (isNaN(n)) n = 0; return Math.max(0, Math.min(100, Math.round(n))); }
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function blank() { return { author: '', team: '', period: '', highlight: '', projects: [], risks: [], nexts: [] }; }
+
+var state = blank();
+try {
+  var raw = localStorage.getItem(KEY);
+  if (raw) {
+    var o = JSON.parse(raw);
+    if (o && typeof o === 'object') {
+      state = Object.assign(blank(), o);
+      state.projects = state.projects || [];
+      state.risks = state.risks || [];
+      state.nexts = state.nexts || [];
+    }
+  }
+} catch (e) { state = blank(); }
+
+function saveState() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+function toast(msg) {
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('on');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2400);
+}
+
+function splitItems(t) {
+  return String(t || '').split(/\r?\n/).map(function (x) {
+    return x.replace(/^\s*([-•·*]\s+|\d+[\.、\)]\s+)/, '').trim();
+  }).filter(Boolean);
+}
+
+function counts() {
+  var c = { ontrack: 0, watch: 0, risk: 0 };
+  state.projects.forEach(function (p) { if (c[p.status] != null) c[p.status]++; });
+  return c;
+}
+function avgProgress() {
+  var P = state.projects;
+  if (!P.length) return 0;
+  return Math.round(P.reduce(function (a, p) { return a + num(p.progress); }, 0) / P.length);
+}
+function doneTotal() {
+  var n = 0;
+  state.projects.forEach(function (p) { n += splitItems(p.done).length; });
+  return n;
+}
+
+/* ---------- 基本信息 ---------- */
+function syncMetaInputs() {
+  document.getElementById('inAuthor').value = state.author || '';
+  document.getElementById('inTeam').value = state.team || '';
+  document.getElementById('inPeriod').value = state.period || '';
+  document.getElementById('inHighlight').value = state.highlight || '';
+}
+function metaChange(key, val) {
+  state[key] = val;
+  saveState();
+  renderPreview();
+  renderChecks();
+}
+
+/* ---------- 项目进展 ---------- */
+function projCard(p, i) {
+  var st = STATUS[p.status] || STATUS.ontrack;
+  var pr = num(p.progress);
+  var chips = Object.keys(STATUS).map(function (k) {
+    return '<button type="button" class="chip ' + k + (p.status === k ? ' on' : '') + '" onclick="setProjStatus(\'' + p.id + '\',\'' + k + '\')">' + STATUS[k].label + '</button>';
+  }).join('');
+  return '<div class="pcard">' +
+    '<div class="phead">' +
+      '<span class="pidx">P' + (i + 1) + '</span>' +
+      '<input class="f-name" type="text" value="' + esc(p.name) + '" placeholder="项目名称" onchange="setProj(\'' + p.id + '\',\'name\',this.value)">' +
+      '<div class="chips">' + chips + '</div>' +
+      '<button type="button" class="del" title="删除项目" onclick="delProj(\'' + p.id + '\')">×</button>' +
+    '</div>' +
+    '<div class="prow">' +
+      '<label class="plabel">完成进度</label>' +
+      '<input type="range" min="0" max="100" step="5" value="' + pr + '" oninput="this.nextElementSibling.textContent=this.value+\'%\'" onchange="setProj(\'' + p.id + '\',\'progress\',this.value)">' +
+      '<span class="pval">' + pr + '%</span>' +
+    '</div>' +
+    '<div class="pbar"><i class="' + st.cls + '" style="width:' + pr + '%"></i></div>' +
+    '<div class="tgrid">' +
+      '<div class="field"><label>本周完成（一行一件）</label><textarea rows="4" placeholder="例：完成会员等级卡片开发，修复 11 个走查问题" onchange="setProj(\'' + p.id + '\',\'done\',this.value)">' + esc(p.done) + '</textarea></div>' +
+      '<div class="field"><label>下周计划（一行一件）</label><textarea rows="4" placeholder="例：完成支付联调，12-24 前提交测试" onchange="setProj(\'' + p.id + '\',\'next\',this.value)">' + esc(p.next) + '</textarea></div>' +
+    '</div>' +
+    '<div class="field irow"><label>当前问题 / 阻塞（可留空）</label><input type="text" value="' + esc(p.issue) + '" placeholder="例：导出接口依赖第三方排期，预计晚 3 天" onchange="setProj(\'' + p.id + '\',\'issue\',this.value)"></div>' +
+  '</div>';
+}
+function renderProj() {
+  var box = document.getElementById('projList');
+  if (!state.projects.length) {
+    box.innerHTML = '<div class="none" style="padding:14px 2px 10px">还没有项目。点下面「添加项目」，或者点右上角「填充示例数据」先看看完整效果。</div>';
+    return;
+  }
+  box.innerHTML = state.projects.map(projCard).join('');
+}
+function findProj(id) { for (var i = 0; i < state.projects.length; i++) { if (state.projects[i].id === id) return state.projects[i]; } return null; }
+function setProj(id, field, val) {
+  var p = findProj(id); if (!p) return;
+  p[field] = field === 'progress' ? num(val) : val;
+  renderAll();
+}
+function setProjStatus(id, st) {
+  var p = findProj(id); if (!p) return;
+  p.status = st;
+  renderAll();
+}
+function delProj(id) {
+  state.projects = state.projects.filter(function (p) { return p.id !== id; });
+  renderAll();
+  toast('已删除该项目');
+}
+function addProj() {
+  state.projects.push({ id: uid('p'), name: '', progress: 0, status: 'ontrack', done: '', next: '', issue: '' });
+  renderAll();
+  var list = document.querySelectorAll('#projList .pcard');
+  if (list.length) { var el = list[list.length - 1].querySelector('.f-name'); if (el) el.focus(); }
+}
+
+/* ---------- 风险 ---------- */
+function riskRow(r) {
+  var lv = LEVELS.indexOf(r.level) >= 0 ? r.level : '中';
+  var opts = LEVELS.map(function (l) { return '<option value="' + l + '"' + (lv === l ? ' selected' : '') + '>' + l + '</option>'; }).join('');
+  return '<div class="rrow">' +
+    '<input type="text" value="' + esc(r.text) + '" placeholder="风险或需要协调的事项" onchange="setRisk(\'' + r.id + '\',\'text\',this.value)">' +
+    '<select title="影响程度" onchange="setRisk(\'' + r.id + '\',\'level\',this.value)">' + opts + '</select>' +
+    '<input class="f-plan" type="text" value="' + esc(r.plan) + '" placeholder="应对措施 / 需要的支持" onchange="setRisk(\'' + r.id + '\',\'plan\',this.value)">' +
+    '<button type="button" class="del" title="删除" onclick="delRisk(\'' + r.id + '\')">×</button>' +
+  '</div>';
+}
+function renderRisks() {
+  var box = document.getElementById('riskList');
+  if (!state.risks.length) {
+    box.innerHTML = '<div class="none" style="padding:8px 2px 10px">暂无风险项。如果本周一切顺利，这一栏可以留空，周报里会自动写「本周暂无需要上报的风险」。</div>';
+    return;
+  }
+  box.innerHTML = state.risks.map(riskRow).join('');
+}
+function findRisk(id) { for (var i = 0; i < state.risks.length; i++) { if (state.risks[i].id === id) return state.risks[i]; } return null; }
+function setRisk(id, field, val) { var r = findRisk(id); if (!r) return; r[field] = val; renderAll(); }
+function delRisk(id) { state.risks = state.risks.filter(function (r) { return r.id !== id; }); renderAll(); toast('已删除该风险项'); }
+function addRisk() { state.risks.push({ id: uid('r'), text: '', level: '中', plan: '' }); renderAll(); }
+
+/* ---------- 下周重点 ---------- */
+function nextRow(n) {
+  return '<div class="nrow">' +
+    '<input class="f-text" type="text" value="' + esc(n.text) + '" placeholder="下周重点事项" onchange="setNext(\'' + n.id + '\',\'text\',this.value)">' +
+    '<input type="text" value="' + esc(n.owner) + '" placeholder="负责人" onchange="setNext(\'' + n.id + '\',\'owner\',this.value)">' +
+    '<input type="text" value="' + esc(n.due) + '" placeholder="如 12-24" onchange="setNext(\'' + n.id + '\',\'due\',this.value)">' +
+    '<button type="button" class="del" title="删除" onclick="delNext(\'' + n.id + '\')">×</button>' +
+  '</div>';
+}
+function renderNexts() {
+  var box = document.getElementById('nextList');
+  if (!state.nexts.length) {
+    box.innerHTML = '<div class="none" style="padding:8px 2px 10px">暂无下周重点。建议写 1–5 条能验收的事，每条带负责人和截止时间。</div>';
+    return;
+  }
+  box.innerHTML = state.nexts.map(nextRow).join('');
+}
+function findNext(id) { for (var i = 0; i < state.nexts.length; i++) { if (state.nexts[i].id === id) return state.nexts[i]; } return null; }
+function setNext(id, field, val) { var n = findNext(id); if (!n) return; n[field] = val; renderAll(); }
+function delNext(id) { state.nexts = state.nexts.filter(function (n) { return n.id !== id; }); renderAll(); toast('已删除该事项'); }
+function addNext() { state.nexts.push({ id: uid('n'), text: '', owner: '', due: '' }); renderAll(); }
+
+/* ---------- KPI ---------- */
+function renderKpis() {
+  var c = counts();
+  document.getElementById('kpiProj').textContent = state.projects.length;
+  document.getElementById('kpiProjSub').textContent = '正常 ' + c.ontrack + ' · 需关注 ' + c.watch + ' · 有风险 ' + c.risk;
+  document.getElementById('kpiAvg').textContent = avgProgress() + '%';
+  var high = state.risks.filter(function (r) { return r.level === '高'; }).length;
+  document.getElementById('kpiRisk').textContent = state.risks.length;
+  document.getElementById('kpiRiskSub').textContent = '高风险 ' + high + ' 项';
+  document.getElementById('kpiNext').textContent = state.nexts.length;
+  document.getElementById('kpiNextSub').textContent = '本周完成事项 ' + doneTotal() + ' 条';
+}
+
+/* ---------- 生成周报 ---------- */
+function compose() {
+  var s = state, P = s.projects, R = s.risks, N = s.nexts;
+  var c = counts();
+  var avg = avgProgress();
+  var team = (s.team || '').trim() || '项目团队';
+  var author = (s.author || '').trim() || '（未填写）';
+  var period = (s.period || '').trim() || '（未填写周期）';
+  var hl = (s.highlight || '').trim();
+  var high = R.filter(function (r) { return r.level === '高'; }).length;
+  var hasAny = P.length || R.length || N.length || hl || (s.author || '').trim() || (s.team || '').trim() || (s.period || '').trim();
+  var autoSum = P.length ? ('本周共跟进 ' + P.length + ' 个项目，其中 ' + c.ontrack + ' 个正常推进、' + c.watch + ' 个需关注、' + c.risk + ' 个有风险；记录风险与需协调事项 ' + R.length + ' 项，下周安排重点工作 ' + N.length + ' 项。') : '';
+  var summary = [hl, autoSum].filter(Boolean).join(' ');
+  var tag = '待填写', tagCls = '';
+  if (P.length) {
+    if (c.risk > 0) { tag = '有风险需跟进'; tagCls = 'risk'; }
+    else if (c.watch > 0) { tag = '整体可控'; tagCls = 'watch'; }
+    else { tag = '推进顺利'; tagCls = 'ok'; }
+  }
+
+  if (!hasAny) {
+    return {
+      html: '<div class="empty"><div class="empty-ico">周</div><h3>周报预览区</h3><p>在左侧填写基本信息、项目进展、风险与下周重点，这里会实时生成一份可以直接发的周报。不知道怎么写？点右上角「填充示例数据」看看完整效果，也可以直接点「一键生成周报」。</p></div>',
+      text: ''
+    };
+  }
+
+  /* ---- 纯文本版 ---- */
+  var T = [];
+  T.push('【' + team + ' · 项目周报】');
+  T.push('周期：' + period + '　汇报人：' + author);
+  T.push('整体判断：' + tag);
+  if (summary) { T.push(''); T.push('【本周综述】' + summary); }
+  T.push('');
+  T.push('一、本周概览');
+  T.push('· 在跟进项目：' + P.length + ' 个');
+  T.push('· 平均进度：' + avg + '%');
+  T.push('· 项目状态：正常推进 ' + c.ontrack + ' 个 / 需关注 ' + c.watch + ' 个 / 有风险 ' + c.risk + ' 个');
+  T.push('· 风险与需协调事项：' + R.length + ' 项（高优先级 ' + high + ' 项）｜ 下周重点：' + N.length + ' 项');
+  T.push('');
+  T.push('二、项目进展');
+  if (!P.length) T.push('（暂无项目）');
+  P.forEach(function (p, i) {
+    var st = STATUS[p.status] || STATUS.ontrack;
+    var sd = splitItems(p.done), sn = splitItems(p.next), issue = (p.issue || '').trim();
+    T.push((i + 1) + '. ' + ((p.name || '').trim() || '（未命名项目）') + '（进度 ' + num(p.progress) + '% ｜ ' + st.label + '）');
+    if (sd.length) { T.push('   本周完成：'); sd.forEach(function (x) { T.push('   - ' + x); }); } else { T.push('   本周完成：暂无'); }
+    if (sn.length) { T.push('   下周计划：'); sn.forEach(function (x) { T.push('   - ' + x); }); } else { T.push('   下周计划：暂无'); }
+    T.push('   当前问题：' + (issue || '无'));
+  });
+  T.push('');
+  T.push('三、风险与需协调事项');
+  if (!R.length) T.push('本周暂无需要上报的风险或协调事项。');
+  R.forEach(function (r, i) {
+    T.push((i + 1) + '. [' + r.level + '] ' + ((r.text || '').trim() || '（未填写描述）'));
+    T.push('   应对措施：' + (((r.plan || '').trim()) || '待补充'));
+  });
+  T.push('');
+  T.push('四、下周重点');
+  if (!N.length) T.push('（暂无安排）');
+  N.forEach(function (n, i) {
+    var parts = [];
+    if ((n.due || '').trim()) parts.push((n.due || '').trim());
+    parts.push((n.text || '').trim() || '（未填写事项）');
+    if ((n.owner || '').trim()) parts.push('负责人：' + (n.owner || '').trim());
+    T.push((i + 1) + '. ' + parts.join(' ｜ '));
+  });
+  var text = T.join('\n');
+
+  /* ---- HTML 版 ---- */
+  var H = '';
+  H += '<div class="paper">';
+  H += '<div class="paper-top"><div><div class="kicker">' + esc(team) + ' · 项目周报</div><h2>' + esc(team) + '项目周报</h2><div class="pmeta">周期：' + esc(period) + '　｜　汇报人：' + esc(author) + '</div></div><span class="stamp ' + tagCls + '">' + esc(tag) + '</span></div>';
+  if (summary) H += '<p class="lead">' + esc(summary) + '</p>';
+
+  H += '<h3><b>一</b>本周概览</h3><div class="ovgrid">';
+  H += '<div class="ov"><b>' + P.length + '</b><span>在跟进项目（个）</span></div>';
+  H += '<div class="ov"><b>' + avg + '%</b><span>平均进度</span></div>';
+  H += '<div class="ov"><b>' + c.watch + ' / ' + c.risk + '</b><span>需关注 / 有风险项目</span></div>';
+  H += '<div class="ov"><b>' + R.length + ' 项</b><span>风险与需协调（高 ' + high + ' 项）</span></div>';
+  H += '</div>';
+
+  H += '<h3><b>二</b>项目进展</h3>';
+  if (!P.length) H += '<p class="none">暂无项目，请在左侧「项目进展」中添加。</p>';
+  P.forEach(function (p, idx) {
+    var st = STATUS[p.status] || STATUS.ontrack;
+    var sd = splitItems(p.done), sn = splitItems(p.next), issue = (p.issue || '').trim(), pr = num(p.progress);
+    H += '<div class="pb">';
+    H += '<div class="pb-h"><span class="pb-name">' + (idx + 1) + '. ' + esc((p.name || '').trim() || '未命名项目') + '</span><span class="pill ' + st.cls + '">' + st.label + '</span><span class="pb-p">' + pr + '%</span></div>';
+    H += '<div class="pbar2"><i class="' + st.cls + '" style="width:' + pr + '%"></i></div>';
+    H += '<div class="pb-sec"><div><div class="plab">本周完成</div>' + (sd.length ? '<ul>' + sd.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<div class="none">暂无</div>') + '</div>';
+    H += '<div><div class="plab">下周计划</div>' + (sn.length ? '<ul>' + sn.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<div class="none">暂无</div>') + '</div></div>';
+    if (issue) H += '<div class="pb-issue"><b>当前问题：</b>' + esc(issue) + '</div>';
+    H += '</div>';
+  });
+
+  H += '<h3><b>三</b>风险与需协调事项</h3>';
+  if (!R.length) {
+    H += '<p class="none">本周暂无需要上报的风险或协调事项。</p>';
+  } else {
+    R.forEach(function (r) {
+      var lv = LEVELS.indexOf(r.level) >= 0 ? r.level : '中';
+      var lcls = lv === '高' ? 'h' : (lv === '中' ? 'm' : 'l');
+      H += '<div class="rk"><span class="lv lv-' + lcls + '">' + lv + '</span><div><div class="rk-t">' + esc((r.text || '').trim() || '（未填写描述）') + '</div><div class="rk-p">应对措施：' + esc(((r.plan || '').trim()) || '待补充') + '</div></div></div>';
+    });
+  }
+
+  H += '<h3><b>四</b>下周重点</h3>';
+  if (!N.length) {
+    H += '<p class="none">暂无安排。</p>';
+  } else {
+    N.forEach(function (n) {
+      var own = (n.owner || '').trim();
+      H += '<div class="nx"><span class="due">' + esc((n.due || '').trim() || '待定') + '</span><span class="nxt-t">' + esc((n.text || '').trim() || '（未填写事项）') + '</span><span class="own">' + (own ? '负责人：' + esc(own) : '') + '</span></div>';
+    });
+  }
+  H += '</div>';
+
+  return { html: H, text: text };
+}
+
+function renderPreview() {
+  var r = compose();
+  lastReportText = r.text;
+  document.getElementById('reportPreview').innerHTML = r.html;
+}
+
+/* ---------- 自检 ---------- */
+function renderChecks() {
+  var s = state, P = s.projects, R = s.risks, N = s.nexts;
+  var c = counts();
+  var items = [];
+
+  var c1 = P.length > 0 && P.every(function (p) { return splitItems(p.done).length > 0; });
+  items.push({ ok: c1, text: '每个项目都写了「本周完成」' + (c1 ? '' : (P.length ? '：还有项目缺完成事项' : '：先添加项目并填写进展')) });
+
+  var unfinished = P.filter(function (p) { return num(p.progress) < 100; });
+  var c2 = unfinished.length > 0 ? unfinished.every(function (p) { return splitItems(p.next).length > 0; }) : (P.length > 0);
+  items.push({ ok: c2, text: '进度未到 100% 的项目都写了「下周计划」' + (c2 ? '' : '：请把下一步待办补上') });
+
+  var c3 = R.length === 0 ? true : R.every(function (r) { return (r.plan || '').trim().length > 0; });
+  items.push({ ok: c3, text: '风险与需协调事项都写了「应对措施」' + (c3 ? (R.length ? '' : '（本周暂无风险项，自动通过）') : '：还有风险只提问题没给方案') });
+
+  var att = c.watch + c.risk;
+  var c4 = P.length > 0 && att <= Math.ceil(P.length / 2);
+  items.push({ ok: c4, text: '需关注和有风险的项目不超过一半（当前 ' + att + ' / ' + P.length + '）' });
+
+  var c5 = N.length >= 1 && N.length <= 5;
+  items.push({ ok: c5, text: '下周重点控制在 1–5 条（当前 ' + N.length + ' 条）' });
+
+  var allDone = [];
+  P.forEach(function (p) { splitItems(p.done).forEach(function (x) { allDone.push(x); }); });
+  var withNum = allDone.filter(function (x) { return /\d/.test(x); }).length;
+  var c6 = allDone.length > 0 && withNum * 2 >= allDone.length;
+  items.push({ ok: c6, text: '至少一半的完成事项带了数字或结果（' + withNum + ' / ' + allDone.length + '）' });
+
+  var passed = items.filter(function (i) { return i.ok; }).length;
+  document.getElementById('chkSum').textContent = passed + ' / ' + items.length + ' 项通过';
+  document.getElementById('chkList').innerHTML = items.map(function (i) {
+    return '<div class="chk"><span class="ci ' + (i.ok ? 'p' : 'f') + '">' + (i.ok ? '✓' : '!') + '</span><span>' + esc(i.text) + '</span></div>';
+  }).join('');
+}
+
+/* ---------- 操作按钮 ---------- */
+function renderAll() {
+  renderProj();
+  renderRisks();
+  renderNexts();
+  renderKpis();
+  renderPreview();
+  renderChecks();
+  saveState();
+}
+
+function genReport() {
+  renderAll();
+  var pv = document.getElementById('pv');
+  if (pv && pv.scrollIntoView) { try { pv.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { pv.scrollIntoView(); } }
+  if (!lastReportText) { toast('还没有内容，先填写左侧或点「填充示例数据」'); return; }
+  toast('周报已生成：正文约 ' + lastReportText.length + ' 字，可直接复制或下载');
+}
+
+function fallbackCopy(txt, cb) {
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  if (ok && cb) cb(); else toast('复制失败，请手动选中预览文本复制');
+}
+
+function copyReport() {
+  var txt = lastReportText || '';
+  if (!txt) { toast('还没有内容，先填写左侧或点「填充示例数据」'); return; }
+  var done = function () { toast('已复制周报全文（' + txt.length + ' 字），可以直接粘贴到飞书 / 钉钉 / 邮件'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt, done); });
+  } else {
+    fallbackCopy(txt, done);
+  }
+}
+
+function downloadReport() {
+  var txt = lastReportText || '';
+  if (!txt) { toast('还没有内容，先填写左侧或点「填充示例数据」'); return; }
+  var team = (state.team || '项目团队').trim();
+  var period = (state.period || '').trim().replace(/\s|~|～/g, '');
+  var name = team + '_项目周报' + (period ? '_' + period : '') + '.md';
+  var blob = new Blob([txt], { type: 'text/markdown;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+  toast('已下载 ' + name);
+}
+
+function fillDemo() {
+  state = {
+    author: '林晓',
+    team: '产品研发部',
+    period: '12-15 ~ 12-19',
+    highlight: '会员中心改版与移动端性能优化两项按期达成阶段目标。',
+    projects: [
+      {
+        id: uid('p'), name: '会员中心改版', progress: 80, status: 'ontrack',
+        done: '完成积分兑换页与会员等级卡片的开发\n完成 2 轮内部走查并修复 11 个问题',
+        next: '联调支付与订单接口\n输出灰度发布方案，12-22 提交评审',
+        issue: ''
+      },
+      {
+        id: uid('p'), name: '数据看板 2.0', progress: 55, status: 'watch',
+        done: '核心指标口径与业务方完成对齐\n完成经营概览页 70% 的开发',
+        next: '补齐留存与漏斗两个模块\n12-24 前提交测试环境',
+        issue: '报表导出接口依赖第三方排期，可能延后 3 天'
+      },
+      {
+        id: uid('p'), name: '移动端性能优化', progress: 100, status: 'ontrack',
+        done: '首屏加载时间从 2.8s 降到 1.6s\n完成图片懒加载与接口合并并上线',
+        next: '观察一周线上数据，12-23 输出复盘报告',
+        issue: ''
+      },
+      {
+        id: uid('p'), name: '海外站多语言', progress: 30, status: 'risk',
+        done: '完成英文与繁体文案初稿\n梳理首批需要切换的 12 个页面清单',
+        next: '确定翻译供应商并启动接入\n12-26 前完成首批页面切换',
+        issue: '翻译供应商合同审批未走完，启动时间存在不确定性'
+      }
+    ],
+    risks: [
+      { id: uid('r'), text: '翻译供应商合同审批未完成，影响海外站多语言上线时间', level: '高', plan: '周五前请采购同事协助走加急流程，同步准备内部翻译兜底方案' },
+      { id: uid('r'), text: '报表导出接口依赖第三方排期', level: '中', plan: '与对方约定 12-23 为最晚交付节点，逾期改用本地导出方案' }
+    ],
+    nexts: [
+      { id: uid('n'), text: '会员中心改版灰度发布（10% 流量）', owner: '林晓', due: '12-22' },
+      { id: uid('n'), text: '数据看板 2.0 提交测试环境', owner: '周航', due: '12-24' },
+      { id: uid('n'), text: '海外站翻译供应商签约并启动接入', owner: '陈璐', due: '12-25' },
+      { id: uid('n'), text: '移动端性能优化复盘报告', owner: '林晓', due: '12-23' }
+    ]
+  };
+  syncMetaInputs();
+  renderAll();
+  toast('已填入示例数据，右侧周报已自动生成');
+}
+
+function resetAll() {
+  state = blank();
+  syncMetaInputs();
+  renderAll();
+  toast('已清空，回到初始状态');
+}
+
+/* ---------- 初始化 ---------- */
+syncMetaInputs();
+renderAll();
+</script>
+</body>
+</html>
