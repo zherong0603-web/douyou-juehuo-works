@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>幼儿园 · 家长沟通记录本 — 用豆包工作搭的班级工作台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FFF6EA;
+    --card: #FFFFFF;
+    --line: #F3E0C8;
+    --line2: #EAD3B6;
+    --apricot: #FFB45C;
+    --apricot-d: #E8923A;
+    --apricot-l: #FFF0DC;
+    --green: #3E9B62;
+    --green-d: #2C7A4B;
+    --green-l: #E4F4E9;
+    --ink: #3D3226;
+    --ink2: #8A7A68;
+    --red: #D9534F;
+    --red-l: #FDE8E7;
+    --amber: #C9821B;
+    --amber-l: #FFF1D6;
+    --radius: 24px;
+  }
+  html, body { background: var(--bg); color: var(--ink); font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.62; }
+  body { background-image: radial-gradient(circle at 20px 20px, rgba(255,180,92,.14) 7px, transparent 8px), radial-gradient(circle at 68px 20px, rgba(62,155,98,.09) 7px, transparent 8px); background-size: 96px 44px; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 22px 20px 44px; }
+
+  /* 顶部 */
+  .hero { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: linear-gradient(135deg, #FFE9CC 0%, #FFD9AD 60%, #FFC98A 100%); border-radius: 30px; padding: 22px 26px; margin-bottom: 20px; box-shadow: 0 6px 0 #F0C08C; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -40px; bottom: -70px; width: 190px; height: 190px; border-radius: 50%; background: rgba(62,155,98,.14); }
+  .h-ico { width: 62px; height: 62px; border-radius: 22px; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 30px; flex: 0 0 auto; box-shadow: inset 0 -5px 0 rgba(0,0,0,.15); }
+  .h-txt { flex: 1 1 320px; position: relative; z-index: 1; }
+  .h-txt h1 { font-size: 25px; font-weight: 900; color: #4A3418; letter-spacing: .5px; }
+  .h-txt p { font-size: 13.5px; color: #7A5A34; margin-top: 3px; }
+  .h-txt p b { color: var(--green-d); }
+  .h-btns { display: flex; gap: 10px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .btn { border: none; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 800; padding: 10px 17px; border-radius: 14px; transition: transform .08s, background .15s; }
+  .btn:active { transform: translateY(2px); }
+  .btn-green { background: var(--green); color: #fff; box-shadow: 0 4px 0 var(--green-d); }
+  .btn-apricot { background: #fff; color: var(--green-d); border: 2px solid var(--green-l); box-shadow: 0 4px 0 var(--green-l); }
+  .btn-apricot:hover { background: var(--green-l); }
+  .btn-white { background: rgba(255,255,255,.75); color: #6b4a1e; box-shadow: 0 4px 0 rgba(180,130,70,.25); }
+  .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 11px; }
+  .btn-danger { background: #fff; color: var(--red); border: 2px solid #F6CFCD; }
+  .btn-danger:hover { background: var(--red-l); }
+
+  /* KPI */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  @media (max-width: 900px) { .kpi-row { grid-template-columns: 1fr 1fr; } }
+  .kpi { background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 0 rgba(234,211,182,.55); }
+  .kpi .ki { width: 46px; height: 46px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex: 0 0 auto; background: var(--apricot-l); }
+  .kpi.g .ki { background: var(--green-l); }
+  .kpi.w .ki { background: var(--amber-l); }
+  .kpi .kv { font-size: 25px; font-weight: 900; line-height: 1.2; color: var(--ink); }
+  .kpi .kv small { font-size: 13px; color: var(--ink2); font-weight: 700; }
+  .kpi .kl { font-size: 12.5px; color: var(--ink2); font-weight: 700; }
+  .kpi .kn { font-size: 11.5px; color: var(--ink2); }
+
+  .layout { display: grid; grid-template-columns: 416px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 1020px) { .layout { grid-template-columns: 1fr; } }
+
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 18px 18px 18px; margin-bottom: 20px; box-shadow: 0 4px 0 rgba(234,211,182,.5); }
+  .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .sec-num { width: 36px; height: 36px; border-radius: 13px; background: var(--apricot-l); border: 2px solid #FFD9A8; display: flex; align-items: center; justify-content: center; font-size: 17px; flex: 0 0 auto; }
+  .sec-head h2 { font-size: 17.5px; font-weight: 900; flex: 1 1 auto; }
+  .sec-tag { background: var(--green-l); color: var(--green-d); font-size: 12px; font-weight: 800; padding: 3px 11px; border-radius: 20px; white-space: nowrap; }
+  .sec-tag.ap { background: var(--apricot-l); color: #A5651A; }
+  .hint { font-size: 12.5px; color: var(--ink2); }
+  .field { margin-bottom: 12px; }
+  .field > label { display: block; font-size: 13px; font-weight: 800; color: var(--ink2); margin-bottom: 5px; }
+  select, input[type=text], input[type=date], textarea { width: 100%; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--ink); padding: 9px 11px; border-radius: 13px; border: 2px solid #EFE0CD; background: #FFFCF7; outline: none; }
+  select:focus, input[type=text]:focus, input[type=date]:focus, textarea:focus { border-color: var(--green); background: #fff; }
+  textarea { resize: vertical; min-height: 96px; line-height: 1.65; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { border: 2px solid #EFE0CD; background: #FFFCF7; border-radius: 20px; padding: 6px 13px; font-size: 13px; font-weight: 800; color: var(--ink2); cursor: pointer; font-family: inherit; }
+  .chip.on { background: var(--green); border-color: var(--green); color: #fff; box-shadow: 0 3px 0 var(--green-d); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .switch-row { display: flex; align-items: center; gap: 10px; background: #FFF8EE; border: 2px dashed #F1D7B6; border-radius: 14px; padding: 9px 12px; margin-bottom: 12px; cursor: pointer; }
+  .switch-row input { width: 18px; height: 18px; accent-color: var(--green); }
+  .switch-row span { font-size: 13.5px; font-weight: 800; }
+  .switch-row small { color: var(--ink2); font-weight: 600; font-size: 12px; display: block; }
+  .follow-box { background: var(--green-l); border: 2px solid #C8E6D1; border-radius: 16px; padding: 12px; margin-bottom: 12px; }
+  .form-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+  .form-actions .btn { flex: 1 1 auto; }
+
+  /* 幼儿名单 */
+  .child-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .child-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--apricot-l); border: 2px solid #FFDDB3; border-radius: 20px; padding: 5px 6px 5px 12px; font-size: 13.5px; font-weight: 800; }
+  .child-pill b { width: 22px; height: 22px; border-radius: 50%; background: var(--apricot); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+  .child-pill button { border: none; background: #FFE3BF; color: #B07427; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; font-weight: 900; line-height: 1; }
+  .add-row { display: flex; gap: 8px; }
+
+  /* 模板 */
+  .tpl { border: 2px solid var(--line); border-radius: 16px; padding: 11px 13px; margin-bottom: 10px; background: #FFFCF7; }
+  .tpl:last-child { margin-bottom: 0; }
+  .tpl-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .tpl-cat { font-size: 11.5px; font-weight: 900; padding: 2px 9px; border-radius: 8px; background: var(--apricot-l); color: #A5651A; }
+  .tpl-head b { font-size: 14px; font-weight: 900; flex: 1 1 auto; }
+  .tpl p { font-size: 13px; color: #6E6253; background: #FFF7EC; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+  .tpl-btns { display: flex; gap: 8px; }
+
+  /* 待回访 */
+  .fu-item { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: start; padding: 11px 12px; border: 2px solid var(--line); border-radius: 16px; margin-bottom: 9px; background: #FFFCF7; }
+  .fu-item:last-child { margin-bottom: 0; }
+  .fu-item.over { border-color: #F3BDBB; background: #FFF7F6; }
+  .fu-item.today { border-color: #F3D29B; background: #FFF9EE; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--apricot); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; flex: 0 0 auto; }
+  .avatar.g { background: var(--green); }
+  .fu-main b { font-size: 14.5px; font-weight: 900; }
+  .fu-main p { font-size: 13.5px; color: #5d5143; margin: 2px 0 4px; }
+  .fu-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .badge { font-size: 11.5px; font-weight: 900; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+  .badge.red { background: var(--red-l); color: var(--red); }
+  .badge.amber { background: var(--amber-l); color: var(--amber); }
+  .badge.green { background: var(--green-l); color: var(--green-d); }
+  .badge.ap { background: var(--apricot-l); color: #A5651A; }
+  .badge.gray { background: #F1ECE4; color: #8A7A68; }
+  .fu-btns { display: flex; flex-direction: column; gap: 6px; }
+  .empty { text-align: center; padding: 20px 12px; color: var(--ink2); font-size: 13.5px; border: 2px dashed var(--line2); border-radius: 16px; background: #FFFCF7; }
+  .empty b { color: var(--green-d); }
+
+  /* 统计 */
+  .stat-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .stat-grid { grid-template-columns: 1fr; } }
+  .st-box { background: #FFFCF7; border: 2px solid var(--line); border-radius: 16px; padding: 12px 13px; }
+  .st-box h4 { font-size: 13px; font-weight: 900; color: var(--ink2); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .st-box h4 span { color: var(--green-d); }
+  .days { display: flex; align-items: flex-end; gap: 8px; height: 112px; }
+  .day { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .day .dv { font-size: 12px; font-weight: 900; color: var(--ink); margin-bottom: 2px; }
+  .day .db { width: 72%; max-width: 34px; border-radius: 9px 9px 4px 4px; background: linear-gradient(180deg, #A9DDB9, var(--green)); min-height: 5px; }
+  .day.zero .db { background: #EFE6D9; }
+  .day .dl { font-size: 11.5px; color: var(--ink2); font-weight: 800; margin-top: 4px; }
+  .day.now .dl { color: var(--green-d); }
+  .day.now .dv { color: var(--green-d); }
+  .way-line { display: grid; grid-template-columns: 68px 1fr 28px; gap: 8px; align-items: center; margin-bottom: 7px; font-size: 12.5px; font-weight: 800; }
+  .way-line .wl { color: var(--ink2); }
+  .way-line .wbar { height: 12px; border-radius: 8px; background: #F2EADF; overflow: hidden; }
+  .way-line .wbar i { display: block; height: 100%; border-radius: 8px; background: var(--apricot); }
+  .way-line:nth-child(odd) .wbar i { background: var(--green); }
+  .way-line .wn { text-align: right; color: var(--ink); }
+  .topic-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tt { background: var(--green-l); color: var(--green-d); font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 20px; }
+  .tt b { color: var(--ink); }
+  .silent { margin-top: 12px; background: #FFF8EC; border: 2px dashed #F1D7B6; border-radius: 14px; padding: 10px 12px; font-size: 13px; }
+  .silent b { color: #A5651A; }
+  .silent .sc { display: inline-block; background: #fff; border: 1px solid #F1D7B6; border-radius: 16px; padding: 2px 10px; margin: 4px 4px 0 0; font-weight: 800; font-size: 12.5px; }
+
+  /* 记录表 */
+  .filter-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .filter-row select { width: auto; padding: 6px 10px; border-radius: 11px; font-size: 13px; }
+  .filter-row label.fchk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: var(--ink2); cursor: pointer; }
+  .filter-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--green); }
+  .rec-list { max-height: 520px; overflow-y: auto; padding-right: 2px; }
+  .rec { display: grid; grid-template-columns: 46px 1fr auto; gap: 11px; padding: 12px 13px; border: 2px solid var(--line); border-radius: 16px; margin-bottom: 9px; background: #FFFCF7; }
+  .rec .rdate { text-align: center; font-weight: 900; color: var(--ink2); font-size: 12.5px; line-height: 1.3; padding-top: 4px; }
+  .rec .rdate b { display: block; font-size: 18px; color: var(--ink); }
+  .rec-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .rec-top b.nm { font-size: 15px; font-weight: 900; }
+  .rec-note { font-size: 13.5px; color: #5d5143; white-space: pre-wrap; }
+  .rec-fu { margin-top: 5px; font-size: 12.5px; font-weight: 800; color: var(--green-d); }
+  .rec-fu.done { color: var(--ink2); }
+  .rec-fu.over { color: var(--red); }
+  .rec-btns { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  footer { text-align: center; color: var(--ink2); font-size: 13px; margin-top: 26px; line-height: 1.9; }
+  footer b { color: var(--green-d); }
+  .toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%) translateY(18px); background: var(--green); color: #fff; padding: 10px 22px; border-radius: 30px; font-size: 14px; font-weight: 800; opacity: 0; pointer-events: none; transition: all .2s; z-index: 99; box-shadow: 0 8px 20px rgba(44,122,75,.3); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media print { .hero .h-btns, .actions, .form-actions, .tpl-btns, .fu-btns, .rec-btns, .filter-row, .left-col, .toast { display: none !important; } .layout { grid-template-columns: 1fr; } .rec-list { max-height: none; overflow: visible; } body { background: #fff; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="h-ico">🌱</div>
+    <div class="h-txt">
+      <h1>幼儿园 · 家长沟通记录本</h1>
+      <p>每天跟哪位家长说了什么、约了什么时候回访，一张表记清楚 · <b>本页由 豆包工作 制作</b></p>
+    </div>
+    <div class="h-btns">
+      <button class="btn btn-green" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-white" onclick="resetAll()">恢复默认</button>
+      <button class="btn btn-white" onclick="copyWeek()">复制本周小结</button>
+      <button class="btn btn-white" onclick="window.print()">打印</button>
+    </div>
+  </div>
+
+  <div class="kpi-row" id="kpiRow"></div>
+
+  <div class="layout">
+    <!-- ================= 左栏 ================= -->
+    <div class="left-col">
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">✏️</div><h2>记录一次沟通</h2><span class="sec-tag" id="recTotal">共 0 条</span></div>
+        <div class="row2">
+          <div class="field">
+            <label>幼儿</label>
+            <select id="recChild" onchange="refreshTplHint()"></select>
+          </div>
+          <div class="field">
+            <label>沟通日期</label>
+            <input type="date" id="recDate">
+          </div>
+        </div>
+        <div class="field">
+          <label>沟通方式</label>
+          <div class="chips" id="wayChips">
+            <button type="button" class="chip on" data-v="当面接园" onclick="pickWay('当面接园')">当面接园</button>
+            <button type="button" class="chip" data-v="微信" onclick="pickWay('微信')">微信</button>
+            <button type="button" class="chip" data-v="电话" onclick="pickWay('电话')">电话</button>
+            <button type="button" class="chip" data-v="家访" onclick="pickWay('家访')">家访</button>
+            <button type="button" class="chip" data-v="家长会" onclick="pickWay('家长会')">家长会</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>沟通主题</label>
+          <select id="topicSel" onchange="refreshTplHint()">
+            <option value="进步与表扬">进步与表扬</option>
+            <option value="情绪与分离焦虑">情绪与分离焦虑</option>
+            <option value="饮食与进餐">饮食与进餐</option>
+            <option value="午睡">午睡</option>
+            <option value="同伴交往">同伴交往</option>
+            <option value="如厕与自理">如厕与自理</option>
+            <option value="学习与游戏表现">学习与游戏表现</option>
+            <option value="生病与用药">生病与用药</option>
+            <option value="安全与磕碰">安全与磕碰</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>沟通内容（记清「说了什么 + 孩子的情况 + 约定了什么」）</label>
+          <textarea id="recNote" placeholder="例：今天乐乐午睡只睡了 30 分钟，起来后有点没精神。和妈妈约定今晚早点上床，明天我在园里继续观察午睡情况。"></textarea>
+        </div>
+        <label class="switch-row" onclick="toggleFollowBox()">
+          <input type="checkbox" id="needFollow">
+          <span>需要回访<small>勾选后会出现在「待回访提醒」里，到日子会标色提醒</small></span>
+        </label>
+        <div class="follow-box" id="followBox" style="display:none;">
+          <div class="row2">
+            <div class="field" style="margin-bottom:8px;"><label>回访日期</label><input type="date" id="recFollowDate"></div>
+            <div class="field" style="margin-bottom:8px;"><label>回访事项</label><input type="text" id="recFollowNote" placeholder="例：问膝盖恢复情况"></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-green" onclick="saveRec()">保存这条记录</button>
+          <button class="btn btn-apricot" onclick="clearForm()">清空表单</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">👧</div><h2>班级幼儿名单</h2><span class="sec-tag ap" id="childCount">0 名</span></div>
+        <div class="child-row" id="childRow"></div>
+        <div class="add-row">
+          <input type="text" id="childInput" placeholder="输入幼儿小名，如：米米" maxlength="10">
+          <button class="btn btn-green btn-sm" onclick="addChild()" style="flex:0 0 auto;">添加幼儿</button>
+        </div>
+        <div class="hint" style="margin-top:8px;">点幼儿后面的小 × 可移除（该幼儿的历史记录会保留在记录表里）。</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">💬</div><h2>沟通模板短句</h2><span class="sec-tag">点「用这句」自动代入当前幼儿</span></div>
+        <div id="tplList"></div>
+      </div>
+    </div>
+
+    <!-- ================= 右栏 ================= -->
+    <div class="right-col">
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">⏰</div><h2>待回访提醒</h2><span class="sec-tag" id="fuCount">0 条待回访</span></div>
+        <div class="hint" style="margin-bottom:10px;">按回访日期从近到远排序：<span class="badge red">已逾期</span> <span class="badge amber">今天 / 明天</span> <span class="badge green">还有几天</span>，回访完点「已回访」就会归档。</div>
+        <div id="followList"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">📊</div><h2>本周沟通统计</h2><span class="sec-tag ap" id="weekRange">—</span></div>
+        <div class="stat-grid">
+          <div class="st-box">
+            <h4>每天沟通条数（周一 → 周日）<span id="weekTotal">共 0 条</span></h4>
+            <div class="days" id="daysBox"></div>
+          </div>
+          <div>
+            <div class="st-box" style="margin-bottom:12px;">
+              <h4>沟通方式分布</h4>
+              <div id="wayStat"></div>
+            </div>
+            <div class="st-box">
+              <h4>本周高频主题</h4>
+              <div class="topic-tags" id="topicStat"></div>
+            </div>
+          </div>
+        </div>
+        <div class="silent" id="silentBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">📒</div><h2>沟通记录表</h2><span class="sec-tag" id="listCount">0 条</span></div>
+        <div class="filter-row">
+          <select id="filterChild" onchange="renderList()">
+            <option value="all">全部幼儿</option>
+          </select>
+          <label class="fchk"><input type="checkbox" id="filterFollow" onchange="renderList()"> 只看待回访</label>
+          <label class="fchk"><input type="checkbox" id="filterWeek" onchange="renderList()"> 只看本周</label>
+        </div>
+        <div class="rec-list" id="recList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions" style="margin-top:2px;">
+    <button class="btn btn-green" onclick="copyWeek()">复制本周小结</button>
+    <button class="btn btn-apricot" onclick="window.print()">打印记录本</button>
+    <button class="btn btn-apricot" onclick="resetAll()">恢复默认</button>
+  </div>
+
+  <footer>
+    <div>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</div>
+    <div>幼儿园老师班级沟通小工具 · 记录只保存在本机浏览器（localStorage），换电脑请先复制小结备份</div>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'w066_goutong_v1';
+
+  var WAYS = ['当面接园', '微信', '电话', '家访', '家长会'];
+  var TOPICS = ['进步与表扬', '情绪与分离焦虑', '饮食与进餐', '午睡', '同伴交往', '如厕与自理', '学习与游戏表现', '生病与用药', '安全与磕碰', '其他'];
+
+  var TPLS = [
+    { cat: '分离焦虑', title: '入园哭闹安抚', text: '{幼儿}妈妈您好，今天{幼儿}入园时有哭闹，我抱了一会儿，不到 5 分钟就加入了晨间游戏，上午情绪很稳定。明天可以带一样他熟悉的安抚物来园，帮他更快进入状态。' },
+    { cat: '正向反馈', title: '进步与表扬', text: '{幼儿}今天在园主动把玩具分给了同伴，还自己收好了小书包，进步我们都看在眼里。您回家可以再夸夸他具体做到了什么，孩子会更有动力。' },
+    { cat: '磕碰说明', title: '小磕碰安抚家长', text: '{幼儿}妈妈您好，今天户外活动时{幼儿}不小心蹭到膝盖，破了一点点皮。我已用碘伏消毒并贴上创可贴，孩子情绪稳定、活动正常。今晚洗澡时留意一下，有红肿随时联系我。' },
+    { cat: '饮食反馈', title: '进餐情况反馈', text: '{幼儿}今天中午自己用勺子吃完了整碗饭，还吃了几口青菜。晚上在家可以继续鼓励他自己吃、不追着喂，家园配合效果更好。' },
+    { cat: '午睡反馈', title: '午睡入睡情况', text: '{幼儿}今天午睡睡了 1 小时 20 分钟，比上周入睡快了一些。周末在家也尽量保持相近的午睡时间，周一会更好适应。' },
+    { cat: '身体状况', title: '生病与用药跟进', text: '{幼儿}妈妈您好，您早上交代的情况我记下了。今天在园多喝了温水，精神不错，没有不舒服。如果今晚有发热或其他情况，随时微信告诉我。' },
+    { cat: '回访开场', title: '回访跟进短句', text: '您好，昨天和您聊到的{回访事项}，想跟您了解一下今天的情况，有需要我配合的随时说。' },
+    { cat: '周小结', title: '一周在园表现小结', text: '本周我和{幼儿}聊到了{主题}，孩子在园的表现是：{记录}。下周我们会继续关注，也欢迎您随时和我沟通。' }
+  ];
+
+  var state = { children: ['朵朵', '豆豆', '乐乐', '小满', '果果', '安安', '米米'], records: [], seq: 1 };
+  var form = { way: '当面接园' };
+
+  // ---------- 基础工具 ----------
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function toast(m) { var el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('show'); }, 1900); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parseD(s) { var p = String(s).split('-'); return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)); }
+  function todayD() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function todayIso() { return iso(todayD()); }
+  function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+  function diffDays(aIso, bIso) { return Math.round((parseD(aIso) - parseD(bIso)) / 86400000); } // a - b
+  function md(ds) { var p = String(ds).split('-'); return parseInt(p[1], 10) + '/' + parseInt(p[2], 10); }
+  function weekStartOf(d) { var w = (d.getDay() + 6) % 7; return addDays(d, -w); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && Array.isArray(s.children) && Array.isArray(s.records)) {
+        state.children = s.children.slice(0, 40);
+        state.records = s.records.slice(0, 500);
+        state.seq = s.seq || (state.records.length + 1);
+      }
+    } catch (e) {}
+    if (!state.children.length) state.children = ['朵朵', '豆豆', '乐乐', '小满', '果果', '安安', '米米'];
+  }
+
+  // ---------- 渲染：KPI ----------
+  function renderKpi() {
+    var today = todayIso();
+    var ws = iso(weekStartOf(todayD()));
+    var we = iso(addDays(weekStartOf(todayD()), 6));
+    var weekRecs = state.records.filter(function (r) { return r.date >= ws && r.date <= we; });
+    var weekKids = {};
+    weekRecs.forEach(function (r) { weekKids[r.child] = true; });
+    var pending = state.records.filter(function (r) { return r.follow && !r.done; });
+    var over = pending.filter(function (r) { return diffDays(today, r.followDate) > 0; }).length;
+    var todayDue = pending.filter(function (r) { return diffDays(today, r.followDate) === 0; }).length;
+    // 最久未联系
+    var never = [], maxDays = 0, maxWho = '';
+    state.children.forEach(function (c) {
+      var last = null;
+      state.records.forEach(function (r) { if (r.child === c && (!last || r.date > last)) last = r.date; });
+      if (!last) { never.push(c); }
+      else { var dd = diffDays(today, last); if (dd > maxDays) { maxDays = dd; maxWho = c; } }
+    });
+    var k4v, k4n;
+    if (never.length) { k4v = never.length + '<small> 名未联系</small>'; k4n = never.join('、') + ' 本周还没记录过沟通'; }
+    else if (!state.children.length) { k4v = '—'; k4n = '先添加班级幼儿'; }
+    else { k4v = maxDays + '<small> 天</small>'; k4n = '最久没聊的是 ' + maxWho; }
+
+    $('kpiRow').innerHTML =
+      '<div class="kpi"><div class="ki">💬</div><div><div class="kv">' + weekRecs.length + '<small> 次</small></div><div class="kl">本周沟通次数</div><div class="kn">' + esc(md(ws)) + ' – ' + esc(md(we)) + '</div></div></div>' +
+      '<div class="kpi g"><div class="ki">👧</div><div><div class="kv">' + Object.keys(weekKids).length + '<small> / ' + state.children.length + ' 名</small></div><div class="kl">本周覆盖幼儿</div><div class="kn">' + (state.children.length && Object.keys(weekKids).length >= state.children.length ? '全班都联系过了 👍' : '还有幼儿本周没聊到') + '</div></div></div>' +
+      '<div class="kpi w"><div class="ki">⏰</div><div><div class="kv">' + pending.length + '<small> 条</small></div><div class="kl">待回访</div><div class="kn">' + (over ? '其中 ' + over + ' 条已逾期' : (todayDue ? todayDue + ' 条今天要回访' : '暂无逾期')) + '</div></div></div>' +
+      '<div class="kpi"><div class="ki">🕊️</div><div><div class="kv">' + k4v + '</div><div class="kl">最久未联系</div><div class="kn">' + esc(k4n) + '</div></div></div>';
+  }
+
+  // ---------- 渲染：名单 + 下拉 ----------
+  function renderChildren() {
+    $('childRow').innerHTML = state.children.map(function (c, i) {
+      return '<span class="child-pill"><b>' + esc(c.slice(0, 1)) + '</b>' + esc(c) + '<button title="移除" onclick="delChild(' + i + ')">×</button></span>';
+    }).join('') || '<div class="hint">还没有幼儿，先在下面添加。</div>';
+    $('childCount').textContent = state.children.length + ' 名';
+    var sel = $('recChild');
+    var cur = sel.value;
+    sel.innerHTML = state.children.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('') || '<option value="">请先添加幼儿</option>';
+    if (state.children.indexOf(cur) >= 0) sel.value = cur;
+    var f = $('filterChild');
+    var curF = f.value || 'all';
+    f.innerHTML = '<option value="all">全部幼儿</option>' + state.children.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('');
+    f.value = (curF === 'all' || state.children.indexOf(curF) >= 0) ? curF : 'all';
+  }
+
+  // ---------- 渲染：待回访 ----------
+  function followBadge(fd) {
+    var d = diffDays(todayIso(), fd); // 今天 - 回访日
+    if (d > 0) return { cls: 'red', txt: '已逾期 ' + d + ' 天', item: 'over' };
+    if (d === 0) return { cls: 'amber', txt: '今天回访', item: 'today' };
+    if (d === -1) return { cls: 'amber', txt: '明天回访', item: '' };
+    return { cls: 'green', txt: '还有 ' + (-d) + ' 天', item: '' };
+  }
+  function renderFollow() {
+    var pending = state.records.filter(function (r) { return r.follow && !r.done; }).sort(function (a, b) {
+      return a.followDate < b.followDate ? -1 : (a.followDate > b.followDate ? 1 : 0);
+    });
+    $('fuCount').textContent = pending.length + ' 条待回访';
+    if (!pending.length) {
+      $('followList').innerHTML = '<div class="empty">目前没有待回访的事项。<br>在左侧记录沟通时勾选 <b>「需要回访」</b>，这里就会自动提醒你。</div>';
+      return;
+    }
+    $('followList').innerHTML = pending.map(function (r) {
+      var b = followBadge(r.followDate);
+      return '<div class="fu-item ' + b.item + '">' +
+        '<div class="avatar' + (b.item === 'over' ? '' : ' g') + '">' + esc(r.child.slice(0, 1)) + '</div>' +
+        '<div class="fu-main">' +
+          '<b>' + esc(r.child) + ' · ' + esc(r.followNote || '回访跟进') + '</b>' +
+          '<p>' + esc(md(r.date)) + ' 沟通了「' + esc(r.topic) + '」（' + esc(r.way) + '），记得跟进：' + esc(r.followNote || '了解今天的情况') + '</p>' +
+          '<div class="fu-meta"><span class="badge ' + b.cls + '">' + b.txt + '</span><span class="badge ap">回访日 ' + esc(r.followDate) + '</span></div>' +
+        '</div>' +
+        '<div class="fu-btns">' +
+          '<button class="btn btn-green btn-sm" onclick="markFollow(' + r.id + ')">已回访</button>' +
+          '<button class="btn btn-apricot btn-sm" onclick="copyFollowTpl(' + r.id + ')">复制短句</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // ---------- 渲染：本周统计 ----------
+  function renderWeek() {
+    var td = todayD();
+    var wsD = weekStartOf(td);
+    var ws = iso(wsD), we = iso(addDays(wsD, 6));
+    var today = todayIso();
+    $('weekRange').textContent = md(ws) + ' – ' + md(we);
+    var weekRecs = state.records.filter(function (r) { return r.date >= ws && r.date <= we; });
+    $('weekTotal').textContent = '共 ' + weekRecs.length + ' 条';
+
+    // 每天
+    var labels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+    var counts = [0, 0, 0, 0, 0, 0, 0];
+    weekRecs.forEach(function (r) {
+      var idx = diffDays(r.date, ws);
+      if (idx >= 0 && idx < 7) counts[idx]++;
+    });
+    var maxC = Math.max.apply(null, counts.concat([1]));
+    var dh = '';
+    for (var i = 0; i < 7; i++) {
+      var isToday = iso(addDays(wsD, i)) === today;
+      var h = counts[i] ? Math.max(12, Math.round(counts[i] / maxC * 82)) : 4;
+      dh += '<div class="day' + (counts[i] ? '' : ' zero') + (isToday ? ' now' : '') + '">' +
+        '<div class="dv">' + counts[i] + '</div>' +
+        '<div class="db" style="height:' + h + '%"></div>' +
+        '<div class="dl">' + labels[i] + (isToday ? '·今' : '') + '</div></div>';
+    }
+    $('daysBox').innerHTML = dh;
+
+    // 方式
+    var wayCount = {};
+    WAYS.forEach(function (w) { wayCount[w] = 0; });
+    weekRecs.forEach(function (r) { wayCount[r.way] = (wayCount[r.way] || 0) + 1; });
+    var maxW = Math.max.apply(null, WAYS.map(function (w) { return wayCount[w]; }).concat([1]));
+    $('wayStat').innerHTML = WAYS.map(function (w) {
+      var c = wayCount[w];
+      return '<div class="way-line"><span class="wl">' + w + '</span><span class="wbar"><i style="width:' + (c ? Math.max(8, Math.round(c / maxW * 100)) : 0) + '%"></i></span><span class="wn">' + c + '</span></div>';
+    }).join('');
+
+    // 主题 top
+    var topicCount = {};
+    weekRecs.forEach(function (r) { topicCount[r.topic] = (topicCount[r.topic] || 0) + 1; });
+    var tops = Object.keys(topicCount).sort(function (a, b) { return topicCount[b] - topicCount[a]; }).slice(0, 6);
+    $('topicStat').innerHTML = tops.length
+      ? tops.map(function (t) { return '<span class="tt">' + esc(t) + ' <b>×' + topicCount[t] + '</b></span>'; }).join('')
+      : '<span class="hint">本周还没有沟通记录，先记一条吧。</span>';
+
+    // 7 天内没联系过的幼儿
+    var silent = state.children.filter(function (c) {
+      var last = null;
+      state.records.forEach(function (r) { if (r.child === c && (!last || r.date > last)) last = r.date; });
+      return !last || diffDays(today, last) > 7;
+    });
+    if (!state.children.length) $('silentBox').innerHTML = '还没有添加幼儿，先在左侧「班级幼儿名单」里添加。';
+    else if (!silent.length) $('silentBox').innerHTML = '🌈 <b>本周覆盖很棒：</b>全班 ' + state.children.length + ' 名幼儿在最近 7 天内都有过沟通记录。';
+    else $('silentBox').innerHTML = '📌 <b>最近 7 天还没联系过的幼儿（' + silent.length + ' 名）：</b>建议这周抽空发条微信或接园时聊两句<br>' + silent.map(function (c) { return '<span class="sc">' + esc(c) + '</span>'; }).join('');
+  }
+
+  // ---------- 渲染：记录表 ----------
+  function renderList() {
+    var fc = $('filterChild').value || 'all';
+    var onlyF = $('filterFollow').checked;
+    var onlyW = $('filterWeek').checked;
+    var ws = iso(weekStartOf(todayD())), we = iso(addDays(weekStartOf(todayD()), 6));
+    var today = todayIso();
+    var list = state.records.filter(function (r) {
+      if (fc !== 'all' && r.child !== fc) return false;
+      if (onlyF && !(r.follow && !r.done)) return false;
+      if (onlyW && !(r.date >= ws && r.date <= we)) return false;
+      return true;
+    }).sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : b.id - a.id); });
+
+    $('listCount').textContent = list.length + ' 条' + (state.records.length !== list.length ? '（共 ' + state.records.length + ' 条）' : '');
+    if (!list.length) {
+      $('recList').innerHTML = '<div class="empty">' + (state.records.length ? '当前筛选条件下没有记录，换个筛选试试。' : '还没有沟通记录。<br>在左侧填好幼儿、方式和内容，点 <b>「保存这条记录」</b>，或者点右上角 <b>「填充示例数据」</b> 看看效果。') + '</div>';
+      return;
+    }
+    $('recList').innerHTML = list.map(function (r) {
+      var fuHtml = '';
+      if (r.follow) {
+        if (r.done) {
+          fuHtml = '<div class="rec-fu done">✅ 已回访归档 · 原定 ' + esc(r.followDate) + ' · ' + esc(r.followNote || '回访跟进') + '</div>';
+        } else {
+          var b = followBadge(r.followDate);
+          var overCls = b.item === 'over' ? ' over' : '';
+          fuHtml = '<div class="rec-fu' + overCls + '">⏰ 待回访：' + esc(r.followNote || '回访跟进') + ' · ' + esc(r.followDate) + '（' + b.txt + '）</div>';
+        }
+      }
+      return '<div class="rec">' +
+        '<div class="rdate">' + esc(r.date.slice(5, 7)) + '月<b>' + esc(r.date.slice(8, 10)) + '</b>' + (r.date === today ? '今天' : '') + '</div>' +
+        '<div>' +
+          '<div class="rec-top"><b class="nm">' + esc(r.child) + '</b><span class="badge green">' + esc(r.way) + '</span><span class="badge ap">' + esc(r.topic) + '</span></div>' +
+          '<div class="rec-note">' + esc(r.note) + '</div>' + fuHtml +
+        '</div>' +
+        '<div class="rec-btns">' +
+          (r.follow && !r.done ? '<button class="btn btn-green btn-sm" onclick="markFollow(' + r.id + ')">已回访</button>' : '') +
+          '<button class="btn btn-danger btn-sm" onclick="delRec(' + r.id + ')">删除</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // ---------- 渲染：模板 ----------
+  function latestRecOf(child) {
+    var last = null;
+    state.records.forEach(function (r) { if (r.child === child && (!last || r.date >= last.date)) last = r; });
+    return last;
+  }
+  function fillTplText(text) {
+    var child = $('recChild').value || (state.children[0] || '孩子');
+    var last = latestRecOf(child);
+    var fuNote = '';
+    if (last && last.follow && !last.done) fuNote = last.followNote || '回访跟进';
+    if (!fuNote && last) fuNote = last.followNote || '孩子在园的情况';
+    if (!fuNote) fuNote = '孩子在园的情况';
+    return text.split('{幼儿}').join(child)
+      .split('{主题}').join(last ? last.topic : '在园表现')
+      .split('{记录}').join(last ? last.note : '在园表现良好，愿意和老师、同伴交流')
+      .split('{回访事项}').join(fuNote);
+  }
+  window.useTpl = function (i) {
+    var t = TPLS[i];
+    $('recNote').value = fillTplText(t.text);
+    var tip = t.cat === '周小结' ? '已填入「一周小结」模板，可再改成自己的语气' : '已填入「' + t.title + '」模板，改一改就能发给家长';
+    toast(tip);
+    $('recNote').focus();
+  };
+  window.copyTpl = function (i) {
+    copyText(fillTplText(TPLS[i].text), '已复制模板短句');
+  };
+  window.refreshTplHint = function () {};
+
+  function renderTpl() {
+    $('tplList').innerHTML = TPLS.map(function (t, i) {
+      return '<div class="tpl">' +
+        '<div class="tpl-head"><span class="tpl-cat">' + esc(t.cat) + '</span><b>' + esc(t.title) + '</b></div>' +
+        '<p>' + esc(t.text) + '</p>' +
+        '<div class="tpl-btns"><button class="btn btn-green btn-sm" onclick="useTpl(' + i + ')">用这句</button><button class="btn btn-apricot btn-sm" onclick="copyTpl(' + i + ')">复制</button></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // ---------- 交互：表单 ----------
+  window.pickWay = function (v) {
+    form.way = v;
+    Array.prototype.forEach.call(document.querySelectorAll('#wayChips .chip'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-v') === v);
+    });
+  };
+  window.toggleFollowBox = function () {
+    var cb = $('needFollow');
+    // label 点击时 checkbox 会先切换
+    setTimeout(function () {
+      $('followBox').style.display = cb.checked ? 'block' : 'none';
+      if (cb.checked && !$('recFollowDate').value) $('recFollowDate').value = iso(addDays(todayD(), 1));
+    }, 0);
+  };
+  window.clearForm = function () {
+    $('recNote').value = '';
+    $('needFollow').checked = false;
+    $('followBox').style.display = 'none';
+    $('recFollowDate').value = '';
+    $('recFollowNote').value = '';
+    $('recDate').value = todayIso();
+    $('topicSel').value = '进步与表扬';
+  };
+  window.saveRec = function () {
+    var child = $('recChild').value;
+    if (!child) { toast('请先在「班级幼儿名单」里添加幼儿'); return; }
+    var note = $('recNote').value.trim();
+    if (!note) { toast('请先写下沟通内容，或点一条模板短句'); $('recNote').focus(); return; }
+    var date = $('recDate').value || todayIso();
+    var needF = $('needFollow').checked;
+    var fDate = $('recFollowDate').value || iso(addDays(parseD(date), 1));
+    var fNote = $('recFollowNote').value.trim();
+    if (needF && !fNote) fNote = '回访了解「' + $('topicSel').value + '」的后续情况';
+    var rec = {
+      id: state.seq++,
+      child: child,
+      way: form.way,
+      topic: $('topicSel').value,
+      date: date,
+      note: note,
+      follow: needF,
+      followDate: needF ? fDate : '',
+      followNote: needF ? fNote : '',
+      done: false
+    };
+    state.records.push(rec);
+    save();
+    renderAll();
+    clearForm();
+    // 保留幼儿选择
+    if (state.children.indexOf(child) >= 0) $('recChild').value = child;
+    toast('已保存 ' + child + ' 的沟通记录' + (needF ? '，并加入待回访提醒' : ''));
+  };
+  window.addChild = function () {
+    var v = $('childInput').value.trim();
+    if (!v) { toast('请输入幼儿小名'); return; }
+    if (v.length > 10) v = v.slice(0, 10);
+    if (state.children.indexOf(v) >= 0) { toast('名单里已经有「' + v + '」了'); return; }
+    state.children.push(v);
+    $('childInput').value = '';
+    save();
+    renderAll();
+    toast('已添加幼儿：' + v);
+  };
+  window.delChild = function (i) {
+    var name = state.children[i];
+    state.children.splice(i, 1);
+    save();
+    renderAll();
+    toast('已从名单移除 ' + name + '（历史记录仍保留）');
+  };
+  window.markFollow = function (id) {
+    state.records.forEach(function (r) { if (r.id === id) r.done = true; });
+    save();
+    renderAll();
+    toast('已标记回访完成，归档到记录表');
+  };
+  window.delRec = function (id) {
+    state.records = state.records.filter(function (r) { return r.id !== id; });
+    save();
+    renderAll();
+    toast('已删除这条记录');
+  };
+  window.copyFollowTpl = function (id) {
+    var r = null;
+    state.records.forEach(function (x) { if (x.id === id) r = x; });
+    if (!r) return;
+    var text = '您好，昨天和您聊到的「' + (r.followNote || '孩子的情况') + '」，想跟您了解一下今天的情况，有需要我配合的随时说。';
+    copyText(text, '已复制回访短句，发给 ' + r.child + ' 的家长');
+  };
+
+  // ---------- 复制工具 ----------
+  function copyText(text, okMsg) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(okMsg); } catch (e) { toast('复制失败，请手动选择复制'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
+    } else fallback();
+  }
+
+  function buildWeekText() {
+    var td = todayD();
+    var wsD = weekStartOf(td);
+    var ws = iso(wsD), we = iso(addDays(wsD, 6));
+    var weekRecs = state.records.filter(function (r) { return r.date >= ws && r.date <= we; });
+    var kids = {};
+    var byTopic = {}, byWay = {};
+    WAYS.forEach(function (w) { byWay[w] = 0; });
+    weekRecs.forEach(function (r) { kids[r.child] = true; byTopic[r.topic] = (byTopic[r.topic] || 0) + 1; byWay[r.way]++; });
+    var pending = state.records.filter(function (r) { return r.follow && !r.done; });
+    var lines = [];
+    lines.push('【本周家长沟通小结】' + ws + ' 至 ' + we);
+    lines.push('本周共与家长沟通 ' + weekRecs.length + ' 次，覆盖幼儿 ' + Object.keys(kids).length + ' / ' + state.children.length + ' 名。');
+    lines.push('沟通方式：' + WAYS.filter(function (w) { return byWay[w]; }).map(function (w) { return w + ' ' + byWay[w] + ' 次'; }).join('、') + '。');
+    var tops = Object.keys(byTopic).sort(function (a, b) { return byTopic[b] - byTopic[a]; });
+    if (tops.length) lines.push('沟通主题：' + tops.map(function (t) { return t + '（' + byTopic[t] + '）'; }).join('、') + '。');
+    var silent = state.children.filter(function (c) {
+      var last = null;
+      state.records.forEach(function (r) { if (r.child === c && (!last || r.date > last)) last = r.date; });
+      return !last || diffDays(todayIso(), last) > 7;
+    });
+    if (silent.length) lines.push('最近 7 天还没联系的幼儿：' + silent.join('、') + '，下周计划逐一沟通。');
+    var pendToday = pending.filter(function (r) { return r.followDate <= todayIso(); }).sort(function (a, b) { return a.followDate < b.followDate ? -1 : 1; });
+    if (pendToday.length) {
+      lines.push('待回访（' + pendToday.length + ' 条，需尽快跟进）：');
+      pendToday.forEach(function (r) { lines.push('- ' + r.child + '：' + (r.followNote || '回访跟进') + '（原定 ' + r.followDate + '）'); });
+    }
+    lines.push('—— 本小结由「幼儿园·家长沟通记录本」生成（本页由 豆包工作 制作 · 豆有绝活投稿作品）');
+    return lines.join('\n');
+  }
+  window.copyWeek = function () { copyText(buildWeekText(), '已复制本周小结，可以直接粘贴到班级周报'); };
+
+  // ---------- 示例 / 重置 ----------
+  function buildDemo() {
+    var t = todayD();
+    function d(off) { return iso(addDays(t, off)); }
+    var recs = [
+      { c: '朵朵', w: '当面接园', tp: '进步与表扬', off: -1, n: '今天朵朵主动把玩具分给小朋友，离园前还自己收好了小书包，进步很大。', f: null },
+      { c: '豆豆', w: '微信', tp: '饮食与进餐', off: -1, n: '中午自己用勺子吃完了整碗饭，还吃了几口青菜。晚上在家可以继续鼓励他自己吃，不追着喂。', f: 3, fn: '回访在家进餐情况' },
+      { c: '乐乐', w: '电话', tp: '情绪与分离焦虑', off: -2, n: '早上入园时哭闹了大概 5 分钟，老师抱着安抚后很快加入游戏。和妈妈约好明天带一张全家福来园。', f: 1, fn: '问妈妈今天入园是否顺利' },
+      { c: '小满', w: '当面接园', tp: '安全与磕碰', off: -2, n: '户外活动时不小心膝盖蹭破一点皮，已消毒并贴了创可贴，孩子情绪稳定，走路正常。', f: 0, fn: '回访膝盖恢复情况' },
+      { c: '果果', w: '微信', tp: '午睡', off: -3, n: '午睡 1 小时 20 分钟，比上周入睡快了 10 分钟左右，继续保持。', f: null },
+      { c: '安安', w: '家访', tp: '同伴交往', off: -4, n: '家访了解到安安在家很喜欢搭积木，建议在园里多请他当「小老师」，带同伴一起搭。', f: 2, fn: '回访当小老师的情况' },
+      { c: '朵朵', w: '微信', tp: '学习与游戏表现', off: -5, n: '分享了搭的「长颈鹿积木」，能在同伴面前完整说出自己搭了什么，表达越来越大方。', f: null },
+      { c: '小满', w: '电话', tp: '其他', off: -8, n: '上周电话沟通了入园适应情况，家长表示孩子回家情绪不错，愿意主动说幼儿园的事。', f: null },
+      { c: '果果', w: '当面接园', tp: '生病与用药', off: 0, n: '妈妈早上说果果嗓子有点红，今天在园多喝了温水，午睡后精神不错，没有发烧。', f: 1, fn: '问嗓子有没有好一点' }
+    ];
+    var out = [];
+    recs.forEach(function (r, i) {
+      out.push({ id: i + 1, child: r.c, way: r.w, topic: r.tp, date: d(r.off), note: r.n, follow: r.f !== null, followDate: r.f !== null ? d(r.f) : '', followNote: r.fn || '', done: false });
+    });
+    return out;
+  }
+
+  window.fillDemo = function () {
+    state.children = ['朵朵', '豆豆', '乐乐', '小满', '果果', '安安', '米米'];
+    state.records = buildDemo();
+    state.seq = 100;
+    save();
+    renderChildren();
+    renderAll();
+    $('recDate').value = todayIso();
+    // 给表单填一条待发送的示例短句
+    $('recChild').value = '乐乐';
+    $('topicSel').value = '情绪与分离焦虑';
+    form.way = '微信';
+    Array.prototype.forEach.call(document.querySelectorAll('#wayChips .chip'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === '微信'); });
+    $('recNote').value = fillTplText(TPLS[0].text);
+    $('needFollow').checked = false;
+    $('followBox').style.display = 'none';
+    toast('已填入示例：7 名幼儿、9 条沟通记录（本周 8 条）、4 条待回访');
+  };
+
+  window.resetAll = function () {
+    state.children = ['朵朵', '豆豆', '乐乐', '小满', '果果', '安安', '米米'];
+    state.records = [];
+    state.seq = 1;
+    form.way = '当面接园';
+    save();
+    Array.prototype.forEach.call(document.querySelectorAll('#wayChips .chip'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === '当面接园'); });
+    clearForm();
+    renderChildren();
+    renderAll();
+    toast('已恢复默认：名单保留，记录清空');
+  };
+
+  // ---------- 汇总渲染 ----------
+  function renderAll() {
+    renderKpi();
+    renderFollow();
+    renderWeek();
+    renderList();
+    $('recTotal').textContent = '共 ' + state.records.length + ' 条';
+  }
+
+  // ---------- 启动 ----------
+  load();
+  renderTpl();
+  renderChildren();
+  $('recDate').value = todayIso();
+  renderAll();
+})();
+</script>
+</body>
+</html>
