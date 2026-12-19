@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三色划线笔记台 · 豆包工作</title>
+<style>
+:root{
+  --paper:#f4ecd6;--paper2:#fbf6e7;--white:#fffdf6;--ink:#22302a;--muted:#7d7763;
+  --green:#1f4d3f;--green2:#2f6b58;--green-soft:#dcebe2;--line:#d9cfb2;
+  --hl-y:#ffe873;--hl-g:#b9e0bf;--hl-p:#ffc2d1;--gold:#c99a2e;--red:#b8423a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC","Microsoft YaHei",serif;background:var(--paper);color:var(--ink);line-height:1.65}
+.hero{background:linear-gradient(135deg,#1c4438 0%,#27594a 60%,#316b58 100%);color:#f6efd9;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:8%;top:-40px;width:220px;height:220px;border:2px solid rgba(246,239,217,.12);transform:rotate(45deg)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 22px}
+.hero-in{padding:26px 0 24px;position:relative;z-index:1}
+.badge{display:inline-block;font-family:system-ui,sans-serif;font-size:12px;letter-spacing:2px;border:1px solid rgba(246,239,217,.5);padding:2px 12px;border-radius:3px;margin-bottom:10px;color:#f3e4b5}
+.hero h1{font-size:38px;letter-spacing:3px;font-weight:800}
+.hero h1 span{background:linear-gradient(transparent 58%,rgba(255,232,115,.55) 58%);padding:0 4px}
+.hero p{margin-top:8px;font-size:14.5px;color:#d9e6db;max-width:800px;font-family:"PingFang SC",system-ui,sans-serif}
+.hero-actions{position:absolute;right:22px;bottom:24px;display:flex;gap:10px}
+.btn{font-family:"PingFang SC",system-ui,sans-serif;border-radius:8px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;border:1px solid transparent;transition:transform .08s}
+.btn:active{transform:translateY(1px)}
+.btn-gold{background:linear-gradient(180deg,#ffe08a,#e8b44a);color:#4a3100;box-shadow:0 3px 0 #a87a1c}
+.btn-ghost{background:rgba(255,255,255,.1);color:#f6efd9;border:1px solid rgba(246,239,217,.5)}
+.btn-green{background:var(--green);color:#fff;box-shadow:0 3px 0 #143329}
+.btn-line{background:var(--white);color:var(--green);border:1px solid var(--green)}
+.btn-sm{padding:4px 10px;font-size:12.5px;border-radius:6px;box-shadow:none}
+.btn-del{background:transparent;border:none;color:#b09c7a;cursor:pointer;font-size:16px;padding:2px 5px;font-family:system-ui,sans-serif}
+.btn-del:hover{color:var(--red)}
+main{max-width:1320px;margin:0 auto;padding:22px 22px 44px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px;box-shadow:0 2px 0 rgba(31,77,63,.07)}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.secno{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:var(--green);color:#f6efd9;font-family:system-ui,sans-serif;font-weight:800;font-size:14px;flex:none}
+.card-h h2{font-size:19px;letter-spacing:1px}
+.card-h .sub{margin-left:auto;font-family:"PingFang SC",sans-serif;font-size:12.5px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}
+@media(max-width:960px){.grid2{grid-template-columns:1fr}.hero-actions{position:static;margin-top:14px}}
+input[type=text],input[type=number],select,textarea{font-family:"PingFang SC",system-ui,sans-serif;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;color:var(--ink);outline:none;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--green)}
+textarea{resize:vertical;min-height:64px}
+label.fl{display:block;font-family:"PingFang SC",sans-serif;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:120px}
+.shelf{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:700px){.shelf{grid-template-columns:1fr}}
+.book{border:1px solid var(--line);border-radius:10px;padding:12px 14px 10px;background:linear-gradient(180deg,#fffef9,#faf3e0);cursor:pointer;position:relative;border-left:6px solid var(--green)}
+.book.on{border-color:var(--green2);box-shadow:0 0 0 2px rgba(47,107,88,.25);background:#f6fbf4}
+.book .bt{font-size:17px;font-weight:800;letter-spacing:.5px;padding-right:22px}
+.book .ba{font-family:"PingFang SC",sans-serif;font-size:12.5px;color:var(--muted)}
+.book .st{font-family:"PingFang SC",sans-serif;font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--green-soft);color:var(--green);margin-left:6px}
+.book .st.want{background:#eee5cb;color:#8b6f1f}
+.book .st.done{background:#ffe9a8;color:#7a5a00}
+.book .pbar{height:7px;background:#ece2c8;border-radius:99px;overflow:hidden;margin-top:8px}
+.book .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--green2),#7cb89a)}
+.book .pm{font-family:"PingFang SC",sans-serif;font-size:12px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between}
+.book .del{position:absolute;right:6px;top:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .k{font-family:"PingFang SC",sans-serif;font-size:12px;color:var(--muted)}
+.stat .v{font-size:24px;font-weight:800;color:var(--green);line-height:1.25}
+.stat .v small{font-size:12px;font-weight:400;color:var(--muted)}
+.stat .n{font-family:"PingFang SC",sans-serif;font-size:11.5px;color:var(--muted)}
+.yearbar{display:flex;align-items:flex-end;gap:6px;height:110px;padding:8px 4px 0;border-bottom:1.5px solid var(--line);margin-top:6px}
+.yb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-family:system-ui,sans-serif;font-size:11px;color:var(--muted)}
+.yb i{display:block;width:70%;background:var(--green2);border-radius:4px 4px 0 0;min-height:2px}
+.yb b{font-size:11px;color:var(--ink);font-weight:700;height:16px}
+.typebar{display:flex;gap:8px;margin-top:10px;font-family:"PingFang SC",sans-serif;font-size:12.5px;flex-wrap:wrap}
+.typebar span{padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:#fff}
+.noteform{background:var(--paper2);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.pens{display:flex;gap:8px;margin-bottom:10px}
+.pen{font-family:"PingFang SC",sans-serif;flex:1;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:7px 6px;font-size:13.5px;font-weight:700;cursor:pointer;color:#5a5543;text-align:center}
+.pen[data-type="金句"].on{background:var(--hl-y);border-color:#d3b53a;color:#4d3c00}
+.pen[data-type="观点"].on{background:var(--hl-g);border-color:#5f9d6c;color:#1c4a2a}
+.pen[data-type="行动"].on{background:var(--hl-p);border-color:#d77f96;color:#6b1c32}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{font-family:"PingFang SC",sans-serif;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px;cursor:pointer;color:#5a5543}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.notes{display:flex;flex-direction:column;gap:9px}
+.note{border-radius:8px;padding:9px 12px 8px 16px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden}
+.note::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px}
+.note[data-type="金句"]::before{background:var(--hl-y)}
+.note[data-type="观点"]::before{background:var(--hl-g)}
+.note[data-type="行动"]::before{background:var(--hl-p)}
+.note .nh{display:flex;align-items:center;gap:8px;font-family:"PingFang SC",sans-serif;font-size:12px;color:var(--muted);margin-bottom:2px}
+.note .tp{font-weight:800;font-size:11.5px;padding:0 7px;border-radius:4px}
+.note[data-type="金句"] .tp{background:var(--hl-y);color:#4d3c00}
+.note[data-type="观点"] .tp{background:var(--hl-g);color:#1c4a2a}
+.note[data-type="行动"] .tp{background:var(--hl-p);color:#6b1c32}
+.note .tx{font-size:15px;line-height:1.75}
+.note[data-type="金句"] .tx mark{background:linear-gradient(transparent 20%,rgba(255,232,115,.75) 20%,rgba(255,232,115,.75) 92%,transparent 92%);padding:0 2px}
+.note[data-type="行动"] .tx mark{background:linear-gradient(transparent 20%,rgba(255,194,209,.6) 20%,rgba(255,194,209,.6) 92%,transparent 92%);padding:0 2px}
+.note .del{position:absolute;right:6px;top:6px}
+.cardgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+@media(max-width:700px){.cardgrid{grid-template-columns:1fr}}
+.icard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper2);position:relative}
+.icard .kind{font-family:"PingFang SC",sans-serif;font-size:11px;padding:1px 7px;border-radius:4px;background:var(--green);color:#fff;margin-right:6px}
+.icard .kind.c{background:var(--gold)}
+.icard b{font-size:16px}
+.icard p{font-size:13.5px;color:#4c4a3c;margin-top:4px;font-family:"PingFang SC",sans-serif}
+.rbook{background:linear-gradient(180deg,#fffef8,#f8f0d8);border:1px solid var(--line);border-radius:12px;padding:16px 18px;position:relative}
+.rbook::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:2px;background:rgba(184,66,58,.35)}
+.rbook h3{font-size:22px;letter-spacing:1px;margin-left:12px}
+.rbook .meta{font-family:"PingFang SC",sans-serif;font-size:12.5px;color:var(--muted);margin-left:12px;margin-bottom:8px}
+.rbook .sum{font-family:"PingFang SC",sans-serif;font-size:13px;color:#3d4b43;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:7px 10px;margin:6px 0 10px 12px;white-space:pre-wrap}
+.rbook .grp{margin:8px 0 0 12px}
+.rbook .grp h4{font-family:"PingFang SC",sans-serif;font-size:12.5px;margin-bottom:4px;color:var(--green)}
+.rbook .grp ul{padding-left:18px;font-size:13.5px}
+.rbook .grp li{margin-bottom:3px}
+.stars{color:#d9a520;font-size:15px;letter-spacing:2px}
+.empty{font-family:"PingFang SC",sans-serif;color:var(--muted);font-size:13.5px;padding:16px;text-align:center;border:1px dashed var(--line);border-radius:10px;background:var(--paper2)}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(16px);background:#22302a;color:#fff;padding:8px 18px;border-radius:99px;font-family:"PingFang SC",sans-serif;font-size:13.5px;opacity:0;pointer-events:none;transition:all .22s;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;font-family:"PingFang SC",sans-serif;color:var(--muted);font-size:13px;padding:24px 10px 34px}
+footer b{color:var(--green)}
+.goal{display:flex;align-items:center;gap:8px;font-family:"PingFang SC",sans-serif;font-size:13px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.goal input{width:70px;text-align:center}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap hero-in">
+    <div class="badge">THREE-COLOR READING NOTES · 豆有绝活</div>
+    <h1>读书人的<span>三色划线笔记台</span></h1>
+    <p>用豆包工作做的读书工作台：金句、观点、行动分三种颜色记下来，顺手攒人物和概念卡片，读完一键导出一张读书卡，年度读了多少本也一目了然。数据只存在本机浏览器。</p>
+    <div class="hero-actions">
+      <button class="btn btn-gold" id="btnDemo">填充示例数据</button>
+      <button class="btn btn-ghost" id="btnClear">清空重来</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="card">
+    <div class="card-h"><span class="secno">1</span><h2>我的书架 &amp; 年度阅读统计</h2><span class="sub">点一本书设为「当前在读」，下面 2–4 步都围绕它展开</span></div>
+    <div class="grid2">
+      <div>
+        <div class="shelf" id="shelf"></div>
+        <div style="margin-top:14px;background:var(--paper2);border:1px dashed var(--line);border-radius:12px;padding:12px 14px">
+          <div style="font-family:'PingFang SC',sans-serif;font-size:13px;font-weight:700;margin-bottom:8px;color:var(--green)">＋ 添加一本书</div>
+          <div class="row" style="margin-bottom:8px">
+            <div><label class="fl">书名</label><input type="text" id="nTitle" placeholder="例如：纳瓦尔宝典"></div>
+            <div><label class="fl">作者</label><input type="text" id="nAuthor" placeholder="例如：埃里克·乔根森"></div>
+          </div>
+          <div class="row" style="margin-bottom:8px">
+            <div><label class="fl">状态</label><select id="nStatus"><option value="想读">想读</option><option value="在读">在读</option><option value="读完">读完</option></select></div>
+            <div><label class="fl">总页数</label><input type="number" id="nPages" value="260" min="1"></div>
+            <div><label class="fl">已读页数</label><input type="number" id="nCur" value="0" min="0"></div>
+          </div>
+          <div class="row">
+            <div><label class="fl">标签（逗号分隔）</label><input type="text" id="nTags" placeholder="财富, 思维"></div>
+            <div style="flex:0 0 auto;display:flex;align-items:flex-end"><button class="btn btn-green" id="btnAddBook">加入书架</button></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="stats" id="stats"></div>
+        <div style="font-family:'PingFang SC',sans-serif;font-size:12.5px;color:var(--muted);margin-top:6px">每月读完本数（<span id="yearLbl">2026</span> 年）</div>
+        <div class="yearbar" id="yearbar"></div>
+        <div style="display:flex;justify-content:space-between;font-family:system-ui,sans-serif;font-size:10.5px;color:var(--muted);padding:0 4px"><span>1月</span><span>2月</span><span>3月</span><span>4月</span><span>5月</span><span>6月</span><span>7月</span><span>8月</span><span>9月</span><span>10月</span><span>11月</span><span>12月</span></div>
+        <div class="goal">年度目标 <input type="number" id="goalIn" min="1" max="200" value="24"> 本 <span id="goalTxt"></span></div>
+        <div class="typebar" id="typeStats"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">2</span><h2 id="curBookTitle">三色笔记录入</h2><span class="sub" id="curBookSub">先选一本当前在读的书</span></div>
+    <div class="grid2">
+      <div>
+        <div class="noteform">
+          <div class="pens" id="pens">
+            <button class="pen on" data-type="金句" type="button">🟡 金句</button>
+            <button class="pen" data-type="观点" type="button">🟢 观点</button>
+            <button class="pen" data-type="行动" type="button">🩷 行动</button>
+          </div>
+          <div class="row" style="margin-bottom:8px">
+            <div style="flex:0 0 110px"><label class="fl">页码</label><input type="number" id="nPage" min="1" placeholder="P.128"></div>
+            <div><label class="fl">小标签（可选）</label><input type="text" id="nTag" placeholder="如：复利 / 决策"></div>
+          </div>
+          <label class="fl">划线内容 / 一句话记录</label>
+          <textarea id="nText" placeholder="把打动你的那句话抄下来；观点写「作者认为…」；行动写「我准备…」"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+            <button class="btn btn-green" id="btnAddNote">＋ 记下这条划线</button>
+            <span style="font-family:'PingFang SC',sans-serif;font-size:12.5px;color:var(--muted)">当前进度：<b id="curProg" style="color:var(--green)">—</b></span>
+          </div>
+        </div>
+        <div style="font-family:'PingFang SC',sans-serif;font-size:12.5px;color:var(--muted);margin:6px 0 8px">阅读进度（拖动自动保存）</div>
+        <input type="range" id="curSlider" min="0" max="100" value="0" style="width:100%;accent-color:var(--green)">
+      </div>
+      <div>
+        <div class="chips" id="filterChips"></div>
+        <div class="notes" id="notesBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">3</span><h2>书中人物 / 概念卡片</h2><span class="sub">给当前这本书建卡片：一个人物或一个概念，一句话讲清</span></div>
+    <div class="row" style="align-items:flex-end;margin-bottom:4px">
+      <div style="flex:0 0 120px"><label class="fl">类型</label><select id="cKind"><option value="人物">人物</option><option value="概念">概念</option></select></div>
+      <div><label class="fl">名称</label><input type="text" id="cName" placeholder="如：杠杆 / 课题分离"></div>
+      <div style="flex:2"><label class="fl">一句话解释</label><input type="text" id="cDesc" placeholder="用你自己的话写，不超过 40 字"></div>
+      <div style="flex:0 0 auto"><button class="btn btn-green" id="btnAddCard">＋ 建卡片</button></div>
+    </div>
+    <div class="cardgrid" id="cardsBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="secno">4</span><h2>读书卡导出</h2><span class="sub">自动汇总当前书的进度、评分、一句话总结、三色划线和卡片</span></div>
+    <div class="grid2">
+      <div class="rbook" id="reportBox"><div class="empty">选一本书，并至少记 1 条划线，读书卡会自动生成。</div></div>
+      <div>
+        <label class="fl">给这本书打几星</label>
+        <div class="chips" id="rateChips" style="margin-bottom:10px"></div>
+        <label class="fl">一句话总结（会写进读书卡）</label>
+        <textarea id="sumInput" placeholder="例如：财富是睡后收入，幸福是一种可以练习的技能。"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn btn-line" id="btnCopyRep">复制读书卡文字版</button>
+          <button class="btn btn-line" id="btnDlRep">下载读书卡 .md</button>
+        </div>
+        <div style="font-family:'PingFang SC',sans-serif;font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.8">
+          使用建议：每读完一章就花 5 分钟记 2–3 条；金句用来回看，观点用来复述，行动只留 3 条以内并且真的排进日程；读完当天把读书卡导出，发到朋友圈或读书群，比只画线更容易记住。
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="yuedu_biji_v1";
+function $(id){return document.getElementById(id);}
+var TYPES=["金句","观点","行动"];
+var YEAR=2026;
+
+var S={books:[],notes:[],cards:[],cur:null,goal:24,filter:"全部",newType:"金句"};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){
+  try{
+    var o=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(o&&typeof o==="object"&&Array.isArray(o.books)){
+      S.books=o.books;S.notes=Array.isArray(o.notes)?o.notes:[];S.cards=Array.isArray(o.cards)?o.cards:[];
+      S.cur=o.cur||(S.books[0]?S.books[0].id:null);S.goal=o.goal||24;S.filter="全部";S.newType=o.newType||"金句";
+    }
+  }catch(e){}
+}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on");},1500);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function curBook(){for(var i=0;i<S.books.length;i++)if(S.books[i].id===S.cur)return S.books[i];return null;}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+/* ---------- 渲染：书架 ---------- */
+function renderShelf(){
+  var h="";
+  if(!S.books.length){h='<div class="empty" style="grid-column:1/-1">书架还是空的。在下面加一本书，或者点右上角「填充示例数据」。</div>';}
+  S.books.forEach(function(b){
+    var pct=b.pages>0?Math.min(100,Math.round((b.cur||0)/b.pages*100)):0;
+    var stCls=b.status==="想读"?" want":(b.status==="读完"?" done":"");
+    h+='<div class="book'+(b.id===S.cur?" on":"")+'" data-book="'+b.id+'">';
+    h+='<button class="btn-del del" data-delbook="'+b.id+'" title="删除这本书">✕</button>';
+    h+='<div class="bt">'+esc(b.title)+'<span class="st'+stCls+'">'+b.status+'</span></div>';
+    h+='<div class="ba">'+esc(b.author||"佚名")+(b.tags&&b.tags.length?' · '+b.tags.map(esc).join(" / "):"")+(b.finish?' · '+b.finish+' 读完':"")+'</div>';
+    h+='<div class="pbar"><i style="width:'+pct+'%"></i></div>';
+    h+='<div class="pm"><span>已读 '+(b.cur||0)+' / '+b.pages+' 页</span><span>'+(b.status==="读完"?'⭐'.repeat(b.rating||0)||"已读完":pct+'%')+'</span></div>';
+    h+='</div>';
+  });
+  $("shelf").innerHTML=h;
+  $("shelf").querySelectorAll("[data-book]").forEach(function(el){
+    el.onclick=function(e){
+      if(e.target&&e.target.getAttribute("data-delbook"))return;
+      S.cur=el.getAttribute("data-book");save();renderAll();
+    };
+  });
+  $("shelf").querySelectorAll("[data-delbook]").forEach(function(btn){
+    btn.onclick=function(e){
+      e.stopPropagation();
+      var id=btn.getAttribute("data-delbook");
+      if(!confirmDelete(id))return;
+      S.books=S.books.filter(function(b){return b.id!==id;});
+      S.notes=S.notes.filter(function(n){return n.bookId!==id;});
+      S.cards=S.cards.filter(function(c){return c.bookId!==id;});
+      if(S.cur===id)S.cur=S.books[0]?S.books[0].id:null;
+      save();renderAll();toast("已删除这本书及其划线");
+    };
+  });
+}
+function confirmDelete(id){var b=null;S.books.forEach(function(x){if(x.id===id)b=x;});return !b?false:window.confirm("确定删除《"+b.title+"》以及它的划线和卡片吗？");}
+
+/* ---------- 渲染：统计 ---------- */
+function renderStats(){
+  var done=S.books.filter(function(b){return b.status==="读完";});
+  var reading=S.books.filter(function(b){return b.status==="在读";});
+  var doneYear=done.filter(function(b){return (b.finish||"").slice(0,4)===String(YEAR);});
+  var pages=0;doneYear.forEach(function(b){pages+=parseInt(b.pages,10)||0;});
+  var typeCnt={"金句":0,"观点":0,"行动":0};
+  S.notes.forEach(function(n){if(typeCnt[n.type]!=null)typeCnt[n.type]++;});
+  var bookCnt={};
+  S.notes.forEach(function(n){if(n.bookId)bookCnt[n.bookId]=(bookCnt[n.bookId]||0)+1;});
+  var most=null,mc=0;Object.keys(bookCnt).forEach(function(k){if(bookCnt[k]>mc){mc=bookCnt[k];most=k;}});
+  var mtitle="—";S.books.forEach(function(b){if(b.id===most)mtitle="《"+b.title+"》";});
+  $("stats").innerHTML=
+    '<div class="stat"><div class="k">'+YEAR+' 年读完</div><div class="v">'+doneYear.length+'<small> 本</small></div><div class="n">在书架里共 '+S.books.length+' 本</div></div>'+
+    '<div class="stat"><div class="k">今年读完页数</div><div class="v">'+pages+'<small> 页</small></div><div class="n">读完率 '+Math.round(doneYear.length/Math.max(1,S.books.length)*100)+'%</div></div>'+
+    '<div class="stat"><div class="k">三色划线</div><div class="v">'+S.notes.length+'<small> 条</small></div><div class="n">金句 '+typeCnt["金句"]+' · 观点 '+typeCnt["观点"]+' · 行动 '+typeCnt["行动"]+'</div></div>'+
+    '<div class="stat"><div class="k">划线最多</div><div class="v" style="font-size:17px">'+esc(mtitle)+'</div><div class="n">'+(mc?mc+" 条":"还没有划线")+' · 在读 '+reading.length+' 本</div></div>';
+  /* 月度柱状 */
+  var months=[0,0,0,0,0,0,0,0,0,0,0,0];
+  doneYear.forEach(function(b){var m=parseInt((b.finish||"").slice(5,7),10);if(m>=1&&m<=12)months[m-1]++;});
+  var max=Math.max(1,Math.max.apply(null,months));
+  var bars="";
+  months.forEach(function(c,i){
+    var hp=Math.round(c/max*78);
+    bars+='<div class="yb" title="'+(i+1)+'月 '+c+' 本"><b>'+(c||"")+'</b><i style="height:'+hp+'px;background:'+(c?"var(--green2)":"#e6dcc2")+'"></i></div>';
+  });
+  $("yearbar").innerHTML=bars;
+  $("yearLbl").textContent=YEAR;
+  $("goalIn").value=S.goal;
+  var gp=Math.min(100,Math.round(doneYear.length/Math.max(1,S.goal)*100));
+  $("goalTxt").textContent="已读完 "+doneYear.length+" / "+S.goal+" 本，完成 "+gp+"%，还差 "+Math.max(0,S.goal-doneYear.length)+" 本";
+  $("typeStats").innerHTML='<span>🟡 金句 '+typeCnt["金句"]+'</span><span>🟢 观点 '+typeCnt["观点"]+'</span><span>🩷 行动 '+typeCnt["行动"]+'</span><span>卡片 '+S.cards.length+' 张</span>';
+}
+
+/* ---------- 渲染：当前书与笔记 ---------- */
+function renderCurrent(){
+  var b=curBook();
+  if(!b){
+    $("curBookTitle").textContent="三色笔记录入";
+    $("curBookSub").textContent="先选一本当前在读的书";
+    $("curProg").textContent="—";
+    $("curSlider").disabled=true;
+    $("notesBox").innerHTML='<div class="empty">还没有选中书。先在书架里点一本书，或点右上角「填充示例数据」。</div>';
+    $("filterChips").innerHTML="";
+    $("cardsBox").innerHTML='<div class="empty">选书之后，在这里添加人物 / 概念卡片。</div>';
+    return;
+  }
+  $("curSlider").disabled=false;
+  $("curBookTitle").textContent=b.status==="想读"?"「也想读」："+b.title:"当前在读：《"+b.title+"》";
+  $("curBookSub").textContent=(b.author||"佚名")+" · "+(b.status==="读完"?"已读完，可以继续整理划线":"已读 "+(b.cur||0)+" / "+b.pages+" 页");
+  var pct=b.pages>0?Math.min(100,Math.round((b.cur||0)/b.pages*100)):0;
+  $("curProg").textContent=(b.cur||0)+" / "+b.pages+" 页（"+pct+"%）";
+  $("curSlider").value=pct;
+
+  /* 过滤条 */
+  var all=S.notes.filter(function(n){return n.bookId===b.id;});
+  var fc="";
+  ["全部"].concat(TYPES).forEach(function(t){
+    var c=t==="全部"?all.length:all.filter(function(n){return n.type===t;}).length;
+    fc+='<span class="chip'+(S.filter===t?" on":"")+'" data-filter="'+t+'">'+t+' '+c+'</span>';
+  });
+  $("filterChips").innerHTML=fc;
+  $("filterChips").querySelectorAll("[data-filter]").forEach(function(c){
+    c.onclick=function(){S.filter=c.getAttribute("data-filter");save();renderCurrent();};
+  });
+
+  /* 笔记列表 */
+  var list=all.filter(function(n){return S.filter==="全部"||n.type===S.filter;});
+  list=list.slice().sort(function(a,b){return (b.page||0)-(a.page||0);});
+  if(!list.length){
+    $("notesBox").innerHTML='<div class="empty">'+(all.length?"这个颜色还没有记录，换一个筛选或在左边记一条。":"这本书还没有划线。在左边选一种笔，抄下第一句打动你的话。")+'</div>';
+  }else{
+    var nh="";
+    list.forEach(function(n){
+      nh+='<div class="note" data-type="'+n.type+'"><button class="btn-del del" data-delnote="'+n.id+'" title="删除">✕</button>';
+      nh+='<div class="nh"><span class="tp">'+n.type+'</span><span>'+(n.page?"P."+n.page:"未记页码")+'</span>'+(n.tag?'<span># '+esc(n.tag)+'</span>':"")+'</div>';
+      nh+='<div class="tx"><mark>'+esc(n.text)+'</mark></div></div>';
+    });
+    $("notesBox").innerHTML=nh;
+    $("notesBox").querySelectorAll("[data-delnote]").forEach(function(btn){
+      btn.onclick=function(){var id=btn.getAttribute("data-delnote");S.notes=S.notes.filter(function(n){return n.id!==id;});save();renderCurrent();renderStats();renderReport();toast("已删除这条划线");};
+    });
+  }
+
+  /* 卡片 */
+  var cs=S.cards.filter(function(c){return c.bookId===b.id;});
+  if(!cs.length){$("cardsBox").innerHTML='<div class="empty">这本书还没有人物 / 概念卡片，在上面填一张试试。</div>';}
+  else{
+    var ch="";
+    cs.forEach(function(c){
+      ch+='<div class="icard"><button class="btn-del del" data-delcard="'+c.id+'" title="删除">✕</button><span class="kind'+(c.kind==="概念"?" c":"")+'">'+c.kind+'</span><b>'+esc(c.name)+'</b><p>'+esc(c.desc)+'</p></div>';
+    });
+    $("cardsBox").innerHTML=ch;
+    $("cardsBox").querySelectorAll("[data-delcard]").forEach(function(btn){
+      btn.onclick=function(){var id=btn.getAttribute("data-delcard");S.cards=S.cards.filter(function(c){return c.id!==id;});save();renderCurrent();renderStats();renderReport();toast("已删除卡片");};
+    });
+  }
+}
+
+/* ---------- 渲染：读书卡 ---------- */
+function stars(n){n=parseInt(n,10)||0;return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n);}
+function reportText(){
+  var b=curBook();if(!b)return "";
+  var notes=S.notes.filter(function(n){return n.bookId===b.id;});
+  var cards=S.cards.filter(function(c){return c.bookId===b.id;});
+  var L=["# 读书卡｜《"+b.title+"》","","- 作者："+(b.author||"佚名"),"- 状态："+b.status+"（"+(b.cur||0)+"/"+b.pages+" 页）","- 评分："+stars(b.rating)+(b.rating?"（"+b.rating+"/5）":""),"- 读完日期："+(b.finish||"未读完结"),"- 标签："+((b.tags&&b.tags.length)?b.tags.join("、"):"无"),"","## 一句话总结",b.summary||"（还没写，一句话说清这本书讲了什么）","","## 三色划线"];
+  TYPES.forEach(function(t){
+    var arr=notes.filter(function(n){return n.type===t;});
+    if(!arr.length)return;
+    L.push("### "+t+"（"+arr.length+"）");
+    arr.forEach(function(n){L.push("- "+(n.page?"P."+n.page+"｜":"")+n.text+(n.tag?" #"+n.tag:""));});
+    L.push("");
+  });
+  if(cards.length){
+    L.push("## 人物 / 概念卡片");
+    cards.forEach(function(c){L.push("- 【"+c.kind+"】"+c.name+"："+c.desc);});
+    L.push("");
+  }
+  L.push("—— 本读书卡由 豆包工作「三色划线笔记台」自动汇总");
+  return L.join("\n");
+}
+function renderReport(){
+  var b=curBook();
+  if(!b){$("reportBox").innerHTML='<div class="empty">选一本书，并至少记 1 条划线，读书卡会自动生成。</div>';$("rateChips").innerHTML="";return;}
+  var notes=S.notes.filter(function(n){return n.bookId===b.id;});
+  var cards=S.cards.filter(function(c){return c.bookId===b.id;});
+  var r="";
+  for(var i=1;i<=5;i++)r+='<span class="chip'+(b.rating===i?" on":"")+'" data-rate="'+i+'">'+"★".repeat(i)+'</span>';
+  $("rateChips").innerHTML=r;
+  $("rateChips").querySelectorAll("[data-rate]").forEach(function(c){
+    c.onclick=function(){var v=parseInt(c.getAttribute("data-rate"),10);b.rating=(b.rating===v?0:v);save();renderShelf();renderReport();};
+  });
+  $("sumInput").value=b.summary||"";
+  if(!notes.length&&!cards.length){
+    $("reportBox").innerHTML='<div class="empty">《'+esc(b.title)+'》还没有划线，记 1 条之后这里会自动排版成读书卡。</div>';return;
+  }
+  var h='<h3>《'+esc(b.title)+'》</h3><div class="meta">'+esc(b.author||"佚名")+' · '+b.status+' · '+(b.cur||0)+'/'+b.pages+' 页 · <span class="stars">'+stars(b.rating)+'</span></div>';
+  h+='<div class="sum">'+esc(b.summary||"（一句话总结还没写，在右边填上）")+'</div>';
+  TYPES.forEach(function(t){
+    var arr=notes.filter(function(n){return n.type===t;});
+    if(!arr.length)return;
+    h+='<div class="grp"><h4>'+(t==="金句"?"🟡 金句":(t==="观点"?"🟢 观点":"🩷 行动"))+' · '+arr.length+' 条</h4><ul>';
+    arr.forEach(function(n){h+='<li>'+(n.page?"P."+n.page+"｜":"")+esc(n.text)+(n.tag?' <span style="color:#8a7a55;font-size:12px">#'+esc(n.tag)+'</span>':"")+'</li>';});
+    h+='</ul></div>';
+  });
+  if(cards.length){
+    h+='<div class="grp"><h4>📇 人物 / 概念</h4><ul>';
+    cards.forEach(function(c){h+='<li><b>'+esc(c.name)+'</b>（'+c.kind+'）：'+esc(c.desc)+'</li>';});
+    h+='</ul></div>';
+  }
+  $("reportBox").innerHTML=h;
+}
+
+function renderPens(){
+  $("pens").querySelectorAll(".pen").forEach(function(p){
+    p.className="pen"+(p.getAttribute("data-type")===S.newType?" on":"");
+  });
+}
+function renderAll(){renderShelf();renderStats();renderCurrent();renderReport();renderPens();}
+
+/* ---------- 操作 ---------- */
+function addBook(title,author,status,pages,cur,tags,finish,rating,summary){
+  var b={id:uid(),title:title,author:author,status:status,pages:parseInt(pages,10)||1,cur:parseInt(cur,10)||0,tags:tags||[],finish:finish||"",rating:rating||0,summary:summary||""};
+  if(b.status==="读完"&&b.cur<b.pages)b.cur=b.pages;
+  S.books.push(b);S.cur=b.id;return b;
+}
+$("btnAddBook").onclick=function(){
+  var t=$("nTitle").value.trim();
+  if(!t){toast("先填书名");return;}
+  var tags=$("nTags").value.split(/[,，、\s]+/).filter(Boolean);
+  var st=$("nStatus").value;
+  var pages=Math.max(1,parseInt($("nPages").value,10)||1);
+  var cur=Math.max(0,Math.min(pages,parseInt($("nCur").value,10)||0));
+  if(st==="读完")cur=pages;
+  var fin="";
+  if(st==="读完"){var d=new Date();fin=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  addBook(t,$("nAuthor").value.trim(),st,pages,cur,tags,fin,0,"");
+  $("nTitle").value="";$("nAuthor").value="";$("nTags").value="";$("nCur").value="0";
+  save();renderAll();toast("已加入书架");
+};
+$("pens").querySelectorAll(".pen").forEach(function(p){
+  p.onclick=function(){S.newType=p.getAttribute("data-type");save();renderPens();};
+});
+$("btnAddNote").onclick=function(){
+  var b=curBook();if(!b){toast("先选一本书");return;}
+  var tx=$("nText").value.trim();if(!tx){toast("先写点内容");return;}
+  var page=parseInt($("nPage").value,10)||0;
+  S.notes.push({id:uid(),bookId:b.id,type:S.newType,page:page,text:tx,tag:$("nTag").value.trim()||""});
+  if(page>b.cur&&page<=b.pages){b.cur=page;if(b.cur>=b.pages&&b.status==="在读"){b.status="读完";var d=new Date();b.finish=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}}
+  $("nText").value="";$("nTag").value="";$("nPage").value="";
+  save();renderAll();toast("已记下"+S.newType);
+};
+$("curSlider").oninput=function(){
+  var b=curBook();if(!b)return;
+  var pct=parseInt(this.value,10)||0;
+  b.cur=Math.round(b.pages*pct/100);
+  if(pct>=100){b.status="读完";if(!b.finish){var d=new Date();b.finish=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}}
+  else if(b.status==="读完"&&pct<100){b.status="在读";}
+  else if(b.status==="想读"&&pct>0){b.status="在读";}
+  save();renderShelf();renderStats();$("curProg").textContent=b.cur+" / "+b.pages+" 页（"+pct+"%）";
+};
+$("curSlider").onchange=function(){renderCurrent();renderReport();};
+$("btnAddCard").onclick=function(){
+  var b=curBook();if(!b){toast("先选一本书");return;}
+  var name=$("cName").value.trim(),desc=$("cDesc").value.trim();
+  if(!name||!desc){toast("名称和一句话解释都要填");return;}
+  S.cards.push({id:uid(),bookId:b.id,kind:$("cKind").value,name:name,desc:desc});
+  $("cName").value="";$("cDesc").value="";
+  save();renderCurrent();renderStats();renderReport();toast("卡片已建好");
+};
+$("sumInput").oninput=function(){var b=curBook();if(!b)return;b.summary=this.value;save();renderReport();};
+function copyText(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("已复制到剪贴板");},function(){fb(txt);});}else fb(txt);
+}
+function fb(txt){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("已复制到剪贴板");}catch(e){toast("复制失败");}document.body.removeChild(ta);}
+$("btnCopyRep").onclick=function(){var t=reportText();if(!t){toast("先选一本书");return;}copyText(t);};
+$("btnDlRep").onclick=function(){
+  var t=reportText();if(!t){toast("先选一本书");return;}
+  var b=curBook();
+  var blob=new Blob([t],{type:"text/markdown;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="读书卡-"+b.title+".md";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a);},300);toast("已下载读书卡");
+};
+$("goalIn").onchange=function(){S.goal=Math.max(1,parseInt(this.value,10)||24);save();renderStats();};
+
+/* ---------- 示例 / 清空 ---------- */
+function demo(){
+  S.books=[];S.notes=[];S.cards=[];S.goal=24;S.filter="全部";S.newType="金句";
+  function B(t,a,st,p,c,fin,r,sum,tags){return {id:uid(),title:t,author:a,status:st,pages:p,cur:c,finish:fin||"",rating:r||0,summary:sum||"",tags:tags||[]};}
+  var b1=B("纳瓦尔宝典","埃里克·乔根森","读完",248,248,"2026-03-12",5,"财富是睡后收入，幸福是一种可以练习的技能。",["财富","思维"]);
+  var b2=B("被讨厌的勇气","岸见一郎","读完",196,196,"2026-07-20",4,"你的课题和别人的课题要分开，自由就是不怕被讨厌。",["心理学"]);
+  var b3=B("原则","瑞·达利欧","读完",320,320,"2026-11-02",4,"把痛苦当作信号，用一套可复用的原则做决策。",["决策","管理"]);
+  var b4=B("置身事内","兰小欢","在读",330,120,"",0,"",["经济","财政"]);
+  S.books=[b1,b2,b3,b4];S.cur=b4.id;
+  S.notes=[
+   {id:uid(),bookId:b1.id,type:"金句",page:36,text:"财富是你睡觉时仍在为你赚钱的资产。",tag:"财富"},
+   {id:uid(),bookId:b1.id,type:"金句",page:112,text:"如果你不能把自己产品化，你就会一直用时间换钱。",tag:"产品化"},
+   {id:uid(),bookId:b1.id,type:"观点",page:58,text:"作者认为复利不只适用于金钱，也适用于知识、关系和信誉。",tag:"复利"},
+   {id:uid(),bookId:b1.id,type:"行动",page:88,text:"我准备把每周一次的经验复盘写成公开笔记，积累自己的「专长+杠杆」。",tag:"输出"},
+   {id:uid(),bookId:b2.id,type:"金句",page:64,text:"一切烦恼都来自人际关系。",tag:""},
+   {id:uid(),bookId:b2.id,type:"观点",page:78,text:"作者认为：分清什么是自己的课题，什么是他人的课题，是自由的第一步。",tag:"课题"},
+   {id:uid(),bookId:b3.id,type:"观点",page:152,text:"作者认为：犯错不可怕，可怕的是不反思；痛苦+反思=进步。",tag:"复盘"},
+   {id:uid(),bookId:b4.id,type:"金句",page:12,text:"地方政府的行为，不看它说什么，要看它的钱从哪里来、花到哪里去。",tag:"财政"},
+   {id:uid(),bookId:b4.id,type:"观点",page:46,text:"作者认为：理解地方经济，要先理解土地财政和招商引资的逻辑。",tag:"土地财政"},
+   {id:uid(),bookId:b4.id,type:"观点",page:98,text:"作者认为：房价上涨不只是需求问题，也和土地供给和财政激励紧密相关。",tag:"房价"},
+   {id:uid(),bookId:b4.id,type:"行动",page:31,text:"我准备读完这一章后，用 3 张卡片把「土地财政」讲给一个没读过经济学的人听。",tag:"输出"}
+  ];
+  S.cards=[
+   {id:uid(),bookId:b1.id,kind:"概念",name:"杠杆",desc:"用资本、代码、媒体或人力放大你的判断和产出，而不是只卖自己的时间。"},
+   {id:uid(),bookId:b1.id,kind:"概念",name:"专长",desc:"别人很难通过培训学会、对你有天然兴趣的那件事。"},
+   {id:uid(),bookId:b2.id,kind:"概念",name:"课题分离",desc:"分清这件事的后果最终由谁承担，谁的课题谁负责，不替别人背。"},
+   {id:uid(),bookId:b4.id,kind:"概念",name:"土地财政",desc:"地方政府通过出让土地获取收入，并以此支撑城市建设与招商引资。"}
+  ];
+  save();renderAll();
+}
+$("btnDemo").onclick=function(){demo();toast("已填入 4 本书、11 条划线、4 张卡片的示例");};
+$("btnClear").onclick=function(){S={books:[],notes:[],cards:[],cur:null,goal:24,filter:"全部",newType:"金句"};save();renderAll();toast("已清空");};
+
+load();renderAll();
+})();
+</script>
+</body>
+</html>
