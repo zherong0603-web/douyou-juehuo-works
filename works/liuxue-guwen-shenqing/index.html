@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>留学顾问申请进度台 · 学生申请不漏截止日 · 豆有绝活</title>
+<style>
+:root{--bg:#f5f7f2;--card:#fffffc;--line:#dde5d5;--ivy:#1f5c43;--ivy2:#4f8a6d;--ivy3:#e7f0e9;--gold:#b68d40;--gold2:#f5ecd8;--ink:#1d2a22;--sub:#7e8c80;--ok:#1f8a5b;--ok2:#e1f3e9;--warn:#b98515;--warn2:#faf1da;--red:#c9483f;--red2:#fbe6e3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--ivy);padding-bottom:12px}
+.kick{color:var(--ivy2);font-weight:800;letter-spacing:3px;font-size:12px}
+h1{margin:4px 0;font-size:30px;font-weight:800;color:var(--ivy)}
+h1 em{font-style:normal;color:var(--gold)}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:9px;padding:6px 12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button.p{background:var(--ivy);border-color:var(--ivy);color:#fff;font-weight:700}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:14px;margin-top:14px}
+@media(max-width:940px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:15px;color:var(--ivy);display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--gold)}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+.stu{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:9px;cursor:pointer;background:#fff;transition:.15s}
+.stu:hover{border-color:var(--ivy2)}
+.stu.on{border-color:var(--ivy);background:var(--ivy3);box-shadow:0 0 0 2px rgba(31,92,67,.12)}
+.stu .top{display:flex;justify-content:space-between;align-items:center}
+.stu .nm{font-weight:800;font-size:16px}
+.stu .ct{font-size:11.5px;color:var(--sub);background:#f1f5ef;border-radius:20px;padding:1px 9px}
+.stu .meta{font-size:12px;color:var(--sub);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+.dl-chip{font-size:11.5px;border-radius:20px;padding:1px 8px;font-weight:700}
+.dl-chip.r{background:var(--red2);color:var(--red)}
+.dl-chip.w{background:var(--warn2);color:var(--warn)}
+.dl-chip.g{background:var(--ok2);color:var(--ok)}
+.pbar{height:8px;border-radius:4px;background:#e8eee5;overflow:hidden;margin-top:7px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ivy2),var(--ivy));border-radius:4px}
+.detail{min-height:200px}
+.dhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.dhead input{font:inherit;font-size:19px;font-weight:800;border:1px solid transparent;border-bottom:2px solid var(--line);background:transparent;color:var(--ivy);padding:2px 4px;outline:none;width:190px}
+.dhead input:focus{border-bottom-color:var(--gold)}
+.dhead select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;background:#fff;outline:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 5px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:middle}
+th{color:var(--sub);font-size:11.5px;font-weight:600}
+td select,td input[type=date],td input[type=text]{border:1px solid var(--line);border-radius:7px;padding:4px 6px;font:inherit;font-size:12.5px;background:#fbfdfb;outline:none;color:var(--ink)}
+td.stage select{width:88px}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+@media(max-width:720px){.docs{grid-template-columns:1fr}}
+.doc{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fbfdfb;cursor:pointer;font-size:13px}
+.doc.on{background:var(--ok2);border-color:#b8e0cb;color:#185a3d}
+.doc .bx{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--ivy2);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex:none;background:#fff}
+.doc.on .bx{background:var(--ok);border-color:var(--ok)}
+textarea{width:100%;min-height:148px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:13.5px;line-height:1.75;background:#fbfdfb;color:var(--ink);outline:none;resize:vertical}
+.mini{font-size:12px;color:var(--sub);line-height:1.7}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+@media(max-width:720px){.big3{grid-template-columns:1fr}}
+.b3{border-radius:10px;padding:8px 11px;background:#f7faf5;border:1px solid var(--line)}
+.b3 .l{font-size:11.5px;color:var(--sub)}
+.b3 .v{font-size:22px;font-weight:800;font-family:ui-monospace,Menlo,monospace;color:var(--ivy)}
+footer{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ivy);color:#fff;padding:8px 16px;border-radius:9px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kick">APPLICATION DESK · 豆有绝活</div>
+      <h1>留学顾问<em>申请进度台</em></h1>
+      <p>每个学生申请到哪一步、哪所学校快截止、材料还差什么，十个学生也不乱；家长汇报摘要一键生成。</p>
+    </div>
+    <div class="tools">
+      <button class="p" id="btnDemo">填充示例数据</button>
+      <button id="btnAddStu">＋ 添加学生</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>学生列表 <small id="stuCount"></small></h2>
+        <div id="stuList"></div>
+      </div>
+      <div class="card">
+        <h2>近期截止 <small>按剩余天数排序</small></h2>
+        <div id="deadlineList" class="mini"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card detail" id="detail"></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本页由 豆包工作 制作 · 豆有绝活投稿作品</span>
+    <span>倒计时按本机日期计算；数据只存在本机浏览器</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY="liuxue_desk_v1";
+var STAGES=["选校","文书","网申","面试","录取","签证"];
+var DOCS=["成绩单 + 在读证明","雅思/托福/多邻国成绩","个人陈述 PS","推荐信 2 封","简历 CV","护照首页扫描","作品集/科研证明"];
+function blank(){return {students:[
+  {name:"新学生",country:"英国",schools:[],docs:{}}
+],cur:0};}
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&r.students)return r;}catch(e){}return blank();}
+var S=load();
+if(!S.students.length)S=blank();
+if(S.cur==null||S.cur>=S.students.length)S.cur=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("show");},1500);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function daysLeft(dstr){
+  if(!dstr)return null;
+  var d=new Date(dstr+"T23:59:59");if(isNaN(d))return null;
+  var t=new Date();var a=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  return Math.ceil((d-a)/86400000);
+}
+function chip(days){
+  if(days===null)return '<span class="dl-chip g">未填</span>';
+  if(days<0)return '<span class="dl-chip g">已过 '+(-days)+' 天</span>';
+  if(days<=14)return '<span class="dl-chip r">还有 '+days+' 天</span>';
+  if(days<=45)return '<span class="dl-chip w">还有 '+days+' 天</span>';
+  return '<span class="dl-chip g">还有 '+days+' 天</span>';
+}
+function docPct(st){var n=0;DOCS.forEach(function(_,i){if(st.docs&&st.docs[i])n++;});return {n:n,pct:Math.round(n/DOCS.length*100)};}
+function nearest(st){
+  var best=null;st.schools.forEach(function(sc){var d=daysLeft(sc.ddl);if(d!==null&&d>=0&&(best===null||d<best.d))best={d:d,n:sc.name};});
+  return best;
+}
+function renderList(){
+  var box=document.getElementById("stuList");box.innerHTML="";
+  S.students.forEach(function(st,i){
+    var dp=docPct(st);
+    var nr=nearest(st);
+    var finished=0;st.schools.forEach(function(sc){if(sc.stage>=4)finished++;});
+    var d=document.createElement("div");d.className="stu"+(i===S.cur?" on":"");
+    d.innerHTML='<div class="top"><span class="nm">'+esc(st.name||"未命名")+'</span><span class="ct">'+esc(st.country||"—")+'</span></div>'+
+      '<div class="meta"><span>申请 '+st.schools.length+' 所</span><span>录取 '+(st.schools.filter(function(x){return x.stage===4;}).length)+'</span><span>材料 '+dp.n+'/'+DOCS.length+'</span>'+(nr?'<span class="dl-chip '+(nr.d<=14?"r":nr.d<=45?"w":"g")+'">'+esc(nr.n)+' '+nr.d+'天</span>':'')+'</div>'+
+      '<div class="pbar"><i style="width:'+dp.pct+'%"></i></div>';
+    d.addEventListener("click",function(){S.cur=i;save();renderAll();});
+    box.appendChild(d);
+  });
+  document.getElementById("stuCount").textContent=S.students.length+" 个学生";
+
+  var all=[];
+  S.students.forEach(function(st){
+    st.schools.forEach(function(sc){
+      var d=daysLeft(sc.ddl);
+      if(d!==null&&d>=-3&&sc.stage<4) all.push({stu:st.name,n:sc.name,d:d,stage:sc.stage});
+    });
+  });
+  all.sort(function(a,b){return a.d-b.d;});
+  var dl=document.getElementById("deadlineList");
+  if(!all.length){dl.innerHTML="近期没有要截止的未完成申请。";}
+  else dl.innerHTML=all.slice(0,8).map(function(x){
+    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)"><span><b>'+esc(x.stu)+'</b> · '+esc(x.n)+' · '+STAGES[x.stage]+'</span>'+chip(x.d)+'</div>';
+  }).join("");
+}
+function renderDetail(){
+  var st=S.students[S.cur];
+  var box=document.getElementById("detail");
+  if(!st){box.innerHTML='<div class="mini">左边点「添加学生」开始。</div>';return;}
+  var dp=docPct(st);
+  var done=0,active=0;st.schools.forEach(function(sc){if(sc.stage>=4)done++;else if(sc.stage>0)active++;});
+  var h='<div class="dhead"><input type="text" id="dName" value="'+esc(st.name)+'" placeholder="学生姓名">'+
+    '<select id="dCountry"><option>英国</option><option>美国</option><option>澳洲</option><option>加拿大</option><option>新加坡</option><option>中国香港</option><option>日本</option></select>'+
+    '<span class="mini" style="margin-left:auto">材料完成度 <b>'+dp.n+'/'+DOCS.length+'（'+dp.pct+'%）</b></span>'+
+    '<button id="btnDelStu" style="color:var(--red);border-color:#f2c5be">删除学生</button></div>';
+  h+='<div class="big3"><div class="b3"><div class="l">已投递院校</div><div class="v">'+st.schools.length+'</div></div>'+
+     '<div class="b3"><div class="l">已拿录取</div><div class="v">'+done+'</div></div>'+
+     '<div class="b3"><div class="l">材料缺项</div><div class="v">'+(DOCS.length-dp.n)+'</div></div></div>';
+  h+='<h2 style="margin:6px 0 8px;font-size:15px;color:var(--ivy)">院校申请进度 <small style="color:var(--sub);font-weight:400">截止日期是当地提交截止日</small></h2>';
+  h+='<table><thead><tr><th>院校</th><th>专业/方向</th><th>截止日期</th><th>倒计时</th><th>当前阶段</th><th></th></tr></thead><tbody id="schBody">';
+  st.schools.forEach(function(sc,i){
+    var d=daysLeft(sc.ddl);
+    var opts=STAGES.map(function(s,si){return '<option value="'+si+'"'+(si===sc.stage?' selected':'')+'>'+s+'</option>';}).join("");
+    h+='<tr><td><input type="text" data-si="'+i+'" data-sf="name" value="'+esc(sc.name)+'" style="width:130px" placeholder="学校名"></td>'+
+       '<td><input type="text" data-si="'+i+'" data-sf="major" value="'+esc(sc.major||"")+'" style="width:110px" placeholder="专业"></td>'+
+       '<td><input type="date" data-si="'+i+'" data-sf="ddl" value="'+(sc.ddl||"")+'"></td>'+
+       '<td>'+chip(d)+'</td>'+
+       '<td class="stage"><select data-si="'+i+'" data-sf="stage">'+opts+'</select></td>'+
+       '<td><button data-sdel="'+i+'" style="padding:2px 7px">✕</button></td></tr>';
+  });
+  h+='</tbody></table><div style="margin-top:8px"><button id="btnAddSch">＋ 添加院校</button></div>';
+  h+='<h2 style="margin:14px 0 8px;font-size:15px;color:var(--ivy)">材料清单</h2><div class="docs" id="docs"></div>';
+  h+='<h2 style="margin:14px 0 8px;font-size:15px;color:var(--ivy)">家长汇报摘要 <small style="color:var(--sub);font-weight:400">一键生成，直接复制发微信</small></h2>'+
+     '<textarea id="summary" readonly></textarea><div style="margin-top:8px;display:flex;gap:8px"><button class="p" id="btnCopySum">复制摘要</button><button id="btnRegen">重新生成</button></div>';
+  box.innerHTML=h;
+
+  // 国家下拉回填
+  var cs=document.getElementById("dCountry");
+  for(var i=0;i<cs.options.length;i++){if(cs.options[i].text===st.country)cs.selectedIndex=i;}
+  document.getElementById("dName").addEventListener("input",function(){st.name=this.value;save();renderList();});
+  cs.addEventListener("change",function(){st.country=this.value;save();renderList();buildSummary();});
+
+  // 材料
+  var db=document.getElementById("docs");db.innerHTML="";
+  DOCS.forEach(function(dn,i){
+    var on=!!(st.docs&&st.docs[i]);
+    var el=document.createElement("div");el.className="doc"+(on?" on":"");
+    el.innerHTML='<span class="bx">'+(on?"✓":"")+'</span><span>'+dn+'</span>';
+    el.addEventListener("click",function(){if(!st.docs)st.docs={};st.docs[i]=!st.docs[i];save();renderDetail();renderList();});
+    db.appendChild(el);
+  });
+
+  // 院校表事件
+  document.getElementById("schBody").addEventListener("input",function(e){
+    var t=e.target,i=t.getAttribute("data-si");if(i===null)return;i=+i;var f=t.getAttribute("data-sf");
+    if(f==="stage"){st.schools[i].stage=+t.value;save();renderList();renderDetail();return;}
+    st.schools[i][f]=t.value;save();
+    if(f==="ddl"){renderDetail();}
+    buildSummary();
+  });
+  document.getElementById("schBody").addEventListener("change",function(e){
+    var t=e.target;if(t.getAttribute("data-sf")!=="stage")return;
+    var i=+t.getAttribute("data-si");st.schools[i].stage=+t.value;save();renderList();renderDetail();
+  });
+  document.getElementById("schBody").addEventListener("click",function(e){
+    var b=e.target.closest("[data-sdel]");if(!b)return;
+    st.schools.splice(+b.getAttribute("data-sdel"),1);save();renderList();renderDetail();
+  });
+  document.getElementById("btnAddSch").addEventListener("click",function(){
+    st.schools.push({name:"",major:"",ddl:"",stage:0});save();renderList();renderDetail();
+  });
+  document.getElementById("btnDelStu").addEventListener("click",function(){
+    if(S.students.length<=1){toast("至少留一个学生");return;}
+    S.students.splice(S.cur,1);S.cur=0;save();renderAll();toast("已删除");
+  });
+  document.getElementById("btnCopySum").addEventListener("click",function(){
+    var ta=document.getElementById("summary");ta.select();
+    function fb(){try{document.execCommand("copy");toast("已复制，可粘贴到微信");}catch(e){toast("复制失败，请手动选择");}}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(function(){toast("已复制，可粘贴到微信");},fb);}else fb();
+  });
+  document.getElementById("btnRegen").addEventListener("click",buildSummary);
+  buildSummary();
+}
+function buildSummary(){
+  var ta=document.getElementById("summary");if(!ta)return;
+  var st=S.students[S.cur];if(!st)return;
+  var dp=docPct(st);
+  var done=0,notStarted=0;
+  st.schools.forEach(function(sc){if(sc.stage>=4)done++;if(sc.stage===0)notStarted++;});
+  var nr=nearest(st);
+  var missing=[];DOCS.forEach(function(dn,i){if(!(st.docs&&st.docs[i]))missing.push(dn);});
+  var t=new Date();var dateStr=(t.getMonth()+1)+"月"+t.getDate()+"日";
+  var lines=[];
+  lines.push("【"+st.name+" 申请周报】截至"+dateStr);
+  lines.push("1. 进度：共申请 "+st.schools.length+" 所院校，已拿到录取 "+done+" 所，尚未启动 "+notStarted+" 所。");
+  if(st.schools.length){
+    lines.push("2. 各校情况："+st.schools.map(function(sc){
+      var d=daysLeft(sc.ddl);
+      return (sc.name||"待填院校")+(sc.major?"（"+sc.major+"）":"")+"："+STAGES[sc.stage]+(d!==null?"（截止"+sc.ddl+(d>=0?"，还有"+d+"天":"，已过"+(-d)+"天")+"）":"");
+    }).join("；")+"。");
+  }
+  if(nr) lines.push("3. 最近截止："+(nr.n||"某院校")+" 还有 "+nr.d+" 天，务必在截止前 3 天完成网申提交。");
+  else lines.push("3. 近期没有临近截止的院校，建议尽快敲定保底校。");
+  lines.push("4. 材料："+dp.n+"/"+DOCS.length+" 已完成"+(missing.length?"，还差："+missing.join("、")+"。":"，全部齐备。"));
+  var next=missing.length?("先把「"+missing[0]+"」补齐"):(notStarted>0?"启动剩余 "+notStarted+" 所尚未开始的院校文书准备":"跟进面试与录取结果");
+  lines.push("5. 下一步："+next+"。");
+  ta.value=lines.join("\n");
+}
+function renderAll(){renderList();renderDetail();}
+document.getElementById("btnAddStu").addEventListener("click",function(){
+  S.students.push({name:"新学生"+(S.students.length+1),country:"英国",schools:[],docs:{}});
+  S.cur=S.students.length-1;save();renderAll();toast("已添加学生，改一下名字");
+});
+document.getElementById("btnDemo").addEventListener("click",function(){
+  S.students=[
+    {name:"林知夏",country:"英国",docs:{0:1,1:1,2:1,3:1,4:1,5:1},
+     schools:[{name:"UCL",major:"Education",ddl:"2027-01-14",stage:2},
+              {name:"爱丁堡大学",major:"Education",ddl:"2027-01-10",stage:3},
+              {name:"KCL",major:"TESOL",ddl:"2027-01-28",stage:1},
+              {name:"曼彻斯特大学",major:"Education",ddl:"2027-02-05",stage:0}]},
+    {name:"陈一航",country:"美国",docs:{0:1,1:1,2:0,3:1,4:1,6:1},
+     schools:[{name:"NYU",major:"CS",ddl:"2026-12-31",stage:2},
+              {name:"UIUC",major:"CS",ddl:"2027-01-05",stage:2},
+              {name:"USC",major:"Data Science",ddl:"2027-01-15",stage:1}]},
+    {name:"苏可可",country:"澳洲",docs:{0:1,1:1,2:1,3:0,4:1,5:1},
+     schools:[{name:"墨尔本大学",major:"Marketing",ddl:"2027-01-31",stage:4},
+              {name:"悉尼大学",major:"Media",ddl:"2027-01-20",stage:3}]},
+    {name:"周子墨",country:"中国香港",docs:{0:1,1:0,2:1,3:1},
+     schools:[{name:"港大",major:"Economics",ddl:"2026-12-26",stage:1},
+              {name:"港中文",major:"Economics",ddl:"2027-01-09",stage:1},
+              {name:"港科大",major:"Business",ddl:"2027-01-16",stage:0},
+              {name:"城大",major:"Finance",ddl:"2027-02-28",stage:0},
+              {name:"理工",major:"Finance",ddl:"2027-01-31",stage:0}]}
+  ];
+  S.cur=0;save();renderAll();toast("已填入 4 位学生的申请进度");
+});
+renderAll();
+})();
+</script>
+</body></html>
