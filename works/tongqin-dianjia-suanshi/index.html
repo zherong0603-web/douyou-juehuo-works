@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>通勤电车 vs 油车 · 电费油费账本 · 豆有绝活</title>
+<style>
+:root{--bg:#fff7ef;--card:#fffdfa;--line:#f0dcc8;--ink:#2b2238;--sub:#8d7b74;--orange:#f26b38;--orange2:#ffb26b;--orange3:#fff0e2;--navy:#1d2b4f;--navy2:#33487a;--navy3:#e7ecf7;--ok:#1f9d68;--ok2:#e3f6ee;--red:#d24b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--orange);padding-bottom:13px}
+.kick{color:var(--orange);font-weight:800;letter-spacing:2.5px;font-size:12px}
+h1{margin:4px 0;font-size:30px;font-weight:800;background:linear-gradient(90deg,var(--orange),var(--navy));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-top:14px}
+@media(max-width:920px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:12px}
+.card h2{margin:0 0 9px;font-size:14.5px;display:flex;align-items:center;gap:8px;color:var(--navy)}
+.card h2:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--orange);display:inline-block}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+.fld{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;margin-bottom:8px;font-size:13px}
+.fld label{color:#4a3f45}
+.fld label small{color:var(--sub);font-size:11.5px;display:block}
+.fld input,.fld select{width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13.5px;font-weight:700;color:var(--navy);outline:none;text-align:right}
+.fld input:focus{border-color:var(--orange)}
+.hero-num{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.hn{border-radius:12px;padding:12px 14px;color:#fff}
+.hn.ev{background:linear-gradient(135deg,#1d2b4f,#33487a)}
+.hn.oil{background:linear-gradient(135deg,#f26b38,#ff9d5c)}
+.hn .lab{font-size:12px;opacity:.85}
+.hn .v{font-size:30px;font-weight:800;font-family:ui-monospace,Menlo,monospace;line-height:1.2}
+.hn .s{font-size:12px;opacity:.85}
+.save{background:var(--ok2);border:1px solid #bfe6d3;border-radius:12px;padding:12px 15px;margin-bottom:10px}
+.save .v{font-size:32px;font-weight:800;font-family:ui-monospace,Menlo,monospace;color:var(--ok)}
+.save .lab{font-size:12.5px;color:#2b6a4b}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 5px;border-bottom:1px dashed var(--line);text-align:left}
+th{color:var(--sub);font-size:11.5px;font-weight:600}
+td.num{text-align:right;font-family:ui-monospace,Menlo,monospace}
+tr.hl td{background:var(--orange3);font-weight:700}
+.barrow{margin:7px 0}
+.barrow .t{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px}
+.barrow .t b{font-family:ui-monospace,Menlo,monospace}
+.track{height:18px;border-radius:6px;background:#f3ece2;overflow:hidden}
+.track i{display:block;height:100%;border-radius:6px;transition:width .3s}
+.track.ev i{background:linear-gradient(90deg,var(--navy2),var(--navy))}
+.track.oil i{background:linear-gradient(90deg,var(--orange2),var(--orange))}
+.ychart{display:flex;align-items:flex-end;gap:10px;height:180px;padding:8px 4px 0;border-bottom:1px solid var(--line)}
+.ycol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.ycol .stack{width:100%;display:flex;flex-direction:column-reverse;gap:2px;justify-content:flex-start}
+.ycol .seg{width:100%;border-radius:4px 4px 0 0;min-height:2px}
+.seg.ev{background:var(--navy2)}.seg.oil{background:var(--orange2)}
+.ycol .yl{font-size:11px;color:var(--sub);font-family:ui-monospace,Menlo,monospace}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;background:#fff;color:var(--sub)}
+.pill.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+.note{font-size:12.5px;color:var(--sub);line-height:1.9}
+.note b{color:var(--navy)}
+button{background:var(--orange);color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:650;cursor:pointer;font-size:12.5px}
+button.ghost{background:transparent;color:var(--orange);border:1px solid var(--line)}
+footer{text-align:center;color:var(--sub);font-size:12px;margin-top:20px}
+footer b{color:var(--orange)}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div><div class="kick">COMMUTE ENERGY LEDGER · EV vs GAS</div><h1>通勤电费油费账本</h1>
+      <p>每天来回跑通勤，电车到底一年省多少钱？按电价和油价一算便知。</p></div>
+    <div><button class="ghost" onclick="resetDemo()">恢复演示数据</button></div>
+  </div>
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>你的通勤与用车参数 <small>改任意数字自动重算</small></h2>
+        <div class="fld"><label>单程通勤距离 <small>家 → 公司，km</small></label><input id="i-dist" type="number" step="0.5" value="24" oninput="render()"></div>
+        <div class="fld"><label>每周通勤天数 <small>天/周</small></label><input id="i-days" type="number" min="1" max="7" value="5" oninput="render()"></div>
+        <div class="fld"><label>每年通勤周数 <small>扣除年假</small></label><input id="i-weeks" type="number" min="1" max="52" value="48" oninput="render()"></div>
+        <div class="fld"><label>电车百公里电耗 <small>kWh/100km</small></label><input id="i-ev100" type="number" step="0.1" value="17.6" oninput="render()"></div>
+        <div class="fld"><label>油车百公里油耗 <small>L/100km</small></label><input id="i-oil100" type="number" step="0.1" value="7.5" oninput="render()"></div>
+        <div class="fld"><label>充电电价 <small>元/kWh，点下面可切换</small></label><input id="i-elec" type="number" step="0.01" value="0.35" oninput="render()"></div>
+        <div class="pills" style="margin:-2px 0 9px;justify-content:flex-end"><span class="pill on" id="p-home" onclick="setElec(0.35,'p-home')">家充谷电 0.35</span><span class="pill" id="p-pub" onclick="setElec(1.2,'p-pub')">公共快充 1.2</span><span class="pill" id="p-mix" onclick="setElec(0.6,'p-mix')">混用 0.6</span></div>
+        <div class="fld"><label>汽油价格 <small>元/L</small></label><input id="i-gas" type="number" step="0.05" value="7.5" oninput="render()"></div>
+        <div class="fld"><label>油车其他年费 <small>保养+保险，元/年</small></label><input id="i-m1" type="number" step="100" value="5200" oninput="render()"></div>
+        <div class="fld"><label>电车其他年费 <small>保养+保险，元/年</small></label><input id="i-m2" type="number" step="100" value="5600" oninput="render()"></div>
+        <div class="fld"><label>电车购车差价 <small>元，同级别对比</small></label><input id="i-diff" type="number" step="1000" value="30000" oninput="render()"></div>
+        <div class="note" style="margin-top:4px">默认值：<b>17.6 kWh/100km</b> 电耗、<b>7.5 L/100km</b> 油耗、单程 24 km × 每周 5 天 × 48 周。仅算通勤，周末出游未计入。</div>
+      </div>
+      <div class="card">
+        <h2>每公里成本 & 能量单价</h2>
+        <div class="barrow"><div class="t"><span>🛢 油车 每公里油费</span><b id="km-oil">-</b></div><div class="track oil"><i id="bar-km-oil" style="width:100%"></i></div></div>
+        <div class="barrow"><div class="t"><span>⚡ 电车 每公里电费</span><b id="km-ev">-</b></div><div class="track ev"><i id="bar-km-ev" style="width:30%"></i></div></div>
+        <div class="note" id="kmNote"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>通勤账单对比 <small id="periodTip"></small></h2>
+        <div class="hero-num">
+          <div class="hn ev"><div class="lab">⚡ 电车 每年通勤电费</div><div class="v" id="year-ev">¥0</div><div class="s" id="month-ev">每月 ¥0</div></div>
+          <div class="hn oil"><div class="lab">🛢 油车 每年通勤油费</div><div class="v" id="year-oil">¥0</div><div class="s" id="month-oil">每月 ¥0</div></div>
+        </div>
+        <div class="save"><div class="lab">一年纯通勤能省下（电费 vs 油费）</div><div class="v" id="save-year">¥0</div><div class="lab" id="save-sub"></div></div>
+        <div class="barrow"><div class="t"><span>🌞 单日往返 · 电车</span><b id="day-ev">-</b></div><div class="track ev"><i id="bar-day-ev"></i></div></div>
+        <div class="barrow"><div class="t"><span>🌞 单日往返 · 油车</span><b id="day-oil">-</b></div><div class="track oil"><i id="bar-day-oil"></i></div></div>
+      </div>
+      <div class="card">
+        <h2>算账明细</h2>
+        <table>
+          <thead><tr><th>项目</th><th style="text-align:right">⚡ 电车</th><th style="text-align:right">🛢 油车</th><th style="text-align:right">每年差额</th></tr></thead>
+          <tbody id="detail"></tbody>
+        </table>
+        <div class="note" id="paybackNote" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h2>5 年累计通勤能源花费</h2>
+        <div class="ychart" id="ychart"></div>
+        <div class="legend"><span><i style="background:var(--navy2)"></i>电车累计电费</span><span><i style="background:var(--orange2)"></i>油车累计油费</span><span style="margin-left:auto" id="cumDiff"></span></div>
+      </div>
+    </div>
+  </div>
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 · 数据保存在本机浏览器</footer>
+</div>
+<script>
+const K="ev_gas_ledger_v1";
+const DEF={dist:24,days:5,weeks:48,ev100:17.6,oil100:7.5,elec:0.35,gas:7.5,evOther:5600,oilOther:5200,diff:30000};
+let ST=JSON.parse(localStorage.getItem(K)||"null")||null;
+function save(){localStorage.setItem(K,JSON.stringify(ST))}
+function num(id){const v=Number(document.getElementById(id).value);return isNaN(v)?0:v}
+function setElec(v,pid){document.getElementById("i-elec").value=v;["p-home","p-pub","p-mix"].forEach(x=>document.getElementById(x).classList.toggle("on",x===pid));render()}
+function fmt(n){return "¥"+Math.round(n).toLocaleString()}
+function fmt2(n){return "¥"+(Math.round(n*100)/100).toLocaleString()}
+function render(){
+  ST={dist:num("i-dist"),days:num("i-days"),weeks:num("i-weeks"),ev100:num("i-ev100"),oil100:num("i-oil100"),elec:num("i-elec"),gas:num("i-gas"),evOther:num("i-m2"),oilOther:num("i-m1"),diff:num("i-diff")};
+  save();
+  const annualKm=ST.dist*2*ST.days*ST.weeks;
+  const kmEv=ST.ev100/100*ST.elec, kmOil=ST.oil100/100*ST.gas;
+  const dayEv=ST.dist*2*kmEv, dayOil=ST.dist*2*kmOil;
+  const yearEv=dayEv*ST.days*ST.weeks, yearOil=dayOil*ST.days*ST.weeks;
+  const saveYear=yearOil-yearEv;
+  const saveMonth=saveYear/12;
+  document.getElementById("km-oil").textContent="¥"+kmOil.toFixed(3)+" /km";
+  document.getElementById("km-ev").textContent="¥"+kmEv.toFixed(3)+" /km";
+  const mx=Math.max(kmEv,kmOil,0.001);
+  document.getElementById("bar-km-oil").style.width=Math.round(kmOil/mx*100)+"%";
+  document.getElementById("bar-km-ev").style.width=Math.round(kmEv/mx*100)+"%";
+  document.getElementById("kmNote").innerHTML=`油车烧油：${ST.oil100} L/100km × ¥${ST.gas}/L = <b>¥${kmOil.toFixed(3)}/km</b>；电车耗电：${ST.ev100} kWh/100km × ¥${ST.elec}/kWh = <b>¥${kmEv.toFixed(3)}/km</b>。<br>每跑 100 公里，电车花 <b>¥${(kmEv*100).toFixed(1)}</b>，油车花 <b>¥${(kmOil*100).toFixed(1)}</b>，差 <b>¥${((kmOil-kmEv)*100).toFixed(1)}</b>。`;
+  document.getElementById("periodTip").textContent=`年通勤里程 ${Math.round(annualKm).toLocaleString()} km`;
+  document.getElementById("year-ev").textContent=fmt(yearEv);
+  document.getElementById("year-oil").textContent=fmt(yearOil);
+  document.getElementById("month-ev").textContent="每月 "+fmt(yearEv/12)+" · 每公里 ¥"+kmEv.toFixed(3);
+  document.getElementById("month-oil").textContent="每月 "+fmt(yearOil/12)+" · 每公里 ¥"+kmOil.toFixed(3);
+  document.getElementById("save-year").textContent=(saveYear>=0?"":"-")+fmt(Math.abs(saveYear));
+  document.getElementById("save-sub").textContent=`每月省 ${fmt(Math.abs(saveMonth))} · 每年 ${Math.round(annualKm).toLocaleString()} km 省下 ${fmt(Math.abs(saveYear))}`;
+  document.getElementById("day-ev").textContent=fmt2(dayEv);
+  document.getElementById("day-oil").textContent=fmt2(dayOil);
+  const dmx=Math.max(dayEv,dayOil,0.01);
+  document.getElementById("bar-day-ev").style.width=Math.round(dayEv/dmx*100)+"%";
+  document.getElementById("bar-day-oil").style.width=Math.round(dayOil/dmx*100)+"%";
+  // 明细表（含其他年费）
+  const evTotal=yearEv+ST.evOther, oilTotal=yearOil+ST.oilOther;
+  const rows=[
+    ["能源费（电费/油费）",yearEv,yearOil],
+    ["保养+保险（元/年）",ST.evOther,ST.oilOther],
+    ["一年用车总成本",evTotal,oilTotal],
+    ["折合每月",evTotal/12,oilTotal/12],
+    ["折合每公里",annualKm?evTotal/annualKm:0,annualKm?oilTotal/annualKm:0]
+  ];
+  document.getElementById("detail").innerHTML=rows.map((r,i)=>{
+    const isKm=r[0].indexOf("每公里")>=0;
+    const f=isKm?(v=>"¥"+v.toFixed(3)):fmt;
+    return `<tr class="${i===2?"hl":""}"><td>${r[0]}</td><td class="num">${f(r[1])}</td><td class="num">${f(r[2])}</td><td class="num" style="color:${r[2]-r[1]>=0?"var(--ok)":"var(--red)"}">${r[2]-r[1]>=0?"省 ":""}${f(Math.abs(r[2]-r[1]))}</td></tr>`;
+  }).join("");
+  const netSave=oilTotal-evTotal;
+  const payNote=document.getElementById("paybackNote");
+  if(netSave>0&&ST.diff>0){
+    const years=ST.diff/netSave;
+    payNote.innerHTML=`已把保养保险算进去：一年总共省 <b>${fmt(netSave)}</b>，购车多花的 <b>${fmt(ST.diff)}</b> 大约 <b>${years.toFixed(1)} 年</b> 回本（约 ${Math.round(years*annualKm).toLocaleString()} 公里）。如果只算通勤电费油费差，回本约 <b>${(ST.diff/Math.max(saveYear,1)).toFixed(1)} 年</b>。`;
+  }else if(netSave>0){
+    payNote.innerHTML=`一年总共省 <b>${fmt(netSave)}</b>；若购车无差价，即时回本。`;
+  }else{
+    payNote.innerHTML=`按当前参数，电车一年总成本比油车高 <b>${fmt(-netSave)}</b>（主要是保险/其他年费），但通勤电费仍比油费省 <b>${fmt(saveYear)}</b>/年。`;
+  }
+  // 5 年累计柱图
+  const ys=[1,2,3,4,5];const evC=[];const oilC=[];
+  ys.forEach(y=>{evC.push(yearEv*y);oilC.push(yearOil*y)});
+  const top=Math.max(...oilC,...evC,1);
+  const box=document.getElementById("ychart");box.innerHTML="";
+  ys.forEach((y,i)=>{
+    const col=document.createElement("div");col.className="ycol";
+    const hEv=Math.max(2,Math.round(evC[i]/top*130)),hOil=Math.max(2,Math.round(oilC[i]/top*130));
+    col.innerHTML=`<div style="display:flex;gap:4px;align-items:flex-end;width:100%;justify-content:center;height:140px"><div class="seg ev" style="width:38%;height:${hEv}px" title="电车累计 ${fmt(evC[i])}"></div><div class="seg oil" style="width:38%;height:${hOil}px" title="油车累计 ${fmt(oilC[i])}"></div></div><div class="yl">第${y}年</div>`;
+    box.appendChild(col);
+  });
+  document.getElementById("cumDiff").textContent=`5 年电车累计 ${fmt(evC[4])} vs 油车 ${fmt(oilC[4])}，累计差 ${fmt(Math.abs(oilC[4]-evC[4]))}`;
+}
+function resetDemo(){
+  document.getElementById("i-dist").value=DEF.dist;document.getElementById("i-days").value=DEF.days;document.getElementById("i-weeks").value=DEF.weeks;
+  document.getElementById("i-ev100").value=DEF.ev100;document.getElementById("i-oil100").value=DEF.oil100;document.getElementById("i-elec").value=DEF.elec;
+  document.getElementById("i-gas").value=DEF.gas;document.getElementById("i-m1").value=DEF.oilOther;document.getElementById("i-m2").value=DEF.evOther;document.getElementById("i-diff").value=DEF.diff;
+  setElec(0.35,"p-home");render();
+}
+if(ST){
+  document.getElementById("i-dist").value=ST.dist;document.getElementById("i-days").value=ST.days;document.getElementById("i-weeks").value=ST.weeks;
+  document.getElementById("i-ev100").value=ST.ev100;document.getElementById("i-oil100").value=ST.oil100;document.getElementById("i-elec").value=ST.elec;
+  document.getElementById("i-gas").value=ST.gas;document.getElementById("i-m1").value=ST.oilOther;document.getElementById("i-m2").value=ST.evOther;document.getElementById("i-diff").value=ST.diff;
+  ["p-home","p-pub","p-mix"].forEach(x=>document.getElementById(x).classList.remove("on"));
+  if(Math.abs(ST.elec-0.35)<0.001)document.getElementById("p-home").classList.add("on");
+  else if(Math.abs(ST.elec-1.2)<0.001)document.getElementById("p-pub").classList.add("on");
+  else if(Math.abs(ST.elec-0.6)<0.001)document.getElementById("p-mix").classList.add("on");
+}
+render();
+</script></body></html>
