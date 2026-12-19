@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校招投递进度工作台 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#eef8ff;color:#0c2a3f;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{padding:22px 14px 46px}
+.wrap{max-width:1120px;margin:0 auto}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:inline-flex;align-items:center;gap:8px;background:#0369a1;color:#e0f2fe;font-size:12px;font-weight:700;letter-spacing:.5px;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+.brand i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff7a59;font-style:normal}
+h1{font-size:27px;line-height:1.25;color:#08324d;letter-spacing:.3px}
+.sub{color:#40607a;font-size:14px;margin-top:6px;max-width:720px}
+.topbtns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;border-radius:10px;font-size:14px;font-weight:700;padding:10px 16px;font-family:inherit}
+.btn-demo{background:#ff6b4a;color:#fff;box-shadow:0 3px 0 #d24b2c}
+.btn-demo:active{transform:translateY(2px);box-shadow:none}
+.btn-ghost{background:#fff;color:#0369a1;border:1.5px solid #a5d8f5}
+.btn-primary{background:#0284c7;color:#fff;box-shadow:0 3px 0 #01608f}
+.btn-primary:active{transform:translateY(2px);box-shadow:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-bottom:14px}
+.hcard{border-radius:20px;padding:22px;position:relative;overflow:hidden}
+.hcard.sky{background:linear-gradient(135deg,#0369a1 0%,#0ea5e9 55%,#56c2f5 100%);color:#fff;box-shadow:0 10px 24px rgba(2,132,199,.28)}
+.hcard.sky:after{content:"";position:absolute;right:-44px;top:-52px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hcard.sky:before{content:"";position:absolute;right:46px;bottom:-80px;width:160px;height:160px;border-radius:50%;background:rgba(255,122,89,.22)}
+.hcard.coral{background:linear-gradient(150deg,#ff8a65 0%,#ff6b4a 55%,#f04a28 100%);color:#fff;box-shadow:0 10px 24px rgba(240,74,40,.28)}
+.hcard.coral:after{content:"";position:absolute;right:-50px;bottom:-70px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.13)}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.hlabel{font-size:13px;letter-spacing:.6px;color:#dff3ff;font-weight:600;position:relative;z-index:1}
+.hcard.coral .hlabel{color:#ffe6de}
+.pill{display:inline-block;background:#fff;color:#0369a1;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.hcard.coral .pill{background:#fff3ee;color:#c2410c}
+.big{font-size:52px;font-weight:800;line-height:1.1;margin:8px 0 4px;color:#fff;position:relative;z-index:1}
+.big small{font-size:19px;font-weight:700;color:#d6f1ff;margin-left:6px}
+.cbig{font-size:46px;font-weight:800;line-height:1.12;margin:8px 0 4px;color:#fff;position:relative;z-index:1}
+.cbig small{font-size:18px;font-weight:700;color:#ffe2d8;margin-left:4px}
+.hsub{font-size:14px;color:#e3f5ff;position:relative;z-index:1}
+.csub{font-size:14px;color:#fff0ea;position:relative;z-index:1;font-weight:600}
+.hnote{font-size:12.5px;color:#c4e6fa;margin-top:10px;border-top:1px dashed rgba(255,255,255,.3);padding-top:9px;position:relative;z-index:1}
+.cnote{font-size:12.5px;color:#ffe6de;margin-top:10px;border-top:1px dashed rgba(255,255,255,.32);padding-top:9px;position:relative;z-index:1}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:14px;padding:13px 16px;border:1px solid #d4eaf8}
+.kpi .kl{font-size:12.5px;color:#527390;font-weight:700}
+.kpi .kv{font-size:23px;font-weight:800;color:#08324d;margin:3px 0 2px}
+.kpi .ks{font-size:12px;color:#7b98ae}
+.card{background:#fff;border-radius:18px;border:1px solid #d4eaf8;padding:19px 21px;margin-bottom:16px;box-shadow:0 4px 14px rgba(2,132,199,.06)}
+.ct{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ct h2{font-size:18px;color:#08324d;display:flex;align-items:center;gap:8px}
+.ct h2 em{display:inline-flex;width:26px;height:26px;border-radius:8px;background:#0ea5e9;color:#fff;font-style:normal;font-size:14px;font-weight:800;align-items:center;justify-content:center}
+.ctip{font-size:12.5px;color:#7b98ae}
+.frow{display:grid;grid-template-columns:88px minmax(0,1fr) 74px 128px;align-items:center;gap:12px;padding:8px 0}
+.fname{font-size:14px;font-weight:800;color:#0c3a57;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.fdot{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.ftrack{height:22px;background:#eaf5fc;border-radius:7px;overflow:hidden}
+.ffill{height:100%;border-radius:7px}
+.f-applied{background:linear-gradient(90deg,#7dd3fc,#38bdf8)}
+.f-test{background:linear-gradient(90deg,#38bdf8,#0ea5e9)}
+.f-interview{background:linear-gradient(90deg,#0ea5e9,#0284c7)}
+.f-offer{background:linear-gradient(90deg,#ff8a65,#ff5733)}
+.fnum{font-size:17px;font-weight:800;color:#08324d;text-align:right;white-space:nowrap}
+.fnum small{font-size:12px;color:#7b98ae;font-weight:700}
+.frate{font-size:12.5px;font-weight:700;color:#40607a;text-align:right;white-space:nowrap}
+.frate b{color:#c2410c;font-size:13.5px}
+.fover{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff6f3;border:1px solid #ffd9cd;border-radius:11px;padding:10px 13px;font-size:13.5px;font-weight:700;color:#9a3412}
+.fover b{font-size:16px;color:#c2410c}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chchip{font-size:12.5px;font-weight:700;background:#eef8ff;color:#0c4a6e;border:1px solid #c9e6f8;border-radius:999px;padding:3px 11px}
+.chchip b{color:#0284c7;margin-left:3px}
+.alerts{display:grid;gap:8px;margin-top:8px}
+.al{display:flex;gap:10px;align-items:flex-start;border-radius:11px;padding:10px 13px;font-size:13.5px;font-weight:600;line-height:1.5}
+.al i{font-style:normal;font-size:15px;line-height:1.35}
+.al-bad{background:#feeceb;color:#991b1b;border:1px solid #f9c4bd}
+.al-soon{background:#fff3e6;color:#9a3412;border:1px solid #ffd2ad}
+.al-int{background:#fff1ec;color:#b23a1a;border:1px solid #ffc2b0}
+.al-info{background:#e6f5fe;color:#075985;border:1px solid #bfe3f8}
+.al-ok{background:#e8f7ef;color:#166534;border:1px solid #b3e2c6}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:#31586f;margin-bottom:4px}
+.field input,.field select{width:100%;border:1.5px solid #c2e0f3;border-radius:9px;padding:9px 11px;font-size:14.5px;font-weight:700;color:#08324d;background:#fbfeff;font-family:inherit;outline:none}
+.field input:focus,.field select:focus{border-color:#0ea5e9;background:#fff}
+.fadd{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fhint{font-size:12.5px;color:#7b98ae}
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.ftab{border:1.5px solid #c2e0f3;background:#f5fbff;color:#0c4a6e;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.ftab i{font-style:normal;margin-left:6px;background:#dff1fb;color:#0369a1;border-radius:999px;padding:0 7px;font-size:12px}
+.ftab.on{background:#0ea5e9;border-color:#0ea5e9;color:#fff}
+.ftab.on i{background:rgba(255,255,255,.25);color:#fff}
+.rcard{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fcfeff;border:1px solid #d4eaf8;border-left:4px solid #7dd3fc;border-radius:14px;padding:13px 15px;margin-bottom:10px}
+.rcard.st-test{border-left-color:#0ea5e9}
+.rcard.st-interview{border-left-color:#ff6b4a;background:#fffbfa}
+.rcard.st-offer{border-left-color:#ff5733;background:#fff8f4}
+.rmain{flex:1;min-width:260px}
+.rtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rco{font-size:16.5px;font-weight:800;color:#08324d}
+.rpos{font-size:13.5px;color:#40607a;font-weight:600}
+.spill{display:inline-block;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;white-space:nowrap;background:#e0f2fe;color:#0369a1}
+.spill.st-test{background:#dbeafe;color:#1d4ed8}
+.spill.st-interview{background:#ffe4db;color:#c2410c}
+.spill.st-offer{background:#ff5733;color:#fff}
+.rmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.rchip{font-size:12px;font-weight:700;background:#eef8ff;color:#0c4a6e;border:1px solid #cde7f8;border-radius:6px;padding:1px 8px}
+.rchip.sal{background:#fff6f3;border-color:#ffd6c9;color:#9a3412}
+.rnext{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:7px;font-size:13px}
+.rnext i{font-style:normal;font-weight:800;color:#0284c7;font-size:12px;background:#e0f2fe;border-radius:5px;padding:1px 6px}
+.rnext .nx{font-weight:700;color:#0c3a57}
+.rnext .ndate{color:#527390;font-weight:700;font-size:12.5px}
+.npill{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;background:#e0f2fe;color:#0369a1}
+.npill.overdue{background:#fee2e2;color:#b91c1c}
+.npill.today{background:#ff6b4a;color:#fff}
+.npill.soon{background:#fff3cc;color:#92400e}
+.racts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.advbtn{border:0;cursor:pointer;border-radius:8px;font-family:inherit;font-weight:800;font-size:12.5px;padding:7px 12px;background:#ff6b4a;color:#fff;box-shadow:0 2px 0 #d24b2c;white-space:nowrap}
+.advbtn:active{transform:translateY(1px);box-shadow:none}
+.doneflag{font-size:12.5px;font-weight:800;color:#c2410c;background:#fff1ec;border:1px solid #ffc9b8;border-radius:8px;padding:6px 10px;white-space:nowrap}
+.slab{font-size:12px;color:#527390;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.sstage{border:1.5px solid #c2e0f3;border-radius:8px;padding:5px 6px;font-size:12.5px;font-weight:700;color:#08324d;background:#fff;font-family:inherit;outline:none}
+.delbtn{border:1px solid #f9c4bd;background:#fff5f4;color:#b91c1c;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.empty{background:#f7fcff;border:1.5px dashed #bfe0f5;border-radius:13px;padding:20px;text-align:center;color:#6f8ea4;font-size:13.5px}
+.exp{width:100%;min-height:220px;border:1.5px solid #c2e0f3;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.65;color:#0c3a57;background:#fbfeff;font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical;outline:none}
+.acts{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.note{font-size:12.5px;color:#7b98ae;margin-top:8px;line-height:1.6}
+footer{text-align:center;font-size:12.5px;color:#7994a8;margin-top:22px;line-height:1.8}
+#toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:#08324d;color:#fff;font-size:13.5px;font-weight:600;padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;z-index:99;box-shadow:0 8px 22px rgba(8,50,77,.35);max-width:86vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:900px){
+.hero{grid-template-columns:minmax(0,1fr)}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.frow{grid-template-columns:80px minmax(0,1fr) 62px 106px;gap:8px}
+.big{font-size:42px}
+h1{font-size:23px}
+}
+@media (max-width:540px){
+.form{grid-template-columns:minmax(0,1fr)}
+.card{padding:15px 13px}
+.frate{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="brand"><i></i>豆包工作 · 豆有绝活投稿作品</div>
+      <h1>校招投递进度工作台</h1>
+      <p class="sub">秋招春招投了几十家，谁在笔试、谁进了面试、谁该今天跟进？把投递记录进来，漏斗转化率和下一步提醒一眼看清。本页由 <b>豆包工作</b> 制作。</p>
+    </div>
+    <div class="topbtns">
+      <button class="btn btn-demo" id="btnDemo" onclick="fillDemo()">填充示例</button>
+      <button class="btn btn-ghost" id="btnReset" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hcard sky">
+      <div class="hhead">
+        <div class="hlabel">📮 校招投递总览</div>
+        <span class="pill" id="heroPill">本季投递</span>
+      </div>
+      <div class="big" id="heroBig">--</div>
+      <div class="hsub" id="heroSub">--</div>
+      <div class="hnote" id="heroNote">--</div>
+    </div>
+    <div class="hcard coral">
+      <div class="hhead">
+        <div class="hlabel" id="coralLabel">⏰ 最近一场面试</div>
+      </div>
+      <div class="cbig" id="coralBig">--</div>
+      <div class="csub" id="coralSub">--</div>
+      <div class="cnote" id="coralNote">--</div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kl">投递总数</div><div class="kv" id="kTotal">--</div><div class="ks" id="kTotalS">--</div></div>
+    <div class="kpi"><div class="kl">待跟进（逾期 + 今天）</div><div class="kv" id="kUrgent">--</div><div class="ks" id="kUrgentS">--</div></div>
+    <div class="kpi"><div class="kl">面试进行中</div><div class="kv" id="kInterview">--</div><div class="ks" id="kInterviewS">--</div></div>
+    <div class="kpi"><div class="kl">已拿 Offer</div><div class="kv" id="kOffer">--</div><div class="ks" id="kOfferS">--</div></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>1</em>投递漏斗与转化率</h2>
+      <span class="ctip">按「到达过该环节」累计统计，拿到 Offer 也算经过笔试和面试</span>
+    </div>
+    <div id="funnel"></div>
+    <div class="fover"><span id="fOverTxt">整体 Offer 率</span><b id="fOverVal">0%</b></div>
+    <div class="chips" id="channelChips"></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>2</em>今天该跟进什么</h2>
+      <span class="ctip">逾期、今天、面试倒计时自动置顶</span>
+    </div>
+    <div class="alerts" id="alertBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>3</em>添加一条投递</h2>
+      <span class="ctip">填完点「添加投递」，漏斗、提醒和导出都会自动更新</span>
+    </div>
+    <div class="form">
+      <div class="field"><label>公司</label><input type="text" id="fCompany" maxlength="40" placeholder="例如：字节跳动"></div>
+      <div class="field"><label>岗位</label><input type="text" id="fPos" maxlength="40" placeholder="例如：产品运营"></div>
+      <div class="field"><label>渠道</label><select id="fChannel"><option>官网</option><option>内推</option><option>BOSS直聘</option><option>牛客</option><option>实习僧</option><option>校园宣讲</option><option>其他</option></select></div>
+      <div class="field"><label>薪资（选填）</label><input type="text" id="fSalary" maxlength="30" placeholder="例如：14k×14"></div>
+      <div class="field"><label>当前阶段</label><select id="fStage"><option value="applied">已投递</option><option value="test">笔试</option><option value="interview">面试中</option><option value="offer">Offer</option></select></div>
+      <div class="field"><label>下一步事项（选填）</label><input type="text" id="fNext" maxlength="60" placeholder="例如：准备一面"></div>
+      <div class="field"><label>下一步日期</label><input type="date" id="fNextDate"></div>
+      <div class="field" style="display:flex;align-items:flex-end"><button class="btn btn-primary" id="btnAdd" style="width:100%" onclick="addRecord()">＋ 添加投递</button></div>
+    </div>
+    <p class="note">添加后记录会按「下一步日期」从近到远排序；在卡片上可以一键推进到下一阶段，也可以直接改阶段或删除。</p>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>4</em>投递记录</h2>
+      <span class="ctip">点筛选项按阶段查看</span>
+    </div>
+    <div class="filterbar" id="filterBar"></div>
+    <div id="recList"></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>5</em>导出投递明细与统计</h2>
+      <span class="ctip">复制发给同学互通进度，或下载 txt 自己留档</span>
+    </div>
+    <textarea class="exp" id="exportBox" readonly></textarea>
+    <div class="acts">
+      <button class="btn btn-primary" id="btnCopy" onclick="copyReport()">复制明细</button>
+      <button class="btn btn-ghost" id="btnDownload" onclick="downloadReport()">下载 txt</button>
+    </div>
+  </div>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    所有记录只保存在这台设备的浏览器里；换设备前记得先复制或下载备份。
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+var LS_KEY = 'w144_xiaozhao_toudi_jindu_gongzuotai_v1';
+var STAGES = [
+  {id:'applied', name:'已投递'},
+  {id:'test', name:'笔试'},
+  {id:'interview', name:'面试中'},
+  {id:'offer', name:'Offer'}
+];
+var CHANNELS = ['官网','内推','BOSS直聘','牛客','实习僧','校园宣讲','其他'];
+var FILTER = 'all';
+var ST = null;
+var toastTimer = null;
+var copySettled = false;
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function pad2(n){ n = Math.floor(n); return n < 10 ? '0' + n : '' + n; }
+function parseDate(str){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || '').trim());
+  if(!m) return null;
+  var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+  if(y < 2000 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  var dt = new Date(y, mo - 1, d);
+  if(dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
+function todayStr(){
+  var n = new Date();
+  return n.getFullYear() + '-' + pad2(n.getMonth() + 1) + '-' + pad2(n.getDate());
+}
+function addDaysStr(str, n){
+  var d = parseDate(str);
+  if(!d) return '';
+  d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function dateDiffDays(aStr, bStr){
+  var a = parseDate(aStr), b = parseDate(bStr);
+  if(!a || !b) return 0;
+  var ua = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+  var ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+  return Math.round((ub - ua) / 86400000);
+}
+function weekdayCn(str){
+  var d = parseDate(str);
+  if(!d) return '';
+  return ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+}
+function fmtMD(str){
+  var d = parseDate(str);
+  if(!d) return str || '--';
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+}
+function fmtMDW(str){
+  var d = parseDate(str);
+  if(!d) return str || '--';
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + weekdayCn(str) + '）';
+}
+function dateTimeStr(){
+  var n = new Date();
+  return todayStr() + ' ' + pad2(n.getHours()) + ':' + pad2(n.getMinutes());
+}
+function stageIndex(id){
+  for(var i = 0; i < STAGES.length; i++){ if(STAGES[i].id === id) return i; }
+  return -1;
+}
+function stageObj(id){
+  var i = stageIndex(id);
+  return i >= 0 ? STAGES[i] : null;
+}
+function nextStageName(id){
+  var i = stageIndex(id);
+  if(i < 0 || i >= STAGES.length - 1) return '';
+  return STAGES[i + 1].name;
+}
+
+function defaultState(){ return {nextId:1, records:[]}; }
+function normalizeState(o){
+  var out = defaultState();
+  if(!o || typeof o !== 'object') return out;
+  var arr = Array.isArray(o.records) ? o.records : [];
+  var maxId = 0;
+  for(var i = 0; i < arr.length; i++){
+    var r = arr[i];
+    if(!r || typeof r !== 'object') continue;
+    var id = String(r.id || ('c' + (out.records.length + 1)));
+    var mm = /^c(\d+)$/.exec(id);
+    if(mm) maxId = Math.max(maxId, parseInt(mm[1], 10));
+    var stage = stageIndex(String(r.stage)) >= 0 ? String(r.stage) : 'applied';
+    var nd = (typeof r.nextDate === 'string' && parseDate(r.nextDate)) ? r.nextDate : todayStr();
+    var ch = CHANNELS.indexOf(String(r.channel)) >= 0 ? String(r.channel) : '其他';
+    out.records.push({
+      id: id,
+      company: String(r.company || '未命名公司').slice(0, 40),
+      position: String(r.position || '未填岗位').slice(0, 40),
+      channel: ch,
+      salary: String(r.salary || '').slice(0, 30),
+      stage: stage,
+      next: String(r.next || '等待通知').slice(0, 60),
+      nextDate: nd,
+      addedAt: parseFloat(r.addedAt) || 0
+    });
+  }
+  var nid = parseFloat(o.nextId);
+  out.nextId = Math.max(isFinite(nid) ? Math.floor(nid) : 1, maxId + 1, out.records.length + 1);
+  return out;
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    return normalizeState(JSON.parse(raw));
+  }catch(e){ return defaultState(); }
+}
+function saveState(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+function findRec(id){
+  for(var i = 0; i < ST.records.length; i++){ if(ST.records[i].id === id) return ST.records[i]; }
+  return null;
+}
+
+function recNext(r){
+  var diff = dateDiffDays(todayStr(), r.nextDate);
+  var cls = 'normal', label = '', shortLabel = '';
+  if(diff < 0){
+    cls = 'overdue';
+    label = '已逾期 ' + (-diff) + ' 天';
+    shortLabel = label;
+  }else if(diff === 0){
+    cls = 'today';
+    if(r.stage === 'interview'){ label = '今天面试'; shortLabel = '今天面试'; }
+    else { label = '今天跟进'; shortLabel = '今天跟进'; }
+  }else{
+    cls = diff <= 3 ? 'soon' : 'normal';
+    if(r.stage === 'interview'){ label = '面试倒计时 ' + diff + ' 天'; }
+    else { label = '还剩 ' + diff + ' 天'; }
+    shortLabel = label;
+  }
+  return {diff: diff, cls: cls, label: label, shortLabel: shortLabel};
+}
+function who(r){ return r.company + ' · ' + r.position; }
+function cmpNext(a, b){
+  if(a.nextDate < b.nextDate) return -1;
+  if(a.nextDate > b.nextDate) return 1;
+  var sa = stageIndex(a.stage), sb = stageIndex(b.stage);
+  if(sa !== sb) return sb - sa;
+  return a.company < b.company ? -1 : (a.company > b.company ? 1 : 0);
+}
+
+function summarize(){
+  var recs = ST.records;
+  var sc = {applied:0, test:0, interview:0, offer:0};
+  for(var i = 0; i < recs.length; i++){ sc[recs[i].stage]++; }
+  var total = recs.length;
+  var cumTest = sc.test + sc.interview + sc.offer;
+  var cumInterview = sc.interview + sc.offer;
+  var cumOffer = sc.offer;
+  function pct(a, b){ return b > 0 ? Math.round(a / b * 100) : 0; }
+  var rates = {
+    test: pct(cumTest, total),
+    interview: pct(cumInterview, cumTest),
+    offer: pct(cumOffer, cumInterview),
+    overall: pct(cumOffer, total)
+  };
+  var overdue = [], today = [], soon = [], upcoming = [], ivAll = [], ivs = [];
+  for(var j = 0; j < recs.length; j++){
+    var r = recs[j];
+    var ni = recNext(r);
+    if(r.stage === 'interview') ivAll.push(r);
+    if(ni.diff < 0) overdue.push(r);
+    else if(ni.diff === 0){
+      today.push(r);
+      if(r.stage === 'interview' && ni.diff <= 7) ivs.push(r);
+    }else {
+      upcoming.push(r);
+      if(ni.diff <= 3) soon.push(r);
+      if(r.stage === 'interview' && ni.diff <= 7) ivs.push(r);
+    }
+  }
+  overdue.sort(cmpNext);
+  today.sort(cmpNext);
+  upcoming.sort(cmpNext);
+  ivAll.sort(cmpNext);
+  ivs.sort(cmpNext);
+  var urgent = overdue.length + today.length;
+  var nextItem = overdue.length > 0 ? overdue[0] : (today.length > 0 ? today[0] : (upcoming.length > 0 ? upcoming[0] : null));
+  return {
+    total: total, sc: sc,
+    cum: {applied: total, test: cumTest, interview: cumInterview, offer: cumOffer},
+    rates: rates,
+    overdue: overdue, today: today, soon: soon, upcoming: upcoming,
+    urgent: urgent, nextItem: nextItem, ivAll: ivAll, ivs: ivs
+  };
+}
+function relayLabel(diff){
+  if(diff < 0) return '已过 ' + (-diff) + ' 天';
+  if(diff === 0) return '今天';
+  return '还剩 ' + diff + ' 天';
+}
+
+function renderHero(){
+  var s = summarize();
+  document.getElementById('heroBig').innerHTML = s.total + '<small>家投递</small>';
+  if(s.total === 0){
+    document.getElementById('heroSub').textContent = '还没有投递记录，先把第一条投递记进来';
+    document.getElementById('heroNote').textContent = '记录公司、岗位、渠道、薪资和下一步，漏斗转化率会自动算好';
+  }else{
+    document.getElementById('heroSub').textContent = '笔试 ' + s.cum.test + ' 家（转化 ' + s.rates.test + '%）· 面试 ' + s.cum.interview + ' 家（转化 ' + s.rates.interview + '%）· Offer ' + s.cum.offer + ' 家（转化 ' + s.rates.offer + '%）';
+    var noteTxt = s.urgent > 0 ? ('待跟进 ' + s.urgent + ' 家（逾期 ' + s.overdue.length + ' + 今天 ' + s.today.length + '）') : '目前没有逾期和今天的跟进事项';
+    noteTxt += ' · 整体 Offer 率 ' + s.rates.overall + '%';
+    if(s.ivAll.length > 0){
+      var iv = s.ivAll[0];
+      noteTxt += ' · 最近面试：' + iv.company + '（' + relayLabel(dateDiffDays(todayStr(), iv.nextDate)) + '）';
+    }
+    document.getElementById('heroNote').textContent = noteTxt;
+  }
+  // 珊瑚橙卡
+  var cLabel = document.getElementById('coralLabel'), cBig = document.getElementById('coralBig'), cSub = document.getElementById('coralSub'), cNote = document.getElementById('coralNote');
+  if(s.ivs.length > 0){
+    var iv2 = s.ivs[0];
+    var d2 = dateDiffDays(todayStr(), iv2.nextDate);
+    cLabel.textContent = '⏰ 最近一场面试';
+    cBig.innerHTML = d2 === 0 ? '今天<small>面试</small>' : (d2 + '<small>天后面试</small>');
+    cSub.textContent = who(iv2) + ' · ' + fmtMDW(iv2.nextDate);
+    cNote.textContent = '下一步：' + iv2.next + ' · 渠道：' + iv2.channel + (iv2.salary ? ' · 薪资：' + iv2.salary : '');
+  }else if(s.nextItem){
+    var n = s.nextItem;
+    var ni = recNext(n);
+    cLabel.textContent = '⏰ 最紧的下一步';
+    if(ni.diff < 0) cBig.innerHTML = '已逾期<small>' + (-ni.diff) + ' 天</small>';
+    else if(ni.diff === 0) cBig.innerHTML = '今天<small>要跟进</small>';
+    else cBig.innerHTML = ni.diff + '<small>天后跟进</small>';
+    cSub.textContent = who(n) + ' · ' + fmtMDW(n.nextDate);
+    cNote.textContent = '下一步：' + n.next + ' · 渠道：' + n.channel;
+  }else{
+    cLabel.textContent = '⏰ 最近一场面试';
+    cBig.innerHTML = '—';
+    cSub.textContent = s.total > 0 ? '暂无待跟进的下一步' : '添加投递后自动提醒下一步';
+    cNote.textContent = s.total > 0 ? '可以在投递卡片里补充下一步事项和日期' : '面试、笔试、跟进都会在这里倒计时';
+  }
+}
+
+function renderFunnel(){
+  var s = summarize();
+  var rows = [
+    {id:'applied', name:'已投递', count:s.cum.applied, rate:''},
+    {id:'test', name:'笔试', count:s.cum.test, rate:s.rates.test},
+    {id:'interview', name:'面试中', count:s.cum.interview, rate:s.rates.interview},
+    {id:'offer', name:'Offer', count:s.cum.offer, rate:s.rates.offer}
+  ];
+  var html = '';
+  for(var i = 0; i < rows.length; i++){
+    var r = rows[i];
+    var w = s.total > 0 ? Math.round(r.count / s.total * 100) : 0;
+    if(r.count > 0 && w < 4) w = 4;
+    var rateTxt = i === 0 ? '起点' : ('较上环节 <b>' + r.rate + '%</b>');
+    html += '<div class="frow" data-stage="' + r.id + '">';
+    html += '<div class="fname"><i class="fdot f-' + r.id + '"></i>' + r.name + '</div>';
+    html += '<div class="ftrack"><div class="ffill f-' + r.id + '" style="width:' + w + '%"></div></div>';
+    html += '<div class="fnum">' + r.count + ' <small>家</small></div>';
+    html += '<div class="frate">' + rateTxt + '</div>';
+    html += '</div>';
+  }
+  document.getElementById('funnel').innerHTML = html;
+  document.getElementById('fOverTxt').textContent = '整体 Offer 率（Offer ' + s.cum.offer + ' / 投递 ' + s.total + '）';
+  document.getElementById('fOverVal').textContent = s.rates.overall + '%';
+  // 渠道分布
+  var order = [], map = {};
+  for(var j = 0; j < ST.records.length; j++){
+    var c = ST.records[j].channel;
+    if(!map[c]){ map[c] = 0; order.push(c); }
+    map[c]++;
+  }
+  if(order.length === 0){
+    document.getElementById('channelChips').innerHTML = '<span class="chchip">渠道分布：暂无数据</span>';
+  }else{
+    order.sort(function(a, b){ return map[b] - map[a]; });
+    var ch = '';
+    for(var k = 0; k < order.length; k++){
+      ch += '<span class="chchip" data-ch="' + esc(order[k]) + '">' + esc(order[k]) + '<b>' + map[order[k]] + '</b></span>';
+    }
+    document.getElementById('channelChips').innerHTML = ch;
+  }
+}
+
+function renderKpis(){
+  var s = summarize();
+  document.getElementById('kTotal').textContent = s.total + ' 家';
+  document.getElementById('kTotalS').textContent = s.total > 0 ? ('已投递 ' + s.sc.applied + ' · 笔试 ' + s.sc.test + ' · 面试 ' + s.sc.interview + ' · Offer ' + s.sc.offer) : '还没有投递记录';
+  document.getElementById('kUrgent').textContent = s.urgent + ' 个';
+  document.getElementById('kUrgentS').textContent = s.urgent > 0 ? ('逾期 ' + s.overdue.length + ' 个 · 今天 ' + s.today.length + ' 个') : '没有逾期和今天到期的事项';
+  document.getElementById('kInterview').textContent = s.sc.interview + ' 家';
+  if(s.ivAll.length > 0){
+    var iv = s.ivAll[0];
+    document.getElementById('kInterviewS').textContent = '最近：' + iv.company + ' ' + relayLabel(dateDiffDays(todayStr(), iv.nextDate));
+  }else{
+    document.getElementById('kInterviewS').textContent = '暂无面试安排';
+  }
+  document.getElementById('kOffer').textContent = s.sc.offer + ' 个';
+  document.getElementById('kOfferS').textContent = '整体 Offer 率 ' + s.rates.overall + '%';
+}
+
+function renderAlerts(){
+  var s = summarize();
+  var html = '';
+  for(var i = 0; i < s.overdue.length; i++){
+    var r = s.overdue[i];
+    var ni = recNext(r);
+    html += '<div class="al al-bad" data-id="' + r.id + '"><i>⏰</i><div><b>' + esc(who(r)) + '</b>：下一步「' + esc(r.next) + '」已逾期 ' + (-ni.diff) + ' 天（原定 ' + fmtMD(r.nextDate) + '），今天抽空去跟进一下。</div></div>';
+  }
+  for(var j = 0; j < s.today.length; j++){
+    var t = s.today[j];
+    if(t.stage === 'interview'){
+      html += '<div class="al al-soon" data-id="' + t.id + '"><i>🎯</i><div><b>' + esc(who(t)) + '</b>：今天面试，下一步「' + esc(t.next) + '」，提前查好路线、带好简历，别迟到。</div></div>';
+    }else{
+      html += '<div class="al al-soon" data-id="' + t.id + '"><i>📌</i><div><b>' + esc(who(t)) + '</b>：今天要跟进「' + esc(t.next) + '」，记得今天之内处理。</div></div>';
+    }
+  }
+  for(var k = 0; k < s.ivs.length; k++){
+    var iv = s.ivs[k];
+    var d = dateDiffDays(todayStr(), iv.nextDate);
+    if(d <= 0) continue;
+    html += '<div class="al al-int" data-id="' + iv.id + '"><i>💼</i><div>面试倒计时：<b>' + esc(who(iv)) + '</b> 还剩 ' + d + ' 天（' + fmtMDW(iv.nextDate) + '），下一步「' + esc(iv.next) + '」。</div></div>';
+  }
+  var extra = '';
+  if(s.total === 0){
+    extra = '<div class="al al-info"><i>🧭</i><div>还没有投递记录。每投一家就记一条，面试和跟进日期到了这里会自动提醒。</div></div>';
+  }else if(s.overdue.length === 0 && s.today.length === 0 && s.ivs.length === 0 && s.upcoming.length > 0){
+    var u = s.upcoming[0];
+    var ud = dateDiffDays(todayStr(), u.nextDate);
+    extra = '<div class="al al-info" data-id="' + u.id + '"><i>🧭</i><div>当前没有逾期、今天到期或临近的面试。下一项跟进：<b>' + esc(who(u)) + '</b>「' + esc(u.next) + '」，' + fmtMDW(u.nextDate) + '，还剩 ' + ud + ' 天。</div></div>';
+  }
+  if(s.total > 0 && s.urgent === 0 && s.sc.offer > 0){
+    extra += '<div class="al al-ok"><i>🎉</i><div>已拿到 ' + s.sc.offer + ' 个 Offer，待跟进事项都安排好了，保持节奏继续冲。</div></div>';
+  }
+  document.getElementById('alertBox').innerHTML = html + extra;
+}
+
+function renderList(){
+  var s = summarize();
+  var tabs = [
+    ['all', '全部', s.total],
+    ['applied', '已投递', s.sc.applied],
+    ['test', '笔试', s.sc.test],
+    ['interview', '面试中', s.sc.interview],
+    ['offer', 'Offer', s.sc.offer]
+  ];
+  var th = '';
+  for(var i = 0; i < tabs.length; i++){
+    th += '<button type="button" class="ftab' + (FILTER === tabs[i][0] ? ' on' : '') + '" data-f="' + tabs[i][0] + '" onclick="setFilter(\'' + tabs[i][0] + '\')">' + tabs[i][1] + '<i>' + tabs[i][2] + '</i></button>';
+  }
+  document.getElementById('filterBar').innerHTML = th;
+
+  var el = document.getElementById('recList');
+  if(ST.records.length === 0){
+    el.innerHTML = '<div class="empty">还没有投递记录。把第一条投递填到上面表单里，或者点右上角「填充示例」先看看漏斗长什么样。</div>';
+    return;
+  }
+  var list = ST.records.slice().sort(cmpNext);
+  var shown = [];
+  for(var j = 0; j < list.length; j++){
+    if(FILTER === 'all' || list[j].stage === FILTER) shown.push(list[j]);
+  }
+  if(shown.length === 0){
+    var fo = stageObj(FILTER);
+    el.innerHTML = '<div class="empty">「' + (fo ? fo.name : FILTER) + '」阶段暂时没有投递记录。</div>';
+    return;
+  }
+  var html = '';
+  for(var k = 0; k < shown.length; k++){
+    var r = shown[k];
+    var ni = recNext(r);
+    var stName = stageObj(r.stage).name;
+    var nxt = nextStageName(r.stage);
+    var opts = '';
+    for(var m = 0; m < STAGES.length; m++){
+      opts += '<option value="' + STAGES[m].id + '"' + (STAGES[m].id === r.stage ? ' selected' : '') + '>' + STAGES[m].name + '</option>';
+    }
+    html += '<div class="rcard st-' + r.stage + '" data-id="' + r.id + '" data-stage="' + r.stage + '">';
+    html += '<div class="rmain">';
+    html += '<div class="rtop"><b class="rco">' + esc(r.company) + '</b><span class="rpos">' + esc(r.position) + '</span><span class="spill st-' + r.stage + '">' + stName + '</span></div>';
+    html += '<div class="rmeta"><span class="rchip">渠道：' + esc(r.channel) + '</span>' + (r.salary ? '<span class="rchip sal">薪资：' + esc(r.salary) + '</span>' : '') + '</div>';
+    html += '<div class="rnext"><i>下一步</i><span class="nx">' + esc(r.next) + '</span><span class="ndate">' + fmtMDW(r.nextDate) + '</span><span class="npill ' + ni.cls + '">' + esc(ni.label) + '</span></div>';
+    html += '</div>';
+    html += '<div class="racts">';
+    if(r.stage !== 'offer' && nxt){
+      html += '<button type="button" class="advbtn" id="adv_' + r.id + '" onclick="advance(\'' + r.id + '\')">推进到 ' + nxt + ' →</button>';
+    }else{
+      html += '<span class="doneflag">🎉 已拿 Offer</span>';
+    }
+    html += '<label class="slab">阶段 <select class="sstage" id="st_' + r.id + '" onchange="setStage(\'' + r.id + '\',this.value)">' + opts + '</select></label>';
+    html += '<button type="button" class="delbtn" id="del_' + r.id + '" onclick="delRecord(\'' + r.id + '\')">删除</button>';
+    html += '</div></div>';
+  }
+  el.innerHTML = html;
+}
+
+function buildExport(){
+  var s = summarize();
+  var L = [];
+  L.push('【校招投递进度工作台】');
+  L.push('导出时间：' + dateTimeStr());
+  L.push('投递总数：' + s.total + ' 家 · 待跟进 ' + s.urgent + ' 家（逾期 ' + s.overdue.length + ' + 今天 ' + s.today.length + '）');
+  L.push('');
+  L.push('【漏斗转化】');
+  L.push('已投递 ' + s.total + ' 家');
+  L.push('笔试 ' + s.cum.test + ' 家（转化 ' + s.rates.test + '%）');
+  L.push('面试中 ' + s.cum.interview + ' 家（转化 ' + s.rates.interview + '%）');
+  L.push('Offer ' + s.cum.offer + ' 家（转化 ' + s.rates.offer + '%）');
+  L.push('整体 Offer 率：' + s.rates.overall + '%');
+  L.push('');
+  L.push('【待跟进提醒】');
+  var any = false;
+  for(var i = 0; i < s.overdue.length; i++){
+    var o = s.overdue[i];
+    any = true;
+    L.push('- [已逾期 ' + (-recNext(o).diff) + ' 天] ' + o.company + ' · ' + o.position + '：' + o.next + '（原定 ' + fmtMD(o.nextDate) + '）');
+  }
+  for(var j = 0; j < s.today.length; j++){
+    var t = s.today[j];
+    any = true;
+    L.push('- [今天' + (t.stage === 'interview' ? '面试' : '跟进') + '] ' + t.company + ' · ' + t.position + '：' + t.next + '（' + fmtMD(t.nextDate) + '）');
+  }
+  for(var k = 0; k < s.ivs.length; k++){
+    var iv = s.ivs[k];
+    any = true;
+    L.push('- [面试倒计时 ' + dateDiffDays(todayStr(), iv.nextDate) + ' 天] ' + iv.company + ' · ' + iv.position + '：' + iv.next + '（' + fmtMD(iv.nextDate) + '）');
+  }
+  if(!any) L.push('（暂无紧急跟进事项）');
+  L.push('');
+  L.push('【投递明细（按下一步日期排序）】');
+  var list = ST.records.slice().sort(cmpNext);
+  if(list.length === 0){
+    L.push('（暂无投递记录）');
+  }else{
+    for(var m = 0; m < list.length; m++){
+      var r = list[m];
+      var ni = recNext(r);
+      var line = (m + 1) + '. ' + r.company + '｜' + r.position + '｜' + r.channel + '｜' + (r.salary || '薪资未填') + '｜' + stageObj(r.stage).name + '｜下一步：' + r.next + '（' + fmtMD(r.nextDate) + '，' + ni.label + '）';
+      L.push(line);
+    }
+  }
+  L.push('');
+  L.push('【渠道分布】');
+  var order = [], map = {};
+  for(var a = 0; a < ST.records.length; a++){
+    var c = ST.records[a].channel;
+    if(!map[c]){ map[c] = 0; order.push(c); }
+    map[c]++;
+  }
+  if(order.length === 0){
+    L.push('（暂无数据）');
+  }else{
+    order.sort(function(x, y){ return map[y] - map[x]; });
+    var parts = [];
+    for(var b = 0; b < order.length; b++){ parts.push(order[b] + ' ' + map[order[b]]); }
+    L.push(parts.join(' · '));
+  }
+  L.push('');
+  L.push('【提醒】');
+  L.push('- 校招节奏很快，面试邀请多在短信 / 邮箱 / 企业微信里，每天早晚各看一次');
+  L.push('- 拿到 Offer 后注意确认截止时间、三方协议和违约金条款');
+  return L.join('\n');
+}
+function renderExport(){
+  document.getElementById('exportBox').value = buildExport();
+}
+
+function renderAll(){
+  renderHero();
+  renderFunnel();
+  renderKpis();
+  renderAlerts();
+  renderList();
+  renderExport();
+}
+
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+function resetForm(){
+  document.getElementById('fCompany').value = '';
+  document.getElementById('fPos').value = '';
+  document.getElementById('fChannel').value = '官网';
+  document.getElementById('fSalary').value = '';
+  document.getElementById('fStage').value = 'applied';
+  document.getElementById('fNext').value = '';
+  document.getElementById('fNextDate').value = addDaysStr(todayStr(), 3);
+}
+
+function addRecord(){
+  var company = document.getElementById('fCompany').value.trim();
+  var position = document.getElementById('fPos').value.trim();
+  var channel = document.getElementById('fChannel').value;
+  var salary = document.getElementById('fSalary').value.trim();
+  var stage = document.getElementById('fStage').value;
+  var next = document.getElementById('fNext').value.trim();
+  var nd = document.getElementById('fNextDate').value;
+  if(!company){ toast('请填写公司名称'); return; }
+  if(!position){ toast('请填写岗位名称'); return; }
+  if(!parseDate(nd)){ toast('请选择有效的下一步日期'); return; }
+  if(CHANNELS.indexOf(channel) < 0) channel = '其他';
+  if(stageIndex(stage) < 0) stage = 'applied';
+  if(!next) next = '等待通知';
+  var rec = {
+    id: 'c' + ST.nextId,
+    company: company.slice(0, 40),
+    position: position.slice(0, 40),
+    channel: channel,
+    salary: salary.slice(0, 30),
+    stage: stage,
+    next: next.slice(0, 60),
+    nextDate: nd,
+    addedAt: Date.now()
+  };
+  ST.nextId++;
+  ST.records.push(rec);
+  saveState();
+  resetForm();
+  renderAll();
+  toast('已添加投递：' + rec.company + ' · ' + rec.position);
+}
+
+function advance(id){
+  var r = findRec(id);
+  if(!r) return;
+  var i = stageIndex(r.stage);
+  if(i < 0 || i >= STAGES.length - 1) return;
+  r.stage = STAGES[i + 1].id;
+  saveState();
+  renderAll();
+  if(r.stage === 'offer') toast('恭喜拿到 Offer 🎉：' + r.company);
+  else toast('已推进到「' + stageObj(r.stage).name + '」：' + r.company);
+}
+
+function setStage(id, val){
+  var r = findRec(id);
+  if(!r) return;
+  if(stageIndex(val) < 0) return;
+  if(r.stage === val) return;
+  r.stage = val;
+  saveState();
+  renderAll();
+  toast('已更新阶段：' + r.company + ' → ' + stageObj(val).name);
+}
+
+function delRecord(id){
+  var before = ST.records.length;
+  var out = [];
+  var removed = null;
+  for(var i = 0; i < ST.records.length; i++){
+    if(ST.records[i].id === id) removed = ST.records[i];
+    else out.push(ST.records[i]);
+  }
+  if(out.length === before) return;
+  ST.records = out;
+  saveState();
+  renderAll();
+  toast('已删除投递：' + (removed ? removed.company : ''));
+}
+
+function setFilter(f){
+  var ok = (f === 'all');
+  if(!ok && stageIndex(f) >= 0) ok = true;
+  if(!ok) return;
+  FILTER = f;
+  renderList();
+  var fo = stageObj(FILTER);
+  toast('已筛选：' + (fo ? fo.name : '全部'));
+}
+
+function demoRec(company, position, channel, salary, stage, next, dayOffset){
+  return {
+    id: '',
+    company: company, position: position, channel: channel, salary: salary,
+    stage: stage, next: next, nextDate: addDaysStr(todayStr(), dayOffset), addedAt: 0
+  };
+}
+function fillDemo(){
+  var t = todayStr();
+  var raw = [
+    demoRec('字节跳动', '产品运营', '内推', '15k×15', 'offer', '对比 Offer 与谈薪', 5),
+    demoRec('小红书', '社区运营', '官网', '14k×14', 'interview', '二面：准备作品集讲述', 2),
+    demoRec('携程', '内容运营', 'BOSS直聘', '12k×13', 'interview', '群面：提前 30 分钟到场', 0),
+    demoRec('米哈游', '游戏运营', '内推', '13k×14', 'test', '完成在线笔试', -2),
+    demoRec('得物', '商家运营', '牛客', '11k×13', 'applied', '等待笔试通知', 4),
+    demoRec('哔哩哔哩', '商业化运营', '校园宣讲', '13k×14', 'applied', '跟进内推状态', -1),
+    demoRec('拼多多', '类目运营', '官网', '16k×16', 'applied', '按 JD 重改简历再投', 3),
+    demoRec('网易', '用户运营', '实习僧', '12k×12', 'applied', '等待简历筛选', 7)
+  ];
+  var st = {nextId: 1, records: []};
+  for(var i = 0; i < raw.length; i++){
+    raw[i].id = 'c' + st.nextId;
+    st.nextId++;
+    st.records.push(raw[i]);
+  }
+  ST = st;
+  FILTER = 'all';
+  saveState();
+  renderAll();
+  toast('已填充示例数据');
+}
+
+function resetAll(){
+  ST = defaultState();
+  FILTER = 'all';
+  saveState();
+  resetForm();
+  renderAll();
+  toast('已恢复默认数据');
+}
+
+function copyText(text, okMsg, failMsg){
+  if(copySettled) return;
+  copySettled = false;
+  function done(ok){
+    if(copySettled) return;
+    copySettled = true;
+    toast(ok ? okMsg : failMsg);
+    setTimeout(function(){ copySettled = false; }, 400);
+  }
+  function fallback(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }catch(e){ done(false); }
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      var p = navigator.clipboard.writeText(text);
+      if(p && p.then){
+        p.then(function(){ done(true); }, function(){ fallback(); });
+        setTimeout(function(){ if(!copySettled) fallback(); }, 600);
+      }else{ fallback(); }
+    }else{ fallback(); }
+  }catch(e){ fallback(); }
+}
+
+function copyReport(){
+  copyText(buildExport(), '已复制投递明细', '复制失败，请手动全选复制');
+}
+
+function downloadReport(){
+  try{
+    var text = buildExport();
+    var blob = new Blob([text], {type: 'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '校招投递进度_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
+    toast('已开始下载投递明细');
+  }catch(e){
+    toast('下载失败，请点「复制明细」手动保存');
+  }
+}
+
+function init(){
+  ST = loadState();
+  saveState();
+  document.getElementById('fNextDate').value = addDaysStr(todayStr(), 3);
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
