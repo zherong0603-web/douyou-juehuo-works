@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>结构化面试评分台 · 六维打分自动排名 · 豆有绝活</title>
+<style>
+:root{--bg:#f1f5fb;--card:#ffffff;--line:#dbe4f0;--biz:#1f4e9c;--biz2:#4b7fd0;--biz3:#e6eefb;--ink:#17263c;--sub:#78899e;--ok:#1a8a5f;--ok2:#e2f5ec;--warn:#b98315;--warn2:#fbf2da;--red:#c9483f;--red2:#fbe6e3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--biz);padding-bottom:12px}
+.kick{color:var(--biz2);font-weight:800;letter-spacing:3px;font-size:12px}
+h1{margin:4px 0;font-size:30px;font-weight:800;color:var(--biz)}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:9px;padding:6px 12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button.p{background:var(--biz);border-color:var(--biz);color:#fff;font-weight:700}
+.layout{display:grid;grid-template-columns:360px 1fr;gap:14px;margin-top:14px}
+@media(max-width:940px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(31,78,156,.05)}
+.card h2{margin:0 0 10px;font-size:15px;color:var(--biz);display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--biz2)}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+.cand{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:9px;cursor:pointer;background:#fff;display:flex;gap:10px;align-items:center}
+.cand:hover{border-color:var(--biz2)}
+.cand.on{border-color:var(--biz);background:var(--biz3);box-shadow:0 0 0 2px rgba(31,78,156,.12)}
+.cand .avat{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--biz),var(--biz2));color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.cand .info{flex:1;min-width:0}
+.cand .nm{font-weight:800;font-size:15px}
+.cand .pos{font-size:12px;color:var(--sub)}
+.cand .sc{text-align:right;flex:none}
+.cand .sc b{font-size:21px;font-family:ui-monospace,Menlo,monospace;color:var(--biz)}
+.cand .sc .rk{font-size:11px;color:var(--sub)}
+.cand .sc .rk.top{color:#b8860b;font-weight:800}
+.rank-badge{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--biz);color:#fff;font-size:12px;text-align:center;line-height:20px;margin-right:4px}
+.dhead{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.dhead input{font:inherit;font-weight:800;font-size:18px;border:1px solid transparent;border-bottom:2px solid var(--line);background:transparent;padding:2px 4px;outline:none;color:var(--biz);width:150px}
+.dhead input:focus{border-bottom-color:var(--biz2)}
+.dhead .posin{font-size:13px;width:150px;font-weight:500;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.dhead .total{margin-left:auto;text-align:right}
+.dhead .total .v{font-size:34px;font-weight:800;font-family:ui-monospace,Menlo,monospace;color:var(--biz);line-height:1}
+.dhead .total .l{font-size:12px;color:var(--sub)}
+.dim{margin-bottom:11px}
+.dim .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:3px}
+.dim .top .l{font-weight:700}
+.dim .top .l small{font-weight:400;color:var(--sub);margin-left:5px}
+.dim .top .v{font-family:ui-monospace,Menlo,monospace;font-weight:800;color:var(--biz)}
+input[type=range]{width:100%;accent-color:var(--biz);height:22px}
+.tags{display:flex;gap:6px;font-size:11px;color:var(--sub);justify-content:space-between;margin-top:-2px}
+.advice{border-radius:10px;padding:8px 11px;font-size:13px;margin-top:6px}
+.advice.y{background:var(--ok2);color:#155f42;border:1px solid #b9e3d0}
+.advice.d{background:var(--warn2);color:#755610;border:1px solid #eeddb3}
+.advice.n{background:var(--red2);color:#8c2b24;border:1px solid #f2c1bb}
+textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:13px;line-height:1.7;background:#fbfdff;outline:none;color:var(--ink);resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 5px;border-bottom:1px dashed var(--line);text-align:left}
+th{color:var(--sub);font-size:11.5px;font-weight:600}
+td.num,th.num{text-align:right;font-family:ui-monospace,Menlo,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:700}
+.pill.y{background:var(--ok2);color:var(--ok)}
+.pill.d{background:var(--warn2);color:var(--warn)}
+.pill.n{background:var(--red2);color:var(--red)}
+.bars{display:flex;gap:4px;align-items:flex-end;height:46px;margin-top:4px}
+.bars i{flex:1;background:linear-gradient(180deg,var(--biz2),var(--biz));border-radius:3px 3px 0 0;min-height:2px}
+.hint{font-size:12px;color:var(--sub);line-height:1.7}
+footer{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--biz);color:#fff;padding:8px 16px;border-radius:9px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kick">INTERVIEW SCORECARD · 豆有绝活</div>
+      <h1>结构化面试评分台</h1>
+      <p>五个候选人、六个维度，面完当场拉滑杆，加权总分和排名自动出来，评语一键生成——少拍脑袋。</p>
+    </div>
+    <div class="tools">
+      <button class="p" id="btnDemo">填充示例数据</button>
+      <button id="btnAdd">＋ 添加候选人</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>候选人 <small id="candCount"></small></h2>
+        <div id="candList"></div>
+      </div>
+      <div class="card">
+        <h2>总排名 <small>按加权总分</small></h2>
+        <table>
+          <thead><tr><th>#</th><th>候选人</th><th class="num">总分</th><th>建议</th></tr></thead>
+          <tbody id="rankBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="detail"></div>
+      <div class="card">
+        <h2>评分维度与权重 <small>10 分制</small></h2>
+        <div class="hint" id="weightsHint"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本页由 豆包工作 制作 · 豆有绝活投稿作品</span>
+    <span>评分与评语只保存在本机浏览器，建议结合面试记录使用</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY="interview_score_v1";
+var DIMS=[
+ {k:"pro",n:"专业能力",w:25,tip:"岗位硬技能、经验匹配度"},
+ {k:"logic",n:"逻辑思维",w:20,tip:"拆解问题、表达有条理"},
+ {k:"comm",n:"沟通表达",w:15,tip:"听得懂、说得清、有回应"},
+ {k:"learn",n:"学习潜力",w:15,tip:"成长速度、复盘能力"},
+ {k:"fit",n:"文化匹配",w:15,tip:"价值观、协作方式"},
+ {k:"stable",n:"稳定性",w:10,tip:"求职动机、到岗意愿"}
+];
+function blank(){return {cur:0,cands:[{name:"候选人1",pos:"",scores:{pro:6,logic:6,comm:6,learn:6,fit:6,stable:6},note:""}]};}
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&r.cands)return r;}catch(e){}return blank();}
+var S=load();
+if(!S.cands.length)S=blank();
+if(S.cur==null||S.cur>=S.cands.length)S.cur=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("show");},1500);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function total(c){var t=0;DIMS.forEach(function(d){t+=(+c.scores[d.k]||0)*d.w;});return Math.round(t/10*10)/10;}
+function verdict(t){if(t>=7.5)return {k:"y",txt:"建议录用"};if(t>=6)return {k:"d",txt:"待定再看"};return {k:"n",txt:"不建议"};}
+
+function ranked(){
+  return S.cands.map(function(c,i){return {c:c,i:i,t:total(c)};}).sort(function(a,b){return b.t-a.t;});
+}
+function renderList(){
+  var box=document.getElementById("candList");box.innerHTML="";
+  var rk=ranked();var rankMap={};rk.forEach(function(x,i){rankMap[x.i]=i+1;});
+  S.cands.forEach(function(c,i){
+    var t=total(c),v=verdict(t);
+    var d=document.createElement("div");d.className="cand"+(i===S.cur?" on":"");
+    var r=rankMap[i];
+    d.innerHTML='<div class="avat">'+esc((c.name||"?").slice(0,1))+'</div>'+
+      '<div class="info"><div class="nm">'+esc(c.name||"未命名")+'</div><div class="pos">'+esc(c.pos||"未填岗位")+' · '+v.txt+'</div></div>'+
+      '<div class="sc"><b style="color:'+(v.k==="y"?"var(--ok)":v.k==="d"?"var(--warn)":"var(--red)")+'">'+t.toFixed(1)+'</b><div class="rk'+(r===1?" top":"")+'">'+(r===1?"★ 第 1 名":"第 "+r+" 名")+'</div></div>';
+    d.addEventListener("click",function(){S.cur=i;save();renderAll();});
+    box.appendChild(d);
+  });
+  document.getElementById("candCount").textContent=S.cands.length+" 人";
+
+  var rb=document.getElementById("rankBody");
+  rb.innerHTML=rk.map(function(x,i){
+    var v=verdict(x.t);
+    return '<tr><td>'+(i===0?'<span class="rank-badge">1</span>':(i+1))+'</td><td style="font-weight:700">'+esc(x.c.name||"未命名")+' <span style="color:var(--sub);font-weight:400;font-size:12px">'+esc(x.c.pos||"")+'</span></td><td class="num"><b style="font-size:15px">'+x.t.toFixed(1)+'</b></td><td><span class="pill '+v.k+'">'+v.txt+'</span></td></tr>';
+  }).join("")||'<tr><td colspan="4" class="hint">还没有候选人</td></tr>';
+}
+function buildComment(c){
+  var rk=ranked();var rank=0;rk.forEach(function(x,i){if(x.c===c)rank=i+1;});
+  var t=total(c);
+  var arr=DIMS.map(function(d){return {n:d.n,v:+c.scores[d.k]||0};});
+  var sorted=arr.slice().sort(function(a,b){return b.v-a.v;});
+  var hi=sorted[0],lo=sorted[sorted.length-1];
+  var v=verdict(t);
+  var lines=[];
+  lines.push("【面试评价 · "+(c.name||"候选人")+(c.pos?"（"+c.pos+"）":"")+"】");
+  lines.push("加权总分 "+t.toFixed(1)+"/10，当前排名第 "+rank+" / "+S.cands.length+"，结论："+v.txt+"。");
+  lines.push("优势："+hi.n+"（"+hi.v+" 分）表现最突出"+ (sorted[1].v>=7.5?", "+sorted[1].n+"（"+sorted[1].v+" 分）也不错":"")+"。");
+  if(lo.v<6) lines.push("短板："+lo.n+"（"+lo.v+" 分）偏弱"+(arr.length>1?("，其次是 "+sorted[sorted.length-2].n+"（"+sorted[sorted.length-2].v+" 分）"):"")+"，需在复试中重点确认。");
+  else lines.push("各维度较均衡，没有明显短板（最低 "+lo.n+" "+lo.v+" 分）。");
+  if(v.k==="y") lines.push("建议：进入下一轮 / 发 offer，复试可重点确认到岗时间与薪资预期。");
+  else if(v.k==="d") lines.push("建议：待定，安排复试或对比其他候选人后再决定。");
+  else lines.push("建议：本轮不建议推进，可放入人才库。");
+  return lines.join("\n");
+}
+function renderDetail(){
+  var c=S.cands[S.cur];var box=document.getElementById("detail");
+  if(!c){box.innerHTML='<div class="hint">左边点「添加候选人」开始评分。</div>';return;}
+  var t=total(c),v=verdict(t);
+  var h='<div class="dhead"><input id="dName" value="'+esc(c.name)+'" placeholder="候选人姓名"><input id="dPos" class="posin" value="'+esc(c.pos||"")+'" placeholder="应聘岗位">'+
+    '<div class="total"><div class="v" id="dTotal" style="color:'+(v.k==="y"?"var(--ok)":v.k==="d"?"var(--warn)":"var(--red)")+'">'+t.toFixed(1)+'</div><div class="l" id="dVerdict">'+v.txt+' · 加权总分 / 10</div></div>'+
+    '<button id="btnDel" style="color:var(--red);border-color:#f2c5be">删除</button></div>';
+  DIMS.forEach(function(d){
+    var val=+c.scores[d.k]||0;
+    h+='<div class="dim"><div class="top"><span class="l">'+d.n+' <small>权重 '+d.w+'% · '+d.tip+'</small></span><span class="v" id="dv_'+d.k+'">'+val.toFixed(1)+'</span></div>'+
+       '<input type="range" min="0" max="10" step="0.5" data-dim="'+d.k+'" value="'+val+'">'+
+       '<div class="tags"><span>0 完全不符</span><span>5 及格</span><span>7.5 推荐</span><span>10 超预期</span></div></div>';
+  });
+  h+='<div class="advice '+v.k+'" id="dAdvice"></div>';
+  h+='<h2 style="margin:12px 0 8px;font-size:15px;color:var(--biz)">评语 <small style="font-weight:400;color:var(--sub)">可一键生成后手动修改</small></h2>'+
+     '<textarea id="dNote" placeholder="在这里写面试评语，或点下方按钮自动生成">'+esc(c.note||"")+'</textarea>'+
+     '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="p" id="btnGen">一键生成评语</button><button id="btnCopy">复制评语</button></div>';
+  box.innerHTML=h;
+
+  document.getElementById("dName").addEventListener("input",function(){c.name=this.value;save();renderList();});
+  document.getElementById("dPos").addEventListener("input",function(){c.pos=this.value;save();renderList();});
+  document.getElementById("btnDel").addEventListener("click",function(){
+    if(S.cands.length<=1){toast("至少留一位候选人");return;}
+    S.cands.splice(S.cur,1);S.cur=0;save();renderAll();toast("已删除");
+  });
+  box.querySelectorAll('input[type=range]').forEach(function(r){
+    r.addEventListener("input",function(){
+      var k=this.getAttribute("data-dim");c.scores[k]=+this.value;
+      document.getElementById("dv_"+k).textContent=(+this.value).toFixed(1);
+      var tt=total(c),vv=verdict(tt);
+      var dt=document.getElementById("dTotal");dt.textContent=tt.toFixed(1);
+      dt.style.color=vv.k==="y"?"var(--ok)":vv.k==="d"?"var(--warn)":"var(--red)";
+      document.getElementById("dVerdict").textContent=vv.txt+" · 加权总分 / 10";
+      var ad=document.getElementById("dAdvice");ad.className="advice "+vv.k;drawAdvice(ad,c,tt,vv);
+      save();renderList();
+    });
+  });
+  document.getElementById("dNote").addEventListener("input",function(){c.note=this.value;save();});
+  document.getElementById("btnGen").addEventListener("click",function(){
+    c.note=buildComment(c);document.getElementById("dNote").value=c.note;save();toast("评语已生成，可继续修改");
+  });
+  document.getElementById("btnCopy").addEventListener("click",function(){
+    var txt=document.getElementById("dNote").value;
+    function fb(){try{document.getElementById("dNote").select();document.execCommand("copy");toast("已复制评语");}catch(e){toast("复制失败");}}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("已复制评语");},fb);}else fb();
+  });
+  drawAdvice(document.getElementById("dAdvice"),c,t,v);
+}
+function drawAdvice(el,c,t,v){
+  var arr=DIMS.map(function(d){return {n:d.n,v:+c.scores[d.k]||0};}).sort(function(a,b){return b.v-a.v;});
+  el.innerHTML='<b>'+v.txt+'</b>（'+t.toFixed(1)+' 分）· 最强：'+arr[0].n+' '+arr[0].v.toFixed(1)+' · 最弱：'+arr[arr.length-1].n+' '+arr[arr.length-1].v.toFixed(1)+(arr[arr.length-1].v<6?'（建议复试重点确认）':'');
+}
+function renderAll(){renderList();renderDetail();}
+document.getElementById("btnAdd").addEventListener("click",function(){
+  S.cands.push({name:"候选人"+(S.cands.length+1),pos:"",scores:{pro:6,logic:6,comm:6,learn:6,fit:6,stable:6},note:""});
+  S.cur=S.cands.length-1;save();renderAll();toast("已添加候选人，改一下名字");
+});
+document.getElementById("btnDemo").addEventListener("click",function(){
+  S.cands=[
+    {name:"张冕",pos:"增长运营",scores:{pro:8,logic:8.5,comm:7.5,learn:8,fit:8,stable:7},note:""},
+    {name:"李秋怡",pos:"增长运营",scores:{pro:7,logic:7,comm:8.5,learn:8,fit:8.5,stable:8},note:""},
+    {name:"王乘",pos:"增长运营",scores:{pro:6,logic:6,comm:6.5,learn:6.5,fit:6,stable:6},note:""},
+    {name:"陈见山",pos:"增长运营",scores:{pro:9,logic:8,comm:7,learn:7,fit:7,stable:5.5},note:""},
+    {name:"周宁",pos:"增长运营",scores:{pro:7.5,logic:7,comm:7,learn:7.5,fit:7.5,stable:7.5},note:""}
+  ];
+  S.cur=0;save();renderAll();toast("已填入 5 位候选人示例评分");
+});
+document.getElementById("weightsHint").innerHTML=DIMS.map(function(d){return '<span style="display:inline-block;margin-right:14px"><b style="color:var(--biz)">'+d.n+' '+d.w+'%</b> · '+d.tip+'</span>';}).join("")+
+  '<br>总分 = 各维度得分 × 权重之和（满分 10 分）；≥7.5 建议录用，6–7.5 待定，<6 不建议。';
+renderAll();
+})();
+</script>
+</body></html>
