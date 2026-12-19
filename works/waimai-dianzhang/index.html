@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>差评回复台 · 用豆包工作搭的外卖小店差评回复工作台</title>
+<style>
+  :root{
+    --orange:#ff7a1a;
+    --orange-deep:#e2540a;
+    --orange-soft:#ffe9d6;
+    --orange-mist:#fff6ee;
+    --ink:#2f241c;
+    --ink-2:#6b5a4d;
+    --ink-3:#a18f80;
+    --line:#f0d9c4;
+    --card:#ffffff;
+    --ok:#1f9d63;
+    --warn:#d9480f;
+    --blue:#3b6fd4;
+    --shadow:0 6px 20px rgba(190,110,40,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 8% 4%, rgba(255,170,90,.22), transparent 34%),
+      radial-gradient(circle at 94% 12%, rgba(255,210,150,.35), transparent 30%),
+      linear-gradient(180deg,#fff9f2 0%,#fff3e4 100%);
+    min-height:100vh;
+    line-height:1.6;
+    padding-bottom:60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 18px 0;}
+
+  /* ---------- Header ---------- */
+  .hero{
+    background:linear-gradient(120deg,#ff8a33 0%,#ff6b1a 55%,#f2520a 100%);
+    color:#fff;border-radius:26px;padding:26px 28px 24px;position:relative;overflow:hidden;
+    box-shadow:0 14px 34px rgba(230,100,20,.28);
+  }
+  .hero:before{
+    content:"";position:absolute;right:-60px;top:-70px;width:260px;height:260px;border-radius:50%;
+    background:rgba(255,255,255,.12);
+  }
+  .hero:after{
+    content:"";position:absolute;right:120px;bottom:-90px;width:180px;height:180px;border-radius:50%;
+    background:rgba(255,255,255,.08);
+  }
+  .hero-top{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px;justify-content:space-between;position:relative;z-index:2;}
+  .brand{display:flex;gap:14px;align-items:center;}
+  .brand-icon{
+    width:58px;height:58px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:30px;box-shadow:0 6px 14px rgba(160,60,0,.25);flex:none;
+  }
+  .hero h1{font-size:26px;letter-spacing:.5px;line-height:1.25;}
+  .hero .sub{font-size:13.5px;opacity:.95;margin-top:4px;}
+  .hero-tag{
+    display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);
+    padding:2px 10px;border-radius:999px;font-size:12px;margin-right:6px;margin-top:6px;
+  }
+  .demo-btn{
+    background:#fff;color:var(--orange-deep);border:none;border-radius:14px;padding:12px 18px;
+    font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(140,50,0,.25);
+    display:inline-flex;align-items:center;gap:8px;transition:transform .12s ease;white-space:nowrap;
+  }
+  .demo-btn:hover{transform:translateY(-1px);}
+  .demo-btn:active{transform:translateY(1px);}
+
+  .hero-strip{
+    position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;
+  }
+  .strip-item{
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:12px;
+    padding:8px 12px;font-size:12.5px;display:flex;align-items:center;gap:6px;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:18px;}
+  @media (max-width:920px){.layout{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--card);border-radius:20px;padding:20px 20px 18px;border:1px solid var(--line);
+    box-shadow:var(--shadow);margin-bottom:18px;
+  }
+  .card-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .step-no{
+    width:28px;height:28px;border-radius:9px;background:var(--orange);color:#fff;font-weight:800;
+    display:flex;align-items:center;justify-content:center;font-size:14px;flex:none;
+  }
+  .card-head h2{font-size:17px;letter-spacing:.3px;}
+  .card-head .hint{margin-left:auto;font-size:12px;color:var(--ink-3);}
+
+  /* ---------- Type chips ---------- */
+  .type-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+  .type-chip{
+    border:1.5px solid var(--line);background:var(--orange-mist);border-radius:14px;padding:10px 10px 9px;
+    cursor:pointer;text-align:left;transition:all .12s ease;font-family:inherit;color:var(--ink);
+    display:flex;flex-direction:column;gap:3px;
+  }
+  .type-chip:hover{border-color:#ffb377;background:#fff;}
+  .type-chip.active{
+    background:linear-gradient(135deg,#ff8a33,#ff6b1a);border-color:#ff6b1a;color:#fff;
+    box-shadow:0 8px 16px rgba(240,100,20,.28);
+  }
+  .type-chip .t-top{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;}
+  .type-chip .t-emoji{font-size:16px;}
+  .type-chip .t-desc{font-size:11.5px;color:var(--ink-2);line-height:1.4;}
+  .type-chip.active .t-desc{color:rgba(255,255,255,.92);}
+  .type-chip .t-em{
+    font-size:11px;display:inline-block;padding:0 6px;border-radius:6px;margin-left:auto;
+    background:#fff0e0;color:var(--orange-deep);font-weight:600;
+  }
+  .type-chip.active .t-em{background:rgba(255,255,255,.24);color:#fff;}
+
+  /* ---------- Tone tabs ---------- */
+  .tone-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .tone-tab{
+    border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font-size:13px;
+    cursor:pointer;font-family:inherit;color:var(--ink-2);font-weight:600;transition:all .12s ease;
+  }
+  .tone-tab:hover{border-color:#ffb377;}
+  .tone-tab.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .tone-note{font-size:12.5px;color:var(--ink-2);margin-bottom:10px;background:var(--orange-mist);border-radius:10px;padding:7px 12px;border:1px dashed var(--line);}
+
+  /* ---------- Inputs ---------- */
+  .field-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+  @media (max-width:600px){.field-grid{grid-template-columns:repeat(2,1fr);}}
+  .field{display:flex;flex-direction:column;gap:4px;}
+  .field label{font-size:12px;color:var(--ink-2);font-weight:600;}
+  .field input{
+    border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;font-family:inherit;
+    background:#fffdfb;color:var(--ink);outline:none;transition:border-color .12s;
+  }
+  .field input:focus{border-color:var(--orange);}
+
+  /* ---------- Chat bubble ---------- */
+  .chat-area{
+    background:linear-gradient(180deg,#fff3e6,#ffeedd);border-radius:18px;padding:16px 14px;margin-bottom:12px;
+    border:1px solid #ffe1c6;
+  }
+  .bubble-row{display:flex;gap:10px;margin-bottom:12px;align-items:flex-end;}
+  .bubble-row.me{flex-direction:row-reverse;}
+  .avatar{
+    width:36px;height:36px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;
+    font-size:19px;background:#fff;box-shadow:0 3px 8px rgba(180,110,50,.15);
+  }
+  .bubble-row.me .avatar{background:#ffe0c2;}
+  .bubble{
+    max-width:82%;padding:10px 13px;border-radius:16px;font-size:13.5px;line-height:1.65;position:relative;
+    background:#fff;box-shadow:0 4px 10px rgba(180,110,50,.10);word-break:break-word;
+  }
+  .bubble-row.me .bubble{background:#ffd9b8;border-bottom-right-radius:4px;}
+  .bubble-row.notMe .bubble{border-bottom-left-radius:4px;}
+  .bubble .who{display:block;font-size:11px;color:var(--ink-3);margin-bottom:2px;}
+  .bubble mark{background:#ffe08a;border-radius:4px;padding:0 3px;}
+
+  textarea#replyBox{
+    width:100%;border:1.5px solid #ffc99b;border-radius:14px;padding:12px 13px;font-size:13.5px;line-height:1.7;
+    font-family:inherit;resize:vertical;min-height:132px;outline:none;background:#fff;color:var(--ink);
+  }
+  textarea#replyBox:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,122,26,.12);}
+  .reply-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;}
+  .meta-pill{font-size:12px;border-radius:999px;padding:3px 10px;background:#fff3e6;color:var(--orange-deep);border:1px solid #ffd7b3;font-weight:600;}
+  .risk-box{margin-top:8px;display:flex;flex-direction:column;gap:5px;}
+  .risk-ok{font-size:12.5px;color:var(--ok);font-weight:600;}
+  .risk-warn{font-size:12.5px;color:var(--warn);font-weight:600;background:#fff0e8;border:1px dashed #ffbb99;border-radius:10px;padding:6px 10px;}
+
+  .btn{
+    border:none;border-radius:12px;padding:10px 16px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;
+    transition:transform .1s ease, opacity .15s;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:linear-gradient(135deg,#ff8a33,#ff6b1a);color:#fff;box-shadow:0 6px 14px rgba(240,100,20,.28);}
+  .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink-2);}
+  .btn-ghost:hover{border-color:#ffb377;color:var(--orange-deep);}
+  .btn-dark{background:var(--ink);color:#fff;}
+  .btn-sm{padding:5px 10px;font-size:12px;border-radius:9px;}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+
+  /* ---------- Compensation ---------- */
+  .comp-opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+  .comp-opt{
+    border:1.5px dashed #ffbf8f;background:#fffaf4;border-radius:12px;padding:7px 12px;font-size:12.5px;cursor:pointer;
+    font-family:inherit;color:var(--ink);text-align:left;transition:all .12s;
+  }
+  .comp-opt:hover{background:#fff0e0;}
+  .comp-opt.active{background:#ffe4cc;border-style:solid;border-color:var(--orange);font-weight:700;}
+  .comp-opt small{display:block;color:var(--ink-3);font-size:11px;font-weight:400;}
+  .comp-box{
+    background:#fff8f0;border:1px solid #ffd9b8;border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.65;
+  }
+  .comp-box .lbl{font-size:11.5px;color:var(--orange-deep);font-weight:700;margin-bottom:3px;}
+
+  /* ---------- Don'ts ---------- */
+  .dont-list{display:flex;flex-direction:column;gap:9px;}
+  .dont-item{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;}
+  .dont-bad{background:#fff1ef;border:1px solid #ffc9c0;border-radius:10px;padding:7px 10px;color:#b02a1a;}
+  .dont-good{background:#eefaf3;border:1px solid #b9e6cd;border-radius:10px;padding:7px 10px;color:#147a4a;}
+  .dont-bad b,.dont-good b{display:block;font-size:11px;opacity:.8;margin-bottom:1px;}
+
+  /* ---------- Records ---------- */
+  .rec-form{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px;}
+  @media (max-width:600px){.rec-form{grid-template-columns:repeat(2,1fr);}}
+  .rec-form .field input,.rec-form .field select{
+    border:1.5px solid var(--line);border-radius:10px;padding:8px 9px;font-size:13px;font-family:inherit;background:#fffdfb;color:var(--ink);outline:none;width:100%;
+  }
+  .rec-form .field select:focus{border-color:var(--orange);}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+  @media (max-width:600px){.kpi-row{grid-template-columns:repeat(2,1fr);}}
+  .kpi{
+    background:linear-gradient(180deg,#fff8f1,#fff1e3);border:1px solid #ffe0c4;border-radius:14px;padding:10px 12px;
+  }
+  .kpi .k-lbl{font-size:11.5px;color:var(--ink-2);}
+  .kpi .k-val{font-size:20px;font-weight:800;color:var(--orange-deep);line-height:1.3;}
+  .kpi .k-sub{font-size:11px;color:var(--ink-3);}
+
+  .type-bars{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
+  .tbar-row{display:grid;grid-template-columns:112px 1fr 34px;align-items:center;gap:8px;font-size:12px;}
+  .tbar-track{height:12px;background:#fff1e3;border-radius:999px;overflow:hidden;border:1px solid #ffe0c4;}
+  .tbar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb066,#ff6b1a);}
+  .tbar-num{text-align:right;font-weight:700;color:var(--ink-2);}
+
+  .rec-list{display:flex;flex-direction:column;gap:8px;}
+  .rec-item{
+    border:1px solid var(--line);border-radius:13px;padding:9px 11px;background:#fffdfa;font-size:12.5px;
+    display:flex;gap:10px;align-items:flex-start;
+  }
+  .rec-item.done{background:#f5fbf7;border-color:#c8ead8;}
+  .rec-emoji{font-size:18px;flex:none;margin-top:1px;}
+  .rec-main{flex:1;min-width:0;}
+  .rec-title{font-weight:700;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .rec-badge{font-size:10.5px;padding:1px 7px;border-radius:999px;background:#ffe9d6;color:var(--orange-deep);font-weight:700;}
+  .rec-item.done .rec-badge{background:#d9f2e4;color:#147a4a;}
+  .rec-meta{color:var(--ink-2);font-size:11.5px;margin-top:2px;word-break:break-word;}
+  .rec-actions{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;}
+  .empty{color:var(--ink-3);font-size:12.5px;text-align:center;padding:14px 0;}
+
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);opacity:0;
+    background:rgba(47,36,28,.94);color:#fff;padding:10px 20px;border-radius:999px;font-size:13.5px;
+    transition:all .22s ease;pointer-events:none;z-index:99;box-shadow:0 8px 22px rgba(0,0,0,.25);
+    max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  footer{
+    text-align:center;font-size:12.5px;color:var(--ink-3);margin-top:26px;padding:18px 10px 8px;
+    border-top:1px dashed var(--line);
+  }
+  footer b{color:var(--orange-deep);}
+  .sec-title{font-size:13px;font-weight:800;color:var(--ink-2);margin:2px 0 8px;letter-spacing:.4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-top">
+      <div class="brand">
+        <div class="brand-icon">🍱</div>
+        <div>
+          <h1>差评回复台</h1>
+          <div class="sub">外卖小店老板的差评应对工作台 · 由 <b>豆包工作</b> 搭给你</div>
+          <div>
+            <span class="hero-tag">按类型选模板</span>
+            <span class="hero-tag">改两句立刻发</span>
+            <span class="hero-tag">补偿有分寸</span>
+            <span class="hero-tag">复盘留底</span>
+          </div>
+        </div>
+      </div>
+      <button class="demo-btn" id="btnDemo">✨ 填充示例数据</button>
+    </div>
+    <div class="hero-strip">
+      <div class="strip-item">🔥 差评不是洪水猛兽，回得好能变回头客</div>
+      <div class="strip-item">⏱ 黄金回复时间：30 分钟内</div>
+      <div class="strip-item">💾 数据自动保存在本机浏览器</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- LEFT COLUMN -->
+    <div class="col-left">
+
+      <!-- 1. 类型 -->
+      <div class="card" id="sec-type">
+        <div class="card-head">
+          <div class="step-no">1</div>
+          <h2>这位顾客给的是哪类差评？</h2>
+          <span class="hint" id="typeCountHint">共 8 类</span>
+        </div>
+        <div class="type-grid" id="typeGrid"></div>
+      </div>
+
+      <!-- 2. 回复 -->
+      <div class="card" id="sec-reply">
+        <div class="card-head">
+          <div class="step-no">2</div>
+          <h2>选个语气，改两句就能发</h2>
+          <span class="hint" id="toneHint">稳妥诚恳最不容易翻车</span>
+        </div>
+        <div class="tone-tabs" id="toneTabs"></div>
+        <div class="tone-note" id="toneNote"></div>
+
+        <div class="field-grid">
+          <div class="field"><label>顾客称呼</label><input id="inCall" value="亲" maxlength="10"></div>
+          <div class="field"><label>店名</label><input id="inShop" value="小满·家常小炒" maxlength="20"></div>
+          <div class="field"><label>涉事菜品 / 商品</label><input id="inDish" value="招牌黄焖鸡" maxlength="20"></div>
+          <div class="field"><label>漏送 / 错送的品项</label><input id="inMiss" value="冰镇酸梅汤" maxlength="20"></div>
+          <div class="field"><label>顾客等待时长（分钟）</label><input id="inWait" value="45" maxlength="4" inputmode="numeric"></div>
+          <div class="field"><label>补偿方案（可点下方向导）</label><input id="inComp" value="下次下单送一份招牌小菜" maxlength="40"></div>
+        </div>
+
+        <div class="chat-area">
+          <div class="bubble-row me">
+            <div class="avatar">🙍</div>
+            <div class="bubble"><span class="who">顾客的评价（参考）</span><span id="reviewBubble"></span></div>
+          </div>
+          <div class="bubble-row notMe">
+            <div class="avatar">🍱</div>
+            <div class="bubble"><span class="who">你的回复（发给顾客之前先改顺口）</span><span id="replyPreview"></span></div>
+          </div>
+        </div>
+
+        <textarea id="replyBox" rows="5" spellcheck="false"></textarea>
+        <div class="reply-meta">
+          <span class="meta-pill" id="pillLen">字数 --</span>
+          <span class="meta-pill" id="pillSteps">3 步回应</span>
+          <span class="meta-pill" id="pillDl">建议处理时限 --</span>
+        </div>
+        <div class="risk-box" id="riskBox"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnCopy">📋 复制回复，去后台粘贴</button>
+          <button class="btn btn-ghost" id="btnReset">↺ 恢复模板原文</button>
+          <button class="btn btn-dark" id="btnGoRecord">📝 回完去登记复盘</button>
+        </div>
+      </div>
+
+      <!-- 4. 补偿 -->
+      <div class="card" id="sec-comp">
+        <div class="card-head">
+          <div class="step-no">3</div>
+          <h2>补偿怎么给，既不亏本也不小气</h2>
+          <span class="hint">点一下自动带进上面的补偿输入框</span>
+        </div>
+        <div class="comp-opts" id="compOpts"></div>
+        <div class="comp-box">
+          <div class="lbl">补偿话术（已自动拼进回复里）</div>
+          <div id="compText"></div>
+        </div>
+        <div class="sec-title" style="margin-top:14px;">⚠️ 这些话千万别写进回复里</div>
+        <div class="dont-list" id="dontList"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col-right">
+
+      <!-- 5. 复盘 -->
+      <div class="card" id="sec-record">
+        <div class="card-head">
+          <div class="step-no">4</div>
+          <h2>复盘登记 · 同样的事别再发生</h2>
+          <span class="hint">本机保存</span>
+        </div>
+
+        <div class="rec-form">
+          <div class="field"><label>日期</label><input type="date" id="recDate"></div>
+          <div class="field"><label>订单号（后 4 位即可）</label><input id="recOrder" placeholder="如 8821" maxlength="12"></div>
+          <div class="field"><label>损失 / 补偿金额（元）</label><input id="recCost" placeholder="如 12" inputmode="decimal" maxlength="7"></div>
+          <div class="field"><label>原因归类</label><select id="recType"></select></div>
+          <div class="field" style="grid-column:1/-1;"><label>改进动作（一句话，下次怎么避免）</label><input id="recAction" placeholder="如：晚高峰先给骑手发预估出餐时间" maxlength="60"></div>
+        </div>
+        <div class="btn-row" style="margin-top:0;margin-bottom:14px;">
+          <button class="btn btn-primary" id="btnAddRec">＋ 登记这条差评</button>
+          <button class="btn btn-ghost" id="btnClearRec">清空全部登记</button>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi"><div class="k-lbl">累计登记</div><div class="k-val" id="kTotal">0</div><div class="k-sub">条差评</div></div>
+          <div class="kpi"><div class="k-lbl">累计补偿 / 损失</div><div class="k-val" id="kCost">¥0</div><div class="k-sub">元</div></div>
+          <div class="kpi"><div class="k-lbl">已闭环处理</div><div class="k-val" id="kDone">0</div><div class="k-sub">条</div></div>
+          <div class="kpi"><div class="k-lbl">平均每条损失</div><div class="k-val" id="kAvg">¥0</div><div class="k-sub">元 / 条</div></div>
+        </div>
+
+        <div class="sec-title">差评类型分布</div>
+        <div class="type-bars" id="typeBars"></div>
+
+        <div class="sec-title">登记明细</div>
+        <div class="rec-list" id="recList"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 &nbsp;|&nbsp; 回复模板与补偿建议仅供参考，按自己店铺的口碑与成本微调后使用更稳妥。
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ====================== DATA ====================== */
+  var TYPES = [
+    {
+      id:"yiwu", emoji:"🥢", name:"异物 / 变质", em:"高", dl:"30 分钟内",
+      desc:"吃到头发、塑料、发酸不新鲜",
+      review:"菜里吃出了头发，太恶心了，还在里面挑出黑点，这顿没法吃。",
+      tones:{
+        a:"【顾客称呼】实在对不起，看到您的反馈我心里特别难受。吃到异物是绝对不该发生的事，我已经把【菜品】这一批全部停售自查，店长和厨师长亲自核对了当餐备餐环节。这单的钱我这边给您处理全额退款，另外【补偿方案】一并送上，真的非常抱歉让您有这样一次糟糕的体验，欢迎随时私信我，我一定亲自盯。",
+        b:"【顾客称呼】非常抱歉给您带来这么不好的体验，这确实是我们后厨检查不到位，我已经第一时间下架了【菜品】并重新核对了当批食材和操作流程。退款我这边马上为您处理，同时【补偿方案】作为一点心意，希望还能有机会让您看到我们的改进，有任何问题随时联系我。",
+        c:"【顾客称呼】抱歉，是我们没做好。已下架【菜品】并排查同批次，这单全额退，另【补偿方案】。如还有问题请直接联系我，我们尽快处理。"
+      },
+      donts:[
+        ["后厨都戴了头套，不可能是我们家的","您方便发个清晰照片吗？我马上核实，核实后一定给您一个交代"],
+        ["吃都吃了还想怎么样","这单全额退给您，是我这边没把好关，我认"]
+      ],
+      comps:[
+        {t:"下次下单送招牌小菜一份", c:"成本约 ¥3–5", txt:"本单我这边给您全额退款，原路退回不用您再操作；另外【补偿方案】也算我个人的一点心意，下单时备注「老顾客」我亲自给您打包。"},
+        {t:"20 元无门槛券", c:"约 ¥20", txt:"这单我给您办理全额退款，再奉上【补偿方案】，您下次想吃什么直接下单，备注「老顾客」我亲自盯单。"},
+        {t:"一份热汤或解腻饮品", c:"约 ¥6–8", txt:"本单全额退款，另外送您【补偿方案】，下单备注「老顾客」我亲自打包。"}
+      ],
+      reviewTxt:"当餐排查异物来源：蔬菜清洗、备餐台、厨师帽/手套，今晚晨会复查一遍。"
+    },
+    {
+      id:"lousong", emoji:"📦", name:"漏送 / 错送", em:"中", dl:"15 分钟内",
+      desc:"少给了一份、拿错口味、忘放餐具",
+      review:"点了个黄焖鸡和酸梅汤，汤根本没送，太离谱了，害得我干噎。",
+      tones:{
+        a:"【顾客称呼】真的对不起，【漏送品】没给您放进去是我们的疏忽，让您干等着咽饭太不应该了。您看这样行不行：漏掉的那份我马上安排给您补送，或者直接给您退掉对应的钱，两种都行，您说哪种方便；另外【补偿方案】也一并给您补上，我这边已经把出餐打包环节重新要求了一遍。",
+        b:"【顾客称呼】抱歉抱歉，打包时没核对清楚，把【漏送品】给漏了。我先把这个品项的钱退给您，如果您还想吃，我可以安排骑手补送过去；再给您【补偿方案】，下次一定按「打包清单」逐项打钩再封口，感谢您的提醒。",
+        c:"【顾客称呼】是我们打包漏了【漏送品】，实在抱歉。对应金额马上退，需要的话可以补送；另【补偿方案】。已要求按清单逐项核对再封口。"
+      },
+      donts:[
+        ["骑手没检查，你找骑手去","是我们打包没核对好，对应金额马上退，补送也可以"],
+        ["就一份汤而已，下次补你","漏了您的东西就是我们的问题，先退款或补送，您选一个"]
+      ],
+      comps:[
+        {t:"下次下单送招牌小菜一份", c:"约 ¥5–8", txt:"漏掉那份的钱我先原路退回，另外【补偿方案】，您下次下单备注「老顾客」我亲自勾一遍打包清单。"},
+        {t:"6 元无门槛红包", c:"约 ¥6", txt:"漏掉品项的钱我原路退回，再发您【补偿方案】，给您添麻烦了，非常抱歉。"},
+        {t:"下次送一份解腻酸梅汤", c:"约 ¥6–8", txt:"漏掉那份我先给您退钱，下次下单备注「老顾客」，送您【补偿方案】，算我们赔个不是。"}
+      ],
+      reviewTxt:"出餐口贴「打包清单」：主食 / 汤品 / 小菜 / 餐具 / 吸管，逐项打钩再封口。"
+    },
+    {
+      id:"chaoshi", emoji:"🛵", name:"送得慢 / 超时", em:"中", dl:"30 分钟内",
+      desc:"等了很久、饭凉了、骑手取餐慢",
+      review:"足足等了 45 分钟，饭都凉透了，以后不点了。",
+      tones:{
+        a:"【顾客称呼】让您等了【等待分钟】分钟，太抱歉了，饭还凉了，换我我也着急。晚高峰那会儿单子集中，我们出餐和交接都慢了半拍，这是我们的问题。这单我这边给您申请一点心意：【补偿方案】，也跟您说明一下：我们已经把高峰时段的出餐顺序重新排了，尽量让您下次能准时吃上热乎的。",
+        b:"【顾客称呼】非常抱歉让您等了这么久。我看了下，您这单赶上高峰，出餐和骑手交接都耽搁了。饭凉了确实影响口感，我这边给您【补偿方案】；下次您下单时备注「老顾客」，我优先给您安排出餐，尽量不让您再等。",
+        c:"【顾客称呼】抱歉让您等了【等待分钟】分钟。高峰出餐衔接慢了，是我们没做好，这单给您【补偿方案】。已调整高峰出餐顺序，期待您再给一次机会。"
+      },
+      donts:[
+        ["超时是骑手的事，跟我们店无关","是我们出餐和交接慢了，这单给您补偿，也把高峰顺序重新排了"],
+        ["饭凉了可以自己微波炉热一下","让您等到饭都凉了，是我的问题，这单给您【补偿方案】"]
+      ],
+      comps:[
+        {t:"5 元无门槛券", c:"约 ¥5", txt:"给您发一张【补偿方案】，直接到账，下次随时能用。"},
+        {t:"下次优先出餐 + 一份热汤", c:"约 ¥8", txt:"下次下单备注「老顾客」，不仅优先给您出餐，再送您【补偿方案】，算是给您赔个不是。"},
+        {t:"8 元无门槛券", c:"约 ¥8", txt:"给您发一张【补偿方案】，直接到账，下次下单直接抵扣。"}
+      ],
+      reviewTxt:"高峰时段（11:30–13:00）设专人盯「出餐-骑手交接」，超 25 分钟的单主动联系顾客。"
+    },
+    {
+      id:"fenliang", emoji:"⚖️", name:"分量少 / 嫌贵", em:"低", dl:"1 小时内",
+      desc:"吃不饱、觉得不值这个价、性价比低",
+      review:"花了 38 块就这么一点，肉就几块，太坑了。",
+      tones:{
+        a:"【顾客称呼】谢谢您愿意直说，您觉得【菜品】分量不够、价格不划算，这个反馈对我特别重要。我们用的是固定克重出餐，但可能和您的期待有差距。我先记下您的意见，这单先给您【补偿方案】；同时我已跟后厨强调，每一份都按标准上秤，也会重新评估这道菜的分量配比，让您觉得花这个钱值。",
+        b:"【顾客称呼】抱歉没让您吃得满意。您反馈的【菜品】分量和价格的问题我收到了，我这边会重新称一下标准份量并调整配比，另外给您备了【补偿方案】，希望您下次再试试，看看我们的改变。",
+        c:"【顾客称呼】抱歉没让您觉得值。您对【菜品】分量和价格的反馈已记录，我们会核对克重并调整配比；另外【补偿方案】也给您备好了。"
+      },
+      donts:[
+        ["嫌贵可以别点，明码标价","理解您觉得不划算，我们这就核对克重、调整配比"],
+        ["肉都是按克称的，不可能少","您觉得肉少没吃尽兴，是我们的问题，给您【补偿方案】"]
+      ],
+      comps:[
+        {t:"下次同款免费加量一份肉", c:"约 ¥5–8", txt:"下次下单备注「老顾客」，【补偿方案】，让您这回吃饱。"},
+        {t:"一份小菜或饮品", c:"约 ¥6–10", txt:"下次下单备注「老顾客」，我送您【补偿方案】，让您觉得这钱花得不亏。"},
+        {t:"退 5 元差价", c:"约 ¥5", txt:"这单先给您【补偿方案】，同时我们会重新核对份量标准。"}
+      ],
+      reviewTxt:"每份主菜上秤抽查 3 次/天，把「标准克重」贴在出餐口，让后厨和打包都心里有数。"
+    },
+    {
+      id:"kouwei", emoji:"🌶️", name:"口味不合", em:"低", dl:"2 小时内",
+      desc:"太咸、太油、太辣、味道不对",
+      review:"咸得没法吃，全是油，味道完全不对。",
+      tones:{
+        a:"【顾客称呼】看到您说【菜品】太咸/太油，我这心里真不是滋味，没合您的口味非常抱歉。每个人的口味轻重不同，我这边马上跟厨师说了，这道菜下次可以按「少盐少油」给您做，您下单时备注一下就行；这单给您备了【补偿方案】，希望还能请您再尝一次。",
+        b:"【顾客称呼】抱歉口味没让您满意。您反馈的【菜品】偏咸偏油，我已经让厨师调一下这道菜的调味，也建议您下次下单备注「少盐少油」。另外给您备了【补偿方案】，请收下，感谢您认真地告诉我们。",
+        c:"【顾客称呼】抱歉这道【菜品】口味没做好。已提醒厨房调整调味，下次可备注「少盐少油」；这单给您备了【补偿方案】。"
+      },
+      donts:[
+        ["我们店里就是这个味，吃不惯别点","口味没合上您的心意，是我们没做细，下次可以按少盐少油给您做"],
+        ["咸点才下饭啊","您反馈的偏咸我记下了，这就让厨房调整，这单给您【补偿方案】"]
+      ],
+      comps:[
+        {t:"下次免费重做一份（按少盐少油）", c:"约 ¥15–25", txt:"下次您再点【菜品】，备注「老顾客」我给您【补偿方案】，厨师按您口味来。"},
+        {t:"一瓶解腻酸梅汤", c:"约 ¥6–8", txt:"这次体验让您添堵了，下次下单备注「老顾客」，送您【补偿方案】。"},
+        {t:"退 30% 餐费", c:"约订单 30%", txt:"这单我按 30% 给您退回，实在抱歉口味没做好，您下次备注口味偏好，我们一定照做。"}
+      ],
+      reviewTxt:"把「少盐少油 / 免辣」做成后厨口令，顾客备注这几个字必须在单据上标红。"
+    },
+    {
+      id:"baozhuang", emoji:"🥤", name:"撒漏 / 包装破损", em:"高", dl:"30 分钟内",
+      desc:"汤洒了、盒子压烂了、到手一团糟",
+      review:"汤洒了一半，袋子里全是水，盒子也烂了。",
+      tones:{
+        a:"【顾客称呼】真的是我们没包好，看到汤洒了、盒子还破了，我心里特别过意不去，这顿好好的饭给弄成这样。对应这单我马上给您全额退，另外【补偿方案】也给您安排上，我在线等您，您回我一句「退」还是「补送」，我马上处理。今晚我也会把汤汁类改用封口膜+双层袋重新打包。",
+        b:"【顾客称呼】太抱歉了，汤汁类我们打包不够扎实，导致【菜品】洒漏、盒子也压坏了。这单我为您全额退款，另外【补偿方案】；之后所有带汤的餐品都会加封口膜和加厚袋，避免再出现这种情况。",
+        c:"【顾客称呼】抱歉，汤品打包不牢导致洒漏。这单全额退，另【补偿方案】；已换封口膜+加厚袋。"
+      },
+      donts:[
+        ["是骑手颠洒的，找平台去","是我们打包没封牢，这单马上给您退或补"],
+        ["洒一点不影响吃","汤洒成这样还想吃得下去太难为您了，这单我们负责到底"]
+      ],
+      comps:[
+        {t:"下次下单送招牌小菜一份", c:"约 ¥5–8", txt:"这单我给您全额退款，原路退回；另外【补偿方案】也给您备着，下次一定让您吃到热乎完整的。"},
+        {t:"免费补送一份", c:"约 ¥10–20", txt:"我马上按原单【补偿方案】，打包我亲自盯，请稍等我一下。"},
+        {t:"8 元无门槛券", c:"约 ¥8", txt:"这单我给您全额退款，再发您【补偿方案】，下次下单直接抵扣。"}
+      ],
+      reviewTxt:"汤品/饮品一律封口膜 + 加厚袋 + 独立杯托；骑手取餐时当面确认袋口扎紧。"
+    },
+    {
+      id:"taidu", emoji:"💬", name:"服务态度 / 不回消息", em:"高", dl:"30 分钟内",
+      desc:"被呛了、催单没人理、沟通让人不舒服",
+      review:"催单根本没人回，说话还挺冲，态度太差了。",
+      tones:{
+        a:"【顾客称呼】看到您说我们态度不好、催单没人回，我又惭愧又难受。忙起来顾不上回消息、话说得不周到，这是我们做得不对，我代表店里向您郑重道歉。您反馈的情况我已经记下来，今天会和大家一起复盘。这单给您备了【补偿方案】，您有任何想说的都可以直接私信我。",
+        b:"【顾客称呼】很抱歉让您觉得被怠慢了，催单没人回、沟通让您不舒服，确实是我们服务没到位。我已经把这个情况记下并会和同事强调，之后催单会在 5 分钟内回一句进度。这单给您备了【补偿方案】，感谢您指出问题。",
+        c:"【顾客称呼】抱歉让您受委屈了。催单回复慢、说话欠妥是我们不对，已复盘强调，之后 5 分钟内回进度。这单给您备了【补偿方案】。"
+      },
+      donts:[
+        ["我们忙死了，哪有空回你","忙不是理由，让您等这么久没回音是我们的问题"],
+        ["我说的都是实话，你爱听不听","表达方式欠妥，让您不舒服了，我向您道歉"]
+      ],
+      comps:[
+        {t:"8 元无门槛券", c:"约 ¥8", txt:"给您发【补偿方案】，直接到您账户，算是替这次不愉快赔个不是。"},
+        {t:"下次送饮品一瓶", c:"约 ¥6", txt:"下次下单备注「老顾客」，【补偿方案】，也当面向您说声对不起。"},
+        {t:"店长亲自私信向您道歉", c:"¥0", txt:"我这边给您安排【补偿方案】，之后有任何问题您直接找我本人，我一定第一时间回。"}
+      ],
+      reviewTxt:"设「催单 5 分钟必回」规则：前台轮值盯平台消息，回一句「马上催」也算回。"
+    },
+    {
+      id:"eyi", emoji:"🕵️", name:"疑似恶意 / 同行", em:"中", dl:"24 小时内",
+      desc:"没点过却差评、开口就要钱、内容与订单不符",
+      review:"你们家我根本没点过，打一星，别问为什么。",
+      tones:{
+        a:"【顾客称呼】您好，看到您的评价我和后台订单核对了一下，暂时没找到对应的订单记录，可能是评价错店铺了，也可能是我们哪里没让您满意。方便的话您可以私信告诉我具体情况，如果确实是我们做得不好，我一定认、一定改；如果是不小心评错了，也麻烦您帮我们调整一下，非常感谢您。",
+        b:"【顾客称呼】非常感谢您的反馈。我们核对了一下订单，暂时没有查到对应的消费记录。可能您不小心评错了店，或者下单用了其他账号。麻烦您方便的时候联系我说明一下，我们一定认真处理；如果是误评，也辛苦您帮忙更正，谢谢理解。",
+        c:"【顾客称呼】您好，后台暂未查到对应订单，可能是评错了店。如确实是我们问题请私信告知，我们立刻处理；如为误评，麻烦帮忙更正，感谢。"
+      },
+      donts:[
+        ["你是同行吧，别装了","我这边先核实订单信息，如果确实是我们问题一定负责"],
+        ["删评！不然报警","我们尊重每一条真实评价，也会通过平台正规渠道申诉不实内容"]
+      ],
+      comps:[
+        {t:"先不额外补偿，先私信核实订单", c:"¥0", txt:"麻烦您私信发一下下单手机号后四位或截图，我核实后一定第一时间处理。"},
+        {t:"向平台正规申诉（附出餐记录）", c:"¥0", txt:"我已整理出餐记录、打包照片和骑手交接时间，同步向平台提交申诉，请您知悉。"},
+        {t:"核实确有问题就照常赔付", c:"按实际情况", txt:"核实后如果确实是我们没做好，这单我照常退款并给您备一份补偿，绝不含糊。"}
+      ],
+      reviewTxt:"截图存证：出餐时间、打包照片、骑手取餐时间；评价申诉走平台正规入口，不私下对线。"
+    }
+  ];
+
+  var TONES = [
+    {k:"a", name:"稳妥诚恳", note:"先认责、再给方案、最后表改进——差评回复最稳的「三明治结构」，几乎不会翻车。"},
+    {k:"b", name:"温和解释", note:"致歉 + 说明原因 + 给方案。适合确实有客观原因、但不想显得推卸责任的场景。"},
+    {k:"c", name:"简洁大气", note:"短句、直接给结果。适合懂行的顾客和高客单价订单，干净利落不啰嗦。"}
+  ];
+
+  var RISK_WORDS = ["但是","不可能","没办法","你自己","凭什么","爱点不点","爱听不听","随便你","别人家","平台规定","不给","不行"];
+
+  /* ====================== STATE ====================== */
+  var STORE_KEY = "w054_diff_reply_records_v1";
+  var state = {
+    typeId: "yiwu",
+    tone: "a",
+    compIdx: 0,
+    replyDraft: "",
+    records: []
+  };
+
+  /* ====================== HELPERS ====================== */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function getType(id){
+    for(var i=0;i<TYPES.length;i++){ if(TYPES[i].id === id) return TYPES[i]; }
+    return TYPES[0];
+  }
+  function todayStr(){
+    var d = new Date();
+    var m = String(d.getMonth()+1); if(m.length<2) m = "0"+m;
+    var dd = String(d.getDate()); if(dd.length<2) dd = "0"+dd;
+    return d.getFullYear()+"-"+m+"-"+dd;
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2000);
+  }
+  function copyText(text, okMsg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : "复制失败，请长按文本框手动复制");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+  function loadRecords(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if(raw){ var arr = JSON.parse(raw); if(Array.isArray(arr)) state.records = arr; }
+    } catch(e){ state.records = []; }
+  }
+  function saveRecords(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state.records)); } catch(e){}
+  }
+
+  /* ====================== FILL / TEMPLATE ====================== */
+  function fieldVals(){
+    return {
+      call: ($("inCall").value || "亲").trim(),
+      shop: ($("inShop").value || "本店").trim(),
+      dish: ($("inDish").value || "您点的餐品").trim(),
+      miss: ($("inMiss").value || "漏掉的品项").trim(),
+      wait: ($("inWait").value || "较久").trim(),
+      comp: ($("inComp").value || "下次下单送小菜一份").trim()
+    };
+  }
+  function fillTemplate(tpl){
+    var v = fieldVals();
+    return tpl
+      .replace(/【顾客称呼】/g, v.call)
+      .replace(/【店名】/g, v.shop)
+      .replace(/【菜品】/g, v.dish)
+      .replace(/【漏送品】/g, v.miss)
+      .replace(/【等待分钟】/g, v.wait)
+      .replace(/【补偿方案】/g, v.comp);
+  }
+  function currentTpl(){
+    var t = getType(state.typeId);
+    return t.tones[state.tone] || t.tones.a;
+  }
+  function markPlaceholdersInTpl(tpl){
+    // For preview: highlight 【...】 tokens before fill
+    return tpl.replace(/【[^】]+】/g, function(m){ return "<mark>"+esc(m)+"</mark>"; });
+  }
+
+  /* ====================== RENDER: TYPE CHIPS ====================== */
+  function renderTypes(){
+    var html = "";
+    TYPES.forEach(function(t){
+      html += '<button type="button" class="type-chip'+(t.id===state.typeId?" active":"")+'" data-type="'+t.id+'">'
+        + '<div class="t-top"><span class="t-emoji">'+t.emoji+'</span><span class="t-name">'+esc(t.name)+'</span><span class="t-em">'+t.em+'</span></div>'
+        + '<div class="t-desc">'+esc(t.desc)+'</div>'
+        + '</button>';
+    });
+    $("typeGrid").innerHTML = html;
+    $("typeCountHint").textContent = "共 " + TYPES.length + " 类 · 当前：" + getType(state.typeId).name;
+  }
+  function bindTypeGrid(){
+    $("typeGrid").addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest(".type-chip") : null;
+      if(!btn) return;
+      var id = btn.getAttribute("data-type");
+      if(!id) return;
+      state.typeId = id;
+      state.compIdx = 0;
+      var t = getType(id);
+      $("inComp").value = t.comps[0].t;
+      state.replyDraft = "";
+      renderAll();
+    });
+  }
+
+  /* ====================== RENDER: TONES ====================== */
+  function renderTones(){
+    var html = "";
+    TONES.forEach(function(tn){
+      html += '<button type="button" class="tone-tab'+(tn.k===state.tone?" active":"")+'" data-tone="'+tn.k+'">'+esc(tn.name)+'</button>';
+    });
+    $("toneTabs").innerHTML = html;
+    var cur = null;
+    for(var i=0;i<TONES.length;i++){ if(TONES[i].k===state.tone) cur = TONES[i]; }
+    $("toneNote").textContent = cur ? (cur.name + "：" + cur.note) : "";
+    $("toneHint").textContent = cur ? ("当前：" + cur.name) : "";
+  }
+  function bindToneTabs(){
+    $("toneTabs").addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest(".tone-tab") : null;
+      if(!btn) return;
+      state.tone = btn.getAttribute("data-tone");
+      state.replyDraft = "";
+      renderAll();
+    });
+  }
+
+  /* ====================== RENDER: COMPENSATION ====================== */
+  function renderCompOpts(){
+    var t = getType(state.typeId);
+    var html = "";
+    t.comps.forEach(function(c, i){
+      html += '<button type="button" class="comp-opt'+(i===state.compIdx?" active":"")+'" data-comp="'+i+'">'
+        + esc(c.t) + '<small>成本参考：' + esc(c.c) + '</small></button>';
+    });
+    $("compOpts").innerHTML = html;
+  }
+  function bindCompOpts(){
+    $("compOpts").addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest(".comp-opt") : null;
+      if(!btn) return;
+      var i = parseInt(btn.getAttribute("data-comp"), 10) || 0;
+      state.compIdx = i;
+      var t = getType(state.typeId);
+      var c = t.comps[i] || t.comps[0];
+      $("inComp").value = c.t;
+      state.replyDraft = "";
+      renderAll();
+    });
+  }
+  function renderCompText(){
+    var t = getType(state.typeId);
+    var c = t.comps[state.compIdx] || t.comps[0];
+    $("compText").textContent = fillTemplate(c.txt);
+  }
+  function renderDonts(){
+    var t = getType(state.typeId);
+    var html = "";
+    t.donts.forEach(function(pair){
+      html += '<div class="dont-item">'
+        + '<div class="dont-bad"><b>✗ 别这样说</b>' + esc(pair[0]) + '</div>'
+        + '<div class="dont-good"><b>✓ 改成这样</b>' + esc(pair[1]) + '</div>'
+        + '</div>';
+    });
+    $("dontList").innerHTML = html;
+  }
+
+  /* ====================== RENDER: REPLY ====================== */
+  function computePreviewHtml(tpl){
+    // Highlight placeholder tokens when the field values differ from defaults? simpler: highlight dynamic parts not possible post-fill.
+    // Instead: preview shows filled text with the compensation phrase emphasized by wrapping 【补偿方案】 value if present.
+    var filled = fillTemplate(tpl);
+    var compVal = ($("inComp").value || "").trim();
+    if(compVal && compVal.length >= 2){
+      filled = filled.split(compVal).join("<mark>" + esc(compVal) + "</mark>");
+    } else {
+      filled = esc(filled);
+    }
+    return filled;
+  }
+  function renderReply(forceTemplate){
+    var t = getType(state.typeId);
+    var tpl = currentTpl();
+    if(forceTemplate || !state.replyDraft){
+      state.replyDraft = fillTemplate(tpl);
+    }
+    $("reviewBubble").textContent = t.review;
+    $("replyPreview").innerHTML = computePreviewHtml(tpl);
+    $("replyBox").value = state.replyDraft;
+    updateReplyMeta();
+    $("pillDl").textContent = "建议处理时限 " + t.dl;
+  }
+  function updateReplyMeta(){
+    var txt = $("replyBox").value || "";
+    $("pillLen").textContent = "字数 " + txt.length;
+    // risk words
+    var hits = [];
+    for(var i=0;i<RISK_WORDS.length;i++){
+      if(txt.indexOf(RISK_WORDS[i]) !== -1) hits.push(RISK_WORDS[i]);
+    }
+    var box = $("riskBox");
+    if(hits.length){
+      box.innerHTML = '<div class="risk-warn">⚠️ 检测到容易激化情绪的措辞：' + hits.map(function(w){ return "「"+esc(w)+"」"; }).join("、") + '。建议换成更柔和的说法再发（比如把「但是」换成「同时」，把「没办法」换成「我来想办法」）。</div>';
+    } else if(txt.trim().length > 0){
+      box.innerHTML = '<div class="risk-ok">✅ 没检测到容易激化情绪的措辞，可以放心发。</div>';
+    } else {
+      box.innerHTML = "";
+    }
+  }
+  function bindReplyEditors(){
+    $("replyBox").addEventListener("input", function(){
+      state.replyDraft = $("replyBox").value;
+      updateReplyMeta();
+    });
+    ["inCall","inShop","inDish","inMiss","inWait","inComp"].forEach(function(id){
+      $(id).addEventListener("input", function(){
+        // 用户改了字段：用模板重新生成正文（textarea 未手动改过时同步；改过则以手动内容为准，只刷新预览和补偿话术）
+        renderCompText();
+        renderReply(false);
+        // 若用户手动改过 replyBox，不覆盖，只更新预览
+        var previewTpl = currentTpl();
+        $("replyPreview").innerHTML = computePreviewHtml(previewTpl);
+        updateReplyMeta();
+      });
+    });
+  }
+  function bindButtons(){
+    $("btnCopy").addEventListener("click", function(){
+      var txt = ($("replyBox").value || "").trim();
+      if(!txt){ toast("回复内容是空的，先选个类型吧"); return; }
+      copyText(txt, "已复制，去商家后台粘贴发送吧");
+    });
+    $("btnReset").addEventListener("click", function(){
+      state.replyDraft = "";
+      renderReply(true);
+      toast("已恢复模板原文");
+    });
+    $("btnGoRecord").addEventListener("click", function(){
+      if($("sec-record") && $("sec-record").scrollIntoView){
+        $("sec-record").scrollIntoView({behavior:"smooth", block:"start"});
+      }
+      if(!$("recType").value) $("recType").value = state.typeId;
+      $("recOrder").focus();
+    });
+  }
+
+  /* ====================== RENDER: RECORDS ====================== */
+  function renderRecTypeSelect(){
+    var sel = $("recType");
+    var cur = sel.value;
+    var html = "";
+    TYPES.forEach(function(t){
+      html += '<option value="'+t.id+'">'+t.emoji+' '+esc(t.name)+'</option>';
+    });
+    sel.innerHTML = html;
+    sel.value = cur || state.typeId;
+  }
+  function parseCost(v){
+    var n = parseFloat(String(v || "").replace(/[^\d.]/g, ""));
+    if(isNaN(n) || n < 0) return 0;
+    return Math.round(n * 100) / 100;
+  }
+  function fmtMoney(n){
+    if(Math.abs(n - Math.round(n)) < 0.005) return "¥" + Math.round(n);
+    return "¥" + n.toFixed(1).replace(/\.0$/,"");
+  }
+  function renderRecords(){
+    var recs = state.records;
+    var total = recs.length;
+    var sumCost = 0, done = 0;
+    var byType = {};
+    TYPES.forEach(function(t){ byType[t.id] = 0; });
+    recs.forEach(function(r){
+      sumCost += parseCost(r.cost);
+      if(r.done) done++;
+      if(byType[r.typeId] != null) byType[r.typeId]++; else byType[r.typeId] = 1;
+    });
+    sumCost = Math.round(sumCost * 100) / 100;
+    $("kTotal").textContent = total;
+    $("kCost").textContent = fmtMoney(sumCost);
+    $("kDone").textContent = done;
+    $("kAvg").textContent = total ? fmtMoney(Math.round(sumCost / total * 100) / 100) : "¥0";
+
+    // type bars
+    var maxN = 1;
+    TYPES.forEach(function(t){ if(byType[t.id] > maxN) maxN = byType[t.id]; });
+    var bars = "";
+    TYPES.forEach(function(t){
+      var n = byType[t.id] || 0;
+      var pct = Math.round(n / maxN * 100);
+      bars += '<div class="tbar-row"><span>'+t.emoji+' '+esc(t.name)+'</span>'
+        + '<div class="tbar-track"><div class="tbar-fill" style="width:'+pct+'%"></div></div>'
+        + '<span class="tbar-num">'+n+'</span></div>';
+    });
+    $("typeBars").innerHTML = bars;
+
+    // list (newest first)
+    var list = $("recList");
+    if(!recs.length){
+      list.innerHTML = '<div class="empty">还没有登记差评。回完一条差评，顺手花 10 秒记一笔，月底就知道问题都出在哪。</div>';
+      return;
+    }
+    var sorted = recs.slice().sort(function(a,b){ return (b.ts||0) - (a.ts||0); });
+    var html = "";
+    sorted.forEach(function(r){
+      var t = getType(r.typeId);
+      html += '<div class="rec-item'+(r.done?" done":"")+'">'
+        + '<div class="rec-emoji">'+t.emoji+'</div>'
+        + '<div class="rec-main">'
+        + '<div class="rec-title">'+esc(r.date||"")+' · 单号 '+(r.order?esc(r.order):"—")+' '+esc(t.name)
+        + ' <span class="rec-badge">'+(r.done?"已闭环":"待跟进")+'</span>'
+        + (parseCost(r.cost)>0?' <span class="rec-badge" style="background:#fff1d6;color:#a5610a;">'+fmtMoney(parseCost(r.cost))+'</span>':'')
+        + '</div>'
+        + '<div class="rec-meta">改进动作：'+(r.action?esc(r.action):"（未填写）")+'</div>'
+        + '</div>'
+        + '<div class="rec-actions">'
+        + (r.done?'':'<button type="button" class="btn btn-ghost btn-sm" data-rec-done="'+r.id+'">标记已闭环</button>')
+        + '<button type="button" class="btn btn-ghost btn-sm" data-rec-del="'+r.id+'">删除</button>'
+        + '</div>'
+        + '</div>';
+    });
+    list.innerHTML = html;
+  }
+  function bindRecordEvents(){
+    $("btnAddRec").addEventListener("click", function(){
+      var date = $("recDate").value || todayStr();
+      var order = ($("recOrder").value || "").trim();
+      var cost = parseCost($("recCost").value);
+      var typeId = $("recType").value || state.typeId;
+      var action = ($("recAction").value || "").trim();
+      if(!action){
+        action = getType(typeId).reviewTxt;
+      }
+      var rec = {
+        id: "r" + Date.now() + Math.floor(Math.random()*1000),
+        ts: Date.now(),
+        date: date,
+        order: order,
+        cost: cost,
+        typeId: typeId,
+        action: action,
+        done: false
+      };
+      state.records.push(rec);
+      saveRecords();
+      $("recOrder").value = "";
+      $("recCost").value = "";
+      $("recAction").value = "";
+      renderRecords();
+      toast("已登记：这条差评会出现在复盘明细里");
+    });
+    $("btnClearRec").addEventListener("click", function(){
+      if(!state.records.length){ toast("目前没有登记记录"); return; }
+      if(window.confirm("确定清空全部 " + state.records.length + " 条差评登记吗？不可恢复。")){
+        state.records = [];
+        saveRecords();
+        renderRecords();
+        toast("已清空全部差评登记");
+      }
+    });
+    $("recList").addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest("button") : null;
+      if(!btn) return;
+      var doneId = btn.getAttribute("data-rec-done");
+      var delId = btn.getAttribute("data-rec-del");
+      if(doneId){
+        state.records.forEach(function(r){ if(r.id === doneId) r.done = true; });
+        saveRecords();
+        renderRecords();
+        toast("已标记为闭环处理");
+      }
+      if(delId){
+        state.records = state.records.filter(function(r){ return r.id !== delId; });
+        saveRecords();
+        renderRecords();
+        toast("已删除这条登记");
+      }
+    });
+  }
+
+  /* ====================== DEMO DATA ====================== */
+  function relDate(dayOffset){
+    var d = new Date();
+    d.setDate(d.getDate() - dayOffset);
+    var m = String(d.getMonth()+1); if(m.length<2) m = "0"+m;
+    var dd = String(d.getDate()); if(dd.length<2) dd = "0"+dd;
+    return d.getFullYear()+"-"+m+"-"+dd;
+  }
+  function seedDemoRecords(){
+    var now = Date.now();
+    return [
+      {id:"demo-r1", ts:now-1000*60*60*26, date:relDate(1), order:"8821", cost:12, typeId:"lousong", action:"出餐口贴打包清单，逐项打钩再封口（漏了酸梅汤2次了）", done:true},
+      {id:"demo-r2", ts:now-1000*60*60*50, date:relDate(2), order:"7714", cost:20, typeId:"yiwu", action:"今晚晨会复查蔬菜清洗与厨师帽佩戴，涉事批次已停售", done:true},
+      {id:"demo-r3", ts:now-1000*60*60*5, date:relDate(0), order:"9036", cost:8, typeId:"chaoshi", action:"晚高峰设专人盯出餐-骑手交接，超 25 分钟主动联系顾客", done:false},
+      {id:"demo-r4", ts:now-1000*60*60*74, date:relDate(3), order:"6502", cost:5, typeId:"fenliang", action:"主菜每份上秤抽查，标准克重贴出餐口", done:true},
+      {id:"demo-r5", ts:now-1000*60*60*100, date:relDate(4), order:"5590", cost:9, typeId:"baozhuang", action:"汤品换封口膜+加厚袋+杯托，骑手取餐确认扎口", done:false}
+    ];
+  }
+  function runDemo(){
+    state.typeId = "yiwu";
+    state.tone = "a";
+    state.compIdx = 0;
+    state.replyDraft = "";
+    $("inCall").value = "亲";
+    $("inShop").value = "小满·家常小炒";
+    $("inDish").value = "招牌黄焖鸡";
+    $("inMiss").value = "冰镇酸梅汤";
+    $("inWait").value = "45";
+    $("inComp").value = getType("yiwu").comps[0].t;
+    state.records = seedDemoRecords();
+    saveRecords();
+    $("recDate").value = todayStr();
+    $("recOrder").value = "";
+    $("recCost").value = "";
+    $("recAction").value = "";
+    renderAll();
+    renderRecTypeSelect();
+    renderRecords();
+    // 再切一个更贴切的示例：漏送 + 温和解释，展示切换效果？保持首屏为异物类 + 稳妥诚恳，更符合高情绪场景
+    toast("已填充示例数据：异物差评 + 5 条复盘登记");
+  }
+
+  /* ====================== RENDER ALL ====================== */
+  function renderAll(){
+    renderTypes();
+    renderTones();
+    renderCompOpts();
+    renderCompText();
+    renderDonts();
+    renderReply(true);
+    renderRecTypeSelect();
+    renderRecords();
+  }
+
+  /* ====================== INIT ====================== */
+  function init(){
+    loadRecords();
+    $("recDate").value = todayStr();
+    bindTypeGrid();
+    bindToneTabs();
+    bindCompOpts();
+    bindReplyEditors();
+    bindButtons();
+    bindRecordEvents();
+    $("btnDemo").addEventListener("click", runDemo);
+    renderAll();
+    // 首次进入且没有登记数据：不自动写示例，保持干净；recType 跟随当前选中类型
+    $("recType").value = state.typeId;
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
