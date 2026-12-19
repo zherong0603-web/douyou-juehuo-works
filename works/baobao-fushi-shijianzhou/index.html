@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宝宝辅食添加时间轴图解 · 豆包工作</title>
+<style>
+:root{
+  --bg:#fbf5e6;--bg2:#f6f3d8;--card:#fffdf7;--ink:#3d3a25;--muted:#8c8566;
+  --line:#ece0c0;--line2:#e2d5ae;--cream:#fde68a;--cream2:#fcd34d;
+  --green:#65a30d;--green2:#84cc16;--green-d:#3f6212;--green-bg:#eef7d8;--green-soft:#d9f0b0;
+  --amber:#d97706;--amber-bg:#fef3c7;--red:#dc2626;--red-bg:#fee2e2;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#fdf8ea 0%,#f7f6e2 55%,#f2f6e4 100%);
+  background-attachment:fixed;color:var(--ink);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 18px 44px}
+h1,h2,h3{margin:0}
+button{font-family:inherit}
+input,textarea{font-family:inherit}
+
+/* Hero */
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  background:linear-gradient(120deg,#fff3c4 0%,#fbf3c9 42%,#e4f3bd 100%);
+  border:1px solid #eadfae;border-radius:22px;padding:24px 26px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-60px;top:-70px;width:230px;height:230px;border-radius:50%;background:#bef264;opacity:.32}
+.hero::after{content:"";position:absolute;right:120px;bottom:-90px;width:170px;height:170px;border-radius:50%;background:#fcd34d;opacity:.25}
+.hero-l{position:relative;z-index:1;min-width:0;flex:1 1 420px}
+.hero-tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;color:#4d7c0f;background:#fffdf2;border:1px solid #d7e6ae;border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.hero h1{font-size:30px;line-height:1.25;letter-spacing:.5px;color:#33301a;font-weight:800}
+.hero-sub{margin:8px 0 0;font-size:15px;color:#5c573a}
+.hero-btns{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:none;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;background:#f1ead2;color:#4a4630;line-height:1.4}
+.btn:hover{filter:brightness(.97)}
+.btn.demo{background:linear-gradient(135deg,#65a30d,#84cc16);color:#fff;box-shadow:0 4px 12px rgba(101,163,13,.28);padding:10px 16px}
+.btn.green{background:#65a30d;color:#fff}
+.btn.green:hover{background:#558c0b}
+.btn.ghost{background:#fff;border:1.5px solid #d6cba6;color:#5b5636}
+.btn.danger{background:#fee2e2;color:#b91c1c;border:1.5px solid #fecaca}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:8px}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 15px;min-width:0}
+.kpi .kl{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.3px}
+.kpi .kv{font-size:24px;font-weight:800;line-height:1.25;color:#33301a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .ku{font-size:14px;font-weight:700;color:var(--muted);margin-left:2px}
+.kpi .ks{font-size:11.5px;color:var(--muted);margin-top:2px}
+.kpi.k-green{background:linear-gradient(160deg,#f3fadf,#fffdf7);border-color:#cfe3a2}
+.kpi.k-green .kv{color:#3f6212}
+.kpi.k-amber .kv{color:#b45309}
+.kpi.k-red .kv{color:#b91c1c}
+
+/* Layout */
+.main{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-width:0}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.card-head h2{font-size:16px;font-weight:800;color:#33301a}
+.hint{font-size:12px;color:var(--muted)}
+
+/* Baby form */
+.baby-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:700;min-width:0}
+.fld input{border:1.5px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:14px;background:#fffef9;color:var(--ink);outline:none;width:190px}
+.fld input:focus{border-color:#84cc16;box-shadow:0 0 0 3px rgba(132,204,22,.18)}
+.fld-age input{width:110px}
+.quick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding-bottom:3px}
+.qbtn{border:1.5px solid #d6cba6;background:#fff;color:#4f4a2f;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.qbtn:hover{border-color:#84cc16;color:#3f6212;background:#f6fbe8}
+
+/* Timeline */
+.timeline{display:flex;flex-direction:column}
+.pre-tip{background:#fff7e0;border:1px dashed #e3b04b;border-radius:12px;padding:10px 12px;font-size:13px;color:#7c4a03;margin-bottom:12px}
+.tl-item{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px}
+.tl-rail{display:flex;flex-direction:column;align-items:center}
+.tl-dot{width:14px;height:14px;border-radius:50%;background:#d9cfae;margin-top:18px;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #e6dcc0}
+.tl-line{flex:1;width:2px;background:#e7dcbc;margin:4px 0 0}
+.tl-item:last-child .tl-line{display:none}
+.tl-item.cur .tl-dot{background:#65a30d;box-shadow:0 0 0 3px #fff,0 0 0 5px #84cc16}
+.tl-item.past .tl-dot{background:#a3c96a;box-shadow:0 0 0 3px #fff,0 0 0 5px #c3dd90}
+.tl-card{background:#fffef9;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;min-width:0}
+.tl-item.cur .tl-card{border-color:#84cc16;background:linear-gradient(180deg,#f6fbe8,#fffdf7);box-shadow:0 6px 18px rgba(101,163,13,.12)}
+.tl-item.past .tl-card{background:#fcfbf3}
+.tl-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tl-badge{background:#fde68a;color:#713f12;font-weight:800;font-size:12.5px;border-radius:8px;padding:2px 9px;white-space:nowrap}
+.tl-item.cur .tl-badge{background:#65a30d;color:#fff}
+.tl-name{font-weight:800;font-size:14.5px;color:#33301a}
+.tl-now{background:#65a30d;color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:1px 8px}
+.tl-past{background:#e9efd8;color:#55702a;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px}
+.tl-cnt{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.tl-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}
+.tl-meta div{background:#fbf8ec;border:1px solid #efe6cb;border-radius:10px;padding:6px 8px;font-size:12px;color:#4d4a32;min-width:0}
+.tl-meta b{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:1px}
+.tl-foods{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.fchip{font-size:12px;border-radius:99px;padding:2px 9px;background:#f4efdc;color:#6b6547;border:1px solid #e9e0c4;white-space:nowrap}
+.fchip.fs-pass{background:#dff3c0;color:#3f6212;border-color:#bfe08d;font-weight:700}
+.fchip.fs-watch{background:#fef3c7;color:#92400e;border-color:#f5d27a;font-weight:700}
+.fchip.fs-react{background:#fee2e2;color:#b91c1c;border-color:#f8b4b4;font-weight:700}
+.tl-points{margin:9px 0 0;padding-left:18px;font-size:12.5px;color:#4f4b33;line-height:1.65}
+.tl-points li{margin:1px 0}
+.tl-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;flex-wrap:wrap}
+.tl-amount{font-size:12px;color:var(--muted)}
+
+/* Tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tab{border:1.5px solid #d9cfae;background:#fff;color:#5b5636;border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+.tab.on{background:#65a30d;border-color:#65a30d;color:#fff}
+.tabs.soft .tab{border-radius:8px;padding:3px 10px;font-size:12px;border-color:#e6dcc0;background:#fbf8ee;color:#7a7456}
+.tabs.soft .tab.on{background:#3f6212;border-color:#3f6212;color:#fff}
+
+/* Food grid */
+.food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px}
+.fcard{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fffef9;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fcard.st-pass{border-color:#bfe08d;background:linear-gradient(180deg,#f6fbe9,#fffef9)}
+.fcard.st-watch{border-color:#f5d27a;background:linear-gradient(180deg,#fffaea,#fffef9)}
+.fcard.st-react{border-color:#f8b4b4;background:linear-gradient(180deg,#fef1f1,#fffef9)}
+.fcard.locked{background:#faf8f0;border-style:dashed}
+.fc-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fc-name{font-weight:800;font-size:14px;color:#33301a}
+.risk{font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.risk.r-low{background:#e8f2da;color:#4d6b22}
+.risk.r-mid{background:#fde9c4;color:#92400e}
+.risk.r-high{background:#fde0e0;color:#b91c1c}
+.fc-meta{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:11px;background:#f4efdc;color:#6b6547;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.tag.lock{background:#f1ede0;color:#a09a80;border:1px dashed #d6cba6}
+.fc-tip{font-size:12px;color:#6c6749;line-height:1.5;min-height:34px}
+.fc-bot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:auto}
+.fc-st{font-size:12px;font-weight:800;white-space:nowrap}
+.fc-st.st-none{color:#9a9479}
+.fc-st.st-pass{color:#4d7c0f}
+.fc-st.st-watch{color:#b45309}
+.fc-st.st-react{color:#b91c1c}
+.fc-btns{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+
+/* Watch */
+.rule{background:#fff7e0;border:1px solid #f1dc9f;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#5f4a12;line-height:1.6}
+.rule b{color:#7c4a03}
+.riskline{display:flex;gap:8px;align-items:flex-start;margin-top:9px;font-size:12px}
+.rl-t{color:var(--muted);font-weight:700;white-space:nowrap;padding-top:2px}
+.riskline span:last-child{display:flex;flex-wrap:wrap;gap:5px}
+.rchip{background:#fee2e2;color:#991b1b;border:1px solid #f8c4c4;border-radius:99px;padding:1px 8px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.watch-list{display:flex;flex-direction:column;gap:9px;margin-top:11px}
+.wr{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fffef9}
+.wr-watch{border-color:#f5d27a;background:linear-gradient(180deg,#fffaea,#fffef9)}
+.wr-react{border-color:#f8b4b4;background:linear-gradient(180deg,#fef1f1,#fffef9)}
+.wr-pass{border-color:#d5e4bb;background:#fbfdf4}
+.wr-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.wr-name{font-weight:800;font-size:14px;color:#33301a}
+.wr-st{font-size:12px;font-weight:800;color:#b45309;margin-left:auto}
+.wr-react .wr-st{color:#b91c1c}
+.wr-pass .wr-st{color:#4d7c0f}
+.wr-bar{display:flex;align-items:center;gap:10px;margin-top:7px}
+.wr-dots{display:flex;gap:4px}
+.wr-dots i{display:block;width:26px;height:8px;border-radius:99px;background:#ece4c8}
+.wr-dots i.on{background:#f59e0b}
+.wr-react .wr-dots i.on{background:#ef4444}
+.wr-pass .wr-dots i.on{background:#84cc16}
+.wr-date{font-size:11.5px;color:var(--muted)}
+.wr-note{width:100%;margin-top:8px;border:1.5px solid #e6dcc0;border-radius:10px;padding:7px 9px;font-size:12.5px;background:#fffef9;color:var(--ink);resize:vertical;min-height:46px;outline:none}
+.wr-note:focus{border-color:#84cc16}
+.wr-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.empty{font-size:13px;color:var(--muted);background:#fbf8ee;border:1px dashed #d9cfae;border-radius:12px;padding:14px;text-align:center}
+
+/* Tips & avoid */
+.tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.tips li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;font-size:12.5px;color:#55513a;line-height:1.6}
+.tips .tn{width:24px;height:24px;border-radius:50%;background:#eef7d8;color:#4d7c0f;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.tips b{color:#33301a}
+.avoid-list{display:flex;flex-direction:column;gap:7px}
+.avoid-list div{display:flex;gap:9px;align-items:flex-start;background:#fff5f3;border:1px solid #f6d5cd;border-radius:11px;padding:7px 10px;font-size:12.5px}
+.avoid-list em{font-style:normal;color:#b91c1c;font-weight:800;white-space:nowrap}
+.avoid-list span{color:#6b5049}
+
+/* Export */
+.exp{width:100%;border:1.5px solid var(--line2);border-radius:12px;background:#fffef8;padding:10px;font-size:12.5px;color:#4a4630;line-height:1.65;resize:vertical;outline:none;font-family:ui-monospace,Menlo,Consolas,monospace}
+.exp-btns{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+
+/* Footer & toast */
+.foot{margin-top:22px;text-align:center;font-size:13px;color:#6b6547;font-weight:700;line-height:1.8}
+.foot span{font-weight:400;font-size:11.5px;color:#98927a}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#33301a;color:#fff8e1;padding:9px 18px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;z-index:99;max-width:86vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.toast.show{opacity:1}
+
+@media (max-width:980px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero h1{font-size:24px}
+}
+@media (max-width:600px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tl-meta{grid-template-columns:minmax(0,1fr)}
+  .fld input{width:160px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-l">
+      <div class="hero-tag">豆包工作 · 育儿图解 · 新手爸妈</div>
+      <h1>宝宝辅食添加时间轴图解</h1>
+      <p class="hero-sub">6 到 12 个月，每个阶段能吃什么、怎么加，一张图看明白。</p>
+    </div>
+    <div class="hero-btns">
+      <button class="btn demo" id="btnDemo" onclick="fillDemo()">✨ 填充示例数据</button>
+      <button class="btn ghost" onclick="resetAll()">清空记录</button>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="main">
+    <div class="col">
+      <section class="card baby">
+        <div class="card-head"><h2>👶 先填宝宝月龄</h2><span class="hint">改动月龄，时间轴会自动标出当前阶段</span></div>
+        <div class="baby-row">
+          <label class="fld"><span>宝宝小名</span><input id="nameInp" type="text" maxlength="12" placeholder="可不填，如：小汤圆" oninput="onNameInput(this.value)"></label>
+          <label class="fld fld-age"><span>月龄（0–24）</span><input id="ageInp" type="number" min="0" max="24" step="1" value="7" oninput="onAgeInput(this.value)"></label>
+          <div class="quick">
+            <span>快捷</span>
+            <button class="qbtn" onclick="setAgeQ(6)">6 月</button>
+            <button class="qbtn" onclick="setAgeQ(8)">8 月</button>
+            <button class="qbtn" onclick="setAgeQ(10)">10 月</button>
+            <button class="qbtn" onclick="setAgeQ(12)">12 月</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>🗓️ 按月龄阶段图解</h2><span class="hint">绿点 = 当前阶段 · 浅绿 = 已走过</span></div>
+        <div class="timeline" id="timeline"></div>
+      </section>
+
+      <section class="card" id="foods">
+        <div class="card-head"><h2>🥣 食材清单</h2><span class="hint" id="foodCount"></span></div>
+        <div class="tabs" id="catTabs"></div>
+        <div class="tabs soft" id="stageTabs"></div>
+        <div class="food-grid" id="foodList"></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card watch">
+        <div class="card-head"><h2>🩺 过敏观察提醒</h2><span class="hint" id="watchStat"></span></div>
+        <div class="rule"><b>3 天观察法：</b>新食材一次只加 1 种，从 1 小勺开始，连续 3 天少量尝试，观察 72 小时。出现皮疹、呕吐、腹泻、呼吸急促等，立即停喂并就医。</div>
+        <div class="riskline"><span class="rl-t">常见过敏原</span><span id="riskChips"></span></div>
+        <div class="watch-list" id="watchList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>📌 各阶段喂养要点</h2><span class="hint">中国居民膳食指南（婴幼儿）通用原则</span></div>
+        <ol class="tips" id="tips"></ol>
+      </section>
+
+      <section class="card avoid">
+        <div class="card-head"><h2>🚫 1 岁前别碰清单</h2><span class="hint">安全红线</span></div>
+        <div class="avoid-list" id="avoidList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>📤 导出我的辅食记录</h2><span class="hint">自动保存在本机浏览器</span></div>
+        <textarea id="expText" class="exp" readonly rows="10"></textarea>
+        <div class="exp-btns"><button class="btn green" onclick="copyExport()">复制文本</button><button class="btn ghost" onclick="downloadExport()">下载 TXT</button></div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="foot">本页由 豆包工作 制作 · 豆有绝活投稿作品<br><span>内容为一般喂养科普，不替代医生建议；宝宝有早产、湿疹或过敏史，添加辅食前请先咨询儿科医生。记录只保存在本机浏览器。</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'w112_baobao_fushi_shijianzhou_v1';
+const CATS = ['谷物','蔬菜','水果','肉蛋','鱼虾','豆类'];
+
+const STAGES = [
+  { id:'s6', short:'6 月龄', name:'起步阶段 · 泥糊状',
+    texture:'细腻泥糊，勺舀起不滴落', meals:'每天 1 次辅食', mealsNum:'1 次', milk:'奶量 600–800 ml/天',
+    amount:'从 1–2 勺试起，逐步加到 20–30 g',
+    points:[
+      '第一口选强化铁米粉或肉泥，用温水或母乳调成稀糊',
+      '每次只加 1 种新食材，连续 3 天少量尝试',
+      '由少到多、由稀到稠，不强迫吃完',
+      '辅食放在喂奶前，吃完继续喂奶保证总奶量'
+    ] },
+  { id:'s78', short:'7–8 月龄', name:'进阶阶段 · 稠糊到碎末',
+    texture:'稠糊状、细腻碎末（肉末、豆腐、烂面）', meals:'每天 1–2 次辅食', mealsNum:'1–2 次', milk:'奶量 600–800 ml/天',
+    amount:'每餐约 40–60 g 稠糊，逐步加量',
+    points:[
+      '从泥糊过渡到碎末，锻炼舌头碾磨和吞咽',
+      '红肉、猪肝每周安排 1–2 次，预防缺铁',
+      '蛋黄从 1/8 个开始，逐步加到 1 个',
+      '开始坐餐椅、用勺喂，建立吃饭仪式'
+    ] },
+  { id:'s910', short:'9–10 月龄', name:'咀嚼阶段 · 小碎块与手指食物',
+    texture:'碎末、小颗粒、软烂手指食物', meals:'每天 2 次辅食', mealsNum:'2 次', milk:'奶量 600 ml/天左右',
+    amount:'每餐约 60–80 g，搭配软饭或面条',
+    points:[
+      '给蒸软的蔬菜条、软水果块，让宝宝自己抓着吃',
+      '食物切成 1 厘米左右小丁，防止噎住',
+      '继续每 2–3 天引入 1 种新食材，扩大食谱',
+      '固定餐椅和用餐时间，每餐不超过 20 分钟'
+    ] },
+  { id:'s1112', short:'11–12 月龄', name:'过渡阶段 · 接近家庭餐',
+    texture:'小碎块、软条状，清淡少盐少糖', meals:'每天 2–3 次辅食', mealsNum:'2–3 次', milk:'奶量 600 ml/天左右',
+    amount:'每餐约 80–100 g，逐步与大人同桌吃饭',
+    points:[
+      '开始练习用勺、用吸管杯，允许弄得脏一点',
+      '辅食变成一日三餐，两餐之间可加一次水果',
+      '宝宝餐单独做，不加盐、糖和重口味调料',
+      '每天谷薯、蔬菜、水果、肉蛋豆类都要有'
+    ] }
+];
+
+const FOODS = [
+  { id:'f01', name:'强化铁米粉', cat:'谷物', stage:'s6', risk:'低', tip:'第一口辅食首选，补足 6 月龄后铁需求' },
+  { id:'f02', name:'南瓜泥', cat:'蔬菜', stage:'s6', risk:'低', tip:'蒸熟压泥，自带甜味宝宝易接受' },
+  { id:'f03', name:'胡萝卜泥', cat:'蔬菜', stage:'s6', risk:'低', tip:'蒸软压泥，可与米粉混合' },
+  { id:'f04', name:'西兰花泥', cat:'蔬菜', stage:'s6', risk:'低', tip:'焯水后打泥，颜色翠绿富含维 C' },
+  { id:'f05', name:'土豆泥', cat:'蔬菜', stage:'s6', risk:'低', tip:'蒸熟压泥，可加母乳或配方奶调稀' },
+  { id:'f06', name:'苹果泥', cat:'水果', stage:'s6', risk:'低', tip:'蒸熟或刮泥，首次少量尝味' },
+  { id:'f07', name:'香蕉泥', cat:'水果', stage:'s6', risk:'低', tip:'选熟透香蕉，现做现吃' },
+  { id:'f08', name:'猪肉泥', cat:'肉蛋', stage:'s6', risk:'低', tip:'红肉补铁，打泥后拌入米粉' },
+  { id:'f09', name:'蛋黄', cat:'肉蛋', stage:'s6', risk:'中', tip:'从 1/8 个开始，逐步加到 1 个，蛋清 1 岁前少尝试' },
+  { id:'f10', name:'牛油果泥', cat:'水果', stage:'s6', risk:'低', tip:'直接压泥，富含优质脂肪' },
+  { id:'f11', name:'猪肝泥', cat:'肉蛋', stage:'s78', risk:'低', tip:'补铁大户，每周 1–2 次，每次 10–20 g' },
+  { id:'f12', name:'鸡肉泥', cat:'肉蛋', stage:'s78', risk:'低', tip:'蒸熟打碎，口感细腻好消化' },
+  { id:'f13', name:'鳕鱼泥', cat:'鱼虾', stage:'s78', risk:'中', tip:'确认无刺，蒸熟压泥，初次 1 小勺' },
+  { id:'f14', name:'豆腐', cat:'豆类', stage:'s78', risk:'中', tip:'大豆是常见过敏原，从 1/4 块嫩豆腐开始' },
+  { id:'f15', name:'烂面条', cat:'谷物', stage:'s78', risk:'低', tip:'选无添加盐的婴幼儿面条，煮到软烂' },
+  { id:'f16', name:'小米粥', cat:'谷物', stage:'s78', risk:'低', tip:'从稀粥过渡到稠粥，米油养胃' },
+  { id:'f17', name:'菠菜末', cat:'蔬菜', stage:'s78', risk:'低', tip:'焯水去草酸后切末，拌入粥面' },
+  { id:'f18', name:'蓝莓泥', cat:'水果', stage:'s78', risk:'低', tip:'压碎防噎，表面白色果粉不用洗掉' },
+  { id:'f19', name:'三文鱼泥', cat:'鱼虾', stage:'s78', risk:'中', tip:'富含 DHA，蒸熟拨碎仔细挑刺' },
+  { id:'f20', name:'山药泥', cat:'蔬菜', stage:'s78', risk:'低', tip:'蒸熟压泥，口感绵密，注意别黏住口腔' },
+  { id:'f21', name:'软饭', cat:'谷物', stage:'s910', risk:'低', tip:'米饭煮软一点，1 小勺起步过渡到小碗' },
+  { id:'f22', name:'小馄饨', cat:'谷物', stage:'s910', risk:'中', tip:'含小麦面皮、鸡蛋、肉馅，多种新食材分开试' },
+  { id:'f23', name:'虾仁末', cat:'鱼虾', stage:'s910', risk:'高', tip:'甲壳类过敏原，初次极少量、白天尝试' },
+  { id:'f24', name:'牛肉末', cat:'肉蛋', stage:'s910', risk:'低', tip:'炖烂切末，补铁补锌' },
+  { id:'f25', name:'全蛋羹', cat:'肉蛋', stage:'s910', risk:'中', tip:'蛋黄耐受后再试蛋清，蒸成嫩蛋羹' },
+  { id:'f26', name:'豌豆粒（压扁）', cat:'蔬菜', stage:'s910', risk:'低', tip:'整粒易噎，必须压扁或切碎' },
+  { id:'f27', name:'西葫芦条', cat:'蔬菜', stage:'s910', risk:'低', tip:'蒸软切条，做手指食物' },
+  { id:'f28', name:'玉米糊', cat:'谷物', stage:'s910', risk:'低', tip:'玉米渣煮软，颗粒粗要煮到开花' },
+  { id:'f29', name:'自制蒸糕', cat:'谷物', stage:'s910', risk:'中', tip:'无糖无盐，切成手指粗细的条' },
+  { id:'f30', name:'香蕉块', cat:'水果', stage:'s910', risk:'低', tip:'熟香蕉切 2 厘米段，做手指食物' },
+  { id:'f31', name:'软面条', cat:'谷物', stage:'s1112', risk:'低', tip:'剪短到 2–3 厘米，方便宝宝吞咽' },
+  { id:'f32', name:'小肉块', cat:'肉蛋', stage:'s1112', risk:'低', tip:'炖烂的肉切 1 厘米小丁，练习咀嚼' },
+  { id:'f33', name:'奶酪碎', cat:'肉蛋', stage:'s1112', risk:'中', tip:'选低钠婴幼儿奶酪，少量拌入辅食' },
+  { id:'f34', name:'稀释花生酱', cat:'豆类', stage:'s1112', risk:'高', tip:'可少量尝试，温水稀释抹薄薄一层，严禁整粒花生' },
+  { id:'f35', name:'全麦小馒头', cat:'谷物', stage:'s1112', risk:'中', tip:'含小麦，切成小条让宝宝自己拿着吃' },
+  { id:'f36', name:'橙子瓣', cat:'水果', stage:'s1112', risk:'低', tip:'去筋去籽，撕成小瓣' },
+  { id:'f37', name:'鱼块', cat:'鱼虾', stage:'s1112', risk:'中', tip:'蒸熟挑净刺后切小块，选刺少的鱼' },
+  { id:'f38', name:'番茄', cat:'蔬菜', stage:'s1112', risk:'低', tip:'去皮切碎，酸味重可少量混入面条' },
+  { id:'f39', name:'豆腐块', cat:'豆类', stage:'s1112', risk:'中', tip:'煮熟的嫩豆腐切 1 厘米丁' },
+  { id:'f40', name:'紫薯块', cat:'蔬菜', stage:'s1112', risk:'低', tip:'蒸软切小块，颜色好看宝宝爱抓' }
+];
+
+const HIGH_RISK = ['鸡蛋（尤其蛋清）','牛奶及奶酪','花生','坚果','大豆','小麦','鱼类','虾蟹','芝麻'];
+
+const TIPS = [
+  ['第一口吃富铁食物','满 6 月龄开始添加辅食，第一口优先强化铁米粉或肉泥，而不是米汤、果汁。'],
+  ['一次只加一种新食材','新食材连续 3 天少量尝试，确认无皮疹、呕吐、腹泻后再加下一种。'],
+  ['由少到多、由稀到稠','从 1 小勺开始，每 3–5 天加量一次，质地按「泥糊→碎末→小丁→小块」慢慢加粗。'],
+  ['奶量不能少','7–9 月龄每天奶量 600–800 ml，10–12 月龄 600 ml 左右，辅食不减奶。'],
+  ['1 岁前不加盐、糖、蜂蜜','宝宝的肾脏和肠道还没发育好，蜂蜜可能含肉毒杆菌，1 岁前坚决不吃。'],
+  ['红肉、肝脏轮着吃','每周 1–2 次猪肝或红肉泥，搭配富含维 C 的蔬果，帮助铁吸收。'],
+  ['防噎比营养更优先','坚果、果冻、整颗葡萄、整粒玉米、大块肉都可能造成窒息：切小、坐直吃、大人全程看着。'],
+  ['好好吃饭不追着喂','固定餐椅和用餐时间，每餐 20 分钟左右，宝宝转头、闭嘴就是不吃了，不强迫。']
+];
+
+const AVOID = [
+  ['蜂蜜','可能含肉毒杆菌，1 岁前严禁食用'],
+  ['整颗坚果、果冻、整粒葡萄','极易噎住气道，葡萄和圣女果要切成四瓣'],
+  ['盐、糖、重口味调料','增加肾脏负担，1 岁前不加盐糖'],
+  ['纯牛奶、果汁','1 岁前不建议当饮品，母乳或配方奶为主'],
+  ['鲨鱼、旗鱼、大眼金枪鱼','汞含量偏高，影响神经系统发育'],
+  ['整粒玉米、未切碎的香肠','形状圆滑易噎，必须压碎或切小丁']
+];
+
+function defaultState(){
+  return { age:7, babyName:'', recs:{}, cat:'全部', stageTab:'all' };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && typeof s === 'object'){
+        const d = defaultState();
+        d.age = (typeof s.age === 'number' && !isNaN(s.age)) ? s.age : 7;
+        d.babyName = typeof s.babyName === 'string' ? s.babyName : '';
+        d.recs = (s.recs && typeof s.recs === 'object') ? s.recs : {};
+        d.cat = CATS.indexOf(s.cat) >= 0 ? s.cat : '全部';
+        d.stageTab = ['all','s6','s78','s910','s1112'].indexOf(s.stageTab) >= 0 ? s.stageTab : 'all';
+        return d;
+      }
+    }
+  }catch(e){}
+  return defaultState();
+}
+let state = loadState();
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function todayStr(){
+  const d = new Date();
+  const p = function(n){ return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+}
+
+function stageOf(id){
+  for(let i = 0; i < STAGES.length; i++){ if(STAGES[i].id === id) return STAGES[i]; }
+  return STAGES[0];
+}
+function stageOrder(id){
+  for(let i = 0; i < STAGES.length; i++){ if(STAGES[i].id === id) return i; }
+  return 0;
+}
+function stageByAge(a){
+  a = Number(a) || 0;
+  if(a < 6) return 'pre';
+  if(a < 7) return 's6';
+  if(a < 9) return 's78';
+  if(a < 11) return 's910';
+  return 's1112';
+}
+function foodById(id){
+  for(let i = 0; i < FOODS.length; i++){ if(FOODS[i].id === id) return FOODS[i]; }
+  return null;
+}
+function riskKey(r){ return r === '高' ? 'high' : (r === '中' ? 'mid' : 'low'); }
+function statusOf(fid){ const r = state.recs[fid]; return r ? r.status : 'none'; }
+function fstatClass(fid){
+  const s = statusOf(fid);
+  if(s === 'pass') return 'fs-pass';
+  if(s === 'watching') return 'fs-watch';
+  if(s === 'react') return 'fs-react';
+  return 'fs-none';
+}
+function counts(){
+  let done = 0, watching = 0, react = 0;
+  FOODS.forEach(function(f){
+    const s = statusOf(f.id);
+    if(s === 'pass') done++;
+    else if(s === 'watching') watching++;
+    else if(s === 'react') react++;
+  });
+  return { done:done, watching:watching, react:react };
+}
+function unlockedCount(){
+  const cur = stageByAge(state.age);
+  if(cur === 'pre') return 0;
+  const o = stageOrder(cur);
+  return FOODS.filter(function(f){ return stageOrder(f.stage) <= o; }).length;
+}
+
+/* ---------- 用户输入 ---------- */
+function syncInputs(){
+  const n = document.getElementById('nameInp');
+  const a = document.getElementById('ageInp');
+  if(n) n.value = state.babyName || '';
+  if(a) a.value = state.age;
+}
+function onNameInput(v){ state.babyName = String(v || '').slice(0, 12); save(); renderExport(); }
+function onAgeInput(v){
+  let n = parseInt(v, 10);
+  if(isNaN(n)) return;
+  if(n > 24){ n = 24; document.getElementById('ageInp').value = '24'; }
+  if(n < 0){ n = 0; document.getElementById('ageInp').value = '0'; }
+  state.age = n; save(); renderAll();
+}
+function setAgeQ(n){
+  state.age = n; save(); syncInputs(); renderAll();
+  toast('已切换为 ' + n + ' 月龄，时间轴已更新');
+}
+
+/* ---------- 渲染：KPI ---------- */
+function renderKpis(){
+  const cur = stageByAge(state.age);
+  const c = counts();
+  const unlocked = unlockedCount();
+  const box = document.getElementById('kpis');
+  let stageName, stageSub, mealNum, mealSub;
+  if(cur === 'pre'){
+    stageName = '未满 6 月龄';
+    stageSub = '以奶为主，满 6 月再添辅食';
+    mealNum = '0 次';
+    mealSub = '满 6 月龄后开始添加';
+  }else{
+    const s = stageOf(cur);
+    stageName = s.short;
+    stageSub = '宝宝 ' + state.age + ' 月龄 · ' + s.name;
+    mealNum = s.mealsNum;
+    mealSub = '每日辅食次数建议';
+  }
+  box.innerHTML =
+    '<div class="kpi k-green"><div class="kl">当前阶段</div><div class="kv" id="kvStage">' + esc(stageName) + '</div><div class="ks" id="kvStageSub">' + esc(stageSub) + '</div></div>' +
+    '<div class="kpi"><div class="kl">已尝试食材</div><div class="kv"><span id="kvDone">' + c.done + '</span><span class="ku">/ ' + unlocked + '</span></div><div class="ks">当前月龄可吃 ' + unlocked + ' 种，共 ' + FOODS.length + ' 种</div></div>' +
+    '<div class="kpi k-amber"><div class="kl">观察中</div><div class="kv" id="kvWatch">' + c.watching + '</div><div class="ks">连续 3 天 · 观察 72 小时</div></div>' +
+    '<div class="kpi k-red"><div class="kl">过敏记录</div><div class="kv" id="kvReact">' + c.react + '</div><div class="ks">停喂 2–4 周后再找医生评估</div></div>' +
+    '<div class="kpi"><div class="kl">本阶段建议</div><div class="kv" id="kvMeal">' + esc(mealNum) + '</div><div class="ks">' + esc(mealSub) + '</div></div>';
+}
+
+/* ---------- 渲染：时间轴 ---------- */
+function renderTimeline(){
+  const cur = stageByAge(state.age);
+  const box = document.getElementById('timeline');
+  let html = '';
+  if(cur === 'pre'){
+    html += '<div class="pre-tip">宝宝还没满 6 月龄：建议纯母乳或配方奶喂养，满 6 月龄（约 180 天）再开始添加辅食，不早于 4 月龄。下面是提前预习的 6–12 月龄时间轴。</div>';
+  }
+  STAGES.forEach(function(s){
+    const isCur = s.id === cur;
+    const isPast = cur !== 'pre' && stageOrder(s.id) < stageOrder(cur);
+    const foods = FOODS.filter(function(f){ return f.stage === s.id; });
+    const cnt = foods.filter(function(f){ return statusOf(f.id) === 'pass'; }).length;
+    const chips = foods.map(function(f){
+      return '<span class="fchip ' + fstatClass(f.id) + '" title="' + esc(f.tip) + '">' + esc(f.name) + '</span>';
+    }).join('');
+    const points = s.points.map(function(p){ return '<li>' + esc(p) + '</li>'; }).join('');
+    html += '<div class="tl-item' + (isCur ? ' cur' : '') + (isPast ? ' past' : '') + '" id="tli_' + s.id + '">' +
+      '<div class="tl-rail"><div class="tl-dot"></div><div class="tl-line"></div></div>' +
+      '<div class="tl-card">' +
+        '<div class="tl-head"><span class="tl-badge">' + esc(s.short) + '</span><span class="tl-name">' + esc(s.name) + '</span>' +
+        (isCur ? '<span class="tl-now">当前阶段</span>' : '') + (isPast ? '<span class="tl-past">已走过</span>' : '') +
+        '<span class="tl-cnt">已尝 ' + cnt + '/' + foods.length + '</span></div>' +
+        '<div class="tl-meta">' +
+          '<div><b>质地</b>' + esc(s.texture) + '</div>' +
+          '<div><b>餐次</b>' + esc(s.meals) + '</div>' +
+          '<div><b>奶量</b>' + esc(s.milk) + '</div>' +
+        '</div>' +
+        '<div class="tl-foods">' + chips + '</div>' +
+        '<ul class="tl-points">' + points + '</ul>' +
+        '<div class="tl-foot"><span class="tl-amount">推荐量：' + esc(s.amount) + '</span>' +
+        '<button class="btn ghost sm" onclick="jumpStage(\'' + s.id + '\')">看这阶段食材</button></div>' +
+      '</div></div>';
+  });
+  box.innerHTML = html;
+}
+
+/* ---------- 渲染：食材清单 ---------- */
+function setCat(c){ state.cat = c; save(); renderFoods(); }
+function setStageTab(id){ state.stageTab = id; save(); renderFoods(); }
+function jumpStage(sid){
+  state.stageTab = sid; save(); renderFoods();
+  const el = document.getElementById('foods');
+  if(el && el.scrollIntoView){ try{ el.scrollIntoView({ block:'start' }); }catch(e){} }
+  toast('已筛选「' + stageOf(sid).short + '」阶段的食材');
+}
+
+function renderFoods(){
+  const catBox = document.getElementById('catTabs');
+  catBox.innerHTML = ['全部'].concat(CATS).map(function(c){
+    return '<button class="tab' + (state.cat === c ? ' on' : '') + '" id="ct_' + c + '" onclick="setCat(\'' + c + '\')">' + esc(c) + '</button>';
+  }).join('');
+
+  const stBox = document.getElementById('stageTabs');
+  const stabs = [{ id:'all', label:'全部阶段' }].concat(STAGES.map(function(s){ return { id:s.id, label:s.short }; }));
+  stBox.innerHTML = stabs.map(function(t){
+    return '<button class="tab' + (state.stageTab === t.id ? ' on' : '') + '" id="stb_' + t.id + '" onclick="setStageTab(\'' + t.id + '\')">' + esc(t.label) + '</button>';
+  }).join('');
+
+  const cur = stageByAge(state.age);
+  const curOrder = cur === 'pre' ? -1 : stageOrder(cur);
+  const list = FOODS.filter(function(f){
+    return (state.cat === '全部' || f.cat === state.cat) && (state.stageTab === 'all' || f.stage === state.stageTab);
+  });
+  document.getElementById('foodCount').textContent = '显示 ' + list.length + ' / ' + FOODS.length + ' 种';
+  const box = document.getElementById('foodList');
+  if(!list.length){
+    box.innerHTML = '<div class="empty" style="grid-column:1/-1">这个筛选组合下没有食材，换个分类看看。</div>';
+    return;
+  }
+  box.innerHTML = list.map(function(f){
+    const st = stageOf(f.stage);
+    const status = statusOf(f.id);
+    const rec = state.recs[f.id];
+    const locked = stageOrder(f.stage) > curOrder;
+    let statusTxt = '未尝试';
+    if(status === 'pass') statusTxt = '✓ 已尝试';
+    else if(status === 'watching') statusTxt = '◔ 观察第 ' + rec.day + '/3 天';
+    else if(status === 'react') statusTxt = '⚠ 过敏记录';
+    let btns = '';
+    if(status === 'none'){
+      btns = '<button class="btn green sm" id="bt_' + f.id + '" onclick="startTry(\'' + f.id + '\')">标记已尝试</button>';
+    }else if(status === 'watching'){
+      btns = '<button class="btn green sm" id="bt_' + f.id + '" onclick="advanceDay(\'' + f.id + '\')">+1 天</button>' +
+             '<button class="btn ghost sm" id="bf_' + f.id + '" onclick="finishTry(\'' + f.id + '\')">无异常·完成</button>' +
+             '<button class="btn danger sm" id="br_' + f.id + '" onclick="reportReact(\'' + f.id + '\')">有异常</button>';
+    }else{
+      btns = '<button class="btn ghost sm" id="bu_' + f.id + '" onclick="resetFood(\'' + f.id + '\')">撤销</button>';
+    }
+    const cls = status === 'none' ? 'st-none' : ('st-' + status);
+    return '<article class="fcard ' + cls + (locked ? ' locked' : '') + '" id="fc_' + f.id + '">' +
+      '<div class="fc-top"><span class="fc-name">' + esc(f.name) + '</span><span class="risk r-' + riskKey(f.risk) + '">' + esc(f.risk) + '敏</span></div>' +
+      '<div class="fc-meta"><span class="tag">' + esc(f.cat) + '</span><span class="tag">' + esc(st.short) + '+</span>' + (locked ? '<span class="tag lock">未到月龄</span>' : '') + '</div>' +
+      '<div class="fc-tip">' + esc(f.tip) + '</div>' +
+      '<div class="fc-bot"><span class="fc-st ' + cls + '" id="fs_' + f.id + '">' + statusTxt + '</span><span class="fc-btns">' + btns + '</span></div>' +
+    '</article>';
+  }).join('');
+}
+
+/* ---------- 渲染：过敏观察 ---------- */
+function renderWatch(){
+  const c = counts();
+  document.getElementById('watchStat').textContent = '观察中 ' + c.watching + ' · 过敏记录 ' + c.react + ' · 已完成 ' + c.done;
+  const box = document.getElementById('watchList');
+  const recs = FOODS.filter(function(f){ return !!state.recs[f.id]; }).map(function(f){
+    const r = state.recs[f.id];
+    return { fid:f.id, name:f.name, risk:f.risk, start:r.start || '', day:r.day || 1, status:r.status || 'watching', note:r.note || '', done:r.done || '', reactAt:r.reactAt || '' };
+  });
+  const rank = { watching:0, react:1, pass:2 };
+  recs.sort(function(a, b){ return (rank[a.status] || 0) - (rank[b.status] || 0); });
+  if(!recs.length){
+    box.innerHTML = '<div class="empty">还没有记录。在左边「食材清单」里点「标记已尝试」，这里会自动开始 3 天观察。</div>';
+    return;
+  }
+  box.innerHTML = recs.map(function(r){
+    if(r.status === 'watching'){
+      let dots = '';
+      for(let d = 1; d <= 3; d++){ dots += '<i class="' + (d <= r.day ? 'on' : '') + '"></i>'; }
+      return '<div class="wr wr-watch" id="wr_' + r.fid + '">' +
+        '<div class="wr-head"><span class="wr-name">' + esc(r.name) + '</span><span class="risk r-' + riskKey(r.risk) + '">' + esc(r.risk) + '敏</span><span class="wr-st">观察第 ' + r.day + '/3 天</span></div>' +
+        '<div class="wr-bar"><div class="wr-dots">' + dots + '</div><span class="wr-date">开始 ' + esc(r.start) + '</span></div>' +
+        '<textarea class="wr-note" id="wn_' + r.fid + '" placeholder="记录今天的反应：皮疹、呕吐、腹泻、精神状态…" oninput="noteEdit(\'' + r.fid + '\', this.value)">' + esc(r.note) + '</textarea>' +
+        '<div class="wr-btns">' +
+          '<button class="btn green sm" onclick="advanceDay(\'' + r.fid + '\')">+1 天</button>' +
+          '<button class="btn ghost sm" onclick="finishTry(\'' + r.fid + '\')">无异常·完成</button>' +
+          '<button class="btn danger sm" onclick="reportReact(\'' + r.fid + '\')">有异常</button>' +
+        '</div></div>';
+    }
+    if(r.status === 'react'){
+      return '<div class="wr wr-react" id="wr_' + r.fid + '">' +
+        '<div class="wr-head"><span class="wr-name">' + esc(r.name) + '</span><span class="risk r-' + riskKey(r.risk) + '">' + esc(r.risk) + '敏</span><span class="wr-st">⚠ 疑似过敏 · 记录于 ' + esc(r.reactAt || r.start) + '</span></div>' +
+        '<textarea class="wr-note" id="wn_' + r.fid + '" placeholder="记录异常表现（如：嘴边红点、呕吐、腹泻），就诊时给医生看" oninput="noteEdit(\'' + r.fid + '\', this.value)">' + esc(r.note) + '</textarea>' +
+        '<div class="wr-btns">' +
+          '<button class="btn ghost sm" onclick="restartTry(\'' + r.fid + '\')">2–4 周后再试</button>' +
+          '<button class="btn ghost sm" onclick="resetFood(\'' + r.fid + '\')">删除记录</button>' +
+        '</div></div>';
+    }
+    return '<div class="wr wr-pass" id="wr_' + r.fid + '">' +
+      '<div class="wr-head"><span class="wr-name">' + esc(r.name) + '</span><span class="risk r-' + riskKey(r.risk) + '">' + esc(r.risk) + '敏</span><span class="wr-st">✓ 观察完成 · ' + esc(r.done || r.start) + '</span></div>' +
+      (r.note ? '<div class="fc-tip" style="min-height:0;margin-top:4px">备注：' + esc(r.note) + '</div>' : '') +
+      '<div class="wr-btns"><button class="btn ghost sm" onclick="resetFood(\'' + r.fid + '\')">撤销记录</button></div></div>';
+  }).join('');
+}
+
+/* ---------- 观察操作 ---------- */
+function startTry(fid){
+  const f = foodById(fid);
+  if(!f) return;
+  if(state.recs[fid]){
+    toast(f.name + ' 已有记录，可在右侧「过敏观察提醒」里继续处理');
+    return;
+  }
+  state.recs[fid] = { start: todayStr(), day: 1, status: 'watching', note: '' };
+  save(); renderAll();
+  toast('已开始观察 ' + f.name + '：第 1/3 天，从 1 小勺开始，连吃 3 天看看');
+}
+function advanceDay(fid){
+  const f = foodById(fid);
+  const r = state.recs[fid];
+  if(!f || !r || r.status !== 'watching') return;
+  if(r.day >= 3){
+    toast(f.name + ' 已观察满 3 天，无异常请点「无异常·完成」');
+    return;
+  }
+  r.day = Math.min(3, r.day + 1);
+  save(); renderAll();
+  toast(f.name + ' 已记到第 ' + r.day + '/3 天');
+}
+function finishTry(fid){
+  const f = foodById(fid);
+  const r = state.recs[fid];
+  if(!f || !r) return;
+  r.status = 'pass';
+  r.day = 3;
+  r.done = todayStr();
+  save(); renderAll();
+  toast(f.name + ' 观察完成，已加入「已尝试」清单');
+}
+function reportReact(fid){
+  const f = foodById(fid);
+  const r = state.recs[fid];
+  if(!f || !r) return;
+  r.status = 'react';
+  r.reactAt = todayStr();
+  save(); renderAll();
+  toast('已记录 ' + f.name + ' 疑似过敏：立即停喂，症状明显请及时就医');
+}
+function restartTry(fid){
+  const f = foodById(fid);
+  const r = state.recs[fid];
+  if(!f || !r) return;
+  r.status = 'watching';
+  r.day = 1;
+  r.start = todayStr();
+  r.reactAt = '';
+  save(); renderAll();
+  toast('已重新开始 ' + f.name + ' 的 3 天观察，这次从极少量试起');
+}
+function resetFood(fid){
+  const f = foodById(fid);
+  if(!f) return;
+  delete state.recs[fid];
+  save(); renderAll();
+  toast('已移除 ' + f.name + ' 的尝试记录');
+}
+function noteEdit(fid, v){
+  const r = state.recs[fid];
+  if(!r) return;
+  r.note = String(v || '').slice(0, 200);
+  save(); renderExport();
+}
+
+/* ---------- 静态内容 ---------- */
+function renderStatic(){
+  document.getElementById('riskChips').innerHTML = HIGH_RISK.map(function(x){
+    return '<span class="rchip">' + esc(x) + '</span>';
+  }).join('');
+  document.getElementById('tips').innerHTML = TIPS.map(function(t, i){
+    return '<li><span class="tn">' + (i + 1) + '</span><span><b>' + esc(t[0]) + '：</b>' + esc(t[1]) + '</span></li>';
+  }).join('');
+  document.getElementById('avoidList').innerHTML = AVOID.map(function(a){
+    return '<div><em>' + esc(a[0]) + '</em><span>' + esc(a[1]) + '</span></div>';
+  }).join('');
+}
+
+/* ---------- 导出 ---------- */
+function exportText(){
+  const cur = stageByAge(state.age);
+  const c = counts();
+  const unlocked = unlockedCount();
+  const name = state.babyName ? state.babyName : '宝宝';
+  const lines = [];
+  lines.push('宝宝辅食添加记录（豆包工作）');
+  lines.push('宝宝：' + name + ' · ' + state.age + ' 月龄 · 当前阶段：' + (cur === 'pre' ? '未满 6 月龄（以奶为主）' : stageOf(cur).short + ' ' + stageOf(cur).name));
+  lines.push('已尝试 ' + c.done + ' 种 / 当前月龄可吃 ' + unlocked + ' 种 · 观察中 ' + c.watching + ' 种 · 过敏记录 ' + c.react + ' 种');
+  lines.push('');
+  lines.push('—— 已尝试食材 ——');
+  const passed = FOODS.filter(function(f){ return statusOf(f.id) === 'pass'; });
+  if(!passed.length) lines.push('（暂无）');
+  passed.forEach(function(f){
+    const r = state.recs[f.id];
+    lines.push('✓ ' + f.name + '（' + f.cat + ' · ' + stageOf(f.stage).short + '+ · ' + f.risk + '敏' + (r && r.done ? ' · 完成 ' + r.done : '') + '）');
+  });
+  lines.push('');
+  lines.push('—— 观察中 / 过敏记录 ——');
+  const others = FOODS.filter(function(f){ const s = statusOf(f.id); return s === 'watching' || s === 'react'; });
+  if(!others.length) lines.push('（暂无）');
+  others.forEach(function(f){
+    const r = state.recs[f.id];
+    if(r.status === 'watching'){
+      lines.push('◔ ' + f.name + '（' + f.risk + '敏）第 ' + r.day + '/3 天 · 开始 ' + r.start + (r.note ? ' · 备注：' + r.note : ''));
+    }else{
+      lines.push('⚠ ' + f.name + '（' + f.risk + '敏）疑似过敏 · 记录于 ' + (r.reactAt || r.start) + (r.note ? ' · 备注：' + r.note : ''));
+    }
+  });
+  lines.push('');
+  if(cur !== 'pre'){
+    const s = stageOf(cur);
+    lines.push('—— 当前阶段（' + s.short + '）喂养要点 ——');
+    lines.push('质地：' + s.texture + '｜' + s.meals + '｜' + s.milk + '｜' + s.amount);
+    s.points.forEach(function(p, i){ lines.push((i + 1) + '. ' + p); });
+    lines.push('');
+  }
+  lines.push('—— 提醒 ——');
+  lines.push('新食材一次只加一种，连续 3 天少量尝试，观察 72 小时；1 岁前不加盐、糖、蜂蜜；坚果、果冻、整粒葡萄等防噎。');
+  lines.push('本记录由 豆包工作 生成，仅作喂养参考，不替代医生建议。');
+  return lines.join('\n');
+}
+function renderExport(){
+  const t = document.getElementById('expText');
+  if(t) t.value = exportText();
+}
+function copyExport(){
+  const t = document.getElementById('expText');
+  let ok = false;
+  try{
+    t.focus(); t.select();
+    ok = document.execCommand('copy');
+  }catch(e){ ok = false; }
+  toast(ok ? '已复制导出文本，可直接粘贴到备忘录或发给家人' : '复制失败，请手动全选文本框内容复制');
+}
+function downloadExport(){
+  try{
+    const blob = new Blob([exportText()], { type:'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '宝宝辅食记录_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} }, 800);
+    toast('已导出 TXT 文件到下载目录');
+  }catch(e){
+    toast('导出失败，请手动复制文本');
+  }
+}
+
+/* ---------- 示例 / 清空 ---------- */
+function fillDemo(){
+  const d = todayStr();
+  state.age = 8;
+  state.babyName = '小汤圆';
+  state.cat = '全部';
+  state.stageTab = 'all';
+  state.recs = {
+    f01:{ start:d, day:3, status:'pass', note:'', done:d },
+    f02:{ start:d, day:3, status:'pass', note:'', done:d },
+    f03:{ start:d, day:3, status:'pass', note:'', done:d },
+    f04:{ start:d, day:3, status:'pass', note:'', done:d },
+    f05:{ start:d, day:3, status:'pass', note:'', done:d },
+    f06:{ start:d, day:3, status:'pass', note:'', done:d },
+    f07:{ start:d, day:3, status:'pass', note:'', done:d },
+    f08:{ start:d, day:3, status:'pass', note:'', done:d },
+    f11:{ start:d, day:3, status:'pass', note:'', done:d },
+    f15:{ start:d, day:3, status:'pass', note:'', done:d },
+    f13:{ start:d, day:2, status:'watching', note:'第 1 天无异常，今天加了 1 小勺' },
+    f19:{ start:d, day:1, status:'watching', note:'' },
+    f09:{ start:d, day:2, status:'react', note:'第 2 天嘴边出现小红点，已停喂，3 天后退了', reactAt:d }
+  };
+  save(); syncInputs(); renderAll();
+  toast('已填充示例数据：8 月龄宝宝 · 10 种已尝试 · 2 种观察中 · 1 条过敏记录');
+}
+function resetAll(){
+  state = defaultState();
+  save(); syncInputs(); renderAll();
+  toast('已清空宝宝信息和全部辅食记录');
+}
+
+/* ---------- 总渲染 ---------- */
+function renderAll(){
+  renderKpis();
+  renderTimeline();
+  renderFoods();
+  renderWatch();
+  renderExport();
+}
+function init(){
+  renderStatic();
+  syncInputs();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
