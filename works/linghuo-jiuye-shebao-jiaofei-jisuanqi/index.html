@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灵活就业社保缴费计算器 · 裸辞空窗期每月要掏多少、断缴影响对照</title>
+<style>
+  :root{
+    --slate:#4a6076;
+    --slate-deep:#33465a;
+    --slate-soft:#7b91a6;
+    --slate-tint:#e6edf3;
+    --amber:#e08a2e;
+    --amber-deep:#a85f12;
+    --amber-soft:#fdf0de;
+    --bg:#f4f5f4;
+    --card:#ffffff;
+    --line:#dde3e8;
+    --ink:#1f2d3a;
+    --ink-2:#5a6b7b;
+    --ink-3:#8b9aa8;
+    --ok:#2f855a;
+    --ok-soft:#e3f1e8;
+    --mid:#b0691b;
+    --mid-soft:#fbeedd;
+    --bad:#b23b3b;
+    --bad-soft:#f8e3e0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:inherit;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 18px 40px}
+
+  .hero{background:linear-gradient(130deg,#2c3e50 0%,#4a6076 55%,#5c7891 100%);color:#f2f6f9;padding:34px 0 30px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-60px;bottom:-110px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(224,138,46,.35),rgba(224,138,46,0) 70%)}
+  .hero-in{max-width:1160px;margin:0 auto;padding:0 18px;position:relative;z-index:1}
+  .brand{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.12em;color:#f6c58c;border:1px solid rgba(246,197,140,.5);padding:3px 10px;border-radius:999px;margin-bottom:14px}
+  .hero h1{font-size:31px;line-height:1.28;font-weight:800}
+  .hero p.sub{margin-top:10px;max-width:740px;color:#d6e2ec;font-size:14.5px}
+  .hero-acts{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px}
+  .btn{border-radius:8px;padding:9px 18px;font-weight:700;font-size:14px;line-height:1.2}
+  .btn-amber{background:var(--amber);color:#fff}
+  .btn-amber:hover{background:#c97820}
+  .btn-ghost{background:rgba(255,255,255,.1);color:#f2f6f9;border:1px solid rgba(242,246,249,.4)}
+  .btn-ghost:hover{background:rgba(255,255,255,.2)}
+  .btn-slate{background:var(--slate);color:#fff}
+  .btn-slate:hover{background:var(--slate-deep)}
+  .btn-outline{border:1px solid var(--line);background:#fff;color:var(--slate-deep);font-weight:700}
+  .btn-outline:hover{background:var(--slate-tint)}
+  .btn-sm{padding:5px 11px;font-size:12.5px;border-radius:7px}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#1f2d3a;color:#f6f9fb;padding:11px 20px;border-radius:10px;font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;z-index:99;max-width:88vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-top:-16px;position:relative;z-index:2}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 4px 14px rgba(51,70,90,.08);min-width:0}
+  .kpi .k-lbl{font-size:12.5px;color:var(--ink-2);letter-spacing:.04em}
+  .kpi .k-val{font-size:24px;font-weight:800;color:var(--slate-deep);line-height:1.3;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .k-sub{font-size:12px;color:var(--ink-3);margin-top:4px;line-height:1.45}
+  .kpi.hl{background:var(--amber-soft);border-color:#f1d3ac}
+  .kpi.hl .k-val{color:var(--amber-deep)}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+  @media (max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+  .card + .card{margin-top:16px}
+  .card-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:var(--slate);color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+  .card-h h2{font-size:17px;font-weight:800;color:var(--ink)}
+  .card-h .tag{margin-left:auto;font-size:12px;color:var(--slate-deep);background:var(--slate-tint);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .card-sub{font-size:13px;color:var(--ink-2);margin-bottom:12px}
+
+  .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field label{font-size:12px;color:var(--ink-2)}
+  .field input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%;min-width:0}
+  .field input:focus{outline:2px solid #f3d5b0;border-color:var(--amber)}
+  .sub-h{font-size:13px;font-weight:800;color:var(--slate-deep);margin:14px 0 8px;display:flex;align-items:center;gap:6px}
+  .sub-h::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--amber)}
+
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{background:var(--slate-tint);color:var(--slate-deep);font-weight:800;text-align:left;padding:9px 10px;white-space:nowrap;font-size:12.5px}
+  td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:middle}
+  tr.on td{background:var(--amber-soft)}
+  td.num-col,th.num-col{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #rateTable td:first-child{white-space:nowrap}
+  .tier-name{font-weight:800;color:var(--slate-deep)}
+  .cur-note{color:var(--amber-deep);font-weight:800;font-size:12px;margin-left:4px}
+
+  .mixbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#e8edf1;margin-top:6px}
+  .mixbar span{display:block;height:100%}
+  #mixPen{background:var(--slate)}
+  #mixMed{background:var(--amber)}
+  #mixUne{background:#b7c3cf}
+  .mixlbl{font-size:12.5px;color:var(--ink-2);margin-top:7px}
+  .formula{font-size:12.5px;color:var(--ink-2);background:var(--slate-tint);border-radius:8px;padding:8px 11px;margin-top:10px;line-height:1.6}
+  .formula b{color:var(--slate-deep)}
+
+  .impact td{vertical-align:top}
+  .impact .dim{font-weight:700;color:var(--ink);white-space:nowrap}
+  .lv{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 8px;margin-right:6px;white-space:nowrap}
+  .lv-low{background:var(--ok-soft);color:var(--ok)}
+  .lv-mid{background:var(--mid-soft);color:var(--mid)}
+  .lv-high{background:var(--bad-soft);color:var(--bad)}
+  .imp-note{font-size:12px;color:var(--ink-3);margin-top:9px;line-height:1.6}
+
+  #exportText{width:100%;min-height:230px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#f8fafb;font-size:12.5px;line-height:1.65;color:var(--ink);resize:vertical;white-space:pre;overflow:auto;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace}
+  .export-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+  .tips{display:flex;flex-direction:column;gap:8px}
+  .tip{display:flex;gap:9px;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+  .tip-i{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--slate-tint);color:var(--slate-deep);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-top:2px}
+  .tip b{color:var(--slate-deep)}
+  .disc{font-size:12px;color:var(--ink-3);line-height:1.7;margin-top:10px;background:#f1f4f6;border-radius:8px;padding:8px 11px}
+
+  footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--ink-3);line-height:1.9}
+  footer b{color:var(--slate-deep)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="brand">豆有绝活 · 裸辞空窗期 · 计算器</div>
+    <h1>灵活就业社保缴费计算器</h1>
+    <p class="sub">裸辞后社保交还是不交、每月要掏多少、断缴会影响什么，算清楚再决定。用 豆包工作 按当地社平工资和档位试算养老、医疗每月明细，再看一眼断缴影响对照，最后把方案导出存档。</p>
+    <div class="hero-acts">
+      <button class="btn btn-amber" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-ghost" id="btnReset" onclick="resetAll()">清空重填</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="k-lbl">缴费基数</div>
+      <div class="k-val" id="kvBase">¥12,000</div>
+      <div class="k-sub" id="ksBase">按 100% 档位 · 社平工资 ¥12,000</div>
+    </div>
+    <div class="kpi hl">
+      <div class="k-lbl">每月要缴</div>
+      <div class="k-val" id="kvMonth">¥3,600</div>
+      <div class="k-sub" id="ksMonth">按合计比例 30% 计算</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">一年要缴</div>
+      <div class="k-val" id="kvYear">¥43,200</div>
+      <div class="k-sub" id="ksYear">按 12 个月缴纳</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">养老个人账户</div>
+      <div class="k-val" id="kvAcc">¥960/月</div>
+      <div class="k-sub" id="ksAcc">按 8% 计入个人账户</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">空窗期预计支出</div>
+      <div class="k-val" id="kvGap">¥10,800</div>
+      <div class="k-sub" id="ksGap">按空窗 3 个月 × 每月 ¥3,600</div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <div class="card-h"><span class="num">1</span><h2>参保参数与档位试算</h2><span class="tag" id="tierTag">当前档位 100%</span></div>
+        <p class="card-sub">先填你所在城市的社平工资（可到当地人社局官网或 12333 查「上年度全口径城镇单位就业人员月平均工资」），再点表格里的档位看每月要缴多少。</p>
+        <div class="fields">
+          <div class="field"><label for="fCity">参保城市</label><input id="fCity" type="text" placeholder="如：上海" onchange="cityEdit(this.value)"></div>
+          <div class="field"><label for="fAvg">参考社平工资（元/月）</label><input id="fAvg" type="number" min="0" step="100" onchange="avgEdit(this.value)"></div>
+          <div class="field"><label for="fGap">预计空窗月数</label><input id="fGap" type="number" min="0" max="60" step="1" onchange="gapEdit(this.value)"></div>
+        </div>
+
+        <div class="sub-h">缴费基数档位试算（点击右侧按钮切换档位）</div>
+        <div class="tbl-wrap">
+          <table id="tierTable">
+            <thead><tr><th>档位</th><th class="num-col">缴费基数</th><th class="num-col">每月缴费</th><th class="num-col">每年缴费</th><th class="num-col">养老账户/月</th><th>选择</th></tr></thead>
+            <tbody id="tierBody"></tbody>
+          </table>
+        </div>
+        <div class="formula" id="formulaLine">每月缴费 = 缴费基数 ×（养老 20% + 医疗 10% + 失业 0%）= <b>¥3,600</b></div>
+
+        <div class="sub-h">缴费构成</div>
+        <div class="mixbar"><span id="mixPen"></span><span id="mixMed"></span><span id="mixUne"></span></div>
+        <div class="mixlbl" id="mixLbl">养老 67% · 医疗 33% · 失业 0%</div>
+
+        <div class="sub-h">比例参数（各地不同，可自行修改）</div>
+        <div class="fields">
+          <div class="field"><label for="fPension">养老比例 %</label><input id="fPension" type="number" min="0" max="100" step="0.5" onchange="rateEdit('pension', this.value)"></div>
+          <div class="field"><label for="fAcc">其中计入个人账户 %</label><input id="fAcc" type="number" min="0" max="100" step="0.5" onchange="rateEdit('acc', this.value)"></div>
+          <div class="field"><label for="fMedical">医疗比例 %</label><input id="fMedical" type="number" min="0" max="100" step="0.5" onchange="rateEdit('medical', this.value)"></div>
+          <div class="field"><label for="fUnemp">失业比例 %</label><input id="fUnemp" type="number" min="0" max="100" step="0.5" onchange="rateEdit('unemp', this.value)"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="num">2</span><h2>养老医疗比例明细</h2><span class="tag" id="rateTag">合计 30%</span></div>
+        <p class="card-sub">按当前所选档位（<span id="rateBaseTxt">¥12,000</span>）拆开看每一项交多少、进了哪里。</p>
+        <div class="tbl-wrap">
+          <table id="rateTable">
+            <thead><tr><th>项目</th><th>缴费比例</th><th class="num-col">每月缴费</th><th class="num-col">每年缴费</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><b>养老保险</b></td><td id="rr_pen_rate">20%</td><td class="num-col" id="rr_pen_mon">¥2,400</td><td class="num-col" id="rr_pen_year">¥28,800</td>
+                <td id="rr_pen_desc">其中 8% 计入个人账户（¥960/月），其余进入统筹基金</td>
+              </tr>
+              <tr>
+                <td><b>医疗保险</b></td><td id="rr_med_rate">10%</td><td class="num-col" id="rr_med_mon">¥1,200</td><td class="num-col" id="rr_med_year">¥14,400</td>
+                <td>用于住院、门诊报销，各地比例和待遇差异较大</td>
+              </tr>
+              <tr>
+                <td><b>失业保险</b></td><td id="rr_une_rate">0%</td><td class="num-col" id="rr_une_mon">¥0</td><td class="num-col" id="rr_une_year">¥0</td>
+                <td>多数地区灵活就业人员无需缴纳</td>
+              </tr>
+              <tr class="on">
+                <td><b>合计</b></td><td id="rr_all_rate">30%</td><td class="num-col" id="rr_all_mon">¥3,600</td><td class="num-col" id="rr_all_year">¥43,200</td>
+                <td id="rr_all_note">空窗 3 个月合计 ¥10,800</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="formula" id="accLine">养老金个人账户：每月入账 ¥960，空窗 3 个月累计 ¥2,880（计入个人账户，断缴不清零）</div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="num">3</span><h2>断缴影响对照</h2><span class="tag">先看再决定</span></div>
+        <p class="card-sub">裸辞后最容易吃亏的是「不知道会断哪一项」。下表按断缴时长对照常见影响，帮你排优先级。</p>
+        <div class="tbl-wrap">
+          <table class="impact" id="impactTable">
+            <thead><tr><th>影响维度</th><th>断缴 1–3 个月</th><th>断缴 4–6 个月</th><th>断缴半年以上</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="dim">医保报销</td>
+                <td><span class="lv lv-mid">中</span>次月起暂停报销；补缴后多地设有等待期，等待期内费用自付</td>
+                <td><span class="lv lv-high">高</span>等待期更长，空窗期遇到住院要全额自费</td>
+                <td><span class="lv lv-high">高</span>重新参保后等待期内无保障，既往连续年限多被清零</td>
+              </tr>
+              <tr>
+                <td class="dim">连续缴费年限</td>
+                <td><span class="lv lv-mid">中</span>断 1 个月连续年限即重新计算，累计年限仍保留</td>
+                <td><span class="lv lv-high">高</span>连续年限缺口扩大，补缴也未必能恢复连续</td>
+                <td><span class="lv lv-high">高</span>连续年限基本要从头攒，累计年限不受影响</td>
+              </tr>
+              <tr>
+                <td class="dim">养老待遇</td>
+                <td><span class="lv lv-low">低</span>累计年限少几个月，个人账户余额不清零</td>
+                <td><span class="lv lv-low">低</span>累计年限缺口拉大，退休金略降</td>
+                <td><span class="lv lv-mid">中</span>累计缴费年限缺口明显，退休时可能要延缴</td>
+              </tr>
+              <tr>
+                <td class="dim">购房 / 落户 / 车牌资格</td>
+                <td><span class="lv lv-mid">中</span>多数城市要求连续缴纳，断 1 个月即重新计算</td>
+                <td><span class="lv lv-high">高</span>连续年限清零，购房、落户、拍牌计划顺延</td>
+                <td><span class="lv lv-high">高</span>需要重新累计，短期内有购房落户计划要特别当心</td>
+              </tr>
+              <tr>
+                <td class="dim">生育津贴 / 生育保险</td>
+                <td><span class="lv lv-mid">中</span>多要求连续缴费满一定月数才能领取津贴</td>
+                <td><span class="lv lv-high">高</span>连续月数不够，产检和生育费用报销受影响</td>
+                <td><span class="lv lv-high">高</span>需重新累计连续缴费月数</td>
+              </tr>
+              <tr>
+                <td class="dim">子女入学积分</td>
+                <td><span class="lv lv-low">低</span>积分按累计月数计算，少几个月分数略低</td>
+                <td><span class="lv lv-mid">中</span>积分差距拉大，热门学校竞争吃亏</td>
+                <td><span class="lv lv-mid">中</span>累计月数明显减少，需提前补其他加分项</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="imp-note">以上为各地常见规律，不同城市差异很大（例如领取失业保险金期间，多地会由失业保险基金代缴职工医保），请以当地社保经办机构口径为准。</div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <div class="card-h"><span class="num">4</span><h2>缴费方案导出</h2></div>
+        <p class="card-sub">把当前参数、每月明细、各档位对比和断缴提醒一键导出，发给家人商量或自己存档。</p>
+        <textarea id="exportText" readonly></textarea>
+        <div class="export-acts">
+          <button class="btn btn-slate" id="btnCopy" onclick="copyExport()">复制方案</button>
+          <button class="btn btn-outline" id="btnDownload" onclick="downloadExport()">下载 TXT</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="num">5</span><h2>裸辞空窗期省钱 4 条</h2></div>
+        <div class="tips">
+          <div class="tip"><span class="tip-i">1</span><div>先查自己<b>能不能领失业保险金</b>：如果是被裁员、合同到期等非本人意愿离职，且失业保险缴满一定年限，领金期间医保往往由失业保险基金代缴，先打 12333 问清楚。</div></div>
+          <div class="tip"><span class="tip-i">2</span><div>预算紧张时优先保<b>医保</b>：医保断缴次月起就不能报销，一次住院可能把省下的钱全花回去；养老可以选最低档先续上。</div></div>
+          <div class="tip"><span class="tip-i">3</span><div>有<b>购房、落户、拍牌、子女入学</b>计划的，先确认当地对「连续缴纳」的要求，再决定断不断，别断在前一个月。</div></div>
+          <div class="tip"><span class="tip-i">4</span><div>找到新工作后，<b>新单位续缴</b>即可接上；个人账户余额和累计年限都不会清零，不必重复缴两份。</div></div>
+        </div>
+        <div class="disc">本工具为通用试算：默认比例（养老 20% 其中 8% 入个人账户、医疗 10%、失业 0%）与基数上下限仅为常见参考，实际金额以当地社保局核定为准。本页不构成任何社保或投资建议。</div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <div>数据只保存在本机浏览器里，刷新不丢 · 不需要登录，不上传任何信息</div>
+    <div><b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b></div>
+  </footer>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY = 'w123_linghuo_jiuye_shebao_jiaofei_jisuanqi_v1';
+const TIERS = [60, 70, 80, 90, 100, 150, 200, 300];
+
+function defaults() {
+  return { city: '', avg: 12000, gap: 3, tier: 100, pension: 20, acc: 8, medical: 10, unemp: 0 };
+}
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    var d = JSON.parse(raw);
+    if (!d || typeof d !== 'object' || typeof d.avg !== 'number' || typeof d.tier !== 'number') return null;
+    if (TIERS.indexOf(d.tier) < 0) d.tier = 100;
+    var def = defaults();
+    ['city'].forEach(function (k) { if (typeof d[k] !== 'string') d[k] = def[k]; });
+    ['avg', 'gap', 'pension', 'acc', 'medical', 'unemp'].forEach(function (k) { if (typeof d[k] !== 'number' || isNaN(d[k])) d[k] = def[k]; });
+    return d;
+  } catch (e) { return null; }
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+let state = loadState() || defaults();
+
+/* ---------- 工具 ---------- */
+function el(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function fmtDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayStr() { return fmtDate(new Date()); }
+function money(n) {
+  var r = Math.round((n + 0) * 100) / 100;
+  var neg = r < 0;
+  r = Math.abs(r);
+  var s;
+  if (Math.round(r * 100) % 100 === 0) s = r.toFixed(0);
+  else s = r.toFixed(2);
+  var parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-¥' : '¥') + parts.join('.');
+}
+function pctText(n) {
+  var r = Math.round(n * 10) / 10;
+  if (Math.round(r) === r) return r.toFixed(0) + '%';
+  return r.toFixed(1) + '%';
+}
+function toast(msg) {
+  var t = el('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+
+/* ---------- 计算 ---------- */
+function calc() {
+  var base = Math.round(state.avg * state.tier / 100);
+  var pen = base * state.pension / 100;
+  var med = base * state.medical / 100;
+  var une = base * state.unemp / 100;
+  var total = pen + med + une;
+  var rateSum = state.pension + state.medical + state.unemp;
+  var accM = base * state.acc / 100;
+  return {
+    base: base, pen: pen, med: med, une: une, total: total,
+    year: total * 12, rateSum: rateSum, accM: accM,
+    gapTotal: total * state.gap, gapAcc: accM * state.gap
+  };
+}
+function calcForTier(t) {
+  var base = Math.round(state.avg * t / 100);
+  var total = base * (state.pension + state.medical + state.unemp) / 100;
+  var accM = base * state.acc / 100;
+  return { base: base, total: total, year: total * 12, accM: accM };
+}
+
+/* ---------- 渲染 ---------- */
+function renderKpi() {
+  var c = calc();
+  el('kvBase').textContent = money(c.base);
+  el('ksBase').textContent = '按 ' + state.tier + '% 档位 · 社平工资 ' + money(state.avg);
+  el('kvMonth').textContent = money(c.total);
+  el('ksMonth').textContent = '按合计比例 ' + pctText(c.rateSum) + ' 计算';
+  el('kvYear').textContent = money(c.year);
+  el('ksYear').textContent = '按 12 个月缴纳';
+  el('kvAcc').textContent = money(c.accM) + '/月';
+  el('ksAcc').textContent = '按 ' + pctText(state.acc) + ' 计入个人账户';
+  el('kvGap').textContent = money(c.gapTotal);
+  el('ksGap').textContent = '按空窗 ' + state.gap + ' 个月 × 每月 ' + money(c.total);
+  el('tierTag').textContent = '当前档位 ' + state.tier + '%';
+}
+
+function renderTiers() {
+  var html = '';
+  TIERS.forEach(function (t) {
+    var r = calcForTier(t);
+    var on = t === state.tier;
+    html += '<tr class="' + (on ? 'on' : '') + '" id="tier_' + t + '">';
+    html += '<td><span class="tier-name">' + t + '%</span>' + (on ? '<span class="cur-note">已选</span>' : '') + '</td>';
+    html += '<td class="num-col">' + money(r.base) + '</td>';
+    html += '<td class="num-col">' + money(r.total) + '</td>';
+    html += '<td class="num-col">' + money(r.year) + '</td>';
+    html += '<td class="num-col">' + money(r.accM) + '</td>';
+    html += '<td><button class="btn btn-sm ' + (on ? 'btn-amber' : 'btn-outline') + '" id="tsel_' + t + '" onclick="pickTier(' + t + ')">' + (on ? '已选择' : '选此档') + '</button></td>';
+    html += '</tr>';
+  });
+  el('tierBody').innerHTML = html;
+}
+
+function renderRates() {
+  var c = calc();
+  el('rateBaseTxt').textContent = money(c.base);
+  el('rateTag').textContent = '合计 ' + pctText(c.rateSum);
+  el('rr_pen_rate').textContent = pctText(state.pension);
+  el('rr_pen_mon').textContent = money(c.pen);
+  el('rr_pen_year').textContent = money(c.pen * 12);
+  el('rr_pen_desc').textContent = '其中 ' + pctText(state.acc) + ' 计入个人账户（' + money(c.accM) + '/月），其余进入统筹基金';
+  el('rr_med_rate').textContent = pctText(state.medical);
+  el('rr_med_mon').textContent = money(c.med);
+  el('rr_med_year').textContent = money(c.med * 12);
+  el('rr_une_rate').textContent = pctText(state.unemp);
+  el('rr_une_mon').textContent = money(c.une);
+  el('rr_une_year').textContent = money(c.une * 12);
+  el('rr_all_rate').textContent = pctText(c.rateSum);
+  el('rr_all_mon').textContent = money(c.total);
+  el('rr_all_year').textContent = money(c.year);
+  el('rr_all_note').textContent = '空窗 ' + state.gap + ' 个月合计 ' + money(c.gapTotal);
+  el('accLine').textContent = '养老金个人账户：每月入账 ' + money(c.accM) + '，空窗 ' + state.gap + ' 个月累计 ' + money(c.gapAcc) + '（计入个人账户，断缴不清零）';
+  el('formulaLine').innerHTML = '每月缴费 = 缴费基数 ' + money(c.base) + ' ×（养老 ' + pctText(state.pension) + ' + 医疗 ' + pctText(state.medical) + ' + 失业 ' + pctText(state.unemp) + '）= <b>' + money(c.total) + '</b>';
+  var pPen = 0, pMed = 0, pUne = 0;
+  if (c.total > 0) {
+    pPen = Math.round(c.pen / c.total * 100);
+    pMed = Math.round(c.med / c.total * 100);
+    pUne = Math.max(0, 100 - pPen - pMed);
+  }
+  el('mixPen').style.width = pPen + '%';
+  el('mixMed').style.width = pMed + '%';
+  el('mixUne').style.width = pUne + '%';
+  el('mixLbl').textContent = '养老 ' + pPen + '% · 医疗 ' + pMed + '% · 失业 ' + pUne + '%';
+}
+
+function buildExport() {
+  var c = calc();
+  var L = [];
+  L.push('════ 灵活就业社保缴费方案 ════');
+  L.push('参保城市：' + (state.city || '（未填写）'));
+  L.push('参考社平工资：' + money(state.avg) + ' / 月　所选档位：' + state.tier + '%（缴费基数 ' + money(c.base) + '）　预计空窗：' + state.gap + ' 个月');
+  L.push('');
+  L.push('【一、每月缴费明细】');
+  L.push('▍养老保险　' + pctText(state.pension) + '　→ ' + money(c.pen) + ' / 月（' + money(c.pen * 12) + ' / 年）');
+  L.push('　　其中 ' + pctText(state.acc) + ' 计入个人账户：' + money(c.accM) + ' / 月');
+  L.push('▍医疗保险　' + pctText(state.medical) + '　→ ' + money(c.med) + ' / 月（' + money(c.med * 12) + ' / 年）');
+  L.push('▍失业保险　' + pctText(state.unemp) + '　→ ' + money(c.une) + ' / 月（' + money(c.une * 12) + ' / 年）');
+  L.push('── 合计：' + pctText(c.rateSum) + ' → ' + money(c.total) + ' / 月，一年 ' + money(c.year));
+  L.push('── 空窗 ' + state.gap + ' 个月预计共需：' + money(c.gapTotal));
+  L.push('── 空窗期养老个人账户累计入账：' + money(c.gapAcc));
+  L.push('');
+  L.push('【二、档位试算对比】');
+  TIERS.forEach(function (t) {
+    var r = calcForTier(t);
+    L.push(' ' + t + '%　基数 ' + money(r.base) + '　月缴 ' + money(r.total) + '　年缴 ' + money(r.year) + '　养老账户 ' + money(r.accM) + '/月' + (t === state.tier ? '　← 当前选择' : ''));
+  });
+  L.push('');
+  L.push('【三、断缴影响速查】');
+  L.push('  · 医保报销：断缴次月起暂停报销，重新参保多地有 3–6 个月等待期');
+  L.push('  · 连续缴费年限：断缴后连续年限重新计算，影响购房、落户、车牌等资格');
+  L.push('  · 养老待遇：累计年限少算几个月，个人账户余额不清零');
+  L.push('  · 生育津贴 / 子女入学：多与连续缴费月数挂钩，断缴前先确认当地口径');
+  L.push('');
+  L.push('【四、建议】');
+  if (state.gap > 0) L.push('  · 空窗 ' + state.gap + ' 个月按当前档位约需 ' + money(c.gapTotal) + '，建议提前留出这笔预算。');
+  L.push('  · 医保断缴次月起通常无法报销，预算紧张时优先保住医保，再考虑养老档位。');
+  L.push('  · 档位越高，养老金个人账户积累越多（当前每月 ' + money(c.accM) + ' 进入个人账户），退休待遇多缴多得。');
+  L.push('  · 各地缴费比例、基数上下限和断缴规则差异较大，办理前请拨打 12333 或到当地社保经办机构确认。');
+  L.push('');
+  L.push('生成日期：' + todayStr() + ' · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function renderExport() { el('exportText').value = buildExport(); }
+
+function syncInputs() {
+  el('fCity').value = state.city || '';
+  el('fAvg').value = state.avg;
+  el('fGap').value = state.gap;
+  el('fPension').value = state.pension;
+  el('fAcc').value = state.acc;
+  el('fMedical').value = state.medical;
+  el('fUnemp').value = state.unemp;
+}
+
+function render() {
+  renderKpi();
+  renderTiers();
+  renderRates();
+  renderExport();
+  save();
+}
+
+/* ---------- 交互 ---------- */
+function cityEdit(v) {
+  state.city = String(v == null ? '' : v).trim();
+  render();
+}
+function avgEdit(v) {
+  var n = parseFloat(v);
+  if (isNaN(n) || n < 0) n = 0;
+  state.avg = n;
+  render();
+}
+function gapEdit(v) {
+  var n = parseInt(v, 10);
+  if (isNaN(n) || n < 0) n = 0;
+  if (n > 60) n = 60;
+  state.gap = n;
+  render();
+}
+function rateEdit(k, v) {
+  var n = parseFloat(v);
+  if (isNaN(n) || n < 0) n = 0;
+  if (n > 100) n = 100;
+  state[k] = n;
+  render();
+}
+function pickTier(t) {
+  if (TIERS.indexOf(t) < 0) return;
+  state.tier = t;
+  var r = calcForTier(t);
+  toast('已切换到 ' + t + '% 档位 · 缴费基数 ' + money(r.base));
+  render();
+}
+
+function copyText(text, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, function () { fallbackCopy(text, okMsg); });
+  } else {
+    fallbackCopy(text, okMsg);
+  }
+}
+function fallbackCopy(text, okMsg) {
+  var ta = el('exportText');
+  ta.focus(); ta.select();
+  try { document.execCommand('copy'); toast(okMsg); } catch (e) { toast('复制失败，请手动全选文本框内容复制'); }
+}
+function copyExport() {
+  copyText(buildExport(), '已复制缴费方案，可以直接粘贴发给家人或存档');
+}
+function downloadExport() {
+  var text = buildExport();
+  var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '灵活就业社保缴费方案_' + todayStr() + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  toast('已开始下载 TXT 缴费方案');
+}
+
+function fillDemo() {
+  state = { city: '上海', avg: 12000, gap: 3, tier: 80, pension: 20, acc: 8, medical: 10, unemp: 0 };
+  syncInputs();
+  render();
+  toast('已填充示例数据：80% 档位 · 每月缴 ¥2,880 · 空窗 3 个月约 ¥8,640');
+}
+
+function resetAll() {
+  state = defaults();
+  syncInputs();
+  render();
+  toast('已重置为默认参数');
+}
+
+function init() {
+  syncInputs();
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
