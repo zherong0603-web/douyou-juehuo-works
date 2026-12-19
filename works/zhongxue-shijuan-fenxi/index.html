@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>试卷分数分析看板 · 中学老师 · 豆有绝活</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4ee;color:#17352a;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 20px 40px}
+.hero{position:relative;border-radius:20px;padding:26px 28px;color:#f4f7f0;background:#1f513f;background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(135deg,#1c4a3a,#2a6a52);background-size:14px 14px,100% 100%;overflow:hidden;box-shadow:0 12px 30px rgba(18,60,44,.22)}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,216,102,.08)}
+.heroTop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hIcon{width:56px;height:56px;border-radius:14px;background:rgba(255,255,255,.10);border:1.5px dashed rgba(255,216,102,.65);display:flex;align-items:center;justify-content:center;font-size:28px}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:rgba(255,216,102,.16);color:#ffd866;border:1px solid rgba(255,216,102,.4);letter-spacing:1px}
+.hero h1{margin:8px 0 4px;font-size:30px;line-height:1.25;letter-spacing:1px;font-weight:800}
+.hero p{margin:0;color:#cfe3d6;font-size:14.5px;max-width:760px}
+.heroBtns{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:10px;padding:9px 16px;transition:none}
+.btnY{background:#ffd866;color:#1c3d30;box-shadow:0 2px 0 #c9a63e}
+.btnY:hover{background:#ffe38a}
+.btnGhost{background:rgba(255,255,255,.10);color:#f4f7f0;border:1px solid rgba(255,255,255,.35)}
+.btnGhost:hover{background:rgba(255,255,255,.18)}
+.btnGreen{background:#1f7a55;color:#fff}
+.btnGreen:hover{background:#248c61}
+.btnSm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0}
+.kpi{background:#fff;border-radius:14px;padding:14px 16px 12px;border:1px solid #e0e8e0;box-shadow:0 2px 8px rgba(23,53,42,.04);min-width:0}
+.kpi .kl{font-size:12.5px;color:#5d7468;letter-spacing:.5px}
+.kpi .kv{font-size:30px;font-weight:800;color:#1a5a41;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .kv small{font-size:14px;font-weight:700;color:#5d7468;margin-left:3px}
+.kpi .ks{font-size:12px;color:#73887c;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.warn .kv{color:#b4531f}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:#fff;border-radius:16px;border:1px solid #e0e8e0;box-shadow:0 2px 10px rgba(23,53,42,.04);padding:18px 20px;min-width:0}
+.card h2{margin:0 0 4px;font-size:17px;color:#173f2f;display:flex;align-items:center;gap:8px;font-weight:800}
+.card h2 .n{width:22px;height:22px;border-radius:6px;background:#1f7a55;color:#fff;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.card .desc{font-size:12.5px;color:#73887c;margin:0 0 12px}
+.metaGrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.fld label{display:block;font-size:12px;color:#5d7468;margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid #cfdbd1;background:#fbfcf9;border-radius:9px;padding:8px 10px;font:inherit;color:#17352a;outline:none}
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:#1f7a55;background:#fff}
+.pasteBox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;min-height:96px;resize:vertical}
+.rowBtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.msg{font-size:12.5px;color:#1f7a55;margin-top:8px;min-height:18px}
+.msg.err{color:#c0392b}
+.chart{display:flex;align-items:flex-end;gap:14px;height:230px;padding:12px 6px 0;border-bottom:2px solid #dfe8df;margin-top:4px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bcnt{font-size:13px;font-weight:800;color:#173f2f;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.bbar{width:100%;max-width:74px;border-radius:8px 8px 0 0;min-height:3px}
+.bpct{font-size:11.5px;color:#73887c;margin-top:2px}
+.blabels{display:flex;gap:14px;padding:8px 6px 0}
+.blabels div{flex:1;text-align:center;min-width:0}
+.bname{font-size:12.5px;font-weight:700;color:#2b4a3c;white-space:nowrap}
+.brange{font-size:11px;color:#7b9084;white-space:nowrap}
+.bandFoot{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed #dfe8df;font-size:12.5px;color:#4d6b5c}
+.bandFoot b{color:#173f2f}
+.wrow{display:grid;grid-template-columns:78px minmax(0,1fr) 118px 76px 28px;align-items:center;gap:10px;padding:6px 0}
+.wno{font-weight:800;color:#1c4a38;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbarWrap{height:12px;background:#eef3ee;border-radius:6px;overflow:hidden}
+.wbar{height:100%;background:#2f8f6b;border-radius:6px}
+.wrow.top .wbar{background:#d9673d}
+.wval{font-size:12.5px;color:#4d6b5c;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tagTop{font-size:11.5px;font-weight:700;color:#b4531f;background:#fdeee4;border-radius:999px;padding:1px 8px;text-align:center;white-space:nowrap}
+.tagTop.hide{visibility:hidden}
+.delBtn{border:0;background:#f4e7e3;color:#b33b2b;border-radius:7px;width:26px;height:26px;cursor:pointer;font-weight:800;line-height:1;padding:0}
+.delBtn:hover{background:#ecd5cf}
+.addRow{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px auto;gap:8px;margin-top:10px;align-items:center}
+.focusList{display:flex;flex-direction:column;gap:8px}
+.fitem{display:grid;grid-template-columns:40px minmax(0,1fr) 74px;gap:10px;align-items:center;border:1px solid #e3ebe3;border-radius:12px;padding:9px 12px;background:#fafcf9}
+.fitem.fail{border-color:#f1cfc4;background:#fff8f5}
+.fitem.near{border-color:#f0e0bf;background:#fffcf3}
+.fscore{font-size:20px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.fitem.fail .fscore{color:#c0392b}
+.fitem.near .fscore{color:#b06a12}
+.fname{font-weight:800;color:#173f2f;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsub{font-size:12px;color:#6b8275;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fchip{display:inline-block;font-size:11px;padding:0 7px;border-radius:999px;font-weight:700;margin-right:6px;vertical-align:1px}
+.fchip.fail{background:#fbe0d8;color:#b33b2b}
+.fchip.near{background:#fbeccf;color:#9a5b0c}
+.fsum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.fsum span{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px}
+.fsum .sFail{background:#fbe0d8;color:#b33b2b}
+.fsum .sNear{background:#fbeccf;color:#9a5b0c}
+.fsum .sOk{background:#dff0e6;color:#1f7a55}
+.emptyBox{font-size:13px;color:#5f7c6c;background:#f2f7f2;border:1px dashed #c9dccf;border-radius:12px;padding:14px;text-align:center}
+.advice{background:#f3f8f4;border-left:4px solid #1f7a55;border-radius:8px;padding:10px 12px;font-size:13px;color:#2b4a3c;margin-top:10px}
+.advice p{margin:0 0 6px}
+.advice p:last-child{margin:0}
+.tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.tips li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;font-size:13px;color:#3d5b4c}
+.tips .tn{width:22px;height:22px;border-radius:50%;background:#e3f0e7;color:#1f7a55;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.tips b{color:#173f2f}
+.rosterCard{margin-top:16px}
+.rosterHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.rosterHead h2{margin:0}
+.rosterHead .sp{flex:1}
+.rosterHead .cnt{font-size:12.5px;color:#5d7468}
+.rList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}
+.rrow{display:grid;grid-template-columns:34px minmax(0,1fr) 76px 60px 28px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed #e6ede6}
+.rno{font-size:12px;color:#8aa094;font-variant-numeric:tabular-nums;text-align:center}
+.rrow input[type=text],.rrow input[type=number]{width:100%;border:1px solid transparent;background:transparent;border-radius:7px;padding:5px 7px;font:inherit;color:#17352a;outline:none;min-width:0}
+.rrow input[type=text]{font-weight:700}
+.rrow input[type=number]{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.rrow input:hover{border-color:#dfe8df;background:#fbfcf9}
+.rrow input:focus{border-color:#1f7a55;background:#fff}
+.rstat{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 0;text-align:center;white-space:nowrap}
+.rsGood{background:#dff0e6;color:#1f7a55}
+.rsPass{background:#e8f0fb;color:#2c5fa8}
+.rsNear{background:#fbeccf;color:#9a5b0c}
+.rsFail{background:#fbe0d8;color:#b33b2b}
+.rDel{border:0;background:transparent;color:#b7c6bc;cursor:pointer;font-size:15px;font-weight:800;padding:0;line-height:1}
+.rDel:hover{color:#c0392b}
+footer{text-align:center;color:#7b9084;font-size:12.5px;margin-top:24px;line-height:1.9}
+footer b{color:#1f7a55}
+@media (max-width:1040px){.grid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rList{grid-template-columns:minmax(0,1fr)}.metaGrid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="heroTop">
+      <div class="hIcon">📊</div>
+      <div><span class="badge">豆有绝活 · 投稿作品</span></div>
+      <div class="heroBtns">
+        <button class="btn btnY" id="btnDemo" onclick="fillDemo()">✨ 填充示例数据</button>
+        <button class="btn btnGhost" onclick="resetAll()">恢复默认</button>
+      </div>
+    </div>
+    <h1>试卷分数分析看板</h1>
+    <p>把全班分数贴进去，平均分、及格率、分数段分布、错题分布和重点学生名单自动出来。豆包工作为中学老师准备的考后讲评工作台，数据保存在本机浏览器里。</p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kl">平均分</div><div class="kv" id="kAvg">—</div><div class="ks" id="kAvgSub">—</div></div>
+    <div class="kpi"><div class="kl">参考人数</div><div class="kv" id="kCnt">—</div><div class="ks" id="kCntSub">—</div></div>
+    <div class="kpi"><div class="kl">最高分</div><div class="kv" id="kMax">—</div><div class="ks" id="kMaxSub">—</div></div>
+    <div class="kpi"><div class="kl">及格率</div><div class="kv" id="kPass">—</div><div class="ks" id="kPassSub">—</div></div>
+    <div class="kpi"><div class="kl">优秀率</div><div class="kv" id="kGood">—</div><div class="ks" id="kGoodSub">—</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="card">
+        <h2><span class="n">1</span>成绩录入 · 粘贴解析</h2>
+        <p class="desc">每行一位学生，支持「姓名 分数」「姓名,分数」或纯数字；一行里用逗号分隔多位学生（钱二 80,孙三 70）也能识别，纯数字会自动编号为学生01、学生02…</p>
+        <div class="metaGrid">
+          <div class="fld"><label>班级 / 考试名称</label><input type="text" id="clsName" onchange="setMeta('className',this.value)" placeholder="如：高一(3)班 · 数学期中测验"></div>
+          <div class="fld"><label>满分</label><input type="number" id="fullScore" min="10" max="300" step="1" onchange="setMeta('full',this.value)"></div>
+          <div class="fld"><label>及格线（%）</label><input type="number" id="passPct" min="10" max="99" step="1" onchange="setMeta('passPct',this.value)"></div>
+          <div class="fld"><label>优秀线（%）</label><input type="number" id="goodPct" min="11" max="100" step="1" onchange="setMeta('goodPct',this.value)"></div>
+        </div>
+        <textarea class="pasteBox" id="pasteBox" placeholder="王思远 92&#10;李佳怡 88&#10;张浩然 76&#10;或：92,88,76,81,64"></textarea>
+        <div class="rowBtns">
+          <select id="pasteMode" class="fld" style="border:1px solid #cfdbd1;background:#fbfcf9;border-radius:9px;padding:8px 10px;font:inherit;color:#17352a">
+            <option value="replace">替换当前名单</option>
+            <option value="append">追加到当前名单</option>
+          </select>
+          <button class="btn btnGreen" onclick="importPaste()">📥 解析并导入成绩</button>
+          <button class="btn btnSm" style="background:#eef3ee;color:#2b4a3c" onclick="clearPaste()">清空输入框</button>
+        </div>
+        <div class="msg" id="pasteMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">2</span>分数段分布</h2>
+        <p class="desc">按得分率划分 5 个分数段，柱子上方是人数、下方是占全班比例。</p>
+        <div class="chart" id="bandChart"></div>
+        <div class="blabels" id="bandLabels"></div>
+        <div class="bandFoot" id="bandFoot"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">3</span>错题分布（按题号登记错误人数）</h2>
+        <p class="desc">考后逐题统计错误人数，条形越长错得越多，错误最多的前 3 题标为「重点讲评」。</p>
+        <div id="wrongList"></div>
+        <div class="addRow">
+          <input type="text" id="wNo" placeholder="题号，如 13 或 第13题" style="border:1px solid #cfdbd1;background:#fbfcf9;border-radius:9px;padding:8px 10px;font:inherit;min-width:0">
+          <input type="number" id="wCnt" placeholder="错误人数" min="0" step="1" style="border:1px solid #cfdbd1;background:#fbfcf9;border-radius:9px;padding:8px 10px;font:inherit;min-width:0">
+          <span style="font-size:12px;color:#73887c;white-space:nowrap">人答错</span>
+          <button class="btn btnGreen btnSm" onclick="addWrong()">＋ 添加</button>
+        </div>
+        <div class="msg" id="wrongMsg"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <h2><span class="n">★</span>重点学生名单</h2>
+        <p class="desc">低于及格线的标为「未及格」，刚过线 5 分以内的标为「临界」，按分数从低到高排列。</p>
+        <div class="fsum" id="focusSum"></div>
+        <div class="focusList" id="focusList"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">✦</span>讲评建议</h2>
+        <p class="desc">根据当前分数与错题数据自动生成，可直接念给备课组听。</p>
+        <div class="advice" id="adviceBox"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">i</span>出分后 3 个小建议</h2>
+        <ul class="tips">
+          <li><span class="tn">1</span><div><b>先看分布，再看平均分。</b>平均分会被少数低分拉低，分数段柱子如果集中在中间两段，说明班级整体跟得上，讲评节奏可放快。</div></li>
+          <li><span class="tn">2</span><div><b>错题按「人数 × 分值」排优先级。</b>错的人多、分值又高的题先讲；只有几个人错的题留给课后个别辅导。</div></li>
+          <li><span class="tn">3</span><div><b>临界生比低分生更容易提分。</b>刚过及格线的学生基础题通常只错一两处，盯一盯就能往上走一档。</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card rosterCard">
+    <div class="rosterHead">
+      <h2><span class="n">4</span>学生成绩明细</h2>
+      <span class="cnt" id="rosterCnt"></span>
+      <span class="sp"></span>
+      <input type="text" id="sName" placeholder="姓名" style="border:1px solid #cfdbd1;background:#fbfcf9;border-radius:9px;padding:7px 10px;font:inherit;width:120px">
+      <input type="number" id="sScore" placeholder="分数" min="0" step="0.5" style="border:1px solid #cfdbd1;background:#fbfcf9;border-radius:9px;padding:7px 10px;font:inherit;width:90px">
+      <button class="btn btnGreen btnSm" onclick="addStudent()">＋ 添加学生</button>
+    </div>
+    <div class="msg" id="stuMsg" style="margin-top:0;margin-bottom:6px"></div>
+    <div class="rList" id="rosterList"></div>
+  </div>
+
+  <footer>
+    <div>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</div>
+    <div>数据只保存在当前浏览器（localStorage），不会上传到任何服务器 · 试卷分数分析看板</div>
+  </footer>
+</div>
+
+<script>
+var STORE = 'w094_jiaoshi_shijuan_v1';
+
+var DEMO_STUDENTS = [
+  ['王思远',92],['李佳怡',88],['张浩然',76],['陈雨桐',81],['刘子涵',64],['赵明轩',58],
+  ['孙语嫣',95],['周子墨',72],['吴欣怡',69],['郑一鸣',85],['冯奕辰',55],['陈嘉懿',79],
+  ['褚文博',90],['卫诗涵',66],['蒋逸凡',74],['沈梦琪',83],['韩子豪',61],['杨若曦',97],
+  ['朱天成',68],['秦思彤',77],['尤俊杰',52],['许若彤',86],['何嘉树',70],['吕雨泽',63],
+  ['施晓萱',89],['张沐阳',75],['孔令仪',94],['曹宇航',67],['严诗琪',82],['华子轩',71],
+  ['金芷若',91],['魏子涵',59],['陶思远',84],['姜雨欣',73],['戚明泽',60],['谢宛如',87]
+];
+var DEMO_WRONGS = [
+  ['第1题',2],['第2题',1],['第3题',4],['第4题',3],['第5题',7],['第6题',5],
+  ['第7题',12],['第8题',9],['第9题',6],['第10题',15],['第11题',11],['第12题',8]
+];
+
+var state = null;
+
+function defaultState(){
+  return {
+    className:'未命名考试',
+    full:100,
+    passPct:60,
+    goodPct:85,
+    students:[],
+    wrongs:[],
+    seq:1,
+    wseq:1
+  };
+}
+
+function demoState(){
+  var st = defaultState();
+  st.className = '高一(3)班 · 数学期中测验';
+  st.seq = 1;
+  for(var i=0;i<DEMO_STUDENTS.length;i++){
+    st.students.push({id:'s'+(st.seq++), name:DEMO_STUDENTS[i][0], score:DEMO_STUDENTS[i][1]});
+  }
+  st.wseq = 1;
+  for(var j=0;j<DEMO_WRONGS.length;j++){
+    st.wrongs.push({id:'w'+(st.wseq++), no:DEMO_WRONGS[j][0], cnt:DEMO_WRONGS[j][1]});
+  }
+  return st;
+}
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORE);
+    if(raw){
+      var s = JSON.parse(raw);
+      if(s && s.students && s.wrongs){
+        return {
+          className: s.className || '未命名考试',
+          full: Number(s.full) || 100,
+          passPct: Number(s.passPct) || 60,
+          goodPct: Number(s.goodPct) || 85,
+          students: s.students,
+          wrongs: s.wrongs,
+          seq: Number(s.seq) || 100,
+          wseq: Number(s.wseq) || 100
+        };
+      }
+    }
+  }catch(e){}
+  return demoState();
+}
+
+function saveState(){
+  try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
+}
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmt1(n){
+  if(!isFinite(n)) return '—';
+  var r = Math.round(n*10)/10;
+  return (r % 1 === 0) ? String(r) : r.toFixed(1);
+}
+
+function passLine(){ return state.full * state.passPct / 100; }
+function goodLine(){ return state.full * state.goodPct / 100; }
+
+function sortedStudents(){
+  return state.students.slice().sort(function(a,b){ return a.score - b.score; });
+}
+
+function computeStats(){
+  var n = state.students.length;
+  var st = {n:n, avg:0, median:0, max:0, maxNames:[], min:0, minNames:[], passCnt:0, goodCnt:0, failCnt:0, nearCnt:0, bands:[0,0,0,0,0]};
+  if(!n) return st;
+  var sum = 0, arr = [];
+  var max = -Infinity, min = Infinity;
+  for(var i=0;i<n;i++){
+    var s = state.students[i];
+    sum += s.score;
+    arr.push(s.score);
+    if(s.score > max){ max = s.score; }
+    if(s.score < min){ min = s.score; }
+  }
+  arr.sort(function(a,b){ return a - b; });
+  st.avg = sum / n;
+  st.median = (n % 2 === 1) ? arr[(n-1)/2] : (arr[n/2-1] + arr[n/2]) / 2;
+  st.max = max; st.min = min;
+  for(var k=0;k<n;k++){
+    var sc = state.students[k];
+    if(sc.score === max) st.maxNames.push(sc.name || '未命名');
+    if(sc.score === min) st.minNames.push(sc.name || '未命名');
+  }
+  var pl = passLine(), gl = goodLine();
+  for(var m=0;m<n;m++){
+    var v = state.students[m].score;
+    if(v >= pl) st.passCnt++; else st.failCnt++;
+    if(v >= gl) st.goodCnt++;
+    if(v >= pl && v < pl + 5) st.nearCnt++;
+    st.bands[bandOf(v)]++;
+  }
+  return st;
+}
+
+function bandOf(score){
+  var pct = state.full > 0 ? score / state.full * 100 : 0;
+  if(pct < 60) return 0;
+  if(pct < 70) return 1;
+  if(pct < 80) return 2;
+  if(pct < 90) return 3;
+  return 4;
+}
+
+var BAND_NAMES = ['不及格段','及格段','中等段','良好段','优秀段'];
+var BAND_RANGES = ['0–59%','60–69%','70–79%','80–89%','90–100%'];
+var BAND_COLORS = ['#d9673d','#e0a43a','#7fb069','#2f8f6b','#1f6a52'];
+
+function setMeta(field, val){
+  if(field === 'className'){
+    state.className = String(val || '').trim() || '未命名考试';
+  }else if(field === 'full'){
+    var f = Number(val);
+    if(!isFinite(f) || f < 10) f = 10;
+    if(f > 300) f = 300;
+    state.full = Math.round(f);
+    for(var i=0;i<state.students.length;i++){
+      if(state.students[i].score > state.full) state.students[i].score = state.full;
+    }
+  }else if(field === 'passPct'){
+    var p = Number(val);
+    if(!isFinite(p) || p < 10) p = 10;
+    if(p > 99) p = 99;
+    state.passPct = Math.round(p);
+    if(state.goodPct <= state.passPct) state.goodPct = Math.min(100, state.passPct + 5);
+  }else if(field === 'goodPct'){
+    var g = Number(val);
+    if(!isFinite(g)) g = 85;
+    if(g > 100) g = 100;
+    if(g < state.passPct + 1) g = state.passPct + 1;
+    state.goodPct = Math.round(g);
+  }
+  saveState();
+  renderAll();
+}
+
+function syncMeta(){
+  var c = document.getElementById('clsName');
+  var f = document.getElementById('fullScore');
+  var p = document.getElementById('passPct');
+  var g = document.getElementById('goodPct');
+  if(document.activeElement !== c) c.value = state.className;
+  if(document.activeElement !== f) f.value = state.full;
+  if(document.activeElement !== p) p.value = state.passPct;
+  if(document.activeElement !== g) g.value = state.goodPct;
+}
+
+function renderKpis(st){
+  var avgEl = document.getElementById('kAvg');
+  var avgSub = document.getElementById('kAvgSub');
+  var cntEl = document.getElementById('kCnt');
+  var cntSub = document.getElementById('kCntSub');
+  var maxEl = document.getElementById('kMax');
+  var maxSub = document.getElementById('kMaxSub');
+  var passEl = document.getElementById('kPass');
+  var passSub = document.getElementById('kPassSub');
+  var goodEl = document.getElementById('kGood');
+  var goodSub = document.getElementById('kGoodSub');
+  if(!st.n){
+    avgEl.textContent = '—'; avgSub.textContent = '暂无成绩';
+    cntEl.textContent = '0'; cntEl.innerHTML = '0<small>人</small>'; cntSub.textContent = '满分 ' + state.full + ' 分';
+    maxEl.textContent = '—'; maxSub.textContent = '—';
+    passEl.textContent = '—'; passSub.textContent = '及格线 ' + fmt1(passLine()) + ' 分';
+    goodEl.textContent = '—'; goodSub.textContent = '优秀线 ' + fmt1(goodLine()) + ' 分';
+    return;
+  }
+  avgEl.innerHTML = fmt1(st.avg) + '<small>分</small>';
+  avgSub.textContent = '中位数 ' + fmt1(st.median) + ' 分 · 满分 ' + state.full;
+  cntEl.innerHTML = st.n + '<small>人</small>';
+  cntSub.textContent = state.className;
+  maxEl.innerHTML = fmt1(st.max) + '<small>分</small>';
+  maxSub.textContent = (st.maxNames.length === 1 ? st.maxNames[0] : st.maxNames.length + ' 人并列') + ' · 最低 ' + fmt1(st.min) + ' 分';
+  var pr = st.passCnt / st.n * 100;
+  passEl.innerHTML = fmt1(pr) + '<small>%</small>';
+  passSub.textContent = st.passCnt + '/' + st.n + ' 人 · 及格线 ' + fmt1(passLine()) + ' 分';
+  var gr = st.goodCnt / st.n * 100;
+  goodEl.innerHTML = fmt1(gr) + '<small>%</small>';
+  goodSub.textContent = st.goodCnt + ' 人 · 优秀线 ' + fmt1(goodLine()) + ' 分';
+}
+
+function scoreRangeText(idx){
+  var f = state.full;
+  if(idx === 0) return '0–' + Math.max(0, Math.ceil(f*0.6) - 1) + ' 分';
+  if(idx === 4) return Math.ceil(f*0.9) + '–' + f + ' 分';
+  var lo = Math.ceil(f * (0.6 + (idx-1)*0.1));
+  var hi = Math.ceil(f * (0.6 + idx*0.1)) - 1;
+  return lo + '–' + hi + ' 分';
+}
+
+function renderBands(st){
+  var chart = document.getElementById('bandChart');
+  var labels = document.getElementById('bandLabels');
+  var foot = document.getElementById('bandFoot');
+  var maxC = 1;
+  for(var i=0;i<5;i++){ if(st.bands[i] > maxC) maxC = st.bands[i]; }
+  var h1 = '', h2 = '';
+  for(var k=0;k<5;k++){
+    var c = st.bands[k];
+    var pct = st.n ? Math.round(c / st.n * 1000) / 10 : 0;
+    var hp = c > 0 ? Math.max(4, Math.round(c / maxC * 100)) : 1.5;
+    h1 += '<div class="bcol">'
+        + '<div class="bcnt">' + c + ' 人</div>'
+        + '<div class="bbar" style="height:' + hp + '%;background:' + BAND_COLORS[k] + '"></div>'
+        + '</div>';
+    h2 += '<div>'
+        + '<div class="bname" style="color:' + BAND_COLORS[k] + '">' + BAND_NAMES[k] + '</div>'
+        + '<div class="brange">' + BAND_RANGES[k] + '</div>'
+        + '<div class="bpct">' + (st.n ? pct + '%' : '—') + '</div>'
+        + '</div>';
+  }
+  chart.innerHTML = h1;
+  labels.innerHTML = h2;
+  if(st.n){
+    foot.innerHTML = '<span>分数段范围按满分折算：<b>' + esc(scoreRangeText(0)) + '</b> / <b>' + esc(scoreRangeText(1)) + '</b> / <b>' + esc(scoreRangeText(2)) + '</b> / <b>' + esc(scoreRangeText(3)) + '</b> / <b>' + esc(scoreRangeText(4)) + '</b></span>'
+      + '<span>极差 <b>' + fmt1(st.max - st.min) + '</b> 分</span>'
+      + '<span>中位数 <b>' + fmt1(st.median) + '</b> 分</span>';
+  }else{
+    foot.innerHTML = '<span>暂无成绩数据，先在上方粘贴或录入分数。</span>';
+  }
+}
+
+function renderFocus(st){
+  var sum = document.getElementById('focusSum');
+  var list = document.getElementById('focusList');
+  var pl = passLine();
+  var fails = [], nears = [];
+  var arr = sortedStudents();
+  for(var i=0;i<arr.length;i++){
+    if(arr[i].score < pl) fails.push(arr[i]);
+    else if(arr[i].score < pl + 5) nears.push(arr[i]);
+  }
+  if(!st.n){
+    sum.innerHTML = '';
+    list.innerHTML = '<div class="emptyBox">还没有成绩数据，填充示例数据或粘贴成绩后会自动生成名单。</div>';
+    return;
+  }
+  sum.innerHTML = '';
+  if(fails.length) sum.innerHTML += '<span class="sFail">未及格 ' + fails.length + ' 人</span>';
+  if(nears.length) sum.innerHTML += '<span class="sNear">临界 ' + nears.length + ' 人</span>';
+  if(!fails.length && !nears.length) sum.innerHTML = '<span class="sOk">全班均已稳过及格线</span>';
+
+  var html = '';
+  for(var a=0;a<fails.length;a++){
+    var f = fails[a];
+    var gap = Math.round((pl - f.score) * 10) / 10;
+    html += '<div class="fitem fail">'
+         + '<div class="fscore">' + fmt1(f.score) + '</div>'
+         + '<div style="min-width:0"><div class="fname">' + esc(f.name || '未命名') + '</div>'
+         + '<div class="fsub"><span class="fchip fail">未及格</span>差 ' + fmt1(gap) + ' 分到及格线 · 优先补齐基础题与计算题，安排一次面谈</div></div>'
+         + '<div></div>'
+         + '</div>';
+  }
+  for(var b=0;b<nears.length;b++){
+    var q = nears[b];
+    var over = Math.round((q.score - pl) * 10) / 10;
+    html += '<div class="fitem near">'
+         + '<div class="fscore">' + fmt1(q.score) + '</div>'
+         + '<div style="min-width:0"><div class="fname">' + esc(q.name || '未命名') + '</div>'
+         + '<div class="fsub"><span class="fchip near">临界</span>超线 ' + fmt1(over) + ' 分 · 基础题正确率再提一档就能进上一分数段</div></div>'
+         + '<div></div>'
+         + '</div>';
+  }
+  if(!html) html = '<div class="emptyBox">目前没有未及格或临界学生，全班成绩稳定，保持当前节奏即可。</div>';
+  list.innerHTML = html;
+}
+
+function renderWrongs(st){
+  var box = document.getElementById('wrongList');
+  if(!state.wrongs.length){
+    box.innerHTML = '<div class="emptyBox">还没有登记错题，在下方填「题号 + 错误人数」添加，例如第10题 15 人。</div>';
+    return;
+  }
+  var arr = state.wrongs.slice().sort(function(a,b){ return b.cnt - a.cnt; });
+  var maxC = 1;
+  for(var i=0;i<arr.length;i++){ if(arr[i].cnt > maxC) maxC = arr[i].cnt; }
+  var html = '';
+  for(var k=0;k<arr.length;k++){
+    var w = arr[k];
+    var useCnt = st.n ? Math.min(w.cnt, st.n) : w.cnt;
+    var wd = Math.max(2, Math.round(w.cnt / maxC * 100));
+    var rate = st.n ? fmt1(useCnt / st.n * 100) + '%' : '—';
+    var isTop = k < 3 && w.cnt > 0;
+    html += '<div class="wrow' + (isTop ? ' top' : '') + '">'
+         + '<div class="wno">' + esc(w.no) + '</div>'
+         + '<div class="wbarWrap"><div class="wbar" style="width:' + wd + '%"></div></div>'
+         + '<div class="wval">' + useCnt + ' 人错 · ' + rate + '</div>'
+         + '<div class="tagTop' + (isTop ? '' : ' hide') + '">重点讲评</div>'
+         + '<button class="delBtn" title="删除" onclick="delWrong(\'' + w.id + '\')">✕</button>'
+         + '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function renderRoster(st){
+  var box = document.getElementById('rosterList');
+  var cnt = document.getElementById('rosterCnt');
+  cnt.textContent = '共 ' + st.n + ' 人 · 点姓名或分数可直接修改，失焦后自动重算';
+  if(!st.n){
+    box.innerHTML = '<div class="emptyBox" style="grid-column:1/-1">名单为空。可以在上方文本框粘贴全班成绩，或用右侧输入框逐个添加学生。</div>';
+    return;
+  }
+  var pl = passLine(), gl = goodLine();
+  var html = '';
+  for(var i=0;i<state.students.length;i++){
+    var s = state.students[i];
+    var cls = 'rsPass', txt = '及格';
+    if(s.score >= gl){ cls = 'rsGood'; txt = '优秀'; }
+    else if(s.score < pl){ cls = 'rsFail'; txt = '未及格'; }
+    else if(s.score < pl + 5){ cls = 'rsNear'; txt = '临界'; }
+    html += '<div class="rrow">'
+         + '<div class="rno">' + (i+1) + '</div>'
+         + '<input type="text" value="' + esc(s.name) + '" onchange="setStudent(\'' + s.id + '\',\'name\',this.value)" title="姓名">'
+         + '<input type="number" value="' + s.score + '" min="0" max="' + state.full + '" step="0.5" onchange="setStudent(\'' + s.id + '\',\'score\',this.value)" title="分数">'
+         + '<div class="rstat ' + cls + '">' + txt + '</div>'
+         + '<button class="rDel" title="删除" onclick="delStudent(\'' + s.id + '\')">✕</button>'
+         + '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function buildAdvice(st){
+  var lines = [];
+  if(!st.n){
+    return '<p>还没有成绩数据。把全班分数粘贴到「成绩录入」里，这里会自动给出讲评建议。</p>';
+  }
+  var avgTxt = fmt1(st.avg);
+  var rateTxt = fmt1(st.passCnt / st.n * 100);
+  lines.push('本场「' + esc(state.className) + '」共 ' + st.n + ' 人参考，平均分 ' + avgTxt + ' 分，及格率 ' + rateTxt + '%，优秀率 ' + fmt1(st.goodCnt / st.n * 100) + '%，整体处于' + (st.avg >= state.full*0.75 ? '中上水平，可在讲评后加一道拔高题' : (st.avg >= state.full*0.6 ? '中等偏稳水平，讲评重点是基础题得分率' : '偏薄弱区间，建议放慢节奏先补基础')) + '。');
+  var top = state.wrongs.slice().sort(function(a,b){ return b.cnt - a.cnt; }).filter(function(w){ return w.cnt > 0; }).slice(0,3);
+  if(top.length){
+    var segs = [];
+    for(var i=0;i<top.length;i++){
+      segs.push(top[i].no + '（' + top[i].cnt + ' 人错，错误率 ' + fmt1(top[i].cnt / st.n * 100) + '%）');
+    }
+    lines.push('错题最集中在 ' + segs.join('、') + '，建议课堂集中讲评这几道题的同类型解法，并配 1–2 道变式练习。');
+  }else{
+    lines.push('还没有登记错题分布，可在「错题分布」里按题号录入错误人数，这里会补充讲评题号建议。');
+  }
+  if(st.failCnt > 0 || st.nearCnt > 0){
+    var fTxt = st.failCnt > 0 ? '未及格 ' + st.failCnt + ' 人' : '无未及格学生';
+    var nTxt = st.nearCnt > 0 ? '临界 ' + st.nearCnt + ' 人' : '无临界学生';
+    lines.push('重点名单：' + fTxt + '，' + nTxt + '。' + (st.failCnt > 0 ? '未及格学生建议考后一周内完成一次错题订正面谈；' : '') + (st.nearCnt > 0 ? '临界学生课上多提问基础题，巩固过线优势。' : '整体基础扎实。'));
+  }else{
+    lines.push('全班均已稳过及格线且没有临界学生，讲评可适当增加拓展题与综合题。');
+  }
+  var html = '';
+  for(var k=0;k<lines.length;k++){ html += '<p>' + lines[k] + '</p>'; }
+  return html;
+}
+
+function renderAll(){
+  state.full = Number(state.full) || 100;
+  for(var i=0;i<state.students.length;i++){
+    var sc = Number(state.students[i].score);
+    if(!isFinite(sc)) sc = 0;
+    state.students[i].score = Math.max(0, Math.min(state.full, Math.round(sc*10)/10));
+  }
+  var st = computeStats();
+  syncMeta();
+  renderKpis(st);
+  renderBands(st);
+  renderFocus(st);
+  renderWrongs(st);
+  renderRoster(st);
+  document.getElementById('adviceBox').innerHTML = buildAdvice(st);
+}
+
+function setStudent(id, field, val){
+  for(var i=0;i<state.students.length;i++){
+    if(state.students[i].id === id){
+      if(field === 'name'){
+        state.students[i].name = String(val || '').trim() || '未命名';
+      }else if(field === 'score'){
+        var v = Number(val);
+        if(!isFinite(v)) v = 0;
+        if(v < 0) v = 0;
+        if(v > state.full) v = state.full;
+        state.students[i].score = Math.round(v*10)/10;
+      }
+      break;
+    }
+  }
+  saveState();
+  renderAll();
+}
+
+function delStudent(id){
+  var name = '';
+  for(var i=0;i<state.students.length;i++){
+    if(state.students[i].id === id){ name = state.students[i].name; break; }
+  }
+  state.students = state.students.filter(function(s){ return s.id !== id; });
+  saveState();
+  renderAll();
+  setMsg('stuMsg', '已删除「' + (name || '未命名') + '」，当前共 ' + state.students.length + ' 人。', false);
+}
+
+function addStudent(){
+  var nEl = document.getElementById('sName');
+  var sEl = document.getElementById('sScore');
+  var name = String(nEl.value || '').trim();
+  var raw = String(sEl.value || '').trim();
+  if(!name && raw === ''){
+    setMsg('stuMsg', '请先填写姓名和分数再添加。', true);
+    return;
+  }
+  if(!name){
+    setMsg('stuMsg', '请先填写学生姓名。', true);
+    return;
+  }
+  var score = Number(raw);
+  if(raw === '' || !isFinite(score)){
+    setMsg('stuMsg', '请填写有效的分数（0–' + state.full + '）。', true);
+    return;
+  }
+  if(score < 0 || score > state.full){
+    setMsg('stuMsg', '分数需要在 0–' + state.full + ' 之间。', true);
+    return;
+  }
+  score = Math.round(score*10)/10;
+  state.students.push({id:'s'+(state.seq++), name:name, score:score});
+  nEl.value = '';
+  sEl.value = '';
+  saveState();
+  renderAll();
+  var st = computeStats();
+  setMsg('stuMsg', '已添加「' + name + '」' + fmt1(score) + ' 分，当前共 ' + st.n + ' 人，平均分 ' + fmt1(st.avg) + ' 分。', false);
+}
+
+function addWrong(){
+  var nEl = document.getElementById('wNo');
+  var cEl = document.getElementById('wCnt');
+  var noRaw = String(nEl.value || '').trim();
+  var cRaw = String(cEl.value || '').trim();
+  if(!noRaw){
+    setMsg('wrongMsg', '请先填写题号，例如 13 或 第13题。', true);
+    return;
+  }
+  var no = noRaw;
+  if(/^\d+$/.test(no)) no = '第' + no + '题';
+  var cnt = Number(cRaw);
+  if(cRaw === '' || !isFinite(cnt)){
+    setMsg('wrongMsg', '请填写这道题答错的人数。', true);
+    return;
+  }
+  if(cnt < 0) cnt = 0;
+  cnt = Math.round(cnt);
+  if(state.students.length && cnt > state.students.length){
+    setMsg('wrongMsg', '错误人数不能超过参考人数 ' + state.students.length + ' 人。', true);
+    return;
+  }
+  state.wrongs.push({id:'w'+(state.wseq++), no:no, cnt:cnt});
+  nEl.value = '';
+  cEl.value = '';
+  saveState();
+  renderAll();
+  var rate = state.students.length ? fmt1(cnt / state.students.length * 100) + '%' : '—';
+  setMsg('wrongMsg', '已登记「' + no + '」答错 ' + cnt + ' 人（错误率 ' + rate + '）。', false);
+}
+
+function delWrong(id){
+  var no = '';
+  for(var i=0;i<state.wrongs.length;i++){
+    if(state.wrongs[i].id === id){ no = state.wrongs[i].no; break; }
+  }
+  state.wrongs = state.wrongs.filter(function(w){ return w.id !== id; });
+  saveState();
+  renderAll();
+  setMsg('wrongMsg', '已删除「' + no + '」的错题记录。', false);
+}
+
+function clearPaste(){
+  document.getElementById('pasteBox').value = '';
+  setMsg('pasteMsg', '输入框已清空。', false);
+}
+
+function importPaste(){
+  var box = document.getElementById('pasteBox');
+  var text = String(box.value || '');
+  var mode = document.getElementById('pasteMode').value;
+  if(!text.trim()){
+    setMsg('pasteMsg', '输入框是空的：请先粘贴成绩，每行一位学生，如「王思远 92」。', true);
+    return;
+  }
+  var segs = text.split(/[,，、;；\t]+|\r?\n/);
+  var parsed = [];
+  var skipped = 0;
+  var autoIdx = 1;
+  var pendingName = '';
+  for(var i=0;i<segs.length;i++){
+    var seg = segs[i].replace(/：/g,':').trim();
+    if(!seg) continue;
+    var nums = seg.match(/\d+(\.\d+)?/g);
+    if(!nums){
+      var leftover = seg.replace(/[:,：\s]/g,'').trim();
+      if(leftover) pendingName = leftover;
+      continue;
+    }
+    if(nums.length === 1){
+      var v2 = Number(nums[0]);
+      if(!isFinite(v2)){ skipped++; continue; }
+      var nm = seg.replace(/[\d.]+/g,'').replace(/[:,：\s]+/g,'').trim();
+      if(!nm && pendingName) nm = pendingName;
+      pendingName = '';
+      parsed.push({name:nm, score:v2});
+    }else{
+      var nmMulti = seg.replace(/[\d.]+/g,'').replace(/[:,：\s]+/g,'').trim();
+      if(nmMulti){ skipped++; continue; }
+      for(var a=0;a<nums.length;a++){
+        var v1 = Number(nums[a]);
+        if(isFinite(v1)) parsed.push({name:'', score:v1});
+      }
+    }
+  }
+  if(!parsed.length){
+    setMsg('pasteMsg', '没有识别到任何分数，请检查格式：每行「姓名 分数」或逗号分隔的纯数字。', true);
+    return;
+  }
+  var list = [];
+  var outOfRange = 0;
+  if(mode === 'append'){
+    for(var k=0;k<state.students.length;k++) list.push(state.students[k]);
+  }
+  for(var m=0;m<parsed.length;m++){
+    var sc = Math.round(parsed[m].score*10)/10;
+    if(sc < 0 || sc > state.full){ outOfRange++; }
+    if(sc < 0) sc = 0;
+    if(sc > state.full) sc = state.full;
+    var name = parsed[m].name;
+    if(!name){ name = '学生' + (autoIdx < 10 ? '0' + autoIdx : autoIdx); autoIdx++; }
+    list.push({id:'s'+(state.seq++), name:name, score:sc});
+  }
+  state.students = list;
+  var clearedWrongs = 0;
+  if(mode === 'replace' && state.wrongs.length){ clearedWrongs = state.wrongs.length; state.wrongs = []; }
+  box.value = '';
+  saveState();
+  renderAll();
+  var st = computeStats();
+  var tip = '已解析 ' + parsed.length + ' 条成绩并' + (mode === 'append' ? '追加到当前名单' : '替换当前名单') + '：共 ' + st.n + ' 人，平均分 ' + fmt1(st.avg) + ' 分，及格率 ' + fmt1(st.passCnt / st.n * 100) + '%。';
+  if(clearedWrongs) tip += '原名单的 ' + clearedWrongs + ' 条错题记录已同步清空。';
+  if(outOfRange) tip += '（其中 ' + outOfRange + ' 条超出 0–' + state.full + ' 范围，已按边界值处理）';
+  if(skipped) tip += '（跳过 ' + skipped + ' 行无法识别的内容）';
+  setMsg('pasteMsg', tip, false);
+  setMsg('stuMsg', '', false);
+}
+
+function setMsg(id, text, isErr){
+  var el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = text || '';
+  el.className = 'msg' + (isErr ? ' err' : '');
+}
+
+function fillDemo(){
+  state = demoState();
+  saveState();
+  document.getElementById('pasteBox').value = '';
+  renderAll();
+  setMsg('pasteMsg', '已填充示例：高一(3)班数学期中测验 36 人成绩与 12 道题的错题记录，可直接体验各项统计。', false);
+  setMsg('stuMsg', '', false);
+  setMsg('wrongMsg', '', false);
+}
+
+function resetAll(){
+  state = defaultState();
+  saveState();
+  document.getElementById('pasteBox').value = '';
+  renderAll();
+  setMsg('pasteMsg', '已恢复为空白名单，粘贴全班成绩即可开始分析。', false);
+  setMsg('stuMsg', '', false);
+  setMsg('wrongMsg', '', false);
+}
+
+state = loadState();
+renderAll();
+</script>
+</body>
+</html>
