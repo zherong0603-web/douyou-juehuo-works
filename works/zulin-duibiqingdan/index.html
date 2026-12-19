@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>租房人 · 租房对比决策表 · 豆有绝活</title>
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--line:#dfe6f3;--ink:#1c2a4a;--sub:#7482a0;--indigo:#3b4fd8;--indigo2:#e8ebfc;--indigo3:#6478f0;--ok:#1f9d68;--ok2:#e2f6ee;--warn:#c9861a;--warn2:#fdf3dd;--red:#d24b4b;--red2:#fdeaea;--gold:#f4c542}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--indigo);padding-bottom:13px}
+.kick{color:var(--indigo3);font-weight:800;letter-spacing:2.5px;font-size:12px}
+h1{margin:4px 0;font-size:30px;font-weight:800}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-top:14px}
+.card h2{margin:0 0 9px;font-size:14.5px;display:flex;align-items:center;gap:8px;color:var(--indigo)}
+.card h2:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--indigo)}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+.houses{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:1000px){.houses{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.houses{grid-template-columns:1fr}}
+.house{border:1.5px solid var(--line);border-radius:11px;padding:10px 11px;background:#fbfcff;position:relative;transition:.15s}
+.house.best{border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo2)}
+.house.best:after{content:"★ 最优推荐";position:absolute;top:-10px;right:10px;background:var(--indigo);color:#fff;font-size:11px;padding:1px 8px;border-radius:999px;font-weight:700}
+.house .hn{width:100%;font-weight:750;font-size:15px;border:0;background:transparent;padding:2px 0;color:var(--ink)}
+.f{margin:5px 0}
+.f label{display:block;font-size:11.5px;color:var(--sub);margin-bottom:1px}
+.f input[type=number],.f input[type=text],.f select{width:100%;background:#fff;border:1px solid var(--line);border-radius:7px;padding:4px 7px;font:inherit;font-size:12.5px;color:var(--ink);outline:none}
+.f input:focus,.f select:focus{border-color:var(--indigo3)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tg{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;cursor:pointer;color:var(--sub);user-select:none}
+.tg.on{background:var(--red2);border-color:#f2c3c3;color:var(--red);font-weight:700}
+.tg.good.on{background:var(--ok2);border-color:#b7e3cd;color:var(--ok)}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+@media(max-width:1000px){.res{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.res{grid-template-columns:1fr}}
+.rcard{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff}
+.rcard .big{font-size:22px;font-weight:800;font-family:ui-monospace,Menlo,monospace;color:var(--indigo)}
+.rcard .lab{font-size:11.5px;color:var(--sub)}
+.rcard .row{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0;border-bottom:1px dashed var(--line)}
+.rcard .row:last-child{border:0}
+.rcard .row b{font-family:ui-monospace,Menlo,monospace}
+.weights{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:13px}
+.weights label{display:flex;align-items:center;gap:6px}
+.weights input[type=range]{width:130px;accent-color:var(--indigo)}
+.weights b{font-family:ui-monospace,Menlo,monospace;color:var(--indigo)}
+.warnbox{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.wline{font-size:12.5px;padding:6px 10px;border-radius:8px;background:var(--warn2);color:#7d5410;border:1px solid #f1d9a8}
+.wline.ok{background:var(--ok2);color:#1c6a4a;border-color:#bfe3d0}
+.wline.bad{background:var(--red2);color:#8c2a2a;border-color:#f0c0c0}
+table.rank{width:100%;border-collapse:collapse;font-size:13px}
+table.rank th,table.rank td{padding:6px 6px;border-bottom:1px dashed var(--line);text-align:left}
+table.rank th{color:var(--sub);font-size:11.5px;font-weight:600}
+table.rank td.num{font-family:ui-monospace,Menlo,monospace;text-align:right}
+.badge{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--indigo2);color:var(--indigo);font-weight:800;font-size:12px}
+button{background:var(--indigo);color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:650;cursor:pointer;font-size:12.5px}
+button.ghost{background:transparent;color:var(--indigo);border:1px solid var(--line)}
+.bar{height:8px;border-radius:4px;background:var(--indigo2);overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--indigo3),var(--indigo))}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1c2a4a;color:#fff;padding:7px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-size:12.5px}
+.toast.show{opacity:1}
+footer{text-align:center;color:var(--sub);font-size:12px;margin-top:20px}
+footer b{color:var(--indigo)}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div><div class="kick">RENT DECISION SHEET · 4-UP COMPARE</div><h1>租房对比决策表</h1>
+      <p>把 4 套房子的租金、通勤、水电、朝向和风险摆在一张表里，算清一年到底花多少。</p></div>
+    <div><button class="ghost" onclick="resetDemo()">恢复演示数据</button></div>
+  </div>
+
+  <div class="card">
+    <h2>重要度权重 <small>拖滑块，总分和排名实时变化（权重自动归一化）</small></h2>
+    <div class="weights" id="weights"></div>
+  </div>
+
+  <div class="card">
+    <h2>4 套候选房源 <small>改任意数字/下拉即自动重算</small></h2>
+    <div class="houses" id="houses"></div>
+  </div>
+
+  <div class="card">
+    <h2>算账结果 <small>一年真实花费 =（月租+通勤+水电杂费）×12 + 首付资金占用</small></h2>
+    <div class="res" id="results"></div>
+    <div class="warnbox" id="warns"></div>
+  </div>
+
+  <div class="card">
+    <h2>综合评分排序 <small>评分 = 价格 + 通勤 + 居住品质 − 风险（满分 100）</small></h2>
+    <table class="rank"><thead><tr><th>排名</th><th>房源</th><th style="text-align:right">月租</th><th style="text-align:right">一年真实花费</th><th style="text-align:right">每天通勤(往返)</th><th style="text-align:right">综合得分</th></tr></thead><tbody id="rankBody"></tbody></table>
+    <div style="margin-top:9px;font-size:12.5px;color:var(--sub)" id="advice"></div>
+  </div>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 · 数据保存在本机浏览器</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const K="rent_compare_v1";
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1500)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]))}
+const TAGS=["无电梯","临街吵","商水商电","合租","朝北","新装修","近地铁","可短租","老小区","顶楼"];
+const DEMO={
+ weights:{price:35,commute:30,quality:20,risk:15},
+ houses:[
+  {name:"A·虹口老破小 1室",rent:4200,area:32,commute:35,transit:180,util:220,depositMonths:3,orient:6,deco:5,tags:["老小区","无电梯"],walk:6},
+  {name:"B·浦东合租主卧",rent:3200,area:18,commute:50,transit:260,util:150,depositMonths:1,orient:7,deco:7,tags:["合租","临街吵"],walk:10},
+  {name:"C·杨浦整租一室",rent:4800,area:42,commute:45,transit:210,util:260,depositMonths:3,orient:8,deco:8,tags:["近地铁"],walk:4},
+  {name:"D·虹口公寓开间",rent:5200,area:38,commute:25,transit:160,util:380,depositMonths:1,orient:7,deco:9,tags:["商水商电","新装修"],walk:3}
+ ]
+};
+let S=JSON.parse(localStorage.getItem(K)||"null")||JSON.parse(JSON.stringify(DEMO));
+if(!S.weights)S.weights={price:35,commute:30,quality:20,risk:15};
+function save(){localStorage.setItem(K,JSON.stringify(S))}
+function calc(h,all){
+  const commuteYear=(h.transit||0)*12;
+  const utilYear=(h.util||0)*12;
+  const rentYear=(h.rent||0)*12;
+  // 首付资金占用：押金+首月租金按年化 2% 机会成本粗算
+  const upfront=(h.rent||0)*((h.depositMonths||1)+1);
+  const capitalCost=Math.round(upfront*0.02*12/12*1); // 一年占用成本 2%
+  const yearTotal=rentYear+commuteYear+utilYear+capitalCost;
+  const dailyCommute=(h.commute||0)*2; // 假设单程分钟，往返翻倍（字段为单程）
+  const monthlyHours=Math.round((h.commute||0)*2*22/60*10)/10;
+  const riskCount=(h.tags||[]).length;
+  return {commuteYear,utilYear,rentYear,upfront,capitalCost,yearTotal,dailyCommute,monthlyHours,riskCount};
+}
+function scoreAll(){
+  const w=S.weights,tw=w.price+w.commute+w.quality+w.risk||1;
+  const metrics=S.houses.map(h=>calc(h));
+  const arr=(k)=>S.houses.map(h=>Number(h[k])||0);
+  const minmax=(vals,inv)=>{const mn=Math.min(...vals),mx=Math.max(...vals);return vals.map(v=>mx===mn?50:(inv?(( (mx-v)/(mx-mn))*100):(((v-mn)/(mx-mn))*100)))};
+  const sPrice=minmax(metrics.map(m=>m.yearTotal),true);
+  const sComm=minmax(metrics.map(m=>m.dailyCommute),true);
+  const sQual=minmax(S.houses.map(h=>(Number(h.orient)||0)*0.45+(Number(h.deco)||0)*0.55),false);
+  const sRisk=minmax(metrics.map(m=>m.riskCount),true);
+  return S.houses.map((h,i)=>{
+    const ws=(sPrice[i]*w.price+sComm[i]*w.commute+sQual[i]*w.quality+sRisk[i]*w.risk)/tw;
+    return {i,score:Math.round(ws*10)/10,m:metrics[i]};
+  });
+}
+function renderWeights(){
+  const box=document.getElementById("weights");box.innerHTML="";
+  const labels={price:"租金/年花费",commute:"通勤时间",quality:"居住品质",risk:"风险少"};
+  Object.keys(labels).forEach(k=>{
+    const el=document.createElement("label");
+    el.innerHTML=`${labels[k]} <input type="range" min="0" max="50" value="${S.weights[k]}" oninput="setW('${k}',this.value)"> <b id="wv-${k}">${S.weights[k]}</b>`;
+    box.appendChild(el);
+  });
+}
+function setW(k,v){S.weights[k]=Number(v);save();document.getElementById("wv-"+k).textContent=v;renderResults()}
+function renderHouses(){
+  const box=document.getElementById("houses");box.innerHTML="";
+  S.houses.forEach((h,i)=>{
+    const el=document.createElement("div");el.className="house";
+    const tagHtml=TAGS.map(t=>`<span class="tg ${(h.tags||[]).includes(t)?"on":""} ${["近地铁","新装修","可短租"].includes(t)?"good":""}" onclick="toggleTag(${i},'${t}')">${t}</span>`).join("");
+    el.innerHTML=`<input class="hn" value="${esc(h.name)}" onchange="upd(${i},'name',this.value)">
+      <div class="f"><label>月租（元）</label><input type="number" value="${h.rent}" onchange="upd(${i},'rent',this.value)"></div>
+      <div class="f"><label>面积（㎡）</label><input type="number" value="${h.area}" onchange="upd(${i},'area',this.value)"></div>
+      <div class="f"><label>单程通勤（分钟）</label><input type="number" value="${h.commute}" onchange="upd(${i},'commute',this.value)"></div>
+      <div class="f"><label>每月固定交通费（元）</label><input type="number" value="${h.transit}" onchange="upd(${i},'transit',this.value)"></div>
+      <div class="f"><label>每月水电燃气网（元）</label><input type="number" value="${h.util}" onchange="upd(${i},'util',this.value)"></div>
+      <div class="f"><label>押金（月）</label><select onchange="upd(${i},'depositMonths',this.value)">${[1,2,3].map(n=>`<option value="${n}" ${h.depositMonths===n?"selected":""}>押${n}付1</option>`).join("")}</select></div>
+      <div class="f" style="display:flex;gap:8px"><div style="flex:1"><label>朝向 1-10</label><input type="number" min="1" max="10" value="${h.orient}" onchange="upd(${i},'orient',this.value)"></div><div style="flex:1"><label>装修 1-10</label><input type="number" min="1" max="10" value="${h.deco}" onchange="upd(${i},'deco',this.value)"></div></div>
+      <div class="f"><label>风险/标签（点亮即计入风险）</label><div class="tags">${tagHtml}</div></div>`;
+    box.appendChild(el);
+  });
+}
+function upd(i,k,v){S.houses[i][k]=(k==="name")?v:Number(v);save();renderResults()}
+function toggleTag(i,t){const a=S.houses[i].tags||[];const idx=a.indexOf(t);if(idx>=0)a.splice(idx,1);else a.push(t);S.houses[i].tags=a;save();renderHouses();renderResults()}
+function renderResults(){
+  const scored=scoreAll();const best=scored.slice().sort((a,b)=>b.score-a.score)[0];
+  const res=document.getElementById("results");res.innerHTML="";
+  scored.forEach(sc=>{
+    const h=S.houses[sc.i],m=sc.m;
+    const el=document.createElement("div");el.className="rcard";
+    el.innerHTML=`<div class="lab">${esc(h.name)}</div>
+      <div class="big">¥${m.yearTotal.toLocaleString()}</div><div class="lab">一年真实花费（约 ¥${Math.round(m.yearTotal/12)}/月）</div>
+      <div style="margin-top:6px">
+        <div class="row"><span>年租金</span><b>¥${m.rentYear.toLocaleString()}</b></div>
+        <div class="row"><span>年交通费</span><b>¥${m.commuteYear.toLocaleString()}</b></div>
+        <div class="row"><span>年水电杂费</span><b>¥${m.utilYear.toLocaleString()}</b></div>
+        <div class="row"><span>首付占用成本</span><b>¥${m.capitalCost}</b></div>
+        <div class="row"><span>入住首付（押+首月）</span><b>¥${m.upfront.toLocaleString()}</b></div>
+      </div>
+      <div class="row"><span>每天往返通勤</span><b>${m.dailyCommute} 分钟</b></div>
+      <div class="row"><span>每月耗在通勤</span><b>${m.monthlyHours} 小时</b></div>
+      <div class="row"><span>综合得分</span><b style="color:var(--indigo);font-size:15px">${sc.score}</b></div>
+      <div class="bar"><i style="width:${sc.score}%"></i></div>`;
+    res.appendChild(el);
+  });
+  // 排名表
+  const sorted=scored.slice().sort((a,b)=>b.score-a.score);
+  document.getElementById("rankBody").innerHTML=sorted.map((sc,r)=>{
+    const h=S.houses[sc.i];
+    return `<tr><td><span class="badge">${r+1}</span></td><td><b>${esc(h.name)}</b></td><td class="num">¥${h.rent}</td><td class="num">¥${sc.m.yearTotal.toLocaleString()}</td><td class="num">${sc.m.dailyCommute} 分</td><td class="num"><b>${sc.score}</b></td></tr>`;
+  }).join("");
+  // 高亮最优
+  document.querySelectorAll(".house").forEach((el,i)=>{el.classList.toggle("best",i===best.i)});
+  // 隐藏费用提醒
+  const warns=[];const hs=S.houses;
+  const avgUtil=hs.reduce((a,h)=>a+(Number(h.util)||0),0)/hs.length;
+  hs.forEach(h=>{
+    const m=calc(h);
+    if((h.tags||[]).includes("商水商电"))warns.push(`<div class="wline">⚠️ <b>${esc(h.name)}</b> 标了「商水商电」：水电按商用价通常是居民价 1.6–2 倍，月账单可能比现在多 ¥100–300，已按你填的数字计入，建议向房东要上一任租客的真实账单。</div>`);
+    if((h.tags||[]).includes("合租"))warns.push(`<div class="wline">⚠️ <b>${esc(h.name)}</b> 是合租：租金低但公共区域/卫生/作息摩擦是隐性成本，签前确认室友人数、水电分摊方式和能否做饭。</div>`);
+    if((h.tags||[]).includes("无电梯"))warns.push(`<div class="wline">⚠️ <b>${esc(h.name)}</b> 无电梯：搬家、外卖、大件快递都受影响，家有老人/常搬重物要慎重。</div>`);
+    if((h.tags||[]).includes("临街吵"))warns.push(`<div class="wline">⚠️ <b>${esc(h.name)}</b> 临街：建议晚上 9 点后实地听一次噪音，或确认窗户是否双层中空玻璃。</div>`);
+    if(m.monthlyHours>=30)warns.push(`<div class="wline bad">⏱ <b>${esc(h.name)}</b> 每月通勤约 <b>${m.monthlyHours} 小时</b>（相当于每年 ${Math.round(m.monthlyHours*12/24*10)/10} 个整天在路上），时薪越高越不划算。</div>`);
+    if(m.upfront>=15000)warns.push(`<div class="wline">💰 <b>${esc(h.name)}</b> 首次入住要一次性拿出 <b>¥${m.upfront.toLocaleString()}</b>（押${h.depositMonths}付1），注意现金流。</div>`);
+    if(m.utilYear>avgUtil*12*1.3)warns.push(`<div class="wline">🔌 <b>${esc(h.name)}</b> 水电杂费（¥${h.util}/月）比 4 套均值高 ${Math.round((h.util/avgUtil-1)*100)}%，冬季开空调电费可能还会上浮。</div>`);
+  });
+  if(!warns.length)warns.push('<div class="wline ok">四套房源暂无明显的隐藏费用/风险提醒。</div>');
+  document.getElementById("warns").innerHTML=warns.join("");
+  const cheapest=scored.slice().sort((a,b)=>a.m.yearTotal-b.m.yearTotal)[0];
+  const fastest=scored.slice().sort((a,b)=>a.m.dailyCommute-b.m.dailyCommute)[0];
+  document.getElementById("advice").innerHTML=`结论：综合得分最高的是 <b style="color:var(--indigo)">${esc(S.houses[best.i].name)}</b>（${best.score} 分）；一年最省钱的是 <b>${esc(S.houses[cheapest.i].name)}</b>（¥${cheapest.m.yearTotal.toLocaleString()}），每天通勤最短的是 <b>${esc(S.houses[fastest.i].name)}</b>（往返 ${fastest.m.dailyCommute} 分钟）。如果通勤差超过 20 分钟，建议按你的时间价值适当调高「通勤时间」权重再看一次排名。`;
+}
+function resetDemo(){S=JSON.parse(JSON.stringify(DEMO));save();renderAll();toast("已恢复演示数据")}
+function renderAll(){renderWeights();renderHouses();renderResults()}
+renderAll();
+</script></body></html>
