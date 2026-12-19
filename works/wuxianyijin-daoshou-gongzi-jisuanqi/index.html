@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五险一金到手工资计算器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#E0E7FF 0%,#EEF2FF 30%,#F8FAFC 70%,#FFFFFF 100%);color:#1E1B4B;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 46px}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;background:linear-gradient(135deg,#E0E7FF 0%,#C7D2FE 58%,#DDD6FE 100%);border:1px solid #A5B4FC;border-radius:24px;padding:26px 28px;box-shadow:0 18px 44px -22px rgba(67,56,202,.45);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(190,18,60,.16),rgba(190,18,60,0) 70%);pointer-events:none}
+.brand{display:inline-flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #C7D2FE;border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:700;color:#4338CA;letter-spacing:.3px}
+.hero h1{font-size:31px;line-height:1.22;margin:14px 0 8px;color:#1E1B4B;letter-spacing:.5px}
+.hook{margin:0 0 16px;font-size:14px;color:#3730A3;max-width:560px}
+.hero-stat{background:#FFFFFF;border:1px solid #C7D2FE;border-radius:18px;padding:16px 20px;box-shadow:inset 0 0 0 4px #F5F7FF}
+.hero-label{font-size:12.5px;font-weight:700;color:#6366F1;letter-spacing:1px}
+.hero-big{font-size:44px;font-weight:800;color:#BE123C;line-height:1.15;margin:4px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.hero-sub{font-size:13px;color:#4338CA}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{appearance:none;border:1px solid #A5B4FC;background:#FFFFFF;color:#3730A3;font-size:13.5px;font-weight:700;padding:9px 16px;border-radius:12px;cursor:pointer;font-family:inherit}
+.btn:hover{background:#F5F3FF}
+.btn.rose{background:#BE123C;border-color:#BE123C;color:#FFFFFF}
+.btn.rose:hover{background:#9F1239}
+.side{background:linear-gradient(160deg,#9F1239 0%,#BE123C 62%,#E11D48 100%);border-radius:20px;padding:20px 22px;color:#FFFFFF;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 16px 34px -18px rgba(190,18,60,.6)}
+.side-tag{font-size:12.5px;font-weight:700;letter-spacing:1px;opacity:.86}
+.side-big{font-size:38px;font-weight:800;line-height:1.15;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.side-sub{font-size:12.5px;opacity:.92;min-height:34px}
+.side-split{height:1px;background:rgba(255,255,255,.28);margin:10px 0}
+.side-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:4px 0}
+.side-row b{font-size:15px;font-variant-numeric:tabular-nums}
+.side-foot{font-size:11.5px;opacity:.78;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.kpi{background:#FFFFFF;border:1px solid #C7D2FE;border-radius:18px;padding:14px 16px;box-shadow:0 10px 24px -20px rgba(30,27,75,.4)}
+.kpi-t{font-size:12.5px;color:#6366F1;font-weight:700}
+.kpi-v{font-size:24px;font-weight:800;color:#1E1B4B;margin:4px 0 2px;font-variant-numeric:tabular-nums;word-break:break-all}
+.kpi-s{font-size:12px;color:#64748B;min-height:18px}
+.kpi.hl .kpi-v{color:#BE123C}
+.main{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:#FFFFFF;border:1px solid #E0E7FF;border-radius:20px;padding:18px 20px;box-shadow:0 12px 30px -24px rgba(30,27,75,.35);min-width:0}
+.card h2{font-size:16.5px;margin:0 0 12px;color:#312E81;display:flex;align-items:center;gap:8px}
+.card h2 small{font-size:12px;font-weight:600;color:#818CF8}
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field>label{display:block;font-size:13px;font-weight:700;color:#3730A3;margin-bottom:6px}
+.field input[type=text],.field select{width:100%;padding:10px 12px;border:1.5px solid #C7D2FE;border-radius:12px;font-size:15px;font-family:inherit;color:#1E1B4B;background:#F8FAFF;outline:none}
+.field input[type=text]:focus,.field select:focus{border-color:#4338CA;background:#FFFFFF}
+.field input[type=text]:disabled{background:#EEF2FF;color:#6366F1;cursor:not-allowed}
+.fhint{font-size:12px;color:#64748B;margin-top:5px;line-height:1.5}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.seg-opt{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1.5px solid #C7D2FE;border-radius:12px;font-size:13px;font-weight:700;color:#3730A3;background:#F8FAFF;cursor:pointer}
+.seg-opt input{accent-color:#BE123C;margin:0}
+.ded-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #E0E7FF}
+.ded-row:last-of-type{border-bottom:none}
+.ded-chk{display:flex;align-items:center;gap:9px;cursor:pointer;flex:1;min-width:0}
+.ded-chk input{width:17px;height:17px;accent-color:#BE123C;margin:0;flex:none}
+.ded-icon{font-size:18px;flex:none}
+.ded-chk b{display:block;font-size:13.5px;color:#1E1B4B}
+.ded-chk i{display:block;font-style:normal;font-size:11.5px;color:#64748B}
+.ded-amt{display:flex;align-items:center;gap:5px;flex:none}
+.ded-amt input{width:76px;padding:7px 8px;border:1.5px solid #C7D2FE;border-radius:10px;font-size:13.5px;text-align:right;font-family:inherit;color:#1E1B4B;background:#F8FAFF;outline:none;font-variant-numeric:tabular-nums}
+.ded-amt input:disabled{background:#F1F5F9;color:#94A3B8}
+.ded-amt span{font-size:11.5px;color:#64748B;white-space:nowrap}
+.ded-total{margin-top:10px;background:#FFF1F2;border:1px solid #FECDD3;color:#9F1239;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700}
+.ded-hint{font-size:12px;color:#64748B;margin-top:6px}
+.slip{background:#FFFFFF;border:1.5px solid #C7D2FE;border-radius:16px;overflow:hidden}
+.slip-top{display:flex;justify-content:space-between;align-items:center;background:#1E1B4B;color:#E0E7FF;font-size:12.5px;font-weight:700;padding:9px 14px;letter-spacing:.5px}
+.slip-row{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;font-size:13.5px}
+.slip-row span{color:#312E81}
+.slip-row.sub span{color:#64748B;padding-left:12px}
+.slip-row b{font-variant-numeric:tabular-nums;font-weight:700;color:#1E1B4B}
+.slip-row.sub b{color:#475569;font-weight:600}
+.slip-row.gross{border-bottom:1px dashed #C7D2FE}
+.slip-cut{position:relative;height:18px;margin:2px 0;display:flex;align-items:center;justify-content:center}
+.slip-cut::before{content:"";position:absolute;left:10px;right:10px;top:50%;border-top:2px dashed #C7D2FE}
+.slip-cut em{position:relative;background:#FFFFFF;padding:0 8px;font-style:normal;font-size:12px;color:#818CF8}
+.slip-row.net{background:#FFF1F2;padding:12px 14px;border-top:1px solid #FECDD3;border-bottom:1px solid #FECDD3}
+.slip-row.net span{font-size:15px;font-weight:800;color:#9F1239}
+.slip-row.net b{font-size:26px;font-weight:800;color:#BE123C}
+.slip-foot{font-size:12px;color:#64748B;padding:8px 14px;background:#F8FAFF}
+.bar-item{margin-bottom:12px}
+.bar-item:last-child{margin-bottom:0}
+.bar-head{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;gap:8px}
+.bar-head b{font-weight:700;color:#1E1B4B;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar-head span{color:#475569;font-weight:600}
+.bar-track{height:14px;border-radius:999px;background:#EEF2FF;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;width:0}
+.fill-net{background:linear-gradient(90deg,#BE123C,#FB7185)}
+.fill-social{background:linear-gradient(90deg,#4338CA,#818CF8)}
+.fill-tax{background:linear-gradient(90deg,#B45309,#FBBF24)}
+.bar-note{font-size:12px;color:#64748B;margin-top:10px;background:#F8FAFF;border:1px dashed #C7D2FE;border-radius:10px;padding:8px 10px}
+.wide{margin-top:16px}
+.tbl-wrap{overflow-x:auto;border:1px solid #E0E7FF;border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
+th{background:#EEF2FF;color:#312E81;font-weight:700;text-align:right;padding:9px 12px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 12px;text-align:right;border-top:1px solid #EEF2FF;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hi td{background:#FFF1F2;color:#9F1239;font-weight:700}
+tr.total-row td{background:#F8FAFF;font-weight:800;color:#1E1B4B;border-top:2px solid #C7D2FE}
+textarea#exportTxt{width:100%;min-height:220px;border:1.5px solid #C7D2FE;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.65;font-family:"SF Mono",Menlo,Consolas,monospace;color:#1E1B4B;background:#F8FAFF;resize:vertical;outline:none;white-space:pre;overflow:auto}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.tip{background:#F8FAFF;border:1px solid #E0E7FF;border-radius:14px;padding:12px 14px;font-size:12.5px;color:#475569}
+.tip b{display:block;color:#312E81;font-size:13px;margin-bottom:4px}
+footer{margin-top:26px;text-align:center;font-size:13px;color:#6366F1;font-weight:600;padding:18px 10px 6px;border-top:1px dashed #C7D2FE}
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#1E1B4B;color:#FFFFFF;font-size:13.5px;font-weight:600;padding:11px 20px;border-radius:999px;box-shadow:0 14px 30px -12px rgba(30,27,75,.6);opacity:0;pointer-events:none;max-width:88vw;text-align:center;z-index:99}
+#toast.show{opacity:1}
+@media (max-width:980px){.hero{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.main{grid-template-columns:minmax(0,1fr)}.tips{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:26px}.hero-big{font-size:36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <div class="brand">💰 豆包工作 · 职场新人工资助手</div>
+    <h1>五险一金到手工资计算器</h1>
+    <p class="hook">税前月薪一万，到手到底多少？填上城市、缴费基数和专项附加扣除，五险一金、个税、到手工资一秒算清。</p>
+    <div class="hero-stat">
+      <div class="hero-label">每月到手（全年平均）</div>
+      <div class="hero-big" id="heroBig">待填写</div>
+      <div class="hero-sub" id="heroSub">填上税前月薪，自动算出五险一金、个税和到手工资</div>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="btn rose" id="btnDemo" onclick="fillDemo()">✨ 填入示例数据</button>
+      <button type="button" class="btn" id="btnReset" onclick="resetAll()">清空重填</button>
+      <button type="button" class="btn" id="btnCopy" onclick="copyReport()">📋 复制明细</button>
+      <button type="button" class="btn" id="btnDown" onclick="downloadReport()">⬇ 下载 txt</button>
+    </div>
+  </div>
+  <aside class="side">
+    <div>
+      <div class="side-tag">全年到手（12 个月）</div>
+      <div class="side-big" id="sideBig">—</div>
+      <div class="side-sub" id="sideSub">填入税前月薪后自动估算全年收入</div>
+    </div>
+    <div>
+      <div class="side-split"></div>
+      <div class="side-row"><span>全年个税（累计预扣）</span><b id="sideTax">—</b></div>
+      <div class="side-row"><span>公司为你另缴（全年）</span><b id="sideEmp">—</b></div>
+      <div class="side-foot">数据只保存在你自己的浏览器里，不上传</div>
+    </div>
+  </aside>
+</header>
+
+<section class="kpis">
+  <div class="kpi">
+    <div class="kpi-t">五险一金 · 个人每月</div>
+    <div class="kpi-v" id="kSocial">—</div>
+    <div class="kpi-s" id="kSocialS">填上税前月薪后计算</div>
+  </div>
+  <div class="kpi hl">
+    <div class="kpi-t">个税 · 月均</div>
+    <div class="kpi-v" id="kTax">—</div>
+    <div class="kpi-s" id="kTaxS">—</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-t">实际税负率</div>
+    <div class="kpi-v" id="kRate">0.00%</div>
+    <div class="kpi-s" id="kRateS">个税 ÷ 全年税前</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-t">单位另缴 · 每月</div>
+    <div class="kpi-v" id="kEmp">—</div>
+    <div class="kpi-s" id="kEmpS">公司缴纳部分会在工资条外单列</div>
+  </div>
+</section>
+
+<div class="main">
+  <div class="col">
+    <section class="card">
+      <h2>① 城市与薪资 <small>五险一金个人部分</small></h2>
+      <div class="field">
+        <label for="fCity">所在城市</label>
+        <select id="fCity" onchange="onCity()">
+          <option value="sh">上海</option>
+          <option value="bj">北京</option>
+          <option value="sz">深圳</option>
+          <option value="gz">广州</option>
+          <option value="hz">杭州</option>
+          <option value="cd">成都</option>
+          <option value="other">其他城市</option>
+        </select>
+        <div class="fhint" id="cityHint"></div>
+      </div>
+      <div class="field">
+        <label for="fSalary">税前月薪（元）</label>
+        <input id="fSalary" type="text" inputmode="decimal" placeholder="例如 18000" autocomplete="off" onchange="onSalary()">
+        <div class="fhint">税前应发工资，含基本工资、绩效、补贴等</div>
+      </div>
+      <div class="field">
+        <label>社保缴费基数</label>
+        <div class="seg">
+          <label class="seg-opt"><input type="radio" name="baseMode" id="bmAuto" value="auto" onchange="onBaseMode('auto')" checked> 按工资自动套用</label>
+          <label class="seg-opt"><input type="radio" name="baseMode" id="bmManual" value="manual" onchange="onBaseMode('manual')"> 手动填写</label>
+        </div>
+        <input id="fBase" type="text" inputmode="decimal" placeholder="自动计算" autocomplete="off" onchange="onBase()">
+        <div class="fhint" id="baseHint"></div>
+      </div>
+      <div class="field">
+        <label for="fFund">住房公积金个人缴纳比例</label>
+        <select id="fFund" onchange="onFund()">
+          <option value="5">5%</option>
+          <option value="6">6%</option>
+          <option value="7">7%</option>
+          <option value="8">8%</option>
+          <option value="9">9%</option>
+          <option value="10">10%</option>
+          <option value="11">11%</option>
+          <option value="12">12%</option>
+        </select>
+        <div class="fhint">常见为 5%–12%，单位按同比例配缴；公积金也是你自己的钱</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>② 专项附加扣除 <small>有就勾，能省个税</small></h2>
+      <div id="dedBox">
+        <div class="ded-row">
+          <label class="ded-chk"><input type="checkbox" id="ck_child" onchange="onItemToggle('child')"><span class="ded-icon">🎒</span><span><b>子女教育</b><i>每个子女 2000 元/月</i></span></label>
+          <div class="ded-amt"><input type="text" inputmode="decimal" id="amt_child" autocomplete="off" onchange="onItemAmt('child')"><span>元/月</span></div>
+        </div>
+        <div class="ded-row">
+          <label class="ded-chk"><input type="checkbox" id="ck_baby" onchange="onItemToggle('baby')"><span class="ded-icon">🍼</span><span><b>3 岁以下婴幼儿照护</b><i>每个婴幼儿 2000 元/月</i></span></label>
+          <div class="ded-amt"><input type="text" inputmode="decimal" id="amt_baby" autocomplete="off" onchange="onItemAmt('baby')"><span>元/月</span></div>
+        </div>
+        <div class="ded-row">
+          <label class="ded-chk"><input type="checkbox" id="ck_rent" onchange="onItemToggle('rent')"><span class="ded-icon">🏠</span><span><b>住房租金</b><i>按城市标准，默认 1500 元/月</i></span></label>
+          <div class="ded-amt"><input type="text" inputmode="decimal" id="amt_rent" autocomplete="off" onchange="onItemAmt('rent')"><span>元/月</span></div>
+        </div>
+        <div class="ded-row">
+          <label class="ded-chk"><input type="checkbox" id="ck_loan" onchange="onItemToggle('loan')"><span class="ded-icon">🏡</span><span><b>住房贷款利息</b><i>首套房贷 1000 元/月（与租金二选一）</i></span></label>
+          <div class="ded-amt"><input type="text" inputmode="decimal" id="amt_loan" autocomplete="off" onchange="onItemAmt('loan')"><span>元/月</span></div>
+        </div>
+        <div class="ded-row">
+          <label class="ded-chk"><input type="checkbox" id="ck_elder" onchange="onItemToggle('elder')"><span class="ded-icon">👴</span><span><b>赡养老人</b><i>独生子女 3000 元/月，非独生可分摊</i></span></label>
+          <div class="ded-amt"><input type="text" inputmode="decimal" id="amt_elder" autocomplete="off" onchange="onItemAmt('elder')"><span>元/月</span></div>
+        </div>
+        <div class="ded-row">
+          <label class="ded-chk"><input type="checkbox" id="ck_edu" onchange="onItemToggle('edu')"><span class="ded-icon">📘</span><span><b>继续教育</b><i>学历（学位）继续教育 400 元/月</i></span></label>
+          <div class="ded-amt"><input type="text" inputmode="decimal" id="amt_edu" autocomplete="off" onchange="onItemAmt('edu')"><span>元/月</span></div>
+        </div>
+      </div>
+      <div class="ded-total" id="deductTotal">每月专项附加扣除合计 ¥0.00 · 还没有勾选扣除项</div>
+      <div class="ded-hint" id="deductHint">在个人所得税 App 填报后，把每月扣除合计填在这里即可；扣除越多，应纳税所得额越少。</div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <h2>③ 工资条明细 <small>首月预扣</small></h2>
+      <div class="slip">
+        <div class="slip-top"><span id="slipCity">工资条 · 上海</span><span>个人所得税 · 累计预扣</span></div>
+        <div class="slip-row gross"><span>应发工资</span><b id="slipGross">—</b></div>
+        <div class="slip-row sub"><span>－ 养老保险（8%）</span><b id="slipPension">—</b></div>
+        <div class="slip-row sub"><span>－ 医疗保险（2%）</span><b id="slipMedical">—</b></div>
+        <div class="slip-row sub"><span id="slipLblUnemp">－ 失业保险（0.5%）</span><b id="slipUnemp">—</b></div>
+        <div class="slip-row sub"><span id="slipLblFund">－ 住房公积金（7%）</span><b id="slipFund">—</b></div>
+        <div class="slip-row sub"><span>－ 个人所得税（首月预扣）</span><b id="slipTax">—</b></div>
+        <div class="slip-cut"><em>✂ 扣除合计 <span id="slipDeduct">—</span></em></div>
+        <div class="slip-row net"><span>实发到手</span><b id="slipNet">—</b></div>
+        <div class="slip-foot" id="slipFoot">填写税前月薪后生成你的专属工资条</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>④ 你的工资去哪了 <small>占比条形图</small></h2>
+      <div class="bar-item">
+        <div class="bar-head"><span>到手工资</span><b id="barNetV">—</b></div>
+        <div class="bar-track"><div class="bar-fill fill-net" id="barNet"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-head"><span>五险一金（个人）</span><b id="barSocialV">—</b></div>
+        <div class="bar-track"><div class="bar-fill fill-social" id="barSocial"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-head"><span>个人所得税</span><b id="barTaxV">—</b></div>
+        <div class="bar-track"><div class="bar-fill fill-tax" id="barTax"></div></div>
+      </div>
+      <div class="bar-note" id="barNote">按首月到手比例展示；个税按全年 12 个月累计预扣计算，月均值见上方。</div>
+    </section>
+  </div>
+</div>
+
+<section class="card wide">
+  <h2>⑤ 12 个月预扣明细 <small>累计预扣法：收入越往后累计，税率可能跳档</small></h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>月份</th><th>税前工资</th><th>五险一金</th><th>当月个税</th><th>当月到手</th><th>累计已缴个税</th></tr>
+      </thead>
+      <tbody id="monthBody"></tbody>
+    </table>
+  </div>
+  <div class="tips">
+    <div class="tip"><b>💡 五险一金是什么</b>养老、医疗、失业、工伤、生育五项保险加住房公积金。个人只缴养老/医疗/失业和公积金，工伤和生育由单位承担。</div>
+    <div class="tip"><b>💡 公积金不是"扣掉的钱"</b>个人缴多少，单位按同比例再配缴多少，全部进你的公积金账户，租房、买房、还贷都能用。</div>
+    <div class="tip"><b>💡 记得填报专项附加扣除</b>子女教育、住房租金、赡养老人等 7 项，在个人所得税 App 填报后选择单位按月扣除，能直接少缴个税。</div>
+  </div>
+</section>
+
+<section class="card wide">
+  <h2>⑥ 工资明细导出 <small>可复制或下载 txt</small></h2>
+  <textarea id="exportTxt" readonly></textarea>
+</section>
+
+<footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+<div id="toast"></div>
+
+<script>
+var LS_KEY = 'w157_wuxianyijin_daoshou_gongzi_jisuanqi_v1';
+var ST = null;
+var toastTimer = null;
+var copyBusy = false;
+
+var CITIES = {
+  sh:    {name:'上海',    low:7384, high:36921, rent:1500, unemp:0.5},
+  bj:    {name:'北京',    low:7162, high:35811, rent:1500, unemp:0.5},
+  sz:    {name:'深圳',    low:4492, high:27501, rent:1500, unemp:0.5},
+  gz:    {name:'广州',    low:4546, high:27234, rent:1500, unemp:0.5},
+  hz:    {name:'杭州',    low:4812, high:24060, rent:1500, unemp:0.5},
+  cd:    {name:'成都',    low:4511, high:22555, rent:1500, unemp:0.5},
+  other: {name:'其他城市', low:4000, high:25000, rent:1100, unemp:0.5}
+};
+
+var DEDUCTS = [
+  {key:'child', label:'子女教育',           icon:'🎒', def:2000, hint:'每个子女 2000 元/月'},
+  {key:'baby',  label:'3 岁以下婴幼儿照护', icon:'🍼', def:2000, hint:'每个婴幼儿 2000 元/月'},
+  {key:'rent',  label:'住房租金',           icon:'🏠', def:1500, hint:'按城市标准：直辖市/省会等 1500 元/月'},
+  {key:'loan',  label:'住房贷款利息',       icon:'🏡', def:1000, hint:'首套房贷 1000 元/月，与住房租金二选一'},
+  {key:'elder', label:'赡养老人',           icon:'👴', def:3000, hint:'独生子女 3000 元/月，非独生可分摊'},
+  {key:'edu',   label:'继续教育',           icon:'📘', def:400,  hint:'学历（学位）继续教育 400 元/月'}
+];
+
+var BRACKETS = [
+  {cap:36000,    rate:0.03, quick:0},
+  {cap:144000,   rate:0.10, quick:2520},
+  {cap:300000,   rate:0.20, quick:16920},
+  {cap:420000,   rate:0.25, quick:31920},
+  {cap:660000,   rate:0.30, quick:52920},
+  {cap:960000,   rate:0.35, quick:85920},
+  {cap:Infinity, rate:0.45, quick:181920}
+];
+
+function $(id){ return document.getElementById(id); }
+
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function r2(n){ n = Number(n); if(!isFinite(n)) return 0; return Math.round(n * 100) / 100; }
+
+function parseNum(v){ var s = String(v == null ? '' : v).trim(); if(s === '') return 0; var n = Number(s); return isFinite(n) ? n : 0; }
+
+function clamp(n, a, b){ return Math.min(b, Math.max(a, n)); }
+
+function normFund(v){ var n = Number(v); if(!isFinite(n)) return 7; n = Math.round(n); if(n < 5 || n > 12) return 7; return n; }
+
+function fmt2(n){
+  n = r2(n);
+  var neg = n < 0; n = Math.abs(n);
+  var s = n.toFixed(2); var p = s.split('.');
+  p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + p[0] + '.' + p[1];
+}
+
+function fmt0(n){
+  n = Math.round(Number(n) || 0);
+  var neg = n < 0; n = Math.abs(n);
+  var s = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + s;
+}
+
+function pct(x, d){ var n = Number(x); if(!isFinite(n)) n = 0; return (n * 100).toFixed(d) + '%'; }
+
+function todayStr(){
+  var d = new Date();
+  var m = String(d.getMonth() + 1); if(m.length < 2) m = '0' + m;
+  var day = String(d.getDate()); if(day.length < 2) day = '0' + day;
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+
+function toast(msg){
+  var t = $('toast');
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+
+function defaultForm(){
+  var items = {};
+  for(var i = 0; i < DEDUCTS.length; i++){
+    var d = DEDUCTS[i];
+    items[d.key] = {on:false, amt:String(d.def)};
+  }
+  return {city:'sh', salary:'', baseMode:'auto', base:'', fundPct:7, items:items};
+}
+
+function defaultState(){ return {v:1, form:defaultForm()}; }
+
+function normalize(raw){
+  var f = defaultForm();
+  if(!raw || typeof raw !== 'object' || !raw.form || typeof raw.form !== 'object') return {v:1, form:f};
+  var r = raw.form;
+  if(typeof r.city === 'string' && CITIES[r.city]) f.city = r.city;
+  if(typeof r.salary === 'string' || typeof r.salary === 'number'){
+    var s = String(r.salary).trim(); var sn = Number(s);
+    if(s !== '' && isFinite(sn) && sn >= 0 && sn <= 1000000) f.salary = String(r2(sn));
+  }
+  f.baseMode = r.baseMode === 'manual' ? 'manual' : 'auto';
+  if(typeof r.base === 'string' || typeof r.base === 'number'){
+    var b = String(r.base).trim(); var bn = Number(b);
+    if(b !== '' && isFinite(bn) && bn >= 0 && bn <= 200000) f.base = String(r2(bn));
+  }
+  f.fundPct = normFund(r.fundPct);
+  var ri = (r.items && typeof r.items === 'object') ? r.items : {};
+  for(var i = 0; i < DEDUCTS.length; i++){
+    var k = DEDUCTS[i].key; var src = ri[k];
+    if(src && typeof src === 'object'){
+      f.items[k].on = src.on === true;
+      var a = Number(src.amt);
+      if(src.amt !== '' && src.amt != null && isFinite(a) && a >= 0 && a <= 100000) f.items[k].amt = String(r2(a));
+    }
+  }
+  return {v:1, form:f};
+}
+
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+
+function init(){
+  var raw = null;
+  try{ raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); }catch(e){ raw = null; }
+  ST = normalize(raw);
+  save();
+  syncForm();
+  renderAll();
+}
+
+function syncForm(){
+  var f = ST.form;
+  var c = compute();
+  $('fCity').value = f.city;
+  $('fSalary').value = f.salary;
+  $('bmAuto').checked = (f.baseMode !== 'manual');
+  $('bmManual').checked = (f.baseMode === 'manual');
+  if(f.baseMode === 'manual'){
+    $('fBase').disabled = false;
+    $('fBase').value = c.manualBaseUsed > 0 ? String(c.manualBaseUsed) : '';
+    $('fBase').placeholder = '输入缴费基数，如 ' + c.city.low + '–' + c.city.high;
+  } else {
+    $('fBase').disabled = true;
+    $('fBase').value = c.autoBase > 0 ? String(c.autoBase) : '';
+    $('fBase').placeholder = '自动计算';
+  }
+  $('fFund').value = String(normFund(f.fundPct));
+  for(var i = 0; i < DEDUCTS.length; i++){
+    var k = DEDUCTS[i].key;
+    var it = f.items[k];
+    $('ck_' + k).checked = it.on === true;
+    $('amt_' + k).value = it.amt;
+    $('amt_' + k).disabled = !(it.on === true);
+  }
+}
+
+function taxByBracket(taxable){
+  if(!(taxable > 0)) return 0;
+  for(var i = 0; i < BRACKETS.length; i++){
+    var b = BRACKETS[i];
+    if(taxable <= b.cap){ return r2(taxable * b.rate - b.quick); }
+  }
+  return 0;
+}
+
+function compute(){
+  var f = ST.form;
+  var cityKey = CITIES[f.city] ? f.city : 'sh';
+  var city = CITIES[cityKey];
+  var salary = parseNum(f.salary);
+  if(salary < 0) salary = 0;
+  var autoBase = salary > 0 ? clamp(salary, city.low, city.high) : 0;
+  var manualBaseRaw = f.baseMode === 'manual' ? parseNum(f.base) : 0;
+  var manualBaseUsed = manualBaseRaw > 0 ? clamp(manualBaseRaw, city.low, city.high) : 0;
+  var baseRaw = (f.baseMode === 'manual' && manualBaseUsed > 0) ? manualBaseUsed : autoBase;
+  var fundPct = normFund(f.fundPct);
+  var items = []; var spec = 0;
+  for(var i = 0; i < DEDUCTS.length; i++){
+    var d = DEDUCTS[i]; var it = f.items[d.key];
+    if(it && it.on === true){
+      var amt = Math.max(0, r2(parseNum(it.amt)));
+      spec += amt;
+      items.push({key:d.key, label:d.label, amt:amt});
+    }
+  }
+  spec = r2(spec);
+  var empty = !(salary > 0);
+  var baseUsed = empty ? 0 : baseRaw;
+  var pension = r2(baseUsed * 0.08);
+  var medical = r2(baseUsed * 0.02);
+  var unemp = r2(baseUsed * city.unemp / 100);
+  var fund = r2(baseUsed * fundPct / 100);
+  var social = r2(pension + medical + unemp + fund);
+  var empRate = 16 + 9.5 + 0.5 + 0.2 + fundPct;
+  var empSide = r2(baseUsed * empRate / 100);
+  var rows = [];
+  var cumIncome = 0, cumSocial = 0, cumSpec = 0, cumTax = 0;
+  for(var m = 1; m <= 12; m++){
+    cumIncome = r2(cumIncome + salary);
+    cumSocial = r2(cumSocial + social);
+    cumSpec = r2(cumSpec + 5000 + spec);
+    var taxable = Math.max(0, r2(cumIncome - cumSocial - cumSpec));
+    var cumTaxDue = taxByBracket(taxable);
+    var taxM = r2(Math.max(0, cumTaxDue - cumTax));
+    cumTax = r2(cumTax + taxM);
+    var netM = r2(salary - social - taxM);
+    rows.push({m:m, gross:r2(salary), social:social, tax:taxM, net:netM, cumTax:cumTax});
+  }
+  var grossYear = r2(salary * 12);
+  var socialYear = r2(social * 12);
+  var taxYear = r2(cumTax);
+  var netYear = r2(grossYear - socialYear - taxYear);
+  var avgNet = r2(netYear / 12);
+  var first = rows[0];
+  var clampedLow = false, clampedHigh = false;
+  if(salary > 0){
+    if(salary < city.low) clampedLow = true;
+    if(salary > city.high) clampedHigh = true;
+  } else { clampedLow = false; clampedHigh = false; }
+  return {
+    empty:empty, cityKey:cityKey, city:city, salary:salary, base:baseUsed, autoBase:autoBase,
+    manualBaseRaw:manualBaseRaw, manualBaseUsed:manualBaseUsed,
+    baseClamped: (f.baseMode === 'manual' && manualBaseRaw > 0 && Math.abs(manualBaseRaw - manualBaseUsed) > 0.005),
+    clampedLow: (f.baseMode !== 'manual' && clampedLow),
+    clampedHigh: (f.baseMode !== 'manual' && clampedHigh),
+    fundPct:fundPct, spec:spec, items:items,
+    pension:pension, medical:medical, unemp:unemp, fund:fund, social:social,
+    empRate:empRate, empSide:empSide, rows:rows, first:first,
+    grossYear:grossYear, socialYear:socialYear, taxYear:taxYear, netYear:netYear, avgNet:avgNet,
+    rate: grossYear > 0 ? taxYear / grossYear : 0
+  };
+}
+
+function renderHero(c){
+  $('heroBig').textContent = c.empty ? '待填写' : ('¥' + fmt0(c.avgNet) + ' / 月');
+  $('heroSub').textContent = c.empty
+    ? '填上税前月薪，自动算出五险一金、个税和到手工资'
+    : ('税前 ¥' + fmt0(c.salary) + ' · ' + c.city.name + ' · 五险一金 ¥' + fmt2(c.social) + '/月 · 个税月均 ¥' + fmt2(c.taxYear / 12));
+  $('sideBig').textContent = c.empty ? '—' : ('¥' + fmt0(c.netYear));
+  $('sideSub').textContent = c.empty
+    ? '填入税前月薪后自动估算全年收入'
+    : ('月均 ¥' + fmt2(c.avgNet) + ' · 实际税负率 ' + pct(c.rate, 2));
+  $('sideTax').textContent = c.empty ? '—' : ('¥' + fmt2(c.taxYear));
+  $('sideEmp').textContent = c.empty ? '—' : ('¥' + fmt0(c.empSide * 12));
+}
+
+function renderKpis(c){
+  $('kSocial').textContent = c.empty ? '—' : ('¥' + fmt2(c.social));
+  $('kSocialS').textContent = c.empty ? '填上税前月薪后计算' : ('个人承担 ' + pct(c.social / c.salary, 1) + ' · 基数 ¥' + fmt0(c.base));
+  $('kTax').textContent = c.empty ? '—' : ('¥' + fmt2(c.taxYear / 12));
+  $('kTaxS').textContent = c.empty ? '填上税前月薪后计算' : ('全年 ¥' + fmt2(c.taxYear) + ' · 累计预扣');
+  $('kRate').textContent = c.empty ? '0.00%' : pct(c.rate, 2);
+  $('kRateS').textContent = '个税 ÷ 全年税前';
+  $('kEmp').textContent = c.empty ? '—' : ('¥' + fmt2(c.empSide));
+  $('kEmpS').textContent = c.empty ? '公司缴纳部分会在工资条外单列' : ('公司另承担 ' + pct(c.empSide / c.salary, 1) + ' · 含配缴公积金 ' + c.fundPct + '%');
+}
+
+function renderSlip(c){
+  $('slipCity').textContent = '工资条 · ' + c.city.name;
+  $('slipLblUnemp').textContent = '－ 失业保险（' + c.city.unemp + '%）';
+  $('slipLblFund').textContent = '－ 住房公积金（' + c.fundPct + '%）';
+  if(c.empty){
+    $('slipGross').textContent = '—';
+    $('slipPension').textContent = '—';
+    $('slipMedical').textContent = '—';
+    $('slipUnemp').textContent = '—';
+    $('slipFund').textContent = '—';
+    $('slipTax').textContent = '—';
+    $('slipDeduct').textContent = '—';
+    $('slipNet').textContent = '—';
+    $('slipFoot').textContent = '填写税前月薪后生成你的专属工资条';
+    return;
+  }
+  var f = c.first;
+  $('slipGross').textContent = '¥' + fmt2(c.salary);
+  $('slipPension').textContent = '-¥' + fmt2(c.pension);
+  $('slipMedical').textContent = '-¥' + fmt2(c.medical);
+  $('slipUnemp').textContent = '-¥' + fmt2(c.unemp);
+  $('slipFund').textContent = '-¥' + fmt2(c.fund);
+  $('slipTax').textContent = '-¥' + fmt2(f.tax);
+  $('slipDeduct').textContent = '¥' + fmt2(r2(c.social + f.tax));
+  $('slipNet').textContent = '¥' + fmt2(f.net);
+  $('slipFoot').textContent = '全年平均到手 ¥' + fmt2(c.avgNet) + '/月 · 全年个税 ¥' + fmt2(c.taxYear) + '（累计预扣，收入不变时后几个月个税可能变多）';
+}
+
+function renderBars(c){
+  if(c.empty){
+    $('barNet').style.width = '0%';
+    $('barSocial').style.width = '0%';
+    $('barTax').style.width = '0%';
+    $('barNetV').textContent = '—';
+    $('barSocialV').textContent = '—';
+    $('barTaxV').textContent = '—';
+    $('barNote').textContent = '填上税前月薪后，这里会显示到手工资、五险一金和个税各占多少。';
+    return;
+  }
+  var wNet = (c.first.net / c.salary) * 100;
+  var wSocial = (c.social / c.salary) * 100;
+  var wTax = (c.first.tax / c.salary) * 100;
+  $('barNet').style.width = Math.max(0, Math.min(100, wNet)).toFixed(1) + '%';
+  $('barSocial').style.width = Math.max(0, Math.min(100, wSocial)).toFixed(1) + '%';
+  $('barTax').style.width = Math.max(0, Math.min(100, wTax)).toFixed(1) + '%';
+  $('barNetV').textContent = '¥' + fmt2(c.first.net) + ' · ' + pct(wNet / 100, 1);
+  $('barSocialV').textContent = '¥' + fmt2(c.social) + ' · ' + pct(wSocial / 100, 1);
+  $('barTaxV').textContent = '¥' + fmt2(c.first.tax) + ' · ' + pct(wTax / 100, 2);
+  $('barNote').textContent = '按首月工资展示占比；个税按全年 12 个月累计预扣计算，月均 ¥' + fmt2(c.taxYear / 12) + '，全年共缴 ¥' + fmt2(c.taxYear) + '。';
+}
+
+function renderTable(c){
+  var html = '';
+  var baseTax = c.first.tax;
+  for(var i = 0; i < c.rows.length; i++){
+    var r = c.rows[i];
+    var hi = (r.tax > baseTax + 0.005);
+    html += '<tr class="' + (hi ? 'hi' : '') + '"><td>' + r.m + ' 月</td><td>¥' + esc(fmt2(r.gross)) + '</td><td>¥' + esc(fmt2(r.social)) + '</td><td>¥' + esc(fmt2(r.tax)) + '</td><td>¥' + esc(fmt2(r.net)) + '</td><td>¥' + esc(fmt2(r.cumTax)) + '</td></tr>';
+  }
+  html += '<tr class="total-row"><td>全年合计</td><td>¥' + esc(fmt2(c.grossYear)) + '</td><td>¥' + esc(fmt2(c.socialYear)) + '</td><td>¥' + esc(fmt2(c.taxYear)) + '</td><td>¥' + esc(fmt2(c.netYear)) + '</td><td>¥' + esc(fmt2(c.taxYear)) + '</td></tr>';
+  $('monthBody').innerHTML = html;
+}
+
+function renderDeduct(c){
+  var city = c.city;
+  $('cityHint').textContent = city.name + '：社保缴费基数 ' + fmt0(city.low) + '–' + fmt0(city.high) + ' 元 · 个人比例 养老 8% + 医疗 2% + 失业 ' + city.unemp + '% + 公积金 ' + c.fundPct + '%（比例与上下限为参考值，以当地最新公告为准）';
+  if(c.empty){
+    $('baseHint').textContent = ST.form.baseMode === 'manual'
+      ? ('手动基数：' + city.name + ' 上下限 ' + fmt0(city.low) + '–' + fmt0(city.high) + ' 元，超出会自动封顶')
+      : '填上税前月薪后自动套用上下限';
+  } else if(ST.form.baseMode === 'manual' && c.manualBaseUsed > 0){
+    $('baseHint').textContent = '手动基数 ¥' + fmt0(c.manualBaseUsed) + (c.baseClamped ? '（超出 ' + city.name + ' 上下限 ' + fmt0(city.low) + '–' + fmt0(city.high) + '，已自动封顶）' : '（在 ' + city.name + ' 上下限 ' + fmt0(city.low) + '–' + fmt0(city.high) + ' 元内）');
+  } else if(ST.form.baseMode === 'manual'){
+    $('baseHint').textContent = '手动基数尚未填写，暂按自动套用：¥' + fmt0(c.autoBase);
+  } else {
+    $('baseHint').textContent = '按实际工资 ¥' + fmt0(c.salary) + ' 自动套用上下限 → 缴费基数 ¥' + fmt0(c.base)
+      + (c.clampedLow ? '（工资低于下限 ' + fmt0(city.low) + '，按下限计）' : '')
+      + (c.clampedHigh ? '（工资高于上限 ' + fmt0(city.high) + '，按上限计）' : '');
+  }
+  $('deductTotal').textContent = c.empty
+    ? ('每月专项附加扣除合计 ¥' + fmt2(c.spec) + (c.items.length ? ' · 已选 ' + c.items.length + ' 项' : ' · 还没有勾选扣除项'))
+    : ('每月专项附加扣除合计 ¥' + fmt2(c.spec) + (c.items.length ? ' · 已选 ' + c.items.length + ' 项（' + c.items.map(function(x){ return x.label; }).join('、') + '）' : ' · 还没有勾选扣除项'));
+  $('deductHint').textContent = c.items.length
+    ? ('全年可少算应纳税所得额 ¥' + fmt0(c.spec * 12) + '；扣除越多，应纳税所得额越少，到手越多。')
+    : '在个人所得税 App 填报后，把每月扣除合计填在这里即可；扣除越多，应纳税所得额越少。';
+}
+
+function buildExport(c){
+  var L = [];
+  L.push('💰 五险一金到手工资明细（豆包工作）');
+  L.push('导出日期：' + todayStr() + ' ｜ 城市：' + c.city.name);
+  L.push('税前月薪：' + (c.empty ? '待填写' : '¥' + fmt2(c.salary)));
+  L.push('缴费基数：' + (c.empty ? '待填写' : '¥' + fmt2(c.base) + '（' + (ST.form.baseMode === 'manual' && c.manualBaseUsed > 0 ? '手动填写' : '按工资自动套用上下限') + '）'));
+  L.push('公积金个人比例：' + c.fundPct + '%');
+  L.push('每月专项附加扣除：' + (c.items.length ? '¥' + fmt2(c.spec) + '（' + c.items.map(function(x){ return x.label + ' ¥' + fmt0(x.amt); }).join('、') + '）' : '¥0.00（未勾选）'));
+  L.push('');
+  L.push('【每月明细】');
+  L.push('· 养老保险（8%）：¥' + fmt2(c.pension));
+  L.push('· 医疗保险（2%）：¥' + fmt2(c.medical));
+  L.push('· 失业保险（' + c.city.unemp + '%）：¥' + fmt2(c.unemp));
+  L.push('· 住房公积金（' + c.fundPct + '%）：¥' + fmt2(c.fund));
+  L.push('· 五险一金个人合计：¥' + fmt2(c.social));
+  L.push('· 个人所得税（首月预扣）：¥' + fmt2(c.first.tax));
+  L.push('· 首月到手：' + (c.empty ? '待填写' : '¥' + fmt2(c.first.net)));
+  L.push('· 全年平均每月到手：' + (c.empty ? '待填写' : '¥' + fmt2(c.avgNet)));
+  L.push('');
+  L.push('【全年汇总（12 个月）】');
+  L.push('· 全年税前：¥' + fmt2(c.grossYear));
+  L.push('· 全年五险一金：¥' + fmt2(c.socialYear));
+  L.push('· 全年个税：¥' + fmt2(c.taxYear) + '（实际税负率 ' + pct(c.rate, 2) + '）');
+  L.push('· 全年到手：¥' + fmt2(c.netYear));
+  L.push('· 单位为你另缴：¥' + fmt2(c.empSide) + '/月，全年 ¥' + fmt2(r2(c.empSide * 12)) + '（含配缴公积金 ' + c.fundPct + '%）');
+  L.push('');
+  L.push('【12 个月预扣明细】');
+  for(var i = 0; i < c.rows.length; i++){
+    var r = c.rows[i];
+    L.push(r.m + '月：税前 ¥' + fmt2(r.gross) + ' ｜ 五险一金 ¥' + fmt2(r.social) + ' ｜ 个税 ¥' + fmt2(r.tax) + ' ｜ 到手 ¥' + fmt2(r.net) + ' ｜ 累计个税 ¥' + fmt2(r.cumTax));
+  }
+  L.push('');
+  L.push('【小提示】');
+  L.push('1. 五险一金和公积金按缴费基数计算，工资超过当地上限时按上限计。');
+  L.push('2. 个税按累计预扣法计算，年初税率低、后面可能跳档，全年合计不变。');
+  L.push('3. 专项附加扣除记得在个人所得税 App 填报并选择由单位按月扣除。');
+  L.push('4. 各地缴费比例与基数上下限为参考值，以当地社保/公积金中心最新公告为准。');
+  L.push('—— 本页由 豆包工作 制作 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function renderExport(c){
+  var ta = $('exportTxt');
+  if(ta) ta.value = buildExport(c);
+}
+
+function renderAll(){
+  var c = compute();
+  renderHero(c);
+  renderKpis(c);
+  renderSlip(c);
+  renderBars(c);
+  renderTable(c);
+  renderDeduct(c);
+  renderExport(c);
+}
+
+function onCity(){
+  var el = $('fCity');
+  var v = el.value;
+  if(!CITIES[v]){
+    el.value = ST.form.city;
+    toast('请选择列表中的城市');
+    return;
+  }
+  ST.form.city = v;
+  var city = CITIES[v];
+  ST.form.items.rent.amt = String(city.rent);
+  save(); syncForm(); renderAll();
+  var c = compute();
+  toast('已切换城市：' + city.name + ' · 缴费基数 ' + fmt0(city.low) + '–' + fmt0(city.high) + ' 元 · 住房租金扣除默认 ' + city.rent + ' 元/月');
+}
+
+function onSalary(){
+  var el = $('fSalary');
+  var raw = String(el.value || '').trim();
+  if(raw === ''){
+    ST.form.salary = '';
+    save(); syncForm(); renderAll();
+    toast('已清空税前月薪');
+    return;
+  }
+  if(!/^\d+(\.\d{1,2})?$/.test(raw)){
+    el.value = ST.form.salary;
+    toast('税前月薪请填 0–1,000,000 之间的数字，最多两位小数');
+    return;
+  }
+  var v = Number(raw);
+  if(!isFinite(v) || v < 0 || v > 1000000){
+    el.value = ST.form.salary;
+    toast('税前月薪请填 0–1,000,000 之间的数字，最多两位小数');
+    return;
+  }
+  ST.form.salary = String(r2(v));
+  save(); syncForm(); renderAll();
+  var c = compute();
+  toast(c.empty ? '已更新税前月薪：¥0' : ('已更新税前月薪：¥' + fmt0(c.salary) + ' · 每月到手约 ¥' + fmt0(c.avgNet)));
+}
+
+function onBaseMode(mode){
+  var m = mode === 'manual' ? 'manual' : 'auto';
+  if(mode !== 'manual' && mode !== 'auto'){
+    syncForm();
+    toast('缴费基数模式无效，已恢复');
+    return;
+  }
+  if(m === 'manual'){
+    var c0 = compute();
+    if(c0.autoBase > 0 && !(parseNum(ST.form.base) > 0)) ST.form.base = String(c0.autoBase);
+    ST.form.baseMode = 'manual';
+    save(); syncForm(); renderAll();
+    toast('已切换为手动填写缴费基数，超出上下限会自动封顶');
+  } else {
+    ST.form.baseMode = 'auto';
+    save(); syncForm(); renderAll();
+    toast('已切换为按工资自动套用缴费基数上下限');
+  }
+}
+
+function onBase(){
+  if(ST.form.baseMode !== 'manual'){ syncForm(); return; }
+  var el = $('fBase');
+  var raw = String(el.value || '').trim();
+  if(raw === ''){
+    ST.form.base = '';
+    save(); syncForm(); renderAll();
+    toast('已清空手动基数，暂按工资自动套用');
+    return;
+  }
+  if(!/^\d+(\.\d{1,2})?$/.test(raw)){
+    el.value = ST.form.base;
+    toast('缴费基数请填 0–200,000 之间的数字，最多两位小数');
+    return;
+  }
+  var v = Number(raw);
+  if(!isFinite(v) || v < 0 || v > 200000){
+    el.value = ST.form.base;
+    toast('缴费基数请填 0–200,000 之间的数字，最多两位小数');
+    return;
+  }
+  var city = CITIES[ST.form.city];
+  var vv = v <= 0 ? v : clamp(v, city.low, city.high);
+  ST.form.base = String(r2(vv));
+  save(); syncForm(); renderAll();
+  if(v > 0 && Math.abs(vv - v) > 0.005){
+    toast('缴费基数超出' + city.name + '上下限（' + fmt0(city.low) + '–' + fmt0(city.high) + '），已按 ' + fmt0(vv) + ' 元计算');
+  } else if(v > 0){
+    toast('已更新缴费基数：¥' + fmt0(vv));
+  } else {
+    toast('缴费基数需大于 0，暂按工资自动套用');
+  }
+}
+
+function onFund(){
+  var el = $('fFund');
+  var raw = String(el.value || '').trim();
+  var n = Number(raw);
+  if(!/^\d+$/.test(raw) || !isFinite(n) || n < 5 || n > 12){
+    el.value = String(ST.form.fundPct);
+    toast('公积金比例请选择 5%–12% 之间的整数');
+    return;
+  }
+  ST.form.fundPct = Math.round(n);
+  save(); syncForm(); renderAll();
+  var c = compute();
+  toast('公积金比例已调整为 ' + ST.form.fundPct + '%' + (c.empty ? '' : (' · 个人每月缴 ¥' + fmt2(c.fund))));
+}
+
+function dedLabel(key){
+  for(var i = 0; i < DEDUCTS.length; i++){ if(DEDUCTS[i].key === key) return DEDUCTS[i].label; }
+  return '';
+}
+
+function onItemToggle(key){
+  if(!ST.form.items[key]){
+    syncForm();
+    toast('扣除项不存在，已恢复');
+    return;
+  }
+  var el = $('ck_' + key);
+  var on = el.checked === true;
+  ST.form.items[key].on = on;
+  var extra = '';
+  if(on && key === 'rent' && ST.form.items.loan.on){
+    ST.form.items.loan.on = false;
+    extra = '；住房租金与住房贷款利息只能二选一，已取消「住房贷款利息」';
+  }
+  if(on && key === 'loan' && ST.form.items.rent.on){
+    ST.form.items.rent.on = false;
+    extra = '；住房租金与住房贷款利息只能二选一，已取消「住房租金」';
+  }
+  save(); syncForm(); renderAll();
+  var c = compute();
+  if(on){
+    toast('已计入「' + dedLabel(key) + '」：' + fmt0(parseNum(ST.form.items[key].amt)) + ' 元/月，每月专项附加扣除合计 ' + fmt0(c.spec) + ' 元' + extra);
+  } else {
+    toast('已取消「' + dedLabel(key) + '」，每月专项附加扣除合计 ' + fmt0(c.spec) + ' 元' + extra);
+  }
+}
+
+function onItemAmt(key){
+  if(!ST.form.items[key]){
+    syncForm();
+    toast('扣除项不存在，已恢复');
+    return;
+  }
+  var el = $('amt_' + key);
+  var raw = String(el.value || '').trim();
+  var label = dedLabel(key);
+  if(!/^\d+(\.\d{1,2})?$/.test(raw)){
+    el.value = ST.form.items[key].amt;
+    toast('「' + label + '」扣除金额请填 0–100,000 之间的数字');
+    return;
+  }
+  var v = Number(raw);
+  if(!isFinite(v) || v < 0 || v > 100000){
+    el.value = ST.form.items[key].amt;
+    toast('「' + label + '」扣除金额请填 0–100,000 之间的数字');
+    return;
+  }
+  ST.form.items[key].amt = String(r2(v));
+  save(); syncForm(); renderAll();
+  var c = compute();
+  toast('「' + label + '」扣除金额已更新为 ' + fmt0(v) + ' 元/月，每月专项附加扣除合计 ' + fmt0(c.spec) + ' 元');
+}
+
+function fillDemo(){
+  var f = defaultForm();
+  f.city = 'sh';
+  f.salary = '18000';
+  f.baseMode = 'auto';
+  f.base = '';
+  f.fundPct = 7;
+  f.items.child.on = true; f.items.child.amt = '2000';
+  f.items.rent.on = true;  f.items.rent.amt = '1500';
+  f.items.elder.on = true; f.items.elder.amt = '3000';
+  ST = {v:1, form:f};
+  save(); syncForm(); renderAll();
+  var c = compute();
+  toast('已填充示例数据：上海 · 税前 ¥18,000 · 每月到手约 ¥' + fmt0(c.avgNet) + ' · 全年到手 ¥' + fmt0(c.netYear));
+}
+
+function resetAll(){
+  ST = defaultState();
+  save(); syncForm(); renderAll();
+  toast('已清空表单，恢复到初始状态');
+}
+
+function copyText(text){
+  if(copyBusy) return;
+  copyBusy = true;
+  var finished = false;
+  function finish(ok){
+    if(finished) return;
+    finished = true;
+    copyBusy = false;
+    toast(ok ? '已复制工资明细，可直接粘贴分享' : '复制失败，请长按文本框手动全选复制');
+  }
+  function fallback(){
+    if(finished) return;
+    var ok = false;
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+    finish(ok);
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      var timer = setTimeout(function(){ if(!finished) fallback(); }, 600);
+      navigator.clipboard.writeText(text).then(function(){ clearTimeout(timer); finish(true); }, function(){ clearTimeout(timer); fallback(); });
+    } else {
+      fallback();
+    }
+  }catch(e){
+    fallback();
+  }
+}
+
+function copyReport(){
+  var c = compute();
+  copyText(buildExport(c));
+}
+
+function downloadReport(){
+  var c = compute();
+  var txt = buildExport(c);
+  var name = '五险一金工资明细_' + todayStr() + '.txt';
+  try{
+    var blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
+    toast('已开始下载：' + name);
+  }catch(e){
+    toast('下载失败，请改用复制明细');
+  }
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
