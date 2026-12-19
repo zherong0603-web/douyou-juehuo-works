@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>倒班睡眠作息小工具 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --card:#141f47; --line:rgba(255,255,255,.09);
+  --txt:#eef2ff; --sub:#a7b4d9; --mut:#7a8ab5;
+  --lemon:#ffe14d; --ink:#101a3a;
+  --c-day:#ffe14d; --c-night:#93a0ff; --c-morning:#5ed3e6; --c-middle:#ffad61; --c-longnight:#d492ff; --c-off:#6fe0b0;
+}
+html{color-scheme:dark}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--txt);line-height:1.55;min-height:100vh;background:radial-gradient(1000px 520px at 88% -6%, rgba(255,225,77,.13), transparent 62%),radial-gradient(900px 560px at -8% 26%, rgba(120,136,255,.18), transparent 60%),linear-gradient(180deg,#0a122b,#0f1b40 48%,#0a122b);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 44px}
+.top{margin-bottom:18px}
+.brandrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.brand{display:inline-flex;align-items:center;gap:6px;background:rgba(255,225,77,.12);border:1px solid rgba(255,225,77,.4);color:var(--lemon);font-size:12.5px;font-weight:700;letter-spacing:.04em;padding:4px 12px;border-radius:999px}
+.brandsub{font-size:12.5px;color:var(--mut)}
+h1{font-size:34px;letter-spacing:.01em;line-height:1.2;font-weight:800}
+.lead{margin-top:8px;color:var(--sub);font-size:14.5px;max-width:780px}
+.topbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;font-size:13.5px;font-weight:700;padding:9px 18px;border-radius:12px;font-family:inherit}
+.btn-lemon{background:linear-gradient(180deg,#ffe867,#f5cf1a);color:var(--ink)}
+.btn-lemon:hover{filter:brightness(1.06)}
+.btn-ghost{background:rgba(255,255,255,.07);color:var(--txt);border:1px solid rgba(255,255,255,.16)}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.hero-main{position:relative;overflow:hidden;border-radius:24px;padding:26px 28px;background:linear-gradient(135deg,#1c2f6e 0%,#14235a 55%,#101c48 100%);border:1px solid rgba(255,255,255,.10)}
+.hero-main:before{content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle at 35% 35%, rgba(255,225,77,.5), rgba(255,225,77,.08) 55%, transparent 70%)}
+.hero-main:after{content:"";position:absolute;right:70px;bottom:-120px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle, rgba(110,140,255,.35), transparent 70%)}
+.hero-tag{display:inline-block;font-size:12.5px;font-weight:700;color:var(--lemon);background:rgba(255,225,77,.12);border:1px solid rgba(255,225,77,.35);padding:3px 12px;border-radius:999px;letter-spacing:.03em;position:relative;z-index:1}
+.hero-big{font-size:46px;font-weight:800;line-height:1.15;margin:12px 0 6px;letter-spacing:.01em;position:relative;z-index:1}
+.hero-sub{font-size:15px;font-weight:600;color:#dfe6ff;position:relative;z-index:1}
+.hero-note{margin-top:12px;font-size:13px;color:var(--sub);position:relative;z-index:1;border-top:1px dashed rgba(255,255,255,.16);padding-top:10px}
+.hero-side{background:#ffe14d;color:var(--ink);border-radius:24px;padding:22px 24px;display:flex;flex-direction:column}
+.hs-title{font-size:12.5px;font-weight:800;letter-spacing:.08em;opacity:.72}
+.hs-shift{font-size:25px;font-weight:800;margin:4px 0 14px;line-height:1.25;overflow-wrap:anywhere}
+.hs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.hs-grid div{background:rgba(16,26,58,.09);border-radius:12px;padding:8px 10px}
+.hs-grid span{display:block;font-size:11.5px;opacity:.68;font-weight:600}
+.hs-grid b{font-size:17px;font-weight:800}
+
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;min-width:0}
+.kpi .k{font-size:12px;color:var(--mut);font-weight:600;letter-spacing:.03em}
+.kpi .v{font-size:23px;font-weight:800;margin:3px 0 2px;color:var(--txt);overflow-wrap:anywhere}
+.kpi .s{font-size:12px;color:var(--sub);line-height:1.45;overflow-wrap:anywhere}
+.kpi.k-caff .v{color:var(--lemon)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px 22px;margin-bottom:14px}
+.cardhead{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.num{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:rgba(255,225,77,.14);color:var(--lemon);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,225,77,.32)}
+.cardhead h2{font-size:18px;font-weight:800;line-height:1.3}
+.cardhead p{font-size:12.5px;color:var(--mut);margin-top:2px}
+
+.modewrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mbtn{text-align:left;cursor:pointer;font-family:inherit;color:var(--txt);background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.mbtn b{font-size:15.5px;font-weight:800}
+.mbtn span{font-size:12px;color:var(--sub);line-height:1.45}
+.mbtn:hover{border-color:rgba(255,225,77,.45)}
+.mbtn.active{background:rgba(255,225,77,.13);border-color:var(--lemon);box-shadow:inset 0 0 0 1px rgba(255,225,77,.35)}
+.mbtn.active b{color:var(--lemon)}
+.modeDesc{margin:10px 0 4px;font-size:13px;color:var(--sub);font-weight:600}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span{font-size:12.5px;color:var(--sub);font-weight:600}
+input[type=date],input[type=time],input[type=number],select,textarea{font-family:inherit;font-size:14px;color:var(--txt);background:#0e193c;border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:9px 11px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--lemon)}
+.cycleHint{margin-top:10px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.14);border-radius:12px;padding:9px 12px;font-size:13px;color:var(--sub)}
+
+#shiftInputs{margin-top:12px}
+.shifthead,.srow{display:grid;grid-template-columns:1.1fr 1.25fr 1.25fr 1fr;gap:10px;align-items:center}
+.shifthead{padding:0 12px 6px;font-size:11.5px;color:var(--mut);font-weight:700;letter-spacing:.04em}
+.srow{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:9px 12px;margin-bottom:8px}
+.sname{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.sfield{display:flex;align-items:center;gap:8px;min-width:0}
+.sl{font-size:11.5px;color:var(--mut);font-weight:600;flex:0 0 auto}
+.sfield input{padding:7px 9px}
+.srange{font-size:13.5px;font-weight:800;color:var(--lemon);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.6}
+
+.st-day{color:var(--c-day)} .st-night,.st-tnight{color:var(--c-night)} .st-morning{color:var(--c-morning)} .st-middle{color:var(--c-middle)} .st-longnight{color:var(--c-longnight)} .st-off{color:var(--c-off)}
+.dot.st-day{background:var(--c-day)} .dot.st-night,.dot.st-tnight{background:var(--c-night)} .dot.st-morning{background:var(--c-morning)} .dot.st-middle{background:var(--c-middle)} .dot.st-longnight{background:var(--c-longnight)} .dot.st-off{background:var(--c-off)}
+.shift-tag{font-size:12.5px;font-weight:800;padding:3px 12px;border-radius:999px;border:1px solid currentColor;background:rgba(255,255,255,.05);white-space:nowrap}
+
+.chartbox{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:14px 16px 10px;margin-bottom:14px}
+.charthead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);font-weight:600;margin-bottom:8px}
+.legendline{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut)}
+.lg{width:10px;height:10px;border-radius:3px;display:inline-block}
+.lg.ok{background:var(--lemon)} .lg.low{background:#ff8a7a}
+.weekBars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+.bcol{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;border-radius:12px;padding:6px 2px 4px}
+.bcol.btoday{background:rgba(255,225,77,.10);box-shadow:inset 0 0 0 1px rgba(255,225,77,.35)}
+.bval{font-size:12px;font-weight:800;color:var(--txt)}
+.bwrap{width:26px;height:110px;border-radius:9px;background:rgba(255,255,255,.06);display:flex;align-items:flex-end;overflow:hidden}
+.bfill{width:100%;border-radius:9px 9px 0 0;background:linear-gradient(180deg,#ffe867,#f2c400)}
+.bcol.low .bfill{background:linear-gradient(180deg,#ff9d8f,#e9645a)}
+.bwd{font-size:11.5px;color:var(--sub);font-weight:700}
+.btype{font-size:11px;font-weight:800}
+
+.dayList{display:flex;flex-direction:column;gap:10px}
+.drow{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.drow.is-today{border-color:rgba(255,225,77,.55);background:rgba(255,225,77,.07)}
+.drow.is-off{background:rgba(111,224,176,.05)}
+.drow.is-today.is-off{background:rgba(111,224,176,.07);border-color:rgba(111,224,176,.55)}
+.dtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;flex-wrap:wrap}
+.ddate{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+.todaypill{font-size:11px;font-weight:800;background:var(--lemon);color:var(--ink);padding:1px 8px;border-radius:999px}
+.tompill{font-size:11px;font-weight:800;background:rgba(255,255,255,.12);color:var(--sub);padding:1px 8px;border-radius:999px}
+.dgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.dcell{background:rgba(255,255,255,.035);border-radius:10px;padding:7px 9px;min-width:0}
+.dcell span{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.dcell b{font-size:15px;font-weight:800;white-space:nowrap}
+.dcell.hl{background:rgba(255,225,77,.12)}
+.dcell.hl b{color:var(--lemon)}
+.dcell.warn b{color:#ffd2a1}
+.dnote{font-size:12.5px;color:var(--sub);margin-top:8px}
+
+.tipList{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tip{display:flex;gap:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:11px 13px;min-width:0}
+.tipno{flex:0 0 auto;width:24px;height:24px;border-radius:8px;background:rgba(255,225,77,.16);color:var(--lemon);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.tip p{font-size:13px;color:#d7e0f7;line-height:1.6}
+
+#exportBox{min-height:240px;font-size:13px;line-height:1.7;resize:vertical;white-space:pre;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace}
+.expbtns{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+
+.footer{text-align:center;color:var(--mut);font-size:12.5px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);background:#ffe14d;color:#101a3a;font-weight:700;font-size:13.5px;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;max-width:86vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tipList{grid-template-columns:1fr}
+  .modewrap{grid-template-columns:1fr}
+  .shifthead{display:none}
+  .srow{grid-template-columns:1fr 1fr}
+  .srange{grid-column:1 / -1;text-align:left}
+  .formrow{grid-template-columns:1fr}
+  h1{font-size:27px}
+  .hero-big{font-size:36px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brandrow">
+      <span class="brand">豆有绝活 · 投稿作品</span>
+      <span class="brandsub">本页由 豆包工作 制作</span>
+    </div>
+    <h1>倒班睡眠作息小工具</h1>
+    <p class="lead">下了夜班先睡还是先吃饭？选好班次模式、调好上下班时间，自动排出未来 7 天的上班、补觉、建议入睡时段，以及下一次上班 / 下班倒计时和咖啡因截止时间——倒班也能睡个整觉。</p>
+    <div class="topbtns">
+      <button type="button" class="btn btn-lemon" id="btnDemo" onclick="fillDemo()">填充示例</button>
+      <button type="button" class="btn btn-ghost" id="btnReset" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <div class="hero-tag" id="heroTag">距离下一次上班</div>
+      <div class="hero-big" id="heroBig">—</div>
+      <div class="hero-sub" id="heroSub">—</div>
+      <div class="hero-note" id="heroNote">—</div>
+    </div>
+    <div class="hero-side">
+      <div class="hs-title">今日作息</div>
+      <div class="hs-shift" id="hsShift">—</div>
+      <div class="hs-grid">
+        <div><span>建议入睡</span><b id="hsSleep">—</b></div>
+        <div><span>起床</span><b id="hsWake">—</b></div>
+        <div><span>咖啡因截止</span><b id="hsCaff">—</b></div>
+        <div><span>睡眠时长</span><b id="hsHours">—</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="k">下一次上班</div><div class="v" id="kvNextOn">—</div><div class="s" id="ksNextOn">—</div></div>
+    <div class="kpi"><div class="k">下一次下班</div><div class="v" id="kvNextOff">—</div><div class="s" id="ksNextOff">—</div></div>
+    <div class="kpi"><div class="k">今日班次</div><div class="v" id="kvTodayShift">—</div><div class="s" id="ksTodayShift">—</div></div>
+    <div class="kpi k-caff"><div class="k">咖啡因截止</div><div class="v" id="kvCaff">—</div><div class="s" id="ksCaff">—</div></div>
+    <div class="kpi"><div class="k">7 天睡眠</div><div class="v" id="kvSleep">—</div><div class="s" id="ksSleep">—</div></div>
+    <div class="kpi"><div class="k">夜班天数</div><div class="v" id="kvNight">—</div><div class="s" id="ksNight">—</div></div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead">
+      <div class="num">01</div>
+      <div><h2>班次设置</h2><p>选好倒班模式，再按你所在单位的上下班时间微调</p></div>
+    </div>
+    <div class="modewrap" id="modeWrap">
+      <button type="button" class="mbtn" data-mode="two" onclick="setMode('two')"><b>两班倒</b><span>白 2 天 → 夜 2 天 → 休 2 天 · 6 天循环</span></button>
+      <button type="button" class="mbtn" data-mode="three" onclick="setMode('three')"><b>三班倒</b><span>早 → 中 → 夜 → 休 · 4 天循环</span></button>
+      <button type="button" class="mbtn" data-mode="night" onclick="setMode('night')"><b>长夜班</b><span>连上 5 天夜班 → 休 2 天 · 7 天循环</span></button>
+    </div>
+    <div class="modeDesc" id="modeDesc">—</div>
+    <div class="formrow">
+      <label class="field"><span>周期第 1 天（从这天开始按循环第 1 天算）</span><input type="date" id="fStart" onchange="setCycleStart(this.value)"></label>
+      <label class="field"><span>咖啡因提前量（目标入睡前多久停喝）</span>
+        <select id="fCaff" onchange="setCaff(this.value)">
+          <option value="6">6 小时</option>
+          <option value="8">8 小时</option>
+          <option value="10">10 小时</option>
+          <option value="12">12 小时</option>
+        </select>
+      </label>
+    </div>
+    <div class="cycleHint" id="cycleHint">—</div>
+    <div id="shiftInputs"></div>
+    <div class="legend">说明：改完班次时间会立即重排 7 天作息。建议入睡时间 = 下班时间 + 班次缓冲（白班 2.5 小时、夜班 / 中班 / 长夜班 1.5 小时、早班按晚上正式入睡）；咖啡因截止 = 建议入睡时间 − 提前量。</div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead">
+      <div class="num">02</div>
+      <div><h2>7 天作息表</h2><p>从今天起 7 天的班次、下班后建议入睡时段与咖啡因截止时间</p></div>
+    </div>
+    <div class="chartbox">
+      <div class="charthead"><span>每天建议睡眠时长（小时）</span><span class="legendline"><i class="lg ok"></i>≥ 7 小时达标&nbsp;&nbsp;<i class="lg low"></i>不足 7 小时</span></div>
+      <div class="weekBars" id="weekBars"></div>
+    </div>
+    <div class="dayList" id="dayList"></div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead">
+      <div class="num">03</div>
+      <div><h2>倒班小贴士</h2><p>这几条帮你把倒班的睡眠尽量睡稳</p></div>
+    </div>
+    <div class="tipList" id="tipList"></div>
+  </section>
+
+  <section class="card">
+    <div class="cardhead">
+      <div class="num">04</div>
+      <div><h2>导出作息表</h2><p>可复制发给同样倒班的同事或家人，也可下载为 txt 文件</p></div>
+    </div>
+    <textarea id="exportBox" readonly rows="12" aria-label="倒班作息表导出文本"></textarea>
+    <div class="expbtns">
+      <button type="button" class="btn btn-lemon" id="btnCopy" onclick="copyReport()">复制作息表</button>
+      <button type="button" class="btn btn-ghost" id="btnDownload" onclick="downloadReport()">下载 txt</button>
+    </div>
+  </section>
+
+  <div class="footer">本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const LS_KEY='w139_daobanzu_shuimian_zuoxi_xiaogongju_v1';
+const WD=['周日','周一','周二','周三','周四','周五','周六'];
+const MODES={
+  two:{label:'两班倒',desc:'2 天白班 → 2 天夜班 → 休 2 天（6 天一循环）',cycle:['day','day','night','night','off','off'],uses:['day','night']},
+  three:{label:'三班倒',desc:'早班 → 中班 → 夜班 → 休 1 天（4 天一循环）',cycle:['morning','middle','tnight','off'],uses:['morning','middle','tnight']},
+  night:{label:'长夜班',desc:'连续 5 天夜班 → 休 2 天（7 天一循环）',cycle:['longnight','longnight','longnight','longnight','longnight','off','off'],uses:['longnight']}
+};
+const META={
+  day:{label:'白班',short:'白',bufferMin:150,sleepHours:8.5,note:'下班后先吃点东西、洗个热水澡，留 2.5 小时缓冲再入睡'},
+  night:{label:'夜班',short:'夜',bufferMin:90,sleepHours:7,note:'下班戴墨镜、回家拉遮光帘，下班后 1.5 小时入睡'},
+  tnight:{label:'夜班',short:'夜',bufferMin:90,sleepHours:7,note:'夜班 06:00 下班后戴墨镜、拉遮光帘，1.5 小时后先睡 7 小时'},
+  morning:{label:'早班',short:'早',bufferMin:510,sleepHours:8,note:'下班后可先小睡 60–90 分钟补觉，晚上按点正式入睡'},
+  middle:{label:'中班',short:'中',bufferMin:90,sleepHours:8,note:'中班下班较晚，洗漱放松 1.5 小时后入睡'},
+  longnight:{label:'长夜班',short:'长夜',bufferMin:90,sleepHours:7,note:'下班后 1.5 小时入睡，下午起来晒太阳重置生物钟'},
+  off:{label:'休息',short:'休',bufferMin:0,sleepHours:8.5,note:'休息日别报复性熬夜，按次日班次提前入睡'}
+};
+
+function pad2(n){ return (n<10?'0':'')+n; }
+function fmtDate(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function parseDateStr(s){
+  if(typeof s!=='string') return null;
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
+  if(!m) return null;
+  const y=+m[1], mo=+m[2], d=+m[3];
+  const dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y || dt.getMonth()!==mo-1 || dt.getDate()!==d) return null;
+  return dt;
+}
+function addDaysStr(ds,n){ const dt=parseDateStr(ds); if(!dt) return ds; dt.setDate(dt.getDate()+n); return fmtDate(dt); }
+function dateDiff(a,b){
+  const A=parseDateStr(a), B=parseDateStr(b);
+  if(!A||!B) return 0;
+  return Math.round((Date.UTC(B.getFullYear(),B.getMonth(),B.getDate())-Date.UTC(A.getFullYear(),A.getMonth(),A.getDate()))/86400000);
+}
+function wdOf(ds){ const dt=parseDateStr(ds); return dt?WD[dt.getDay()]:''; }
+function mdOf(ds){ const dt=parseDateStr(ds); return dt?((dt.getMonth()+1)+'月'+dt.getDate()+'日'):ds; }
+function dateAt(ds,min){ const dt=parseDateStr(ds); const d=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),0,0,0,0); return new Date(d.getTime()+min*60000); }
+
+const TODAY=fmtDate(new Date());
+
+function timeToMin(s){
+  if(typeof s!=='string') return null;
+  const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(s.trim());
+  return m ? (+m[1])*60+(+m[2]) : null;
+}
+function minToStr(m){ m=((Math.round(m)%1440)+1440)%1440; return pad2(Math.floor(m/60))+':'+pad2(m%60); }
+function fmtH(n){ return String(Math.round(n*10)/10); }
+
+function defaultShifts(){
+  return {
+    day:{start:'08:00',dur:12},
+    night:{start:'20:00',dur:12},
+    tnight:{start:'22:00',dur:8},
+    morning:{start:'06:00',dur:8},
+    middle:{start:'14:00',dur:8},
+    longnight:{start:'20:00',dur:12}
+  };
+}
+function defaultState(){ return {mode:'two',cycleStart:TODAY,caffeineGap:8,shifts:defaultShifts()}; }
+let state=defaultState();
+
+function save(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(!raw) return;
+    const o=JSON.parse(raw);
+    if(!o || typeof o!=='object') return;
+    const st=defaultState();
+    if(o.mode && MODES[o.mode]) st.mode=o.mode;
+    if(parseDateStr(o.cycleStart)) st.cycleStart=o.cycleStart;
+    if([6,8,10,12].indexOf(+o.caffeineGap)>=0) st.caffeineGap=+o.caffeineGap;
+    if(o.shifts && typeof o.shifts==='object'){
+      Object.keys(st.shifts).forEach(function(k){
+        const s=o.shifts[k];
+        if(s && typeof s==='object'){
+          const sm=timeToMin(s.start);
+          const dv=parseFloat(s.dur);
+          if(sm!==null) st.shifts[k].start=minToStr(sm);
+          if(!isNaN(dv) && dv>=1 && dv<=16) st.shifts[k].dur=Math.round(dv*2)/2;
+        }
+      });
+    }
+    state=st;
+  }catch(e){ state=defaultState(); }
+}
+
+function shiftOf(ds){
+  const mode=MODES[state.mode];
+  const L=mode.cycle.length;
+  const diff=dateDiff(state.cycleStart,ds);
+  const idx=((diff%L)+L)%L;
+  return mode.cycle[idx];
+}
+
+function dayPlan(ds){
+  const type=shiftOf(ds);
+  const gap=state.caffeineGap;
+  if(type==='off'){
+    const nt=shiftOf(addDaysStr(ds,1));
+    let sleepHours=8.5, sleepStartMin=1410, sleepEndMin=480, early=false, note=META.off.note;
+    if(nt!=='off'){
+      const nsMin=timeToMin(state.shifts[nt].start);
+      if(nsMin!==null && nsMin<9*60){
+        sleepHours=8;
+        sleepEndMin=(nsMin-45+1440)%1440;
+        sleepStartMin=(sleepEndMin-sleepHours*60+2880)%1440;
+        early=true;
+        note='明天 '+META[nt].label+' '+minToStr(nsMin)+' 上班，今晚提前到 '+minToStr(sleepStartMin)+' 入睡';
+      }
+    }
+    const caffMin=((sleepStartMin-gap*60)%1440+1440)%1440;
+    return {date:ds,type:'off',label:'休息',short:'休',isWork:false,startMin:null,endMin:null,durMin:0,sleepStartMin:sleepStartMin,sleepEndMin:sleepEndMin,sleepHours:sleepHours,caffMin:caffMin,early:early,note:note};
+  }
+  const sh=state.shifts[type];
+  const meta=META[type];
+  const startMin=timeToMin(sh.start);
+  const durMin=Math.round(sh.dur*60);
+  const endAbs=startMin+durMin;
+  const endMin=endAbs%1440;
+  const sleepStartMin=Math.round(endAbs+meta.bufferMin)%1440;
+  const sleepEndMin=(sleepStartMin+Math.round(meta.sleepHours*60))%1440;
+  const caffMin=((sleepStartMin-gap*60)%1440+1440)%1440;
+  return {date:ds,type:type,label:meta.label,short:meta.short,isWork:true,startMin:startMin,endMin:endMin,durMin:durMin,sleepStartMin:sleepStartMin,sleepEndMin:sleepEndMin,sleepHours:meta.sleepHours,caffMin:caffMin,early:false,note:meta.note};
+}
+
+function buildIntervals(fromDs,days){
+  const out=[];
+  for(let i=0;i<days;i++){
+    const ds=addDaysStr(fromDs,i);
+    const p=dayPlan(ds);
+    if(!p.isWork) continue;
+    const start=dateAt(ds,p.startMin);
+    const end=new Date(start.getTime()+p.durMin*60000);
+    out.push({date:ds,type:p.type,label:p.label,start:start,end:end,plan:p});
+  }
+  return out;
+}
+
+function nextShiftInfo(now){
+  now=now||new Date();
+  const tds=fmtDate(now);
+  const list=buildIntervals(tds,14);
+  for(let i=0;i<list.length;i++){
+    const iv=list[i];
+    if(iv.end.getTime()>now.getTime()){
+      if(iv.start.getTime()<=now.getTime()){
+        return {on:true,iv:iv,msToStart:0,msToEnd:iv.end.getTime()-now.getTime()};
+      }
+      return {on:false,iv:iv,msToStart:iv.start.getTime()-now.getTime(),msToEnd:iv.end.getTime()-now.getTime()};
+    }
+  }
+  return null;
+}
+
+function fmtDur(ms){
+  ms=Math.max(0,ms);
+  const tm=Math.floor(ms/60000);
+  const d=Math.floor(tm/1440), h=Math.floor((tm%1440)/60), m=tm%60;
+  if(d>0) return d+' 天 '+h+' 小时';
+  if(h>0) return h+' 小时 '+pad2(m)+' 分';
+  return m+' 分钟';
+}
+
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ---------- rendering ---------- */
+
+function renderHero(plans){
+  const g=function(id){ return document.getElementById(id); };
+  const now=new Date();
+  const info=nextShiftInfo(now);
+  const tp=plans[0];
+  if(info){
+    const iv=info.iv, p=iv.plan;
+    const isToday=iv.date===TODAY;
+    g('heroTag').textContent=info.on?('正在上班 · '+iv.label+' · 距离下班'):'距离下一次上班';
+    g('heroBig').textContent=fmtDur(info.on?info.msToEnd:info.msToStart);
+    g('heroSub').textContent=(isToday?'今天':mdOf(iv.date)+' '+wdOf(iv.date))+' '+minToStr(p.startMin)+'–'+minToStr(p.endMin)+' · '+iv.label+'（'+fmtH(p.durMin/60)+' 小时）';
+    g('heroNote').textContent='下班后建议 '+minToStr(p.sleepStartMin)+' 入睡 · 睡 '+fmtH(p.sleepHours)+' 小时 → '+minToStr(p.sleepEndMin)+' 起床';
+    g('kvNextOn').textContent=info.on?'在岗中':fmtDur(info.msToStart);
+    g('ksNextOn').textContent=(isToday?'今天':mdOf(iv.date)+' '+wdOf(iv.date))+' '+minToStr(p.startMin)+' · '+iv.label;
+    g('kvNextOff').textContent=fmtDur(info.msToEnd);
+    const endDs=fmtDate(iv.end);
+    g('ksNextOff').textContent=(endDs===TODAY?'今天':mdOf(endDs)+' '+wdOf(endDs))+' '+minToStr(p.endMin)+' · 下班后 '+minToStr(p.sleepStartMin)+' 入睡';
+  }
+  g('hsShift').textContent=tp.isWork?(tp.label+' · '+minToStr(tp.startMin)+'–'+minToStr(tp.endMin)):('休息 · '+(tp.early?'明天早班，今晚提前睡':'恢复日'));
+  g('hsSleep').textContent=minToStr(tp.sleepStartMin);
+  g('hsWake').textContent=minToStr(tp.sleepEndMin);
+  g('hsCaff').textContent=minToStr(tp.caffMin);
+  g('hsHours').textContent=fmtH(tp.sleepHours)+' 小时';
+  g('kvTodayShift').textContent=tp.isWork?tp.label:'休息';
+  g('ksTodayShift').textContent=tp.isWork?(minToStr(tp.startMin)+'–'+minToStr(tp.endMin)+' · '+fmtH(tp.durMin/60)+' 小时'):(tp.early?'明天早班 · 今晚 '+minToStr(tp.sleepStartMin)+' 入睡':'恢复日 · '+minToStr(tp.sleepStartMin)+' 入睡');
+  const nowMin=now.getHours()*60+now.getMinutes();
+  g('kvCaff').textContent=minToStr(tp.caffMin);
+  if(nowMin<tp.caffMin){
+    g('ksCaff').textContent='今天 '+minToStr(tp.caffMin)+' 前停 · 入睡 '+minToStr(tp.sleepStartMin)+' 前 '+state.caffeineGap+' 小时';
+  } else {
+    g('ksCaff').textContent='今天已过截止（'+minToStr(tp.caffMin)+'）· 改喝无咖啡因';
+  }
+}
+
+function renderAgg(plans){
+  let total=0, nights=0, okd=0;
+  plans.forEach(function(p){
+    total+=p.sleepHours;
+    if(p.sleepHours>=7) okd++;
+    if(p.type==='night'||p.type==='tnight'||p.type==='longnight') nights++;
+  });
+  document.getElementById('kvSleep').textContent=fmtH(total)+' 小时';
+  document.getElementById('ksSleep').textContent='日均 '+(Math.round(total/7*10)/10).toFixed(1)+' 小时 · 达标 '+okd+'/7 天';
+  document.getElementById('kvNight').textContent=nights+' 天';
+  document.getElementById('ksNight').textContent='7 天内夜班（含长夜班）';
+}
+
+function renderChart(plans){
+  let ch='';
+  plans.forEach(function(p){
+    const pct=Math.min(100,Math.round(p.sleepHours/10*100));
+    const isT=p.date===TODAY;
+    ch+='<div class="bcol'+(p.sleepHours>=7?' ok':' low')+(isT?' btoday':'')+'" data-date="'+p.date+'">'
+      +'<div class="bval">'+fmtH(p.sleepHours)+'h</div>'
+      +'<div class="bwrap"><div class="bfill" style="height:'+pct+'%"></div></div>'
+      +'<div class="bwd">'+(isT?'今天':wdOf(p.date).replace('周',''))+'</div>'
+      +'<div class="btype st-'+p.type+'">'+esc(p.short)+'</div>'
+      +'</div>';
+  });
+  document.getElementById('weekBars').innerHTML=ch;
+}
+
+function renderDays(plans){
+  let html='';
+  plans.forEach(function(p,i){
+    const ds=p.date;
+    const isT=ds===TODAY;
+    html+='<div class="drow'+(isT?' is-today':'')+(p.isWork?'':' is-off')+'" data-date="'+ds+'" data-type="'+p.type+'">'
+      +'<div class="dtop">'
+        +'<div class="ddate">'+mdOf(ds)+' '+wdOf(ds)+(isT?' <span class="todaypill">今天</span>':'')+(i===1?' <span class="tompill">明天</span>':'')+'</div>'
+        +'<span class="shift-tag st-'+p.type+'">'+esc(p.label)+'</span>'
+      +'</div>'
+      +'<div class="dgrid">'
+        +'<div class="dcell"><span>上班</span><b>'+(p.isWork?minToStr(p.startMin):'—')+'</b></div>'
+        +'<div class="dcell"><span>下班</span><b>'+(p.isWork?minToStr(p.endMin):'—')+'</b></div>'
+        +'<div class="dcell hl"><span>建议入睡</span><b>'+minToStr(p.sleepStartMin)+'</b></div>'
+        +'<div class="dcell"><span>起床</span><b>'+minToStr(p.sleepEndMin)+'</b></div>'
+        +'<div class="dcell"><span>睡眠</span><b>'+fmtH(p.sleepHours)+' 小时</b></div>'
+        +'<div class="dcell warn"><span>咖啡因截止</span><b>'+minToStr(p.caffMin)+'</b></div>'
+      +'</div>'
+      +'<div class="dnote">'+esc(p.note)+'</div>'
+    +'</div>';
+  });
+  document.getElementById('dayList').innerHTML=html;
+}
+
+function renderTips(plans){
+  const tips=[];
+  const mode=state.mode;
+  if(mode==='two') tips.push('两班倒一上就是 12 小时：白班转夜班当天下午先小睡 90 分钟，夜班后半程才不会熬到犯困。');
+  else if(mode==='three') tips.push('三班倒按「早班 → 中班 → 夜班 → 休息」循环：夜班 06:00 下班后别硬撑到中午，回家拉好遮光帘先睡 7 小时。');
+  else tips.push('长夜班连上 5 天：白天补觉控制在 7 小时左右，14:30 起来出门晒 30 分钟太阳，夜里才扛得住。');
+  let firstEarly=null;
+  plans.forEach(function(p){ if(p.early && !firstEarly) firstEarly=p; });
+  if(firstEarly) tips.push('休息日如果第二天是早班或白班，会自动把今晚入睡时间提前（例如 '+mdOf(firstEarly.date)+' 提前到 '+minToStr(firstEarly.sleepStartMin)+' 入睡），别报复性熬夜。');
+  tips.push('咖啡因（咖啡、奶茶、功能饮料）在目标入睡前 '+state.caffeineGap+' 小时停掉；上面 7 天里每一项的「咖啡因截止」都已经按这个规则算好。');
+  tips.push('白天睡觉拉遮光帘 + 戴眼罩 + 白噪音，手机开勿扰；固定起床时间比固定入睡时间更重要。');
+  tips.push('补觉不是越久越好：单次主睡眠控制在 7–8.5 小时，超过 10 小时反而越睡越累。');
+  let h='';
+  tips.forEach(function(t,i){ h+='<div class="tip"><span class="tipno">'+(i+1)+'</span><p>'+esc(t)+'</p></div>'; });
+  document.getElementById('tipList').innerHTML=h;
+}
+
+function buildExport(){
+  const plans=[];
+  for(let i=0;i<7;i++) plans.push(dayPlan(addDaysStr(TODAY,i)));
+  const mode=MODES[state.mode];
+  const lines=[];
+  lines.push('倒班睡眠作息表｜倒班睡眠作息小工具（豆包工作）');
+  lines.push('生成日期：'+TODAY+' '+wdOf(TODAY));
+  lines.push('模式：'+mode.label+'（'+mode.desc+'）');
+  lines.push('周期第 1 天：'+state.cycleStart+' '+wdOf(state.cycleStart));
+  lines.push('咖啡因提前量：入睡前 '+state.caffeineGap+' 小时');
+  const ss=mode.uses.map(function(t){
+    const s=state.shifts[t];
+    const sm=timeToMin(s.start);
+    const em=(sm+Math.round(s.dur*60))%1440;
+    return META[t].label+' '+minToStr(sm)+'–'+minToStr(em)+'（'+fmtH(s.dur)+' 小时）';
+  });
+  lines.push('班次时间：'+ss.join(' ｜ '));
+  lines.push('');
+  lines.push('【7 天作息安排】');
+  plans.forEach(function(p,i){
+    lines.push('■ '+mdOf(p.date)+' '+wdOf(p.date)+(i===0?'（今天）':i===1?'（明天）':'')+' · '+p.label);
+    if(p.isWork){
+      lines.push('  上班 '+minToStr(p.startMin)+' · 下班 '+minToStr(p.endMin));
+    } else {
+      lines.push('  休息日');
+    }
+    lines.push('  建议入睡 '+minToStr(p.sleepStartMin)+' → 起床 '+minToStr(p.sleepEndMin)+'（'+fmtH(p.sleepHours)+' 小时）');
+    lines.push('  咖啡因截止 '+minToStr(p.caffMin));
+    lines.push('  提示：'+p.note);
+  });
+  lines.push('');
+  lines.push('【规则说明】');
+  lines.push('- 建议入睡时间 = 下班时间 + 班次缓冲（白班 2.5 小时；夜班 / 中班 / 长夜班 1.5 小时；早班按晚上正式入睡；休息日默认 23:30）');
+  lines.push('- 休息日若次日是 09:00 前开始的班次，会自动把入睡时间提前，保证 8 小时睡眠');
+  lines.push('- 咖啡因截止 = 建议入睡时间 − '+state.caffeineGap+' 小时');
+  lines.push('- 由 豆包工作 制作的倒班睡眠作息小工具生成，仅供参考，请结合自身身体情况调整');
+  return lines.join('\n');
+}
+
+function renderHint(){
+  const mode=MODES[state.mode];
+  const L=mode.cycle.length;
+  const d=dateDiff(state.cycleStart,TODAY);
+  const idx=((d%L)+L)%L;
+  const p=dayPlan(TODAY);
+  let when='';
+  if(state.cycleStart===TODAY) when='今天';
+  else if(dateDiff(TODAY,state.cycleStart)>0) when='还有 '+dateDiff(TODAY,state.cycleStart)+' 天';
+  else when='已过 '+(-dateDiff(TODAY,state.cycleStart))+' 天';
+  document.getElementById('cycleHint').textContent='周期第 1 天：'+mdOf(state.cycleStart)+' '+wdOf(state.cycleStart)+'（'+when+'）· 共 '+L+' 天循环 · 今天排到第 '+(idx+1)+' 天：'+p.label;
+}
+
+function renderCore(){
+  const plans=[];
+  for(let i=0;i<7;i++) plans.push(dayPlan(addDaysStr(TODAY,i)));
+  renderHero(plans);
+  renderAgg(plans);
+  renderChart(plans);
+  renderDays(plans);
+  renderTips(plans);
+  renderHint();
+  document.getElementById('exportBox').value=buildExport();
+}
+
+function renderShiftInputs(){
+  const mode=MODES[state.mode];
+  let h='<div class="shifthead"><span>班次</span><span>开始时间</span><span>时长（小时）</span><span>结束时间</span></div>';
+  mode.uses.forEach(function(t){
+    const s=state.shifts[t];
+    const sm=timeToMin(s.start);
+    const em=(sm+Math.round(s.dur*60))%1440;
+    h+='<div class="srow" data-type="'+t+'">'
+      +'<div class="sname"><i class="dot st-'+t+'"></i>'+META[t].label+'</div>'
+      +'<label class="sfield"><span class="sl">开始</span><input type="time" data-type="'+t+'" data-field="start" aria-label="'+META[t].label+'开始时间" value="'+s.start+'" onchange="onShiftInput(this)"></label>'
+      +'<label class="sfield"><span class="sl">时长</span><input type="number" data-type="'+t+'" data-field="dur" min="1" max="16" step="0.5" aria-label="'+META[t].label+'时长" value="'+fmtH(s.dur)+'" onchange="onShiftInput(this)"></label>'
+      +'<div class="srange" id="srange_'+t+'">'+minToStr(sm)+'–'+minToStr(em)+'</div>'
+    +'</div>';
+  });
+  document.getElementById('shiftInputs').innerHTML=h;
+  document.getElementById('modeDesc').textContent='当前：'+mode.label+' · '+mode.desc;
+  document.querySelectorAll('#modeWrap .mbtn').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-mode')===state.mode);
+  });
+}
+
+function renderStatic(){
+  document.getElementById('fStart').value=state.cycleStart;
+  document.getElementById('fCaff').value=String(state.caffeineGap);
+  renderShiftInputs();
+}
+
+function renderAll(){
+  renderStatic();
+  renderCore();
+}
+
+/* ---------- interactions ---------- */
+
+let toastTimer=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  if(!el) return;
+  el.textContent=msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ el.classList.remove('show'); },2600);
+}
+
+function setMode(m){
+  if(!MODES[m]) return;
+  state.mode=m;
+  save();
+  renderAll();
+  toast('已切换为：'+MODES[m].label+' · 今天'+dayPlan(TODAY).label);
+}
+
+function setCycleStart(v){
+  if(!parseDateStr(v)){
+    toast('请选择有效的周期起始日');
+    document.getElementById('fStart').value=state.cycleStart;
+    return;
+  }
+  state.cycleStart=v;
+  save();
+  renderAll();
+  toast('已更新周期起始日');
+}
+
+function setCaff(v){
+  const n=parseInt(v,10);
+  if([6,8,10,12].indexOf(n)<0){
+    toast('咖啡因提前量只能选 6/8/10/12 小时');
+    document.getElementById('fCaff').value=String(state.caffeineGap);
+    return;
+  }
+  state.caffeineGap=n;
+  save();
+  document.getElementById('fCaff').value=String(n);
+  renderCore();
+  toast('已更新咖啡因提前量：入睡前 '+n+' 小时');
+}
+
+function updateShiftRange(t){
+  const s=state.shifts[t];
+  const sm=timeToMin(s.start);
+  const em=(sm+Math.round(s.dur*60))%1440;
+  const e=document.getElementById('srange_'+t);
+  if(e) e.textContent=minToStr(sm)+'–'+minToStr(em);
+}
+
+function onShiftInput(el){
+  const t=el.getAttribute('data-type');
+  const f=el.getAttribute('data-field');
+  const cur=state.shifts[t];
+  const label=META[t].label;
+  if(f==='start'){
+    const v=timeToMin(el.value);
+    if(v===null){ toast('开始时间请用 HH:MM 格式'); el.value=cur.start; return; }
+    cur.start=minToStr(v);
+    save();
+    updateShiftRange(t);
+    renderCore();
+    toast('已更新'+label+'开始时间');
+  } else {
+    const dv=parseFloat(el.value);
+    if(isNaN(dv) || dv<1 || dv>16){ toast('班次时长请输入 1–16 小时'); el.value=fmtH(cur.dur); return; }
+    cur.dur=Math.round(dv*2)/2;
+    el.value=fmtH(cur.dur);
+    save();
+    updateShiftRange(t);
+    renderCore();
+    toast('已更新'+label+'时长（'+fmtH(cur.dur)+' 小时）');
+  }
+}
+
+function fillDemo(){
+  state={mode:'three',cycleStart:TODAY,caffeineGap:8,shifts:defaultShifts()};
+  save();
+  renderAll();
+  toast('已填充示例数据');
+}
+
+function resetAll(){
+  state=defaultState();
+  save();
+  renderAll();
+  toast('已恢复默认数据');
+}
+
+function copyText(txt){
+  return new Promise(function(resolve){
+    let done=false;
+    function settled(ok){ if(done) return; done=true; resolve(ok); }
+    function fallback(){
+      try{
+        const ta=document.createElement('textarea');
+        ta.value=txt;
+        ta.setAttribute('readonly','');
+        ta.style.position='fixed';
+        ta.style.top='-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok=false;
+        try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+        document.body.removeChild(ta);
+        settled(ok);
+      }catch(e){ settled(false); }
+    }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ settled(true); }, function(){ fallback(); });
+        setTimeout(function(){ if(!done) fallback(); }, 600);
+        return;
+      }
+    }catch(e){}
+    fallback();
+  });
+}
+
+function copyReport(){
+  const txt=document.getElementById('exportBox').value;
+  copyText(txt).then(function(ok){ toast(ok?'已复制作息表':'复制失败，请手动全选复制'); });
+}
+
+function downloadReport(){
+  const txt=document.getElementById('exportBox').value;
+  const name='倒班作息表_'+TODAY+'.txt';
+  try{
+    const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode) a.parentNode.removeChild(a); }, 800);
+    toast('已开始下载作息表');
+  }catch(e){
+    toast('下载失败，请手动复制');
+  }
+}
+
+function init(){
+  load();
+  renderAll();
+  setInterval(function(){
+    try{
+      const plans=[];
+      for(let i=0;i<7;i++) plans.push(dayPlan(addDaysStr(TODAY,i)));
+      renderHero(plans);
+    }catch(e){}
+  }, 1000);
+}
+init();
+</script>
+</body>
+</html>
