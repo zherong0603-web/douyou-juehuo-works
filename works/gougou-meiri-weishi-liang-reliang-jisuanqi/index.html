@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>狗狗每日喂食量与零食热量计算器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#15803D; --g2:#166534; --g3:#DCFCE7; --ink:#14261B; --muted:#5B6B60;
+  --line:#CFE5D3; --bg:#F0FDF4; --card:#FFFFFF; --amber:#D97706; --amberBg:#FEF3C7;
+  --red:#DC2626; --redBg:#FEE2E2; --blue:#0369A1; --blueBg:#E0F2FE;
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#ECFDF3 0%,#F7FEF9 40%,var(--bg) 100%);line-height:1.6;padding:22px 14px 60px}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--g);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.pill{font-size:12px;color:var(--g2);background:#DCFCE7;border:1px solid var(--line);padding:5px 12px;border-radius:999px;font-weight:600}
+
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px}
+.heroL{background:var(--card);border-radius:20px;padding:24px 24px 20px;border:1px solid var(--line);box-shadow:0 6px 22px rgba(21,128,61,.08);position:relative;overflow:hidden}
+.heroL:after{content:"🐾";position:absolute;right:18px;top:14px;font-size:64px;opacity:.08;transform:rotate(14deg)}
+.tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:12px;font-weight:700;background:var(--g);color:#fff;padding:3px 10px;border-radius:999px}
+.tag.t2{background:var(--g3);color:var(--g2)}
+h1{font-size:27px;line-height:1.25;letter-spacing:.3px;margin-bottom:8px}
+.lead{font-size:14px;color:var(--muted);max-width:560px}
+.bigrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:14px 0 6px}
+.heroBig{font-size:46px;font-weight:900;color:var(--g);letter-spacing:.5px;line-height:1.1}
+.heroSub{font-size:13px;color:var(--muted)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{font-family:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:11px;cursor:pointer;line-height:1.2}
+.btn:hover{background:#F3FBF5}
+.btn.primary{background:var(--g);border-color:var(--g);color:#fff}
+.btn.primary:hover{background:var(--g2)}
+.heroR{background:linear-gradient(160deg,#15803D 0%,#166534 55%,#14532D 100%);color:#fff;border-radius:20px;padding:22px 22px 18px;box-shadow:0 8px 24px rgba(20,83,45,.22)}
+.heroR h3{font-size:16px;margin-bottom:10px}
+.heroR ol{padding-left:20px;font-size:13px;line-height:1.7;color:#DCFCE7}
+.heroR ol li{margin-bottom:7px}
+.heroR ol b{color:#FDE68A}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.chips span{font-size:11.5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:4px 9px;border-radius:999px;color:#f0fdf4}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;border-top:4px solid var(--g)}
+.kpi:nth-child(2){border-top-color:#0EA5E9}
+.kpi:nth-child(3){border-top-color:#F59E0B}
+.kpi:nth-child(4){border-top-color:#8B5CF6}
+.kl{font-size:12px;color:var(--muted);font-weight:700}
+.kv{font-size:24px;font-weight:900;letter-spacing:.2px;margin:2px 0}
+.ks{font-size:11.5px;color:var(--muted);line-height:1.45}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-bottom:16px;box-shadow:0 4px 16px rgba(21,128,61,.05)}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.chead>div:first-child{display:flex;align-items:center;gap:10px}
+.num{width:30px;height:30px;border-radius:9px;background:var(--g);color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.chead h2{font-size:17px}
+.hint{font-size:12px;color:var(--muted);font-weight:600}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin-bottom:14px}
+.field{min-width:0}
+.field.span2{grid-column:span 2}
+.field label{display:block;font-size:12.5px;font-weight:800;color:var(--g2);margin-bottom:6px}
+.field input{width:100%;font-family:inherit;font-size:15px;font-weight:700;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:#FBFEFB;color:var(--ink);outline:none}
+.field input:focus{border-color:var(--g);background:#fff}
+.field input:disabled{background:#F1F5F2;color:#94A39A}
+.field.off{opacity:.62}
+.offtag{display:inline-block;font-weight:600;font-size:11px;color:var(--muted);margin-left:6px}
+.fh{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.45}
+.seg{display:flex;flex-wrap:wrap;gap:7px}
+.seg button{font-family:inherit;font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:#FBFEFB;color:var(--ink);cursor:pointer}
+.seg button:hover{border-color:var(--g)}
+.seg button.on{background:var(--g);border-color:var(--g);color:#fff}
+#seg-rtype button.on[data-val="snack"]{background:var(--amber);border-color:var(--amber)}
+
+.result{background:#F6FDF8;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.result h3{font-size:14px;color:var(--g2);margin:4px 0 8px}
+.steps{list-style:none;font-size:13.5px}
+.steps li{padding:5px 0 5px 18px;position:relative;border-bottom:1px dashed #DCEFE0}
+.steps li:before{content:"▸";position:absolute;left:0;color:var(--g)}
+.steps li:last-child{border-bottom:none}
+.steps li.err{color:var(--red);font-weight:700}
+.steps b{color:var(--g2)}
+.split{margin:10px 0 4px}
+.sbar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:#E5F3E8}
+.sbar span{display:block;height:100%;background:var(--g)}
+.sbar span.sn{background:#F59E0B}
+.slegend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:4px;gap:8px;flex-wrap:wrap}
+.ibar{height:16px;border-radius:999px;background:#E5F3E8;overflow:hidden}
+.ibar span{display:block;height:100%;background:linear-gradient(90deg,#22C55E,#15803D);border-radius:999px}
+.ibar span.over{background:linear-gradient(90deg,#F87171,#DC2626)}
+.iblegend{font-size:12.5px;color:var(--muted);margin-top:5px;font-weight:600}
+.notes{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.notes li{font-size:12.5px;font-weight:600;padding:8px 11px;border-radius:10px;line-height:1.5}
+.notes li.n-info{background:var(--blueBg);color:#075985}
+.notes li.n-ok{background:var(--g3);color:var(--g2)}
+.notes li.n-warn{background:var(--amberBg);color:#92400E}
+.notes li.n-over{background:var(--redBg);color:#991B1B}
+
+.recform{display:grid;grid-template-columns:1.2fr 1.1fr .7fr auto;gap:12px;align-items:end;margin-bottom:12px}
+.recform .bt .btn{width:100%;padding:11px 16px}
+.reclist{display:flex;flex-direction:column;gap:7px}
+.recRow{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#FBFEFB;font-size:13.5px}
+.rtag{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--g3);color:var(--g2);white-space:nowrap}
+.rtag.snack{background:var(--amberBg);color:#92400E}
+.rname{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rg{color:var(--muted);font-weight:700}
+.rk{font-weight:800;color:var(--g2);min-width:78px;text-align:right}
+.del{font-family:inherit;font-size:12px;font-weight:700;color:#B91C1C;background:#fff;border:1px solid #FECACA;border-radius:8px;padding:4px 9px;cursor:pointer}
+.del:hover{background:#FEF2F2}
+.empty{font-size:13px;color:var(--muted);padding:14px;text-align:center;border:1px dashed var(--line);border-radius:12px;background:#FBFEFB}
+
+.snacks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.snack{border:1px solid var(--line);border-radius:13px;padding:10px 12px;background:#FBFEFB}
+.sn-top{display:flex;align-items:center;gap:6px;font-size:13.5px}
+.sn-ic{font-size:16px}
+.sn-kcal{margin-left:auto;font-size:12px;font-weight:800;color:var(--amber);background:var(--amberBg);padding:1px 7px;border-radius:999px;white-space:nowrap}
+.sn-tip{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+.danger{background:#FEF2F2;border:1px solid #FECACA;border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.danger h3{font-size:14px;color:#991B1B;margin-bottom:8px}
+.dlist{display:flex;flex-wrap:wrap;gap:7px}
+.bl{font-size:12px;font-weight:700;color:#991B1B;background:#fff;border:1px solid #FECACA;padding:4px 10px;border-radius:999px}
+.sub{font-size:14px;color:var(--g2);margin-bottom:8px}
+.tips{padding-left:20px;font-size:13px;line-height:1.8;color:var(--ink)}
+.tips b{color:var(--g2)}
+
+.report{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;font-size:12.5px;line-height:1.75;background:#0F2418;color:#DCFCE7;border-radius:14px;padding:16px 18px;white-space:pre-wrap;word-break:break-word;max-height:520px;overflow:auto}
+
+.foot{text-align:center;font-size:12.5px;color:var(--muted);padding:18px 0 6px;border-top:1px solid var(--line);margin-top:8px}
+.foot>div:first-child{font-weight:700;color:var(--g2);font-size:13px;margin-bottom:3px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#0F2418;color:#fff;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;max-width:92vw;text-align:center;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+  .field.span2{grid-column:span 1}
+  .recform{grid-template-columns:1fr}
+  .snacks{grid-template-columns:1fr 1fr}
+  h1{font-size:23px}
+  .heroBig{font-size:38px}
+}
+@media (max-width:560px){
+  .snacks{grid-template-columns:1fr}
+  body{padding:14px 10px 50px}
+  .card{padding:16px 14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="logo">🐾</span> 豆包工作 · 铲屎官喂食助手</div>
+    <div class="pill">数据只保存在本机浏览器 · 不上传服务器</div>
+  </header>
+
+  <section class="hero">
+    <div class="heroL">
+      <div class="tagrow"><span class="tag">豆包工作 · 喂食计算器</span><span class="tag t2">RER / MER · 零食 10% 上限</span></div>
+      <h1>狗狗每天到底该吃多少？</h1>
+      <p class="lead">别再只看狗粮袋上的「建议喂食量」。填体重、年龄、绝育和运动量，按 <b>RER × 系数</b> 算出每天需要多少千卡、多少克狗粮；胖狗自动切到目标体重减重方案，零食也帮你留好额度。</p>
+      <div class="bigrow"><div class="heroBig" id="heroBig">— g</div><div class="heroSub" id="heroSub">正在读取输入…</div></div>
+      <div class="btns">
+        <button id="btnDemo" class="btn primary" onclick="fillDemo()">✨ 填充示例</button>
+        <button id="btnReset" class="btn" onclick="resetAll()">↺ 恢复默认</button>
+        <button id="btnCopy" class="btn" onclick="copyPlan()">⧉ 复制方案</button>
+        <button id="btnExport" class="btn" onclick="exportTxt()">⇩ 导出方案 txt</button>
+      </div>
+    </div>
+    <div class="heroR">
+      <h3>喂食最容易踩的 3 个坑</h3>
+      <ol>
+        <li><b>只看袋子不看狗</b>：同一款粮，12 kg 宅家法斗和 30 kg 运动拉布拉多能差 3 倍。</li>
+        <li><b>零食不算热量</b>：两块肉干、半根火腿肠，轻松吃掉全天热量的 20%。</li>
+        <li><b>减重靠硬饿</b>：每周掉超过体重 2% 伤身体，还容易反弹。</li>
+      </ol>
+      <div class="chips"><span>🐶 12 种安全零食速查</span><span>🚫 8 条禁喂黑名单</span><span>📋 一键导出方案</span></div>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kl">每日所需热量 MER</div><div class="kv" id="kMer">—</div><div class="ks" id="kMerS"></div></div>
+    <div class="kpi"><div class="kl">每日狗粮</div><div class="kv" id="kGram">—</div><div class="ks" id="kGramS"></div></div>
+    <div class="kpi"><div class="kl">每餐分量</div><div class="kv" id="kMeal">—</div><div class="ks" id="kMealS"></div></div>
+    <div class="kpi"><div class="kl">每日零食额度</div><div class="kv" id="kSnack">—</div><div class="ks" id="kSnackS"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="chead"><div><span class="num">01</span><h2>基础信息与口粮热量</h2></div><div class="hint">改哪一项都会实时重算</div></div>
+    <div class="grid">
+      <div class="field"><label>当前体重（kg）</label><input id="fWeight" type="text" inputmode="decimal" oninput="onField('weight',this.value)" placeholder="如 12.5"><div class="fh">1–100 kg，小数最多一位，建议用同一个体重秤</div></div>
+      <div class="field"><label>狗粮热量（kcal / 100g）</label><input id="fKibble" type="text" inputmode="decimal" oninput="onField('kibbleKcal',this.value)" placeholder="在粮袋背面找「代谢能」"><div class="fh">200–600，多数干粮在 340–420 之间</div></div>
+      <div class="field"><label>零食热量（kcal / 100g）</label><input id="fSnacks" type="text" inputmode="decimal" oninput="onField('snacksKcal',this.value)"><div class="fh">50–600，肉干类大约 300–380</div></div>
+      <div class="field"><label>每日餐数</label><div class="seg" id="seg-meals"><button type="button" data-val="2" onclick="onSeg('meals','2')">每天 2 餐</button><button type="button" data-val="3" onclick="onSeg('meals','3')">每天 3 餐</button></div><div class="fh">幼犬建议 3–4 餐，成犬 2 餐即可</div></div>
+      <div class="field span2"><label>年龄阶段</label><div class="seg" id="seg-age"><button type="button" data-val="puppy" onclick="onSeg('age','puppy')">幼犬 0–4 月</button><button type="button" data-val="junior" onclick="onSeg('age','junior')">幼犬 4–12 月</button><button type="button" data-val="adult" onclick="onSeg('age','adult')">成年 1–7 岁</button><button type="button" data-val="senior" onclick="onSeg('age','senior')">老年 ≥7 岁</button></div></div>
+      <div class="field"><label>是否绝育</label><div class="seg" id="seg-neutered"><button type="button" data-val="yes" onclick="onSeg('neutered','yes')">已绝育</button><button type="button" data-val="no" onclick="onSeg('neutered','no')">未绝育</button></div><div class="fh">只对成年犬生效：绝育 1.6 / 未绝育 1.8</div></div>
+      <div class="field"><label>活动量</label><div class="seg" id="seg-activity"><button type="button" data-val="low" onclick="onSeg('activity','low')">宅家少动</button><button type="button" data-val="normal" onclick="onSeg('activity','normal')">正常散步</button><button type="button" data-val="high" onclick="onSeg('activity','high')">运动量大</button></div><div class="fh">系数 0.9 / 1.0 / 1.15</div></div>
+      <div class="field span2"><label>体况 BCS（摸肋骨、看腰线）</label><div class="seg" id="seg-bcs"><button type="button" data-val="lean" onclick="onSeg('bcs','lean')">偏瘦</button><button type="button" data-val="ideal" onclick="onSeg('bcs','ideal')">标准</button><button type="button" data-val="chubby" onclick="onSeg('bcs','chubby')">微胖</button><button type="button" data-val="obese" onclick="onSeg('bcs','obese')">肥胖</button></div><div class="fh" id="bcsHint"></div></div>
+      <div class="field span2 off" id="targetRow"><label>目标体重（kg）<span class="offtag" id="targetOff">仅微胖 / 肥胖时启用</span></label><input id="fTarget" type="text" inputmode="decimal" oninput="onField('target',this.value)" placeholder="留空 = 按当前体重 90% 自动算"><div class="fh">减重方案按「目标体重」算 RER × 1.0，不靠硬饿</div></div>
+    </div>
+
+    <div class="result">
+      <h3>热量是怎么算出来的</h3>
+      <ul class="steps" id="calcLines"></ul>
+      <div class="split">
+        <div class="sbar"><span id="sbarMeal" style="width:90%"></span><span id="sbarSnack" class="sn" style="width:10%"></span></div>
+        <div class="slegend"><span id="slMeal">口粮 90%</span><span id="slSnack">零食上限 10%</span></div>
+      </div>
+      <h3>今日摄入进度</h3>
+      <div class="ibar"><span id="ibarFill" style="width:0%"></span></div>
+      <div class="iblegend" id="ibarText">—</div>
+      <ul class="notes" id="notes"></ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="chead"><div><span class="num">02</span><h2>今天喂了什么（喂食记录）</h2></div><div class="hint" id="recSum">—</div></div>
+    <div class="recform">
+      <div class="field"><label>喂食名称</label><input id="rName" type="text" placeholder="早餐 / 鸡胸肉干"></div>
+      <div class="field"><label>类型</label><div class="seg" id="seg-rtype"><button type="button" data-val="meal" onclick="setRecType('meal')">正餐（狗粮）</button><button type="button" data-val="snack" onclick="setRecType('snack')">零食</button></div></div>
+      <div class="field"><label>克数（g）</label><input id="rGrams" type="text" inputmode="decimal" placeholder="如 120"></div>
+      <div class="field bt"><button class="btn primary" onclick="addRec()">＋ 记一笔</button></div>
+    </div>
+    <div id="recList" class="reclist"></div>
+  </section>
+
+  <section class="card">
+    <div class="chead"><div><span class="num">03</span><h2>常见安全零食热量速查</h2></div><div class="hint">每 100 g 大约多少千卡，喂之前先对照今日零食额度</div></div>
+    <div class="snacks" id="snackGrid"></div>
+    <div class="danger">
+      <h3>🚫 绝对禁喂黑名单（一口都别给）</h3>
+      <div class="dlist" id="blackList"></div>
+    </div>
+    <h3 class="sub">喂食 6 条常识</h3>
+    <ul class="tips" id="planTips"></ul>
+  </section>
+
+  <section class="card">
+    <div class="chead"><div><span class="num">04</span><h2>喂食方案（可复制 / 导出）</h2></div><div class="hint">带去宠物医院，也能直接给医生看</div></div>
+    <pre id="reportPre" class="report"></pre>
+  </section>
+
+  <footer class="foot">
+    <div>本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+    <div>豆包工作 · 狗狗喂食量计算器 · 结果仅作日常参考，生病、怀孕或特殊体况请遵医嘱</div>
+  </footer>
+</div>
+<div id="toastBox" class="toast"></div>
+
+<script>
+'use strict';
+var LS_KEY = 'w175_gougou_meiri_weishi_liang_reliang_jisuanqi_v1';
+
+var AGES = {
+  puppy:  { name: '幼犬 0–4 月' },
+  junior: { name: '幼犬 4–12 月' },
+  adult:  { name: '成年 1–7 岁' },
+  senior: { name: '老年 ≥7 岁' }
+};
+var AGE_KEYS = ['puppy', 'junior', 'adult', 'senior'];
+
+var ACTS = {
+  low:    { name: '宅家少动', f: 0.9,  fs: '0.9',  note: '大部分时间趴着，散步不到 20 分钟' },
+  normal: { name: '正常散步', f: 1.0,  fs: '1.0',  note: '每天 2 次散步，每次 20–40 分钟' },
+  high:   { name: '运动量大', f: 1.15, fs: '1.15', note: '每天奔跑、飞盘或户外 1 小时以上' }
+};
+var ACT_KEYS = ['low', 'normal', 'high'];
+
+var BCS = {
+  lean:   { name: '偏瘦', desc: '摸得到肋骨、腰线明显内收：热量 +10%，同时排查驱虫与消化' },
+  ideal:  { name: '标准', desc: '轻按摸到肋骨、俯视有腰线：保持当前喂食量，每周称重一次' },
+  chubby: { name: '微胖', desc: '摸不到肋骨、腰线不明显：改用目标体重算减重口粮，先把零食减半' },
+  obese:  { name: '肥胖', desc: '肚子明显下垂、走两步就喘：建议在兽医指导下减重，先控零食再减正餐' }
+};
+var BCS_KEYS = ['lean', 'ideal', 'chubby', 'obese'];
+
+var SNACKS = [
+  { icon: '🍗', name: '冻干鸡胸肉', kcal: 380, tip: '训练奖励首选，一天不超过 10 g' },
+  { icon: '🍖', name: '风干鸡胸肉干', kcal: 300, tip: '选无盐无调味的，撕成小块喂' },
+  { icon: '🥚', name: '熟鸡蛋（无盐）', kcal: 155, tip: '一周 1–2 个，蛋白蛋黄都要煮熟' },
+  { icon: '🥛', name: '无糖原味酸奶', kcal: 60, tip: '一定确认不含木糖醇，少量舔勺' },
+  { icon: '🍎', name: '苹果片（去核）', kcal: 52, tip: '核和籽不能喂，切小块' },
+  { icon: '🥕', name: '胡萝卜条', kcal: 41, tip: '生啃磨牙，切成手指长小条' },
+  { icon: '🥒', name: '黄瓜片', kcal: 15, tip: '低卡解馋，冰镇一下更爱啃' },
+  { icon: '🎃', name: '南瓜泥（蒸熟）', kcal: 26, tip: '少量喂，帮助便便成形' },
+  { icon: '🫐', name: '蓝莓', kcal: 57, tip: '一次 3–5 颗就够' },
+  { icon: '🥦', name: '西兰花（煮熟）', kcal: 34, tip: '切小朵煮软，别放盐' },
+  { icon: '🐟', name: '熟三文鱼（无盐）', kcal: 200, tip: '仔细去刺，少量喂美毛' },
+  { icon: '🥣', name: '原味燕麦（煮熟）', kcal: 380, tip: '热量偏高，只能少量当点缀' }
+];
+
+var BLACKLIST = [
+  '巧克力 / 可可', '葡萄 / 葡萄干', '洋葱 / 大葱 / 大蒜', '木糖醇（无糖口香糖、部分花生酱）',
+  '澳洲坚果（夏威夷果）', '酒精 / 咖啡 / 茶', '煮熟的骨头（易碎扎肠）', '高盐人食剩菜'
+];
+
+var PLAN_TIPS = [
+  ['七天换粮', '新粮按 25% → 50% → 75% 分 7 天替换，软便就退回上一步。'],
+  ['每周固定一天称重', '减重期看 4 周趋势，不看一天上下浮动；同秤同时间段称。'],
+  ['便便打分', '成形、能捡起、不粘地 = 刚刚好；太软减 10%，太干加 10%。'],
+  ['零食算进总热量', '零食不超过每日 10%，训练奖励掰成指甲盖大小，别一把一把给。'],
+  ['水要全天不断', '每公斤体重每天约 50–60 ml；尿黄、便干要留意。'],
+  ['这些情况看医生', '一周内体重掉超 5%、持续呕吐腹泻、突然不爱吃、喝水突然变多。']
+];
+
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+var TODAY = todayStr();
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function r0(x) { return Math.round(x); }
+function r1(x) { return Math.round(x * 10) / 10; }
+function r2(x) { return Math.round(x * 100) / 100; }
+function fmt(x, d) {
+  x = Number(x); if (!isFinite(x)) x = 0;
+  var neg = x < 0; x = Math.abs(x);
+  var s = x.toFixed(d === undefined ? 0 : d);
+  var parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + parts.join('.');
+}
+function f1(x) { return fmt(r1(x), 1); }
+function f2(x) { return fmt(r2(x), 2); }
+function fnum(x) {
+  var v = r2(x);
+  if (Math.abs(v - Math.round(v)) < 1e-9) return fmt(v, 0);
+  var s = fmt(v, 2);
+  if (s.charAt(s.length - 1) === '0') s = s.slice(0, -1);
+  return s;
+}
+function parseNum(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  if (typeof v !== 'string') return null;
+  var t = v.trim();
+  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+  return Number(t);
+}
+function numStr(v, def) {
+  if (typeof v === 'number' && isFinite(v)) return String(v);
+  if (typeof v === 'string') { var t = v.trim(); return t === '' ? def : t; }
+  return def;
+}
+
+function defaultState() {
+  return {
+    v: 1, weight: '12.5', age: 'adult', neutered: 'yes', activity: 'normal', bcs: 'ideal',
+    target: '', kibbleKcal: '360', snacksKcal: '350', meals: 2, rType: 'meal',
+    records: [], rseq: 0
+  };
+}
+
+function normalize(raw) {
+  var o = (raw && typeof raw === 'object') ? raw : {};
+  var s = defaultState();
+  s.weight = numStr(o.weight, s.weight);
+  s.target = numStr(o.target, '');
+  s.kibbleKcal = numStr(o.kibbleKcal, s.kibbleKcal);
+  s.snacksKcal = numStr(o.snacksKcal, s.snacksKcal);
+  if (AGE_KEYS.indexOf(o.age) >= 0) s.age = o.age;
+  if (o.neutered === 'yes' || o.neutered === 'no') s.neutered = o.neutered;
+  if (o.activity && ACTS[o.activity]) s.activity = o.activity;
+  if (o.bcs && BCS[o.bcs]) s.bcs = o.bcs;
+  s.meals = (Number(o.meals) === 3) ? 3 : 2;
+  s.rType = (o.rType === 'snack') ? 'snack' : 'meal';
+
+  var recs = Array.isArray(o.records) ? o.records : [];
+  var used = {}, maxSeq = 0, i, m;
+  for (i = 0; i < recs.length; i++) {
+    var rr = recs[i];
+    if (rr && typeof rr.id === 'string') {
+      m = /^r(\d+)$/.exec(rr.id);
+      if (m) maxSeq = Math.max(maxSeq, Number(m[1]));
+    }
+  }
+  var seen = {}, out = [];
+  for (i = 0; i < recs.length; i++) {
+    var r = recs[i];
+    if (!r || typeof r !== 'object') continue;
+    var type = (r.type === 'snack') ? 'snack' : (r.type === 'meal' ? 'meal' : '');
+    if (!type) continue;
+    var g = parseNum(numStr(r.grams, ''));
+    if (g === null || g < 1 || g > 2000) continue;
+    var name = (typeof r.name === 'string') ? r.name.trim().slice(0, 20) : '';
+    if (!name) name = (type === 'snack' ? '零食' : '正餐') + ' ' + (out.length + 1);
+    var id = (typeof r.id === 'string' && r.id && !seen[r.id]) ? r.id : '';
+    if (!id) {
+      do { maxSeq++; id = 'r' + maxSeq; } while (seen[id]);
+    }
+    seen[id] = true;
+    out.push({ id: id, name: name, type: type, grams: String(r1(g)) });
+  }
+  s.records = out;
+  s.rseq = Math.max(Number(o.rseq) || 0, maxSeq);
+  return s;
+}
+
+function loadRaw() {
+  try { var t = localStorage.getItem(LS_KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; }
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+
+var ST = defaultState();
+
+var toastTimer = null;
+function toast(msg) {
+  var b = document.getElementById('toastBox');
+  if (!b) return;
+  b.textContent = msg;
+  b.className = 'toast show';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { b.className = 'toast'; }, 2600);
+}
+
+function verdictText(bcs) {
+  if (bcs === 'lean') return '可适当增加 10% 热量，同时排查驱虫与消化';
+  if (bcs === 'chubby') return '启动减重口粮，按目标体重换算，先把零食减半';
+  if (bcs === 'obese') return '建议在兽医指导下减重，先控零食再减正餐';
+  return '保持当前喂食量，每周称重一次';
+}
+
+function calc() {
+  var out = { ok: false, errors: [] };
+  var w = parseNum(ST.weight);
+  if (w === null || w < 1 || w > 100) out.errors.push('体重请填 1–100 之间的数字（kg）');
+  var kk = parseNum(ST.kibbleKcal);
+  if (kk === null || kk < 200 || kk > 600) out.errors.push('狗粮热量请填 200–600 之间的数字（kcal/100g）');
+  var sk = parseNum(ST.snacksKcal);
+  if (sk === null || sk < 50 || sk > 600) out.errors.push('零食热量请填 50–600 之间的数字（kcal/100g）');
+
+  var growing = (ST.age === 'puppy' || ST.age === 'junior');
+  var wantLoss = (ST.bcs === 'chubby' || ST.bcs === 'obese');
+  var loss = wantLoss && !growing;
+  out.growing = growing; out.wantLoss = wantLoss; out.loss = loss;
+
+  var tw = null;
+  if (loss && w !== null) {
+    tw = (ST.target.trim() === '') ? r1(w * 0.9) : parseNum(ST.target);
+    if (tw === null || tw < 1 || tw > 100) out.errors.push('目标体重请填 1–100 之间的数字（kg）');
+    else if (tw >= w) out.errors.push('目标体重应小于当前体重（' + fnum(w) + ' kg）');
+  }
+  if (out.errors.length) return out;
+
+  var baseW = loss ? tw : w;
+  var rer = 70 * Math.pow(baseW, 0.75);
+  var ageF, neutLabel;
+  if (ST.age === 'puppy') { ageF = 3.0; neutLabel = '幼犬 0–4 月'; }
+  else if (ST.age === 'junior') { ageF = 2.0; neutLabel = '幼犬 4–12 月'; }
+  else if (ST.age === 'senior') { ageF = 1.4; neutLabel = '老年犬'; }
+  else {
+    neutLabel = (ST.neutered === 'yes') ? '成年·已绝育' : '成年·未绝育';
+    ageF = (ST.neutered === 'yes') ? 1.6 : 1.8;
+  }
+  var act = ACTS[ST.activity];
+  var bodyF = 1.0;
+  if (!loss && ST.bcs === 'lean') bodyF = 1.1;
+  var factor = loss ? 1.0 : ageF * act.f * bodyF;
+  var mer = rer * factor;
+
+  out.w = w; out.kk = kk; out.sk = sk; out.tw = loss ? tw : null; out.baseW = baseW;
+  out.rer = rer; out.ageF = ageF; out.neutLabel = neutLabel; out.act = act; out.bodyF = bodyF;
+  out.factor = factor; out.mer = mer; out.ageName = AGES[ST.age].name; out.bcsName = BCS[ST.bcs].name;
+
+  out.grams = mer / kk * 100;
+  out.meals = ST.meals;
+  out.perMeal = out.grams / out.meals;
+  out.snackMax = mer * 0.1;
+  out.snackAllow = out.snackMax / sk * 100;
+
+  var rows = [], intake = 0, snackKcal = 0, mealKcal = 0, i;
+  for (i = 0; i < ST.records.length; i++) {
+    var rec = ST.records[i];
+    var gn = parseNum(rec.grams);
+    if (gn === null) continue;
+    var kc = (rec.type === 'snack') ? gn * sk / 100 : gn * kk / 100;
+    if (rec.type === 'snack') snackKcal += kc; else mealKcal += kc;
+    intake += kc;
+    rows.push({ r: rec, g: gn, kcal: r0(kc) });
+  }
+  out.rows = rows; out.intake = intake; out.snackKcal = snackKcal; out.mealKcal = mealKcal;
+  out.remaining = mer - intake;
+  out.snackLeftKcal = out.snackMax - snackKcal;
+  out.snackLeftG = out.snackLeftKcal / sk * 100;
+
+  if (loss) {
+    var diff = w - tw;
+    out.wLo = diff / (w * 0.02);
+    out.wHi = diff / (w * 0.01);
+  }
+
+  var notes = [];
+  if (loss) {
+    notes.push({ lv: 'info', t: '减重模式：按目标体重 ' + fnum(tw) + ' kg 计算，每周减重不超过体重的 1%–2%（约 ' + f1(w * 0.01) + '–' + f1(w * 0.02) + ' kg），预计 ' + r0(out.wLo) + '–' + r0(out.wHi) + ' 周达标。' });
+  }
+  if (wantLoss && growing) {
+    notes.push({ lv: 'warn', t: '幼犬生长期不建议减重：先按当前体重喂，适当增加活动量；如明显超重请先咨询兽医。' });
+  }
+  if (snackKcal > out.snackMax) {
+    notes.push({ lv: 'over', t: '今日零食已超额度 ' + fmt(snackKcal - out.snackMax, 1) + ' kcal（上限 ' + fmt(out.snackMax, 1) + ' kcal），明天起把零食减半或掰小块。' });
+  }
+  if (intake > mer) {
+    notes.push({ lv: 'over', t: '今日已摄入 ' + fmt(intake, 0) + ' kcal，超过每日所需 ' + fmt(intake - mer, 0) + ' kcal，下一餐减量、今天不再给零食。' });
+  } else if (rows.length) {
+    notes.push({ lv: 'ok', t: '今日已摄入 ' + fmt(intake, 0) + ' kcal，还可吃约 ' + fmt(out.remaining, 0) + ' kcal（约 ' + f1(out.remaining / kk * 100) + ' g 狗粮）。' });
+  }
+  if (ST.age === 'senior') {
+    notes.push({ lv: 'info', t: '老年犬建议每半年体检一次，关注心脏、肾脏与关节，口粮可换低磷老年配方。' });
+  }
+  if (ST.activity === 'high') {
+    notes.push({ lv: 'info', t: '运动量大：夏天高温时段别剧烈跑跳，户外每 20 分钟给一次水。' });
+  }
+  out.notes = notes;
+  out.ok = true;
+  return out;
+}
+
+function factorLabel(c) {
+  if (c.loss) return '减重 1.0 · 目标体重 ' + fnum(c.tw) + ' kg';
+  return c.neutLabel + ' ' + f1(c.ageF) + ' × ' + c.act.name + ' ' + c.act.fs + ' × 体况 ' + f1(c.bodyF);
+}
+
+function calcLinesArr(c) {
+  if (!c.ok) return c.errors.slice();
+  var arr = [];
+  arr.push('RER（静息热量）= 70 × ' + fnum(c.baseW) + '^0.75 = ' + fmt(c.rer, 0) + ' kcal');
+  arr.push('每日系数 = ' + factorLabel(c) + ' → ' + f2(c.factor));
+  arr.push('每日所需热量 MER = ' + fmt(c.rer, 0) + ' × ' + f2(c.factor) + ' = ' + fmt(c.mer, 0) + ' kcal');
+  arr.push('每日狗粮 = ' + fmt(c.mer, 0) + ' ÷ ' + fnum(c.kk) + ' × 100 = ' + f1(c.grams) + ' g，分 ' + c.meals + ' 餐，每餐 ' + f1(c.perMeal) + ' g');
+  arr.push('零食额度（不超过 10%）= ' + fmt(c.snackMax, 1) + ' kcal ≈ ' + f1(c.snackAllow) + ' g（按零食 ' + fnum(c.sk) + ' kcal/100g）');
+  if (c.loss) arr.push('减重节奏 = 每周 ' + f1(c.w * 0.01) + '–' + f1(c.w * 0.02) + ' kg，预计 ' + r0(c.wLo) + '–' + r0(c.wHi) + ' 周减到 ' + fnum(c.tw) + ' kg');
+  return arr;
+}
+
+function renderHero() {
+  var c = calc();
+  var big = document.getElementById('heroBig'), sub = document.getElementById('heroSub');
+  if (!big || !sub) return;
+  if (!c.ok) {
+    big.textContent = '— g';
+    sub.textContent = '先修正 ' + c.errors.length + ' 处输入：' + c.errors[0];
+    return;
+  }
+  big.textContent = f1(c.grams) + ' g';
+  sub.textContent = '每天 ' + fmt(c.mer, 0) + ' kcal · 分 ' + c.meals + ' 餐 · 每餐 ' + f1(c.perMeal) + ' g' + (c.loss ? ' · 减重期按目标 ' + fnum(c.tw) + ' kg 算' : '');
+}
+
+function renderKPI() {
+  var c = calc();
+  var ids = ['kMer', 'kMerS', 'kGram', 'kGramS', 'kMeal', 'kMealS', 'kSnack', 'kSnackS'];
+  var el = {};
+  for (var i = 0; i < ids.length; i++) el[ids[i]] = document.getElementById(ids[i]);
+  if (!c.ok) {
+    el.kMer.textContent = '—'; el.kMerS.textContent = '输入待修正';
+    el.kGram.textContent = '—'; el.kGramS.textContent = '输入待修正';
+    el.kMeal.textContent = '—'; el.kMealS.textContent = '输入待修正';
+    el.kSnack.textContent = '—'; el.kSnackS.textContent = '输入待修正';
+    return;
+  }
+  el.kMer.textContent = fmt(c.mer, 0) + ' kcal';
+  el.kMerS.textContent = 'RER ' + fmt(c.rer, 0) + ' kcal × ' + f2(c.factor) + '（' + factorLabel(c) + '）';
+  el.kGram.textContent = f1(c.grams) + ' g';
+  el.kGramS.textContent = '按狗粮 ' + fnum(c.kk) + ' kcal/100g 换算';
+  el.kMeal.textContent = f1(c.perMeal) + ' g';
+  el.kMealS.textContent = '每天 ' + c.meals + ' 餐 · 定时定量，别自由采食';
+  el.kSnack.textContent = f1(c.snackAllow) + ' g';
+  el.kSnackS.textContent = '上限 ' + fmt(c.snackMax, 1) + ' kcal（热量 10%）· 今日' + (c.snackLeftKcal >= 0 ? '还剩 ' + f1(c.snackLeftG) + ' g' : '已超 ' + fmt(-c.snackLeftKcal, 1) + ' kcal');
+}
+
+function renderResult() {
+  var c = calc();
+  var ul = document.getElementById('calcLines');
+  var lines = calcLinesArr(c);
+  var html = '';
+  if (!c.ok) {
+    html = '<li class="err">请先修正：' + esc(lines.join('；')) + '</li>';
+  } else {
+    for (var i = 0; i < lines.length; i++) html += '<li>' + esc(lines[i]) + '</li>';
+  }
+  ul.innerHTML = html;
+
+  var sbarMeal = document.getElementById('sbarMeal'), sbarSnack = document.getElementById('sbarSnack');
+  var slMeal = document.getElementById('slMeal'), slSnack = document.getElementById('slSnack');
+  var ibarFill = document.getElementById('ibarFill'), ibarText = document.getElementById('ibarText');
+  var notesEl = document.getElementById('notes');
+  if (!c.ok) {
+    ibarFill.style.width = '0%'; ibarFill.className = '';
+    ibarText.textContent = '—';
+    slMeal.textContent = '口粮 90%'; slSnack.textContent = '零食上限 10%';
+    notesEl.innerHTML = '';
+    return;
+  }
+  sbarMeal.style.width = '90%'; sbarSnack.style.width = '10%';
+  slMeal.textContent = '口粮 ' + fmt(c.mer - c.snackMax, 0) + ' kcal（90%）';
+  slSnack.textContent = '零食上限 ' + fmt(c.snackMax, 1) + ' kcal（10%）';
+
+  var pct = c.mer > 0 ? c.intake / c.mer * 100 : 0;
+  ibarFill.style.width = Math.min(100, Math.max(0, r0(pct))) + '%';
+  ibarFill.className = pct > 100 ? 'over' : '';
+  ibarText.textContent = '今日已摄入 ' + fmt(c.intake, 0) + ' / ' + fmt(c.mer, 0) + ' kcal（' + r0(pct) + '%）· ' + (c.remaining >= 0 ? '剩余 ' + fmt(c.remaining, 0) + ' kcal' : '已超出 ' + fmt(-c.remaining, 0) + ' kcal');
+
+  var nh = '';
+  for (var j = 0; j < c.notes.length; j++) {
+    nh += '<li class="n-' + c.notes[j].lv + '">' + esc(c.notes[j].t) + '</li>';
+  }
+  notesEl.innerHTML = nh;
+}
+
+function renderRecords() {
+  var c = calc();
+  var sum = document.getElementById('recSum'), list = document.getElementById('recList');
+  if (!c.ok) {
+    sum.textContent = '输入待修正';
+    list.innerHTML = '<div class="empty">先把上面的输入项改好，再记录今天吃了什么。</div>';
+    return;
+  }
+  sum.textContent = '共 ' + c.rows.length + ' 条 · 已摄入 ' + fmt(c.intake, 0) + ' kcal · ' + (c.remaining >= 0 ? '剩余 ' + fmt(c.remaining, 0) + ' kcal' : '超出 ' + fmt(-c.remaining, 0) + ' kcal');
+  if (!c.rows.length) {
+    list.innerHTML = '<div class="empty">今天还没有喂食记录，喂完一餐或给了零食就点上面的「记一笔」。</div>';
+    return;
+  }
+  var h = '';
+  for (var i = 0; i < c.rows.length; i++) {
+    var row = c.rows[i], r = row.r;
+    h += '<div class="recRow"><span class="rtag' + (r.type === 'snack' ? ' snack' : '') + '">' + (r.type === 'snack' ? '零食' : '正餐') + '</span>'
+       + '<span class="rname">' + esc(r.name) + '</span>'
+       + '<span class="rg">' + fnum(row.g) + ' g</span>'
+       + '<span class="rk">≈ ' + fmt(row.kcal, 0) + ' kcal</span>'
+       + '<button class="del" onclick="delRec(\'' + esc(r.id) + '\')">删除</button></div>';
+  }
+  list.innerHTML = h;
+}
+
+function buildReport() {
+  var c = calc();
+  var L = [];
+  L.push('🐶 狗狗每日喂食方案（豆包工作）');
+  L.push('生成日期：' + TODAY);
+  L.push('');
+  L.push('一、基本信息');
+  if (!c.ok) {
+    L.push('· 输入还不完整：' + c.errors.join('；'));
+  } else {
+    L.push('· 体重：' + fnum(c.w) + ' kg' + (c.loss ? ' · 目标体重：' + fnum(c.tw) + ' kg（减重期）' : ''));
+    var neutTxt = (ST.age === 'adult' || ST.age === 'senior') ? (ST.neutered === 'yes' ? '已绝育' : '未绝育') : '不适用（生长期）';
+    L.push('· 年龄阶段：' + c.ageName + ' · 绝育：' + neutTxt);
+    L.push('· 活动量：' + c.act.name + '（系数 ' + c.act.fs + '）· 体况：' + c.bcsName);
+    L.push('· 狗粮热量：' + fnum(c.kk) + ' kcal/100g · 零食热量：' + fnum(c.sk) + ' kcal/100g · 每日 ' + c.meals + ' 餐');
+    L.push('');
+    L.push('二、每日热量与喂食量');
+    L.push('· RER（静息热量）= 70 × ' + fnum(c.baseW) + '^0.75 = ' + fmt(c.rer, 0) + ' kcal');
+    L.push('· 每日系数：' + factorLabel(c) + ' → ' + f2(c.factor));
+    L.push('· 每日所需热量 MER = ' + fmt(c.mer, 0) + ' kcal');
+    L.push('· 每日狗粮 = ' + f1(c.grams) + ' g（' + fmt(c.mer, 0) + ' ÷ ' + fnum(c.kk) + ' × 100）');
+    L.push('· 每餐 = ' + f1(c.perMeal) + ' g × ' + c.meals + ' 餐');
+    L.push('· 零食额度（不超过 10%）= ' + fmt(c.snackMax, 1) + ' kcal ≈ ' + f1(c.snackAllow) + ' g');
+    L.push('');
+    L.push('三、今日喂食记录（' + c.rows.length + ' 条 · 已摄入 ' + fmt(c.intake, 0) + ' kcal · ' + (c.remaining >= 0 ? '剩余 ' + fmt(c.remaining, 0) + ' kcal' : '超出 ' + fmt(-c.remaining, 0) + ' kcal') + '）');
+    if (!c.rows.length) L.push('· 还没有记录');
+    else {
+      for (var i = 0; i < c.rows.length; i++) {
+        var row = c.rows[i], r = row.r;
+        L.push('· [' + (r.type === 'snack' ? '零食' : '正餐') + '] ' + r.name + ' ' + fnum(row.g) + ' g ≈ ' + fmt(row.kcal, 0) + ' kcal');
+      }
+    }
+    L.push('');
+    L.push('四、体况与减重建议');
+    L.push('· 体况判断：' + c.bcsName + ' · ' + verdictText(ST.bcs));
+    if (c.loss) L.push('· 减重节奏：每周不超过体重的 1%–2%（约 ' + f1(c.w * 0.01) + '–' + f1(c.w * 0.02) + ' kg），预计 ' + r0(c.wLo) + '–' + r0(c.wHi) + ' 周达标');
+    for (var j = 0; j < c.notes.length; j++) L.push('· ' + c.notes[j].t);
+  }
+  L.push('');
+  L.push('五、常见安全零食热量速查（每 100 g）');
+  for (var k = 0; k < SNACKS.length; k++) L.push('· ' + SNACKS[k].name + '：约 ' + SNACKS[k].kcal + ' kcal · ' + SNACKS[k].tip);
+  L.push('');
+  L.push('六、绝对禁喂黑名单');
+  for (var b = 0; b < BLACKLIST.length; b++) L.push('· ' + BLACKLIST[b]);
+  L.push('');
+  L.push('本方案由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function renderReport() {
+  var pre = document.getElementById('reportPre');
+  if (pre) pre.textContent = buildReport();
+}
+
+function renderStatic() {
+  var grid = document.getElementById('snackGrid');
+  if (grid) {
+    var h = '';
+    for (var i = 0; i < SNACKS.length; i++) {
+      var s = SNACKS[i];
+      h += '<div class="snack"><div class="sn-top"><span class="sn-ic">' + s.icon + '</span><b>' + esc(s.name) + '</b><span class="sn-kcal">' + s.kcal + ' kcal</span></div><div class="sn-tip">' + esc(s.tip) + '</div></div>';
+    }
+    grid.innerHTML = h;
+  }
+  var bl = document.getElementById('blackList');
+  if (bl) {
+    var bh = '';
+    for (var j = 0; j < BLACKLIST.length; j++) bh += '<span class="bl">✕ ' + esc(BLACKLIST[j]) + '</span>';
+    bl.innerHTML = bh;
+  }
+  var tl = document.getElementById('planTips');
+  if (tl) {
+    var th = '';
+    for (var k = 0; k < PLAN_TIPS.length; k++) th += '<li><b>' + esc(PLAN_TIPS[k][0]) + '</b>：' + esc(PLAN_TIPS[k][1]) + '</li>';
+    tl.innerHTML = th;
+  }
+}
+
+function renderSegs() {
+  var groups = [['#seg-age', 'age'], ['#seg-neutered', 'neutered'], ['#seg-activity', 'activity'], ['#seg-bcs', 'bcs'], ['#seg-meals', 'meals'], ['#seg-rtype', 'rType']];
+  for (var i = 0; i < groups.length; i++) {
+    var box = document.querySelector(groups[i][0]);
+    if (!box) continue;
+    var btns = box.querySelectorAll('button');
+    var cur = String(ST[groups[i][1]]);
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].className = (btns[j].getAttribute('data-val') === cur) ? 'on' : '';
+    }
+  }
+  var bh = document.getElementById('bcsHint');
+  if (bh && BCS[ST.bcs]) bh.textContent = BCS[ST.bcs].desc;
+}
+
+function updateTargetState() {
+  var growing = (ST.age === 'puppy' || ST.age === 'junior');
+  var wantLoss = (ST.bcs === 'chubby' || ST.bcs === 'obese');
+  var active = wantLoss && !growing;
+  var row = document.getElementById('targetRow'), inp = document.getElementById('fTarget'), off = document.getElementById('targetOff');
+  if (row) row.className = 'field span2' + (active ? '' : ' off');
+  if (inp) inp.disabled = !active;
+  if (off) off.textContent = active ? '已启用 · 按目标体重算减重口粮' : ((wantLoss && growing) ? '幼犬生长期不建议减重' : '仅微胖 / 肥胖时启用');
+}
+
+function syncForm() {
+  var map = { weight: 'fWeight', target: 'fTarget', kibbleKcal: 'fKibble', snacksKcal: 'fSnacks' };
+  for (var k in map) {
+    var el = document.getElementById(map[k]);
+    if (el) el.value = ST[k];
+  }
+  renderSegs();
+  updateTargetState();
+}
+
+function renderAll() {
+  renderSegs();
+  updateTargetState();
+  renderHero();
+  renderKPI();
+  renderResult();
+  renderRecords();
+  renderReport();
+}
+
+function renderOutputs() {
+  renderHero();
+  renderKPI();
+  renderResult();
+  renderRecords();
+  renderReport();
+}
+
+function init() {
+  ST = normalize(loadRaw());
+  save();
+  renderStatic();
+  syncForm();
+  renderAll();
+}
+
+function onField(key, val) {
+  ST[key] = val;
+  save();
+  renderOutputs();
+}
+
+function onSeg(key, val) {
+  if (key === 'meals') val = Number(val);
+  ST[key] = val;
+  save();
+  renderAll();
+}
+
+function setRecType(t) {
+  ST.rType = (t === 'snack') ? 'snack' : 'meal';
+  save();
+  var btns = document.querySelectorAll('#seg-rtype button');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].className = (btns[i].getAttribute('data-val') === ST.rType) ? 'on' : '';
+  }
+}
+
+function addRec() {
+  var c = calc();
+  if (!c.ok) { toast('请先修正上方的输入项（' + c.errors[0] + '）再记录'); return; }
+  var nameEl = document.getElementById('rName'), gEl = document.getElementById('rGrams');
+  var name = nameEl.value.trim();
+  if (!name || name.length > 20) { toast('请填写喂食名称（1–20 个字），如「早餐」「鸡胸肉干」'); return; }
+  var g = parseNum(gEl.value);
+  if (g === null || g < 1 || g > 2000) { toast('克数请填 1–2000 之间的数字（g）'); return; }
+  if (ST.records.length >= 30) { toast('今天最多记 30 条，已经够用啦'); return; }
+  ST.rseq = (Number(ST.rseq) || 0) + 1;
+  var rec = { id: 'r' + ST.rseq, name: name, type: ST.rType, grams: String(r1(g)) };
+  ST.records.push(rec);
+  save();
+  nameEl.value = '';
+  gEl.value = '';
+  renderOutputs();
+  var c2 = calc();
+  var kcal = (rec.type === 'snack') ? r0(r1(g) * c2.sk / 100) : r0(r1(g) * c2.kk / 100);
+  var msg = '已记录' + (rec.type === 'snack' ? '零食' : '正餐') + '「' + rec.name + '」' + fnum(r1(g)) + ' g · 约 ' + fmt(kcal, 0) + ' kcal';
+  if (rec.type === 'snack') {
+    if (c2.snackLeftG >= 0) msg += ' · 今日零食额度还剩 ' + f1(c2.snackLeftG) + ' g';
+    else msg += ' · ⚠️ 今日零食已超额度 ' + fmt(-c2.snackLeftKcal, 1) + ' kcal';
+  } else {
+    msg += ' · 今日还可摄入 ' + fmt(Math.max(0, c2.remaining), 0) + ' kcal';
+  }
+  toast(msg);
+}
+
+function delRec(id) {
+  var idx = -1;
+  for (var i = 0; i < ST.records.length; i++) if (ST.records[i].id === id) { idx = i; break; }
+  if (idx < 0) return;
+  var r = ST.records[idx];
+  ST.records.splice(idx, 1);
+  save();
+  renderOutputs();
+  toast('已删除' + (r.type === 'snack' ? '零食' : '正餐') + '「' + r.name + '」' + fnum(parseNum(r.grams) || 0) + ' g 的记录');
+}
+
+function fillDemo() {
+  ST.weight = '26';
+  ST.target = '22';
+  ST.age = 'adult';
+  ST.neutered = 'yes';
+  ST.activity = 'normal';
+  ST.bcs = 'chubby';
+  ST.kibbleKcal = '350';
+  ST.snacksKcal = '320';
+  ST.meals = 2;
+  ST.rType = 'meal';
+  ST.records = [
+    { id: 'r1', name: '鸡胸肉干', type: 'snack', grams: '20' },
+    { id: 'r2', name: '早餐', type: 'meal', grams: '130' }
+  ];
+  ST.rseq = 2;
+  save();
+  syncForm();
+  renderAll();
+  var c = calc();
+  toast('已填充示例：26 kg 微胖拉布拉多 → 目标 22 kg · 每日 ' + f1(c.grams) + ' g / ' + fmt(c.mer, 0) + ' kcal');
+}
+
+function resetAll() {
+  ST = defaultState();
+  save();
+  syncForm();
+  renderAll();
+  var c = calc();
+  toast('已恢复默认：12.5 kg 已绝育成年犬 · 每日 ' + fmt(c.mer, 0) + ' kcal / ' + f1(c.grams) + ' g');
+}
+
+function downloadText(name, text) {
+  try {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {}
+    }, 800);
+  } catch (e) {
+    toast('导出失败，请改用「复制方案」');
+  }
+}
+
+function exportTxt() {
+  var c = calc();
+  if (!c.ok) { toast('输入还不完整，先把标红的项改好再导出'); return; }
+  downloadText('狗狗喂食方案_' + TODAY + '.txt', buildReport());
+  toast('已导出喂食方案 txt（每日 ' + f1(c.grams) + ' g · 约 ' + fmt(c.mer, 0) + ' kcal）');
+}
+
+var copySettled = false;
+function legacyCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.top = '0';
+  ta.style.left = '0';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+function copyText(text, cb) {
+  copySettled = false;
+  function settle(ok) {
+    if (copySettled) return;
+    copySettled = true;
+    cb(ok);
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { settle(true); }, function () { settle(legacyCopy(text)); });
+    } else {
+      settle(legacyCopy(text));
+    }
+  } catch (e) {
+    settle(legacyCopy(text));
+  }
+  setTimeout(function () {
+    if (!copySettled) { copySettled = true; cb(legacyCopy(text)); }
+  }, 1200);
+}
+
+function copyPlan() {
+  var c = calc();
+  if (!c.ok) { toast('输入还不完整，先把标红的项改好再复制'); return; }
+  copyText(buildReport(), function (ok) {
+    toast(ok ? '喂食方案已复制 ✓ 可直接粘贴到微信发给家人或宠物医生' : '复制失败，请改用「导出喂食方案 txt」');
+  });
+}
+
+init();
+</script>
+</body>
+</html>
