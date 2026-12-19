@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>咖啡豆库存与成本计算器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#fbf6ee;color:#3a2c22;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 18px 40px}
+.hero{background:linear-gradient(135deg,#3a2a20,#6d4c36);border-radius:22px;padding:24px 28px;color:#fdf6ea;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 10px 26px rgba(58,42,32,.3)}
+.heroL{display:flex;gap:16px;align-items:center}
+.logo{width:62px;height:62px;border-radius:18px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
+.hero h1{font-size:26px;letter-spacing:1px}
+.hero .sub{font-size:13px;opacity:.9;margin-top:4px}
+.badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:2px 10px;font-size:12px;margin-left:8px;vertical-align:middle}
+.heroR{display:flex;gap:10px}
+.btnD{background:#c68a4f;color:#fff;border:none;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer}
+.btnD:hover{background:#b0763d}
+.btnG{background:rgba(255,255,255,.12);color:#fdf6ea;border:1px solid rgba(255,255,255,.45);border-radius:12px;padding:10px 16px;font-size:14px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.kpi{background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 4px 14px rgba(90,62,40,.08)}
+.kpi .lb{font-size:13px;color:#9a8574}
+.kpi .vl{font-size:28px;font-weight:800;color:#4a3425;margin-top:2px}
+.kpi .vl small{font-size:13px;font-weight:600;color:#a89483;margin-left:4px}
+.vl.warn{color:#c07a22}
+.vl.bad{color:#c2492f}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;margin-top:16px;align-items:start}
+.main > *{min-width:0}
+.card{background:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 4px 16px rgba(90,62,40,.08)}
+.card + .card{margin-top:16px}
+.cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cardHead h2{font-size:17px;color:#4a3425}
+.hint{font-size:12px;color:#a89483}
+.pillMuted{background:#f4ece0;color:#7a5a42;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700}
+/* bean rows */
+.beanRow{border:2px solid #f0e6d8;border-radius:14px;padding:12px 13px;margin-bottom:10px;background:#fffdf9}
+.beanRow.sel{border-color:#c68a4f;box-shadow:0 0 0 3px rgba(198,138,79,.15);background:#fffaf2}
+.bTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bName{font-size:15px;font-weight:800;color:#3a2c22}
+.roast{font-size:11px;border-radius:6px;padding:1px 7px;background:#efe4d4;color:#7a5a42;font-weight:700}
+.bStatus{margin-left:auto;font-size:11.5px;border-radius:6px;padding:2px 8px;font-weight:800}
+.cOk{background:#e6f2e8;color:#2f7a4c}
+.cWarn{background:#fdf0d8;color:#ad6a12}
+.cBad{background:#fbe5df;color:#bd472f}
+.bGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:9px}
+.bFld label{display:block;font-size:11px;color:#a89483;font-weight:700;margin-bottom:2px}
+.bFld input{width:100%;border:1.5px solid #e8dccb;border-radius:8px;padding:6px 7px;font-size:13px;outline:none;background:#fff;color:#3a2c22;font-weight:700}
+.bFld input:focus{border-color:#c68a4f}
+.bRes{margin-top:9px;font-size:12.5px;color:#6f5a47;background:#faf3e8;border-radius:9px;padding:7px 10px;line-height:1.7}
+.bRes b{color:#4a3425}
+.bRes .neg{color:#bd472f;font-weight:800}
+.bRes .pos{color:#2f7a4c;font-weight:800}
+.bBtns{display:flex;gap:8px;margin-top:8px;justify-content:flex-end}
+.mini{border:none;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.mSel{background:#c68a4f;color:#fff}
+.mSel.on{background:#eadbc7;color:#7a5a42}
+.mDel{background:#f3ece2;color:#8a7460}
+.empty{font-size:13px;color:#a89483;padding:10px 2px}
+/* add bean form */
+.frmRow{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:9px}
+.fld label{display:block;font-size:12px;color:#9a8574;margin-bottom:3px;font-weight:700}
+.fld input,.fld select{width:100%;border:1.5px solid #e8dccb;border-radius:9px;padding:8px 9px;font-size:13px;outline:none;background:#fff;color:#3a2c22}
+.fld input:focus,.fld select:focus{border-color:#c68a4f}
+.btnP{background:#c68a4f;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btnP:hover{background:#b0763d}
+.btnWide{width:100%}
+.msg{font-size:12.5px;margin-top:8px;color:#a06a2c;min-height:18px;font-weight:600}
+.msg.err{color:#bd472f}
+/* cost panel */
+.costHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.costBean{font-size:16px;font-weight:800;color:#4a3425}
+.costGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.cBox{background:#faf3e8;border-radius:11px;padding:9px 11px}
+.cBox .cl{font-size:11.5px;color:#9a8574;font-weight:700}
+.cBox .cv{font-size:20px;font-weight:800;color:#4a3425;margin-top:1px}
+.cBox .cv.big{color:#a35f22}
+.cBox.hl{background:#fdf1df}
+.cRow{font-size:12.5px;color:#6f5a47;line-height:1.85;padding:2px 0}
+.cRow b{color:#4a3425}
+.pInpRow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px;padding-top:10px;border-top:1px dashed #e4d6c3}
+.pInpRow .fld input{text-align:right;font-weight:800}
+.gross{margin-top:10px;background:#f4f9f4;border-radius:11px;padding:9px 11px;font-size:12.5px;color:#3f5f49;line-height:1.8}
+.gross b{color:#235c39}
+.gross .rate{font-size:19px;font-weight:800;color:#2f7a4c}
+/* alerts */
+.alRow{display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border-radius:12px;margin-bottom:8px;background:#faf3e8;border-left:4px solid #e0c9a8;font-size:12.5px;color:#4a3425;line-height:1.55}
+.alRow.bad{background:#fdf1ed;border-left-color:#d9795f}
+.alRow.warn{background:#fdf7ea;border-left-color:#e2b25d}
+.alRow.ok{background:#f0f7f1;border-left-color:#6fa982}
+.alRow b{font-weight:800}
+.alGo{margin-left:auto;flex-shrink:0;background:#f0e4d2;color:#7a5a42;border:none;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer}
+.pfRow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.tips{margin-top:16px}
+.tips ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tips li{background:#faf3e8;border-radius:12px;padding:11px 13px;font-size:13px;color:#5e4a39}
+.tips li b{color:#3a2c22}
+footer{text-align:center;font-size:12.5px;color:#a89483;margin-top:22px}
+@media(max-width:1040px){.main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.tips ul{grid-template-columns:1fr}}
+@media(max-width:620px){.bGrid{grid-template-columns:repeat(2,1fr)}.frmRow{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="heroL">
+      <div class="logo">☕</div>
+      <div>
+        <h1>咖啡豆库存与成本计算器<span class="badge">本页由 豆包工作 制作</span></h1>
+        <div class="sub">一袋豆能做几杯、每杯成本多少、还能撑几天、该补几袋，一页算清 · 豆包工作 制作，打开就能用</div>
+      </div>
+    </div>
+    <div class="heroR">
+      <button class="btnD" id="btnDemo" onclick="demo()">填充示例数据</button>
+      <button class="btnG" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lb">库存总重</div><div class="vl"><span id="kStock">0</span><small>kg</small></div></div>
+    <div class="kpi"><div class="lb">库存折合可做</div><div class="vl"><span id="kCups">0</span><small>杯</small></div></div>
+    <div class="kpi"><div class="lb">综合可撑天数</div><div class="vl"><span id="kDays">0</span><small>天</small></div></div>
+    <div class="kpi"><div class="lb">需补货豆种</div><div class="vl"><span id="kNeed">0</span><small>种</small></div></div>
+  </div>
+
+  <div class="main">
+    <div>
+      <div class="card">
+        <div class="cardHead"><h2>咖啡豆库存</h2><span class="hint">库存、价格、单杯粉量、日均杯数都可直接改，失焦即重算</span></div>
+        <div id="beanList"></div>
+      </div>
+      <div class="card">
+        <div class="cardHead"><h2>添加豆种</h2><span class="hint">新豆到店或换豆单时记一条</span></div>
+        <div class="frmRow">
+          <div class="fld"><label>豆种名称</label><input id="aName" maxlength="16" placeholder="例如 招牌拼配"></div>
+          <div class="fld"><label>烘焙度</label><select id="aRoast"><option>浅烘</option><option>中烘</option><option>深烘</option></select></div>
+          <div class="fld"><label>每袋重量（kg）</label><input id="aBagKg" type="number" step="0.05" min="0.05" value="1"></div>
+          <div class="fld"><label>库存（袋）</label><input id="aBags" type="number" step="1" min="0" value="1"></div>
+        </div>
+        <div class="frmRow">
+          <div class="fld"><label>每袋进价（元）</label><input id="aPrice" type="number" step="1" min="0" placeholder="例如 138"></div>
+          <div class="fld"><label>单杯用粉（g）</label><input id="aDose" type="number" step="0.5" min="1" value="18"></div>
+          <div class="fld"><label>日均杯数（杯）</label><input id="aCups" type="number" step="1" min="0" placeholder="例如 40"></div>
+          <div class="fld" style="display:flex;align-items:flex-end"><button class="btnP btnWide" id="btnAddBean" onclick="addBean()">＋ 加入库存</button></div>
+        </div>
+        <div class="msg" id="aMsg"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="cardHead"><h2>每杯成本核算</h2><span class="pillMuted" id="selTag">未选择豆种</span></div>
+        <div id="costWrap"></div>
+        <div class="pInpRow">
+          <div class="fld"><label>其他物料 / 杯（奶、糖、纸杯等，元）</label><input id="iExtra" type="number" step="0.1" min="0" value="2.2" onchange="setParam('extra',this.value)"></div>
+          <div class="fld"><label>实际售价（元 / 杯）</label><input id="iPrice" type="number" step="1" min="0" value="22" onchange="setParam('price',this.value)"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cardHead"><h2>库存天数与采购提醒</h2><span class="pillMuted" id="alertCount">0 条</span></div>
+        <div class="pfRow">
+          <div class="fld"><label>安全库存天数（撑不到就告急）</label><input id="iSafety" type="number" step="1" min="0" value="7" onchange="setParam('safety',this.value)"></div>
+          <div class="fld"><label>采购到货周期（天）</label><input id="iLead" type="number" step="1" min="0" value="5" onchange="setParam('lead',this.value)"></div>
+        </div>
+        <div id="alertWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card tips">
+    <div class="cardHead"><h2>咖啡店控豆损 3 个小经验</h2></div>
+    <ul>
+      <li><b>按「袋」算杯数最直观：</b>一袋 1kg 豆按 18g/杯大约能出 55 杯，最后一杯会有余粉，算单杯成本时用整袋价格除以整袋杯数，定价才有底。</li>
+      <li><b>安全库存分豆种定：</b>走量大的拼配豆可以留 12–15 天，手冲单品和低因豆客群小、风味流失快，留 7 天左右、少量多次补更划算。</li>
+      <li><b>补货看「到货周期 + 安全天数」：</b>能撑的天数少于这两项之和就该下单，建议补货量按撑到下一批到货再留足安全库存来算。</li>
+    </ul>
+  </div>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+
+<script>
+var ROASTS = ['浅烘','中烘','深烘'];
+var STORE_KEY = 'w089_kafeidan_v1';
+
+var DEMO_BEANS = [
+  {id:'b1', name:'招牌拼配', roast:'中烘', bagKg:1, bags:12, price:138, dose:18, dailyCups:46},
+  {id:'b2', name:'耶加雪菲', roast:'浅烘', bagKg:0.5, bags:4, price:118, dose:15, dailyCups:18},
+  {id:'b3', name:'巴西喜拉多', roast:'深烘', bagKg:1, bags:1, price:108, dose:19, dailyCups:22},
+  {id:'b4', name:'低因豆', roast:'中烘', bagKg:0.5, bags:3, price:95, dose:16, dailyCups:6}
+];
+var DEMO_PARAMS = {extra:2.2, price:22, safety:7, lead:5};
+
+var state = {beans:[], sel:'', extra:2.2, price:22, safety:7, lead:5, seq:8000};
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return false;
+    var o = JSON.parse(raw);
+    if(!o || !Array.isArray(o.beans)) return false;
+    state.beans = o.beans;
+    state.sel = o.sel || '';
+    state.extra = (o.extra === undefined ? 2.2 : o.extra);
+    state.price = (o.price === undefined ? 22 : o.price);
+    state.safety = (o.safety === undefined ? 7 : o.safety);
+    state.lead = (o.lead === undefined ? 5 : o.lead);
+    state.seq = o.seq || 8000;
+    return true;
+  }catch(e){ return false; }
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function fmtInt(n){
+  var v = Math.round(Number(n)||0);
+  var neg = v < 0;
+  var s = String(Math.abs(v));
+  var out = '';
+  while(s.length > 3){ out = ',' + s.slice(-3) + out; s = s.slice(0, -3); }
+  return (neg?'-':'') + s + out;
+}
+function fm2(n){
+  n = Number(n)||0;
+  return '¥' + n.toFixed(2);
+}
+function pad2(n){ return n<10?'0'+n:''+n; }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+}
+function addDaysStr(n){
+  var d = new Date();
+  d.setDate(d.getDate() + Math.round(n));
+  return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
+}
+function setMsg(id, text, isErr){
+  var el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = text || '';
+  el.className = 'msg' + (isErr ? ' err' : '');
+}
+function beanById(id){
+  for(var i=0;i<state.beans.length;i++){ if(state.beans[i].id===id) return state.beans[i]; }
+  return null;
+}
+function curBean(){
+  var b = beanById(state.sel);
+  if(!b && state.beans.length){ b = state.beans[0]; state.sel = b.id; }
+  return b;
+}
+function syncForm(){
+  var e = document.getElementById('iExtra'); if(e) e.value = state.extra;
+  var p = document.getElementById('iPrice'); if(p) p.value = state.price;
+  var s = document.getElementById('iSafety'); if(s) s.value = state.safety;
+  var l = document.getElementById('iLead'); if(l) l.value = state.lead;
+}
+/* 核心计算：单豆指标 */
+function calcBean(b){
+  var bagG = b.bagKg * 1000;
+  var dose = b.dose > 0 ? b.dose : 0;
+  var cupsPerBag = dose > 0 ? Math.floor(bagG / dose) : 0;
+  var remainderG = dose > 0 ? Math.round((bagG - cupsPerBag * dose) * 10) / 10 : 0;
+  var stockKg = b.bags * b.bagKg;
+  var stockG = stockKg * 1000;
+  var totalCups = dose > 0 ? Math.floor(stockG / dose) : 0;
+  var cupCost = cupsPerBag > 0 ? b.price / cupsPerBag : 0;
+  var dailyKg = b.dailyCups * dose / 1000;
+  var days = dailyKg > 0 ? stockKg / dailyKg : null;
+  var status, stCls;
+  if(days === null){ status = '未设日均'; stCls = 'cOk'; }
+  else if(days <= state.safety){ status = '告急'; stCls = 'cBad'; }
+  else if(days <= state.safety + state.lead){ status = '偏低'; stCls = 'cWarn'; }
+  else { status = '充足'; stCls = 'cOk'; }
+  var targetKg = dailyKg * (state.safety + state.lead);
+  var needKg = targetKg - stockKg;
+  var sugBags = 0;
+  if(days !== null && needKg > 0 && b.bagKg > 0){
+    sugBags = Math.ceil(needKg / b.bagKg);
+  }
+  return {bagG:bagG, dose:dose, cupsPerBag:cupsPerBag, remainderG:remainderG, stockKg:stockKg, totalCups:totalCups,
+    cupCost:cupCost, dailyKg:dailyKg, days:days, status:status, stCls:stCls, sugBags:sugBags, needKg:needKg};
+}
+
+function demo(){
+  state.beans = [];
+  for(var i=0;i<DEMO_BEANS.length;i++){
+    var d = DEMO_BEANS[i];
+    state.beans.push({id:d.id, name:d.name, roast:d.roast, bagKg:d.bagKg, bags:d.bags, price:d.price, dose:d.dose, dailyCups:d.dailyCups});
+  }
+  state.sel = 'b1';
+  state.extra = DEMO_PARAMS.extra;
+  state.price = DEMO_PARAMS.price;
+  state.safety = DEMO_PARAMS.safety;
+  state.lead = DEMO_PARAMS.lead;
+  state.seq = 8000;
+  save();
+  syncForm();
+  setMsg('aMsg','已填入示例数据：4 个豆种、库存共 16.5kg；巴西喜拉多告急、耶加雪菲偏低，右侧已生成采购提醒。');
+  render();
+}
+
+function resetAll(){
+  state.beans = [];
+  state.sel = '';
+  state.extra = 2.2;
+  state.price = 22;
+  state.safety = 7;
+  state.lead = 5;
+  state.seq = 8000;
+  save();
+  syncForm();
+  setMsg('aMsg','已恢复默认空表，可以点「填充示例数据」或直接在下方添加第一个豆种。');
+  render();
+}
+
+function setBeanField(id, field, val){
+  var b = beanById(id);
+  if(!b) return;
+  var n = Number(val);
+  if(field === 'name'){ b.name = String(val).replace(/^\s+|\s+$/g,'') || b.name; }
+  else if(field === 'roast'){ b.roast = val; }
+  else {
+    if(isNaN(n) || n < 0) n = 0;
+    b[field] = n;
+    if(field === 'bagKg' && n < 0.05) b.bagKg = 0.05;
+    if(field === 'dose' && n < 0.5) b.dose = 0.5;
+  }
+  save();
+  render();
+}
+
+function selectBean(id){
+  state.sel = id;
+  save();
+  render();
+}
+
+function delBean(id){
+  var t = beanById(id);
+  state.beans = state.beans.filter(function(b){ return b.id!==id; });
+  if(state.sel === id){ state.sel = state.beans.length ? state.beans[0].id : ''; }
+  save();
+  render();
+  if(t) setMsg('aMsg','已删除豆种：'+t.name+'。');
+}
+
+function addBean(){
+  var name = document.getElementById('aName').value.replace(/^\s+|\s+$/g,'');
+  var roast = document.getElementById('aRoast').value;
+  var bagKg = Number(document.getElementById('aBagKg').value);
+  var bags = Number(document.getElementById('aBags').value);
+  var price = Number(document.getElementById('aPrice').value);
+  var dose = Number(document.getElementById('aDose').value);
+  var cups = Number(document.getElementById('aCups').value);
+  if(!name){ setMsg('aMsg','请先填写豆种名称，例如「招牌拼配」。', true); document.getElementById('aName').focus(); return; }
+  if(!(bagKg >= 0.05)){ setMsg('aMsg','每袋重量请填不小于 0.05 的数值（单位 kg）。', true); return; }
+  if(isNaN(bags) || bags < 0){ setMsg('aMsg','库存袋数请填 0 或正整数。', true); return; }
+  if(isNaN(price) || price <= 0){ setMsg('aMsg','请填写每袋进价（元）。', true); return; }
+  if(!(dose >= 0.5)){ setMsg('aMsg','单杯用粉请填不小于 0.5 的克数。', true); return; }
+  if(isNaN(cups) || cups < 0){ setMsg('aMsg','日均杯数请填 0 或正整数。', true); return; }
+  var nb = {id:'b'+(state.seq++), name:name, roast:roast, bagKg:bagKg, bags:bags, price:price, dose:dose, dailyCups:cups};
+  state.beans.push(nb);
+  state.sel = nb.id;
+  save();
+  document.getElementById('aName').value = '';
+  document.getElementById('aPrice').value = '';
+  document.getElementById('aCups').value = '';
+  render();
+  var r = calcBean(nb);
+  setMsg('aMsg','已加入「'+name+'」：库存 '+(r.stockKg).toFixed(1)+'kg，约可做 '+r.totalCups+' 杯，每杯豆成本 '+fm2(r.cupCost)+'。');
+}
+
+function setParam(key, val){
+  var n = Number(val);
+  if(isNaN(n) || n < 0) n = 0;
+  state[key] = n;
+  save();
+  render();
+}
+
+function render(){
+  var i;
+  var beans = state.beans;
+  var totalStock = 0, totalCups = 0, totalDailyKg = 0, needCount = 0;
+  var calcs = [];
+  for(i=0;i<beans.length;i++){
+    var r = calcBean(beans[i]);
+    calcs.push(r);
+    totalStock += r.stockKg;
+    totalCups += r.totalCups;
+    totalDailyKg += r.dailyKg;
+    if(r.sugBags > 0) needCount++;
+  }
+  var overallDays = totalDailyKg > 0 ? totalStock / totalDailyKg : null;
+  document.getElementById('kStock').textContent = (Math.round(totalStock*10)/10).toFixed(1);
+  document.getElementById('kCups').textContent = fmtInt(totalCups);
+  var kd = document.getElementById('kDays');
+  if(overallDays === null){ kd.textContent = '—'; kd.parentNode.className = 'vl'; }
+  else {
+    kd.textContent = overallDays.toFixed(1);
+    kd.parentNode.className = 'vl' + (overallDays <= state.safety ? ' bad' : (overallDays <= state.safety + state.lead ? ' warn' : ''));
+  }
+  var kn = document.getElementById('kNeed');
+  kn.textContent = needCount;
+  kn.parentNode.className = 'vl' + (needCount > 0 ? ' warn' : '');
+
+  // ---- bean list ----
+  var lh = '';
+  if(!beans.length){
+    lh = '<div class="empty">还没有咖啡豆。点右上角「填充示例数据」一键体验，或在下方「添加豆种」录入第一袋豆。</div>';
+  }
+  for(i=0;i<beans.length;i++){
+    var b = beans[i];
+    var c = calcs[i];
+    var dayTxt = c.days === null ? '未设日均杯数' : ('可撑 <b>'+c.days.toFixed(1)+' 天</b>');
+    var costCls = (state.extra + c.cupCost) > state.price ? 'neg' : 'pos';
+    lh += '<div class="beanRow'+(state.sel===b.id?' sel':'')+'">'
+      + '<div class="bTop"><span class="bName">'+esc(b.name)+'</span><span class="roast">'+esc(b.roast)+'</span>'
+      + '<span class="bStatus '+c.stCls+'">'+c.status+'</span></div>'
+      + '<div class="bGrid">'
+      + '<div class="bFld"><label>库存（袋）</label><input type="number" min="0" step="1" value="'+b.bags+'" onchange="setBeanField(\''+b.id+'\',\'bags\',this.value)"></div>'
+      + '<div class="bFld"><label>每袋重量（kg）</label><input type="number" min="0.05" step="0.05" value="'+b.bagKg+'" onchange="setBeanField(\''+b.id+'\',\'bagKg\',this.value)"></div>'
+      + '<div class="bFld"><label>每袋进价（元）</label><input type="number" min="0" step="1" value="'+b.price+'" onchange="setBeanField(\''+b.id+'\',\'price\',this.value)"></div>'
+      + '<div class="bFld"><label>单杯用粉（g）</label><input type="number" min="0.5" step="0.5" value="'+b.dose+'" onchange="setBeanField(\''+b.id+'\',\'dose\',this.value)"></div>'
+      + '<div class="bFld"><label>日均杯数（杯）</label><input type="number" min="0" step="1" value="'+b.dailyCups+'" onchange="setBeanField(\''+b.id+'\',\'dailyCups\',this.value)"></div>'
+      + '</div>'
+      + '<div class="bRes">库存 <b>'+(Math.round(c.stockKg*100)/100)+' kg</b>（'+b.bags+' 袋 × '+b.bagKg+'kg）· 共可做 <b>'+fmtInt(c.totalCups)+' 杯</b> · 每杯豆成本 <b>'+fm2(c.cupCost)+'</b> · '+dayTxt+(c.sugBags>0?(' · <span class="neg">建议补货 '+c.sugBags+' 袋</span>'):'')+'</div>'
+      + '<div class="bBtns">'
+      + '<button class="mini mSel'+(state.sel===b.id?' on':'')+'" onclick="selectBean(\''+b.id+'\')">'+(state.sel===b.id?'正在测算':'测算这袋')+'</button>'
+      + '<button class="mini mDel" onclick="delBean(\''+b.id+'\')">删除</button>'
+      + '</div></div>';
+  }
+  document.getElementById('beanList').innerHTML = lh;
+
+  // ---- cost panel ----
+  var cb = curBean();
+  var cw = document.getElementById('costWrap');
+  var selTag = document.getElementById('selTag');
+  if(!cb){
+    selTag.textContent = '未选择豆种';
+    cw.innerHTML = '<div class="empty">选择或添加一个豆种后，这里会算出：一袋能做几杯、每杯豆成本、加上其他物料后的每杯总成本，以及按售价算的毛利率。</div>';
+  }else{
+    var cbCalc = null;
+    for(i=0;i<beans.length;i++){ if(beans[i].id===cb.id) cbCalc = calcs[i]; }
+    selTag.textContent = cb.name + ' · ' + cb.roast;
+    var totalCost = cbCalc.cupCost + state.extra;
+    var gross = state.price - totalCost;
+    var rate = state.price > 0 ? (gross / state.price * 100) : 0;
+    var ch = '<div class="costHead"><span class="costBean">'+esc(cb.name)+'</span><span class="roast">'+esc(cb.roast)+'</span></div>'
+      + '<div class="costGrid">'
+      + '<div class="cBox hl"><div class="cl">每杯豆成本</div><div class="cv big">'+fm2(cbCalc.cupCost)+'</div></div>'
+      + '<div class="cBox"><div class="cl">每杯总成本（含其他物料 '+fm2(state.extra)+'）</div><div class="cv">'+fm2(totalCost)+'</div></div>'
+      + '</div>'
+      + '<div class="cRow">① <b>豆量 / 杯量换算</b>：一袋 '+Math.round(cbCalc.bagG)+'g（'+cb.bagKg+'kg）÷ 每杯 '+cbCalc.dose+'g = <b>'+cbCalc.cupsPerBag+' 杯 / 袋</b>'+(cbCalc.remainderG>0?('，最后余 '+cbCalc.remainderG+'g 粉'):'，正好用完')+'。</div>'
+      + '<div class="cRow">② 每杯豆成本 = 每袋 '+fmtInt(cb.price)+' 元 ÷ '+cbCalc.cupsPerBag+' 杯 = <b>'+fm2(cbCalc.cupCost)+'</b>。</div>'
+      + '<div class="cRow">③ 库存 '+cb.bags+' 袋 = '+cbCalc.stockKg+'kg，最多可做 <b>'+fmtInt(cbCalc.totalCups)+' 杯</b>；日均用豆 <b>'+(Math.round(cbCalc.dailyKg*1000)/1000)+' kg</b>'+(cbCalc.days!==null?('，预计还能撑 <b>'+cbCalc.days.toFixed(1)+' 天</b>（约 '+addDaysStr(cbCalc.days)+' 用完）'):'')+'。</div>'
+      + '<div class="gross">按售价 '+fm2(state.price)+' 卖：每杯毛利 <b>'+fm2(gross)+'</b>，毛利率 <span class="rate">'+(state.price>0?rate.toFixed(1)+'%':'—')+'</span>'+(gross<0?'<br>注意：总成本已高于售价，建议调价或换豆。':'')+'</div>';
+    cw.innerHTML = ch;
+  }
+
+  // ---- alerts ----
+  var alerts = [];
+  var order = [];
+  for(i=0;i<beans.length;i++){ order.push({b:beans[i], c:calcs[i]}); }
+  order.sort(function(x,y){
+    var dx = x.c.days === null ? 99999 : x.c.days;
+    var dy = y.c.days === null ? 99999 : y.c.days;
+    return dx - dy;
+  });
+  for(i=0;i<order.length;i++){
+    var ob = order[i].b, oc = order[i].c;
+    if(oc.sugBags > 0 && oc.days !== null){
+      var kind = oc.days <= state.safety ? 'bad' : 'warn';
+      var ic = kind === 'bad' ? '🔴' : '🟠';
+      alerts.push('<div class="alRow '+kind+'"><span>'+ic+'</span><span><b>'+esc(ob.name)+'</b> 还能撑 <b>'+oc.days.toFixed(1)+' 天</b>（约 '+addDaysStr(oc.days)+' 用完），已'+(kind==='bad'?'低于安全库存 '+state.safety+' 天':'接近安全线')+'；建议补 <b>'+oc.sugBags+' 袋</b>（'+ob.bagKg+'kg/袋，约 '+fmtInt(oc.sugBags*ob.price)+' 元）。</span>'
+        + '<button class="alGo" onclick="selectBean(\''+ob.id+'\')">看成本</button></div>');
+    }
+  }
+  if(!alerts.length){
+    if(beans.length){
+      alerts.push('<div class="alRow ok"><span>🟢</span><span>所有豆种库存都能撑过「到货周期 '+state.lead+' 天 + 安全库存 '+state.safety+' 天」，暂时不用下单。到货前可以再回来看一眼。</span></div>');
+    }else{
+      alerts.push('<div class="alRow"><span>📝</span><span>还没有豆种数据。填好库存、单杯用粉和日均杯数后，这里会自动提前提醒补货。</span></div>');
+    }
+  }
+  document.getElementById('alertWrap').innerHTML = alerts.join('');
+  document.getElementById('alertCount').textContent = needCount + ' 种需补货';
+}
+
+function initStatic(){
+  var sel = document.getElementById('aRoast');
+  var h = '';
+  for(var i=0;i<ROASTS.length;i++){ h += '<option>'+ROASTS[i]+'</option>'; }
+  sel.innerHTML = h;
+}
+
+initStatic();
+if(!loadState()){
+  state.beans = [];
+  state.sel = '';
+  state.extra = 2.2;
+  state.price = 22;
+  state.safety = 7;
+  state.lead = 5;
+}
+syncForm();
+render();
+</script>
+</body>
+</html>
