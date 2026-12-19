@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>剪辑快捷键图解 · 豆包工作</title>
+<style>
+:root{
+  --bg:#17191b;
+  --panel:#202427;
+  --panel2:#282d31;
+  --line:#353b40;
+  --txt:#e9eeee;
+  --muted:#8c979c;
+  --neon:#39ff88;
+  --neon2:#20d96a;
+  --play:#39ff88;
+  --edit:#38bdf8;
+  --line3:#fbbf24;
+  --tool:#c084fc;
+  --file:#fb7185;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:#17191b;
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;
+  padding:22px 16px 40px;
+  background-image:radial-gradient(circle at 8% -5%,rgba(57,255,136,.10),transparent 38%),radial-gradient(circle at 95% 0%,rgba(56,189,248,.06),transparent 32%);
+  background-attachment:fixed;
+}
+.wrap{max-width:1340px;margin:0 auto}
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#1f2427 0%,#15181a 55%,#132019 100%);
+  border:1px solid #2f3a34;border-radius:22px;padding:24px 28px;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+.hero:before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
+  background:repeating-linear-gradient(180deg,var(--neon) 0 18px,#141715 18px 28px);
+}
+.hero:after{
+  content:"";position:absolute;right:-60px;bottom:-80px;width:240px;height:240px;border-radius:50%;
+  border:28px solid rgba(57,255,136,.05);
+}
+.icon{
+  width:62px;height:62px;border-radius:17px;flex:none;
+  background:linear-gradient(160deg,#2b3a31,#1a231e);border:1px solid rgba(57,255,136,.45);
+  display:flex;align-items:center;justify-content:center;font-size:32px;
+  box-shadow:0 0 22px rgba(57,255,136,.18);margin-left:8px;
+}
+.htxt{flex:1;min-width:280px;position:relative;z-index:1}
+.htxt h1{font-size:26px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:rgba(57,255,136,.10);color:var(--neon);border:1px solid rgba(57,255,136,.35)}
+.htxt p{color:var(--muted);margin-top:6px;font-size:13.5px}
+.hact{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:9px 15px;font-weight:600;line-height:1.4}
+button:hover{border-color:#4d555b}
+.btnY{background:linear-gradient(180deg,#48ff95,#24dc6e);color:#08160d;border-color:#48ff95;font-weight:800}
+.btnY:hover{border-color:#b9ffd6}
+.btnGhost{background:transparent}
+.btnSm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px 18px;min-width:0}
+.kpi .lb{font-size:12.5px;color:var(--muted)}
+.kpi .val{font-size:26px;font-weight:800;margin-top:4px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .val small{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;margin-top:16px;align-items:start}
+.main > *{min-width:0}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;min-width:0}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ch h2{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.ch h2:before{content:"";width:4px;height:16px;border-radius:2px;background:var(--neon);display:inline-block;box-shadow:0 0 8px rgba(57,255,136,.6)}
+.ch .hint{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;font-size:11.5px;padding:1px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--panel2);white-space:nowrap}
+.pillN{color:var(--neon);border-color:rgba(57,255,136,.4);background:rgba(57,255,136,.08);font-weight:700}
+
+.swBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.swTabs{display:inline-flex;background:#15181a;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.swTabs button{border:none;background:transparent;padding:7px 16px;border-radius:9px;color:var(--muted);font-weight:700;font-size:13.5px}
+.swTabs button.on{background:var(--neon);color:#07150c;box-shadow:0 0 16px rgba(57,255,136,.25)}
+.swNote{font-size:12px;color:var(--muted)}
+.searchBox{position:relative;flex:1 1 240px;min-width:0;display:flex;gap:8px}
+.searchBox .inp{flex:1;min-width:0}
+.inp{background:#141719;border:1px solid #3b4247;color:var(--txt);border-radius:9px;padding:8px 11px;font-size:13.5px;font-family:inherit;outline:none}
+.inp:focus{border-color:var(--neon);box-shadow:0 0 0 2px rgba(57,255,136,.16)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#191c1e;color:#c9d2d5;font-size:12.5px;font-weight:600;cursor:pointer;user-select:none;white-space:nowrap}
+.chip .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip .ct{color:var(--muted);font-weight:600}
+.chip.on{color:#0c1511}
+.chip.on .ct{color:inherit;opacity:.75}
+a{color:inherit}
+
+.kb{background:#131618;border:1px solid var(--line);border-radius:15px;padding:12px 12px 13px;overflow-x:auto}
+.kbRow{display:flex;gap:5px;margin-bottom:5px}
+.kbRow:last-child{margin-bottom:0}
+.key{
+  flex:1 1 0;min-width:0;height:40px;border-radius:8px;
+  border:1px solid #3a4146;background:#262b2f;color:#a7b2b6;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:700;cursor:pointer;user-select:none;line-height:1.1;
+  padding:0 2px;overflow:hidden;white-space:nowrap;font-family:inherit;
+}
+.kbRow.fn .key{height:32px;font-size:11px;border-radius:7px}
+.key:hover{border-color:#5d676d;color:#dfe6e8}
+.key.act{background:#1f2a23}
+.key.sel{color:#0b1410 !important;font-weight:800}
+.key .sub{font-size:9px;opacity:.75;font-weight:600}
+.keyHint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:11px;font-size:12.5px;color:var(--muted);min-height:28px}
+.keyHint b{color:var(--neon)}
+.kbLegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.kbLegend span{display:inline-flex;align-items:center;gap:5px}
+.kbLegend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* list */
+.gsec{margin-bottom:14px}
+.gsec:last-child{margin-bottom:0}
+.ghead{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin-bottom:6px}
+.ghead .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.ghead .cnt{font-size:11.5px;color:var(--muted);font-weight:600}
+.sitem{display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);margin-bottom:6px;flex-wrap:wrap}
+.sitem .keys{display:flex;align-items:center;gap:4px;flex:none;flex-wrap:wrap}
+.sitem .lab{flex:1 1 200px;min-width:0;font-size:13.5px;font-weight:600;word-break:break-word}
+.sitem .gtag{font-size:11px;padding:1px 8px;border-radius:6px;font-weight:700;flex:none;white-space:nowrap}
+kbd{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:26px;padding:3px 7px;border-radius:6px;
+  background:#16191b;border:1px solid #444d53;border-bottom:3px solid #444d53;
+  font-family:"SF Mono",Menlo,Consolas,"Courier New",monospace;font-size:12px;font-weight:700;color:#f2f7f7;white-space:nowrap;line-height:1.2;
+}
+.plus{color:var(--muted);font-size:12px;font-weight:700}
+.empty{font-size:13px;color:var(--muted);padding:16px;text-align:center;border:1px dashed #3a4247;border-radius:12px}
+
+/* quiz */
+.quizCard{background:linear-gradient(180deg,#1c2620 0%,#1f2427 50%);border-color:#31463a}
+.qTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.qStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.qStat{background:#141a16;border:1px solid #2c3b32;border-radius:11px;padding:8px 10px;text-align:center;min-width:0}
+.qStat .n{font-size:20px;font-weight:800;color:var(--neon);line-height:1.25}
+.qStat .l{font-size:11px;color:var(--muted)}
+.qPrompt{font-size:15.5px;font-weight:800;line-height:1.55;margin-bottom:4px;word-break:break-word}
+.qPrompt .qKeys{display:inline-flex;gap:4px;vertical-align:middle;margin:0 2px}
+.qSrc{font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.qOpt{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  border:1px solid var(--line);background:#191d1f;color:var(--txt);
+  border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;font-weight:600;cursor:pointer;
+}
+.qOpt:hover{border-color:#56636a}
+.qOpt .oi{width:22px;height:22px;border-radius:7px;background:#262c30;color:var(--muted);font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.qOpt .ot{flex:1;min-width:0;word-break:break-word}
+.qOpt .okeys{display:inline-flex;gap:4px;flex-wrap:wrap}
+.qOpt.correct{border-color:var(--neon);background:rgba(57,255,136,.10)}
+.qOpt.correct .oi{background:var(--neon);color:#07150c}
+.qOpt.wrong{border-color:#fb7185;background:rgba(251,113,133,.10)}
+.qOpt.wrong .oi{background:#fb7185;color:#21070b}
+.qOpt.dim{opacity:.55}
+.qOpt[disabled]{cursor:default}
+.qFb{font-size:13px;font-weight:700;min-height:20px;margin:2px 0 10px;line-height:1.5}
+.qFb.ok{color:var(--neon)}
+.qFb.no{color:#fb7185}
+.qBtns{display:flex;gap:8px}
+.qBtns button{flex:1;padding:9px 8px}
+.tipBox{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.7;background:#141719;border:1px solid var(--line);border-radius:11px;padding:9px 12px}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tip{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:13px 15px;font-size:12.5px;color:#cfd6d9;line-height:1.7}
+.tip b{display:block;color:var(--neon);font-size:13px;margin-bottom:4px}
+footer{text-align:center;color:#6c767b;font-size:12.5px;margin-top:24px;padding-top:16px;border-top:1px solid #262c30}
+@media (max-width:1020px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tips{grid-template-columns:minmax(0,1fr)}
+  .key{height:36px;font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="icon">🎬</div>
+    <div class="htxt">
+      <h1>剪辑快捷键图解 <span class="badge">本页由 豆包工作 制作</span></h1>
+      <p>PR / 剪映常用快捷键，按键盘位置记，上手更快 —— 豆包工作 制作，打开就能用</p>
+    </div>
+    <div class="hact">
+      <button id="btnDemo" class="btnY" onclick="loadDemo()">填充示例数据</button>
+      <button class="btnGhost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lb">收录快捷键</div><div class="val" id="kTotal">—</div><div class="sub" id="kTotalSub">—</div></div>
+    <div class="kpi"><div class="lb">点亮按键</div><div class="val" id="kKeys">—</div><div class="sub" id="kKeysSub">—</div></div>
+    <div class="kpi"><div class="lb">功能分组</div><div class="val" id="kGroups">—</div><div class="sub" id="kGroupsSub">—</div></div>
+    <div class="kpi"><div class="lb">自测成绩</div><div class="val" id="kScore">—</div><div class="sub" id="kScoreSub">—</div></div>
+  </div>
+
+  <div class="main">
+    <div class="col">
+      <div class="card">
+        <div class="ch">
+          <h2>快捷键键盘图</h2>
+          <span class="hint">发光的键都有快捷键；点任意键，看它对应的全部功能</span>
+        </div>
+        <div class="swBar">
+          <div class="swTabs">
+            <button id="tabPr" class="on" onclick="setSw('pr')">PR · Premiere Pro</button>
+            <button id="tabJy" onclick="setSw('jy')">剪映电脑版</button>
+          </div>
+          <div class="searchBox">
+            <input class="inp" id="qInput" placeholder="搜索：分割 / 转场 / Ctrl+B" oninput="setQuery(this.value)">
+            <button class="btnGhost btnSm" onclick="clearQuery()">清空</button>
+          </div>
+        </div>
+        <div class="chips" id="groupChips"></div>
+        <div class="kb" id="kbWrap"></div>
+        <div class="kbLegend" id="kbLegend"></div>
+        <div class="keyHint" id="keyHint"></div>
+      </div>
+
+      <div class="card">
+        <div class="ch">
+          <h2>快捷键清单</h2>
+          <span class="hint" id="listCount">—</span>
+        </div>
+        <div id="listWrap"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card quizCard">
+        <div class="ch" style="margin-bottom:8px">
+          <h2>自测小测</h2>
+          <span class="pill">看功能选键位 · 看键位选功能</span>
+        </div>
+        <div class="qStats">
+          <div class="qStat"><div class="n" id="qAns">0</div><div class="l">已答题</div></div>
+          <div class="qStat"><div class="n" id="qRight">0</div><div class="l">答对</div></div>
+          <div class="qStat"><div class="n" id="qBest">0</div><div class="l">最高连对</div></div>
+        </div>
+        <div id="quizWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><h2>新手记键位 3 个小经验</h2><span class="hint">别死背，靠位置记</span></div>
+        <div class="tips" style="grid-template-columns:minmax(0,1fr)">
+          <div class="tip"><b>① 先记 5 个最高频</b>播放暂停（空格）、分割（PR 是 Ctrl+K，剪映是 Ctrl+B）、修剪（Q / W）、撤销（Ctrl+Z）、导出（PR 是 Ctrl+M，剪映是 Ctrl+E）。这五个用顺，剪一条 1 分钟素材就够用了。</div>
+          <div class="tip"><b>② 按手指位置记，别按字母顺序背</b>左手小指负责 Ctrl / Shift，左手食指管 Q W E R / A S D F，右手食指管 I O J K L / U。记住「左手按住 Ctrl，右手敲 K 或 B」比背字母表牢得多。</div>
+          <div class="tip"><b>③ 拿一条 30 秒素材反复拆</b>把同一段素材来回分割、删除、撤销 5 遍，比看 10 遍快捷键表有用。图中的键盘可以点，先把键盘上发光的键挨个点一遍，再去做右侧的自测小测。</div>
+        </div>
+        <div class="tipBox">说明：快捷键以 PR 2024 / 剪映电脑版常用键位整理，不同软件版本或自定义键位可能略有差异，以软件内「键盘快捷键」面板为准。</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+
+<script>
+var LS_KEY = 'w091_jianji_kuaijiejian_v1';
+var GROUPS = [
+  {id:'playback', name:'播放与浏览'},
+  {id:'edit', name:'剪辑操作'},
+  {id:'timeline', name:'时间线'},
+  {id:'tools', name:'工具与面板'},
+  {id:'file', name:'文件与通用'}
+];
+var GNAME = {}, GCOLOR = {playback:'#39ff88', edit:'#38bdf8', timeline:'#fbbf24', tools:'#c084fc', file:'#fb7185'};
+for(var gi=0; gi<GROUPS.length; gi++) GNAME[GROUPS[gi].id] = GROUPS[gi].name;
+
+var PR = [
+  {id:'p01', keys:['Space'], label:'播放 / 暂停', group:'playback'},
+  {id:'p02', keys:['J'], label:'倒放（连按加速）', group:'playback'},
+  {id:'p03', keys:['K'], label:'停止播放', group:'playback'},
+  {id:'p04', keys:['L'], label:'快进播放（连按加速）', group:'playback'},
+  {id:'p05', keys:['←'], label:'后退一帧', group:'playback'},
+  {id:'p06', keys:['→'], label:'前进一帧', group:'playback'},
+  {id:'p07', keys:['Shift','←'], label:'后退 5 帧', group:'playback'},
+  {id:'p08', keys:['Shift','→'], label:'前进 5 帧', group:'playback'},
+  {id:'p09', keys:['Home'], label:'跳到序列开头', group:'playback'},
+  {id:'p10', keys:['End'], label:'跳到序列结尾', group:'playback'},
+  {id:'p11', keys:['I'], label:'标记入点', group:'playback'},
+  {id:'p12', keys:['O'], label:'标记出点', group:'playback'},
+  {id:'p13', keys:['↑'], label:'跳到上一编辑点', group:'playback'},
+  {id:'p14', keys:['↓'], label:'跳到下一编辑点', group:'playback'},
+
+  {id:'p15', keys:['Ctrl','K'], label:'在播放头处添加编辑（分割）', group:'edit'},
+  {id:'p16', keys:['Ctrl','Shift','K'], label:'在所有轨道添加编辑', group:'edit'},
+  {id:'p17', keys:['Q'], label:'波纹修剪上一编辑到播放头', group:'edit'},
+  {id:'p18', keys:['W'], label:'波纹修剪下一编辑到播放头', group:'edit'},
+  {id:'p19', keys:['Ctrl','D'], label:'应用默认视频转场', group:'edit'},
+  {id:'p20', keys:['Ctrl','Shift','D'], label:'应用默认音频转场', group:'edit'},
+  {id:'p21', keys:['Ctrl','R'], label:'设置速度 / 持续时间', group:'edit'},
+  {id:'p22', keys:['E'], label:'延伸所选编辑到播放头', group:'edit'},
+  {id:'p23', keys:['Delete'], label:'清除所选（留下空隙）', group:'edit'},
+  {id:'p24', keys:['Shift','Delete'], label:'波纹删除所选并闭合空隙', group:'edit'},
+
+  {id:'p25', keys:['V'], label:'选择工具', group:'timeline'},
+  {id:'p26', keys:['A'], label:'轨道选择向前工具', group:'timeline'},
+  {id:'p27', keys:['C'], label:'剃刀工具', group:'timeline'},
+  {id:'p28', keys:['B'], label:'波纹编辑工具', group:'timeline'},
+  {id:'p29', keys:['N'], label:'滚动编辑工具', group:'timeline'},
+  {id:'p30', keys:['R'], label:'速率拉伸工具', group:'timeline'},
+  {id:'p31', keys:['Y'], label:'滑动工具', group:'timeline'},
+  {id:'p32', keys:['U'], label:'滑移工具', group:'timeline'},
+  {id:'p33', keys:['P'], label:'钢笔工具', group:'timeline'},
+  {id:'p34', keys:['H'], label:'手形工具', group:'timeline'},
+  {id:'p35', keys:['Z'], label:'缩放工具', group:'timeline'},
+  {id:'p36', keys:['S'], label:'切换吸附', group:'timeline'},
+  {id:'p37', keys:['M'], label:'添加标记', group:'timeline'},
+  {id:'p38', keys:['Shift','M'], label:'转到下一标记', group:'timeline'},
+
+  {id:'p39', keys:['Shift','1'], label:'打开项目面板', group:'tools'},
+  {id:'p40', keys:['Shift','2'], label:'打开源监视器', group:'tools'},
+  {id:'p41', keys:['Shift','3'], label:'打开节目监视器', group:'tools'},
+  {id:'p42', keys:['Shift','4'], label:'打开时间轴面板', group:'tools'},
+  {id:'p43', keys:['Shift','5'], label:'打开效果控件面板', group:'tools'},
+  {id:'p44', keys:['Shift','7'], label:'打开效果面板', group:'tools'},
+  {id:'p45', keys:['G'], label:'音频增益', group:'tools'},
+  {id:'p46', keys:['F'], label:'匹配帧', group:'tools'},
+
+  {id:'p47', keys:['Ctrl','N'], label:'新建序列', group:'file'},
+  {id:'p48', keys:['Ctrl','I'], label:'导入媒体', group:'file'},
+  {id:'p49', keys:['Ctrl','S'], label:'保存项目', group:'file'},
+  {id:'p50', keys:['Ctrl','Shift','S'], label:'另存为', group:'file'},
+  {id:'p51', keys:['Ctrl','M'], label:'导出媒体', group:'file'},
+  {id:'p52', keys:['Ctrl','Z'], label:'撤销', group:'file'},
+  {id:'p53', keys:['Ctrl','Shift','Z'], label:'重做', group:'file'},
+  {id:'p54', keys:['Ctrl','C'], label:'复制所选', group:'file'},
+  {id:'p55', keys:['Ctrl','V'], label:'粘贴', group:'file'},
+  {id:'p56', keys:['Ctrl','X'], label:'剪切所选', group:'file'}
+];
+
+var JY = [
+  {id:'j01', keys:['Space'], label:'播放 / 暂停', group:'playback'},
+  {id:'j02', keys:['←'], label:'后退一帧（上一帧）', group:'playback'},
+  {id:'j03', keys:['→'], label:'前进一帧（下一帧）', group:'playback'},
+  {id:'j04', keys:['Home'], label:'回到时间线开头', group:'playback'},
+  {id:'j05', keys:['End'], label:'跳到时间线结尾', group:'playback'},
+
+  {id:'j06', keys:['Ctrl','B'], label:'分割片段（在播放头处切一刀）', group:'edit'},
+  {id:'j07', keys:['Delete'], label:'删除所选片段', group:'edit'},
+  {id:'j08', keys:['Backspace'], label:'删除所选片段（另一键位）', group:'edit'},
+  {id:'j09', keys:['Ctrl','C'], label:'复制所选片段', group:'edit'},
+  {id:'j10', keys:['Ctrl','V'], label:'粘贴片段', group:'edit'},
+  {id:'j11', keys:['Ctrl','X'], label:'剪切所选片段', group:'edit'},
+  {id:'j12', keys:['Ctrl','A'], label:'全选时间线片段', group:'edit'},
+
+  {id:'j13', keys:['Ctrl','='], label:'放大时间线', group:'timeline'},
+  {id:'j14', keys:['Ctrl','-'], label:'缩小时间线', group:'timeline'},
+
+  {id:'j15', keys:['Ctrl','Z'], label:'撤销', group:'tools'},
+  {id:'j16', keys:['Ctrl','Shift','Z'], label:'重做', group:'tools'},
+  {id:'j17', keys:['Ctrl','Y'], label:'重做（另一快捷键）', group:'tools'},
+
+  {id:'j18', keys:['Ctrl','S'], label:'保存草稿', group:'file'},
+  {id:'j19', keys:['Ctrl','I'], label:'导入素材', group:'file'},
+  {id:'j20', keys:['Ctrl','E'], label:'导出视频', group:'file'}
+];
+
+var KB_ROWS = [
+  [
+    {t:'Esc', w:1.25}, {t:'F1', w:1}, {t:'F2', w:1}, {t:'F3', w:1}, {t:'F4', w:1}, {t:'F5', w:1}, {t:'F6', w:1},
+    {t:'F7', w:1}, {t:'F8', w:1}, {t:'F9', w:1}, {t:'F10', w:1}, {t:'F11', w:1}, {t:'F12', w:1}, {t:'Delete', l:'Del', w:1.3}
+  ],
+  [
+    {t:'`', w:1}, {t:'1', w:1}, {t:'2', w:1}, {t:'3', w:1}, {t:'4', w:1}, {t:'5', w:1}, {t:'6', w:1}, {t:'7', w:1},
+    {t:'8', w:1}, {t:'9', w:1}, {t:'0', w:1}, {t:'-', w:1}, {t:'=', w:1}, {t:'Backspace', l:'⌫ Back', w:2.1}
+  ],
+  [
+    {t:'Tab', w:1.5}, {t:'Q', w:1}, {t:'W', w:1}, {t:'E', w:1}, {t:'R', w:1}, {t:'T', w:1}, {t:'Y', w:1}, {t:'U', w:1},
+    {t:'I', w:1}, {t:'O', w:1}, {t:'P', w:1}, {t:'[', w:1}, {t:']', w:1}, {t:'\\', w:1.5}
+  ],
+  [
+    {t:'Caps', w:1.8}, {t:'A', w:1}, {t:'S', w:1}, {t:'D', w:1}, {t:'F', w:1}, {t:'G', w:1}, {t:'H', w:1}, {t:'J', w:1},
+    {t:'K', w:1}, {t:'L', w:1}, {t:';', w:1}, {t:"'", w:1}, {t:'Enter', l:'↵ Enter', w:2.25}
+  ],
+  [
+    {t:'Shift', w:2.3}, {t:'Z', w:1}, {t:'X', w:1}, {t:'C', w:1}, {t:'V', w:1}, {t:'B', w:1}, {t:'N', w:1}, {t:'M', w:1},
+    {t:',', w:1}, {t:'.', w:1}, {t:'/', w:1}, {t:'Shift', w:2.3, r:1}, {t:'Home', w:1}, {t:'↑', w:1}, {t:'End', w:1}
+  ],
+  [
+    {t:'Ctrl', w:1.4}, {t:'Alt', w:1.25}, {t:'Space', w:5.6}, {t:'Alt', w:1.25}, {t:'Ctrl', w:1.4, r:1},
+    {t:'←', w:1}, {t:'↓', w:1}, {t:'→', w:1}
+  ]
+];
+
+function todayKey(){ return LS_KEY; }
+function defaultState(){
+  return {
+    sw:'pr', group:'all', query:'', selKey:'',
+    quiz:{ans:4, right:3, streak:2, best:3, cur:null, answered:false, picked:-1}
+  };
+}
+var state = defaultState();
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    var o = JSON.parse(raw);
+    if(!o || (o.sw !== 'pr' && o.sw !== 'jy')) return defaultState();
+    var d = defaultState();
+    o.group = o.group || 'all';
+    o.query = o.query || '';
+    o.selKey = o.selKey || '';
+    o.quiz = o.quiz || d.quiz;
+    if(typeof o.quiz.ans !== 'number') o.quiz.ans = 0;
+    if(typeof o.quiz.right !== 'number') o.quiz.right = 0;
+    if(typeof o.quiz.streak !== 'number') o.quiz.streak = 0;
+    if(typeof o.quiz.best !== 'number') o.quiz.best = 0;
+    if(!o.quiz.cur) o.quiz = d.quiz;
+    return o;
+  }catch(e){ return defaultState(); }
+}
+
+function curList(){ return state.sw === 'pr' ? PR : JY; }
+function swName(){ return state.sw === 'pr' ? 'PR · Premiere Pro' : '剪映电脑版'; }
+function norm(k){ return String(k).length === 1 ? String(k).toUpperCase() : String(k); }
+function sameKey(a, b){ return norm(a) === norm(b); }
+
+function keyMap(){
+  var m = {};
+  var arr = curList();
+  for(var i=0;i<arr.length;i++){
+    var it = arr[i];
+    for(var j=0;j<it.keys.length;j++){
+      var n = norm(it.keys[j]);
+      if(!m[n]) m[n] = {group:it.group, items:[]};
+      m[n].items.push(it);
+    }
+  }
+  return m;
+}
+
+function keysHTML(keys){
+  var h = '<span class="keys">';
+  for(var i=0;i<keys.length;i++){
+    if(i > 0) h += '<span class="plus">+</span>';
+    h += '<kbd>' + esc(keys[i]) + '</kbd>';
+  }
+  h += '</span>';
+  return h;
+}
+
+/* ---------- 过滤 ---------- */
+function matches(it){
+  if(state.group !== 'all' && it.group !== state.group) return false;
+  if(state.selKey){
+    var ok = false;
+    for(var i=0;i<it.keys.length;i++) if(sameKey(it.keys[i], state.selKey)) ok = true;
+    if(!ok) return false;
+  }
+  if(state.query){
+    var q = state.query.trim().toLowerCase();
+    if(q){
+      var hay = (it.label + ' ' + it.keys.join(' ') + ' ' + it.keys.join('+') + ' ' + GNAME[it.group]).toLowerCase();
+      if(hay.indexOf(q) < 0) return false;
+    }
+  }
+  return true;
+}
+
+/* ---------- 操作 ---------- */
+function setSw(sw){
+  if(state.sw === sw) return;
+  state.sw = sw;
+  state.group = 'all';
+  state.selKey = '';
+  newQuestion(false);
+  save();
+  renderAll();
+}
+function setGroup(g){
+  state.group = g;
+  save();
+  renderChips();
+  renderList();
+}
+function setQuery(v){
+  state.query = v;
+  renderList();
+}
+function clearQuery(){
+  state.query = '';
+  var el = document.getElementById('qInput');
+  if(el) el.value = '';
+  renderList();
+}
+function pickKey(t){
+  if(state.selKey && sameKey(state.selKey, t)) state.selKey = '';
+  else state.selKey = t;
+  save();
+  renderKeyboard();
+  renderKeyHint();
+  renderList();
+}
+function clearKey(){
+  state.selKey = '';
+  save();
+  renderKeyboard();
+  renderKeyHint();
+  renderList();
+}
+
+/* ---------- 渲染：键盘 ---------- */
+function renderKeyboard(){
+  var m = keyMap();
+  var h = '';
+  for(var r=0;r<KB_ROWS.length;r++){
+    var row = KB_ROWS[r];
+    h += '<div class="kbRow' + (r === 0 ? ' fn' : '') + '">';
+    for(var c=0;c<row.length;c++){
+      var k = row[c];
+      var n = norm(k.t);
+      var info = m[n];
+      var lab = k.l || k.t;
+      var st = 'flex:' + k.w + ' 1 0;min-width:0;';
+      var cls = 'key';
+      var tip = '';
+      if(info){
+        var col = GCOLOR[info.group] || '#39ff88';
+        cls += ' act';
+        if(state.selKey && sameKey(state.selKey, k.t)){
+          cls += ' sel';
+          st += 'background:' + col + ';border-color:' + col + ';box-shadow:0 0 16px ' + col + '88;';
+        } else {
+          st += 'border-color:' + col + ';color:' + col + ';background:' + col + '1c;';
+        }
+        var labs = [];
+        for(var z=0;z<info.items.length && z<4;z++) labs.push(info.items[z].label);
+        tip = labs.join(' / ');
+      }
+      h += '<button type="button" class="' + cls + '" style="' + st + '" title="' + esc(tip || lab) + '" onclick="pickKey(' + esc(JSON.stringify(k.t)) + ')">' + esc(lab) + '</button>';
+    }
+    h += '</div>';
+  }
+  document.getElementById('kbWrap').innerHTML = h;
+
+  var lg = '<span><i style="background:#3a4146"></i>普通键（暂无快捷键）</span>';
+  for(var g=0;g<GROUPS.length;g++){
+    lg += '<span><i style="background:' + GCOLOR[GROUPS[g].id] + '"></i>' + GROUPS[g].name + '</span>';
+  }
+  document.getElementById('kbLegend').innerHTML = lg;
+}
+
+function renderKeyHint(){
+  var el = document.getElementById('keyHint');
+  if(state.selKey){
+    var m = keyMap();
+    var info = m[norm(state.selKey)];
+    if(info){
+      el.innerHTML = '已选按键 <b>' + esc(state.selKey) + '</b> · 共 ' + info.items.length + ' 个功能，下方清单已筛选 ' +
+        '<button class="btnSm btnGhost" onclick="clearKey()">取消选键</button>';
+    } else {
+      el.innerHTML = '已选按键 <b>' + esc(state.selKey) + '</b> · 当前软件的常用快捷键里没有用到这个键 ' +
+        '<button class="btnSm btnGhost" onclick="clearKey()">取消选键</button>';
+    }
+  } else {
+    el.innerHTML = '没有选键：点键盘上的发光键，下方清单只显示用到这个键的快捷键。';
+  }
+}
+
+/* ---------- 渲染：筛选片 ---------- */
+function renderChips(){
+  var arr = curList();
+  var h = '<span class="chip' + (state.group === 'all' ? ' on' : '') + '" style="' + (state.group === 'all' ? 'background:#39ff88;border-color:#39ff88;' : '') + '" onclick="setGroup(\'all\')">全部<span class="ct"> ' + arr.length + '</span></span>';
+  for(var g=0;g<GROUPS.length;g++){
+    var id = GROUPS[g].id, col = GCOLOR[id], cnt = 0;
+    for(var i=0;i<arr.length;i++) if(arr[i].group === id) cnt++;
+    var on = state.group === id;
+    var st = on ? ('background:' + col + ';border-color:' + col + ';') : '';
+    h += '<span class="chip' + (on ? ' on' : '') + '" style="' + st + '" onclick="setGroup(\'' + id + '\')"><i class="dot" style="background:' + col + '"></i>' + GROUPS[g].name + '<span class="ct"> ' + cnt + '</span></span>';
+  }
+  document.getElementById('groupChips').innerHTML = h;
+}
+
+/* ---------- 渲染：清单 ---------- */
+function renderList(){
+  var arr = curList();
+  var filtered = [];
+  for(var i=0;i<arr.length;i++) if(matches(arr[i])) filtered.push(arr[i]);
+  var cnt = document.getElementById('listCount');
+  var tip = [];
+  if(state.selKey) tip.push('按键 ' + state.selKey);
+  if(state.group !== 'all') tip.push(GNAME[state.group]);
+  if(state.query.trim()) tip.push('关键词「' + state.query.trim() + '」');
+  cnt.textContent = '共 ' + filtered.length + ' 条' + (tip.length ? ' · 筛选：' + tip.join(' / ') : ' · 当前：' + swName());
+
+  var box = document.getElementById('listWrap');
+  if(!filtered.length){
+    box.innerHTML = '<div class="empty">没有匹配的快捷键，换个关键词，或点「清空」/ 取消选键再看看。</div>';
+    return;
+  }
+  var h = '';
+  for(var g=0;g<GROUPS.length;g++){
+    var gd = GROUPS[g], col = GCOLOR[gd.id];
+    var items = [];
+    for(var k=0;k<filtered.length;k++) if(filtered[k].group === gd.id) items.push(filtered[k]);
+    if(!items.length) continue;
+    h += '<div class="gsec"><div class="ghead"><i class="dot" style="background:' + col + '"></i>' + gd.name + '<span class="cnt">' + items.length + ' 条</span></div>';
+    for(var j=0;j<items.length;j++){
+      var it = items[j];
+      h += '<div class="sitem">' + keysHTML(it.keys) + '<span class="lab">' + esc(it.label) + '</span><span class="gtag" style="color:' + col + ';background:' + col + '1a">' + gd.name + '</span></div>';
+    }
+    h += '</div>';
+  }
+  box.innerHTML = h;
+}
+
+/* ---------- 渲染：KPI ---------- */
+function renderKpi(){
+  var arr = curList();
+  var m = keyMap();
+  var usedKeys = 0, usedGroups = {};
+  for(var r=0;r<KB_ROWS.length;r++){
+    for(var c=0;c<KB_ROWS[r].length;c++){
+      if(m[norm(KB_ROWS[r][c].t)]) usedKeys++;
+    }
+  }
+  for(var i=0;i<arr.length;i++) usedGroups[arr[i].group] = 1;
+  var gcount = 0; for(var key in usedGroups) if(usedGroups.hasOwnProperty(key)) gcount++;
+
+  document.getElementById('kTotal').innerHTML = arr.length + '<small>个</small>';
+  document.getElementById('kTotalSub').textContent = swName() + ' · 常用键位整理';
+  document.getElementById('kKeys').innerHTML = usedKeys + '<small>个</small>';
+  document.getElementById('kKeysSub').textContent = '键盘图上发光的按键数';
+  document.getElementById('kGroups').innerHTML = gcount + '<small>组</small>';
+  document.getElementById('kGroupsSub').textContent = '播放 / 剪辑 / 时间线 / 工具 / 文件';
+  var q = state.quiz;
+  document.getElementById('kScore').textContent = q.right + ' / ' + q.ans;
+  if(q.ans > 0){
+    var pct = Math.round(q.right / q.ans * 100);
+    document.getElementById('kScoreSub').textContent = '正确率 ' + pct + '% · 最高连对 ' + q.best + ' 题';
+  } else {
+    document.getElementById('kScoreSub').textContent = '点右侧「自测小测」开始答题';
+  }
+}
+
+/* ---------- 自测小测 ---------- */
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function newQuestion(resetStats){
+  var arr = curList();
+  var s = arr[Math.floor(Math.random()*arr.length)];
+  var type = Math.random() < 0.5 ? 'fn2key' : 'key2fn';
+  var opts = [], guard = 0, correctV = '';
+  if(type === 'fn2key'){
+    correctV = s.keys.join(' + ');
+    opts.push({keys:s.keys, v:correctV, correct:true});
+    while(opts.length < 4 && guard < 300){
+      guard++;
+      var o = arr[Math.floor(Math.random()*arr.length)];
+      var v = o.keys.join(' + ');
+      var dup = false;
+      for(var i=0;i<opts.length;i++) if(opts[i].v === v) dup = true;
+      if(!dup) opts.push({keys:o.keys, v:v, correct:false});
+    }
+    shuffle(opts);
+    state.quiz.cur = {type:type, label:s.label, keys:s.keys, group:s.group, opts:opts, prompt:'想做「' + s.label + '」，应该按哪个组合？'};
+  } else {
+    correctV = s.label;
+    opts.push({v:s.label, correct:true});
+    while(opts.length < 4 && guard < 300){
+      guard++;
+      var o2 = arr[Math.floor(Math.random()*arr.length)];
+      var dup2 = false;
+      for(var j=0;j<opts.length;j++) if(opts[j].v === o2.label) dup2 = true;
+      if(!dup2) opts.push({v:o2.label, correct:false});
+    }
+    shuffle(opts);
+    state.quiz.cur = {type:type, label:s.label, keys:s.keys, group:s.group, opts:opts, prompt:'按下下面这组键，会执行什么操作？'};
+  }
+  state.quiz.answered = false;
+  state.quiz.picked = -1;
+  if(resetStats !== false){
+    state.quiz.ans = 0; state.quiz.right = 0; state.quiz.streak = 0;
+  }
+}
+function answerQuiz(i){
+  var q = state.quiz;
+  if(!q.cur || q.answered) return;
+  if(i < 0 || i >= q.cur.opts.length) return;
+  q.answered = true;
+  q.picked = i;
+  if(q.cur.opts[i].correct){
+    q.right++;
+    q.streak++;
+    if(q.streak > q.best) q.best = q.streak;
+  } else {
+    q.streak = 0;
+  }
+  q.ans++;
+  save();
+  renderQuiz();
+  renderKpi();
+}
+function nextQuestion(){
+  newQuestion(false);
+  save();
+  renderQuiz();
+}
+function restartQuiz(){
+  newQuestion(true);
+  save();
+  renderQuiz();
+  renderKpi();
+}
+function renderQuiz(){
+  var q = state.quiz;
+  var box = document.getElementById('quizWrap');
+  if(!q.cur){ newQuestion(false); q = state.quiz; }
+  var cur = q.cur;
+  document.getElementById('qAns').textContent = q.ans;
+  document.getElementById('qRight').textContent = q.right;
+  document.getElementById('qBest').textContent = q.best;
+
+  var h = '';
+  h += '<div class="qPrompt">' + esc(cur.prompt) + '</div>';
+  h += '<div class="qSrc">来源分组：' + esc(GNAME[cur.group]) + ' · ' + esc(swName()) + '</div>';
+  for(var i=0;i<cur.opts.length;i++){
+    var o = cur.opts[i];
+    var cls = 'qOpt';
+    if(q.answered){
+      if(o.correct) cls += ' correct';
+      else if(i === q.picked) cls += ' wrong';
+      else cls += ' dim';
+    }
+    var body = '';
+    if(cur.type === 'fn2key') body = '<span class="okeys">' + keysHTML(o.keys) + '</span>';
+    else body = '<span class="ot">' + esc(o.v) + '</span>';
+    h += '<button type="button" class="' + cls + '"' + (q.answered ? ' disabled' : '') + ' onclick="answerQuiz(' + i + ')"><span class="oi">' + String.fromCharCode(65 + i) + '</span>' + body + '</button>';
+  }
+  if(q.answered){
+    var picked = cur.opts[q.picked];
+    if(picked && picked.correct){
+      h += '<div class="qFb ok">✓ 答对了！' + (q.streak >= 2 ? '已连对 ' + q.streak + ' 题。' : '') + '</div>';
+    } else {
+      var right = '';
+      for(var k=0;k<cur.opts.length;k++) if(cur.opts[k].correct) right = cur.type === 'fn2key' ? cur.opts[k].keys.join(' + ') : cur.opts[k].v;
+      h += '<div class="qFb no">✗ 不对，正确答案是：' + esc(right) + '</div>';
+    }
+  } else {
+    h += '<div class="qFb">&nbsp;</div>';
+  }
+  h += '<div class="qBtns">';
+  if(q.answered){
+    h += '<button class="btnY" onclick="nextQuestion()">下一题 →</button>';
+    h += '<button class="btnGhost" onclick="restartQuiz()">重新开始</button>';
+  } else {
+    h += '<button class="btnGhost" onclick="nextQuestion()">换一题</button>';
+    h += '<button class="btnGhost" onclick="restartQuiz()">重新开始</button>';
+  }
+  h += '</div>';
+  box.innerHTML = h;
+}
+
+/* ---------- 总渲染 ---------- */
+function renderAll(){
+  document.getElementById('tabPr').className = state.sw === 'pr' ? 'on' : '';
+  document.getElementById('tabJy').className = state.sw === 'jy' ? 'on' : '';
+  var qi = document.getElementById('qInput');
+  if(qi && document.activeElement !== qi) qi.value = state.query;
+  renderKpi();
+  renderChips();
+  renderKeyboard();
+  renderKeyHint();
+  renderList();
+  renderQuiz();
+}
+
+function loadDemo(){
+  state = defaultState();
+  newQuestion(false);
+  save();
+  renderAll();
+}
+function resetAll(){
+  state = defaultState();
+  state.quiz.ans = 0; state.quiz.right = 0; state.quiz.streak = 0;
+  newQuestion(false);
+  save();
+  renderAll();
+}
+
+state = load();
+if(!state.quiz.cur) newQuestion(false);
+renderAll();
+</script>
+</body>
+</html>
