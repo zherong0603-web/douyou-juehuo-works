@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>兴趣班试课对比台 · 钢琴游泳编程足球，试完课打分比出值不值（豆有绝活）</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#FFF8E1;
+    --card:#FFFFFF;
+    --soft:#FFF4CC;
+    --ink:#3F3414;
+    --muted:#8A7B4F;
+    --line:#E9D9A0;
+    --y:#FFD84A;
+    --y-d:#E0B520;
+    --sky:#5AB8E8;
+    --coral:#FF8A7A;
+    --grass:#7BC67B;
+    --purple:#A78BFA;
+    --amber:#F5A623;
+  }
+  html,body{min-height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;
+    color:var(--ink);line-height:1.55;background-color:var(--bg);
+    background-image:radial-gradient(rgba(224,181,32,.22) 1.6px,transparent 1.6px);
+    background-size:24px 24px;
+    padding:22px 18px 42px;
+  }
+  .wrap{max-width:1340px;margin:0 auto}
+  .card{
+    background:var(--card);border:2px dashed var(--line);
+    border-radius:22px 26px 24px 28px / 26px 22px 28px 24px;
+    box-shadow:0 8px 0 rgba(224,181,32,.14),0 12px 24px rgba(63,52,20,.07);
+    padding:18px 20px;
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:20px;
+    background:var(--y);border:2.5px solid var(--ink);border-radius:26px 32px 28px 34px / 30px 26px 34px 28px;
+    padding:20px 28px;margin-bottom:16px;box-shadow:0 7px 0 var(--ink);
+  }
+  .hero::before{
+    content:"✏️";position:absolute;right:270px;top:-12px;font-size:64px;transform:rotate(18deg);opacity:.28;pointer-events:none;
+  }
+  .hero::after{
+    content:"⚽ 🎨 🎹";position:absolute;right:14px;bottom:-10px;font-size:44px;letter-spacing:6px;opacity:.22;transform:rotate(-6deg);pointer-events:none;
+  }
+  .hero-l{position:relative;z-index:1}
+  .kicker{
+    display:inline-block;background:#fff;border:2px solid var(--ink);font-size:12px;font-weight:900;
+    letter-spacing:2px;padding:2px 12px;border-radius:14px 12px 16px 10px;margin-bottom:8px;transform:rotate(-1.5deg);
+  }
+  h1{font-size:38px;font-weight:900;letter-spacing:1.2px;line-height:1.15;color:var(--ink)}
+  h1 span{
+    display:inline-block;background:var(--sky);color:#fff;padding:0 13px;margin-left:6px;
+    border:2.5px solid var(--ink);border-radius:16px 12px 18px 10px;transform:rotate(-1.2deg);box-shadow:3px 3px 0 var(--ink);
+  }
+  .sub{font-size:14px;font-weight:700;margin-top:9px;max-width:800px;color:#5A4A17}
+  .hero-r{display:flex;flex-direction:column;gap:10px;flex:0 0 auto;z-index:1}
+  .btn{
+    font-family:inherit;font-weight:900;font-size:14.5px;cursor:pointer;border:2.5px solid var(--ink);
+    padding:9px 18px;white-space:nowrap;background:#fff;color:var(--ink);
+    border-radius:16px 14px 18px 12px / 14px 18px 12px 16px;box-shadow:0 4px 0 var(--ink);
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .btn-lemon{background:#fff;font-size:17px;padding:11px 22px}
+  .btn-sky{background:var(--sky);color:#fff}
+  .btn-sm{font-size:12.5px;padding:5px 12px;border-width:2px;box-shadow:0 3px 0 var(--ink)}
+
+  /* ============ WEIGHTS PANEL ============ */
+  .sec-title{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:900;margin-bottom:3px;color:var(--ink);flex-wrap:wrap}
+  .secno{
+    display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;
+    background:var(--ink);color:var(--y);border-radius:12px 10px 14px 9px;font-size:14px;font-weight:900;flex:0 0 auto;
+  }
+  .sec-title .pill{
+    margin-left:auto;font-size:12px;font-weight:900;color:var(--ink);background:var(--soft);
+    border:2px dashed var(--line);border-radius:999px;padding:2px 12px;white-space:nowrap;
+  }
+  .sec-sub{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 12px 40px}
+  .panel{margin-bottom:18px}
+  .wgrid{display:grid;grid-template-columns:repeat(5,1fr) 1.15fr;gap:10px 16px;align-items:center}
+  .witem{min-width:0}
+  .witem .wl{display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;color:var(--ink);margin-bottom:2px}
+  .witem .wl i{font-style:normal;color:var(--muted);font-weight:800}
+  .witem input[type=range]{width:100%;accent-color:var(--ink);height:18px;cursor:pointer}
+  .budbox{
+    display:flex;align-items:center;gap:8px;background:var(--soft);border:2px dashed var(--y-d);
+    border-radius:16px 12px 18px 14px;padding:8px 12px;
+  }
+  .budbox label{font-size:12.5px;font-weight:900;color:var(--ink);white-space:nowrap}
+  .budbox input{
+    font-family:inherit;width:94px;font-size:16px;font-weight:900;color:var(--ink);
+    border:2px solid var(--ink);border-radius:11px;padding:5px 8px;background:#fff;outline:none;
+  }
+  .budbox .unit{font-size:12px;font-weight:900;color:var(--muted)}
+
+  /* ============ STAGE ============ */
+  .stage{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;align-items:start}
+  .leftcol,.rightcol{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+  /* ---------- trial cards ---------- */
+  .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tcard{
+    position:relative;background:#fff;border:2px solid var(--ink);
+    border-radius:18px 22px 20px 24px / 22px 18px 24px 20px;
+    padding:12px 13px 10px;box-shadow:0 5px 0 var(--c);
+    background-image:linear-gradient(180deg,var(--cbg) 0,var(--cbg) 54px,transparent 54px);
+    background-size:100% 100%;background-repeat:no-repeat;
+  }
+  .tc-top{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .tc-ico{
+    width:40px;height:40px;border-radius:14px 12px 15px 11px;background:#fff;border:2px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 auto;
+  }
+  .tc-name{flex:1;min-width:0}
+  .tc-name b{display:block;font-size:16px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tc-name span{display:block;font-size:11px;font-weight:700;color:#6B5B2E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tc-score{
+    flex:0 0 auto;background:#fff;border:2px solid var(--ink);border-radius:12px 10px 13px 9px;
+    padding:2px 9px;font-size:17px;font-weight:900;line-height:1.3;text-align:center;
+  }
+  .tc-score small{display:block;font-size:9px;font-weight:900;color:var(--muted);line-height:1}
+  .tc-rank{
+    position:absolute;top:-11px;right:-7px;background:var(--ink);color:var(--y);font-size:11px;font-weight:900;
+    padding:2px 9px;border-radius:10px 8px 11px 7px;transform:rotate(5deg);white-space:nowrap;
+  }
+  .tc-dims{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+  .dimrow{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#5A4A17}
+  .dimrow .dl{width:42px;flex:0 0 auto}
+  .dimrow .dots{display:flex;gap:3px}
+  .dimrow .dots i{width:16px;height:7px;border-radius:4px;background:#EFE6C6;display:block}
+  .dimrow .dots i.f{background:var(--c)}
+  .dimrow .dv{font-size:11px;font-weight:900;color:var(--muted);margin-left:auto}
+  .tc-meta{
+    display:flex;flex-wrap:wrap;gap:4px;background:var(--soft);border-radius:10px;padding:5px 8px;margin-bottom:8px;
+  }
+  .tc-meta span{font-size:11px;font-weight:800;color:#5A4A17;white-space:nowrap}
+  .tc-meta span b{font-weight:900;color:var(--ink)}
+  .tc-act{display:flex;gap:6px;justify-content:flex-end}
+  .mini{
+    font-family:inherit;cursor:pointer;font-size:11.5px;font-weight:900;padding:3px 10px;border-radius:10px 9px 11px 8px;
+    border:2px solid var(--ink);background:#fff;color:var(--ink);
+  }
+  .mini:hover{background:var(--soft)}
+  .mini.del{border-color:#D98C7F;color:#B64A38}
+  .addcard{
+    display:flex;align-items:center;justify-content:center;gap:8px;min-height:190px;cursor:pointer;
+    border:2.5px dashed var(--y-d);border-radius:18px 22px 20px 24px / 22px 18px 24px 20px;
+    background:rgba(255,255,255,.6);font-size:15px;font-weight:900;color:#8A6E14;font-family:inherit;
+  }
+  .addcard:hover{background:#fff}
+
+  /* ---------- form ---------- */
+  .formbox{display:none}
+  .formbox.open{display:block}
+  .frow{display:flex;flex-wrap:wrap;gap:10px 14px;margin-bottom:10px}
+  .fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .fld label{font-size:11.5px;font-weight:900;color:var(--muted)}
+  .fld input,.fld select{
+    font-family:inherit;font-size:13.5px;font-weight:800;color:var(--ink);background:var(--soft);
+    border:2px solid var(--line);border-radius:11px;padding:6px 9px;outline:none;
+  }
+  .fld input:focus,.fld select:focus{border-color:var(--ink);background:#fff}
+  .fld input[type=number]{width:92px}
+  .fscore{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:var(--soft);border-radius:14px;padding:9px 12px;margin-bottom:11px}
+  .fscore .fs label{display:flex;justify-content:space-between;font-size:11.5px;font-weight:900;color:var(--ink);white-space:nowrap}
+  .fscore .fs input{width:100%;accent-color:var(--ink);cursor:pointer}
+  .fbtns{display:flex;gap:8px;justify-content:flex-end}
+
+  /* ---------- decision ---------- */
+  .decision{position:relative;padding-top:24px}
+  .pin{
+    position:absolute;top:-12px;left:26px;background:var(--coral);color:#fff;border:2px solid var(--ink);
+    font-size:12px;font-weight:900;padding:2px 14px;border-radius:12px 10px 14px 8px;transform:rotate(-2deg);
+  }
+  .hero-pick{
+    display:flex;align-items:center;gap:11px;background:var(--soft);border:2px solid var(--ink);
+    border-radius:16px 20px 18px 22px / 20px 16px 22px 18px;padding:10px 13px;margin-bottom:10px;
+  }
+  .hero-pick .hp-ico{
+    width:46px;height:46px;border-radius:15px 12px 16px 11px;background:#fff;border:2px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;font-size:25px;flex:0 0 auto;
+  }
+  .hero-pick .hp-tx{flex:1;min-width:0}
+  .hero-pick .hp-tx small{display:block;font-size:11px;font-weight:900;color:#A06A00;letter-spacing:1px}
+  .hero-pick .hp-tx b{font-size:17px;font-weight:900;color:var(--ink);display:block;line-height:1.3}
+  .hero-pick .hp-tx span{font-size:11.5px;font-weight:800;color:#6B5B2E}
+  .hero-pick .hp-sc{
+    flex:0 0 auto;text-align:center;background:var(--ink);color:var(--y);border-radius:12px;padding:3px 10px;font-size:19px;font-weight:900;line-height:1.25;
+  }
+  .hero-pick .hp-sc small{display:block;font-size:9px;color:#FFF3BF;font-weight:900;line-height:1}
+  .dlist{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .drow{display:flex;align-items:flex-start;gap:7px;font-size:12.5px;font-weight:800;color:#4A3B12;line-height:1.6}
+  .drow i{font-style:normal;flex:0 0 auto}
+  .drow b{font-weight:900;color:var(--ink)}
+  .drow .warn{color:#B64A38;font-weight:900}
+  .drow .ok{color:#2C7A3F;font-weight:900}
+  .verdict{
+    font-size:13px;font-weight:800;color:#4A3B12;line-height:1.75;background:#FFF1C2;
+    border:2px dashed var(--y-d);border-radius:14px 12px 16px 10px;padding:9px 12px;
+  }
+  .verdict b{font-weight:900;color:var(--ink);background:linear-gradient(transparent 58%,var(--y) 58%)}
+
+  /* ---------- radar ---------- */
+  .radarwrap{display:flex;align-items:center;gap:12px}
+  .radarwrap svg{flex:0 0 auto;width:270px;height:270px}
+  .rlegend{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+  .rleg{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--ink)}
+  .rleg i{width:14px;height:14px;border-radius:5px;border:2px solid var(--ink);flex:0 0 auto;display:block}
+  .rleg b{margin-left:auto;font-weight:900;font-size:13px}
+
+  /* ---------- cost compare ---------- */
+  .cmph{display:grid;grid-template-columns:96px 1fr 1fr 62px;gap:8px;font-size:11px;font-weight:900;color:var(--muted);margin-bottom:5px;padding:0 4px}
+  .cmp{display:grid;grid-template-columns:96px 1fr 1fr 62px;gap:8px;align-items:center;padding:7px 4px;border-bottom:1.5px dashed #EFE5C2}
+  .cmp:last-of-type{border-bottom:none}
+  .cmp .cn{font-size:13px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmp .cn small{display:block;font-size:10px;font-weight:700;color:var(--muted)}
+  .bar{height:20px;background:#F5EED6;border-radius:9px;overflow:hidden;position:relative;border:1.5px solid #E9DDB4}
+  .bar i{display:block;height:100%;border-radius:7px}
+  .bar em{
+    position:absolute;left:7px;top:0;bottom:0;display:flex;align-items:center;font-style:normal;
+    font-size:11px;font-weight:900;color:#3F3414;white-space:nowrap;
+  }
+  .cmp .cv{font-size:12px;font-weight:900;color:var(--ink);text-align:right;white-space:nowrap}
+  .cmpsub{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;padding-top:9px;border-top:2px dashed var(--line)}
+  .cmpsub span{font-size:12px;font-weight:800;color:#5A4A17}
+  .cmpsub b{font-weight:900;color:var(--ink)}
+
+  footer{
+    text-align:center;font-size:13px;font-weight:800;color:#7A6A3C;
+    margin-top:24px;padding:16px 0 6px;border-top:2.5px dashed var(--y-d);
+  }
+  footer b{color:var(--ink)}
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,30px);
+    background:var(--ink);color:var(--y);font-weight:900;font-size:14.5px;
+    padding:11px 22px;border-radius:16px 12px 18px 14px;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:99;max-width:90vw;text-align:center;
+    box-shadow:0 6px 0 rgba(0,0,0,.25);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .emptybox{
+    grid-column:1/-1;text-align:center;padding:26px 12px;font-size:13.5px;font-weight:800;color:var(--muted);
+    border:2.5px dashed var(--y-d);border-radius:16px;background:rgba(255,255,255,.6);
+  }
+
+  @media (max-width: 980px){
+    .stage{grid-template-columns:1fr}
+    .wgrid{grid-template-columns:repeat(2,1fr)}
+    .budbox{grid-column:1/-1}
+    .hero{flex-direction:column;align-items:flex-start}
+    .hero-r{flex-direction:row}
+    h1{font-size:29px}
+    .tgrid{grid-template-columns:1fr}
+    .radarwrap{flex-direction:column}
+    .fscore{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-l">
+      <div class="kicker">TRIAL CLASS COMPARE · 豆有绝活</div>
+      <h1>兴趣班<span>试课对比台</span></h1>
+      <p class="sub">钢琴、游泳、编程、足球……试完课一家家打分，按你在意的维度加权算总分，把年费、每周耗在路上的时间、家长接送小时都摆到一张表上比，最后告诉你钱和时间花在哪门最值。本页由 <b>豆包工作</b> 制作。</p>
+    </div>
+    <div class="hero-r">
+      <button id="btnDemo" class="btn btn-lemon">填充示例数据</button>
+      <button id="btnReset" class="btn btn-sky">恢复默认</button>
+    </div>
+  </header>
+
+  <!-- 权重与预算 -->
+  <section class="card panel">
+    <div class="sec-title"><span class="secno">1</span>你在意什么？拖一拖权重，填一下年度预算<span class="pill" id="wPill">—</span></div>
+    <p class="sec-sub">试课打分 1–5 分，综合得分 = 五个维度按权重加权；权重总和不用凑 100，系统会自动归一化</p>
+    <div class="wgrid" id="wGrid"></div>
+  </section>
+
+  <main class="stage">
+    <!-- 左：试课卡片 + 表单 -->
+    <div class="leftcol">
+      <section class="card">
+        <div class="sec-title"><span class="secno">2</span>试课卡片<span class="pill" id="cPill">—</span></div>
+        <p class="sec-sub">每试完一家就记一张：单次价、每周几次、单次多久、单程多远、五个维度打几分</p>
+        <div class="tgrid" id="tGrid"></div>
+      </section>
+
+      <section class="card formbox" id="formBox">
+        <div class="sec-title"><span class="secno">✏️</span><span id="formTitle">新增一门试课</span><span class="pill">填完点保存</span></div>
+        <p class="sec-sub">单次价按“一节课”算，年费 = 单次价 × 每周次数 × 52 周；路程按单程分钟算</p>
+        <div class="frow">
+          <div class="fld"><label>课程名</label><input id="fName" type="text" maxlength="12" placeholder="例如：游泳"></div>
+          <div class="fld"><label>机构 / 老师</label><input id="fOrg" type="text" maxlength="16" placeholder="例如：蓝鲸游泳馆"></div>
+          <div class="fld"><label>图标</label>
+            <select id="fIcon">
+              <option value="🎹">🎹 钢琴 / 乐器</option>
+              <option value="🏊">🏊 游泳</option>
+              <option value="💻">💻 编程</option>
+              <option value="⚽">⚽ 足球 / 运动</option>
+              <option value="🎨">🎨 美术 / 画画</option>
+              <option value="🎤">🎤 口才 / 主持</option>
+              <option value="🩰">🩰 舞蹈</option>
+              <option value="♟️">♟️ 棋类</option>
+            </select>
+          </div>
+          <div class="fld"><label>单次价 ¥</label><input id="fPrice" type="number" min="0" max="2000" step="10" value="150"></div>
+          <div class="fld"><label>每周次数</label><input id="fTimes" type="number" min="1" max="5" step="1" value="2"></div>
+          <div class="fld"><label>单次时长（分钟）</label><input id="fDur" type="number" min="15" max="240" step="5" value="60"></div>
+          <div class="fld"><label>单程路程（分钟）</label><input id="fWalk" type="number" min="0" max="120" step="1" value="10"></div>
+        </div>
+        <div class="fscore">
+          <div class="fs"><label>孩子喜欢 <span id="vLike">4</span></label><input id="fsLike" type="range" min="1" max="5" step="1" value="4"></div>
+          <div class="fs"><label>老师水平 <span id="vTeacher">4</span></label><input id="fsTeacher" type="range" min="1" max="5" step="1" value="4"></div>
+          <div class="fs"><label>性价比 <span id="vValue">4</span></label><input id="fsValue" type="range" min="1" max="5" step="1" value="4"></div>
+          <div class="fs"><label>交通方便 <span id="vTraffic">4</span></label><input id="fsTraffic" type="range" min="1" max="5" step="1" value="4"></div>
+          <div class="fs"><label>课程体系 <span id="vSystem">4</span></label><input id="fsSystem" type="range" min="1" max="5" step="1" value="4"></div>
+        </div>
+        <div class="fbtns">
+          <button class="btn btn-sm" id="btnCancel">取消</button>
+          <button class="btn btn-sky btn-sm" id="btnSave">保存到试课卡片</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 右：决策建议 + 雷达 + 费用时间 -->
+    <div class="rightcol">
+      <section class="card decision">
+        <div class="pin">决策建议</div>
+        <div class="sec-title"><span class="secno">3</span>哪门最值？<span class="pill" id="dPill">—</span></div>
+        <p class="sec-sub">综合得分、预算、孩子喜欢程度一起看</p>
+        <div id="decisionBody"></div>
+      </section>
+
+      <section class="card">
+        <div class="sec-title"><span class="secno">4</span>五维评分雷达<span class="pill">1–5 分</span></div>
+        <p class="sec-sub">多边形越往外扩，这门课越符合你的偏好</p>
+        <div class="radarwrap">
+          <svg id="radar" viewBox="0 0 270 270" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="rlegend" id="rLegend"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="sec-title"><span class="secno">5</span>年费与时间成本<span class="pill" id="tPill">—</span></div>
+        <p class="sec-sub">不光看学费：每周花在路上的时间、家长一年要接送多少小时，都是成本</p>
+        <div class="cmph"><span>课程</span><span>年费（¥/年）</span><span>每周占用（含往返 h）</span><span>折算</span></div>
+        <div id="costRows"></div>
+        <div class="cmpsub" id="costSub"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "kid_trial_compare_v1";
+  var WDEF = { like:30, teacher:20, value:20, traffic:15, system:15 };
+  var DIMS = [
+    { k:"like",    label:"孩子喜欢" },
+    { k:"teacher", label:"老师水平" },
+    { k:"value",   label:"性价比" },
+    { k:"traffic", label:"交通方便" },
+    { k:"system",  label:"课程体系" }
+  ];
+  var COLORS = ["#A78BFA","#5AB8E8","#7BC67B","#FF8A7A","#F5A623","#FF6FAE","#4CE3E0","#B48A5A"];
+  var CBG    = ["#F1ECFE","#E6F4FC","#EAF7EA","#FFEEEB","#FFF3DF","#FFEAF3","#E3FAF9","#F5ECE2"];
+
+  var SAMPLE = [
+    { id:"c1", name:"钢琴", org:"小音阶琴行", icon:"🎹", price:180, times:2, dur:45, walk:15,
+      scores:{ like:4, teacher:5, value:3, traffic:4, system:5 } },
+    { id:"c2", name:"游泳", org:"蓝鲸游泳馆", icon:"🏊", price:150, times:2, dur:60, walk:10,
+      scores:{ like:5, teacher:4, value:4, traffic:5, system:4 } },
+    { id:"c3", name:"编程", org:"码上少年", icon:"💻", price:200, times:1, dur:90, walk:20,
+      scores:{ like:4, teacher:4, value:3, traffic:3, system:5 } },
+    { id:"c4", name:"足球", org:"小旋风足球俱乐部", icon:"⚽", price:120, times:2, dur:60, walk:8,
+      scores:{ like:5, teacher:4, value:5, traffic:5, system:3 } }
+  ];
+
+  var S = { courses:null, weights:null, budget:15000 };
+  var editingId = null;
+  var toastTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function fmt(n){
+    var v = Math.round(n);
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function clamp(n, lo, hi){ n = Number(n); if(!isFinite(n)) return lo; return Math.max(lo, Math.min(hi, n)); }
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "toast show";
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.className = "toast"; }, 2600);
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ /* 本地存储不可用时仅在内存运行 */ }
+  }
+  function sanitizeCourse(c){
+    if(!c || typeof c !== "object") return null;
+    var sc = (c.scores && typeof c.scores === "object") ? c.scores : {};
+    return {
+      id: String(c.id || ("c" + Date.now())),
+      name: String(c.name || "未命名").slice(0, 12),
+      org: String(c.org || "").slice(0, 16),
+      icon: String(c.icon || "🎨").slice(0, 4),
+      price: clamp(c.price, 0, 2000),
+      times: Math.round(clamp(c.times, 1, 5)),
+      dur: Math.round(clamp(c.dur, 15, 240)),
+      walk: Math.round(clamp(c.walk, 0, 120)),
+      scores: {
+        like: Math.round(clamp(sc.like, 1, 5)),
+        teacher: Math.round(clamp(sc.teacher, 1, 5)),
+        value: Math.round(clamp(sc.value, 1, 5)),
+        traffic: Math.round(clamp(sc.traffic, 1, 5)),
+        system: Math.round(clamp(sc.system, 1, 5))
+      }
+    };
+  }
+  function load(){
+    var raw = null, o = null;
+    try{ raw = localStorage.getItem(KEY); }catch(e){ raw = null; }
+    try{ o = raw ? JSON.parse(raw) : null; }catch(e){ o = null; }
+    if(o && typeof o === "object" && Array.isArray(o.courses)){
+      var cs = [];
+      o.courses.forEach(function(c){ var s = sanitizeCourse(c); if(s) cs.push(s); });
+      S.courses = cs.length ? cs : clone(SAMPLE);
+      S.weights = {
+        like: clamp(o.weights && o.weights.like != null ? o.weights.like : WDEF.like, 0, 50),
+        teacher: clamp(o.weights && o.weights.teacher != null ? o.weights.teacher : WDEF.teacher, 0, 50),
+        value: clamp(o.weights && o.weights.value != null ? o.weights.value : WDEF.value, 0, 50),
+        traffic: clamp(o.weights && o.weights.traffic != null ? o.weights.traffic : WDEF.traffic, 0, 50),
+        system: clamp(o.weights && o.weights.system != null ? o.weights.system : WDEF.system, 0, 50)
+      };
+      S.budget = clamp(o.budget != null ? o.budget : 15000, 0, 500000);
+    }else{
+      S = { courses:clone(SAMPLE), weights:clone(WDEF), budget:15000 };
+      save();
+    }
+  }
+
+  /* ---------- 计算 ---------- */
+  function wSum(){
+    var sum = 0;
+    DIMS.forEach(function(d){ sum += Number(S.weights[d.k]) || 0; });
+    return sum > 0 ? sum : 1;
+  }
+  function score(c){
+    var sum = wSum(), t = 0;
+    DIMS.forEach(function(d){ t += (Number(S.weights[d.k]) || 0) * c.scores[d.k]; });
+    return t / sum;
+  }
+  function metrics(c){
+    var annual = c.price * c.times * 52;
+    var classWeekMin = c.dur * c.times;
+    var travelWeekMin = c.walk * 2 * c.times;
+    var weekMin = classWeekMin + travelWeekMin;
+    var childYearH = weekMin * 52 / 60;
+    var classYearH = classWeekMin * 52 / 60;
+    var parentYearH = travelWeekMin * 52 / 60;
+    var hourly = classYearH > 0 ? annual / classYearH : 0;
+    return {
+      annual: annual, weekMin: weekMin, weekH: weekMin / 60,
+      classYearH: classYearH, childYearH: childYearH, parentYearH: parentYearH, hourly: hourly
+    };
+  }
+  function ranked(){
+    var arr = S.courses.map(function(c, i){
+      return { c:c, i:i, sc:score(c), m:metrics(c) };
+    });
+    arr.sort(function(a, b){
+      if(Math.abs(b.sc - a.sc) > 1e-9) return b.sc - a.sc;
+      return a.m.annual - b.m.annual;
+    });
+    return arr;
+  }
+  function colorOf(c){
+    var i = S.courses.indexOf(c);
+    return COLORS[(i < 0 ? 0 : i) % COLORS.length];
+  }
+  function bgOf(c){
+    var i = S.courses.indexOf(c);
+    return CBG[(i < 0 ? 0 : i) % CBG.length];
+  }
+
+  /* ---------- 渲染：权重 ---------- */
+  function renderWeights(){
+    var sum = wSum();
+    var h = "";
+    DIMS.forEach(function(d){
+      var v = Number(S.weights[d.k]) || 0;
+      h += '<div class="witem"><div class="wl"><span>' + d.label + '</span><i id="wpct-' + d.k + '">' + Math.round(v / sum * 100) + '%</i></div>';
+      h += '<input type="range" min="0" max="50" step="5" value="' + v + '" data-w="' + d.k + '"></div>';
+    });
+    h += '<div class="budbox"><label for="inpBudget">年度预算 ¥</label><input id="inpBudget" type="number" min="0" max="500000" step="500" value="' + S.budget + '"><span class="unit">/ 年</span></div>';
+    $("wGrid").innerHTML = h;
+    updateWPill();
+  }
+  function updateWPill(){
+    var sum = wSum();
+    var pct = {};
+    DIMS.forEach(function(d){ pct[d.k] = Math.round((Number(S.weights[d.k]) || 0) / sum * 100) + "%"; });
+    DIMS.forEach(function(d){ var el = $("wpct-" + d.k); if(el) el.textContent = pct[d.k]; });
+    $("wPill").textContent = "权重：喜欢 " + pct.like + " · 老师 " + pct.teacher + " · 性价比 " + pct.value + " · 交通 " + pct.traffic + " · 体系 " + pct.system + " ｜ 预算 ¥" + fmt(S.budget);
+  }
+
+  /* ---------- 渲染：试课卡片 ---------- */
+  function renderCards(){
+    var rk = ranked();
+    var rankOf = {};
+    rk.forEach(function(r, idx){ rankOf[r.c.id] = { rank: idx + 1, sc: r.sc, m: r.m }; });
+    var h = "";
+    if(S.courses.length === 0){
+      h += '<div class="emptybox">还没有试课记录：点下面的「＋ 新增一门试课」，把试听过的机构一家家记进来，马上开始对比。</div>';
+    }
+    S.courses.forEach(function(c){
+      var info = rankOf[c.id];
+      var col = colorOf(c), bg = bgOf(c);
+      h += '<div class="tcard" style="--c:' + col + ';--cbg:' + bg + '">';
+      if(info.rank === 1 && S.courses.length > 1) h += '<span class="tc-rank">🥇 综合第一</span>';
+      h += '<div class="tc-top"><span class="tc-ico">' + esc(c.icon) + '</span>';
+      h += '<div class="tc-name"><b>' + esc(c.name) + '</b><span>' + esc(c.org || "未填机构") + '</span></div>';
+      h += '<span class="tc-score">' + info.sc.toFixed(2) + '<small>综合分</small></span></div>';
+
+      h += '<div class="tc-dims">';
+      DIMS.forEach(function(d){
+        var v = c.scores[d.k], dots = "";
+        for(var i = 1; i <= 5; i++){ dots += '<i' + (i <= v ? ' class="f"' : '') + '></i>'; }
+        h += '<div class="dimrow"><span class="dl">' + d.label.slice(0, 2) + '</span><span class="dots">' + dots + '</span><span class="dv">' + v + '/5</span></div>';
+      });
+      h += '</div>';
+
+      h += '<div class="tc-meta">';
+      h += '<span>年费 <b>¥' + fmt(info.m.annual) + '</b></span>';
+      h += '<span>每周 <b>' + info.m.weekH.toFixed(1) + 'h</b>（含路程）</span>';
+      h += '<span>单次 <b>¥' + fmt(c.price) + '</b> · ' + c.times + ' 次/周 · ' + c.dur + ' 分钟</span>';
+      h += '<span>单程 <b>' + c.walk + ' 分钟</b></span>';
+      h += '</div>';
+
+      h += '<div class="tc-act"><button class="mini" data-edit="' + esc(c.id) + '">✏️ 编辑</button><button class="mini del" data-del="' + esc(c.id) + '">删除</button></div>';
+      h += '</div>';
+    });
+    h += '<button class="addcard" id="btnAdd">＋ 新增一门试课</button>';
+    $("tGrid").innerHTML = h;
+
+    var favTop = rk.length ? rk[0] : null;
+    $("cPill").textContent = "已试 " + S.courses.length + " 门" + (favTop ? " · 暂列第一：" + favTop.c.icon + " " + favTop.c.name + " " + favTop.sc.toFixed(2) + " 分" : "");
+
+    $("btnAdd").onclick = function(){ openForm(null); };
+  }
+  function onGridClick(e){
+      var t = e.target;
+      var ed = t && t.closest ? t.closest("[data-edit]") : null;
+      if(ed){
+        var id = ed.getAttribute("data-edit");
+        var c = S.courses.filter(function(x){ return x.id === id; })[0];
+        if(c) openForm(c);
+        return;
+      }
+      var dl = t && t.closest ? t.closest("[data-del]") : null;
+      if(dl){
+        var did = dl.getAttribute("data-del");
+        var target = S.courses.filter(function(x){ return x.id === did; })[0];
+        S.courses = S.courses.filter(function(x){ return x.id !== did; });
+        save();
+        renderAll();
+        if(target) toast("已删除「" + target.name + "」的试课记录，对比结果已重算");
+      }
+  }
+
+  /* ---------- 渲染：决策建议 ---------- */
+  function renderDecision(){
+    var rk = ranked();
+    if(rk.length === 0){
+      $("dPill").textContent = "暂无数据";
+      $("decisionBody").innerHTML = '<div class="emptybox">先添加至少一门试课，这里会自动给出推荐。</div>';
+      return;
+    }
+    var best = rk[0];
+    var budget = S.budget;
+    var inBudget = rk.filter(function(r){ return r.m.annual <= budget; });
+    var overBudget = rk.filter(function(r){ return r.m.annual > budget; });
+    var pick = null, pickNote = "";
+    if(best.m.annual <= budget){
+      pick = best;
+    }else if(inBudget.length){
+      pick = inBudget[0];
+      pickNote = "（总分最高的 " + best.c.name + " 超预算 ¥" + fmt(best.m.annual - budget) + "，先看预算内的）";
+    }
+    var cheapest = rk.slice().sort(function(a, b){ return a.m.hourly - b.m.hourly; })[0];
+    var fastest = rk.slice().sort(function(a, b){ return a.m.weekMin - b.m.weekMin; })[0];
+    var mostLiked = rk.slice().sort(function(a, b){ return (b.c.scores.like - a.c.scores.like) || (b.sc - a.sc); })[0];
+    var lowLike = rk.filter(function(r){ return r.c.scores.like <= 2; });
+
+    var h = "";
+    if(pick){
+      h += '<div class="hero-pick"><div class="hp-ico">' + esc(pick.c.icon) + '</div>';
+      h += '<div class="hp-tx"><small>★ 首选推荐</small><b>' + esc(pick.c.name) + ' · ' + esc(pick.c.org || "") + '</b>';
+      h += '<span>年费 ¥' + fmt(pick.m.annual) + ' · 每周 ' + pick.m.weekH.toFixed(1) + ' 小时（含往返）· 预算剩 ¥' + fmt(budget - pick.m.annual) + '</span></div>';
+      h += '<div class="hp-sc">' + pick.sc.toFixed(2) + '<small>综合分</small></div></div>';
+    }else{
+      h += '<div class="hero-pick"><div class="hp-ico">💸</div><div class="hp-tx"><small>预算提醒</small><b>所有课程都超出年度预算</b><span>把预算调到至少 ¥' + fmt(rk[rk.length - 1].m.annual) + '，或者减少每周次数再算</span></div><div class="hp-sc">!</div></div>';
+    }
+
+    h += '<div class="dlist">';
+    var runner = inBudget.filter(function(r){ return !pick || r.c.id !== pick.c.id; })[0];
+    if(pick && runner){
+      var sumTwo = pick.m.annual + runner.m.annual;
+      if(sumTwo <= budget){
+        h += '<div class="drow"><i>➕</i><span>预算内还能再加一门：<b>' + esc(runner.c.name) + '</b>（' + runner.sc.toFixed(2) + ' 分，年费 ¥' + fmt(runner.m.annual) + '），两门合计 ¥' + fmt(sumTwo) + ' <span class="ok">不超预算</span></span></div>';
+      }else{
+        h += '<div class="drow"><i>➕</i><span>预算内次选：<b>' + esc(runner.c.name) + '</b>（' + runner.sc.toFixed(2) + ' 分，¥' + fmt(runner.m.annual) + '/年）；两门一起报合计 ¥' + fmt(sumTwo) + '，超预算 <span class="warn">¥' + fmt(sumTwo - budget) + '</span></span></div>';
+      }
+    }
+    if(pickNote) h += '<div class="drow"><i>💸</i><span>' + esc(pickNote) + '</span></div>';
+    h += '<div class="drow"><i>💰</i><span>性价比之选（净课时折算最低）：<b>' + esc(cheapest.c.name) + '</b> ¥' + fmt(cheapest.m.hourly) + '/小时，年费 ¥' + fmt(cheapest.m.annual) + '</span></div>';
+    h += '<div class="drow"><i>⏱</i><span>最省时间：<b>' + esc(fastest.c.name) + '</b> 每周 ' + fastest.m.weekH.toFixed(1) + ' 小时（含往返），家长一年接送约 ' + Math.round(fastest.m.parentYearH) + ' 小时</span></div>';
+    h += '<div class="drow"><i>❤️</i><span>孩子最喜欢：<b>' + esc(mostLiked.c.name) + '</b>（喜欢 ' + mostLiked.c.scores.like + ' 分）' + (mostLiked.c.id !== (pick && pick.c.id) ? '，总分 ' + mostLiked.sc.toFixed(2) + ' 分' : '，和综合推荐一致 👍') + '</span></div>';
+    if(overBudget.length){
+      h += '<div class="drow"><i>⚠️</i><span>超预算：' + overBudget.map(function(r){ return '<b>' + esc(r.c.name) + '</b> 超 <span class="warn">¥' + fmt(r.m.annual - budget) + '</span>'; }).join("、") + '</span></div>';
+    }else{
+      h += '<div class="drow"><i>✅</i><span>所有课程都在 ¥' + fmt(budget) + ' 年度预算内</span></div>';
+    }
+    if(lowLike.length){
+      h += '<div class="drow"><i>🚩</i><span>孩子喜欢分只有 2 分及以下：' + lowLike.map(function(r){ return esc(r.c.name); }).join("、") + ' —— 再划算也建议先缓缓，孩子不愿意去很难坚持</span></div>';
+    }
+    h += '</div>';
+
+    // 结论句
+    var vt = "";
+    if(pick){
+      vt += "如果只能报一门，报 <b>" + esc(pick.c.name) + "</b>：综合 " + pick.sc.toFixed(2) + " 分";
+      vt += pick.m.annual <= budget ? ("，年费 ¥" + fmt(pick.m.annual) + " 在预算内，全年还剩 ¥" + fmt(budget - pick.m.annual) + "。") : "。";
+      var overNear = overBudget.slice().sort(function(x, y){ return y.sc - x.sc; })[0];
+      if(pick.c.id !== best.c.id && best.m.annual > budget){
+        vt += " 另外，总分最高的 " + esc(best.c.name) + "（" + best.sc.toFixed(2) + " 分）只差 ¥" + fmt(best.m.annual - budget) + "，预算能加一点的话它更值得。";
+      }else if(overNear && overNear.c.id !== pick.c.id && (overNear.m.annual - budget) <= budget * 0.15){
+        var need = overNear.m.annual - budget;
+        if(overNear.sc > pick.sc + 1e-9){
+          vt += " 想冲刺一下总分更高的 " + esc(overNear.c.name) + "（" + overNear.sc.toFixed(2) + " 分），预算再加 ¥" + fmt(need) + " 就能报。";
+        }else{
+          vt += " 预算再加 ¥" + fmt(need) + " 可以多一个备选：" + esc(overNear.c.name) + "（" + overNear.sc.toFixed(2) + " 分，每周 " + overNear.m.weekH.toFixed(1) + " 小时）。";
+        }
+      }
+      if(rk.length > 1 && Math.abs(rk[0].sc - rk[1].sc) < 0.12){
+        vt += " 注意前两名只差 " + Math.abs(rk[0].sc - rk[1].sc).toFixed(2) + " 分，差距很小，建议带孩子再试一节，看哪门更坐得住。";
+      }
+    }else{
+      vt += "当前预算 ¥" + fmt(budget) + " 报不了任何一门：最便宜的 " + esc(rk[rk.length - 1].c.name) + " 也要 ¥" + fmt(rk[rk.length - 1].m.annual) + "/年。建议降低每周次数，或换一家单次价更低的机构，也可以先把预算提上来。";
+    }
+    h += '<div class="verdict">' + vt + '</div>';
+
+    $("dPill").textContent = "首选：" + (pick ? pick.c.icon + " " + pick.c.name : "暂无") + " · 预算 ¥" + fmt(budget);
+    $("decisionBody").innerHTML = h;
+  }
+
+  /* ---------- 渲染：雷达图 ---------- */
+  function renderRadar(){
+    var svg = $("radar");
+    var cx = 135, cy = 138, R = 96;
+    var n = DIMS.length;
+    function pt(i, val, r){
+      var ang = -Math.PI / 2 + i * 2 * Math.PI / n;
+      return [cx + Math.cos(ang) * r * val, cy + Math.sin(ang) * r * val];
+    }
+    var h = "";
+    // 同心网格
+    for(var ring = 1; ring <= 5; ring++){
+      var pts = [];
+      for(var i = 0; i < n; i++){
+        var p = pt(i, ring / 5, R);
+        pts.push(p[0].toFixed(1) + "," + p[1].toFixed(1));
+      }
+      h += '<polygon points="' + pts.join(" ") + '" fill="' + (ring === 5 ? "#FFFDF4" : "none") + '" stroke="#E9D9A0" stroke-width="1.5"' + (ring === 5 ? "" : ' stroke-dasharray="4 4"') + '/>';
+    }
+    // 轴
+    for(var a = 0; a < n; a++){
+      var pe = pt(a, 1, R);
+      h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + pe[0].toFixed(1) + '" y2="' + pe[1].toFixed(1) + '" stroke="#E3D5A6" stroke-width="1.5"/>';
+      var pl = pt(a, 1, R + 22);
+      var anchor = "middle";
+      if(pl[0] > cx + 8) anchor = "start";
+      else if(pl[0] < cx - 8) anchor = "end";
+      h += '<text x="' + pl[0].toFixed(1) + '" y="' + (pl[1] + 4).toFixed(1) + '" text-anchor="' + anchor + '" font-size="12" font-weight="900" fill="#6B5B2E">' + DIMS[a].label + '</text>';
+    }
+    // 各课程多边形
+    var legend = "";
+    S.courses.slice(0, 8).forEach(function(c, idx){
+      var col = COLORS[idx % COLORS.length];
+      var pts = [];
+      for(var i = 0; i < n; i++){
+        var v = c.scores[DIMS[i].k] / 5;
+        var p = pt(i, v, R);
+        pts.push(p[0].toFixed(1) + "," + p[1].toFixed(1));
+      }
+      h += '<polygon points="' + pts.join(" ") + '" fill="' + col + '" fill-opacity="0.16" stroke="' + col + '" stroke-width="2.6" stroke-linejoin="round"/>';
+      for(var j = 0; j < n; j++){
+        var vv = c.scores[DIMS[j].k] / 5;
+        var pd = pt(j, vv, R);
+        h += '<circle cx="' + pd[0].toFixed(1) + '" cy="' + pd[1].toFixed(1) + '" r="3" fill="' + col + '" stroke="#fff" stroke-width="1.2"/>';
+      }
+      legend += '<div class="rleg"><i style="background:' + col + '"></i><span>' + esc(c.icon) + ' ' + esc(c.name) + '</span><b>' + score(c).toFixed(2) + '</b></div>';
+    });
+    if(S.courses.length === 0){
+      legend = '<div class="rleg">还没有课程数据</div>';
+    }
+    svg.innerHTML = h;
+    $("rLegend").innerHTML = legend;
+  }
+
+  /* ---------- 渲染：年费与时间成本 ---------- */
+  function renderCost(){
+    var rk = S.courses.map(function(c){ return { c:c, m:metrics(c), sc:score(c) }; });
+    if(rk.length === 0){
+      $("costRows").innerHTML = '<div class="emptybox">还没有课程数据</div>';
+      $("costSub").innerHTML = "";
+      $("tPill").textContent = "—";
+      return;
+    }
+    var maxAnnual = 0, maxWeek = 0;
+    rk.forEach(function(r){
+      if(r.m.annual > maxAnnual) maxAnnual = r.m.annual;
+      if(r.m.weekMin > maxWeek) maxWeek = r.m.weekMin;
+    });
+    var h = "";
+    rk.forEach(function(r){
+      var col = colorOf(r.c);
+      var wA = maxAnnual > 0 ? (r.m.annual / maxAnnual * 100) : 0;
+      var wW = maxWeek > 0 ? (r.m.weekMin / maxWeek * 100) : 0;
+      h += '<div class="cmp">';
+      h += '<div class="cn">' + esc(r.c.icon) + ' ' + esc(r.c.name) + '<small>' + r.sc.toFixed(2) + ' 分</small></div>';
+      h += '<div class="bar"><i style="width:' + wA.toFixed(1) + '%;background:' + col + '"></i><em>¥' + fmt(r.m.annual) + '</em></div>';
+      h += '<div class="bar"><i style="width:' + wW.toFixed(1) + '%;background:' + col + ';opacity:.55"></i><em>' + r.m.weekH.toFixed(1) + ' h</em></div>';
+      h += '<div class="cv">¥' + fmt(r.m.hourly) + '<br>/时</div>';
+      h += '</div>';
+    });
+    $("costRows").innerHTML = h;
+
+    var totalAnnual = 0, totalChildH = 0, totalParentH = 0;
+    rk.forEach(function(r){ totalAnnual += r.m.annual; totalChildH += r.m.childYearH; totalParentH += r.m.parentYearH; });
+    $("costSub").innerHTML =
+      '<span>全部报齐：年费合计 <b>¥' + fmt(totalAnnual) + '</b></span>' +
+      '<span>孩子全年占用 <b>' + Math.round(totalChildH) + ' 小时</b>（含路上）</span>' +
+      '<span>家长全年接送 <b>' + Math.round(totalParentH) + ' 小时</b></span>' +
+      '<span>“折算 ¥/时” = 年费 ÷ 净上课小时（不含路上）</span>';
+    $("tPill").textContent = S.courses.length + " 门合计 ¥" + fmt(totalAnnual) + "/年 · 家长接送 " + Math.round(totalParentH) + " 小时";
+  }
+
+  /* ---------- 表单 ---------- */
+  var FS = [ ["fsLike","vLike"], ["fsTeacher","vTeacher"], ["fsValue","vValue"], ["fsTraffic","vTraffic"], ["fsSystem","vSystem"] ];
+  function bindFormSliders(){
+    FS.forEach(function(pair){
+      $(pair[0]).addEventListener("input", function(){ $(pair[1]).textContent = this.value; });
+    });
+  }
+  function openForm(c){
+    editingId = c ? c.id : null;
+    $("formTitle").textContent = c ? ("编辑：" + c.name + "（" + (c.org || "未填机构") + "）") : "新增一门试课";
+    $("fName").value = c ? c.name : "";
+    $("fOrg").value = c ? c.org : "";
+    $("fIcon").value = c ? c.icon : "🎨";
+    if($("fIcon").value !== (c ? c.icon : "🎨")){
+      // 若图标不在下拉里，补一个临时选项
+      var sel = $("fIcon");
+      var found = false;
+      for(var i = 0; i < sel.options.length; i++){ if(sel.options[i].value === c.icon) found = true; }
+      if(!found && c){ var op = document.createElement("option"); op.value = c.icon; op.textContent = c.icon + " 自定义"; sel.appendChild(op); sel.value = c.icon; }
+    }
+    $("fPrice").value = c ? c.price : 150;
+    $("fTimes").value = c ? c.times : 2;
+    $("fDur").value = c ? c.dur : 60;
+    $("fWalk").value = c ? c.walk : 10;
+    var sc = c ? c.scores : { like:4, teacher:4, value:4, traffic:4, system:4 };
+    $("fsLike").value = sc.like;   $("vLike").textContent = sc.like;
+    $("fsTeacher").value = sc.teacher; $("vTeacher").textContent = sc.teacher;
+    $("fsValue").value = sc.value;  $("vValue").textContent = sc.value;
+    $("fsTraffic").value = sc.traffic; $("vTraffic").textContent = sc.traffic;
+    $("fsSystem").value = sc.system; $("vSystem").textContent = sc.system;
+    $("formBox").className = "card formbox open";
+    $("formBox").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+  function closeForm(){
+    editingId = null;
+    $("formBox").className = "card formbox";
+  }
+  function saveForm(){
+    var name = ($("fName").value || "").trim();
+    if(!name){ toast("先给这门课起个名字，例如：游泳、编程"); $("fName").focus(); return; }
+    var c = sanitizeCourse({
+      id: editingId || ("c" + Date.now() + Math.floor(Math.random() * 1000)),
+      name: name, org: ($("fOrg").value || "").trim(), icon: $("fIcon").value,
+      price: $("fPrice").value, times: $("fTimes").value, dur: $("fDur").value, walk: $("fWalk").value,
+      scores: { like:$("fsLike").value, teacher:$("fsTeacher").value, value:$("fsValue").value, traffic:$("fsTraffic").value, system:$("fsSystem").value }
+    });
+    if(editingId){
+      var hit = false;
+      S.courses = S.courses.map(function(x){ if(x.id === editingId){ hit = true; return c; } return x; });
+      save();
+      closeForm();
+      renderAll();
+      if(hit) toast("已更新「" + c.name + "」的试课数据，综合分与推荐已重算");
+    }else{
+      S.courses.push(c);
+      save();
+      closeForm();
+      renderAll();
+      toast("已加入「" + c.name + "」：年费 ¥" + fmt(metrics(c).annual) + "，综合 " + score(c).toFixed(2) + " 分");
+    }
+  }
+
+  /* ---------- 总渲染 ---------- */
+  function renderAll(){
+    renderWeights();
+    renderCards();
+    renderDecision();
+    renderRadar();
+    renderCost();
+  }
+
+  /* ---------- 示例 / 重置 ---------- */
+  function demo(){
+    S = { courses:clone(SAMPLE), weights:clone(WDEF), budget:15000 };
+    save();
+    closeForm();
+    renderAll();
+    toast("示例已填好：4 门试课（钢琴/游泳/编程/足球）· 权重 30/20/20/15/15 · 年度预算 ¥15,000");
+  }
+  function resetAll(){
+    S = { courses:clone(SAMPLE), weights:clone(WDEF), budget:15000 };
+    save();
+    closeForm();
+    renderAll();
+    toast("已恢复默认：4 门示例试课、默认权重与 ¥15,000 年度预算");
+  }
+
+  /* ---------- 事件 ---------- */
+  function bind(){
+    $("btnDemo").onclick = demo;
+    $("btnReset").onclick = resetAll;
+    $("btnSave").onclick = saveForm;
+    $("btnCancel").onclick = function(){ closeForm(); };
+
+    var wg = $("wGrid");
+    wg.addEventListener("input", function(e){
+      var t = e.target;
+      if(!t) return;
+      if(t.getAttribute && t.getAttribute("data-w")){
+        S.weights[t.getAttribute("data-w")] = clamp(t.value, 0, 50);
+        save();
+        updateWPill();
+        renderCards();
+        renderDecision();
+        renderRadar();
+        renderCost();
+        return;
+      }
+      if(t.id === "inpBudget"){
+        var v = Number(t.value);
+        if(!isFinite(v) || v < 0) return;
+        S.budget = clamp(v, 0, 500000);
+        save();
+        updateWPill();
+        renderDecision();
+      }
+    });
+    wg.addEventListener("change", function(e){
+      var t = e.target;
+      if(t && t.id === "inpBudget"){
+        S.budget = clamp(t.value, 0, 500000);
+        save();
+        renderDecision();
+        updateWPill();
+      }
+    });
+    $("tGrid").addEventListener("click", onGridClick);
+
+    bindFormSliders();
+  }
+
+  function init(){
+    load();
+    renderAll();
+    bind();
+  }
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  }else{
+    init();
+  }
+})();
+</script>
+</body>
+</html>
