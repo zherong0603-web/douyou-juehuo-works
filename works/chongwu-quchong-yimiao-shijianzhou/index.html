@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宠物疫苗驱虫时间轴 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f3e8; --card:#fffdf6; --ink:#22372f; --muted:#6b7f75; --soft:#95a59c;
+  --mint:#2f9d7e; --mint-d:#1d7a60; --mint-l:#e0f3ea; --mint-xl:#f2fbf7;
+  --gold:#e6a23c; --gold-d:#b97a1e; --gold-l:#fdf1dc;
+  --red:#d96c57; --red-l:#fbe7e1; --blue:#4a8fa8; --blue-l:#e2f1f6;
+  --line:#e7e1d2; --shadow:0 2px 10px rgba(60,80,60,.07);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+/* hero */
+.hero{background:linear-gradient(135deg,#1f8067 0%,#2f9d7e 52%,#63bfa2 100%);border-radius:20px;padding:24px 26px 22px;color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(31,128,103,.24)}
+.hero::after{content:"";position:absolute;right:-50px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,222,150,.26)}
+.hero::before{content:"";position:absolute;right:130px;bottom:-80px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.1)}
+.hero-tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:3px 12px;border-radius:99px;font-size:12px;letter-spacing:.5px}
+.hero h1{font-size:28px;font-weight:800;margin:10px 0 6px;letter-spacing:.5px;position:relative;z-index:1}
+.hero p{font-size:14px;opacity:.94;max-width:660px;position:relative;z-index:1}
+.hero-acts{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.btn-hero{border:none;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-demo{background:#ffe3a8;color:#7a4c08;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.btn-demo:hover{background:#ffd685}
+.btn-reset{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.42)}
+.btn-reset:hover{background:rgba(255,255,255,.28)}
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.kpi{background:var(--card);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow);border-top:3px solid var(--mint);min-width:0}
+.kpi.k-gold{border-top-color:var(--gold)}
+.kpi.k-red{border-top-color:var(--red)}
+.kpi.k-blue{border-top-color:var(--blue)}
+.kpi-l{font-size:12px;color:var(--muted)}
+.kpi-v{font-size:22px;font-weight:800;margin:2px 0 1px;color:var(--mint-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.k-gold .kpi-v{color:var(--gold-d)}
+.kpi.k-red .kpi-v{color:var(--red)}
+.kpi.k-blue .kpi-v{color:#2c6a80}
+.kpi-s{font-size:11.5px;color:var(--soft);line-height:1.45;word-break:break-all}
+.pbar{height:6px;background:var(--mint-l);border-radius:99px;margin-top:6px;overflow:hidden}
+.pbar-fill{height:100%;background:linear-gradient(90deg,#2f9d7e,#63bfa2);border-radius:99px;width:0%}
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;margin-top:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border-radius:15px;padding:16px 16px 15px;box-shadow:var(--shadow);min-width:0;border:1px solid #f1ecdd}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.card-t{font-size:16px;font-weight:800;color:var(--mint-d);display:flex;align-items:center;gap:7px}
+.card-t .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block}
+.card-sub{font-size:12px;color:var(--soft)}
+/* pet form */
+.pet-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font-size:12px;color:var(--muted);font-weight:600}
+.fld input,.fld select,.fld textarea{border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#fffef9;width:100%;outline:none}
+.fld input:focus,.fld select:focus{border-color:var(--mint);background:#fff}
+/* timeline */
+.tl-banner{background:var(--gold-l);color:#8a5a12;border-radius:10px;padding:9px 12px;font-size:12.5px;margin-bottom:11px}
+.tl{position:relative;padding-left:6px}
+.tl::before{content:"";position:absolute;left:16px;top:8px;bottom:12px;width:2px;background:linear-gradient(180deg,#cfe9dd,#e9e3d3);border-radius:2px}
+.tn{position:relative;display:flex;gap:8px;padding:0 0 11px 0}
+.tn:last-child{padding-bottom:0}
+.tn-dot{flex:0 0 22px;height:22px;border-radius:50%;background:var(--card);border:3px solid #c9d8d0;margin-left:0;margin-top:12px;z-index:1;position:relative}
+.tn.st-done .tn-dot{background:var(--mint);border-color:var(--mint)}
+.tn.st-over .tn-dot{background:var(--red);border-color:var(--red)}
+.tn.st-today .tn-dot{background:var(--gold);border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
+.tn.st-soon .tn-dot{background:#fff;border-color:var(--gold)}
+.tn-card{flex:1 1 auto;min-width:0;border:1px solid var(--line);border-radius:12px;padding:9px 11px 9px;background:#fffefb}
+.tn.st-done .tn-card{background:#f3fbf7;border-color:#c4e5d6}
+.tn.st-over .tn-card{background:#fff7f4;border-color:#f2c9bd}
+.tn.st-today .tn-card{background:#fffaf0;border-color:#f1d7a6}
+.tn.st-nodate .tn-card{background:#fbfaf5}
+.tn-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tn-type{font-size:11px;font-weight:800;border-radius:5px;padding:1px 7px;flex:0 0 auto}
+.ty-vac{background:var(--mint-l);color:var(--mint-d)}
+.ty-dew{background:var(--gold-l);color:var(--gold-d)}
+.ty-chk{background:var(--blue-l);color:#2c6a80}
+.tn-name{font-weight:800;font-size:14px}
+.tn-wk{font-size:11.5px;color:var(--soft);margin-left:auto;white-space:nowrap}
+.tn-note{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.tn-bot{display:flex;align-items:center;gap:7px;margin-top:7px;flex-wrap:wrap}
+.tn-date{font-size:12px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.bd{font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.bd-done{background:var(--mint);color:#fff}
+.bd-over{background:var(--red-l);color:var(--red)}
+.bd-today{background:var(--gold);color:#fff}
+.bd-soon{background:var(--gold-l);color:var(--gold-d)}
+.bd-todo{background:#eef1ee;color:var(--muted)}
+.bd-nodate{background:#f0ede2;color:var(--soft)}
+.chk-btn{margin-left:auto;border:1px solid var(--mint);background:#fff;color:var(--mint-d);border-radius:8px;padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.chk-btn:hover{background:var(--mint-xl)}
+.chk-btn.on{background:var(--mint);color:#fff;border-color:var(--mint)}
+/* weight card */
+.wd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wd-box{background:var(--mint-xl);border-radius:11px;padding:10px 12px;min-width:0;border:1px solid #d9ece3}
+.wd-box.gold{background:#fffaf0;border-color:#f1e0bf}
+.wd-l{font-size:11.5px;color:var(--muted);font-weight:600}
+.wd-v{font-size:19px;font-weight:800;color:var(--mint-d);margin:1px 0}
+.wd-box.gold .wd-v{color:var(--gold-d)}
+.wd-s{font-size:11.5px;color:var(--soft);line-height:1.45}
+.w-cls{margin-top:8px;font-size:12.5px;color:var(--ink);font-weight:600}
+.gate-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gate{font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 10px}
+.g-ok{background:var(--mint-l);color:var(--mint-d)}
+.g-no{background:var(--red-l);color:var(--red)}
+.g-wait{background:#f0ede2;color:var(--muted);border-radius:9px;padding:7px 10px;font-weight:600;width:100%}
+.disc{margin-top:10px;font-size:11.5px;color:var(--soft);background:#faf7ee;border-radius:9px;padding:8px 10px;line-height:1.55}
+/* export */
+.exp-area{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;font-size:12px;line-height:1.68;color:#3a4a42;background:#faf8f1;resize:vertical;min-height:220px;white-space:pre;overflow:auto}
+.exp-acts{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.btn-act{border:1px solid var(--mint);background:#fff;color:var(--mint-d);border-radius:9px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-act:hover{background:var(--mint-xl)}
+.btn-act.primary{background:var(--mint);color:#fff}
+.btn-act.primary:hover{background:var(--mint-d)}
+/* tips */
+.tips-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tip{background:#fbf9f1;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.6;border-left:3px solid var(--mint);min-width:0}
+.tip b{color:var(--mint-d)}
+.tip.warn{border-left-color:var(--gold)}
+.tip.warn b{color:var(--gold-d)}
+.foot-note{margin-top:14px;text-align:center;color:var(--soft);font-size:12px;line-height:1.8}
+.foot-note strong{color:var(--mint-d)}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:rgba(34,55,47,.95);color:#fff;padding:10px 20px;border-radius:99px;font-size:13.5px;opacity:0;pointer-events:none;transition:none;z-index:99;max-width:86vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:960px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .pet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tips-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .hero h1{font-size:22px}
+  .wd-grid{grid-template-columns:minmax(0,1fr)}
+  .tn-wk{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="hero-tag">豆包工作 · 养宠新手工具</span>
+    <h1>宠物疫苗驱虫时间轴</h1>
+    <p>小猫小狗几月打疫苗、几月驱虫，一张时间轴排到一岁。填上生日和体重，自动排出每个节点的日期与倒计时，做完一项打个卡；附体重用药参考和幼宠月龄门槛核对。</p>
+    <div class="hero-acts">
+      <button type="button" class="btn-hero btn-demo" id="btnDemo" onclick="fillDemo()">🎬 填充示例数据</button>
+      <button type="button" class="btn-hero btn-reset" id="btnReset" onclick="resetAll()">清空重来</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi k-gold">
+      <div class="kpi-l">下一项提醒</div>
+      <div class="kpi-v" id="kvNext">—</div>
+      <div class="kpi-s" id="ksNext">填好生日后自动排出时间轴</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-l">完成打卡</div>
+      <div class="kpi-v" id="kvDone">0/11</div>
+      <div class="kpi-s" id="ksDone">已打卡 0%</div>
+      <div class="pbar"><div class="pbar-fill" id="progFill"></div></div>
+    </div>
+    <div class="kpi k-red">
+      <div class="kpi-l">已逾期</div>
+      <div class="kpi-v" id="kvOver">0 项</div>
+      <div class="kpi-s" id="ksOver">没有逾期项，节奏很稳</div>
+    </div>
+    <div class="kpi k-blue">
+      <div class="kpi-l">当前月龄</div>
+      <div class="kpi-v" id="kvAge">—</div>
+      <div class="kpi-s" id="ksAge">填好生日后自动算月龄</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-h">
+      <div class="card-t"><span class="dot"></span>毛孩子档案</div>
+      <div class="card-sub">数据只保存在本机浏览器，换设备不会同步</div>
+    </div>
+    <div class="pet-grid">
+      <div class="fld"><label for="pName">宠物名字</label><input id="pName" type="text" placeholder="例：年糕" oninput="petEdit('name',this.value)"></div>
+      <div class="fld"><label for="pType">宠物类型</label><select id="pType" onchange="petEdit('type',this.value)"><option value="dog">狗狗</option><option value="cat">猫咪</option></select></div>
+      <div class="fld"><label for="pBirth">生日（或到家日）</label><input id="pBirth" type="date" oninput="petEdit('birth',this.value)"></div>
+      <div class="fld"><label for="pWeight">当前体重（kg）</label><input id="pWeight" type="number" min="0" step="0.1" placeholder="例：4.2" oninput="petEdit('weight',this.value)"></div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="col">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>免疫驱虫时间轴（出生 → 1 岁）</div>
+          <div class="card-sub" id="tlSub">按计划日期排序 · 距离今天 ≤ 14 天会提醒</div>
+        </div>
+        <div id="timeline"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>新手养宠小提醒</div>
+          <div class="card-sub">接种和驱虫前后最容易踩的坑</div>
+        </div>
+        <div class="tips-grid">
+          <div class="tip"><b>① 疫苗前先确认状态</b><br>精神食欲正常、无腹泻感冒再接种；到家不足 7 天的宠物先适应环境再打。</div>
+          <div class="tip"><b>② 打完观察 30 分钟</b><br>少数宠物会过敏（脸肿、呕吐、呼吸急促），留院观察半小时再走。</div>
+          <div class="tip"><b>③ 疫苗后 7 天别洗澡</b><br>不洗澡、不换粮、不长途出行，抵抗力这段时间偏弱。</div>
+          <div class="tip warn"><b>④ 驱虫和疫苗错开</b><br>体内驱虫与疫苗建议间隔 3–7 天，别同一天一起做。</div>
+          <div class="tip warn"><b>⑤ 幼宠少出门</b><br>未完成全部疫苗前不出门遛、不接触陌生宠物，避免感染细小/猫瘟。</div>
+          <div class="tip"><b>⑥ 留好免疫本</b><br>疫苗贴纸、免疫证、驱虫记录拍照存档，寄养、办证、出行都用得上。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>体重用药参考</div>
+          <div class="card-sub">先核对月龄门槛，再按体重看档位</div>
+        </div>
+        <div class="wd-grid">
+          <div class="wd-box">
+            <div class="wd-l">体内驱虫 · 参考用量</div>
+            <div class="wd-v" id="wDose">—</div>
+            <div class="wd-s">按常见规格「每 10kg 1 片」折算</div>
+          </div>
+          <div class="wd-box gold">
+            <div class="wd-l">体外滴剂 · 规格档位</div>
+            <div class="wd-v" id="wDrop">—</div>
+            <div class="wd-s">按常见毫升档位对应体重选择</div>
+          </div>
+        </div>
+        <div class="w-cls" id="wClass">填写体重后生成</div>
+        <div class="gate-wrap" id="wGate"></div>
+        <div class="disc">⚠️ 以上为按体重估算的<b>参考档位</b>：不同品牌驱虫药的有效成分、浓度、片剂规格差异很大，幼宠剂量尤其敏感，请务必以药盒说明书和兽医指导为准；怀孕、生病、刚接种完的宠物先咨询医生。</div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>计划导出</div>
+          <div class="card-sub">发给家人/室友，一起照着打卡</div>
+        </div>
+        <textarea id="exportText" class="exp-area" readonly></textarea>
+        <div class="exp-acts">
+          <button type="button" class="btn-act primary" id="btnCopy" onclick="copyExport()">📋 复制计划</button>
+          <button type="button" class="btn-act" id="btnDownload" onclick="downloadExport()">⬇ 下载 TXT</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="dot"></span>这些情况先别打疫苗</div>
+          <div class="card-sub">安全第一，宁可晚几天</div>
+        </div>
+        <div class="tips-grid" style="grid-template-columns:minmax(0,1fr)">
+          <div class="tip warn"><b>发烧、呕吐、腹泻</b><br>身体不适时接种，免疫效果差还可能加重病情，先调理好再打。</div>
+          <div class="tip warn"><b>刚到新家 / 刚长途运输</b><br>应激期免疫力低，建议适应 7 天左右、状态稳定后再接种。</div>
+          <div class="tip warn"><b>刚做完驱虫或有皮肤病</b><br>寄生虫感染会影响免疫应答，先驱虫治疗，间隔 3–7 天再打疫苗。</div>
+          <div class="tip warn"><b>未满月龄或超期太久</b><br>不满 6 周龄（猫 8 周龄）先别打；超过计划日期太久，补齐前先咨询兽医怎么补种。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-note">
+    <strong>宠物疫苗驱虫时间轴</strong> · 参考常见幼宠免疫与驱虫程序整理，具体以兽医诊断和药品说明书为准<br>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const LS_KEY = 'w116_chongwu_quchong_yimiao_shijianzhou_v1';
+
+const PLANS = {
+  dog: [
+    { id:'dd1', w:2,  type:'驱虫', name:'首次体内驱虫', note:'幼犬满 2 周龄即可首次驱虫，剂量按体重算' },
+    { id:'dv1', w:6,  type:'疫苗', name:'第一针联苗', note:'6–8 周龄打二联或四联，选状态好的日子' },
+    { id:'dd2', w:8,  type:'驱虫', name:'体内驱虫 + 首次体外驱虫', note:'满 8 周龄可用体外滴剂，滴在颈后舔不到的位置' },
+    { id:'dv2', w:9,  type:'疫苗', name:'第二针联苗', note:'与首针间隔 2–4 周，打四联/五联' },
+    { id:'dv3', w:12, type:'疫苗', name:'第三针联苗', note:'五联/六联，完成后基础免疫基本成立' },
+    { id:'dv4', w:14, type:'疫苗', name:'狂犬疫苗', note:'满 3 月龄接种，同时办免疫证/犬证' },
+    { id:'dd3', w:16, type:'驱虫', name:'体内外驱虫', note:'此后体外每月 1 次，体内每 1–3 个月 1 次' },
+    { id:'ph1', w:20, type:'体检', name:'生长发育体检', note:'查换牙、体重曲线、皮肤与关节' },
+    { id:'dd4', w:26, type:'驱虫', name:'体内驱虫', note:'成犬期每 3 个月 1 次体内驱虫' },
+    { id:'dd5', w:36, type:'驱虫', name:'体内外驱虫', note:'体外每月 1 次，别偷懒' },
+    { id:'dv5', w:52, type:'疫苗', name:'年度加强疫苗 + 狂犬', note:'成年后每年 1 针联苗 + 1 针狂犬' }
+  ],
+  cat: [
+    { id:'dd1', w:2,  type:'驱虫', name:'首次体内驱虫', note:'满 2 周龄可首次驱虫，奶猫剂量务必按体重' },
+    { id:'dv1', w:8,  type:'疫苗', name:'第一针猫三联', note:'8–9 周龄接种，打前确保无感冒、腹泻' },
+    { id:'dd2', w:10, type:'驱虫', name:'体内外驱虫', note:'满 8 周龄可用体外滴剂，认准猫用配方' },
+    { id:'dv2', w:11, type:'疫苗', name:'第二针猫三联', note:'与首针间隔 3–4 周' },
+    { id:'dv3', w:14, type:'疫苗', name:'第三针猫三联 + 狂犬', note:'满 3 月龄可同时接种狂犬疫苗' },
+    { id:'dd3', w:16, type:'驱虫', name:'体内外驱虫', note:'此后体外每月 1 次，体内每 1–3 个月 1 次' },
+    { id:'ph1', w:20, type:'体检', name:'生长发育体检', note:'查口腔、体重、心脏听诊' },
+    { id:'dd4', w:26, type:'驱虫', name:'体内驱虫', note:'成猫每 3 个月 1 次体内驱虫' },
+    { id:'dd5', w:36, type:'驱虫', name:'体内外驱虫', note:'散养/多猫家庭建议体外每月 1 次' },
+    { id:'dv5', w:52, type:'疫苗', name:'年度加强：猫三联 + 狂犬', note:'每年加强 1 针猫三联，狂犬按当地规定' }
+  ]
+};
+
+const TYPE_KEY = { '疫苗':'vac', '驱虫':'dew', '体检':'chk' };
+
+const GATES = {
+  dog: [
+    { label:'首次体内驱虫（满 2 周龄）', w:2 },
+    { label:'首针联苗（满 6 周龄）', w:6 },
+    { label:'首次体外驱虫（满 8 周龄）', w:8 },
+    { label:'狂犬疫苗（满 12 周龄）', w:12 }
+  ],
+  cat: [
+    { label:'首次体内驱虫（满 2 周龄）', w:2 },
+    { label:'首针猫三联（满 8 周龄）', w:8 },
+    { label:'首次体外驱虫（满 8 周龄）', w:8 },
+    { label:'狂犬疫苗（满 12 周龄）', w:12 }
+  ]
+};
+
+function defState(){
+  return { info:{ name:'', type:'dog', birth:'', weight:'' }, done:{} };
+}
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw){
+      const s = JSON.parse(raw);
+      const d = defState();
+      d.info = Object.assign(d.info, s.info || {});
+      if (d.info.type !== 'dog' && d.info.type !== 'cat') d.info.type = 'dog';
+      d.done = s.done || {};
+      return d;
+    }
+  } catch(e){}
+  return defState();
+}
+
+let state = loadState();
+
+function save(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
+}
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2500);
+}
+
+/* ---------- date helpers ---------- */
+function today0(){
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+function parseYMD(s){
+  if (!s) return null;
+  const p = String(s).split('-');
+  if (p.length !== 3) return null;
+  const d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  return isNaN(d.getTime()) ? null : d;
+}
+function fmtYMD(d){
+  const m = ('0' + (d.getMonth() + 1)).slice(-2);
+  const dd = ('0' + d.getDate()).slice(-2);
+  return d.getFullYear() + '-' + m + '-' + dd;
+}
+function addDays(d, n){
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() + n);
+  return x;
+}
+function diffDays(a, b){
+  return Math.round((b.getTime() - a.getTime()) / 86400000);
+}
+
+/* ---------- model ---------- */
+function compute(){
+  const born = parseYMD(state.info.birth);
+  const type = state.info.type === 'cat' ? 'cat' : 'dog';
+  const plan = PLANS[type];
+  const today = today0();
+  const nodes = plan.map(function(n){
+    const date = born ? addDays(born, n.w * 7) : null;
+    return { id:n.id, w:n.w, type:n.type, name:n.name, note:n.note, date:date, dateStr: date ? fmtYMD(date) : '' };
+  });
+  let ageDays = null, weeks = null, months = null;
+  if (born){
+    ageDays = diffDays(born, today);
+    weeks = ageDays / 7;
+    months = ageDays / 30.44;
+  }
+  return { born:born, type:type, nodes:nodes, today:today, ageDays:ageDays, weeks:weeks, months:months };
+}
+
+function nodeById(id){
+  const m = compute();
+  for (let i = 0; i < m.nodes.length; i++){ if (m.nodes[i].id === id) return m.nodes[i]; }
+  return null;
+}
+
+function stateOf(n){
+  const done = state.done || {};
+  if (done[n.id]) return { k:'done' };
+  if (!n.date) return { k:'nodate' };
+  const d = diffDays(today0(), n.date);
+  if (d < 0) return { k:'over', days:-d };
+  if (d === 0) return { k:'today', days:0 };
+  if (d <= 14) return { k:'soon', days:d };
+  return { k:'todo', days:d };
+}
+
+function nextInfo(m){
+  const done = state.done || {};
+  let next = null;
+  if (!m.born || m.ageDays < 0) return null;
+  m.nodes.forEach(function(n){
+    const s = stateOf(n);
+    if (s.k === 'done' || !n.date) return;
+    if (!next || n.date.getTime() < next.n.date.getTime()) next = { n:n, s:s };
+  });
+  return next;
+}
+
+function nextText(n, s){
+  if (s.k === 'over') return n.dateStr + ' · 已逾期 ' + s.days + ' 天 ⚠';
+  if (s.k === 'today') return n.dateStr + ' · 就是今天';
+  return n.dateStr + ' · 还有 ' + s.days + ' 天';
+}
+
+/* ---------- edits ---------- */
+function petEdit(k, v){
+  state.info[k] = v;
+  save();
+  renderKPI();
+  renderTimeline();
+  renderWeight();
+  renderExport();
+}
+
+function toggleDone(id){
+  const n = nodeById(id);
+  if (!n) return;
+  if (state.done[id]){
+    delete state.done[id];
+    toast('已取消打卡：' + n.name);
+  } else {
+    state.done[id] = true;
+    toast('已打卡：' + n.name + ' ✓');
+  }
+  save();
+  renderAll();
+}
+
+/* ---------- render ---------- */
+function renderKPI(){
+  const m = compute();
+  const done = state.done || {};
+  const total = m.nodes.length;
+  let dc = 0, over = 0;
+  m.nodes.forEach(function(n){
+    const s = stateOf(n);
+    if (s.k === 'done') dc++;
+    if (s.k === 'over') over++;
+  });
+  const pct = total ? Math.round(dc / total * 100) : 0;
+  const nx = nextInfo(m);
+
+  if (!m.born){
+    document.getElementById('kvNext').textContent = '—';
+    document.getElementById('ksNext').textContent = '填好生日后自动排出时间轴';
+  } else if (m.ageDays < 0){
+    document.getElementById('kvNext').textContent = '—';
+    document.getElementById('ksNext').textContent = '生日晚于今天，请检查一下日期';
+  } else if (!nx){
+    document.getElementById('kvNext').textContent = '全部完成 🎉';
+    document.getElementById('ksNext').textContent = '时间轴上的节点都已打卡';
+  } else {
+    document.getElementById('kvNext').textContent = nx.n.name;
+    document.getElementById('ksNext').textContent = nextText(nx.n, nx.s);
+  }
+
+  document.getElementById('kvDone').textContent = dc + '/' + total;
+  document.getElementById('ksDone').textContent = '已打卡 ' + pct + '%' + (dc === total ? ' · 全部完成' : '');
+  document.getElementById('progFill').style.width = pct + '%';
+
+  document.getElementById('kvOver').textContent = over + ' 项';
+  document.getElementById('ksOver').textContent = over ? '已过计划日期还没打卡，尽快补上' : '没有逾期项，节奏很稳';
+
+  if (!m.born){
+    document.getElementById('kvAge').textContent = '—';
+    document.getElementById('ksAge').textContent = '填好生日后自动算月龄';
+  } else if (m.ageDays < 0){
+    document.getElementById('kvAge').textContent = '—';
+    document.getElementById('ksAge').textContent = '生日晚于今天，请检查一下日期';
+  } else {
+    const wk = Math.floor(m.weeks);
+    document.getElementById('kvAge').textContent = m.months.toFixed(1) + ' 月龄';
+    document.getElementById('ksAge').textContent = '生日 ' + fmtYMD(m.born) + ' · 约 ' + wk + ' 周';
+  }
+}
+
+function renderTimeline(){
+  const m = compute();
+  let h = '';
+  if (!m.born){
+    h += '<div class="tl-banner">👆 先在上面的「毛孩子档案」填写生日，时间轴会自动排出每个节点的具体日期和倒计时。</div>';
+  } else if (m.ageDays < 0){
+    h += '<div class="tl-banner">生日晚于今天，请检查日期后再看排期。</div>';
+  }
+  h += '<div class="tl">';
+  m.nodes.forEach(function(n){
+    const s = stateOf(n);
+    const monthLbl = Math.floor(n.w / 4.345 * 10) / 10;
+    h += '<div class="tn st-' + s.k + '" id="node_' + n.id + '">';
+    h += '<div class="tn-dot"></div>';
+    h += '<div class="tn-card">';
+    h += '<div class="tn-top"><span class="tn-type ty-' + TYPE_KEY[n.type] + '">' + esc(n.type) + '</span><span class="tn-name">' + esc(n.name) + '</span><span class="tn-wk">第 ' + n.w + ' 周 · 约 ' + monthLbl + ' 月龄</span></div>';
+    h += '<div class="tn-note">' + esc(n.note) + '</div>';
+    h += '<div class="tn-bot"><span class="tn-date">' + (n.date ? ('📅 ' + n.dateStr) : '📅 填生日后生成') + '</span>';
+    let badge = '';
+    if (s.k === 'done') badge = '<span class="bd bd-done">✓ 已打卡</span>';
+    else if (s.k === 'over') badge = '<span class="bd bd-over">已逾期 ' + s.days + ' 天</span>';
+    else if (s.k === 'today') badge = '<span class="bd bd-today">就是今天</span>';
+    else if (s.k === 'soon') badge = '<span class="bd bd-soon">还有 ' + s.days + ' 天</span>';
+    else if (s.k === 'todo') badge = '<span class="bd bd-todo">还有 ' + s.days + ' 天</span>';
+    else badge = '<span class="bd bd-nodate">待排期</span>';
+    h += badge;
+    h += '<button type="button" class="chk-btn ' + (s.k === 'done' ? 'on' : '') + '" id="chk_' + n.id + '" onclick="toggleDone(\'' + n.id + '\')">' + (s.k === 'done' ? '✓ 已打卡' : '打卡') + '</button>';
+    h += '</div></div></div>';
+  });
+  h += '</div>';
+  document.getElementById('timeline').innerHTML = h;
+
+  let sub = '按计划日期排序 · 距离今天 ≤ 14 天会提醒';
+  if (m.born && m.ageDays >= 0){
+    const nx = nextInfo(m);
+    sub = nx ? ('下一个未打卡节点：' + nx.n.name + '（' + nextText(nx.n, nx.s) + '）') : '所有节点都已打卡';
+  }
+  document.getElementById('tlSub').textContent = sub;
+}
+
+function renderWeight(){
+  const m = compute();
+  const w = parseFloat(state.info.weight);
+  const elDose = document.getElementById('wDose');
+  const elDrop = document.getElementById('wDrop');
+  const elClass = document.getElementById('wClass');
+  const elGate = document.getElementById('wGate');
+
+  if (isNaN(w) || w <= 0){
+    elDose.textContent = '—';
+    elDrop.textContent = '—';
+    elClass.textContent = '填写体重后生成';
+  } else {
+    let dose, cls;
+    if (w < 2){ dose = '0.25 片'; cls = '迷你型（<2kg）'; }
+    else if (w < 5){ dose = '0.5 片'; cls = '小型（2–5kg）'; }
+    else if (w < 10){ dose = '1 片'; cls = '小型（5–10kg）'; }
+    else if (w < 15){ dose = '1.5 片'; cls = '中小型（10–15kg）'; }
+    else if (w < 20){ dose = '2 片'; cls = '中型（15–20kg）'; }
+    else if (w < 30){ dose = '3 片'; cls = '中大型（20–30kg）'; }
+    else if (w < 40){ dose = '4 片'; cls = '大型（30–40kg）'; }
+    else { dose = (Math.round(w / 10 * 2) / 2) + ' 片'; cls = '超大型（≥40kg）'; }
+    let drop;
+    if (w < 4) drop = '0.67ml 档（≤4kg）';
+    else if (w < 10) drop = '1.34ml 档（4–10kg）';
+    else if (w < 20) drop = '2.68ml 档（10–20kg）';
+    else if (w < 40) drop = '4.02ml 档（20–40kg）';
+    else drop = '大型专用滴剂（按体重上限档）';
+    elDose.textContent = dose;
+    elDrop.textContent = drop;
+    elClass.textContent = '当前体重分级：' + cls + '（' + w + ' kg）';
+  }
+
+  const gates = GATES[m.type];
+  let gh = '';
+  gates.forEach(function(g){
+    if (!m.born || m.ageDays === null || m.ageDays < 0){
+      gh += '<span class="gate g-wait">' + esc(g.label) + '：填生日后判断</span>';
+    } else if (m.weeks + 1e-6 >= g.w){
+      gh += '<span class="gate g-ok">✓ ' + esc(g.label) + ' 已满足</span>';
+    } else {
+      const need = Math.ceil(g.w - m.weeks);
+      gh += '<span class="gate g-no">还差 ' + need + ' 周 · ' + esc(g.label) + '</span>';
+    }
+  });
+  elGate.innerHTML = gh;
+}
+
+function statusText(n, s){
+  if (s.k === 'done') return '已打卡';
+  if (s.k === 'over') return '已逾期 ' + s.days + ' 天';
+  if (s.k === 'today') return '就是今天';
+  if (s.k === 'soon' || s.k === 'todo') return '还有 ' + s.days + ' 天';
+  return '待排期';
+}
+
+function buildExport(){
+  const m = compute();
+  const done = state.done || {};
+  const inf = state.info;
+  const typeLbl = m.type === 'cat' ? '猫咪' : '狗狗';
+  const L = [];
+  L.push('━━ 宠物免疫与驱虫计划 ━━');
+  L.push('宠物：' + (inf.name || '（未填）') + '（' + typeLbl + '）　生日：' + (m.born ? fmtYMD(m.born) : '（未填）'));
+  if (m.born && m.ageDays !== null && m.ageDays >= 0){
+    L.push('月龄：' + m.months.toFixed(1) + ' 月龄（约 ' + Math.floor(m.weeks) + ' 周）　体重：' + (inf.weight ? inf.weight + ' kg' : '（未填）'));
+  } else {
+    L.push('月龄：（待填生日）　体重：' + (inf.weight ? inf.weight + ' kg' : '（未填）'));
+  }
+  let dc = 0, over = 0;
+  m.nodes.forEach(function(n){ const s = stateOf(n); if (s.k === 'done') dc++; if (s.k === 'over') over++; });
+  L.push('生成日期：' + fmtYMD(today0()) + '　打卡进度：' + dc + '/' + m.nodes.length + '　已逾期：' + over + ' 项');
+  L.push('');
+  L.push('【一、时间轴与打卡】');
+  m.nodes.forEach(function(n){
+    const s = stateOf(n);
+    const mark = s.k === 'done' ? '[✓]' : '[ ]';
+    L.push(mark + ' 第 ' + n.w + ' 周｜' + (n.dateStr || '（待填生日）') + '｜' + n.type + ' · ' + n.name + '｜' + statusText(n, s));
+  });
+  L.push('');
+  L.push('【二、下一项提醒】');
+  if (!m.born){
+    L.push('（填写生日后生成）');
+  } else if (m.ageDays < 0){
+    L.push('（生日晚于今天，请检查日期）');
+  } else {
+    const nx = nextInfo(m);
+    if (!nx) L.push('时间轴节点已全部打卡 🎉');
+    else L.push(nx.n.name + '｜' + nextText(nx.n, nx.s) + '｜' + nx.n.note);
+  }
+  L.push('');
+  L.push('【三、体重用药参考】');
+  const w = parseFloat(inf.weight);
+  if (isNaN(w) || w <= 0){
+    L.push('（填写体重后生成）');
+  } else {
+    L.push('体重：' + w + ' kg');
+    L.push('体内驱虫参考用量：' + document.getElementById('wDose').textContent + '（按常见规格每 10kg 1 片折算）');
+    L.push('体外滴剂规格档位：' + document.getElementById('wDrop').textContent);
+    if (m.born && m.ageDays >= 0){
+      const gs = [];
+      GATES[m.type].forEach(function(g){
+        if (m.weeks + 1e-6 >= g.w) gs.push('✓ ' + g.label);
+        else gs.push('还差 ' + Math.ceil(g.w - m.weeks) + ' 周：' + g.label);
+      });
+      L.push('月龄门槛：' + gs.join('；'));
+    }
+  }
+  L.push('');
+  L.push('—— 本计划由 豆包工作 生成，仅供参考；用药剂量请以药盒说明书和兽医指导为准 ——');
+  return L.join('\n');
+}
+
+function renderExport(){
+  document.getElementById('exportText').value = buildExport();
+}
+
+function renderAll(){
+  renderKPI();
+  renderTimeline();
+  renderWeight();
+  renderExport();
+}
+
+function syncInputs(){
+  document.getElementById('pName').value = state.info.name || '';
+  document.getElementById('pType').value = state.info.type === 'cat' ? 'cat' : 'dog';
+  document.getElementById('pBirth').value = state.info.birth || '';
+  document.getElementById('pWeight').value = state.info.weight || '';
+}
+
+/* ---------- actions ---------- */
+function fillDemo(){
+  state = defState();
+  state.info = { name:'年糕', type:'dog', birth:'2026-09-25', weight:'4.2' };
+  state.done = { dd1:true, dv1:true, dd2:true, dv2:true };
+  save();
+  syncInputs();
+  renderAll();
+  toast('已填充示例数据：狗狗「年糕」· 4/11 已打卡 · 1 项已逾期');
+}
+
+function resetAll(){
+  state = defState();
+  save();
+  syncInputs();
+  renderAll();
+  toast('已清空档案和打卡记录');
+}
+
+function copyExport(){
+  const ta = document.getElementById('exportText');
+  ta.value = buildExport();
+  let ok = false;
+  try {
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    ok = document.execCommand('copy');
+  } catch(e){ ok = false; }
+  if (ok){
+    if (window.getSelection){ try { window.getSelection().removeAllRanges(); } catch(e){} }
+    toast('已复制免疫驱虫计划，可以直接发给家人');
+  } else if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(function(){
+      toast('已复制免疫驱虫计划，可以直接发给家人');
+    }, function(){
+      toast('复制失败，请点进文本框全选后手动复制');
+    });
+  } else {
+    toast('复制失败，请点进文本框全选后手动复制');
+  }
+}
+
+function downloadExport(){
+  const text = buildExport();
+  try {
+    const blob = new Blob([text], { type:'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const nm = (state.info.name || '宠物').replace(/\s+/g, '');
+    a.href = url;
+    a.download = '宠物免疫驱虫计划_' + nm + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+    toast('已开始下载 TXT 计划');
+  } catch(e){
+    toast('当前环境不支持下载，请先用「复制计划」');
+  }
+}
+
+function init(){
+  syncInputs();
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
