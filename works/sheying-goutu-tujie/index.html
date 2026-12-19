@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>摄影构图图解 · 豆包工作</title>
+<style>
+:root{
+  --bg:#f4f2ec; --ink:#0e0e0e; --red:#e02424; --mut:#6c6c6c; --line:#d8d4c8; --soft:#fbfaf6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:14px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1360px;margin:0 auto;padding:22px 22px 40px}
+
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:4px solid var(--ink);padding-bottom:16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:15px}
+.logo{width:54px;height:54px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;flex:none;position:relative;border-radius:2px}
+.logo::after{content:"";position:absolute;right:-5px;top:-5px;width:14px;height:14px;background:var(--red);border:2px solid var(--bg)}
+.kicker{font:800 11px/1 ui-monospace,Menlo,monospace;letter-spacing:3px;color:var(--red);margin-bottom:5px}
+h1{margin:0;font-size:30px;font-weight:900;letter-spacing:2px;line-height:1.2}
+.sub{margin:4px 0 0;font-size:13px;color:var(--mut)}
+.sub .by{display:inline-block;margin-left:8px;padding:1px 8px;background:var(--ink);color:#fff;font-size:12px;border-radius:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:2px solid var(--ink);background:#fff;color:var(--ink);padding:8px 16px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;border-radius:3px;transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{box-shadow:3px 3px 0 var(--red)}
+.btn.sm{padding:5px 12px;font-size:12.5px}
+.btn.learned{background:var(--red);border-color:var(--red);color:#fff}
+.btn.learned:hover{box-shadow:3px 3px 0 var(--ink)}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:#fff;border:2px solid var(--ink);border-radius:3px;padding:12px 16px 11px;position:relative}
+.kpi::before{content:"";position:absolute;left:-2px;top:-2px;width:14px;height:14px;background:var(--red)}
+.k-lab{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--mut)}
+.k-val{font-size:29px;font-weight:900;line-height:1.2;margin:1px 0;font-variant-numeric:tabular-nums}
+.k-sub{font-size:12px;color:var(--mut)}
+
+/* 8 种构图选择 */
+.tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.ctab{position:relative;display:flex;flex-direction:column;text-align:left;gap:6px;background:#fff;border:2px solid var(--ink);border-radius:3px;padding:6px 6px 8px;cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .12s,box-shadow .12s}
+.ctab:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.ctab.on{box-shadow:5px 5px 0 var(--red)}
+.ctab.on::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:6px;background:var(--red)}
+.thumb{display:block;border:1px solid var(--ink);overflow:hidden;background:#fff;margin-top:2px}
+.thumb svg{display:block;width:100%;height:auto}
+.cmeta b{display:block;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmeta em{display:block;font-style:normal;font-size:10.5px;color:var(--mut);letter-spacing:.2px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdiff{position:absolute;right:6px;top:13px;font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:2px;background:#fff;border:1.5px solid var(--ink);line-height:1.4}
+.cdiff.l2{background:var(--ink);color:#fff}
+.lmark{position:absolute;left:6px;top:13px;width:19px;height:19px;border-radius:50%;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;line-height:1}
+
+/* 图解主面板 */
+.board{background:#fff;border:2px solid var(--ink);border-radius:3px;padding:18px;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:22px;margin-bottom:18px;box-shadow:6px 6px 0 rgba(14,14,14,.08)}
+.stage{min-width:0}
+.stage-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.seg{border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:900;font-size:13px;padding:5px 14px;border-radius:3px;cursor:pointer;font-family:inherit;letter-spacing:.5px}
+.seg:hover{background:#f1efe8}
+.seg.on{background:var(--ink);color:#fff}
+.seg.on.badon{background:var(--red);border-color:var(--red);color:#fff}
+.stage-note{font-size:12px;color:var(--mut);margin-left:auto;font-weight:600}
+.stage-svg{border:2px solid var(--ink);background:#fff;overflow:hidden}
+.stage-svg svg{display:block;width:100%;height:auto}
+.stage-cap{margin-top:10px;font-size:13.2px;line-height:1.65;padding:9px 12px;border-left:5px solid var(--ink);background:var(--bg);font-weight:700}
+.stage-cap.bad{border-left-color:var(--red);color:#8a1414;background:#fdeeee}
+
+.inf{min-width:0}
+.d-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:800 12px ui-monospace,Menlo,monospace;letter-spacing:1.5px;color:var(--mut)}
+.diff{font-size:11px;font-weight:900;padding:1px 7px;border:1.5px solid var(--ink);border-radius:2px;letter-spacing:.5px}
+.diff.l2{background:var(--ink);color:#fff}
+.d-name{margin:5px 0 1px;font-size:29px;font-weight:900;letter-spacing:1.5px;line-height:1.25}
+.d-en{font-size:12px;color:var(--mut);letter-spacing:1.8px;text-transform:uppercase;font-weight:800}
+.d-tag{margin:10px 0 12px;font-size:14px;font-weight:700;line-height:1.6;padding-left:12px;border-left:5px solid var(--red)}
+.d-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.d-actions .ap{font-size:12px;color:var(--mut);font-weight:600}
+.h4{font-size:12px;font-weight:900;letter-spacing:2.5px;margin:15px 0 7px;display:flex;align-items:center;gap:8px}
+.h4::before{content:"";width:10px;height:10px;background:var(--red);flex:none}
+.pts{list-style:none;margin:0;padding:0}
+.pts li{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.2px;line-height:1.66}
+.pts li:last-child{border-bottom:none}
+.pts li b{flex:none;font:900 12px/22px ui-monospace,Menlo,monospace;width:24px;height:22px;text-align:center;background:var(--ink);color:#fff;border-radius:2px;margin-top:1px}
+.mt{background:#fdeeee;border:1.5px solid var(--red);border-radius:3px;padding:10px 12px;font-size:13px;line-height:1.65;color:#561010;font-weight:600}
+.mt-hint{display:block;margin-top:6px;font-size:11.5px;color:#a13c3c;font-weight:800}
+.scenes{display:flex;flex-wrap:wrap;gap:6px}
+.scene{font-size:12px;font-weight:800;padding:3px 10px;border:1.5px solid var(--ink);border-radius:99px;background:#fff;white-space:nowrap}
+
+/* 练拍任务卡 */
+.tasks{background:#fff;border:2px solid var(--ink);border-radius:3px;padding:18px;box-shadow:6px 6px 0 rgba(14,14,14,.08)}
+.th{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.th h2{margin:0;font-size:19px;font-weight:900;letter-spacing:1.5px;display:flex;align-items:center;gap:9px}
+.th h2::before{content:"";width:12px;height:12px;background:var(--red)}
+.tprog{flex:1;min-width:120px;max-width:280px;height:12px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff}
+.tprog i{display:block;height:100%;background:repeating-linear-gradient(135deg,var(--red) 0 7px,#b81616 7px 14px)}
+.tprog-txt{font-size:12.5px;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
+.thint{margin:2px 0 0;font-size:12.5px;color:var(--mut)}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.tcard{border:2px solid var(--ink);border-radius:3px;padding:13px 13px 10px;display:flex;flex-direction:column;background:#fff;position:relative}
+.tcard.done{background:#fff6f6}
+.tcard.done::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:6px;background:var(--red)}
+.t-top{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.t-no{font:900 11.5px/1 ui-monospace,Menlo,monospace;background:var(--ink);color:#fff;padding:4px 6px;border-radius:2px}
+.t-diff{font-size:10.5px;font-weight:900;padding:2px 6px;border:1.5px solid var(--ink);border-radius:2px}
+.t-diff.l2{background:var(--ink);color:#fff}
+.stamp-done{margin-left:auto;font-size:11.5px;font-weight:900;color:var(--red);border:1.8px solid var(--red);border-radius:3px;padding:1px 6px;transform:rotate(-4deg);letter-spacing:1px;background:#fff}
+.stamp-wait{margin-left:auto;font-size:11.5px;font-weight:700;color:#8f8f8f;border:1px solid #bdbdbd;border-radius:3px;padding:1px 6px}
+.tcard h4{margin:2px 0 4px;font-size:15px;font-weight:900;letter-spacing:.3px}
+.t-brief{margin:0 0 7px;font-size:12.7px;line-height:1.62;color:#1e1e1e}
+.t-tip{font-size:12px;line-height:1.58;color:var(--mut);border-left:3px solid var(--red);padding-left:8px;margin-bottom:11px}
+.t-actions{display:flex;align-items:center;gap:6px;margin-top:auto;flex-wrap:wrap}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--ink);border-radius:3px;overflow:hidden}
+.stepper button{width:26px;height:26px;border:none;background:#fff;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;color:var(--ink);line-height:1;padding:0}
+.stepper button:hover{background:var(--ink);color:#fff}
+.stepper span{min-width:50px;text-align:center;font-size:12.5px;font-weight:900;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);line-height:25px;padding:0 4px;font-variant-numeric:tabular-nums}
+.tbtn{border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:800;font-size:12px;padding:4px 9px;border-radius:3px;cursor:pointer;font-family:inherit;line-height:1.5}
+.tbtn:hover{background:#2b2b2b}
+.tcard.done .tbtn{background:var(--red);border-color:var(--red)}
+.tview{border:none;background:transparent;color:var(--mut);font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;text-decoration:underline;padding:4px 2px;margin-left:auto}
+.tview:hover{color:var(--red)}
+
+.foot{margin-top:24px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.9;border-top:2px solid var(--ink);padding-top:14px}
+.foot .dot{opacity:.5;margin:0 6px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:10px 18px;border-left:5px solid var(--red);border-radius:3px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99;box-shadow:0 10px 26px rgba(0,0,0,.3);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1080px){
+  .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .board{grid-template-columns:1fr}
+  .tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .wrap{padding:15px 13px 30px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tgrid{grid-template-columns:1fr}
+  h1{font-size:24px}
+  .d-name{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">构</div>
+      <div>
+        <div class="kicker">COMPOSITION GUIDE · FOR BEGINNERS</div>
+        <h1>摄影构图图解</h1>
+        <p class="sub">三分、引导线、对称、框架……一张图看懂 8 种构图怎么摆。<span class="by">本页由 豆包工作 制作</span></p>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button type="button" class="btn" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="k-lab">已学构图</div><div class="k-val" id="kpiLearned">0/8</div><div class="k-sub">点「标记已学」累计</div></div>
+    <div class="kpi"><div class="k-lab">练拍任务完成</div><div class="k-val" id="kpiDone">0/8</div><div class="k-sub" id="kpiDoneSub">完成率 0%</div></div>
+    <div class="kpi"><div class="k-lab">累计练拍</div><div class="k-val" id="kpiShots">0 张</div><div class="k-sub" id="kpiShotsSub">用 − / + 记下每次练拍张数</div></div>
+    <div class="kpi"><div class="k-lab">难度配比</div><div class="k-val">4 / 4</div><div class="k-sub">入门 4 种 · 进阶 4 种，先练入门</div></div>
+  </section>
+
+  <section>
+    <div class="tabs" id="compTabs"></div>
+  </section>
+
+  <section class="board" id="detail">
+    <div class="stage">
+      <div class="stage-bar">
+        <button type="button" class="seg" id="modeGood" onclick="setMode('good')">正确示范</button>
+        <button type="button" class="seg" id="modeBad" onclick="setMode('bad')">常见错误</button>
+        <span class="stage-note">图中的红色线条 = 构图辅助线</span>
+      </div>
+      <div class="stage-svg" id="stageSvg"></div>
+      <div class="stage-cap" id="stageCap"></div>
+    </div>
+    <div class="inf">
+      <div class="d-meta"><span id="dNo">第 01 / 08 种</span><span class="diff" id="dDiff">入门</span></div>
+      <h2 class="d-name" id="dName">三分法</h2>
+      <div class="d-en" id="dEn">RULE OF THIRDS</div>
+      <p class="d-tag" id="dTag"></p>
+      <div class="d-actions">
+        <button type="button" class="btn sm" id="learnBtn" onclick="toggleLearned()">标记已学</button>
+        <button type="button" class="btn sm" onclick="scrollToTasks()">去练拍 ↓</button>
+        <span class="ap">学会一种点一下，进度会自动保存</span>
+      </div>
+      <div class="h4">拍摄要点</div>
+      <ul class="pts" id="pointsList"></ul>
+      <div class="h4">常见错误</div>
+      <div class="mt" id="mistakeBox"></div>
+      <div class="h4">适合拍什么</div>
+      <div class="scenes" id="sceneChips"></div>
+    </div>
+  </section>
+
+  <section class="tasks" id="tasksSec">
+    <div class="th">
+      <h2>练拍任务卡</h2>
+      <div class="tprog"><i id="taskProg" style="width:0%"></i></div>
+      <span class="tprog-txt" id="taskProgTxt">已完成 0 / 8 张任务卡</span>
+    </div>
+    <p class="thint">每张任务卡对应一种构图：拍完用 − / + 记张数，练完点「标记完成」。手机相册里存图，这里只记进度。</p>
+    <div class="tgrid" id="taskGrid"></div>
+  </section>
+
+  <footer class="foot">
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<span class="dot">|</span>摄影构图图解 · 8 种构图交互示意与练拍任务卡 · 进度仅保存在本机浏览器
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var KEY = 'w077_goutu_v1';
+var RED = '#e02424';
+var uidN = 0;
+var viewMode = 'good';
+var toastTimer = null;
+
+/* ---------------- 构图数据 ---------------- */
+var COMPS = [
+  {
+    id: 'thirds', name: '三分法', en: 'Rule of Thirds', diff: '入门',
+    tag: '把主体放在画面 1/3 的交叉点上，最稳也最常用。',
+    points: [
+      '打开手机相机的「网格线」，画面会被两条横线和两条竖线分成九格。',
+      '主体（人眼、太阳、建筑尖顶）放在四个交叉点附近，不要死守正中间。',
+      '地平线放在上三分线或下三分线：想突出地面放下线，想突出天空放上线。'
+    ],
+    mistake: '地平线压在正中间、主体也居中，画面被一分为二，看起来呆板又拥挤。',
+    goodCap: '红线是三分线，四个交点是黄金落点：太阳放左上交点，人物放右上交点。',
+    badCap: '地平线在正中间，太阳也放在正中央，画面被切成两半，没有重点。',
+    scenes: ['旅行风景', '人像', '日常随拍'],
+    brief: '今天拍 3 张：把主体放在右上交叉点，地平线放在下三分线。',
+    tip: '拍人像时让人物看向画面内侧，视线前方多留一点空间。'
+  },
+  {
+    id: 'center', name: '中心构图', en: 'Centered', diff: '入门',
+    tag: '把唯一的主体放在正中间，直接、庄重、有仪式感。',
+    points: [
+      '主体只有一个且轮廓清楚时，放正中间最有力：建筑、雕塑、餐盘、人像特写。',
+      '先找对称的背景（走廊、门框、穹顶），再把主体压在中心轴线上。',
+      '拍人像时让背景干净简单，避免主体旁边出现同样抢眼的元素。'
+    ],
+    mistake: '主体偏离中心又只露出一半，画面重心歪掉；既然选了中心构图，就把主体放到正中间、拍完整。',
+    goodCap: '红色十字线的交点就是画面中心，主体压在中轴线上，稳稳当当。',
+    badCap: '主体偏到右边还被画面边缘切掉一半，重心歪了，看着很难受。',
+    scenes: ['建筑', '静物美食', '正面人像'],
+    brief: '找一扇门或一个圆形标志，把主体放在正中心，左右留白尽量对称。',
+    tip: '打开相机水平仪，让中轴线和画面上下边居中对齐。'
+  },
+  {
+    id: 'leading', name: '引导线', en: 'Leading Lines', diff: '入门',
+    tag: '用道路、栏杆、楼梯把观众的视线牵到主体身上。',
+    points: [
+      '找画面里天然带方向的线条：马路、铁轨、栏杆、走廊、河岸。',
+      '让线条从画面近处延伸，最终汇聚到主体附近，而不是指向画外。',
+      '低机位贴近线条拍，线条会更有延伸感和冲击力。'
+    ],
+    mistake: '线条没有指向主体，反而把视线带出了画面；或者线条太乱，观众不知道该看哪里。',
+    goodCap: '红色箭头顺着路沿向内收，视线自然落到路尽头的主体上。',
+    badCap: '路偏在一侧、通向画面右下角外，视线被带出画面，左边的主体被冷落。',
+    scenes: ['公路', '走廊', '楼梯', '桥梁'],
+    brief: '拍 3 张：用一条路或栏杆做引导线，尽头放一个主体。',
+    tip: '蹲下用低机位拍，线条在画面里会显得更长。'
+  },
+  {
+    id: 'symmetry', name: '对称构图', en: 'Symmetry', diff: '进阶',
+    tag: '找到中轴线，让左右或上下两边像照镜子一样呼应。',
+    points: [
+      '先找对称轴：建筑中轴、湖面倒影、走廊尽头，再把轴线对准画面中线。',
+      '拍之前打开手机水平仪，确保竖直线是直的，歪 1 度都会很明显。',
+      '对称之外留一个小变量：一个人、一只鸟、一束光，画面就不死板。'
+    ],
+    mistake: '左右元素不对等、对称轴歪了，一眼看上去就觉得哪里不对劲。',
+    goodCap: '红色虚线是中轴线：左右建筑等大、倒影上下呼应，画面很稳。',
+    badCap: '左边楼高右边楼矮，中轴线还歪了，倒影也不完整，越看越别扭。',
+    scenes: ['建筑', '倒影', '教堂', '水中镜像'],
+    brief: '找一栋对称的建筑或一处水面倒影，拍一张横平竖直的对称照。',
+    tip: '拍倒影时手机尽量贴近水面，倒影会更完整。'
+  },
+  {
+    id: 'framing', name: '框架构图', en: 'Framing', diff: '进阶',
+    tag: '用门窗、树枝、拱门当画框，把主体框起来。',
+    points: [
+      '观察身边的「框」：门洞、窗框、拱门、树枝缝隙、栏杆，都能当取景框。',
+      '框放在前景，主体在框内的留白处，框的颜色最好比主体更暗。',
+      '框不用四边齐全，两到三条边也能起到聚焦作用。'
+    ],
+    mistake: '画框太大或者位置不对，把主体挡住了；框只是配角，开口要留够。',
+    goodCap: '红色虚线框出「洞」的范围：前景门框是黑的，主体和风景被框在中间。',
+    badCap: '黑色门框占了画面大半，洞开在角落，主体被挡得看不见了。',
+    scenes: ['门洞', '窗户', '树荫', '隧道'],
+    brief: '透过一扇门或一扇窗拍外面的主体，让框占画面四周一圈。',
+    tip: '离框近一点，框会更大；对焦要对在框里的主体上。'
+  },
+  {
+    id: 'diagonal', name: '对角线', en: 'Diagonal', diff: '进阶',
+    tag: '让画面里最长的线条沿着对角线走，画面立刻有方向感。',
+    points: [
+      '找斜向的元素：山坡、楼梯、扶手、一排人，让它们从一角延伸到对角。',
+      '主体放在斜线的中段，能同时获得动感和稳定感。',
+      '对角线 + 留白最出片：斜线一侧放主体，另一侧保持干净。'
+    ],
+    mistake: '斜线拍成了水平线，画面四平八稳，没有方向感；或者画面里的斜线互相打架。',
+    goodCap: '红色虚线是画面对角线：山坡和人物都顺着这条线走，画面有了动感。',
+    badCap: '山坡被拍成了一条水平线，上下都空，画面很平，没有视线方向。',
+    scenes: ['楼梯', '山坡', '街头', '运动'],
+    brief: '用楼梯或斜坡拍一张对角线照片，让线条从画面左下延伸到右上。',
+    tip: '新手可以把手机稍微旋转 20–30 度，让斜线走满整个画面。'
+  },
+  {
+    id: 'negative', name: '留白', en: 'Negative Space', diff: '入门',
+    tag: '少放东西，给主体周围留出大片空白，画面更高级。',
+    points: [
+      '留白面积至少占到画面的一半，主体反而放在偏小的一角。',
+      '留白可以是天空、墙面、水面、雾，颜色越干净越好。',
+      '主体越简单越好：一个人、一棵树、一艘船，都能撑起大片留白。'
+    ],
+    mistake: '背景塞满人和杂物，主体被淹没，看起来累；留白不等于空洞，主体要够清晰。',
+    goodCap: '红色虚线里都是留白，面积超过画面的二分之一；左下方的小人物就是视觉焦点。',
+    badCap: '各种形状塞满整个画面，主体混在中间根本找不到，眼睛很累。',
+    scenes: ['极简风景', '天空', '墙面', '海报风'],
+    brief: '拍一张主体只占画面 1/4 以内的照片，留白超过一半。',
+    tip: '对着天空或纯色墙面拍，把主体放到左下角或右下角。'
+  },
+  {
+    id: 'triangle', name: '三角形', en: 'Triangle', diff: '进阶',
+    tag: '把画面里三个元素连成一个三角形，稳定又有层次。',
+    points: [
+      '三个人或三个物件，一高一低、一前一后，自然形成三角。',
+      '顶点放在画面上方约 1/3 处，底边两个点分居左右下方。',
+      '人像合影时最常用：前排蹲下、后排站高，瞬间有层次。'
+    ],
+    mistake: '三个人排成一条直线、挤在一起，没有高低和前后，画面没有主次。',
+    goodCap: '红色虚线连起来就是一个三角形：一人在上方台子，两人在左右下方。',
+    badCap: '三个人排成一条水平线、挤在同一高度，画面呆板，也没有重点。',
+    scenes: ['合影', '静物', '街头', '家庭'],
+    brief: '用三个物件或三个人摆出一个三角形，拍一张有层次的合影。',
+    tip: '一个人站高、两个人站低；或者一个坐下、两个站在后排。'
+  }
+];
+
+/* ---------------- 工具 ---------------- */
+function uid(pre) { uidN++; return pre + Date.now().toString(36) + uidN; }
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function blank() { return { sel: 'thirds', learned: {}, tasks: {} }; }
+
+var state = blank();
+try {
+  var raw = localStorage.getItem(KEY);
+  if (raw) {
+    var o = JSON.parse(raw);
+    if (o && typeof o === 'object') {
+      state = Object.assign(blank(), o);
+      state.learned = state.learned || {};
+      state.tasks = state.tasks || {};
+    }
+  }
+} catch (e) { state = blank(); }
+
+function ensureTasks() {
+  COMPS.forEach(function (c) {
+    if (!state.tasks[c.id] || typeof state.tasks[c.id] !== 'object') state.tasks[c.id] = { done: false, count: 0 };
+    if (typeof state.tasks[c.id].count !== 'number' || isNaN(state.tasks[c.id].count)) state.tasks[c.id].count = 0;
+    state.tasks[c.id].done = !!state.tasks[c.id].done;
+  });
+  if (!byId(state.sel)) state.sel = 'thirds';
+  ensureTasks.noop = 1;
+}
+function saveState() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function byId(id) { for (var i = 0; i < COMPS.length; i++) { if (COMPS[i].id === id) return COMPS[i]; } return null; }
+function toast(msg) {
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('on');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2400);
+}
+
+/* ---------------- SVG 图解 ---------------- */
+function svgWrap(inner, label) {
+  return '<svg viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + label + '">' + inner + '</svg>';
+}
+function person(x, gy, s) {
+  s = s || 1;
+  var h = 36 * s;
+  return '<g fill="#111"><circle cx="' + x + '" cy="' + (gy - h) + '" r="' + (7 * s) + '"/><rect x="' + (x - 8 * s) + '" y="' + (gy - 29 * s) + '" width="' + (16 * s) + '" height="' + (29 * s) + '" rx="' + (8 * s) + '"/></g>';
+}
+function ring(x, y, r) {
+  return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + RED + '" stroke-width="2.6"/>';
+}
+function rline(x1, y1, x2, y2, dash) {
+  return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + RED + '" stroke-width="2.2"' + (dash ? ' stroke-dasharray="7 5"' : '') + '/>';
+}
+function xmark(x, y, s) {
+  s = s || 13;
+  return '<g stroke="' + RED + '" stroke-width="3.6" stroke-linecap="round"><line x1="' + (x - s) + '" y1="' + (y - s) + '" x2="' + (x + s) + '" y2="' + (y + s) + '"/><line x1="' + (x + s) + '" y1="' + (y - s) + '" x2="' + (x - s) + '" y2="' + (y + s) + '"/></g>';
+}
+
+function svgThirds(mode) {
+  if (mode === 'bad') {
+    return '<rect width="480" height="320" fill="#fff"/>' +
+      '<rect x="0" y="160" width="480" height="160" fill="#ececec"/>' +
+      '<line x1="0" y1="160" x2="480" y2="160" stroke="#111" stroke-width="2"/>' +
+      '<polygon points="30,160 120,84 210,160" fill="#2a2a2a"/>' +
+      '<polygon points="320,160 385,112 450,160" fill="#4a4a4a"/>' +
+      '<circle cx="240" cy="160" r="42" fill="#111"/>' +
+      rline(0, 160, 480, 160, true) + xmark(240, 160, 18);
+  }
+  return '<rect width="480" height="320" fill="#fff"/>' +
+    '<rect x="0" y="213" width="480" height="107" fill="#ececec"/>' +
+    '<polygon points="40,213 130,128 230,213" fill="#2a2a2a"/>' +
+    '<polygon points="170,213 250,152 320,213" fill="#4a4a4a"/>' +
+    '<line x1="0" y1="213" x2="480" y2="213" stroke="#111" stroke-width="2"/>' +
+    '<circle cx="160" cy="107" r="24" fill="#111"/>' +
+    person(320, 213, 1) +
+    '<g stroke="' + RED + '" stroke-width="1.5" stroke-dasharray="6 5"><line x1="160" y1="0" x2="160" y2="320"/><line x1="320" y1="0" x2="320" y2="320"/><line x1="0" y1="107" x2="480" y2="107"/><line x1="0" y1="213" x2="480" y2="213"/></g>' +
+    ring(160, 107, 33) + ring(320, 177, 30);
+}
+
+function svgCenter(mode) {
+  if (mode === 'bad') {
+    return '<rect width="480" height="320" fill="#fff"/>' +
+      '<rect x="0" y="288" width="480" height="32" fill="#ececec"/>' +
+      '<circle cx="420" cy="150" r="105" fill="#ececec"/>' +
+      '<rect x="350" y="255" width="180" height="22" fill="#111"/>' +
+      '<rect x="414" y="150" width="52" height="80" rx="14" fill="#111"/>' +
+      '<circle cx="440" cy="122" r="26" fill="#111"/>' +
+      rline(452, 0, 452, 320, true) + xmark(452, 200, 16);
+  }
+  return '<rect width="480" height="320" fill="#fff"/>' +
+    '<circle cx="240" cy="150" r="105" fill="#ececec"/>' +
+    '<rect x="150" y="255" width="180" height="22" fill="#111"/>' +
+    '<rect x="214" y="150" width="52" height="80" rx="14" fill="#111"/>' +
+    '<circle cx="240" cy="122" r="26" fill="#111"/>' +
+    rline(240, 0, 240, 320, true) + rline(0, 162, 480, 162, true) + ring(240, 162, 122);
+}
+
+function svgLeading(mode) {
+  if (mode === 'bad') {
+    return '<rect width="480" height="320" fill="#fff"/>' +
+      '<rect x="0" y="120" width="480" height="200" fill="#e6e6e6"/>' +
+      '<line x1="0" y1="120" x2="480" y2="120" stroke="#111" stroke-width="2"/>' +
+      person(120, 240, 1) +
+      '<polygon points="300,120 480,120 480,320 196,320" fill="#f7f7f7" stroke="#111" stroke-width="2"/>' +
+      '<line x1="388" y1="126" x2="338" y2="320" stroke="#111" stroke-width="2" stroke-dasharray="10 10"/>' +
+      '<polyline points="150,224 462,302" fill="none" stroke="' + RED + '" stroke-width="2.4" stroke-dasharray="8 6"/>' +
+      xmark(452, 298, 14);
+  }
+  return '<rect width="480" height="320" fill="#fff"/>' +
+    '<rect x="0" y="136" width="480" height="184" fill="#e6e6e6"/>' +
+    '<line x1="0" y1="136" x2="180" y2="136" stroke="#111" stroke-width="2"/>' +
+    '<line x1="300" y1="136" x2="480" y2="136" stroke="#111" stroke-width="2"/>' +
+    '<polygon points="176,136 304,136 480,320 0,320" fill="#f7f7f7" stroke="#111" stroke-width="2"/>' +
+    '<line x1="240" y1="152" x2="240" y2="320" stroke="#111" stroke-width="2" stroke-dasharray="10 10"/>' +
+    person(240, 170, 0.6) +
+    rline(30, 312, 206, 172, false) + rline(450, 312, 274, 172, false) + ring(240, 158, 27);
+}
+
+function svgSymmetry(mode) {
+  if (mode === 'bad') {
+    return '<rect width="480" height="320" fill="#fff"/>' +
+      '<rect x="0" y="190" width="480" height="130" fill="#e2e2e2"/>' +
+      '<line x1="0" y1="190" x2="480" y2="190" stroke="#111" stroke-width="2"/>' +
+      '<rect x="50" y="78" width="130" height="112" fill="#111"/>' +
+      '<rect x="340" y="142" width="90" height="48" fill="#111"/>' +
+      '<rect x="215" y="100" width="36" height="90" fill="#111"/>' +
+      '<rect x="50" y="190" width="130" height="60" fill="#9a9a9a"/>' +
+      '<line x1="258" y1="0" x2="214" y2="320" stroke="' + RED + '" stroke-width="2.2" stroke-dasharray="7 5"/>' +
+      xmark(320, 66, 15);
+  }
+  return '<rect width="480" height="320" fill="#fff"/>' +
+    '<rect x="0" y="190" width="480" height="130" fill="#e2e2e2"/>' +
+    '<rect x="60" y="70" width="120" height="120" fill="#111"/>' +
+    '<rect x="300" y="70" width="120" height="120" fill="#111"/>' +
+    '<polygon points="240,16 216,50 264,50" fill="#111"/>' +
+    '<rect x="222" y="50" width="36" height="140" fill="#111"/>' +
+    '<line x1="0" y1="190" x2="480" y2="190" stroke="#111" stroke-width="2"/>' +
+    '<rect x="60" y="190" width="120" height="72" fill="#9a9a9a"/>' +
+    '<rect x="222" y="190" width="36" height="84" fill="#9a9a9a"/>' +
+    '<rect x="300" y="190" width="120" height="72" fill="#9a9a9a"/>' +
+    rline(240, 0, 240, 320, true);
+}
+
+function svgFraming(mode) {
+  if (mode === 'bad') {
+    return '<rect width="480" height="320" fill="#fff"/>' +
+      '<rect x="0" y="200" width="480" height="120" fill="#ececec"/>' +
+      '<circle cx="150" cy="72" r="16" fill="#111"/>' +
+      person(240, 310, 1) +
+      '<path d="M0 0 H480 V320 H0 Z M30 30 H190 V140 H30 Z" fill="#111" fill-rule="evenodd"/>' +
+      ring(240, 160, 42) + xmark(240, 160, 20);
+  }
+  return '<rect width="480" height="320" fill="#fff"/>' +
+    '<rect x="0" y="200" width="480" height="120" fill="#ececec"/>' +
+    '<circle cx="300" cy="108" r="22" fill="#111"/>' +
+    '<polygon points="135,200 200,148 265,200" fill="#4a4a4a"/>' +
+    '<line x1="0" y1="200" x2="480" y2="200" stroke="#111" stroke-width="2"/>' +
+    person(240, 262, 0.8) +
+    '<path d="M0 0 H480 V320 H0 Z M120 60 H360 V270 H120 Z" fill="#111" fill-rule="evenodd"/>' +
+    '<rect x="120" y="60" width="240" height="210" fill="none" stroke="' + RED + '" stroke-width="2.4" stroke-dasharray="8 6"/>' +
+    '<rect x="112" y="52" width="16" height="16" fill="' + RED + '"/><rect x="352" y="52" width="16" height="16" fill="' + RED + '"/><rect x="112" y="262" width="16" height="16" fill="' + RED + '"/><rect x="352" y="262" width="16" height="16" fill="' + RED + '"/>';
+}
+
+function svgDiagonal(mode) {
+  if (mode === 'bad') {
+    return '<rect width="480" height="320" fill="#fff"/>' +
+      '<rect x="0" y="250" width="480" height="70" fill="#ececec"/>' +
+      '<line x1="0" y1="250" x2="480" y2="250" stroke="#111" stroke-width="2"/>' +
+      person(150, 250, 1.1) +
+      '<polygon points="370,250 410,214 450,250" fill="#9a9a9a"/>' +
+      rline(12, 244, 468, 244, true);
+  }
+  return '<rect width="480" height="320" fill="#fff"/>' +
+    '<circle cx="92" cy="70" r="18" fill="#111"/>' +
+    '<polygon points="0,270 480,50 480,320 0,320" fill="#ececec"/>' +
+    '<line x1="0" y1="270" x2="480" y2="50" stroke="#111" stroke-width="2.5"/>' +
+    person(270, 147, 1.1) +
+    rline(0, 320, 480, 0, true) + ring(270, 127, 31);
+}
+
+function svgNegative(mode) {
+  if (mode === 'bad') {
+    return '<rect width="480" height="320" fill="#fff"/>' +
+      '<rect x="20" y="40" width="90" height="70" fill="#2a2a2a"/>' +
+      '<rect x="130" y="120" width="70" height="110" fill="#9a9a9a"/>' +
+      '<circle cx="330" cy="70" r="44" fill="#111"/>' +
+      '<polygon points="380,230 430,140 470,230" fill="#4a4a4a"/>' +
+      '<rect x="250" y="190" width="110" height="80" fill="#2a2a2a"/>' +
+      '<rect x="40" y="200" width="120" height="100" fill="#c2c2c2"/>' +
+      person(200, 180, 1) +
+      '<rect x="428" y="30" width="42" height="220" fill="#666"/>' +
+      xmark(240, 160, 18);
+  }
+  return '<rect width="480" height="320" fill="#fff"/>' +
+    '<rect x="0" y="262" width="480" height="58" fill="#ececec"/>' +
+    '<line x1="0" y1="262" x2="480" y2="262" stroke="#111" stroke-width="2"/>' +
+    person(120, 262, 0.9) +
+    '<rect x="200" y="30" width="250" height="200" fill="none" stroke="' + RED + '" stroke-width="2.4" stroke-dasharray="8 6"/>' +
+    '<text x="325" y="137" text-anchor="middle" fill="' + RED + '" font-size="17" font-weight="800" font-family="sans-serif">留白区</text>';
+}
+
+function svgTriangle(mode) {
+  if (mode === 'bad') {
+    return '<rect width="480" height="320" fill="#fff"/>' +
+      '<rect x="0" y="270" width="480" height="50" fill="#ececec"/>' +
+      '<line x1="0" y1="270" x2="480" y2="270" stroke="#111" stroke-width="2"/>' +
+      person(150, 270, 1.1) + person(205, 270, 1.1) + person(260, 270, 1.1) +
+      rline(106, 221, 304, 221, true);
+  }
+  return '<rect width="480" height="320" fill="#fff"/>' +
+    '<rect x="0" y="270" width="480" height="50" fill="#ececec"/>' +
+    '<line x1="0" y1="270" x2="480" y2="270" stroke="#111" stroke-width="2"/>' +
+    '<rect x="222" y="132" width="36" height="138" fill="#d6d6d6" stroke="#111" stroke-width="2"/>' +
+    person(130, 270, 1.25) + person(350, 270, 1.25) + person(240, 132, 1.1) +
+    '<polygon points="240,86 130,220 350,220" fill="none" stroke="' + RED + '" stroke-width="2.6" stroke-dasharray="8 6"/>' +
+    '<circle cx="240" cy="86" r="5" fill="' + RED + '"/><circle cx="130" cy="220" r="5" fill="' + RED + '"/><circle cx="350" cy="220" r="5" fill="' + RED + '"/>';
+}
+
+function svgFor(id, mode) {
+  switch (id) {
+    case 'thirds': return svgWrap(svgThirds(mode), '三分法示意');
+    case 'center': return svgWrap(svgCenter(mode), '中心构图示意');
+    case 'leading': return svgWrap(svgLeading(mode), '引导线示意');
+    case 'symmetry': return svgWrap(svgSymmetry(mode), '对称构图示意');
+    case 'framing': return svgWrap(svgFraming(mode), '框架构图示意');
+    case 'diagonal': return svgWrap(svgDiagonal(mode), '对角线示意');
+    case 'negative': return svgWrap(svgNegative(mode), '留白示意');
+    case 'triangle': return svgWrap(svgTriangle(mode), '三角形示意');
+    default: return svgWrap('', '构图示意');
+  }
+}
+
+/* ---------------- 渲染 ---------------- */
+function renderTabs() {
+  document.getElementById('compTabs').innerHTML = COMPS.map(function (c, i) {
+    return '<button type="button" class="ctab' + (state.sel === c.id ? ' on' : '') + '" onclick="setSel(\'' + c.id + '\')" title="点击查看 ' + c.name + ' 图解">' +
+      '<span class="thumb">' + svgFor(c.id, 'good') + '</span>' +
+      '<span class="cmeta"><b>' + pad(i + 1) + ' ' + c.name + '</b><em>' + c.en + '</em></span>' +
+      '<span class="cdiff ' + (c.diff === '入门' ? 'l1' : 'l2') + '">' + c.diff + '</span>' +
+      (state.learned[c.id] ? '<i class="lmark" title="已学会">✓</i>' : '') +
+    '</button>';
+  }).join('');
+}
+
+function renderDetail() {
+  var c = byId(state.sel); if (!c) return;
+  var idx = COMPS.indexOf(c);
+  document.getElementById('dNo').textContent = '第 ' + pad(idx + 1) + ' / ' + pad(COMPS.length) + ' 种';
+  document.getElementById('dName').textContent = c.name;
+  document.getElementById('dEn').textContent = c.en;
+  document.getElementById('dTag').textContent = c.tag;
+  var df = document.getElementById('dDiff');
+  df.textContent = c.diff;
+  df.className = 'diff ' + (c.diff === '入门' ? 'l1' : 'l2');
+  var lb = document.getElementById('learnBtn');
+  var learned = !!state.learned[c.id];
+  lb.textContent = learned ? '✓ 已学会（点击取消）' : '标记已学';
+  lb.className = 'btn sm' + (learned ? ' learned' : '');
+  document.getElementById('modeGood').className = 'seg' + (viewMode === 'good' ? ' on' : '');
+  document.getElementById('modeBad').className = 'seg' + (viewMode === 'bad' ? ' on badon' : '');
+  document.getElementById('stageSvg').innerHTML = svgFor(c.id, viewMode);
+  var cap = document.getElementById('stageCap');
+  cap.textContent = viewMode === 'good' ? c.goodCap : c.badCap;
+  cap.className = 'stage-cap' + (viewMode === 'bad' ? ' bad' : '');
+  document.getElementById('pointsList').innerHTML = c.points.map(function (p, k) {
+    return '<li><b>' + pad(k + 1) + '</b><span>' + esc(p) + '</span></li>';
+  }).join('');
+  document.getElementById('mistakeBox').innerHTML = esc(c.mistake) + '<span class="mt-hint">↑ 点上方「常见错误」可切换错误示范对照看</span>';
+  document.getElementById('sceneChips').innerHTML = c.scenes.map(function (s) {
+    return '<span class="scene">' + esc(s) + '</span>';
+  }).join('');
+}
+
+function renderTasks() {
+  var doneN = 0;
+  COMPS.forEach(function (c) { if (state.tasks[c.id] && state.tasks[c.id].done) doneN++; });
+  var pct = Math.round(doneN / COMPS.length * 100);
+  document.getElementById('taskProg').style.width = pct + '%';
+  document.getElementById('taskProgTxt').textContent = '已完成 ' + doneN + ' / ' + COMPS.length + ' 张任务卡（' + pct + '%）';
+
+  document.getElementById('taskGrid').innerHTML = COMPS.map(function (c, i) {
+    var t = state.tasks[c.id] || { done: false, count: 0 };
+    return '<div class="tcard' + (t.done ? ' done' : '') + '">' +
+      '<div class="t-top"><span class="t-no">T' + (i + 1) + '</span><span class="t-diff ' + (c.diff === '入门' ? 'l1' : 'l2') + '">' + c.diff + '</span>' +
+      (t.done ? '<span class="stamp-done">已完成</span>' : '<span class="stamp-wait">待练习</span>') + '</div>' +
+      '<h4>' + c.name + '任务</h4>' +
+      '<p class="t-brief">' + esc(c.brief) + '</p>' +
+      '<div class="t-tip">提示：' + esc(c.tip) + '</div>' +
+      '<div class="t-actions">' +
+        '<div class="stepper"><button type="button" title="少一张" onclick="decShot(\'' + c.id + '\')">−</button><span>' + t.count + ' 张</span><button type="button" title="多一张" onclick="incShot(\'' + c.id + '\')">＋</button></div>' +
+        '<button type="button" class="tbtn" onclick="toggleTask(\'' + c.id + '\')">' + (t.done ? '已完成 · 撤销' : '标记完成') + '</button>' +
+        '<button type="button" class="tview" onclick="viewComp(\'' + c.id + '\')">看图解</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderKpis() {
+  var learned = 0, doneN = 0, shots = 0;
+  COMPS.forEach(function (c) {
+    if (state.learned[c.id]) learned++;
+    var t = state.tasks[c.id];
+    if (t) { if (t.done) doneN++; shots += t.count || 0; }
+  });
+  document.getElementById('kpiLearned').textContent = learned + '/' + COMPS.length;
+  document.getElementById('kpiDone').textContent = doneN + '/' + COMPS.length;
+  document.getElementById('kpiDoneSub').textContent = '完成率 ' + Math.round(doneN / COMPS.length * 100) + '%';
+  document.getElementById('kpiShots').textContent = shots + ' 张';
+  document.getElementById('kpiShotsSub').textContent = shots ? '平均每张任务卡 ' + (shots / Math.max(1, doneN || 1)).toFixed(1) + ' 张' : '用 − / + 记下每次练拍张数';
+}
+
+function renderAll() {
+  ensureTasks();
+  renderTabs();
+  renderDetail();
+  renderTasks();
+  renderKpis();
+  saveState();
+}
+
+/* ---------------- 交互 ---------------- */
+function setSel(id) {
+  if (!byId(id)) return;
+  state.sel = id;
+  viewMode = 'good';
+  renderAll();
+  var d = document.getElementById('detail');
+  if (d && d.scrollIntoView) { try { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { d.scrollIntoView(); } }
+}
+function setMode(m) {
+  viewMode = (m === 'bad') ? 'bad' : 'good';
+  renderDetail();
+}
+function toggleLearned() {
+  var c = byId(state.sel); if (!c) return;
+  state.learned[c.id] = !state.learned[c.id];
+  renderTabs();
+  renderKpis();
+  saveState();
+  toast(state.learned[c.id] ? '已标记学会：' + c.name : '已取消「' + c.name + '」的已学标记');
+}
+function scrollToTasks() {
+  var t = document.getElementById('tasksSec');
+  if (t && t.scrollIntoView) { try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { t.scrollIntoView(); } }
+}
+function viewComp(id) {
+  if (!byId(id)) return;
+  state.sel = id;
+  viewMode = 'good';
+  renderAll();
+  var d = document.getElementById('detail');
+  if (d && d.scrollIntoView) { try { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { d.scrollIntoView(); } }
+}
+function incShot(id) {
+  ensureTasks();
+  if (!state.tasks[id]) return;
+  if (state.tasks[id].count < 999) state.tasks[id].count++;
+  renderTasks();
+  renderKpis();
+  saveState();
+}
+function decShot(id) {
+  ensureTasks();
+  if (!state.tasks[id]) return;
+  if (state.tasks[id].count > 0) state.tasks[id].count--;
+  renderTasks();
+  renderKpis();
+  saveState();
+}
+function toggleTask(id) {
+  ensureTasks();
+  var c = byId(id); if (!c || !state.tasks[id]) return;
+  var t = state.tasks[id];
+  t.done = !t.done;
+  if (t.done && t.count === 0) t.count = 1;
+  renderTasks();
+  renderKpis();
+  saveState();
+  toast(t.done ? '已完成「' + c.name + '任务」，累计 ' + t.count + ' 张' : '已把「' + c.name + '任务」改回待练习');
+}
+
+/* ---------------- 示例与重置 ---------------- */
+function fillDemo() {
+  state = { sel: 'thirds', learned: { thirds: true, center: true, leading: true, symmetry: true }, tasks: {} };
+  COMPS.forEach(function (c) { state.tasks[c.id] = { done: false, count: 0 }; });
+  state.tasks.thirds = { done: true, count: 12 };
+  state.tasks.center = { done: true, count: 8 };
+  state.tasks.leading = { done: true, count: 6 };
+  state.tasks.symmetry = { done: false, count: 4 };
+  viewMode = 'good';
+  renderAll();
+  toast('已填入示例数据：已学 4 种构图、完成 3 张任务卡、累计练拍 30 张');
+}
+
+function resetAll() {
+  state = blank();
+  viewMode = 'good';
+  renderAll();
+  toast('已重置，回到初始状态');
+}
+
+/* ---------------- 初始化 ---------------- */
+ensureTasks();
+renderAll();
+</script>
+</body>
+</html>
