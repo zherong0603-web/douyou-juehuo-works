@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鱼缸换水与喂食计算器 · 养鱼新手 · 豆有绝活投稿作品</title>
+<style>
+:root{
+  --lake:#0b7ea3; --lake-d:#075e7c; --lake-deep:#053f55; --lake-l:#e4f4fa; --lake-m:#bfe5f2;
+  --accent:#1aa7cf; --paper:#f3f9fb; --card:#ffffff; --ink:#0f2a36; --muted:#5d7c8a;
+  --line:#d9e9f0; --good:#12856a; --good-bg:#e0f4ee; --warn:#a86a00; --warn-bg:#fdf1d6;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  color:var(--ink); background:linear-gradient(180deg,#dff1f8 0,#f3f9fb 520px,#f3f9fb 100%);
+  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.hero{
+  background:radial-gradient(circle at 88% 14%,rgba(255,255,255,.2) 0 70px,transparent 71px),
+             radial-gradient(circle at 80% 88%,rgba(255,255,255,.13) 0 24px,transparent 25px),
+             radial-gradient(circle at 12% 100%,rgba(26,167,207,.38) 0 140px,transparent 141px),
+             linear-gradient(135deg,#04364a 0,#0a6687 52%,#16a0c4 100%);
+  color:#fff; border-radius:0 0 30px 30px; padding:34px 24px 30px;
+}
+.hero-in{max-width:1060px;margin:0 auto;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.tag{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.42);padding:4px 12px;border-radius:999px;font-size:12.5px;letter-spacing:.3px;color:#eaf8fd;}
+.hero h1{margin:0 0 10px;font-size:34px;line-height:1.25;letter-spacing:.5px;font-weight:800;}
+.hero .sub{margin:0 0 18px;font-size:15.5px;max-width:780px;color:#dff3fa;}
+.hero-btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.hero-note{font-size:12.5px;color:#bfe2ee;}
+main{max-width:1060px;margin:0 auto;padding:18px 18px 8px;}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:2px 0 6px;}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 13px;box-shadow:0 6px 16px rgba(8,60,80,.08);}
+.kpi .kl{font-size:12.5px;color:var(--muted);margin-bottom:4px;letter-spacing:.3px;}
+.kpi .kv{font-size:23px;font-weight:800;color:var(--ink);line-height:1.25;word-break:break-word;}
+.kpi .ks{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45;}
+.kpi.hi{background:linear-gradient(160deg,#d7f1fa,#ffffff);border-color:#a9dcee;}
+.kpi.hi .kv{color:var(--lake-d);}
+.kpi.deep{background:linear-gradient(160deg,#053f55,#0b6b8d);border-color:#053f55;}
+.kpi.deep .kl{color:#bfe2ee;}
+.kpi.deep .kv{color:#ffffff;}
+.kpi.deep .ks{color:#cbe7f1;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 24px 20px;margin:16px 0;box-shadow:0 8px 22px rgba(8,60,80,.07);}
+.card h2{margin:0 0 4px;font-size:19px;font-weight:800;color:var(--ink);display:inline-block;vertical-align:middle;}
+.card .tagline{display:inline-block;margin-left:10px;vertical-align:middle;background:var(--lake-l);color:var(--lake-d);font-size:12.5px;padding:3px 10px;border-radius:999px;font-weight:700;}
+.card .tagline.dark{background:#e6eef2;color:#2c5364;}
+.card .hint{margin:6px 0 14px;font-size:13px;color:var(--muted);}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.field{margin-bottom:11px;}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600;}
+.field input[type=number],.field select{
+  width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  font-size:15px;background:#fff;color:var(--ink);font-family:inherit;outline:none;
+}
+.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,167,207,.22);}
+.btn{border:none;border-radius:12px;padding:10px 17px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn.light{background:#ffffff;color:var(--lake-d);}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.5);}
+.btn.solid{background:var(--lake-d);color:#fff;}
+.btn.aqua{background:#c9ecf7;color:var(--lake-deep);}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 12px;}
+.formbox{background:#f4fafc;border:1px solid #cfe8f1;border-radius:16px;padding:14px 15px 8px;}
+.calc{background:#f7fbfd;border:1px solid #d6eaf2;border-radius:16px;padding:14px 15px 12px;}
+.calc h3{margin:0 0 8px;font-size:15.5px;font-weight:800;color:var(--lake-deep);}
+.crow{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px dashed #d3e6ee;font-size:13.5px;}
+.crow:last-of-type{border-bottom:none;}
+.crow .ck{color:var(--muted);flex:0 0 auto;}
+.crow .cv{margin-left:auto;font-weight:800;color:var(--ink);text-align:right;}
+.crow.major .cv{color:var(--lake-d);font-size:16px;}
+.cformula{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.6;background:#ffffff;border-radius:10px;padding:8px 10px;border:1px solid #e1eff5;}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:6px;}
+.drow{background:#f7fbfd;border:1px solid #d6eaf2;border-radius:14px;padding:10px 9px 10px;min-height:150px;}
+.drow.wc{background:linear-gradient(170deg,#d8f1fb,#ffffff);border-color:#7cc9e3;}
+.drow.today{outline:2px solid var(--accent);outline-offset:1px;}
+.dname{font-size:13.5px;font-weight:800;color:var(--lake-deep);margin-bottom:6px;}
+.dtag{display:block;font-size:11.5px;line-height:1.45;padding:3px 7px;border-radius:8px;margin-bottom:5px;background:#eaf3f7;color:#33596a;font-weight:600;}
+.dtag.feed{background:#e3f4fa;color:#0a5f7d;}
+.dtag.water{background:#0b7ea3;color:#fff;font-weight:800;}
+.dtag.chk{background:#fff6dd;color:#7a5300;}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px;}
+.pill{font-size:12.5px;background:var(--lake-l);color:var(--lake-d);padding:3px 10px;border-radius:999px;font-weight:700;}
+ul.notes{margin:8px 0 0;padding-left:20px;}
+ul.notes li{margin:6px 0;font-size:14px;color:#284653;}
+ul.notes li b{color:var(--ink);}
+textarea#exportText{
+  width:100%;min-height:320px;border-radius:14px;border:1px solid var(--line);
+  padding:12px 14px;background:#f8fbfc;color:#23414f;font-size:12.5px;line-height:1.65;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;
+  resize:vertical;outline:none;
+}
+footer{max-width:1060px;margin:10px auto 0;padding:16px 20px 34px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.8;}
+footer b{color:var(--ink);}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#053f55;color:#e6f7fd;padding:12px 18px;border-radius:12px;font-size:14px;max-width:86vw;z-index:99;opacity:0;pointer-events:none;box-shadow:0 8px 24px rgba(5,50,70,.34);font-weight:600;}
+.toast.show{opacity:1;}
+@media (max-width:880px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .grid2{grid-template-columns:minmax(0,1fr);}
+  .grid3{grid-template-columns:minmax(0,1fr);}
+  .week{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .hero h1{font-size:26px;}
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-in">
+    <div class="tags"><span class="tag">养鱼新手</span><span class="tag">计算器</span><span class="tag">豆有绝活投稿作品</span></div>
+    <h1>鱼缸换水与喂食计算器</h1>
+    <p class="sub">鱼缸多久换一次水、换多少、喂多少，按缸的大小和鱼的数量算清楚，新手少走弯路。</p>
+    <div class="hero-btns">
+      <button class="btn light" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn ghost" onclick="resetAll()">重置默认</button>
+    </div>
+    <div class="hero-note">所有计算在浏览器本机完成 · 不联网、不上传 · 本页由 豆包工作 制作</div>
+  </div>
+</div>
+
+<main>
+  <section class="kpis" id="kpis">
+    <div class="kpi deep">
+      <div class="kl">实际水量</div>
+      <div class="kv" id="kvWater">—</div>
+      <div class="ks" id="ksWater">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">饲养密度</div>
+      <div class="kv" id="kvDensity">—</div>
+      <div class="ks" id="ksDensity">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">每周换水</div>
+      <div class="kv" id="kvChange">—</div>
+      <div class="ks" id="ksChange">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">换水频率</div>
+      <div class="kv" id="kvFreq">—</div>
+      <div class="ks" id="ksFreq">—</div>
+    </div>
+    <div class="kpi hi">
+      <div class="kl">每日喂食</div>
+      <div class="kv" id="kvFeed">—</div>
+      <div class="ks" id="ksFeed">—</div>
+    </div>
+  </section>
+
+  <section class="card" id="secInput">
+    <h2>① 填一下鱼缸和鱼的情况</h2><span class="tagline dark" id="inTag">—</span>
+    <p class="hint">量鱼缸的长、宽和实际水位高度（厘米），再填鱼的数量、平均体长和每天喂几次，下面会自动算。</p>
+    <div class="formbox">
+      <div class="grid3">
+        <div class="field">
+          <label>鱼缸长度（cm · 10–300）</label>
+          <input type="number" id="fLen" min="10" max="300" step="1" onchange="numEdit('len', this.value)">
+        </div>
+        <div class="field">
+          <label>鱼缸宽度（cm · 10–300）</label>
+          <input type="number" id="fWid" min="10" max="300" step="1" onchange="numEdit('wid', this.value)">
+        </div>
+        <div class="field">
+          <label>水位高度（cm · 10–200）</label>
+          <input type="number" id="fHei" min="10" max="200" step="1" onchange="numEdit('hei', this.value)">
+        </div>
+        <div class="field">
+          <label>鱼的数量（条 · 1–200）</label>
+          <input type="number" id="fFish" min="1" max="200" step="1" onchange="numEdit('fish', this.value)">
+        </div>
+        <div class="field">
+          <label>鱼的平均体长（cm · 1–60）</label>
+          <input type="number" id="fSize" min="1" max="60" step="0.5" onchange="numEdit('size', this.value)">
+        </div>
+        <div class="field">
+          <label>每天喂几次（1–4）</label>
+          <input type="number" id="fTimes" min="1" max="4" step="1" onchange="numEdit('times', this.value)">
+        </div>
+        <div class="field">
+          <label>有没有过滤器</label>
+          <select id="fFilter" onchange="filterEdit(this.value)">
+            <option value="1">有过滤器</option>
+            <option value="0">无过滤器（裸缸 / 小缸）</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="secResult">
+    <h2>② 算出来的结果</h2><span class="tagline" id="resTag">—</span>
+    <p class="hint">水量决定能养多少鱼、换多少水；密度决定换水比例；鱼的总重量决定每天喂多少。</p>
+    <div class="grid3">
+      <div class="calc" id="calWater">
+        <h3>💧 水量估算</h3>
+        <div class="crow"><span class="ck">理论容积</span><span class="cv" id="rTheory">—</span></div>
+        <div class="crow"><span class="ck">扣除底砂造景（约 10%）</span><span class="cv" id="rCut">—</span></div>
+        <div class="crow major"><span class="ck">实际水量</span><span class="cv" id="rWater">—</span></div>
+        <div class="cformula" id="rFormula">—</div>
+      </div>
+      <div class="calc" id="calChange">
+        <h3>🔄 换水方案</h3>
+        <div class="crow"><span class="ck">每周换水</span><span class="cv" id="rWeekly">—</span></div>
+        <div class="crow"><span class="ck">换水频率</span><span class="cv" id="rFreq">—</span></div>
+        <div class="crow major"><span class="ck">每次换水</span><span class="cv" id="rEach">—</span></div>
+        <div class="crow"><span class="ck">换水日</span><span class="cv" id="rDay">—</span></div>
+        <div class="cformula" id="rFilterNote">—</div>
+      </div>
+      <div class="calc" id="calFeed">
+        <h3>🍚 喂食方案</h3>
+        <div class="crow"><span class="ck">单条估重</span><span class="cv" id="rOne">—</span></div>
+        <div class="crow"><span class="ck">鱼总重</span><span class="cv" id="rTotal">—</span></div>
+        <div class="crow"><span class="ck">每日总食量</span><span class="cv" id="rDaily">—</span></div>
+        <div class="crow major"><span class="ck">每次喂食</span><span class="cv" id="rPer">—</span></div>
+        <div class="cformula">估算规则：体重 ≈ 0.02 × 体长³（cm → g）；每日食量 ≈ 鱼总重 × 2.5%；颗粒按 1 g ≈ 50 粒微粒粮换算。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="secWeek">
+    <h2>③ 一周养护计划</h2><span class="tagline dark" id="planTag">—</span>
+    <p class="hint">按你的换水频率排好一周：蓝色卡片是换水日，其余每天只需按量喂食、顺手看一眼鱼的状态。</p>
+    <div class="week" id="weekPlan"></div>
+    <ul class="notes">
+      <li><b>换水前先困水：</b>自来水接出来放 24 小时（或按说明加除氯剂），让水温和鱼缸相差不超过 2℃。</li>
+      <li><b>换水不过半：</b>单次换水不要超过总水量的 50%，沿缸壁缓慢倒入，别对着鱼冲。</li>
+      <li><b>别和洗滤材赶在同一天：</b>过滤棉用缸里抽出来的旧水轻轻搓洗，不要用自来水猛冲，更不要一次全换掉。</li>
+      <li><b>喂食宁少勿多：</b>每次投喂以 2 分钟内吃完为准，吃不完的残饵及时捞出，吃不完下次就减量。</li>
+    </ul>
+  </section>
+
+  <section class="card" id="secExport">
+    <h2>④ 一周养护计划导出</h2><span class="tagline">存备忘录 / 发给家人</span>
+    <div class="btnrow">
+      <button class="btn solid" id="btnCopy" onclick="copyPlan()">复制计划</button>
+      <button class="btn aqua" id="btnDownload" onclick="downloadPlan()">下载 TXT</button>
+    </div>
+    <textarea id="exportText" readonly></textarea>
+  </section>
+
+  <section class="card" id="secTips">
+    <h2>养鱼新手的 5 条提醒</h2><span class="tagline dark">豆包工作 整理</span>
+    <ul class="notes">
+      <li><b>新鱼缸先养水再放鱼：</b>开过滤空跑 3–7 天，等水清、没有异味再放鱼，前几天少喂一点。</li>
+      <li><b>换水看密度，不看心情：</b>鱼多、鱼大、没过滤就多换几次，密度小、有过滤每周一次就够。</li>
+      <li><b>一次只改一件事：</b>换了新饲料、加了新鱼、洗了滤材，就别同一天再来一次大换水，鱼受不了折腾。</li>
+      <li><b>鱼浮在水面喘气、水质发白：</b>先停食、加大换水频率，检查过滤有没有正常工作。</li>
+      <li><b>本工具给的是通用估算：</b>龙鱼、金鱼、珊瑚缸、海水缸等特殊品种和缸体，请以鱼店或资深鱼友的建议为准；本页由「豆包工作」制作，数据只保存在你的浏览器里。</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+  换水与喂食为通用经验估算，具体以鱼的品种、水温与过滤条件为准 · 数据仅保存在你的本机浏览器
+</footer>
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY = 'w132_yugang_huanshui_weiqian_jisuanqi_v1';
+const WD_CN = ['周日','周一','周二','周三','周四','周五','周六'];
+const TODAY_DATE = new Date();
+const TODAY = fmtDate(TODAY_DATE);
+const DAYS = [
+  {n:'周一', i:0}, {n:'周二', i:1}, {n:'周三', i:2}, {n:'周四', i:3}, {n:'周五', i:4}, {n:'周六', i:5}, {n:'周日', i:6}
+];
+const CUT_RATE = 0.10;
+const WEIGHT_K = 0.02;
+const FEED_RATE = 0.025;
+const PELLET_PER_G = 50;
+const NUM_CFG = {
+  len:  {min:10, max:300, int:true,  label:'鱼缸长度',     unit:'cm', input:'fLen'},
+  wid:  {min:10, max:300, int:true,  label:'鱼缸宽度',     unit:'cm', input:'fWid'},
+  hei:  {min:10, max:200, int:true,  label:'水位高度',     unit:'cm', input:'fHei'},
+  fish: {min:1,  max:200, int:true,  label:'鱼的数量',     unit:'条', input:'fFish'},
+  size: {min:1,  max:60,  int:false, label:'鱼的平均体长', unit:'cm', input:'fSize'},
+  times:{min:1,  max:4,   int:true,  label:'每日喂食次数', unit:'次', input:'fTimes'}
+};
+
+let state = defState();
+let toastTimer = null;
+
+function defState(){
+  return {len:60, wid:30, hei:35, fish:8, size:4, times:2, filter:true};
+}
+function fmtDate(d){
+  const m = d.getMonth()+1, dd = d.getDate();
+  return d.getFullYear()+'-'+(m<10?'0'+m:m)+'-'+(dd<10?'0'+dd:dd);
+}
+function wdIdxOf(d){ return (d.getDay()+6)%7; }
+function round1(x){ return Math.round(x*10)/10; }
+function round2(x){ return Math.round(x*100)/100; }
+function f1(x){ return (Math.round(x*10)/10).toFixed(1); }
+function f2(x){ return (Math.round(x*100)/100).toFixed(2); }
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    const o = JSON.parse(raw);
+    if(!o || typeof o !== 'object') return;
+    const d = defState();
+    Object.keys(NUM_CFG).forEach(function(k){
+      const c = NUM_CFG[k];
+      let v = o[k];
+      if(typeof v === 'string') v = parseFloat(v);
+      if(typeof v === 'number' && isFinite(v)){
+        v = c.int ? Math.round(v) : Math.round(v*10)/10;
+        if(v < c.min) v = c.min;
+        if(v > c.max) v = c.max;
+        d[k] = v;
+      }
+    });
+    if(typeof o.filter === 'boolean') d.filter = o.filter;
+    state = d;
+  }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+function calc(){
+  const s = state;
+  const rawL = s.len * s.wid * s.hei / 1000;
+  const theory = round1(rawL);
+  const cut = round1(round1(rawL * CUT_RATE));
+  const water = round1(theory - cut);
+  const waterSafe = water > 0 ? water : 0.1;
+  const one = round2(WEIGHT_K * s.size * s.size * s.size);
+  const totalW = round2(one * s.fish);
+  const daily = round2(totalW * FEED_RATE);
+  const perTime = round2(daily / s.times);
+  const pellets = Math.max(1, Math.round(perTime * PELLET_PER_G));
+  const load = round2(totalW / waterSafe);
+  let density, base;
+  if(load < 0.2){ density = '偏稀'; base = 20; }
+  else if(load < 0.5){ density = '适中'; base = 30; }
+  else if(load < 1.0){ density = '偏密'; base = 40; }
+  else { density = '过密'; base = 50; }
+  let weeklyPct = base;
+  if(!s.filter) weeklyPct = Math.min(50, base + 10);
+  const nTimes = (weeklyPct > 30 || !s.filter) ? 2 : 1;
+  const eachPct = round1(weeklyPct / nTimes);
+  const weeklyL = round1(waterSafe * weeklyPct / 100);
+  const eachL = round1(waterSafe * eachPct / 100);
+  const wcDays = nTimes === 1 ? [6] : [2, 6];
+  return {theory:theory, cut:cut, water:water, one:one, totalW:totalW, daily:daily, perTime:perTime, pellets:pellets,
+    load:load, density:density, base:base, weeklyPct:weeklyPct, nTimes:nTimes, eachPct:eachPct, weeklyL:weeklyL, eachL:eachL,
+    wcDays:wcDays, rawL:rawL};
+}
+function wcDayNames(c){
+  return c.wcDays.map(function(i){ return DAYS[i].n; }).join('、');
+}
+function extraTaskOf(i){
+  if(i === 2) return '检查水温与过滤出水';
+  if(i === 5) return '过滤棉脏了用缸水轻搓';
+  if(i === 6) return '记录一周鱼的状态';
+  return '';
+}
+
+function render(){
+  const s = state;
+  const c = calc();
+  const todayIdx = wdIdxOf(TODAY_DATE);
+  const wcNames = wcDayNames(c);
+  // KPI
+  document.getElementById('kvWater').textContent = f1(c.water) + ' L';
+  document.getElementById('ksWater').textContent = '鱼缸 ' + s.len + '×' + s.wid + '×' + s.hei + ' cm · 理论 ' + f1(c.theory) + ' L，扣除底砂造景约 10%';
+  document.getElementById('kvDensity').textContent = f2(c.load) + ' g/L';
+  document.getElementById('ksDensity').textContent = s.fish + ' 条 × 平均 ' + s.size + ' cm · 鱼总重约 ' + f1(c.totalW) + ' g · 密度' + c.density;
+  document.getElementById('kvChange').textContent = c.weeklyPct + '% · 约 ' + f1(c.weeklyL) + ' L';
+  document.getElementById('ksChange').textContent = '每周 ' + c.nTimes + ' 次 · 每次 ' + c.eachPct + '%（约 ' + f1(c.eachL) + ' L）· ' + (s.filter ? '有过滤器' : '无过滤器');
+  document.getElementById('kvFreq').textContent = '每周 ' + c.nTimes + ' 次';
+  document.getElementById('ksFreq').textContent = '建议在' + wcNames + '换水 · 每次换水不超过 50%，温差 ≤2℃';
+  document.getElementById('kvFeed').textContent = f2(c.daily) + ' g';
+  document.getElementById('ksFeed').textContent = '分 ' + s.times + ' 次 · 每次约 ' + f2(c.perTime) + ' g（约 ' + c.pellets + ' 粒）· 约为鱼总重的 2.5%';
+
+  document.getElementById('inTag').textContent = s.len + '×' + s.wid + '×' + s.hei + ' cm · ' + s.fish + ' 条鱼';
+  document.getElementById('resTag').textContent = '密度' + c.density + ' · ' + (s.filter ? '有过滤器' : '无过滤器');
+
+  // calc cards
+  document.getElementById('rTheory').textContent = f1(c.theory) + ' L';
+  document.getElementById('rCut').textContent = '−' + f1(c.cut) + ' L';
+  document.getElementById('rWater').textContent = f1(c.water) + ' L';
+  document.getElementById('rFormula').textContent = s.len + ' × ' + s.wid + ' × ' + s.hei + ' ÷ 1000 = ' + f1(c.theory) + ' L，扣除底砂造景约 10% → 实际水量 ' + f1(c.water) + ' L';
+
+  document.getElementById('rWeekly').textContent = c.weeklyPct + '% · 约 ' + f1(c.weeklyL) + ' L';
+  document.getElementById('rFreq').textContent = '每周 ' + c.nTimes + ' 次';
+  document.getElementById('rEach').textContent = c.eachPct + '% · 约 ' + f1(c.eachL) + ' L';
+  document.getElementById('rDay').textContent = wcNames;
+  document.getElementById('rFilterNote').textContent = s.filter
+    ? ('有过滤器：按当前密度（' + c.density + '）每周换 ' + c.weeklyPct + '%，分 ' + c.nTimes + ' 次完成。过滤棉别和换水同一天全洗。')
+    : ('无过滤器：在密度建议基础上每周多换 10%，并拆成 ' + c.nTimes + ' 次，每次 ' + c.eachPct + '%（约 ' + f1(c.eachL) + ' L）。');
+
+  document.getElementById('rOne').textContent = f2(c.one) + ' g';
+  document.getElementById('rTotal').textContent = f1(c.totalW) + ' g';
+  document.getElementById('rDaily').textContent = f2(c.daily) + ' g';
+  document.getElementById('rPer').textContent = f2(c.perTime) + ' g（约 ' + c.pellets + ' 粒）';
+
+  // week
+  document.getElementById('planTag').textContent = '每周 ' + c.nTimes + ' 次换水 · 每天 ' + s.times + ' 次喂食';
+  let wh = '';
+  DAYS.forEach(function(d, i){
+    const isWc = c.wcDays.indexOf(i) >= 0;
+    let tags = '<span class="dtag feed">喂食 ' + f2(c.daily) + ' g × ' + s.times + ' 次</span>';
+    if(isWc) tags += '<span class="dtag water">换水 ' + c.eachPct + '% · 约 ' + f1(c.eachL) + ' L</span>';
+    const ex = extraTaskOf(i);
+    if(ex) tags += '<span class="dtag chk">' + esc(ex) + '</span>';
+    wh += '<div class="drow' + (isWc ? ' wc' : '') + (i === todayIdx ? ' today' : '') + '" id="day_' + i + '"><div class="dname">' + d.n + (i === todayIdx ? ' · 今天' : '') + '</div>' + tags + '</div>';
+  });
+  document.getElementById('weekPlan').innerHTML = wh;
+
+  document.getElementById('exportText').value = buildExport(c);
+  save();
+}
+
+function buildExport(c){
+  const s = state;
+  const wcNames = wcDayNames(c);
+  const L = [];
+  L.push('════ 鱼缸换水与喂食计算器 · 一周养护计划 ════');
+  L.push('导出日期：' + TODAY + '（' + WD_CN[TODAY_DATE.getDay()] + '）· 豆有绝活投稿作品');
+  L.push('');
+  L.push('【一、鱼缸与鱼】');
+  L.push('  鱼缸尺寸：' + s.len + ' × ' + s.wid + ' × ' + s.hei + ' cm（长 × 宽 × 水位高）');
+  L.push('  实际水量：' + f1(c.water) + ' L（理论 ' + f1(c.theory) + ' L，扣除底砂造景约 10% 即 ' + f1(c.cut) + ' L）');
+  L.push('  鱼：' + s.fish + ' 条 · 平均体长 ' + s.size + ' cm · 单条估重 ' + f2(c.one) + ' g · 鱼总重约 ' + f1(c.totalW) + ' g');
+  L.push('  过滤：' + (s.filter ? '有过滤器' : '无过滤器'));
+  L.push('  饲养密度：' + f2(c.load) + ' g/L（' + c.density + '）');
+  L.push('');
+  L.push('【二、换水方案】');
+  L.push('  每周换水：' + c.weeklyPct + '% · 约 ' + f1(c.weeklyL) + ' L');
+  L.push('  换水频率：每周 ' + c.nTimes + ' 次 · 每次 ' + c.eachPct + '%（约 ' + f1(c.eachL) + ' L）');
+  L.push('  换水日：' + wcNames);
+  L.push('  做法：提前困水 24 小时 · 水温差 ≤2℃ · 沿缸壁缓慢倒入 · 单次不超过 50%');
+  L.push('');
+  L.push('【三、喂食方案】');
+  L.push('  每日喂食：' + f2(c.daily) + ' g（约为鱼总重的 2.5%）');
+  L.push('  每天 ' + s.times + ' 次 · 每次约 ' + f2(c.perTime) + ' g（约 ' + c.pellets + ' 粒微粒粮）');
+  L.push('  原则：2 分钟内吃完，吃不完的残饵捞出，下次减量');
+  L.push('');
+  L.push('【四、一周养护计划】');
+  DAYS.forEach(function(d, i){
+    const isWc = c.wcDays.indexOf(i) >= 0;
+    const parts = ['喂食 ' + f2(c.daily) + ' g × ' + s.times + ' 次'];
+    if(isWc) parts.push('换水 ' + c.eachPct + '%（约 ' + f1(c.eachL) + ' L）');
+    const ex = extraTaskOf(i);
+    if(ex) parts.push(ex);
+    L.push('  ' + d.n + '：' + parts.join('｜'));
+  });
+  L.push('');
+  L.push('【五、新手换水与喂食提醒】');
+  L.push('1. 新鱼缸先养水 3–7 天再放鱼，前三天少喂或隔天喂。');
+  L.push('2. 过滤棉用缸里抽出来的旧水轻轻搓洗，不要和换水同一天全部洗掉。');
+  L.push('3. 一次只改一件事：换饲料、加新鱼、洗滤材不要凑在同一天。');
+  L.push('4. 鱼浮在水面喘气或水发白：先停食，把每周换水比例提高 10% 并观察过滤是否正常。');
+  L.push('5. 本表为通用估算，特殊品种（龙鱼、金鱼、珊瑚缸、海水缸等）请遵专业建议。');
+  L.push('');
+  L.push('本计划由「豆包工作」制作的豆有绝活投稿作品生成 · 数据仅保存在你的本机浏览器');
+  return L.join('\n');
+}
+
+function numEdit(key, raw){
+  const c = NUM_CFG[key];
+  if(!c) return;
+  const n = parseFloat(raw);
+  if(!isFinite(n) || isNaN(n)){
+    toast('请输入有效的数字');
+    return;
+  }
+  let v = c.int ? Math.round(n) : Math.round(n*10)/10;
+  let clamped = false;
+  if(v < c.min){ v = c.min; clamped = true; }
+  if(v > c.max){ v = c.max; clamped = true; }
+  state[key] = v;
+  const el = document.getElementById(c.input);
+  if(el) el.value = String(v);
+  render();
+  if(clamped) toast(c.label + '超出范围，已调整为 ' + v + ' ' + c.unit);
+  else toast(c.label + '已更新为 ' + v + ' ' + c.unit);
+}
+function filterEdit(v){
+  state.filter = (String(v) === '1');
+  render();
+  toast('过滤方式已改为：' + (state.filter ? '有过滤器' : '无过滤器') + '，换水建议已重算');
+}
+function syncInputs(){
+  document.getElementById('fLen').value = String(state.len);
+  document.getElementById('fWid').value = String(state.wid);
+  document.getElementById('fHei').value = String(state.hei);
+  document.getElementById('fFish').value = String(state.fish);
+  document.getElementById('fSize').value = String(state.size);
+  document.getElementById('fTimes').value = String(state.times);
+  document.getElementById('fFilter').value = state.filter ? '1' : '0';
+}
+function copyPlan(){
+  const t = document.getElementById('exportText');
+  const txt = t.value;
+  const done = function(){ toast('已复制一周养护计划，可以直接粘贴存进备忘录或发给家人'); };
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){
+        try{ t.focus(); t.select(); document.execCommand('copy'); }catch(e){}
+        done();
+      });
+      return;
+    }
+  }catch(e){}
+  try{ t.focus(); t.select(); document.execCommand('copy'); }catch(e){}
+  done();
+}
+function downloadPlan(){
+  const txt = document.getElementById('exportText').value;
+  try{
+    const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '一周鱼缸养护计划_' + TODAY + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 1500);
+    toast('已开始下载 TXT 养护计划');
+  }catch(e){
+    toast('当前环境不支持自动下载，请手动复制文本框内容');
+  }
+}
+function fillDemo(){
+  state = {len:80, wid:40, hei:45, fish:20, size:5, times:2, filter:true};
+  syncInputs();
+  render();
+  const c = calc();
+  toast('已填充示例数据：80×40×45 cm 鱼缸 · 20 条 5 cm 的鱼 · 实际水量 ' + f1(c.water) + ' L');
+}
+function resetAll(){
+  state = defState();
+  syncInputs();
+  render();
+  toast('已重置为默认数据：60×30×35 cm 鱼缸 · 8 条鱼');
+}
+function init(){
+  load();
+  syncInputs();
+  render();
+}
+init();
+</script>
+</body>
+</html>
