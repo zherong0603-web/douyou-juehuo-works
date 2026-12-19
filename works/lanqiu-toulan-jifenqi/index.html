@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>投篮命中率记分器 · 篮球爱好者 · 豆包工作</title>
+<style>
+  :root{
+    --bg:#0e0f11; --panel:#191b1f; --panel2:#212429; --line:#2e3238; --line2:#3b4048;
+    --orange:#f97316; --orange2:#fb923c; --orange3:#fdba74; --orange-d:#c2410c;
+    --ink:#f5f5f4; --ink2:#c3c7cd; --ink3:#8b929c; --green:#34d399; --red:#f87171;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(circle at 88% -10%,rgba(249,115,22,.16) 0,rgba(249,115,22,.05) 26%,transparent 46%),radial-gradient(circle at 4% 110%,rgba(249,115,22,.10) 0,transparent 34%);background-attachment:fixed;}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 44px;}
+  header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:2px solid var(--orange);margin-bottom:18px;}
+  .brand{display:flex;align-items:center;gap:14px;}
+  .ball{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fdba74,#f97316 55%,#c2410c);position:relative;box-shadow:0 0 0 3px rgba(249,115,22,.25),0 8px 20px rgba(249,115,22,.35);flex:none;}
+  .ball::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(20,10,4,.75);transform:translateX(-50%);}
+  .ball::after{content:"";position:absolute;top:50%;left:0;right:0;height:2px;background:rgba(20,10,4,.75);transform:translateY(-50%);}
+  h1{font-size:26px;margin:0;font-weight:900;letter-spacing:.5px;}
+  .tagline{display:inline-block;background:var(--orange);color:#160b03;font-size:12px;padding:2px 10px;border-radius:4px;font-weight:800;margin-left:8px;vertical-align:middle;letter-spacing:.5px;}
+  .sub{color:var(--ink3);font-size:13px;margin-top:3px;}
+  .top-actions{display:flex;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;letter-spacing:.3px;}
+  .btn-primary{background:var(--orange);color:#160b03;}
+  .btn-primary:active{transform:translateY(1px);}
+  .btn-dark{background:var(--panel2);color:var(--ink2);border:1.5px solid var(--line2);}
+  .btn-dark:hover{border-color:var(--orange);color:var(--orange3);}
+  .grid{display:grid;grid-template-columns:420px 1fr;gap:18px;align-items:start;margin-bottom:18px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;}
+  .card h2{font-size:15px;margin:0 0 12px;font-weight:800;display:flex;align-items:center;gap:8px;letter-spacing:.4px;text-transform:uppercase;}
+  .card h2 .bar{width:4px;height:16px;background:var(--orange);border-radius:2px;display:inline-block;}
+  .card h2 .hint{font-size:12px;color:var(--ink3);font-weight:500;margin-left:auto;letter-spacing:0;text-transform:none;}
+  .cur-name{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .cur-name input{flex:1;background:var(--panel2);border:1.5px solid var(--line2);border-radius:10px;padding:9px 12px;color:var(--ink);font-size:15px;font-weight:700;font-family:inherit;outline:none;}
+  .cur-name input:focus{border-color:var(--orange);}
+  .cur-name .live{font-size:11px;font-weight:800;color:var(--orange);border:1px solid rgba(249,115,22,.5);padding:3px 8px;border-radius:999px;white-space:nowrap;}
+  .pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .shot{border:none;border-radius:14px;padding:16px 10px 14px;cursor:pointer;font-family:inherit;text-align:center;color:var(--ink);position:relative;overflow:hidden;line-height:1.15;}
+  .shot:active{transform:translateY(1px);}
+  .shot .pts{display:block;font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-1px;}
+  .shot .lbl{display:block;font-size:12.5px;font-weight:700;opacity:.9;margin-top:2px;letter-spacing:1px;}
+  .shot.hit2{background:linear-gradient(160deg,#fb923c,#ea580c);color:#1a0d03;box-shadow:0 6px 0 #9a3412;}
+  .shot.hit3{background:linear-gradient(160deg,#fde68a,#f59e0b);color:#1a0d03;box-shadow:0 6px 0 #b45309;}
+  .shot.miss2{background:var(--panel2);border:2px solid var(--line2);color:var(--ink2);box-shadow:0 6px 0 #101215;}
+  .shot.miss3{background:var(--panel2);border:2px solid var(--line2);color:var(--ink2);box-shadow:0 6px 0 #101215;}
+  .shot.miss2 .pts,.shot.miss3 .pts{color:var(--ink3);}
+  .shot:active{box-shadow:none;transform:translateY(3px);}
+  .pad-foot{display:flex;gap:10px;margin-top:14px;}
+  .pad-foot .btn{flex:1;padding:12px 10px;}
+  .shots-strip{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line2);}
+  .shots-strip .ss-t{font-size:12px;color:var(--ink3);font-weight:700;letter-spacing:.6px;margin-bottom:8px;display:flex;justify-content:space-between;}
+  .dots{display:flex;gap:6px;flex-wrap:wrap;min-height:26px;align-items:center;}
+  .dot{min-width:26px;height:26px;padding:0 6px;border-radius:999px;font-size:11.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;}
+  .dot.d2{background:var(--orange);color:#1a0d03;}
+  .dot.d3{background:#fde68a;color:#1a0d03;}
+  .dot.m{background:transparent;border:1.5px solid var(--line2);color:var(--ink3);}
+  .dots .none{font-size:12.5px;color:var(--ink3);}
+  .banner{margin-top:14px;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink2);}
+  .banner.hot{background:linear-gradient(90deg,rgba(249,115,22,.28),rgba(249,115,22,.08));border-color:rgba(249,115,22,.6);color:#ffd7b0;}
+  .banner.cold{color:var(--ink3);}
+  .score-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch;margin-bottom:14px;}
+  .hero-rate{flex:1.1;min-width:230px;background:linear-gradient(150deg,#241a12,#191b1f 70%);border:1px solid rgba(249,115,22,.35);border-radius:16px;padding:14px 20px 12px;position:relative;overflow:hidden;}
+  .hero-rate::after{content:"🏀";position:absolute;right:-8px;bottom:-18px;font-size:96px;opacity:.10;}
+  .hero-rate .hl{font-size:12.5px;color:var(--orange3);font-weight:800;letter-spacing:1.2px;}
+  .hero-rate .hv{font-size:78px;font-weight:900;line-height:1;color:var(--orange);font-variant-numeric:tabular-nums;letter-spacing:-3px;}
+  .hero-rate .hv small{font-size:26px;font-weight:900;letter-spacing:0;margin-left:2px;}
+  .hero-rate .hs{font-size:13px;color:var(--ink2);margin-top:4px;font-variant-numeric:tabular-nums;}
+  .stat-grid{flex:1.5;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;min-width:300px;}
+  .st{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:10px 13px;}
+  .st .sl{font-size:11.5px;color:var(--ink3);font-weight:700;letter-spacing:.5px;}
+  .st .sv{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2;letter-spacing:-.5px;}
+  .st .sv small{font-size:12.5px;color:var(--ink3);font-weight:700;margin-left:2px;letter-spacing:0;}
+  .st .ss{font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums;}
+  .st.acc .sv{color:var(--orange);}
+  .st.streak .sv{color:#fde68a;}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px;}
+  .sp{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:11px 14px;}
+  .sp .sph{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--ink2);font-weight:700;}
+  .sp .sph b{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .sp .track{height:8px;border-radius:999px;background:#121417;margin-top:7px;overflow:hidden;}
+  .sp .fill{height:100%;border-radius:999px;background:var(--orange);}
+  .sp.p3 .fill{background:#fbbf24;}
+  .sp .sps{font-size:11.5px;color:var(--ink3);margin-top:5px;font-variant-numeric:tabular-nums;}
+  .groups{display:flex;flex-direction:column;gap:10px;}
+  .grow{display:grid;grid-template-columns:150px 1fr 92px 40px;gap:14px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:11px 14px;}
+  .grow.cur{border-color:rgba(249,115,22,.65);background:linear-gradient(90deg,rgba(249,115,22,.12),var(--panel2) 55%);}
+  .grow.best{border-color:#fde68a;}
+  .gn{font-size:14px;font-weight:800;line-height:1.3;}
+  .gn .tag{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:4px;margin-left:4px;vertical-align:1px;}
+  .tag.t-cur{background:var(--orange);color:#1a0d03;}
+  .tag.t-best{background:#fde68a;color:#3b2703;}
+  .gm{font-size:11.5px;color:var(--ink3);margin-top:2px;font-variant-numeric:tabular-nums;}
+  .gbar-wrap .gtrack{height:14px;border-radius:999px;background:#121417;overflow:hidden;position:relative;}
+  .gbar-wrap .gtrack .tick{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.18);}
+  .gbar-wrap .gfill{height:100%;border-radius:999px;background:linear-gradient(90deg,#ea580c,#fb923c);}
+  .grow.cur .gfill{background:linear-gradient(90deg,#fb923c,#fde68a);}
+  .gbar-wrap .gmeta{font-size:11.5px;color:var(--ink3);margin-top:4px;font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;}
+  .grate{font-size:24px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:var(--ink);}
+  .grate small{font-size:12px;color:var(--ink3);letter-spacing:0;}
+  .gdel{background:transparent;border:1.5px solid var(--line2);color:var(--ink3);border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:15px;font-family:inherit;}
+  .gdel:hover{border-color:var(--red);color:var(--red);}
+  .gdel.na{border-color:transparent;color:transparent;cursor:default;pointer-events:none;}
+  .cmp{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+  .pill{background:#14161a;border:1px solid var(--line2);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--ink2);}
+  .pill b{color:var(--orange3);font-variant-numeric:tabular-nums;}
+  .tips{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .tip{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;}
+  .tip .tn{font-size:12px;font-weight:900;color:var(--orange);letter-spacing:1.2px;}
+  .tip .th{font-size:14px;font-weight:800;margin:3px 0 4px;}
+  .tip .tb{font-size:12.5px;color:var(--ink2);}
+  section.block{margin-bottom:18px;}
+  footer{margin-top:24px;padding-top:16px;border-top:1px dashed var(--line2);text-align:center;font-size:12.5px;color:var(--ink3);}
+  @media (max-width:960px){
+    .grid{grid-template-columns:1fr;}
+    .stat-grid{grid-template-columns:repeat(2,1fr);}
+    .grow{grid-template-columns:110px 1fr 70px 34px;gap:8px;}
+    .tips{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="ball"></div>
+      <div>
+        <h1>投篮命中率记分器<span class="tagline">本页由 豆包工作 制作</span></h1>
+        <div class="sub">两分三分、连续命中，点一下就记，命中率实时算 · 记录自动保存在本机浏览器</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-primary" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-dark" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="bar"></span>正在记录<span class="hint" id="padHint">点按钮记账</span></h2>
+      <div class="cur-name">
+        <input type="text" id="curName" maxlength="18" placeholder="给这一组起个名字" oninput="setCurName(this.value)">
+        <span class="live">● LIVE</span>
+      </div>
+      <div class="pad">
+        <button class="shot hit2" onclick="record(2,1)"><span class="pts">+2</span><span class="lbl">两分命中</span></button>
+        <button class="shot hit3" onclick="record(3,1)"><span class="pts">+3</span><span class="lbl">三分命中</span></button>
+        <button class="shot miss2" onclick="record(2,0)"><span class="pts">2</span><span class="lbl">两分不中</span></button>
+        <button class="shot miss3" onclick="record(3,0)"><span class="pts">3</span><span class="lbl">三分不中</span></button>
+      </div>
+      <div class="pad-foot">
+        <button class="btn btn-dark" onclick="undo()">↩ 撤销上一球</button>
+        <button class="btn btn-primary" onclick="saveGroup()">保存本组，开新一组</button>
+      </div>
+      <div class="shots-strip">
+        <div class="ss-t"><span>本组出手记录（最近 14 球，右侧为最新）</span><span id="stripCount"></span></div>
+        <div class="dots" id="shotsStrip"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="bar"></span>本组实时数据<span class="hint" id="resHint">—</span></h2>
+      <div class="score-hero">
+        <div class="hero-rate">
+          <div class="hl">投篮命中率</div>
+          <div class="hv"><span id="sRate">0.0</span><small>%</small></div>
+          <div class="hs" id="sRateSub">出手 0 次 · 命中 0 次</div>
+        </div>
+        <div class="stat-grid">
+          <div class="st"><div class="sl">总出手</div><div class="sv" id="sAtt">0</div><div class="ss">次</div></div>
+          <div class="st acc"><div class="sl">总命中</div><div class="sv" id="sHit">0</div><div class="ss">球</div></div>
+          <div class="st"><div class="sl">总得分</div><div class="sv" id="sPts">0</div><div class="ss">分</div></div>
+          <div class="st streak"><div class="sl">当前连中</div><div class="sv" id="sStreak">0</div><div class="ss">球</div></div>
+          <div class="st streak"><div class="sl">本组最佳连中</div><div class="sv" id="sBest">0</div><div class="ss">球</div></div>
+          <div class="st"><div class="sl">场均每次出手</div><div class="sv" id="sAvg">0.00</div><div class="ss">分 / 次</div></div>
+        </div>
+      </div>
+      <div class="split">
+        <div class="sp">
+          <div class="sph"><span>两分球</span><b><span id="s2h">0</span> / <span id="s2a">0</span></b></div>
+          <div class="track"><div class="fill" id="s2fill" style="width:0%"></div></div>
+          <div class="sps" id="s2sub">命中率 0% · 得分 0</div>
+        </div>
+        <div class="sp p3">
+          <div class="sph"><span>三分球</span><b><span id="s3h">0</span> / <span id="s3a">0</span></b></div>
+          <div class="track"><div class="fill" id="s3fill" style="width:0%"></div></div>
+          <div class="sps" id="s3sub">命中率 0% · 得分 0</div>
+        </div>
+      </div>
+      <div class="banner" id="streakBanner">等待第一球：先投一个，记分牌就亮起来。</div>
+    </div>
+  </div>
+
+  <div class="card block">
+    <h2><span class="bar"></span>多组对比<span class="hint">点「保存本组，开新一组」把当前成绩收进这里；虚线是中场 50%</span></h2>
+    <div class="groups" id="groupList"></div>
+    <div class="cmp" id="cmpPills"></div>
+  </div>
+
+  <div class="card block">
+    <h2><span class="bar"></span>让命中率涨上去的 4 个记分小习惯</h2>
+    <div class="tips">
+      <div class="tip"><div class="tn">01</div><div class="th">固定出手点再换点</div><div class="tb">同一个点连投 5 球记一组，先把一个位置投到六成，再换下一个点，比满场乱投进步快。</div></div>
+      <div class="tip"><div class="tn">02</div><div class="th">两分和三分分开看</div><div class="tb">三分 30% 和两分 60% 是两种能力，分开记才能知道该练哪一块，别只看总命中率。</div></div>
+      <div class="tip"><div class="tn">03</div><div class="th">连中时别停太久</div><div class="tb">连中 3 球以上说明节奏正好，趁热把出手节奏固定下来；连丢 3 球先深呼吸再投。</div></div>
+      <div class="tip"><div class="tn">04</div><div class="th">每组都记满再对比</div><div class="tb">每组出手数尽量一致（比如都是 10 球或 15 球），不同组之间的命中率才有可比性。</div></div>
+    </div>
+  </div>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    数据只保存在你当前浏览器的本地存储里，换设备或清缓存后需重新记录。
+  </footer>
+</div>
+
+<script>
+var KEY = 'w079_lanqiu_v1';
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function num(v,d){var n=parseFloat(v);return isFinite(n)?n:(d||0);}
+function pad2(n){return n<10 ? '0'+n : ''+n;}
+function todayStr(){var d=new Date();return pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function uid(){return 'g' + Date.now().toString(36) + Math.floor(Math.random()*1000);}
+
+function DEF(){
+  return {seq:1, cur:{name:'第 1 组', shots:[]}, groups:[]};
+}
+function parseCodes(codes){
+  return codes.split(/\s+/).filter(Boolean).map(function(c){
+    return {p: parseInt(c.charAt(0),10), h: c.charAt(1)==='+' ? 1 : 0};
+  });
+}
+function DEMO(){
+  return {
+    seq:4,
+    cur:{name:'第 4 组 · 三分专项', shots:parseCodes('2- 3+ 2+ 3- 2+ 2- 2+ 2+ 2+ 3+ 2+')},
+    groups:[
+      {id:'demo1', name:'第 1 组 · 热身罚球', date:'12-15', shots:parseCodes('2+ 2- 2+ 2- 2+ 2- 2- 2+ 2+ 2- 2+ 2- 2+ 2- 2+')},
+      {id:'demo2', name:'第 2 组 · 底线中投', date:'12-17', shots:parseCodes('2+ 2+ 2- 2+ 2- 2- 2+ 2+ 2- 2+ 2+ 2-')},
+      {id:'demo3', name:'第 3 组 · 弧顶中投', date:'12-18', shots:parseCodes('2+ 2- 2+ 2+ 2- 2+ 2+ 2- 2+ 2+')}
+    ]
+  };
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return DEF();
+    var s = JSON.parse(raw);
+    if(!s || !s.cur || !s.cur.shots || !s.groups) return DEF();
+    return s;
+  }catch(e){ return DEF(); }
+}
+var state = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+function stats(shots){
+  var att=shots.length, hit=0, pts=0, a2=0, h2=0, a3=0, h3=0, run=0, best=0;
+  shots.forEach(function(s){
+    if(s.p===3){ a3++; if(s.h){ h3++; } } else { a2++; if(s.h){ h2++; } }
+    if(s.h){ hit++; pts += s.p; run++; if(run>best) best = run; }
+    else { run = 0; }
+  });
+  var rate = att>0 ? hit/att*100 : 0;
+  return {att:att, hit:hit, pts:pts, a2:a2, h2:h2, a3:a3, h3:h3, run:run, best:best, rate:rate,
+    r2:a2>0?h2/a2*100:0, r3:a3>0?h3/a3*100:0, ppp: att>0?pts/att:0};
+}
+
+function fmt1(v){return (Math.round(v*10)/10).toFixed(1);}
+function fmtPct(v){return Math.round(v)+'%';}
+
+function setCurName(v){
+  state.cur.name = v; save();
+}
+
+function record(p, h){
+  state.cur.shots.push({p:p, h:h});
+  save(); renderAll();
+}
+function undo(){
+  if(state.cur.shots.length===0) return;
+  state.cur.shots.pop();
+  save(); renderAll();
+}
+function saveGroup(){
+  var st = stats(state.cur.shots);
+  if(st.att===0){
+    document.getElementById('streakBanner').textContent = '本组还没有出手记录，先投几球再保存。';
+    document.getElementById('streakBanner').className = 'banner cold';
+    return;
+  }
+  var nm = (state.cur.name || '').trim() || ('第 ' + state.seq + ' 组');
+  state.groups.push({id:uid(), name:nm, date:todayStr(), shots:clone(state.cur.shots)});
+  state.seq = (state.seq||1) + 1;
+  state.cur = {name:'第 ' + state.seq + ' 组', shots:[]};
+  save(); syncForm(); renderAll();
+}
+function delGroup(id){
+  state.groups = state.groups.filter(function(g){return g.id!==id;});
+  save(); renderAll();
+}
+
+function renderCurrent(){
+  var st = stats(state.cur.shots);
+  document.getElementById('sRate').textContent = fmt1(st.rate);
+  document.getElementById('sRateSub').textContent = '出手 ' + st.att + ' 次 · 命中 ' + st.hit + ' 次 · 场均每次出手 ' + (Math.round(st.ppp*100)/100).toFixed(2) + ' 分';
+  document.getElementById('sAtt').textContent = st.att;
+  document.getElementById('sHit').textContent = st.hit;
+  document.getElementById('sPts').textContent = st.pts;
+  document.getElementById('sStreak').textContent = st.run;
+  document.getElementById('sBest').textContent = st.best;
+  document.getElementById('sAvg').textContent = (Math.round(st.ppp*100)/100).toFixed(2);
+
+  document.getElementById('s2h').textContent = st.h2;
+  document.getElementById('s2a').textContent = st.a2;
+  document.getElementById('s2fill').style.width = fmt1(st.r2) + '%';
+  document.getElementById('s2sub').textContent = '命中率 ' + fmtPct(st.r2) + ' · 得分 ' + (st.h2*2) + ' 分';
+  document.getElementById('s3h').textContent = st.h3;
+  document.getElementById('s3a').textContent = st.a3;
+  document.getElementById('s3fill').style.width = fmt1(st.r3) + '%';
+  document.getElementById('s3sub').textContent = '命中率 ' + fmtPct(st.r3) + ' · 得分 ' + (st.h3*3) + ' 分';
+
+  var strip = document.getElementById('shotsStrip');
+  var recent = state.cur.shots.slice(-14);
+  if(recent.length===0){
+    strip.innerHTML = '<span class="none">还没有出手记录，点左侧四个按钮开始记分。</span>';
+  }else{
+    strip.innerHTML = recent.map(function(s){
+      if(s.h) return '<span class="dot ' + (s.p===3?'d3':'d2') + '">+' + s.p + '</span>';
+      return '<span class="dot m">×' + s.p + '</span>';
+    }).join('');
+  }
+  document.getElementById('stripCount').textContent = state.cur.shots.length>14 ? ('共 ' + state.cur.shots.length + ' 球') : ('共 ' + state.cur.shots.length + ' 球');
+
+  var bn = document.getElementById('streakBanner');
+  if(st.att===0){
+    bn.className = 'banner cold';
+    bn.textContent = '等待第一球：先投一个，记分牌就亮起来。';
+  }else if(st.run>=3){
+    bn.className = 'banner hot';
+    bn.textContent = '🔥 手感火热！当前连续命中 ' + st.run + ' 球' + (st.run>=st.best && st.run>3 ? '，追平或刷新本组最佳连中！' : '，稳住这个出手节奏。');
+  }else if(st.run>0){
+    bn.className = 'banner';
+    bn.textContent = '✋ 正在连中：已经连续命中 ' + st.run + ' 球，本组最佳是 ' + st.best + ' 球。';
+  }else{
+    bn.className = 'banner cold';
+    bn.textContent = '这一球没进，没关系：深呼吸、调整出手弧度，下一球重新开始计数。';
+  }
+  var hint = st.att>0 ? ('本组已记录 ' + st.att + ' 球') : '点按钮记账';
+  document.getElementById('resHint').textContent = hint;
+  document.getElementById('padHint').textContent = state.cur.shots.length>0 ? ('可撤销 ' + state.cur.shots.length + ' 球') : '点按钮记账';
+}
+
+function rowHtml(g, isCur){
+  var st = stats(g.shots);
+  var w = Math.max(0, Math.min(100, st.rate));
+  var tag = isCur ? '<span class="tag t-cur">当前</span>' : '';
+  return '<div class="grow' + (isCur?' cur':'') + '">' +
+    '<div><div class="gn">' + esc(g.name || '未命名') + tag + '</div><div class="gm">' + esc(g.date || '') + ' · 得分 ' + st.pts + '</div></div>' +
+    '<div class="gbar-wrap"><div class="gtrack"><div class="gfill" style="width:' + w.toFixed(1) + '%"></div><div class="tick"></div></div>' +
+    '<div class="gmeta"><span>命中 ' + st.hit + ' / 出手 ' + st.att + '</span><span>两分 ' + st.h2 + '/' + st.a2 + ' · 三分 ' + st.h3 + '/' + st.a3 + '</span></div></div>' +
+    '<div class="grate">' + fmt1(st.rate) + '<small>%</small></div>' +
+    (isCur ? '<button class="gdel na">·</button>' : '<button class="gdel" title="删除这一组" onclick="delGroup(\'' + g.id + '\')">×</button>') +
+    '</div>';
+}
+
+function renderGroups(){
+  var curSt = stats(state.cur.shots);
+  var rows = '';
+  var all = [];
+  if(curSt.att>0){
+    rows += rowHtml({name:state.cur.name || '当前组', date:todayStr(), shots:state.cur.shots}, true);
+    all.push({name:state.cur.name || '当前组', st:curSt, isCur:true});
+  }
+  state.groups.slice().reverse().forEach(function(g){
+    rows += rowHtml(g, false);
+    all.push({name:g.name, st:stats(g.shots), isCur:false});
+  });
+  if(all.length===0){
+    rows = '<div class="pill">还没有任何记录：先在左侧投几球，再点「保存本组，开新一组」，不同组的命中率就会在这里并排对比。</div>';
+  }else{
+    var bestRate = -1;
+    all.forEach(function(x){ if(x.st.rate>bestRate) bestRate = x.st.rate; });
+    if(all.length>=2){
+      rows = rows.replace('<div class="grow', '<div class="grow'); // no-op guard
+    }
+  }
+  document.getElementById('groupList').innerHTML = rows;
+
+  // comparison pills
+  var pills = '';
+  if(all.length>=1){
+    var valid = all.filter(function(x){return x.st.att>0;});
+    var sumRate = 0, sumAtt = 0, sumHit = 0, best = valid[0];
+    valid.forEach(function(x){
+      sumAtt += x.st.att; sumHit += x.st.hit; sumRate += x.st.rate;
+      if(x.st.rate > best.st.rate) best = x;
+    });
+    var avg = valid.length ? sumRate/valid.length : 0;
+    var overall = sumAtt ? sumHit/sumAtt*100 : 0;
+    pills += '<div class="pill">共 <b>' + valid.length + '</b> 组有记录 · 合计出手 <b>' + sumAtt + '</b> 次、命中 <b>' + sumHit + '</b> 球</div>';
+    if(valid.length>=2){
+      pills += '<div class="pill">各组平均命中率 <b>' + fmt1(avg) + '%</b> · 加权总命中率 <b>' + fmt1(overall) + '%</b></div>';
+      pills += '<div class="pill">👑 目前最佳：<b>' + esc(best.name || '当前组') + '</b> · <b>' + fmt1(best.st.rate) + '%</b></div>';
+      if(curSt.att>0){
+        var diff = curSt.rate - avg;
+        pills += '<div class="pill">当前组较组均值 <b>' + (diff>=0?'+':'') + fmt1(diff) + '%</b></div>';
+      }
+    }else{
+      pills += '<div class="pill">再保存一组，就能看到组间对比和最佳成绩 👑</div>';
+    }
+  }
+  document.getElementById('cmpPills').innerHTML = pills;
+}
+
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function syncForm(){
+  document.getElementById('curName').value = state.cur.name || '';
+}
+function renderAll(){
+  renderCurrent();
+  renderGroups();
+}
+function fillDemo(){
+  state = DEMO(); save(); syncForm(); renderAll();
+}
+function resetAll(){
+  state = DEF(); save(); syncForm(); renderAll();
+}
+syncForm(); renderAll();
+</script>
+</body>
+</html>
