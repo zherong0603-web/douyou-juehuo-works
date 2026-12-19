@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>合租水电燃气分摊计算器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --mint:#2fbf94;--mint-d:#0f6b54;--mint-dd:#0a4a3b;--mint-l:#dff5ec;--mint-ll:#f0faf6;
+  --cream:#faf6ea;--paper:#fffdf7;--ink:#14362e;--muted:#5d7a72;--line:#d9e9e1;
+  --warn:#c2622d;--gold:#e7b45a;
+}
+html{scroll-behavior:auto}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;background-image:radial-gradient(circle at 12% 8%, #e3f6ee 0, rgba(227,246,238,0) 42%),radial-gradient(circle at 92% 0, #fdf0d4 0, rgba(253,240,212,0) 36%);background-attachment:fixed}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 40px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0c5a48 0%,#159068 55%,#2fbf94 100%);color:#f4fff9;border-radius:26px;padding:34px 36px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:center;box-shadow:0 18px 40px -22px rgba(12,90,72,.55)}
+.hero:before{content:"";position:absolute;right:-90px;top:-110px;width:360px;height:360px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero:after{content:"";position:absolute;right:120px;bottom:-140px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hleft,.hright{position:relative;z-index:1;min-width:0}
+.badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:4px 12px;border-radius:999px;font-size:12px;letter-spacing:.5px;margin-bottom:14px}
+.hero h1{font-size:38px;line-height:1.25;font-weight:800;letter-spacing:1px}
+.hero h1 em{font-style:normal;color:#ffe9a8}
+.sub{margin-top:12px;font-size:14.5px;color:#d5f3e7;max-width:580px}
+.tip{margin-top:12px;font-size:12px;color:#b9e8d8}
+.hact{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:700;white-space:nowrap}
+.btn.primary{background:#ffe9a8;color:#0c4a3b}
+.btn.primary:hover{background:#fff3cc}
+.btn.ghost{background:rgba(255,255,255,.12);color:#f4fff9;border:1px solid rgba(255,255,255,.35)}
+.btn.ghost:hover{background:rgba(255,255,255,.2)}
+.btn.soft{background:var(--mint-l);color:var(--mint-d);border:1px solid #bfe6d8}
+.btn.soft:hover{background:#cdeee3}
+.btn.tiny{padding:5px 12px;font-size:12.5px;border-radius:9px;background:var(--mint-l);color:var(--mint-d);border:1px solid #bfe6d8}
+.hright{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:22px 24px}
+.hright .mini{font-size:12.5px;color:#cdeee3;letter-spacing:.5px}
+.bigNum{font-size:42px;font-weight:800;color:#fff;line-height:1.25;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.hright .mini+p{margin-top:8px;font-size:12.5px;color:#d5f3e7}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:18px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 8px 22px -18px rgba(15,107,84,.4);min-width:0}
+.kl{font-size:12.5px;color:var(--muted);font-weight:600}
+.kv{font-size:24px;font-weight:800;color:var(--mint-d);line-height:1.35;margin-top:2px;font-variant-numeric:tabular-nums}
+.kv.small{font-size:18px;padding-top:4px}
+.ks{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* cards */
+.card{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px 24px;box-shadow:0 10px 26px -22px rgba(15,107,84,.45)}
+.chead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.chead h2{font-size:18px;font-weight:800;display:flex;align-items:center;gap:9px}
+.no{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 6px;border-radius:8px;background:var(--mint-d);color:#fff;font-size:12px;font-weight:700;letter-spacing:.5px}
+.hint{font-size:12.5px;color:var(--muted)}
+
+/* bills */
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted);font-weight:600}
+.fld input{font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;width:100%;min-width:0}
+.fld input:focus{border-color:var(--mint)}
+.sumline{margin-top:14px;background:var(--mint-ll);border:1px dashed #a9dfcb;border-radius:14px;padding:11px 16px;font-size:14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sumline b{font-size:20px;color:var(--mint-d);font-variant-numeric:tabular-nums}
+.sumline span{font-size:12.5px;color:var(--muted)}
+
+/* modes */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mbtn{font:inherit;text-align:left;cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.mbtn b{font-size:15px;color:var(--ink)}
+.mbtn span{font-size:12.5px;color:var(--muted);line-height:1.5}
+.mbtn.on{border-color:var(--mint);background:var(--mint-ll);box-shadow:0 0 0 3px rgba(47,191,148,.16)}
+.mbtn.on b{color:var(--mint-d)}
+.modeline{margin-top:12px;font-size:13px;color:var(--mint-d);background:var(--mint-ll);border-radius:12px;padding:10px 14px;line-height:1.6}
+
+/* rooms */
+.romhead,.rrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,.9fr) 36px;gap:10px;align-items:center}
+.romhead{font-size:12px;color:var(--muted);font-weight:700;padding:0 2px 8px}
+.rrow{padding:8px 2px;border-top:1px dashed var(--line)}
+.ri{font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:9px 11px;width:100%;outline:none;min-width:0}
+.ri:focus{border-color:var(--mint)}
+.ri.num{font-variant-numeric:tabular-nums}
+.ramt{font-weight:800;color:var(--mint-d);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.del{width:32px;height:32px;border-radius:9px;border:1px solid #f0d2c0;background:#fdf3ec;color:var(--warn);font-size:17px;font-weight:700;cursor:pointer;line-height:1}
+.del:hover{background:#f9e2d3}
+.radd{margin-top:12px}
+
+/* pays */
+.pays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ptop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pname{font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pamt{font-size:24px;font-weight:800;color:var(--mint-d);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pbar{height:8px;border-radius:99px;background:var(--mint-l);overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#2fbf94,#0f6b54);border-radius:99px}
+.pmeta{font-size:12.5px;color:var(--muted)}
+.pdetail{font-size:12.5px;color:var(--ink);background:var(--cream);border-radius:10px;padding:7px 10px;font-variant-numeric:tabular-nums}
+.pnote{display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--mint-ll);border:1px dashed #a9dfcb;border-radius:11px;padding:7px 8px 7px 11px}
+.ntxt{font-size:12.5px;color:var(--mint-dd);font-weight:600;flex:1;min-width:0;word-break:break-all;line-height:1.5}
+
+/* table */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:840px}
+.tbl th{background:var(--mint-ll);color:var(--mint-dd);font-weight:700;font-size:12.5px;text-align:right;padding:10px 12px;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td{padding:10px 12px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl td.tl{font-weight:700;white-space:normal;min-width:110px}
+.tbl td.tb{font-weight:800;color:var(--mint-d)}
+.tbl tfoot td{border-top:2px solid #b9e3d3;background:var(--mint-ll);font-weight:800;color:var(--mint-dd)}
+
+/* export */
+.exp{width:100%;font-family:inherit;font-size:13px;line-height:1.75;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;resize:vertical;outline:none}
+.eact{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+
+/* misc */
+.empty{font-size:13.5px;color:var(--muted);padding:14px 4px;text-align:center}
+.foot{margin-top:26px;text-align:center;font-size:13px;color:var(--muted);padding:18px 0 6px}
+.foot p:first-child{font-weight:700;color:var(--mint-d);font-size:14px}
+.fnote{margin-top:6px;font-size:12px}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#0c4a3b;color:#f4fff9;padding:11px 20px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;z-index:99;box-shadow:0 12px 30px -12px rgba(0,0,0,.45);max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:960px){
+  .hero{grid-template-columns:minmax(0,1fr);padding:26px 22px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modes{grid-template-columns:minmax(0,1fr)}
+  .pays{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+  .hero h1{font-size:29px}
+  .bigNum{font-size:34px}
+  .wrap{padding:16px 12px 30px}
+  .card{padding:18px 16px;border-radius:18px}
+  .fgrid{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:minmax(0,1fr)}
+  .romhead{display:none}
+  .rrow{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr) minmax(0,.75fr) minmax(0,.95fr) 34px;gap:6px}
+  .ri{padding:8px 7px;font-size:13px}
+  .ramt{font-size:13.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hleft">
+      <div class="badge">豆有绝活 · 生活计算器 · 合租场景</div>
+      <h1>合租水电燃气<br><em>分摊计算器</em></h1>
+      <p class="sub">水费、电费、燃气费、网费按月录入，按居住天数、人头或房间面积自动分摊到每个人，直接生成每人应付金额和转账备注，算完就能发到合租群。</p>
+      <div class="hact">
+        <button id="btnDemo" class="btn primary" type="button" onclick="fillDemo()">填充示例</button>
+        <button id="btnReset" class="btn ghost" type="button" onclick="resetAll()">重置</button>
+      </div>
+      <p class="tip">本工具由 豆包工作 制作，所有数据只保存在本机浏览器（localStorage），不会上传。</p>
+    </div>
+    <div class="hright">
+      <div class="mini">本月账单合计</div>
+      <div class="bigNum" id="heroTotal">¥0.00</div>
+      <div class="mini" id="heroSub">共 0 间房 · 按居住天数分摊</div>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kl">本月账单合计</div><div class="kv" id="kvTotal">¥0.00</div><div class="ks" id="ksTotal">水费+电费+燃气费+网费</div></div>
+    <div class="kpi"><div class="kl">人均应付</div><div class="kv" id="kvAvg">¥0.00</div><div class="ks" id="ksAvg">平均每位室友</div></div>
+    <div class="kpi"><div class="kl">最高应付</div><div class="kv" id="kvMax">¥0.00</div><div class="ks" id="ksMax">—</div></div>
+    <div class="kpi"><div class="kl">最低应付</div><div class="kv" id="kvMin">¥0.00</div><div class="ks" id="ksMin">—</div></div>
+    <div class="kpi"><div class="kl">当前分摊方式</div><div class="kv small" id="kvMode">按居住天数</div><div class="ks" id="ksMode">—</div></div>
+  </section>
+
+  <section class="card" id="secBills">
+    <div class="chead"><h2><span class="no">01</span>本月账单录入</h2><span class="hint">输入金额后自动重新分摊，所有改动即时保存</span></div>
+    <div class="fgrid">
+      <label class="fld"><span>账单月份</span><input id="fPeriod" type="text" maxlength="12" placeholder="如 12月" onchange="setPeriod(this.value)"></label>
+      <label class="fld"><span>水费（元）</span><input id="fWater" type="number" min="0" step="0.01" inputmode="decimal" onchange="setBill('water',this.value)"></label>
+      <label class="fld"><span>电费（元）</span><input id="fPower" type="number" min="0" step="0.01" inputmode="decimal" onchange="setBill('power',this.value)"></label>
+      <label class="fld"><span>燃气费（元）</span><input id="fGas" type="number" min="0" step="0.01" inputmode="decimal" onchange="setBill('gas',this.value)"></label>
+      <label class="fld"><span>网费（元）</span><input id="fNet" type="number" min="0" step="0.01" inputmode="decimal" onchange="setBill('net',this.value)"></label>
+      <label class="fld"><span>本月天数</span><input id="fDays" type="number" min="1" max="31" step="1" inputmode="numeric" onchange="setBillDays(this.value)"></label>
+    </div>
+    <div class="sumline">四项账单合计 <b id="billSum">¥0.00</b><span id="billBreak"></span></div>
+  </section>
+
+  <section class="card" id="secMode">
+    <div class="chead"><h2><span class="no">02</span>选择分摊方式</h2><span class="hint">三种口径任选其一，点击即切换并重算</span></div>
+    <div class="modes" id="modeWrap">
+      <button class="mbtn" type="button" data-mode="days" onclick="setMode('days')"><b>按居住天数</b><span>谁住几天算几天，出差、回老家少住的天数不计入</span></button>
+      <button class="mbtn" type="button" data-mode="head" onclick="setMode('head')"><b>按人头平均</b><span>本月住着的室友各算 1 份，完全没住的房间不分摊</span></button>
+      <button class="mbtn" type="button" data-mode="area" onclick="setMode('area')"><b>按房间面积</b><span>大房间多摊一点，按各房间面积占比分摊</span></button>
+    </div>
+    <div class="modeline" id="modeNote"></div>
+  </section>
+
+  <section class="card" id="secRooms">
+    <div class="chead"><h2><span class="no">03</span>房间与居住情况</h2><span class="hint">房间名、本月居住天数、房间面积都可以直接改</span></div>
+    <div class="romhead"><span>房间 / 室友</span><span>本月居住天数</span><span>房间面积（㎡）</span><span>当前应付</span><span></span></div>
+    <div id="roomList"></div>
+    <div class="radd"><button class="btn soft" id="btnAddRoom" type="button" onclick="addRoom()">+ 添加一间房</button></div>
+  </section>
+
+  <section class="card" id="secPay">
+    <div class="chead"><h2><span class="no">04</span>每人应付与转账备注</h2><span class="hint">点“复制备注”把金额和说明直接发给对方</span></div>
+    <div id="payList" class="pays"></div>
+  </section>
+
+  <section class="card" id="secTable">
+    <div class="chead"><h2><span class="no">05</span>分摊明细表</h2><span class="hint" id="tblMode">分摊方式：按居住天数</span></div>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr><th>房间 / 室友</th><th>天数</th><th>面积</th><th>权重</th><th>占比</th><th>水费</th><th>电费</th><th>燃气费</th><th>网费</th><th>应付合计</th></tr></thead>
+        <tbody id="detailTbody"></tbody>
+        <tfoot><tr class="trow"><td>合计</td><td id="sumDays">—</td><td id="sumArea">—</td><td id="sumWeight">—</td><td>100.0%</td><td id="sumWater">—</td><td id="sumPower">—</td><td id="sumGas">—</td><td id="sumNet">—</td><td id="sumAll">—</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="secExport">
+    <div class="chead"><h2><span class="no">06</span>导出分摊明细与账单</h2><span class="hint">复制到合租群，或下载 TXT 文件存档</span></div>
+    <textarea id="exportBox" class="exp" readonly rows="16"></textarea>
+    <div class="eact">
+      <button class="btn primary" id="btnCopy" type="button" onclick="copyReport()">复制分摊明细</button>
+      <button class="btn soft" id="btnDownload" type="button" onclick="downloadReport()">下载 TXT 文件</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>本页由 豆包工作 制作 · 豆有绝活投稿作品</p>
+    <p class="fnote">数据保存在本机浏览器（localStorage），换设备或浏览器需要重新录入；分摊结果仅作费用参考，请以实际账单为准。</p>
+  </footer>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY='w136_hezhu_shuidian_ranqi_fentan_jisuanqi_v1';
+const BILL_KEYS=['water','power','gas','net'];
+const BILL_NAMES={water:'水费',power:'电费',gas:'燃气费',net:'网费'};
+const MODE_NAMES={days:'按居住天数',head:'按人头平均',area:'按房间面积'};
+const MODE_WEIGHT={days:'权重：居住天数',head:'权重：每间 1 份',area:'权重：房间面积'};
+const MODE_NOTES={
+  days:'按居住天数分摊：以每个人本月的居住天数作为权重，出差、回老家少住的天数不计入，住几天算几天。',
+  head:'按人头平均分摊：本月居住天数大于 0 的室友各算 1 份，平均分摊四项账单；当月完全没住的房间不分摊。',
+  area:'按房间面积分摊：以各房间的面积作为权重，大房间多摊、小房间少摊，适合房间面积差异较大的合租房。'
+};
+
+function defaultState(){
+  return {
+    period:'12月',
+    bills:{water:48,power:236,gas:72,net:120},
+    billDays:30,
+    mode:'days',
+    rooms:[
+      {name:'主卧·小陈',days:30,area:18},
+      {name:'次卧·阿林',days:30,area:13},
+      {name:'小卧·楠楠',days:30,area:9}
+    ]
+  };
+}
+function demoState(){
+  return {
+    period:'12月',
+    bills:{water:66.5,power:312.8,gas:96.4,net:120},
+    billDays:30,
+    mode:'days',
+    rooms:[
+      {name:'主卧·小陈',days:30,area:18},
+      {name:'次卧·阿林',days:30,area:13},
+      {name:'小卧·楠楠',days:24,area:9},
+      {name:'书房·阿杰',days:15,area:7}
+    ]
+  };
+}
+
+function normalizeState(s){
+  const d=defaultState();
+  if(!s||typeof s!=='object') return d;
+  const out={period:d.period,bills:{},billDays:30,mode:'days',rooms:[]};
+  if(typeof s.period==='string'&&s.period.trim()) out.period=s.period.trim().slice(0,12);
+  BILL_KEYS.forEach(function(k){
+    const v=Number(s.bills&&s.bills[k]);
+    out.bills[k]=(isFinite(v)&&v>=0)?Math.round(v*100)/100:d.bills[k];
+  });
+  const bd=Number(s.billDays);
+  if(isFinite(bd)&&bd>=1&&bd<=31) out.billDays=Math.round(bd);
+  if(MODE_NAMES[s.mode]) out.mode=s.mode;
+  if(Array.isArray(s.rooms)&&s.rooms.length){
+    s.rooms.slice(0,12).forEach(function(r,i){
+      const nm=(r&&typeof r.name==='string'&&r.name.trim())?r.name.trim().slice(0,16):('房间'+(i+1));
+      let dy=Number(r&&r.days);
+      dy=(isFinite(dy)&&dy>=0)?Math.min(out.billDays,Math.round(dy)):out.billDays;
+      let ar=Number(r&&r.area);
+      ar=(isFinite(ar)&&ar>=0)?Math.min(200,Math.round(ar*10)/10):10;
+      out.rooms.push({name:nm,days:dy,area:ar});
+    });
+  }else{
+    out.rooms=d.rooms;
+  }
+  return out;
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return defaultState();
+    return normalizeState(JSON.parse(raw));
+  }catch(e){
+    return defaultState();
+  }
+}
+let state=loadState();
+function save(){
+  try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){}
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function money(n){
+  const v=Math.round(Number(n)*100)/100;
+  return '¥'+(isFinite(v)?v:0).toFixed(2);
+}
+function num2(n){
+  return (Math.round(Number(n)*100)/100).toFixed(2);
+}
+function roundW(n){
+  return String(Math.round(Number(n)*100)/100);
+}
+function pad2(n){ return n<10?('0'+n):String(n); }
+function todayStr(){
+  const d=new Date();
+  return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+}
+
+/* ---------- 计算核心 ---------- */
+function allocate(total, w){
+  const n=w.length;
+  if(!n) return [];
+  const W=w.reduce(function(a,b){return a+b;},0);
+  const out=w.map(function(x){
+    return Math.round(total*100*(W>0?x/W:0))/100;
+  });
+  let diff=Math.round((total-out.reduce(function(a,b){return a+b;},0))*100);
+  if(diff!==0){
+    let mi=0;
+    for(let i=1;i<n;i++){ if(w[i]>w[mi]) mi=i; }
+    out[mi]=Math.round(out[mi]*100+diff)/100;
+  }
+  return out;
+}
+function compute(){
+  const rs=state.rooms;
+  const n=rs.length;
+  let w=rs.map(function(r){
+    if(state.mode==='head') return r.days>0?1:0;
+    if(state.mode==='area') return Math.max(0,Number(r.area)||0);
+    return Math.max(0,Number(r.days)||0);
+  });
+  let W=w.reduce(function(a,b){return a+b;},0);
+  if(W<=0){ w=rs.map(function(){return 1;}); W=n; }
+  const alloc={};
+  BILL_KEYS.forEach(function(k){ alloc[k]=allocate(Number(state.bills[k])||0,w); });
+  const rows=rs.map(function(r,i){
+    const parts={};
+    let t=0;
+    BILL_KEYS.forEach(function(k){
+      parts[k]=alloc[k][i]!==undefined?alloc[k][i]:0;
+      t+=parts[k];
+    });
+    t=Math.round(t*100)/100;
+    return {i:i,name:r.name,days:r.days,area:r.area,w:w[i],share:W>0?w[i]/W:0,parts:parts,total:t};
+  });
+  const total=BILL_KEYS.reduce(function(a,k){return a+(Number(state.bills[k])||0);},0);
+  return {
+    rows:rows,
+    W:W,
+    total:Math.round(total*100)/100,
+    days:rs.reduce(function(a,r){return a+(Number(r.days)||0);},0),
+    area:rs.reduce(function(a,r){return a+(Number(r.area)||0);},0)
+  };
+}
+function noteOf(r){
+  return '【合租分摊】'+state.period+'水电燃气网费 应付'+money(r.total)+' · '+r.name;
+}
+
+/* ---------- 渲染 ---------- */
+function syncInputs(){
+  document.getElementById('fPeriod').value=state.period;
+  document.getElementById('fWater').value=state.bills.water;
+  document.getElementById('fPower').value=state.bills.power;
+  document.getElementById('fGas').value=state.bills.gas;
+  document.getElementById('fNet').value=state.bills.net;
+  document.getElementById('fDays').value=state.billDays;
+}
+function renderMode(){
+  document.querySelectorAll('#modeWrap .mbtn').forEach(function(b){
+    b.classList.toggle('on',b.getAttribute('data-mode')===state.mode);
+  });
+  document.getElementById('modeNote').textContent=MODE_NOTES[state.mode];
+}
+function renderRooms(){
+  const box=document.getElementById('roomList');
+  if(!state.rooms.length){
+    box.innerHTML='<div class="empty">还没有房间，点下面按钮添加一间。</div>';
+    return;
+  }
+  box.innerHTML=state.rooms.map(function(r,i){
+    return '<div class="rrow" data-idx="'+i+'">'+
+      '<input class="ri" type="text" maxlength="16" value="'+esc(r.name)+'" aria-label="房间或室友名" onchange="updRoom('+i+',\'name\',this.value)">'+
+      '<input class="ri num" type="number" min="0" max="'+state.billDays+'" step="1" inputmode="numeric" value="'+r.days+'" aria-label="居住天数" onchange="updRoom('+i+',\'days\',this.value)">'+
+      '<input class="ri num" type="number" min="0" max="200" step="1" inputmode="numeric" value="'+r.area+'" aria-label="房间面积" onchange="updRoom('+i+',\'area\',this.value)">'+
+      '<span class="ramt" id="ramt_'+i+'">¥0.00</span>'+
+      '<button class="del" type="button" title="删除这间" onclick="delRoom('+i+')">×</button>'+
+    '</div>';
+  }).join('');
+}
+function buildExport(c){
+  if(!c) c=compute();
+  const L=[];
+  L.push('合租水电燃气分摊明细（豆包工作制作）');
+  L.push('账单月份：'+state.period+' · 本月 '+state.billDays+' 天 · 分摊方式：'+MODE_NAMES[state.mode]);
+  L.push('========================================');
+  L.push('一、本月账单');
+  BILL_KEYS.forEach(function(k){ L.push('  '+BILL_NAMES[k]+'：'+money(state.bills[k])); });
+  L.push('  合计：'+money(c.total));
+  L.push('----------------------------------------');
+  L.push('二、分摊明细');
+  if(!c.rows.length){
+    L.push('  （暂无房间）');
+  }
+  c.rows.forEach(function(r,i){
+    L.push('  '+(i+1)+'. '+r.name+'｜居住 '+r.days+' 天｜面积 '+r.area+'㎡｜权重 '+roundW(r.w)+'｜占比 '+(r.share*100).toFixed(1)+'%｜应付 '+money(r.total));
+    L.push('     水费 '+money(r.parts.water)+' / 电费 '+money(r.parts.power)+' / 燃气费 '+money(r.parts.gas)+' / 网费 '+money(r.parts.net));
+  });
+  L.push('----------------------------------------');
+  L.push('三、转账备注（可直接复制发给对方）');
+  c.rows.forEach(function(r){ L.push('  '+noteOf(r)); });
+  L.push('========================================');
+  L.push('生成日期：'+todayStr()+' · 本页由 豆包工作 制作 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function recalc(){
+  const c=compute();
+  const rows=c.rows;
+  const total=c.total;
+
+  /* hero */
+  document.getElementById('heroTotal').textContent=money(total);
+  document.getElementById('heroSub').textContent='共 '+rows.length+' 间房 · 合计 '+c.days+' 人天 · '+MODE_NAMES[state.mode];
+
+  /* bills */
+  document.getElementById('billSum').textContent=money(total);
+  document.getElementById('billBreak').textContent=BILL_KEYS.map(function(k){
+    return BILL_NAMES[k].replace('费','')+' '+money(state.bills[k]);
+  }).join(' · ');
+
+  /* room row amounts */
+  rows.forEach(function(r){
+    const el=document.getElementById('ramt_'+r.i);
+    if(el) el.textContent=money(r.total);
+  });
+
+  /* kpis */
+  document.getElementById('kvTotal').textContent=money(total);
+  document.getElementById('ksTotal').textContent='本月 '+state.billDays+' 天 · '+rows.length+' 间房';
+  if(rows.length){
+    const avg=total/rows.length;
+    document.getElementById('kvAvg').textContent=money(avg);
+    document.getElementById('ksAvg').textContent='平均每位室友 · '+rows.length+' 人';
+    let maxR=rows[0], minR=rows[0];
+    rows.forEach(function(r){
+      if(r.total>maxR.total) maxR=r;
+      if(r.total<minR.total) minR=r;
+    });
+    document.getElementById('kvMax').textContent=money(maxR.total);
+    document.getElementById('ksMax').textContent='最高：'+maxR.name+'（占比 '+(maxR.share*100).toFixed(1)+'%）';
+    document.getElementById('kvMin').textContent=money(minR.total);
+    document.getElementById('ksMin').textContent='最低：'+minR.name+'（占比 '+(minR.share*100).toFixed(1)+'%）';
+  }else{
+    document.getElementById('kvAvg').textContent='¥0.00';
+    document.getElementById('ksAvg').textContent='暂无房间';
+    document.getElementById('kvMax').textContent='¥0.00';
+    document.getElementById('ksMax').textContent='—';
+    document.getElementById('kvMin').textContent='¥0.00';
+    document.getElementById('ksMin').textContent='—';
+  }
+  document.getElementById('kvMode').textContent=MODE_NAMES[state.mode];
+  document.getElementById('ksMode').textContent=MODE_WEIGHT[state.mode];
+
+  /* pay cards */
+  let maxT=0;
+  rows.forEach(function(r){ if(r.total>maxT) maxT=r.total; });
+  const payBox=document.getElementById('payList');
+  if(rows.length){
+    payBox.innerHTML=rows.map(function(r){
+      const pct=(r.share*100).toFixed(1);
+      const barW=maxT>0?Math.max(4,Math.round(r.total/maxT*100)):0;
+      return '<div class="pcard" data-idx="'+r.i+'">'+
+        '<div class="ptop"><div class="pname">'+esc(r.name)+'</div><div class="pamt">'+money(r.total)+'</div></div>'+
+        '<div class="pbar"><i style="width:'+barW+'%"></i></div>'+
+        '<div class="pmeta">占比 '+pct+'% · 居住 '+r.days+' 天 · '+r.area+'㎡</div>'+
+        '<div class="pdetail">水 '+money(r.parts.water)+' · 电 '+money(r.parts.power)+' · 燃气 '+money(r.parts.gas)+' · 网 '+money(r.parts.net)+'</div>'+
+        '<div class="pnote"><span class="ntxt" id="note_'+r.i+'">'+esc(noteOf(r))+'</span><button class="btn tiny" type="button" onclick="copyNote('+r.i+')">复制备注</button></div>'+
+      '</div>';
+    }).join('');
+  }else{
+    payBox.innerHTML='<div class="empty">还没有房间，先在“房间与居住情况”里添加一间。</div>';
+  }
+
+  /* detail table */
+  const tb=document.getElementById('detailTbody');
+  if(rows.length){
+    tb.innerHTML=rows.map(function(r){
+      return '<tr class="drow" data-idx="'+r.i+'">'+
+        '<td class="tl">'+esc(r.name)+'</td>'+
+        '<td>'+r.days+'</td>'+
+        '<td>'+r.area+'</td>'+
+        '<td>'+roundW(r.w)+'</td>'+
+        '<td>'+(r.share*100).toFixed(1)+'%</td>'+
+        '<td>'+money(r.parts.water)+'</td>'+
+        '<td>'+money(r.parts.power)+'</td>'+
+        '<td>'+money(r.parts.gas)+'</td>'+
+        '<td>'+money(r.parts.net)+'</td>'+
+        '<td class="tb">'+money(r.total)+'</td>'+
+      '</tr>';
+    }).join('');
+  }else{
+    tb.innerHTML='<tr><td colspan="10" class="empty">暂无数据</td></tr>';
+  }
+  document.getElementById('sumDays').textContent=c.days+' 天';
+  document.getElementById('sumArea').textContent=roundW(c.area)+'㎡';
+  document.getElementById('sumWeight').textContent=roundW(c.W);
+  document.getElementById('sumWater').textContent=money(state.bills.water);
+  document.getElementById('sumPower').textContent=money(state.bills.power);
+  document.getElementById('sumGas').textContent=money(state.bills.gas);
+  document.getElementById('sumNet').textContent=money(state.bills.net);
+  document.getElementById('sumAll').textContent=money(total);
+  document.getElementById('tblMode').textContent='分摊方式：'+MODE_NAMES[state.mode];
+
+  /* export box */
+  const box=document.getElementById('exportBox');
+  if(box) box.value=buildExport(c);
+}
+
+/* ---------- 交互 ---------- */
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  if(!t) return;
+  t.textContent=msg;
+  t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove('show'); },2600);
+}
+function setBill(key, val){
+  if(BILL_KEYS.indexOf(key)<0) return;
+  const v=parseFloat(val);
+  if(!isFinite(v)||v<0||v>1000000){
+    syncInputs();
+    toast('请输入 0 以上的金额');
+    return;
+  }
+  state.bills[key]=Math.round(v*100)/100;
+  save();
+  syncInputs();
+  recalc();
+}
+function setPeriod(v){
+  let s=String(v==null?'':v).trim().slice(0,12);
+  if(!s) s='本月';
+  state.period=s;
+  save();
+  syncInputs();
+  recalc();
+}
+function setBillDays(v){
+  const n=parseFloat(v);
+  if(!isFinite(n)||n<1||n>31){
+    syncInputs();
+    toast('本月天数需在 1–31 之间');
+    return;
+  }
+  state.billDays=Math.round(n);
+  state.rooms.forEach(function(r){ if(r.days>state.billDays) r.days=state.billDays; });
+  save();
+  syncInputs();
+  renderRooms();
+  recalc();
+}
+function setMode(m){
+  if(!MODE_NAMES[m]) return;
+  state.mode=m;
+  save();
+  renderMode();
+  recalc();
+  toast('已切换为：'+MODE_NAMES[m]);
+}
+function updRoom(i, field, val){
+  const r=state.rooms[i];
+  if(!r) return;
+  const rowEl=document.querySelector('#roomList .rrow[data-idx="'+i+'"]');
+  if(field==='name'){
+    const nm=String(val==null?'':val).trim().slice(0,16);
+    r.name=nm||('房间'+(i+1));
+    const inp=rowEl?rowEl.querySelector('input[aria-label="房间或室友名"]'):null;
+    if(inp) inp.value=r.name;
+  }else if(field==='days'){
+    const n=parseFloat(val);
+    const inp=rowEl?rowEl.querySelector('input[aria-label="居住天数"]'):null;
+    if(!isFinite(n)){
+      if(inp) inp.value=r.days;
+      toast('居住天数请输入数字');
+      return;
+    }
+    r.days=Math.max(0,Math.min(state.billDays,Math.round(n)));
+    if(inp) inp.value=r.days;
+  }else if(field==='area'){
+    const n=parseFloat(val);
+    const inp=rowEl?rowEl.querySelector('input[aria-label="房间面积"]'):null;
+    if(!isFinite(n)){
+      if(inp) inp.value=r.area;
+      toast('房间面积请输入数字');
+      return;
+    }
+    r.area=Math.round(Math.max(0,Math.min(200,n))*10)/10;
+    if(inp) inp.value=r.area;
+  }else{
+    return;
+  }
+  save();
+  recalc();
+}
+function addRoom(){
+  if(state.rooms.length>=12){ toast('最多 12 间房'); return; }
+  state.rooms.push({name:'新室友'+(state.rooms.length+1),days:state.billDays,area:10});
+  save();
+  renderRooms();
+  recalc();
+  toast('已添加一间房');
+}
+function delRoom(i){
+  if(state.rooms.length<=1){ toast('至少保留 1 间房'); return; }
+  if(!state.rooms[i]) return;
+  state.rooms.splice(i,1);
+  save();
+  renderRooms();
+  recalc();
+  toast('已删除该房间');
+}
+function fillDemo(){
+  state=demoState();
+  save();
+  syncInputs();
+  renderMode();
+  renderRooms();
+  recalc();
+  toast('已填充示例数据');
+}
+function resetAll(){
+  state=defaultState();
+  save();
+  syncInputs();
+  renderMode();
+  renderRooms();
+  recalc();
+  toast('已恢复默认数据');
+}
+function copyText(text, okMsg){
+  function fallback(){
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=text;
+      ta.setAttribute('readonly','');
+      ta.style.position='fixed';
+      ta.style.left='-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(ok?okMsg:'复制失败，请手动选择文本复制');
+    }catch(e){
+      toast('复制失败，请手动选择文本复制');
+    }
+  }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); },fallback);
+    }else{
+      fallback();
+    }
+  }catch(e){
+    fallback();
+  }
+}
+function copyNote(i){
+  const c=compute();
+  const r=c.rows[i];
+  if(!r) return;
+  copyText(noteOf(r),'已复制 '+r.name+' 的转账备注');
+}
+function copyReport(){
+  const box=document.getElementById('exportBox');
+  const text=(box&&box.value)?box.value:buildExport();
+  copyText(text,'已复制分摊明细');
+}
+function downloadReport(){
+  try{
+    const text=buildExport();
+    const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='合租水电分摊_'+state.period+'_'+todayStr()+'.txt';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      try{ document.body.removeChild(a); URL.revokeObjectURL(a.href); }catch(e){}
+    },1500);
+    toast('已开始下载分摊明细');
+  }catch(e){
+    toast('下载失败，请复制文本手动保存');
+  }
+}
+function init(){
+  syncInputs();
+  renderMode();
+  renderRooms();
+  recalc();
+}
+init();
+</script>
+</body>
+</html>
