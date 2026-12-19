@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>春节回家过年预算计算器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#FEF6EE;color:#431407;line-height:1.55;-webkit-font-smoothing:antialiased}
+.page{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}
+.dot{width:30px;height:30px;border-radius:9px;background:#DC2626;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;box-shadow:0 3px 0 #B45309}
+.pill{font-size:12px;background:#fff;border:1px solid #F3D9C4;color:#9A3412;padding:5px 12px;border-radius:999px}
+.hero-wrap{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:900px){.hero-wrap{grid-template-columns:1fr}}
+.hero{position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(135deg,#DC2626 0%,#B91C1C 58%,#991B1B 100%);color:#fff;padding:26px 26px 22px;box-shadow:0 14px 30px rgba(185,28,28,.22)}
+.hero:before{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.09)}
+.hero:after{content:"";position:absolute;right:60px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:rgba(250,204,21,.13)}
+.hero-inner{position:relative;z-index:2}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.badge{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff}
+.badge.gold{background:#FDE68A;color:#7C2D12;border-color:#FDE68A}
+.hero h1{font-size:27px;line-height:1.28;font-weight:900;letter-spacing:.5px;margin-bottom:16px;max-width:430px}
+.hero-big{font-size:44px;font-weight:900;letter-spacing:-.5px;line-height:1.1;color:#FEF3C7;text-shadow:0 2px 0 rgba(124,45,18,.45)}
+.hero-sub{margin-top:8px;font-size:14px;color:#FFE4E6;font-weight:600;min-height:22px}
+.hero-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.22);margin-top:16px;overflow:hidden}
+.hero-bar i{display:block;height:100%;border-radius:99px;background:#FDE68A;width:0}
+.hero-foot{display:flex;justify-content:space-between;font-size:12px;color:#FFE4E6;margin-top:6px;gap:10px;flex-wrap:wrap}
+.tips{background:#fff;border:1px solid #F3D9C4;border-radius:24px;padding:20px 22px;box-shadow:0 8px 22px rgba(180,83,9,.06)}
+.tips h3{font-size:16px;font-weight:900;margin-bottom:6px;display:flex;gap:8px;align-items:center;color:#7C2D12}
+.tips .lead{font-size:12px;color:#9A6B4F;margin-bottom:12px}
+.tip{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed #F5DDCB}
+.tip:last-child{border-bottom:none;padding-bottom:0}
+.tip-n{flex:0 0 24px;height:24px;border-radius:8px;background:#FEF3C7;color:#B45309;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center}
+.tip b{font-size:13.5px;color:#431407;display:block}
+.tip span{font-size:12.5px;color:#9A6B4F;display:block;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#fff;border:1px solid #F3D9C4;border-radius:16px;padding:14px 16px;box-shadow:0 4px 12px rgba(180,83,9,.05)}
+.kpi-l{font-size:12px;color:#9A6B4F;font-weight:700;display:flex;gap:6px;align-items:center}
+.kpi-v{font-size:25px;font-weight:900;margin:4px 0 2px;color:#431407;letter-spacing:-.3px}
+.kpi-v.ok{color:#15803D}
+.kpi-v.bad{color:#DC2626}
+.kpi-v.warn{color:#B45309}
+.kpi-s{font-size:12px;color:#9A6B4F;min-height:18px}
+.card{background:#fff;border:1px solid #F3D9C4;border-radius:22px;padding:22px 24px;margin-bottom:16px;box-shadow:0 8px 22px rgba(180,83,9,.05)}
+.sec-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.sec-n{flex:0 0 34px;height:34px;border-radius:11px;background:#DC2626;color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #991B1B}
+.sec-head h2{font-size:18px;font-weight:900;line-height:1.3}
+.sec-head p{font-size:12.5px;color:#9A6B4F;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+@media(max-width:820px){.grid,.grid.two{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid,.grid.two{grid-template-columns:1fr}}
+.field label{display:block;font-size:12.5px;font-weight:700;color:#7C2D12;margin-bottom:5px}
+.field label small{font-weight:500;color:#B08060}
+.inp-wrap{display:flex;align-items:center;border:1.5px solid #EED4BE;border-radius:11px;background:#FFFBF6;padding:0 10px;gap:6px}
+.inp-wrap:focus-within{border-color:#DC2626;box-shadow:0 0 0 3px rgba(220,38,38,.1)}
+.inp-wrap .pre{font-size:13px;color:#B08060;font-weight:700}
+.inp-wrap .unit{font-size:12.5px;color:#B08060;white-space:nowrap}
+.inp-wrap input{border:none;outline:none;background:transparent;width:100%;padding:10px 2px;font-size:15px;font-weight:700;color:#431407;font-family:inherit;min-width:0}
+.inp-wrap input[type=number]::-webkit-outer-spin-button,.inp-wrap input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.span2{grid-column:span 2}
+@media(max-width:560px){.span2{grid-column:span 1}}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.seg button{border:1.5px solid #EED4BE;background:#FFFBF6;color:#7C2D12;font-weight:800;font-size:13.5px;padding:9px 16px;border-radius:11px;cursor:pointer;font-family:inherit}
+.seg button.on{background:#DC2626;border-color:#DC2626;color:#fff;box-shadow:0 3px 0 #991B1B}
+.alert{border-radius:14px;padding:12px 15px;font-size:13.5px;font-weight:600;margin-top:14px;display:flex;gap:9px;align-items:flex-start;line-height:1.5}
+.alert.ok{background:#ECFDF3;color:#166534;border:1px solid #BBF7D0}
+.alert.warn{background:#FFFBEB;color:#92400E;border:1px solid #FDE68A}
+.alert.bad{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA}
+.tpl-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.tpl-row .lbl{font-size:12.5px;color:#9A6B4F;font-weight:700;margin-right:2px}
+.tpl{border:1.5px solid #EED4BE;background:#fff;color:#7C2D12;font-weight:800;font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer;font-family:inherit}
+.tpl:hover{background:#FEF3C7;border-color:#FDE68A}
+.sub-total{display:inline-flex;align-items:center;gap:8px;background:#FEF3C7;color:#7C2D12;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:800;margin-top:12px}
+.sub-total b{color:#DC2626;font-size:15px}
+.bar-row{display:grid;grid-template-columns:132px 1fr 120px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed #F5DDCB}
+.bar-row:last-child{border-bottom:none}
+.bar-name{font-size:13.5px;font-weight:800;display:flex;gap:6px;align-items:center}
+.bar-track{height:12px;border-radius:99px;background:#FBEEDF;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#F97316,#DC2626);width:0}
+.bar-val{text-align:right;font-size:13.5px;font-weight:800;white-space:nowrap}
+.bar-val small{font-weight:600;color:#9A6B4F;margin-left:4px}
+@media(max-width:620px){.bar-row{grid-template-columns:100px 1fr 86px}}
+.top-tip{margin-top:14px;background:#FFF7ED;border:1px dashed #FDBA74;border-radius:14px;padding:12px 15px;font-size:13.5px;color:#7C2D12;font-weight:600}
+.top-tip b{color:#DC2626}
+.tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.tbl th{text-align:left;font-size:12px;color:#9A6B4F;font-weight:800;padding:8px 6px;border-bottom:1.5px solid #F3D9C4}
+.tbl td{padding:8px 6px;border-bottom:1px dashed #F5DDCB;vertical-align:top}
+.tbl td.num,.tbl th.num{text-align:right;white-space:nowrap;font-weight:800}
+.tbl tr.cat-row td{font-weight:900;background:#FFFBF6;font-size:13.5px}
+.tbl tr.item-row td{color:#7C543A;font-size:12.5px}
+.tbl tr.item-row td:first-child{padding-left:20px}
+.tbl tr.item-row.zero td{color:#C4A58F}
+.tbl tr.total-row td{font-weight:900;font-size:15px;border-top:2px solid #F3D9C4;border-bottom:none;padding-top:12px;color:#DC2626}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{border:none;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:#DC2626;color:#fff;box-shadow:0 3px 0 #991B1B}
+.btn.dark{background:#431407;color:#fff;box-shadow:0 3px 0 #1C0702}
+.btn.ghost{background:#fff;border:1.5px solid #EED4BE;color:#7C2D12}
+.btn.soft{background:#FEF3C7;color:#7C2D12;border:1.5px solid #FDE68A}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:10px}
+.report-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.report-head h2{font-size:17px;font-weight:900}
+pre.report{background:#2B140B;color:#FFE7C2;border-radius:16px;padding:18px 18px;font-size:12.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;max-height:460px;overflow:auto}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.two-col{grid-template-columns:1fr}}
+.foot{text-align:center;font-size:12.5px;color:#A0715A;padding:22px 0 8px;line-height:1.9}
+.foot b{color:#7C2D12}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#431407;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;max-width:90vw;z-index:50;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.file-note{font-size:12px;color:#A0715A;margin-top:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#FEF3C7;color:#92400E}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="brand"><span class="dot">豆</span><span>豆包工作 · 春节回家预算计算器</span></div>
+    <div class="pill">数据只存在本机浏览器 · 不上传服务器</div>
+  </div>
+
+  <div class="hero-wrap">
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="badge-row">
+          <span class="badge gold">在外打工人</span>
+          <span class="badge">6 类开销</span>
+          <span class="badge">3 档模板</span>
+        </div>
+        <h1>回家过个年，<br>到底要花多少钱？</h1>
+        <div class="hero-big" id="heroBig">¥0</div>
+        <div class="hero-sub" id="heroSub"></div>
+        <div class="hero-bar"><i id="heroBar"></i></div>
+        <div class="hero-foot"><span>预算使用进度</span><span id="heroPct">0%</span></div>
+      </div>
+    </div>
+    <div class="tips">
+      <h3>🧨 回家过年前先想清楚 4 件事</h3>
+      <div class="lead">别等年过完了才发现钱花哪儿去了</div>
+      <div class="tip"><div class="tip-n">1</div><div><b>路费早定</b><span>高铁提前 15 天开售，机票越临近越贵；腊月廿八、正月初六最贵，能错峰就错峰。</span></div></div>
+      <div class="tip"><div class="tip-n">2</div><div><b>红包统一标准</b><span>给晚辈的压岁钱事先定好统一金额，别现场临时加码；给爸妈的红包量力而行。</span></div></div>
+      <div class="tip"><div class="tip-n">3</div><div><b>伴手礼到老家再买</b><span>特产礼盒回老家超市或批发市场买，比从工作地背回去便宜又新鲜。</span></div></div>
+      <div class="tip"><div class="tip-n">4</div><div><b>聚餐排个轮流</b><span>家里做几顿 + 外面请一顿，别顿顿下馆子，既省钱又有年味。</span></div></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-l">🧮 预计总花费</div><div class="kpi-v" id="kTotal">¥0</div><div class="kpi-s" id="kTotalS"></div></div>
+    <div class="kpi"><div class="kpi-l">🚄 往返路费</div><div class="kpi-v" id="kTraffic">¥0</div><div class="kpi-s" id="kTrafficS"></div></div>
+    <div class="kpi"><div class="kpi-l">🧧 红包压岁钱</div><div class="kpi-v" id="kHb">¥0</div><div class="kpi-s" id="kHbS"></div></div>
+    <div class="kpi"><div class="kpi-l">🎯 预算结余 / 超支</div><div class="kpi-v" id="kBudget">—</div><div class="kpi-s" id="kBudgetS"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div class="sec-n">01</div><div><h2>回家安排与预算</h2><p>先填回家天数、人数和你的月薪、预算上限，后面每改一项，总账实时更新。</p></div></div>
+    <div class="grid">
+      <div class="field"><label>从哪里回老家 <small>可不填</small></label><div class="inp-wrap"><input id="fFrom" type="text" maxlength="12" placeholder="如：上海" oninput="onField(event)" onchange="onField(event)"></div></div>
+      <div class="field"><label>春节在家几天</label><div class="inp-wrap"><input id="fDays" type="number" inputmode="numeric" oninput="onField(event)" onchange="onField(event)"><span class="unit">天</span></div></div>
+      <div class="field"><label>回家人数 <small>含自己</small></label><div class="inp-wrap"><input id="fPeople" type="number" inputmode="numeric" oninput="onField(event)" onchange="onField(event)"><span class="unit">人</span></div></div>
+      <div class="field"><label>税后月薪</label><div class="inp-wrap"><span class="pre">¥</span><input id="fSalary" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"><span class="unit">/ 月</span></div></div>
+      <div class="field"><label>过年预算上限</label><div class="inp-wrap"><span class="pre">¥</span><input id="fBudget" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"><span class="unit">元</span></div></div>
+      <div class="field"><label>这套预算谁来花</label><div class="inp-wrap"><input id="fWho" type="text" value="我自己 / 小家庭" disabled style="color:#9A6B4F"></div></div>
+    </div>
+    <div class="tpl-row"><span class="lbl">懒得一项项填？套用参考模板：</span><button class="tpl" data-tpl="simple" onclick="applyTpl('simple',event)">🌱 简约版</button><button class="tpl" data-tpl="standard" onclick="applyTpl('standard',event)">🧧 标准版</button><button class="tpl" data-tpl="lux" onclick="applyTpl('lux',event)">✨ 体面版</button></div>
+    <div class="alert warn" id="alertBox"></div>
+    <div class="btn-row"><button class="btn primary" id="btnDemo" onclick="fillDemo()">🧪 填充示例</button><button class="btn ghost" id="btnReset" onclick="resetAll()">↺ 恢复默认</button></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div class="sec-n">02</div><div><h2>往返路费</h2><p>选一种回家方式：高铁/火车、飞机、拼车按「单程票价 × 人数 × 2 趟」算；自驾按往返里程的油费 + 过路费算。</p></div></div>
+    <div class="seg" id="modeSeg">
+      <button data-mode="rail" id="seg-rail" onclick="selectMode('rail')">🚄 高铁 / 火车</button>
+      <button data-mode="flight" id="seg-flight" onclick="selectMode('flight')">✈️ 飞机</button>
+      <button data-mode="drive" id="seg-drive" onclick="selectMode('drive')">🚗 自驾</button>
+      <button data-mode="carpool" id="seg-carpool" onclick="selectMode('carpool')">🚐 拼车 / 顺风车</button>
+    </div>
+    <div id="ticketBox" class="grid">
+      <div class="field span2"><label id="ticketLabel">单程票价</label><div class="inp-wrap"><span class="pre">¥</span><input id="fTicket" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"><span class="unit">元 / 人 / 单程</span></div></div>
+    </div>
+    <div id="driveBox" class="grid hide">
+      <div class="field"><label>单程里程</label><div class="inp-wrap"><input id="fKm" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"><span class="unit">公里</span></div></div>
+      <div class="field"><label>百公里油耗</label><div class="inp-wrap"><input id="fLpk" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"><span class="unit">L / 100km</span></div></div>
+      <div class="field"><label>油价</label><div class="inp-wrap"><span class="pre">¥</span><input id="fOil" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"><span class="unit">/ L</span></div></div>
+      <div class="field"><label>单程过路费</label><div class="inp-wrap"><span class="pre">¥</span><input id="fToll" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"><span class="unit">元 / 单程</span></div></div>
+    </div>
+    <div class="sub-total">往返路费合计 <b id="trafficShow">¥0</b><span id="trafficFormula" style="font-weight:600;color:#7C543A"></span></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div class="sec-n">03</div><div><h2>年货礼品与红包压岁钱</h2><p>过年最大的两笔「人情开销」：带回去的年货礼盒，和包出去的红包压岁钱。</p></div></div>
+    <div class="grid">
+      <div class="field"><label>给爸妈的年货礼品 <small>营养品 / 新衣 / 家用</small></label><div class="inp-wrap"><span class="pre">¥</span><input id="fGPar" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"></div></div>
+      <div class="field"><label>走亲戚的礼盒 / 伴手礼</label><div class="inp-wrap"><span class="pre">¥</span><input id="fGRel" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"></div></div>
+      <div class="field"><label>零食 / 特产 / 酒水</label><div class="inp-wrap"><span class="pre">¥</span><input id="fGSnack" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"></div></div>
+      <div class="field"><label>给父母的红包 <small>两人合计</small></label><div class="inp-wrap"><span class="pre">¥</span><input id="fHbPar" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"></div></div>
+      <div class="field"><label>要发压岁钱的晚辈人数</label><div class="inp-wrap"><input id="fHbN" type="number" inputmode="numeric" oninput="onField(event)" onchange="onField(event)"><span class="unit">人</span></div></div>
+      <div class="field"><label>每位晚辈压岁钱</label><div class="inp-wrap"><span class="pre">¥</span><input id="fHbEach" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"><span class="unit">/ 人</span></div></div>
+      <div class="field"><label>其他红包 <small>长辈 / 媒人等</small></label><div class="inp-wrap"><span class="pre">¥</span><input id="fHbOther" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"></div></div>
+    </div>
+    <div class="sub-total">年货礼品 <b id="giftShow">¥0</b> ＋ 红包压岁钱 <b id="hbShow">¥0</b> <span id="hbFormula" style="font-weight:600;color:#7C543A"></span></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div class="sec-n">04</div><div><h2>聚餐请客、穿搭形象与其他</h2><p>请家人朋友吃饭、过年添新衣做头发、路上吃喝娱乐，零零碎碎加起来也不少。</p></div></div>
+    <div class="grid">
+      <div class="field"><label>请家里人吃饭</label><div class="inp-wrap"><span class="pre">¥</span><input id="fMealFam" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"></div></div>
+      <div class="field"><label>朋友 / 同学聚会</label><div class="inp-wrap"><span class="pre">¥</span><input id="fMealFri" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"></div></div>
+      <div class="field"><label>其他饭局 / 下午茶</label><div class="inp-wrap"><span class="pre">¥</span><input id="fMealOther" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"></div></div>
+      <div class="field"><label>新衣新鞋</label><div class="inp-wrap"><span class="pre">¥</span><input id="fClothes" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"></div></div>
+      <div class="field"><label>理发 / 美甲 / 护肤</label><div class="inp-wrap"><span class="pre">¥</span><input id="fHair" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"></div></div>
+      <div class="field"><label>看电影 / 打牌 / 娱乐</label><div class="inp-wrap"><span class="pre">¥</span><input id="fPlay" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"></div></div>
+      <div class="field"><label>路上吃喝</label><div class="inp-wrap"><span class="pre">¥</span><input id="fEnroute" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"></div></div>
+      <div class="field"><label>其他零碎开销</label><div class="inp-wrap"><span class="pre">¥</span><input id="fMisc" type="number" inputmode="decimal" oninput="onField(event)" onchange="onField(event)"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><div class="sec-n">05</div><div><h2>钱都花哪儿了：6 类开销分布</h2><p>条形越长占比越高。先看钱花在哪一类，再看明细表里哪一项最该砍。</p></div></div>
+    <div id="bars"></div>
+    <div class="top-tip" id="topTip"></div>
+    <table class="tbl" id="detailTbl"><thead><tr><th>开销明细</th><th class="num">金额</th></tr></thead><tbody id="tableBody"></tbody></table>
+  </div>
+
+  <div class="card">
+    <div class="report-head"><h2>🧾 我的春节回家预算单（可复制 / 导出）</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn dark sm" id="btnCopy2" onclick="copyPlan()">📋 复制预算单</button><button class="btn primary sm" id="btnCopy" onclick="copyPlan()">🧧 生成预算单</button><button class="btn soft sm" id="btnExport" onclick="exportTxt()">⬇️ 导出 txt</button><button class="btn soft sm" id="btnExport2" onclick="exportTxt()">⬇️ 导出 txt</button></div>
+    </div>
+    <pre class="report" id="reportPre"></pre>
+    <div class="file-note">导出的文件名形如：春节回家过年预算单_YYYY-MM-DD.txt；复制失败时可改用导出 txt。</div>
+  </div>
+
+  <div class="foot">
+    本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+    豆包工作 · 春节回家过年预算计算器 ｜ 金额为估算参考，票价、红包与聚餐花销请按自家情况填写
+  </div>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY='w184_chunjie_hui_jia_yusuan_jisuanqi_v1';
+var MODE_NAME={rail:'高铁 / 火车',flight:'飞机',drive:'自驾',carpool:'拼车 / 顺风车'};
+var TPL={
+  simple:{name:'简约版',ticket:260,km:400,toll:150,gParents:600,gRel:500,gSnack:200,hbParents:1000,hbKidsN:4,hbKidsEach:100,hbOther:0,mealFamily:600,mealFriends:400,mealOther:0,clothes:300,hair:100,play:200,enroute:150,misc:200,budget:6000},
+  standard:{name:'标准版',ticket:550,km:600,toll:280,gParents:1500,gRel:1200,gSnack:400,hbParents:2000,hbKidsN:4,hbKidsEach:200,hbOther:200,mealFamily:1200,mealFriends:800,mealOther:300,clothes:800,hair:300,play:500,enroute:300,misc:400,budget:15000},
+  lux:{name:'体面版',ticket:1200,km:900,toll:450,gParents:3000,gRel:2500,gSnack:800,hbParents:5000,hbKidsN:5,hbKidsEach:500,hbOther:500,mealFamily:2500,mealFriends:1500,mealOther:800,clothes:2000,hair:600,play:1200,enroute:600,misc:800,budget:30000}
+};
+var ST=null;
+
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function todayStr(){
+  var d=new Date();
+  var m=('0'+(d.getMonth()+1)).slice(-2), day=('0'+d.getDate()).slice(-2);
+  return d.getFullYear()+'-'+m+'-'+day;
+}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function parseNum(v){
+  if(v===null||v===undefined) return 0;
+  var s=String(v).replace(/[,\s¥￥]/g,'');
+  if(s==='') return 0;
+  var n=Number(s);
+  return isFinite(n)?n:0;
+}
+function round1(n){return Math.round((Number(n)||0)*10)/10;}
+function round2(n){ n=Number(n)||0; var e=Number.EPSILON||2.220446049250313e-16; return Math.round((n+(n>=0?e:-e)*Math.abs(n))*100)/100; }
+function clampNum(v,min,max,def){
+  var n=parseNum(v);
+  if(!isFinite(n)) n=def;
+  if(n<min) n=min;
+  if(n>max) n=max;
+  return n;
+}
+function clampInt(v,min,max,def){
+  var n=Math.round(clampNum(v,min,max,def));
+  if(!isFinite(n)) n=def;
+  return n;
+}
+function fmtNum(n){
+  var v=round2(n);
+  var neg=v<0; v=Math.abs(v);
+  var s=v.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
+  var parts=s.split('.');
+  var ip=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return (neg?'-':'')+ip+(parts[1]?'.'+parts[1]:'');
+}
+function fmtMoney(n){
+  n=round2(n);
+  var neg=n<0;
+  n=Math.abs(n);
+  var i=Math.floor(n);
+  var d=Math.round((n-i)*100);
+  var s=String(i).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  if(d>0){
+    var ds=String(d);
+    if(d<10) ds='0'+ds;
+    else if(d%10===0) ds=Math.floor(d/10)+'0';
+    s+='.'+ds;
+  }
+  return (neg?'-':'')+s;
+}
+function yuan(n){ var v=round2(n); return v<0 ? '-¥'+fmtMoney(-v) : '¥'+fmtMoney(v); }
+function modeName(m){return MODE_NAME[m]||MODE_NAME.rail;}
+function defaultState(){
+  return {v:1,from:'',days:7,people:1,mode:'rail',ticket:500,km:600,lpk:7.5,oil:7.5,toll:280,
+    salary:0,budget:0,
+    gParents:0,gRel:0,gSnack:0,hbParents:0,hbKidsN:0,hbKidsEach:0,hbOther:0,
+    mealFamily:0,mealFriends:0,mealOther:0,clothes:0,hair:0,play:0,enroute:0,misc:0};
+}
+function normalize(raw){
+  var d=defaultState();
+  if(!raw||typeof raw!=='object') return d;
+  var s={v:1};
+  s.from=String(raw.from==null?'':raw.from).trim().slice(0,12);
+  s.days=clampInt(raw.days,1,30,7);
+  s.people=clampInt(raw.people,1,8,1);
+  s.mode=(raw.mode==='rail'||raw.mode==='flight'||raw.mode==='drive'||raw.mode==='carpool')?raw.mode:'rail';
+  s.ticket=round2(clampNum(raw.ticket,0,9999,500));
+  s.km=round1(clampNum(raw.km,0,5000,600));
+  s.lpk=round1(clampNum(raw.lpk,0,30,7.5));
+  s.oil=round2(clampNum(raw.oil,0,20,7.5));
+  s.toll=round2(clampNum(raw.toll,0,5000,280));
+  s.salary=round2(clampNum(raw.salary,0,200000,0));
+  s.budget=round2(clampNum(raw.budget,0,200000,0));
+  s.gParents=round2(clampNum(raw.gParents,0,100000,0));
+  s.gRel=round2(clampNum(raw.gRel,0,100000,0));
+  s.gSnack=round2(clampNum(raw.gSnack,0,100000,0));
+  s.hbParents=round2(clampNum(raw.hbParents,0,100000,0));
+  s.hbKidsN=clampInt(raw.hbKidsN,0,30,0);
+  s.hbKidsEach=round2(clampNum(raw.hbKidsEach,0,10000,0));
+  s.hbOther=round2(clampNum(raw.hbOther,0,100000,0));
+  s.mealFamily=round2(clampNum(raw.mealFamily,0,100000,0));
+  s.mealFriends=round2(clampNum(raw.mealFriends,0,100000,0));
+  s.mealOther=round2(clampNum(raw.mealOther,0,100000,0));
+  s.clothes=round2(clampNum(raw.clothes,0,100000,0));
+  s.hair=round2(clampNum(raw.hair,0,100000,0));
+  s.play=round2(clampNum(raw.play,0,100000,0));
+  s.enroute=round2(clampNum(raw.enroute,0,100000,0));
+  s.misc=round2(clampNum(raw.misc,0,100000,0));
+  return s;
+}
+function loadRaw(){
+  try{
+    var t=window.localStorage.getItem(LS_KEY);
+    if(!t) return null;
+    return JSON.parse(t);
+  }catch(e){ return null; }
+}
+function save(){
+  try{ window.localStorage.setItem(LS_KEY,JSON.stringify(ST)); }catch(e){}
+}
+var toastTimer=null;
+function toast(msg){
+  var el=document.getElementById('toastBox');
+  if(!el) return;
+  el.textContent=msg;
+  el.className='toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ el.className='toast'; },2400);
+}
+function transportCost(st){
+  st=st||ST;
+  var r={amount:0,items:[],short:''};
+  if(st.mode==='drive'){
+    var dist=round1(st.km*2);
+    var fuel=round2(dist*st.lpk/100*st.oil);
+    var road=round2(st.toll*2);
+    r.items.push(['油费（往返 '+fmtNum(dist)+' 公里 × '+fmtNum(st.lpk)+'L/100km × ¥'+fmtNum(st.oil)+'/L）',fuel]);
+    r.items.push(['过路费（¥'+fmtMoney(st.toll)+' × 2 趟）',road]);
+    r.short='自驾往返 '+fmtNum(dist)+' 公里 · 油费 ¥'+fmtMoney(fuel)+' ＋ 过路费 ¥'+fmtMoney(road);
+  }else{
+    var label=modeName(st.mode);
+    var amt=round2(st.ticket*st.people*2);
+    r.items.push([label+'往返（单程 ¥'+fmtMoney(st.ticket)+' × '+st.people+' 人 × 2 趟）',amt]);
+    r.short=label+'往返 · '+st.people+' 人 × ¥'+fmtMoney(st.ticket)+' × 2 趟';
+  }
+  var sum=0; for(var i=0;i<r.items.length;i++) sum+=r.items[i][1];
+  r.amount=round2(sum);
+  return r;
+}
+function calc(){
+  var st=ST;
+  var tr=transportCost(st);
+  var cats=[];
+  cats.push({key:'traffic',name:'往返路费',icon:'🚄',amount:tr.amount,items:tr.items});
+  cats.push({key:'gift',name:'年货礼品',icon:'🎁',amount:round2(st.gParents+st.gRel+st.gSnack),items:[
+    ['给爸妈的年货礼品',st.gParents],['走亲戚礼盒 / 伴手礼',st.gRel],['零食 / 特产 / 酒水',st.gSnack]]});
+  var kidsTotal=round2(st.hbKidsN*st.hbKidsEach);
+  cats.push({key:'hb',name:'红包压岁钱',icon:'🧧',amount:round2(st.hbParents+kidsTotal+st.hbOther),items:[
+    ['给父母的红包',st.hbParents],['晚辈压岁钱（'+st.hbKidsN+' 人 × ¥'+fmtMoney(st.hbKidsEach)+'）',kidsTotal],['其他红包',st.hbOther]]});
+  cats.push({key:'meal',name:'聚餐请客',icon:'🍲',amount:round2(st.mealFamily+st.mealFriends+st.mealOther),items:[
+    ['请家里人吃饭',st.mealFamily],['朋友 / 同学聚会',st.mealFriends],['其他饭局 / 下午茶',st.mealOther]]});
+  cats.push({key:'look',name:'穿搭形象',icon:'👗',amount:round2(st.clothes+st.hair),items:[
+    ['新衣新鞋',st.clothes],['理发 / 美甲 / 护肤',st.hair]]});
+  cats.push({key:'misc',name:'娱乐与其他',icon:'🎲',amount:round2(st.play+st.enroute+st.misc),items:[
+    ['看电影 / 打牌 / 娱乐',st.play],['路上吃喝',st.enroute],['其他零碎开销',st.misc]]});
+  var total=0;
+  for(var i=0;i<cats.length;i++) total+=cats[i].amount;
+  total=round2(total);
+  var sorted=cats.slice().sort(function(a,b){ return b.amount-a.amount; });
+  var top=sorted[0];
+  var nonZero=0;
+  for(var j=0;j<cats.length;j++) if(cats[j].amount>0) nonZero++;
+  var diff=round2(ST.budget-total);
+  var ratio=ST.salary>0 ? total/ST.salary : 0;
+  return {tr:tr,cats:cats,total:total,top:top,nonZero:nonZero,diff:diff,ratio:ratio,
+    perDay:ST.days>0?round2(total/ST.days):0, perPerson:ST.people>0?round2(total/ST.people):0};
+}
+function pct(part,total){
+  if(total<=0) return 0;
+  return Math.round(part/total*100);
+}
+function renderHero(){
+  var r=calc(), st=ST;
+  document.getElementById('heroBig').textContent='¥'+fmtMoney(r.total);
+  var sub='回家 '+st.days+' 天';
+  if(st.salary>0){
+    sub+=' · 折合约 '+(r.ratio>=10?Math.round(r.ratio):r.ratio.toFixed(1))+' 个月工资（税后月薪 ¥'+fmtMoney(st.salary)+'）';
+  }else{
+    sub+=' · 填上税后月薪，看看这一趟花掉几个月工资';
+  }
+  document.getElementById('heroSub').textContent=sub;
+  var p=st.budget>0 ? Math.round(r.total/st.budget*100) : 0;
+  var w=p>100?100:p;
+  document.getElementById('heroBar').style.width=w+'%';
+  document.getElementById('heroBar').style.background=(p>100?'#FCA5A5':(p>=90?'#FDBA74':'#FDE68A'));
+  document.getElementById('heroPct').textContent=st.budget>0 ? ('已用预算 '+p+'%'+(p>100?' · 超支':'')+' ｜ 预算 ¥'+fmtMoney(st.budget)) : '还没填预算上限';
+}
+function renderKPI(){
+  var r=calc(), st=ST;
+  document.getElementById('kTotal').textContent='¥'+fmtMoney(r.total);
+  document.getElementById('kTotalS').textContent='回家 '+st.days+' 天 · 日均 ¥'+fmtMoney(r.perDay)+' · 人均 ¥'+fmtMoney(r.perPerson);
+  document.getElementById('kTraffic').textContent='¥'+fmtMoney(r.tr.amount);
+  document.getElementById('kTrafficS').textContent=r.tr.short;
+  var hb=r.cats[2].amount;
+  document.getElementById('kHb').textContent='¥'+fmtMoney(hb);
+  document.getElementById('kHbS').textContent='父母 ¥'+fmtMoney(st.hbParents)+' ＋ 晚辈 '+st.hbKidsN+' 人 × ¥'+fmtMoney(st.hbKidsEach)+' ＋ 其他 ¥'+fmtMoney(st.hbOther);
+  var kb=document.getElementById('kBudget');
+  if(st.budget<=0){
+    kb.textContent='—'; kb.className='kpi-v';
+    document.getElementById('kBudgetS').textContent='还没填预算上限';
+  }else if(r.diff>=0){
+    kb.textContent='¥'+fmtMoney(r.diff); kb.className='kpi-v ok';
+    document.getElementById('kBudgetS').textContent='预算 ¥'+fmtMoney(st.budget)+' · 还剩 ¥'+fmtMoney(r.diff)+'（已用 '+pct(r.total,st.budget)+'%）';
+  }else{
+    kb.textContent='-¥'+fmtMoney(-r.diff); kb.className='kpi-v bad';
+    document.getElementById('kBudgetS').textContent='预算 ¥'+fmtMoney(st.budget)+' · 已超 ¥'+fmtMoney(-r.diff)+'（超 '+pct(-r.diff,st.budget)+'%）';
+  }
+}
+function renderAlert(){
+  var r=calc(), st=ST;
+  var box=document.getElementById('alertBox');
+  var cls='warn', msg='';
+  if(r.total<=0){
+    cls='warn';
+    msg='还没开始填开销：先选一种回家方式、填上票价或里程，再按家里的情况把红包、年货补上。';
+  }else if(st.budget<=0){
+    cls='warn';
+    msg='还没填预算上限：填上你打算花多少，才能一眼看出会不会超支。';
+  }else if(r.diff<0){
+    cls='bad';
+    var over=round2(-r.diff);
+    var line='已超预算 ¥'+fmtMoney(over)+'（超 '+pct(over,st.budget)+'%）';
+    if(st.salary>0) line+='，相当于多花 '+(over/st.salary).toFixed(1)+' 个月工资';
+    if(r.top && r.top.amount>0) line+='。超支压力最大的是「'+r.top.name+'」¥'+fmtMoney(r.top.amount)+'（占 '+pct(r.top.amount,r.total)+'%），想压缩先从这一类下手。';
+    msg=line;
+  }else if(st.salary>0 && r.ratio>=1.2){
+    cls='warn';
+    msg='没超预算，还剩 ¥'+fmtMoney(r.diff)+'，但这一趟要花掉约 '+r.ratio.toFixed(1)+' 个月工资，回家前先留好返程后的生活费。';
+  }else{
+    cls='ok';
+    var left='预算内，还剩 ¥'+fmtMoney(r.diff)+'（已用 '+pct(r.total,st.budget)+'%）';
+    if(st.salary>0) left+='，总花费约占月薪 '+pct(r.total,st.salary)+'%';
+    if(r.top && r.top.amount>0 && pct(r.top.amount,r.total)>=40) left+='。花钱最多的是「'+r.top.name+'」，占 '+pct(r.top.amount,r.total)+'%';
+    msg=left+'。';
+  }
+  box.className='alert '+cls;
+  box.textContent=msg;
+}
+function renderBars(){
+  var r=calc(), st=ST;
+  var html='';
+  for(var i=0;i<r.cats.length;i++){
+    var c=r.cats[i];
+    var p=pct(c.amount,r.total);
+    html+='<div class="bar-row"><div class="bar-name">'+c.icon+' '+esc(c.name)+'</div>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+(r.total>0?p:0)+'%"></div></div>'+
+      '<div class="bar-val">¥'+fmtMoney(c.amount)+'<small>'+p+'%</small></div></div>';
+  }
+  document.getElementById('bars').innerHTML=html;
+  var tip=document.getElementById('topTip');
+  if(r.total<=0){
+    tip.innerHTML='还没有开销数据：在上面的「往返路费」「年货礼品」「红包压岁钱」里填几项，这里会告诉你<b>钱主要花在哪儿</b>。';
+  }else{
+    var t=r.top;
+    var tipTxt='花钱最多的是 <b>'+t.icon+' '+esc(t.name)+' ¥'+fmtMoney(t.amount)+'</b>，占全部开销的 <b>'+pct(t.amount,r.total)+'%</b>';
+    if(pct(t.amount,r.total)>=50) tipTxt+='。它一个人就顶上了全部开销的一半以上，想省钱先从这里想办法。';
+    else tipTxt+='。六类开销比较分散，没有哪一类特别突出。';
+    tip.innerHTML=tipTxt;
+  }
+}
+function renderTable(){
+  var r=calc(), st=ST;
+  var html='';
+  for(var i=0;i<r.cats.length;i++){
+    var c=r.cats[i];
+    html+='<tr class="cat-row'+(c.amount>0?'':' zero')+'"><td>'+c.icon+' '+esc(c.name)+'</td><td class="num">¥'+fmtMoney(c.amount)+'</td></tr>';
+    for(var j=0;j<c.items.length;j++){
+      var it=c.items[j];
+      if(it[1]<=0) continue;
+      html+='<tr class="item-row"><td>'+esc(it[0])+'</td><td class="num">¥'+fmtMoney(it[1])+'</td></tr>';
+    }
+  }
+  html+='<tr class="total-row"><td>预计总花费</td><td class="num">¥'+fmtMoney(r.total)+'</td></tr>';
+  if(st.budget>0){
+    html+='<tr class="item-row"><td>预算上限</td><td class="num">¥'+fmtMoney(st.budget)+'</td></tr>';
+    html+='<tr class="item-row"><td>'+(r.diff>=0?'预算结余':'预算超支')+'</td><td class="num" style="font-weight:900;color:'+(r.diff>=0?'#15803D':'#DC2626')+'">'+(r.diff>=0?'¥'+fmtMoney(r.diff):'-¥'+fmtMoney(-r.diff))+'</td></tr>';
+  }
+  document.getElementById('tableBody').innerHTML=html;
+}
+function renderInline(){
+  var r=calc(), st=ST;
+  document.getElementById('trafficShow').textContent='¥'+fmtMoney(r.tr.amount);
+  var f='';
+  if(st.mode==='drive'){
+    f='往返 '+fmtNum(round1(st.km*2))+' 公里，油费 ¥'+fmtMoney(r.tr.items[0][1])+' ＋ 过路费 ¥'+fmtMoney(r.tr.items[1][1]);
+  }else{
+    f=modeName(st.mode)+'：单程 ¥'+fmtMoney(st.ticket)+' × '+st.people+' 人 × 2 趟';
+  }
+  document.getElementById('trafficFormula').textContent='（'+f+'）';
+  var gift=round2(st.gParents+st.gRel+st.gSnack);
+  var hb=r.cats[2].amount;
+  document.getElementById('giftShow').textContent='¥'+fmtMoney(gift);
+  document.getElementById('hbShow').textContent='¥'+fmtMoney(hb);
+  document.getElementById('hbFormula').textContent='（父母 ¥'+fmtMoney(st.hbParents)+' ＋ '+st.hbKidsN+' 人 × ¥'+fmtMoney(st.hbKidsEach)+' ＋ 其他 ¥'+fmtMoney(st.hbOther)+'）';
+  var tl=document.getElementById('ticketLabel');
+  if(st.mode==='rail') tl.innerHTML='高铁 / 火车单程票价 <small>二等座 / 硬卧均可</small>';
+  else if(st.mode==='flight') tl.innerHTML='机票单程票价 <small>含机建燃油，按往返同价估算</small>';
+  else if(st.mode==='carpool') tl.innerHTML='拼车单程费用 <small>按人头计费</small>';
+  var tb=document.getElementById('ticketBox'), db=document.getElementById('driveBox');
+  if(st.mode==='drive'){ tb.className='grid hide'; db.className='grid'; }
+  else { tb.className='grid'; db.className='grid hide'; }
+  var segs=document.querySelectorAll('#modeSeg button');
+  for(var i=0;i<segs.length;i++){
+    var m=segs[i].getAttribute('data-mode');
+    segs[i].className=(m===st.mode?'on':'');
+  }
+}
+var FIELD_MAP={
+  fDays:['days','int',1,30],fPeople:['people','int',1,8],fTicket:['ticket','num',0,9999],
+  fKm:['km','r1',0,5000],fLpk:['lpk','r1',0,30],fOil:['oil','r2',0,20],fToll:['toll','r2',0,5000],
+  fSalary:['salary','r2',0,200000],fBudget:['budget','r2',0,200000],
+  fGPar:['gParents','r2',0,100000],fGRel:['gRel','r2',0,100000],fGSnack:['gSnack','r2',0,100000],
+  fHbPar:['hbParents','r2',0,100000],fHbN:['hbKidsN','int',0,30],fHbEach:['hbKidsEach','r2',0,10000],fHbOther:['hbOther','r2',0,100000],
+  fMealFam:['mealFamily','r2',0,100000],fMealFri:['mealFriends','r2',0,100000],fMealOther:['mealOther','r2',0,100000],
+  fClothes:['clothes','r2',0,100000],fHair:['hair','r2',0,100000],fPlay:['play','r2',0,100000],fEnroute:['enroute','r2',0,100000],fMisc:['misc','r2',0,100000]
+};
+function readField(id){
+  var el=document.getElementById(id);
+  if(!el) return;
+  if(id==='fFrom'){
+    ST.from=String(el.value||'').trim().slice(0,12);
+    return;
+  }
+  var m=FIELD_MAP[id];
+  if(!m) return;
+  var key=m[0], kind=m[1], min=m[2], max=m[3];
+  var raw=el.value;
+  if(kind==='int') ST[key]=clampInt(raw,min,max,ST[key]);
+  else if(kind==='r1') ST[key]=round1(clampNum(raw,min,max,ST[key]));
+  else ST[key]=round2(clampNum(raw,min,max,ST[key]));
+}
+function syncForm(){
+  function setVal(id,v){
+    var el=document.getElementById(id);
+    if(!el) return;
+    if(document.activeElement===el) return;
+    el.value=(v===0||v===null||v===undefined)?'0':v;
+  }
+  var map=[['fFrom',ST.from],['fDays',ST.days],['fPeople',ST.people],['fTicket',ST.ticket],['fKm',ST.km],['fLpk',ST.lpk],['fOil',ST.oil],['fToll',ST.toll],
+    ['fSalary',ST.salary],['fBudget',ST.budget],['fGPar',ST.gParents],['fGRel',ST.gRel],['fGSnack',ST.gSnack],
+    ['fHbPar',ST.hbParents],['fHbN',ST.hbKidsN],['fHbEach',ST.hbKidsEach],['fHbOther',ST.hbOther],
+    ['fMealFam',ST.mealFamily],['fMealFri',ST.mealFriends],['fMealOther',ST.mealOther],['fClothes',ST.clothes],['fHair',ST.hair],['fPlay',ST.play],['fEnroute',ST.enroute],['fMisc',ST.misc]];
+  for(var i=0;i<map.length;i++){
+    var el=document.getElementById(map[i][0]);
+    if(!el||document.activeElement===el) continue;
+    el.value=map[i][1];
+  }
+}
+function renderAll(){
+  renderHero();
+  renderKPI();
+  renderAlert();
+  renderInline();
+  renderBars();
+  renderTable();
+  renderReport();
+}
+function onField(ev){
+  var el=ev&&ev.target?ev.target:null;
+  if(!el||!el.id) return;
+  readField(el.id);
+  ST=normalize(ST);
+  save();
+  renderAll();
+  syncForm();
+}
+function selectMode(m){
+  if(m!=='rail'&&m!=='flight'&&m!=='drive'&&m!=='carpool') return;
+  ST.mode=m;
+  ST=normalize(ST);
+  save(); renderAll(); syncForm();
+  toast('已切换交通方式：'+modeName(m));
+}
+function applyTpl(key){
+  var t=TPL[key];
+  if(!t) return;
+  var st=ST;
+  var fields=['ticket','km','toll','gParents','gRel','gSnack','hbParents','hbKidsN','hbKidsEach','hbOther','mealFamily','mealFriends','mealOther','clothes','hair','play','enroute','misc','budget'];
+  for(var i=0;i<fields.length;i++) st[fields[i]]=t[fields[i]];
+  ST=normalize(st);
+  save(); renderAll(); syncForm();
+  var r=calc();
+  toast('已套用「'+t.name+'」参考金额 · 预计总花费 ¥'+fmtMoney(r.total));
+}
+function fillDemo(){
+  ST=normalize({v:1,from:'上海',days:7,people:2,mode:'rail',ticket:550,km:600,lpk:7.5,oil:7.5,toll:280,
+    salary:15000,budget:15000,
+    gParents:1500,gRel:1200,gSnack:400,hbParents:2000,hbKidsN:4,hbKidsEach:200,hbOther:200,
+    mealFamily:1200,mealFriends:800,mealOther:300,clothes:800,hair:300,play:500,enroute:300,misc:400});
+  save(); renderAll(); syncForm();
+  var r=calc();
+  toast('已填充示例：上海 → 老家高铁 2 人 · 7 天 · 预计总花费 ¥'+fmtMoney(r.total));
+}
+function resetAll(){
+  ST=normalize(defaultState());
+  save(); renderAll(); syncForm();
+  toast('已恢复默认：回家 7 天 · 1 人 · 高铁往返 ¥1,000');
+}
+function buildReport(){
+  var r=calc(), st=ST;
+  var L=[];
+  L.push('🧧 春节回家过年预算单（豆包工作）');
+  L.push('生成日期：'+todayStr());
+  L.push('━━━━━━━━━━━━━━━━━━━━');
+  var plan=(st.from?st.from+' → 老家':'老家')+' · 回家 '+st.days+' 天 · '+st.people+' 人 · '+modeName(st.mode);
+  L.push('回家安排：'+plan);
+  if(st.budget>0) L.push('预算上限：¥'+fmtMoney(st.budget));
+  else L.push('预算上限：还没填');
+  var monthlyNote='';
+  if(st.salary>0) monthlyNote='（占税后月薪 '+pct(r.total,st.salary)+'%，约 '+(r.ratio>=10?Math.round(r.ratio):r.ratio.toFixed(1))+' 个月工资）';
+  L.push('预计总花费：¥'+fmtMoney(r.total)+monthlyNote);
+  L.push('日均花费：¥'+fmtMoney(r.perDay)+' ／ 人均总花费：¥'+fmtMoney(r.perPerson));
+  if(st.budget>0){
+    if(r.diff>=0) L.push('预算情况：结余 ¥'+fmtMoney(r.diff)+'（已用预算 '+pct(r.total,st.budget)+'%）');
+    else L.push('预算情况：超支 ¥'+fmtMoney(-r.diff)+'（超预算 '+pct(-r.diff,st.budget)+'%，建议压缩「'+(r.top?r.top.name:'大额开销')+'」）');
+  }
+  L.push('━━━━━━━━━━━━━━━━━━━━');
+  L.push('一、分类明细');
+  for(var i=0;i<r.cats.length;i++){
+    var c=r.cats[i];
+    L.push((i+1)+'. '+c.icon+' '+c.name+'  ¥'+fmtMoney(c.amount)+'（'+pct(c.amount,r.total)+'%）');
+    var any=false;
+    for(var j=0;j<c.items.length;j++){
+      var it=c.items[j];
+      if(it[1]<=0) continue;
+      any=true;
+      L.push('   · '+it[0]+'  ¥'+fmtMoney(it[1]));
+    }
+    if(!any) L.push('   · （这一类还没填）');
+  }
+  L.push('二、花钱最多的是');
+  if(r.total>0){
+    L.push('   '+r.top.icon+' '+r.top.name+' ¥'+fmtMoney(r.top.amount)+'，占全部开销的 '+pct(r.top.amount,r.total)+'%。想压缩总预算，先从这一类想办法。');
+  }else{
+    L.push('   （还没有填任何开销）');
+  }
+  L.push('三、省钱小建议');
+  L.push('   1. 车票提前 15 天抢，机票多刷两三天，避开腊月廿八、正月初六的返程尖峰。');
+  L.push('   2. 压岁钱事先定好统一标准，别现场临时加码；给父母的红包量力而行。');
+  L.push('   3. 伴手礼回老家超市或批发市场买，比从工作地背回去便宜又新鲜。');
+  L.push('   4. 聚餐家里做几顿 + 外面请一顿，别顿顿下馆子。');
+  L.push('━━━━━━━━━━━━━━━━━━━━');
+  L.push('本预算单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function renderReport(){
+  document.getElementById('reportPre').textContent=buildReport();
+}
+function downloadText(name,text){
+  try{
+    var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url; a.download=name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },300);
+    return true;
+  }catch(e){ return false; }
+}
+function legacyCopy(text){
+  try{
+    var ta=document.createElement('textarea');
+    ta.value=text;
+    ta.style.position='fixed'; ta.style.left='-9999px'; ta.style.top='0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    var ok=false;
+    try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+function copyPlan(){
+  var text=buildReport();
+  var done=function(ok){
+    if(ok) toast('预算单已复制 ✓ 可直接粘贴发给家人一起对一下');
+    else toast('复制失败，请改用「导出 txt」');
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{
+      navigator.clipboard.writeText(text).then(function(){ done(true); },function(){ done(legacyCopy(text)); });
+    }catch(e){ done(legacyCopy(text)); }
+  }else{
+    done(legacyCopy(text));
+  }
+}
+function exportTxt(){
+  var r=calc();
+  var name='春节回家过年预算单_'+todayStr()+'.txt';
+  downloadText(name,buildReport());
+  toast('已导出预算单 txt（预计总花费 ¥'+fmtMoney(r.total)+'）');
+}
+function init(){
+  var raw=loadRaw();
+  ST=normalize(raw||defaultState());
+  if(!raw) save();
+  renderAll();
+  syncForm();
+}
+init();
+</script>
+</body>
+</html>
