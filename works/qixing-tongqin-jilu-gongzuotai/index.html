@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>骑行通勤记录工作台 · 豆有绝活</title>
+<style>
+:root{
+  --bg:#0c0e11; --bg2:#12151a; --card:#171b21; --card2:#1d222a; --line:#2a313b;
+  --txt:#eef2f6; --mut:#8b96a5; --dim:#66707e;
+  --neon:#c8ff2e; --neon2:#a4e015; --neonInk:#101404;
+  --blue:#5ad1ff; --amber:#ffb020; --red:#ff6060; --violet:#b69cff;
+  --rad:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1100px 480px at 88% -8%, rgba(200,255,46,.17), transparent 62%),
+    radial-gradient(820px 400px at -5% 4%, rgba(90,209,255,.09), transparent 58%),
+    var(--bg);
+  color:var(--txt); line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1200px;margin:0 auto;padding:22px 18px 0}
+a{color:var(--neon)}
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative; overflow:hidden;
+  background:linear-gradient(135deg,#151a10 0%,#101318 46%,#0f1216 100%);
+  border:1px solid #2c3520; border-radius:22px; padding:30px 30px 26px;
+  box-shadow:0 22px 60px rgba(0,0,0,.45);
+}
+.hero::after{
+  content:""; position:absolute; right:-90px; top:-110px; width:340px; height:340px; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, rgba(200,255,46,.42), rgba(200,255,46,.05) 55%, transparent 72%);
+  pointer-events:none;
+}
+.hero::before{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:4px;
+  background:linear-gradient(90deg,var(--neon),rgba(200,255,46,0) 70%);
+}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{
+  font-size:12.5px;letter-spacing:.4px;padding:4px 12px;border-radius:999px;
+  border:1px solid #34402a;color:var(--neon);background:rgba(200,255,46,.08);
+}
+.chip.dim{color:#aab4c0;border-color:#2d3540;background:rgba(255,255,255,.03)}
+.hero h1{font-size:34px;line-height:1.25;letter-spacing:.5px;font-weight:800;margin-bottom:10px}
+.hero h1 em{font-style:normal;color:var(--neon)}
+.hero .sub{color:#b9c3cf;max-width:820px;font-size:15px}
+.hero .sub b{color:var(--neon);font-weight:700}
+.hact{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px}
+.hnote{font-size:12.5px;color:var(--dim)}
+
+/* ---------- BUTTONS ---------- */
+.btn{
+  appearance:none;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:14.5px;
+  padding:11px 20px;border-radius:12px;letter-spacing:.3px;
+}
+.btn.neon{background:var(--neon);color:var(--neonInk);box-shadow:0 6px 20px rgba(200,255,46,.25)}
+.btn.neon:hover{background:#d6ff55}
+.btn.ghost{background:transparent;color:#cfd8e3;border:1px solid #3a4350}
+.btn.ghost:hover{border-color:#596576;color:#fff}
+.btn.primary{background:var(--neon);color:var(--neonInk);width:100%}
+.btn.primary:hover{background:#d6ff55}
+.btn.small{padding:8px 14px;font-size:13.5px;border-radius:10px}
+.btn.line{background:transparent;color:var(--neon);border:1px solid #4a5a2c}
+.btn.line:hover{background:rgba(200,255,46,.08)}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+.kpi{
+  background:linear-gradient(180deg,var(--card) 0%,#14181d 100%);
+  border:1px solid var(--line);border-radius:var(--rad);padding:16px 16px 14px;position:relative;overflow:hidden;
+}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#39424e}
+.kpi.k1::before{background:var(--neon)}
+.kpi.k2::before{background:var(--blue)}
+.kpi.k3::before{background:var(--violet)}
+.kpi.k4::before{background:var(--amber)}
+.kpi.k5::before{background:#7de3a1}
+.kpi .kl{font-size:12.5px;color:var(--mut);letter-spacing:.4px}
+.kpi .kv{font-size:27px;font-weight:800;line-height:1.3;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi.k1 .kv{color:var(--neon)}
+.kpi.k4 .kv{color:var(--amber)}
+.kpi .ks{font-size:12px;color:var(--dim);line-height:1.45}
+
+/* ---------- CARDS / SECTIONS ---------- */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--rad);
+  padding:22px 22px 20px;margin-top:16px;
+}
+.shead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:6px}
+.shead h2{font-size:19px;font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:10px}
+.shead .num{
+  display:inline-flex;align-items:center;justify-content:center;width:30px;height:24px;border-radius:7px;
+  background:rgba(200,255,46,.14);color:var(--neon);font-size:12.5px;font-weight:800;letter-spacing:.5px;
+}
+.shead .tag{font-size:12px;color:#aab4c0;border:1px solid #303945;border-radius:999px;padding:2px 10px;background:rgba(255,255,255,.03)}
+.shint{font-size:13px;color:var(--mut);margin-bottom:16px}
+
+/* ---------- FORM ---------- */
+.formgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld label{font-size:12.5px;color:var(--mut);letter-spacing:.3px}
+.fld input,.fld select{
+  width:100%;height:42px;padding:0 12px;border-radius:11px;border:1px solid #333c48;
+  background:#0f1318;color:var(--txt);font-size:14.5px;font-family:inherit;outline:none;
+  color-scheme:dark;
+}
+.fld input:focus,.fld select:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(200,255,46,.14)}
+.fld input::placeholder{color:#586271}
+.fldbtn{grid-column:span 1}
+.metroRow{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px;padding-top:14px;border-top:1px dashed #2c343f;
+}
+.metroRow label{font-size:13px;color:var(--mut)}
+.metroRow input{
+  width:96px;height:38px;padding:0 10px;border-radius:10px;border:1px solid #333c48;background:#0f1318;color:var(--amber);
+  font-weight:700;font-size:14.5px;font-family:inherit;outline:none;text-align:center;
+}
+.metroRow input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.15)}
+.metroRow .mnote{font-size:12.5px;color:var(--dim)}
+
+/* ---------- BARS ---------- */
+.barsHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px}
+.barsHead .big{font-size:14px;color:#c6d0db}
+.barsHead .big b{color:var(--neon);font-size:20px;margin:0 3px;font-variant-numeric:tabular-nums}
+.weather{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wlab{font-size:12.5px;color:var(--mut)}
+.wempty{font-size:12.5px;color:var(--dim)}
+.wtag{
+  display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid transparent;line-height:1.5;
+}
+.wtag.w_sun{color:#ffd257;background:rgba(255,210,87,.12);border-color:rgba(255,210,87,.32)}
+.wtag.w_cloud{color:#cfd8e3;background:rgba(207,216,227,.1);border-color:rgba(207,216,227,.28)}
+.wtag.w_over{color:#9fb0c3;background:rgba(159,176,195,.12);border-color:rgba(159,176,195,.3)}
+.wtag.w_rain{color:#6fd3ff;background:rgba(111,211,255,.12);border-color:rgba(111,211,255,.32)}
+.wtag.w_wind{color:#ff9d6b;background:rgba(255,157,107,.12);border-color:rgba(255,157,107,.32)}
+
+.barWrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end;height:190px;padding:6px 4px 0}
+.bcol{display:flex;flex-direction:column;align-items:center;height:100%;min-width:0}
+.bval{font-size:13.5px;font-weight:800;color:#dfe6ee;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.btrack{
+  flex:1;width:100%;max-width:78px;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(255,255,255,.035);border-radius:11px 11px 0 0;border:1px solid #262e38;border-bottom:none;overflow:hidden;
+}
+.bfill{width:100%;background:linear-gradient(180deg,#5a6a22 0%,#39441a 100%);border-radius:9px 9px 0 0}
+.bfill.cur{background:linear-gradient(180deg,var(--neon) 0%,#7fae12 100%);box-shadow:0 0 18px rgba(200,255,46,.28)}
+.blab{font-size:13px;font-weight:700;margin-top:8px;color:#c9d3de}
+.bcol:last-child .blab{color:var(--neon)}
+.bsub{font-size:11.5px;color:var(--dim)}
+
+/* ---------- RECORD LIST ---------- */
+.rrow{
+  display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:13px;background:var(--card2);
+  border:1px solid #262d37;margin-top:10px;
+}
+.rdate{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;padding:5px 8px;border-radius:10px;background:#10141a;border:1px solid #2a323d}
+.rdate b{font-size:14.5px;font-variant-numeric:tabular-nums;color:#fff}
+.rdate span{font-size:11.5px;color:var(--mut)}
+.rmain{flex:1;min-width:0}
+.rtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.badge{display:inline-block;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;letter-spacing:.5px}
+.badge.b_up{background:var(--neon);color:var(--neonInk)}
+.badge.b_down{background:rgba(90,209,255,.16);color:var(--blue);border:1px solid rgba(90,209,255,.4)}
+.badge.b_round{background:rgba(255,176,32,.16);color:var(--amber);border:1px solid rgba(255,176,32,.42)}
+.rsub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:var(--mut)}
+.rsub .rkm{color:#fff;font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums}
+.rsave{min-width:86px;text-align:right;font-size:15px;font-weight:800;color:var(--neon);font-variant-numeric:tabular-nums}
+.del{
+  appearance:none;background:transparent;border:1px solid #3a4350;color:#9aa6b4;font-size:12.5px;padding:6px 11px;
+  border-radius:9px;cursor:pointer;font-family:inherit;
+}
+.del:hover{border-color:var(--red);color:var(--red)}
+.empty{
+  padding:22px 18px;border:1px dashed #333d49;border-radius:13px;color:var(--dim);font-size:13.5px;text-align:center;background:rgba(255,255,255,.015);
+}
+
+/* ---------- TABLE ---------- */
+.tblWrap{overflow-x:auto;border:1px solid #262e38;border-radius:13px}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:11px 14px;text-align:left;font-size:13.5px;border-bottom:1px solid #232a33}
+th{color:var(--mut);font-weight:700;font-size:12.5px;letter-spacing:.4px;background:#12161b}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.strong{color:var(--neon);font-weight:800}
+tr.wrow.cur td{background:rgba(200,255,46,.055)}
+tr.wrow.cur td:first-child{box-shadow:inset 3px 0 0 var(--neon)}
+.wlab2{display:inline-block;font-weight:800;color:#dfe7ef}
+tr.wrow.cur .wlab2{color:var(--neon)}
+
+/* ---------- EXPORT ---------- */
+.exact{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+#exportBox{
+  width:100%;min-height:230px;resize:vertical;border-radius:13px;border:1px solid #2f3844;background:#0e1217;color:#cfd8e3;
+  padding:14px 16px;font-size:13px;line-height:1.7;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;outline:none;
+}
+#exportBox:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(200,255,46,.12)}
+
+/* ---------- TOAST / FOOTER ---------- */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);max-width:min(720px,92vw);
+  background:#f3f7fb;color:#101418;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:12px;
+  box-shadow:0 12px 34px rgba(0,0,0,.5);opacity:0;pointer-events:none;z-index:99;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{
+  margin-top:22px;padding:20px 4px 26px;text-align:center;color:var(--dim);font-size:12.5px;line-height:1.8;
+}
+footer b{color:#aeb9c6;font-weight:700}
+
+@media (max-width:1020px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .formgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fldbtn{grid-column:span 3}
+}
+@media (max-width:640px){
+  .hero{padding:22px 18px}
+  .hero h1{font-size:25px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fldbtn{grid-column:span 2}
+  .rrow{flex-wrap:wrap}
+  .rsave{margin-left:auto}
+  .card{padding:18px 14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <div class="chips">
+      <span class="chip">骑行通勤族</span>
+      <span class="chip dim">工作台</span>
+      <span class="chip dim">豆有绝活投稿作品</span>
+    </div>
+    <h1>骑行通勤<em>记录工作台</em></h1>
+    <p class="sub">用<b>豆包工作</b>搭的一个给骑行通勤族用的小工作台：每天上班下班骑了多少公里、花了多少时间、天气怎么样，记一笔就自动汇总，按周算出总里程、平均速度，还能对比地铁公交估算出这个月省下了多少交通费。</p>
+    <div class="hact">
+      <button class="btn neon" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn ghost" id="btnReset" onclick="resetAll()">重置数据</button>
+      <span class="hnote">数据只保存在你本机浏览器（localStorage），刷新不丢、不上传</span>
+    </div>
+  </header>
+
+  <!-- ============ KPI ============ -->
+  <section class="kpis">
+    <div class="kpi k1">
+      <div class="kl">本周骑行里程</div>
+      <div class="kv" id="kvWeekKm">0.0 km</div>
+      <div class="ks" id="ksWeekKm">本周 0 次 · 用时 0 分钟</div>
+    </div>
+    <div class="kpi k2">
+      <div class="kl">今日骑行</div>
+      <div class="kv" id="kvToday">0.0 km</div>
+      <div class="ks" id="ksToday">今日 0 次</div>
+    </div>
+    <div class="kpi k3">
+      <div class="kl">本周平均速度</div>
+      <div class="kv" id="kvAvg">0.0 km/h</div>
+      <div class="ks" id="ksAvg">本周还没有骑行记录</div>
+    </div>
+    <div class="kpi k4">
+      <div class="kl">本周省下交通费</div>
+      <div class="kv" id="kvSave">¥0.00</div>
+      <div class="ks" id="ksSave">按地铁单程 ¥5.00 估算 · 往返算 2 程</div>
+    </div>
+    <div class="kpi k5">
+      <div class="kl">累计骑行</div>
+      <div class="kv" id="kvAll">0.0 km</div>
+      <div class="ks" id="ksAll">累计 0 次 · 累计省 ¥0.00</div>
+    </div>
+  </section>
+
+  <!-- ============ 记一次骑行 ============ -->
+  <section class="card">
+    <div class="shead">
+      <h2><span class="num">01</span>记一次骑行</h2>
+      <span class="tag">记一笔就自动算</span>
+    </div>
+    <p class="shint">选好日期和方向，填上里程、耗时、天气，点一下「＋ 记一笔」；上下班各记一条，或者一次往返记一条都可以。</p>
+    <div class="formgrid">
+      <div class="fld">
+        <label for="fDate">骑行日期</label>
+        <input id="fDate" type="date">
+      </div>
+      <div class="fld">
+        <label for="fDir">方向</label>
+        <select id="fDir">
+          <option value="上班">上班</option>
+          <option value="下班">下班</option>
+          <option value="往返">往返（算 2 程）</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label for="fKm">里程（km）</label>
+        <input id="fKm" type="number" inputmode="decimal" step="0.1" min="0.1" max="300" placeholder="如 8.6">
+      </div>
+      <div class="fld">
+        <label for="fMin">耗时（分钟）</label>
+        <input id="fMin" type="number" inputmode="numeric" step="1" min="1" max="600" placeholder="如 32">
+      </div>
+      <div class="fld">
+        <label for="fWeather">天气</label>
+        <select id="fWeather">
+          <option value="晴">晴</option>
+          <option value="多云">多云</option>
+          <option value="阴">阴</option>
+          <option value="小雨">小雨</option>
+          <option value="大风">大风</option>
+        </select>
+      </div>
+      <div class="fld fldbtn">
+        <label>&nbsp;</label>
+        <button class="btn primary" id="btnAdd" onclick="addRecord()">＋ 记一笔</button>
+      </div>
+    </div>
+    <div class="metroRow">
+      <label for="fMetro">地铁单程票价（元）</label>
+      <input id="fMetro" type="number" step="0.5" min="0" max="50" onchange="metroEdit(this.value)">
+      <span class="mnote">用来估算每次骑行比坐地铁省下的钱：上班 / 下班各算 1 程，往返算 2 程；改了票价，所有记录和统计会自动重算。</span>
+    </div>
+  </section>
+
+  <!-- ============ 周趋势 + 天气 ============ -->
+  <section class="card">
+    <div class="shead">
+      <h2><span class="num">02</span>本周与近 4 周里程趋势</h2>
+      <span class="tag">按周统计 · 周一为一周开始</span>
+    </div>
+    <div class="barsHead">
+      <div class="big">本周共骑行<b id="barWeekKm">0.0</b>km，比上周<b id="barDiff">持平</b></div>
+      <div class="weather" id="weatherWrap"></div>
+    </div>
+    <div class="barWrap" id="barWrap"></div>
+  </section>
+
+  <!-- ============ 骑行记录明细 ============ -->
+  <section class="card">
+    <div class="shead">
+      <h2><span class="num">03</span>骑行记录明细</h2>
+      <span class="tag" id="recCount">共 0 条</span>
+    </div>
+    <p class="shint">最新的记录排在最前面；每条都会按「地铁单程票价」自动算出省下的钱，点「删除」可以移除记错的一条。</p>
+    <div id="recList"></div>
+  </section>
+
+  <!-- ============ 近 4 周对比 ============ -->
+  <section class="card">
+    <div class="shead">
+      <h2><span class="num">04</span>近 4 周周报对比</h2>
+      <span class="tag">里程 · 次数 · 均速 · 省下</span>
+    </div>
+    <div class="tblWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>周次</th>
+            <th>日期范围</th>
+            <th class="num">骑行里程</th>
+            <th class="num">通勤次数</th>
+            <th class="num">平均速度</th>
+            <th class="num">省下交通费</th>
+          </tr>
+        </thead>
+        <tbody id="weekTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 导出 ============ -->
+  <section class="card">
+    <div class="shead">
+      <h2><span class="num">05</span>每周骑行报告导出</h2>
+      <span class="tag">复制 / 下载 TXT</span>
+    </div>
+    <p class="shint">一键生成本周骑行报告：本周概览、每日明细、近 4 周对比和一句本周小结，可以直接粘贴到备忘录、发给骑友，或下载成 TXT 存档。</p>
+    <div class="exact">
+      <button class="btn neon small" id="btnExport" onclick="exportReport()">生成周报文字</button>
+      <button class="btn line small" id="btnCopy" onclick="copyReport()">复制报告</button>
+      <button class="btn line small" id="btnDl" onclick="downloadReport()">下载 TXT</button>
+    </div>
+    <textarea id="exportBox" readonly placeholder="点击「生成周报文字」后，这里会出现本周骑行报告……"></textarea>
+  </section>
+
+  <footer>
+    <div><b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b></div>
+    <div>骑行通勤记录工作台 · 单文件离线可用 · 数据仅保存在你的本机浏览器</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'w133_qixing_tongqin_jilu_gongzuotai_v1';
+const DIRS = ['上班', '下班', '往返'];
+const WEATHERS = ['晴', '多云', '阴', '小雨', '大风'];
+const DIR_CLS = { '上班': 'b_up', '下班': 'b_down', '往返': 'b_round' };
+const WEA_CLS = { '晴': 'w_sun', '多云': 'w_cloud', '阴': 'w_over', '小雨': 'w_rain', '大风': 'w_wind' };
+const WD_CN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const CO2_PER_KM = 0.2;
+
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function fmtDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function parseDate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s))) return null;
+  const p = String(s).split('-').map(Number);
+  const d = new Date(p[0], p[1] - 1, p[2]);
+  if (d.getFullYear() !== p[0] || d.getMonth() !== p[1] - 1 || d.getDate() !== p[2]) return null;
+  return d;
+}
+function addDays(d, n) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() + n);
+  return x;
+}
+function weekMonday(d) {
+  const w = d.getDay();
+  return addDays(d, w === 0 ? -6 : 1 - w);
+}
+function shortDate(s) { return String(s).slice(5); }
+function weekdayOf(s) { const d = parseDate(s); return d ? WD_CN[d.getDay()] : ''; }
+function round1(x) { return Math.round(x * 10) / 10; }
+function round2(x) { return Math.round(x * 100) / 100; }
+function money(x) { return '¥' + Number(x).toFixed(2); }
+function durText(m) {
+  m = Math.round(m || 0);
+  if (m < 60) return m + ' 分钟';
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? h + ' 小时 ' + r + ' 分' : h + ' 小时';
+}
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function setText(id, t) { const el = document.getElementById(id); if (el) el.textContent = t; }
+
+const NOW = new Date();
+const TODAY = fmtDate(NOW);
+const THIS_MON = fmtDate(weekMonday(NOW));
+
+function defaultState() { return { metro: 5, records: [], seq: 100 }; }
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && typeof o.metro === 'number' && isFinite(o.metro) && Array.isArray(o.records)) {
+        const recs = o.records.filter(function (r) {
+          return r && typeof r.date === 'string' && DIRS.indexOf(r.dir) >= 0 && isFinite(r.km) && isFinite(r.min) && WEATHERS.indexOf(r.weather) >= 0;
+        }).map(function (r) {
+          return { seq: Number(r.seq) || 0, date: r.date, dir: r.dir, km: round1(Number(r.km)), min: Math.round(Number(r.min)), weather: r.weather };
+        });
+        return { metro: Math.max(0, Math.min(50, round2(o.metro))), records: recs, seq: typeof o.seq === 'number' ? o.seq : 100 };
+      }
+    }
+  } catch (e) {}
+  return defaultState();
+}
+let state = loadState();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+function saveOf(r) {
+  const legs = r.dir === '往返' ? 2 : 1;
+  return round2(legs * state.metro);
+}
+
+function weekStats(monStr) {
+  const mon = parseDate(monStr);
+  const sun = fmtDate(addDays(mon, 6));
+  let km = 0, mins = 0, cnt = 0, sv = 0;
+  const days = {};
+  state.records.forEach(function (r) {
+    if (r.date >= monStr && r.date <= sun) {
+      km += r.km; mins += r.min; cnt++; sv += saveOf(r); days[r.date] = true;
+    }
+  });
+  return {
+    mon: monStr, sun: sun, km: round1(km), min: Math.round(mins), cnt: cnt,
+    avg: mins > 0 ? round1(km / (mins / 60)) : 0, save: round2(sv),
+    co2: round1(km * CO2_PER_KM), dayCnt: Object.keys(days).length
+  };
+}
+
+function allStats() {
+  let km = 0, sv = 0, cnt = state.records.length;
+  state.records.forEach(function (r) { km += r.km; sv += saveOf(r); });
+  return { km: round1(km), save: round2(sv), cnt: cnt };
+}
+
+function todayStats() {
+  let km = 0, cnt = 0;
+  state.records.forEach(function (r) { if (r.date === TODAY) { km += r.km; cnt++; } });
+  return { km: round1(km), cnt: cnt };
+}
+
+/* ---------------- RENDER ---------------- */
+function render() {
+  const w = weekStats(THIS_MON);
+  const t = todayStats();
+  const all = allStats();
+
+  setText('kvWeekKm', w.km.toFixed(1) + ' km');
+  setText('ksWeekKm', '本周 ' + w.cnt + ' 次 · 用时 ' + durText(w.min));
+  setText('kvToday', t.km.toFixed(1) + ' km');
+  setText('ksToday', '今日 ' + t.cnt + ' 次 · ' + WD_CN[NOW.getDay()]);
+  setText('kvAvg', w.avg.toFixed(1) + ' km/h');
+  setText('ksAvg', w.cnt ? '本周平均速度 · 里程 ÷ 耗时' : '本周还没有骑行记录');
+  setText('kvSave', money(w.save));
+  setText('ksSave', '按地铁单程 ' + money(state.metro) + ' 估算 · 往返算 2 程');
+  setText('kvAll', all.km.toFixed(1) + ' km');
+  setText('ksAll', '累计 ' + all.cnt + ' 次 · 累计省 ' + money(all.save));
+
+  renderBars(w);
+  renderWeather(w);
+  renderRecords();
+  renderWeeks();
+}
+
+function renderBars(w) {
+  const m0 = parseDate(THIS_MON);
+  const arr = [];
+  for (let k = 3; k >= 0; k--) {
+    const ms = fmtDate(addDays(m0, -7 * k));
+    arr.push({ k: k, ws: weekStats(ms) });
+  }
+  const prev = weekStats(fmtDate(addDays(m0, -7)));
+  setText('barWeekKm', w.km.toFixed(1));
+  const diffEl = document.getElementById('barDiff');
+  if (diffEl) {
+    if (w.cnt === 0 && prev.cnt === 0) diffEl.textContent = ' 持平';
+    else if (w.km > prev.km) diffEl.textContent = ' 多 ' + round1(w.km - prev.km).toFixed(1) + ' km';
+    else if (w.km < prev.km) diffEl.textContent = ' 少 ' + round1(prev.km - w.km).toFixed(1) + ' km';
+    else diffEl.textContent = ' 持平';
+  }
+  const maxKm = arr.reduce(function (a, b) { return Math.max(a, b.ws.km); }, 0);
+  let html = '';
+  arr.forEach(function (a) {
+    const ws = a.ws;
+    let pct = 0;
+    if (maxKm > 0 && ws.km > 0) pct = Math.max(4, Math.round(ws.km / maxKm * 100));
+    const lab = a.k === 0 ? '本周' : (a.k === 1 ? '上周' : a.k + ' 周前');
+    html += '<div class="bcol" title="' + esc(ws.mon + ' ~ ' + ws.sun) + '">'
+      + '<div class="bval">' + ws.km.toFixed(1) + '</div>'
+      + '<div class="btrack"><div class="bfill' + (a.k === 0 ? ' cur' : '') + '" style="height:' + pct + '%"></div></div>'
+      + '<div class="blab">' + lab + '</div>'
+      + '<div class="bsub">' + shortDate(ws.mon).replace('-', '/') + ' 起</div>'
+      + '</div>';
+  });
+  document.getElementById('barWrap').innerHTML = html;
+}
+
+function renderWeather(w) {
+  const counts = {};
+  WEATHERS.forEach(function (x) { counts[x] = 0; });
+  let any = false;
+  state.records.forEach(function (r) {
+    if (r.date >= w.mon && r.date <= w.sun) { counts[r.weather] = (counts[r.weather] || 0) + 1; any = true; }
+  });
+  const el = document.getElementById('weatherWrap');
+  if (!any) {
+    el.innerHTML = '<span class="wempty">本周还没有骑行记录，记一笔后这里会显示天气分布</span>';
+    return;
+  }
+  let html = '<span class="wlab">本周天气</span>';
+  WEATHERS.forEach(function (x) {
+    if (counts[x] > 0) html += '<span class="wtag ' + WEA_CLS[x] + '">' + x + ' × ' + counts[x] + '</span>';
+  });
+  el.innerHTML = html;
+}
+
+function renderRecords() {
+  const el = document.getElementById('recList');
+  const list = state.records.slice().sort(function (a, b) {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return b.seq - a.seq;
+  });
+  setText('recCount', '共 ' + list.length + ' 条');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">还没有骑行记录。填好上面的日期、里程和耗时，点一下「＋ 记一笔」；也可以先点顶部的「填充示例数据」看看效果。</div>';
+    return;
+  }
+  let html = '';
+  list.forEach(function (r) {
+    const sp = r.min > 0 ? round1(r.km / (r.min / 60)) : 0;
+    html += '<div class="rrow" data-seq="' + r.seq + '">'
+      + '<div class="rdate"><b>' + esc(shortDate(r.date)) + '</b><span>' + esc(weekdayOf(r.date)) + '</span></div>'
+      + '<div class="rmain">'
+      + '<div class="rtop"><span class="badge ' + DIR_CLS[r.dir] + '">' + esc(r.dir) + '</span>'
+      + '<span class="wtag ' + WEA_CLS[r.weather] + '">' + esc(r.weather) + '</span></div>'
+      + '<div class="rsub"><span class="rkm">' + r.km.toFixed(1) + ' km</span><span>·</span>'
+      + '<span>' + r.min + ' 分钟</span><span>·</span><span>均速 ' + sp.toFixed(1) + ' km/h</span></div>'
+      + '</div>'
+      + '<div class="rsave">省 ' + money(saveOf(r)) + '</div>'
+      + '<button class="del" onclick="delRecord(' + r.seq + ')">删除</button>'
+      + '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function renderWeeks() {
+  const m0 = parseDate(THIS_MON);
+  let html = '';
+  for (let k = 0; k < 4; k++) {
+    const ws = weekStats(fmtDate(addDays(m0, -7 * k)));
+    const lab = k === 0 ? '本周' : (k === 1 ? '上周' : k + ' 周前');
+    html += '<tr class="wrow' + (k === 0 ? ' cur' : '') + '">'
+      + '<td><span class="wlab2">' + lab + '</span></td>'
+      + '<td>' + esc(shortDate(ws.mon)) + ' ~ ' + esc(shortDate(ws.sun)) + '</td>'
+      + '<td class="num">' + ws.km.toFixed(1) + ' km</td>'
+      + '<td class="num">' + ws.cnt + ' 次</td>'
+      + '<td class="num">' + (ws.cnt ? ws.avg.toFixed(1) + ' km/h' : '—') + '</td>'
+      + '<td class="num strong">' + money(ws.save) + '</td>'
+      + '</tr>';
+  }
+  document.getElementById('weekTbody').innerHTML = html;
+}
+
+/* ---------------- ACTIONS ---------------- */
+function syncInputs() {
+  const set = function (id, v) { const el = document.getElementById(id); if (el) el.value = v; };
+  set('fMetro', String(state.metro));
+  set('fDate', TODAY);
+  set('fDir', '上班');
+  set('fKm', '');
+  set('fMin', '');
+  set('fWeather', '晴');
+}
+
+function addRecord() {
+  const date = document.getElementById('fDate').value;
+  const dir = document.getElementById('fDir').value;
+  const kmRaw = parseFloat(document.getElementById('fKm').value);
+  const minRaw = parseFloat(document.getElementById('fMin').value);
+  const weather = document.getElementById('fWeather').value;
+
+  if (!parseDate(date)) { toast('请选择骑行日期'); return; }
+  if (DIRS.indexOf(dir) < 0) { toast('请选择骑行方向'); return; }
+  if (!isFinite(kmRaw) || kmRaw < 0.1 || kmRaw > 300) { toast('请输入有效的骑行里程（0.1–300 km）'); return; }
+  if (!isFinite(minRaw) || minRaw < 1 || minRaw > 600) { toast('请输入有效的骑行耗时（1–600 分钟）'); return; }
+  if (WEATHERS.indexOf(weather) < 0) { toast('请选择骑行天气'); return; }
+
+  state.seq += 1;
+  const rec = { seq: state.seq, date: date, dir: dir, km: round1(kmRaw), min: Math.round(minRaw), weather: weather };
+  state.records.push(rec);
+  save();
+  document.getElementById('fKm').value = '';
+  document.getElementById('fMin').value = '';
+  render();
+  toast('已记录：' + shortDate(date) + ' ' + weekdayOf(date) + ' · ' + dir + ' · ' + rec.km.toFixed(1) + ' km · ' + rec.min + ' 分钟 · 省 ' + money(saveOf(rec)));
+}
+
+function delRecord(seq) {
+  const idx = state.records.findIndex(function (r) { return r.seq === seq; });
+  if (idx < 0) return;
+  const r = state.records.splice(idx, 1)[0];
+  save();
+  render();
+  toast('已删除这条骑行记录：' + shortDate(r.date) + ' · ' + r.dir + ' · ' + r.km.toFixed(1) + ' km');
+}
+
+function metroEdit(v) {
+  const el = document.getElementById('fMetro');
+  const n = parseFloat(v);
+  if (!isFinite(n) || n < 0) {
+    toast('请输入有效的地铁单程票价（0–50 元）');
+    el.value = String(state.metro);
+    return;
+  }
+  let val = round2(n);
+  let clamped = false;
+  if (val > 50) { val = 50; clamped = true; }
+  state.metro = val;
+  save();
+  el.value = String(val);
+  render();
+  if (clamped) toast('地铁单程票价超出范围，已调整为 50 元');
+  else toast('地铁单程票价已更新为 ' + val + ' 元，省钱估算已重算');
+}
+
+function fillDemo() {
+  const m = parseDate(THIS_MON);
+  const d = function (off) { return fmtDate(addDays(m, off)); };
+  state.metro = 5;
+  state.seq = 300;
+  state.records = [
+    { seq: 301, date: d(0), dir: '上班', km: 8.6, min: 32, weather: '晴' },
+    { seq: 302, date: d(1), dir: '下班', km: 8.9, min: 35, weather: '多云' },
+    { seq: 303, date: d(2), dir: '上班', km: 8.6, min: 30, weather: '晴' },
+    { seq: 304, date: d(3), dir: '往返', km: 17.2, min: 66, weather: '阴' },
+    { seq: 305, date: d(4), dir: '上班', km: 8.7, min: 31, weather: '晴' },
+    { seq: 306, date: d(-5), dir: '上班', km: 8.6, min: 34, weather: '小雨' },
+    { seq: 307, date: d(-3), dir: '下班', km: 8.8, min: 36, weather: '多云' }
+  ];
+  save();
+  syncInputs();
+  document.getElementById('exportBox').value = '';
+  render();
+  const w = weekStats(THIS_MON);
+  toast('已填充示例数据：本周 ' + w.cnt + ' 次骑行 · ' + w.km.toFixed(1) + ' km · 省下 ' + money(w.save));
+}
+
+function resetAll() {
+  state = defaultState();
+  save();
+  syncInputs();
+  document.getElementById('exportBox').value = '';
+  render();
+  toast('已重置为默认数据，可以开始记录自己的骑行通勤了');
+}
+
+/* ---------------- EXPORT ---------------- */
+function buildReport() {
+  const w = weekStats(THIS_MON);
+  const lines = [];
+  const rule = '────────────────────────';
+  lines.push('骑行通勤周报（' + w.mon + ' ~ ' + w.sun + '）');
+  lines.push(rule);
+  lines.push('【一】本周概览');
+  lines.push('· 骑行里程：' + w.km.toFixed(1) + ' km');
+  lines.push('· 通勤次数：' + w.cnt + ' 次（覆盖 ' + w.dayCnt + ' 天）');
+  lines.push('· 骑行耗时：' + durText(w.min) + '（' + w.min + ' 分钟）');
+  lines.push('· 平均速度：' + (w.cnt ? w.avg.toFixed(1) + ' km/h' : '—'));
+  lines.push('· 省下交通费：' + money(w.save) + '（按地铁单程 ' + money(state.metro) + ' 估算，往返算 2 程）');
+  lines.push('· 少排二氧化碳：约 ' + w.co2.toFixed(1) + ' kg（按每公里 0.2 kg 估算）');
+  lines.push('');
+  lines.push('【二】本周每日明细');
+  const list = state.records.filter(function (r) { return r.date >= w.mon && r.date <= w.sun; })
+    .sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : a.seq - b.seq); });
+  if (!list.length) {
+    lines.push('· 本周还没有骑行记录');
+  } else {
+    list.forEach(function (r) {
+      const sp = r.min > 0 ? round1(r.km / (r.min / 60)) : 0;
+      lines.push('· ' + shortDate(r.date) + ' ' + weekdayOf(r.date) + ' · ' + r.dir + ' · ' + r.km.toFixed(1) + ' km · ' + r.min + ' 分钟 · ' + r.weather + ' · 均速 ' + sp.toFixed(1) + ' km/h · 省 ' + money(saveOf(r)));
+    });
+  }
+  lines.push('');
+  lines.push('【三】近 4 周对比');
+  const m0 = parseDate(THIS_MON);
+  for (let k = 3; k >= 0; k--) {
+    const ws = weekStats(fmtDate(addDays(m0, -7 * k)));
+    const lab = k === 0 ? '本周' : (k === 1 ? '上周' : k + ' 周前');
+    lines.push('· ' + lab + '（' + shortDate(ws.mon) + '~' + shortDate(ws.sun) + '）：' + ws.km.toFixed(1) + ' km · ' + ws.cnt + ' 次 · ' + (ws.cnt ? ws.avg.toFixed(1) + ' km/h' : '—') + ' · 省 ' + money(ws.save));
+  }
+  lines.push('');
+  lines.push('【四】本周小结');
+  if (!w.cnt) {
+    lines.push('本周还没有骑行记录，先记一笔吧。');
+  } else {
+    lines.push('本周共骑行 ' + w.cnt + ' 次、' + w.km.toFixed(1) + ' km，比坐地铁省下约 ' + money(w.save) + '；按每月 4 周估算，一个月大约能省 ' + money(round2(w.save * 4)) + '。');
+    const rainy = list.filter(function (r) { return r.weather === '小雨' || r.weather === '大风'; }).length;
+    if (rainy > 0) lines.push('其中有 ' + rainy + ' 次是在小雨或大风天骑行，记得检查刹车和车灯，雨天路滑放慢速度。');
+    if (w.avg > 0) lines.push('本周平均速度 ' + w.avg.toFixed(1) + ' km/h，' + (w.avg >= 18 ? '节奏很稳，注意保持安全车距。' : (w.avg >= 14 ? '属于城市通勤的正常水平，红绿灯多时不用刻意追速度。' : '如果路况允许，可以适当提升踏频，骑起来会更省力。')));
+  }
+  lines.push('');
+  lines.push('本报告由「豆包工作」制作的豆有绝活投稿作品生成 · 数据仅保存在你的本机浏览器');
+  return lines.join('\n');
+}
+
+function regenerate() {
+  const t = buildReport();
+  const box = document.getElementById('exportBox');
+  box.value = t;
+  return t;
+}
+
+function exportReport() {
+  regenerate();
+  toast('已生成本周骑行报告，可以复制或下载 TXT');
+}
+
+function copyReport() {
+  const t = regenerate();
+  const box = document.getElementById('exportBox');
+  function legacy() {
+    try {
+      box.focus();
+      box.select();
+      const ok = document.execCommand('copy');
+      toast(ok ? '已复制本周骑行报告，可以直接粘贴到备忘录或发给朋友' : '报告已生成并选中，请按 ⌘C 或 Ctrl+C 手动复制');
+    } catch (e) {
+      toast('报告已生成并选中，请按 ⌘C 或 Ctrl+C 手动复制');
+    }
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () {
+        toast('已复制本周骑行报告，可以直接粘贴到备忘录或发给朋友');
+      }, function () { legacy(); });
+    } else {
+      legacy();
+    }
+  } catch (e) {
+    legacy();
+  }
+}
+
+function downloadReport() {
+  const t = regenerate();
+  try {
+    const blob = new Blob([t], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '骑行通勤周报_' + TODAY + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+    toast('已开始下载 TXT 骑行周报');
+  } catch (e) {
+    toast('当前浏览器不支持直接下载，请点「复制报告」后手动粘贴保存');
+  }
+}
+
+/* ---------------- TOAST ---------------- */
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+}
+
+/* ---------------- INIT ---------------- */
+function init() {
+  const mx = state.records.reduce(function (a, r) { return Math.max(a, Number(r.seq) || 0); }, 0);
+  if (state.seq < mx) state.seq = mx;
+  syncInputs();
+  render();
+}
+init();
+</script>
+</body>
+</html>
