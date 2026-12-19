@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>独立摄影师 · 选片交付台 · 豆有绝活</title>
+<style>
+:root{--bg:#111010;--card:#1a1817;--card2:#221f1d;--line:#342f2b;--orange:#f08a3c;--orange2:#ffb37a;--tx:#f4efe9;--sub:#9a8f86;--red:#ff6b6b;--green:#59d391;--blue:#7db3e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.6 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.kick{color:var(--orange);letter-spacing:3px;font-size:12px;font-weight:800}
+h1{margin:4px 0;font-size:30px;font-weight:800}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 14px;text-align:center;min-width:86px}
+.st b{display:block;font-size:22px;font-family:ui-monospace,Menlo,monospace;color:var(--orange)}
+.st span{font-size:11.5px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:270px 1fr;gap:14px;margin-top:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:12px}
+.card h2{margin:0 0 9px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:3px;height:14px;background:var(--orange);border-radius:2px;display:inline-block}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+.proj{border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px;cursor:pointer;background:var(--card2);transition:.12s}
+.proj:hover{border-color:var(--orange)}
+.proj.on{border-color:var(--orange);box-shadow:0 0 0 2px rgba(240,138,60,.18)}
+.proj .pn{font-weight:700}
+.proj .pm{color:var(--sub);font-size:12px;display:flex;justify-content:space-between;gap:6px}
+.film{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.frame{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;border:1px solid var(--line);background:#0c0b0a;user-select:none}
+.frame .ph{height:84px;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:rgba(255,255,255,.75);letter-spacing:1px}
+.frame .cap{display:flex;justify-content:space-between;padding:4px 7px;font-size:11px;color:var(--sub);font-family:ui-monospace,Menlo,monospace}
+.frame .stars{color:var(--orange)}
+.frame.s1 .ph{filter:saturate(.4) brightness(.7)}
+.frame.s1{opacity:.55}
+.frame.s1 .ph:after{content:"废片";position:absolute;top:8px;left:8px;background:rgba(0,0,0,.65);color:#ff9a9a;font-size:11px;padding:1px 6px;border-radius:5px;font-family:"PingFang SC",sans-serif}
+.frame.s2{border-color:#c9a44b}
+.frame.s3{border-color:var(--orange);box-shadow:0 0 0 2px rgba(240,138,60,.35)}
+.frame.s3 .ph:after{content:"精选";position:absolute;top:8px;right:8px;background:var(--orange);color:#1a1208;font-size:11px;padding:1px 6px;border-radius:5px;font-family:"PingFang SC",sans-serif;font-weight:700}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:9px}
+button{background:var(--orange);color:#1c1208;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:12.5px}
+button.ghost{background:transparent;color:var(--orange2);border:1px solid var(--line)}
+button.sm{padding:3px 8px;font-size:11.5px}
+button.danger{background:transparent;color:var(--red);border:1px solid #55302e}
+input,select,textarea{background:#141211;border:1px solid var(--line);color:var(--tx);border-radius:7px;padding:6px 8px;font:inherit;font-size:12.5px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--orange)}
+.legend{color:var(--sub);font-size:12px}
+.legend b{color:var(--orange2);font-weight:600}
+.sumlist{max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#141211;white-space:pre-wrap}
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:720px){.kanban{grid-template-columns:1fr}}
+.col{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px}
+.col h3{margin:0 0 7px;font-size:13px;color:var(--orange2);display:flex;justify-content:space-between}
+.col h3 span{color:var(--sub);font-weight:400;font-family:ui-monospace,Menlo,monospace}
+.task{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 8px;margin-bottom:7px;font-size:12.5px}
+.task .tt{font-weight:700}
+.task .tm{color:var(--sub);font-size:11.5px;margin:2px 0 5px}
+.task .acts{display:flex;gap:5px}
+.money{display:flex;flex-direction:column;gap:7px}
+.mnode{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12.5px;flex-wrap:wrap}
+.mnode .lbl{font-weight:700;width:82px}
+.mnode .amt{font-family:ui-monospace,Menlo,monospace;color:var(--orange2)}
+.mnode .due{margin-left:auto;color:var(--sub)}
+.mnode.urgent{border-color:#6b3530;background:#241715}
+.mnode.urgent .due{color:var(--red);font-weight:700}
+.mnode.paid{opacity:.55}
+.mnode input[type=checkbox]{accent-color:var(--green)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2b2320;border:1px solid var(--orange);color:var(--orange2);padding:7px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-size:12.5px}
+.toast.show{opacity:1}
+footer{text-align:center;color:var(--sub);font-size:12px;margin-top:22px}
+footer b{color:var(--orange2)}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div><div class="kick">FILM · SELECT · DELIVER</div><h1>选片交付台</h1>
+      <p>把废片标记、客户选片、修图进度和尾款提醒串成一条线——拍完不再靠微信翻聊天记录。</p></div>
+    <div class="stats">
+      <div class="st"><b id="s-proj">0</b><span>进行中客片</span></div>
+      <div class="st"><b id="s-pick">0</b><span>精选张数</span></div>
+      <div class="st"><b id="s-edit">0</b><span>待修</span></div>
+      <div class="st"><b id="s-due">0</b><span>待收尾款</span></div>
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>客片项目 <small>点击切换</small></h2>
+        <div id="projs"></div>
+        <button class="ghost sm" onclick="resetDemo()">恢复演示数据</button>
+      </div>
+      <div class="card">
+        <h2>合同与尾款节点</h2>
+        <div class="money" id="money"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>选片网格 <small id="gridWho">—</small></h2>
+        <div class="toolbar">
+          <span class="legend">点照片循环切换：<b>未评 → ★ 废片 → ★★ 备选 → ★★★ 精选</b></span>
+          <button class="ghost sm" onclick="bulkStar()">本组未评全部标★★</button>
+          <button class="ghost sm" onclick="copySummary()">复制客户选片清单</button>
+        </div>
+        <div class="film" id="film"></div>
+        <div style="margin-top:10px" class="sumlist" id="sum"></div>
+      </div>
+      <div class="card">
+        <h2>修图进度看板 <small>点按钮推进；点标题可改名</small></h2>
+        <div class="toolbar">
+          <input id="t-name" placeholder="修图任务，如 精修 12 张" style="width:170px">
+          <input id="t-due" type="date" style="width:140px">
+          <button onclick="addTask()">+ 加任务</button>
+        </div>
+        <div class="kanban" id="kanban"></div>
+      </div>
+    </div>
+  </div>
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 · 数据保存在本机浏览器</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const K="photo_deliver_v1";
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+function ds(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function pdate(s){if(!s)return null;const a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])}
+function diff(s){const d=pdate(s);if(!d)return null;return Math.round((d-TODAY)/86400000)}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1500)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]))}
+const GRADS=["linear-gradient(135deg,#3a2a22,#8a4b2a)","linear-gradient(135deg,#22303a,#3f6b7a)","linear-gradient(135deg,#3a3340,#6e5478)","linear-gradient(135deg,#2c3a2a,#55704b)","linear-gradient(135deg,#3a3528,#8c7a45)","linear-gradient(135deg,#2d2d33,#5d5d6e)","linear-gradient(135deg,#40262a,#8a4d54)","linear-gradient(135deg,#26343a,#44707e)"];
+const DEMO={
+ projects:[
+  {id:"a",client:"林小姐 · 婚礼跟拍",date:"2026-12-12",total:6800,paid:3000,final:"2026-12-22",deliver:"2026-12-27",frames:["IMG_4101.CR2","IMG_4102.CR2","IMG_4118.CR2","IMG_4130.CR2","IMG_4144.CR2","IMG_4157.CR2","IMG_4169.CR2","IMG_4202.CR2","IMG_4215.CR2","IMG_4231.CR2","IMG_4244.CR2","IMG_4260.CR2"]},
+  {id:"b",client:"阿哲 · 个人写真",date:"2026-12-15",total:2200,paid:1000,final:"2026-12-20",deliver:"2026-12-26",frames:["DSC_0912.NEF","DSC_0930.NEF","DSC_0955.NEF","DSC_0971.NEF","DSC_1002.NEF","DSC_1018.NEF","DSC_1044.NEF","DSC_1067.NEF"]},
+  {id:"c",client:"山野咖啡 · 品牌商拍",date:"2026-12-18",total:4500,paid:4500,final:"",deliver:"2026-12-24",frames:["P1020344.RAW","P1020351.RAW","P1020362.RAW","P1020378.RAW","P1020390.RAW","P1020403.RAW"]}
+ ],
+ stars:{}, // key: projId|frame -> 0/1/2/3
+ tasks:[
+  {id:1,proj:"a",title:"婚礼精修 20 张",stage:0,due:"2026-12-24"},
+  {id:2,proj:"b",title:"写真调色 8 张",stage:1,due:"2026-12-22"},
+  {id:3,proj:"c",title:"商拍初修 15 张",stage:2,due:"2026-12-20"}
+ ]
+};
+let S=JSON.parse(localStorage.getItem(K)||"null")||JSON.parse(JSON.stringify(DEMO));
+// 补充演示星级
+if(!S._seed){["a|IMG_4101.CR2",1],["a|IMG_4102.CR2",3],["a|IMG_4118.CR2",2],["a|IMG_4130.CR2",3],["a|IMG_4144.CR2",1],["a|IMG_4157.CR2",3],["a|IMG_4169.CR2",2],["a|IMG_4215.CR2",3],["a|IMG_4231.CR2",2],["b|DSC_0930.NEF",3],["b|DSC_0955.NEF",2],["b|DSC_0971.NEF",3],["c|P1020351.RAW",2],["c|P1020362.RAW",3]].forEach(([k,v])=>{S.stars[k]=v});S._seed=true;}
+let cur=S.projects[0].id;
+function save(){localStorage.setItem(K,JSON.stringify(S))}
+function proj(){return S.projects.find(p=>p.id===cur)||S.projects[0]}
+function starOf(pid,fname){const k=pid+"|"+fname;return S.stars[k]||0}
+function renderProjs(){
+  const box=document.getElementById("projs");box.innerHTML="";
+  S.projects.forEach(p=>{
+    const st=p.frames.reduce((a,f)=>{const v=starOf(p.id,f);if(v>=2)a.ok++;if(v===3)a.pick++;return a},{ok:0,pick:0});
+    const el=document.createElement("div");el.className="proj"+(p.id===cur?" on":"");
+    const fd=diff(p.final);
+    el.innerHTML=`<div class="pn">${esc(p.client)}</div><div class="pm"><span>${esc(p.date)} 拍摄 · ${p.frames.length} 张</span><span>精选 ${st.pick}</span></div>
+      <div class="pm"><span>总价 ¥${p.total}</span><span style="color:${(!p.final)?'var(--green)':'var(--orange2)'}">${(!p.final)?'已结清':'尾款 ¥'+(p.total-p.paid)+(fd<0?' · 逾期'+(-fd)+'天':fd===0?' · 今天到期':' · '+fd+'天后')}</span></div>`;
+    el.onclick=()=>{cur=p.id;renderAll()};
+    box.appendChild(el);
+  });
+}
+function renderFilm(){
+  const p=proj();const box=document.getElementById("film");box.innerHTML="";
+  document.getElementById("gridWho").textContent=p.client+" · "+p.frames.length+" 张";
+  p.frames.forEach((f,i)=>{
+    const s=starOf(p.id,f);
+    const el=document.createElement("div");el.className="frame s"+s;
+    const g=GRADS[i%GRADS.length];
+    el.innerHTML=`<div class="ph" style="background:${g}">${esc(f)}</div><div class="cap"><span>${String(i+1).padStart(2,"0")}</span><span class="stars">${s?"★".repeat(s):"—"}</span></div>`;
+    el.onclick=()=>{S.stars[p.id+"|"+f]=(s+1)%4;save();renderAll()};
+    el.title="点击切换星级（当前："+["未评","★ 废片","★★ 备选","★★★ 精选"][s]+"）";
+    box.appendChild(el);
+  });
+  const picks=p.frames.filter(f=>starOf(p.id,f)===3);
+  const backs=p.frames.filter(f=>starOf(p.id,f)===2);
+  const waste=p.frames.filter(f=>starOf(p.id,f)===1);
+  document.getElementById("sum").textContent=(`【${p.client} 选片清单】\n★★★ 精选（${picks.length} 张）：${picks.join("、")||"—"}\n★★ 备选（${backs.length} 张）：${backs.join("、")||"—"}\n★ 废片（${waste.length} 张）：${waste.join("、")||"—"}\n合计拍摄 ${p.frames.length} 张，入修 ${picks.length+backs.length} 张`);
+}
+function bulkStar(){const p=proj();p.frames.forEach(f=>{const k=p.id+"|"+f;if(!S.stars[k])S.stars[k]=2});save();renderAll();toast("未评照片已全部标 ★★")}
+function copySummary(){const t=document.getElementById("sum").textContent;const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.left="-9999px";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("已复制选片清单，可直接发客户")}catch(e){toast("复制失败")}document.body.removeChild(ta)}
+const STAGES=["待修","修图中","已交付"];
+function renderKanban(){
+  const box=document.getElementById("kanban");box.innerHTML="";
+  STAGES.forEach((nm,idx)=>{
+    const col=document.createElement("div");col.className="col";
+    const list=S.tasks.filter(t=>t.stage===idx);
+    col.innerHTML=`<h3>${nm} <span>${list.length}</span></h3>`;
+    list.forEach(t=>{
+      const pj=S.projects.find(x=>x.id===t.proj);const d=diff(t.due);
+      const dueTxt=t.due?((d<0?"逾期 "+(+d*-1)+" 天":d===0?"今天到期":d+" 天后")+" 截止"):"未设截止";
+      const el=document.createElement("div");el.className="task";
+      el.innerHTML=`<div class="tt">${esc(t.title)}</div><div class="tm">${esc(pj?pj.client:"—")} · ${dueTxt}</div>
+        <div class="acts">${idx>0?`<button class="sm ghost" onclick="move(${t.id},-1)">← 退回</button>`:""}${idx<2?`<button class="sm" onclick="move(${t.id},1)">推进：${STAGES[idx+1]} →</button>`:`<span class="tm" style="color:var(--green)">已交付 ✔</span>`}<button class="sm danger" onclick="delTask(${t.id})">删</button></div>`;
+      col.appendChild(el);
+    });
+    box.appendChild(col);
+  });
+}
+function move(id,dir){const t=S.tasks.find(x=>x.id===id);if(!t)return;t.stage=Math.max(0,Math.min(2,t.stage+dir));save();renderAll();toast(t.title+" → "+STAGES[t.stage])}
+function addTask(){const n=document.getElementById("t-name").value.trim();if(!n){toast("填任务名");return}S.tasks.push({id:Date.now(),proj:cur,title:n,stage:0,due:document.getElementById("t-due").value});save();document.getElementById("t-name").value="";renderAll();toast("已加到「待修」")}
+function delTask(id){S.tasks=S.tasks.filter(t=>t.id!==id);save();renderAll()}
+function renderMoney(){
+  const box=document.getElementById("money");box.innerHTML="";
+  S.projects.forEach(p=>{
+    if(!p.final){box.innerHTML+=`<div class="mnode paid"><span class="lbl">${esc(p.client.split("·")[0])}</span><span class="amt">¥${p.total}</span><span class="due">已结清</span></div>`;return}
+    const rest=p.total-p.paid;const d=diff(p.final);
+    const cls=d<0?"urgent":d<=3?"urgent":"";
+    box.innerHTML+=`<div class="mnode ${cls}${rest<=0?" paid":""}">
+      <input type="checkbox" ${rest<=0?"checked":""} onchange="markPaid('${p.id}')" title="勾选=尾款已收">
+      <span class="lbl">${esc(p.client.split("·")[0])}</span>
+      <span class="amt">尾款 ¥${rest}</span>
+      <span class="due">${rest<=0?"已收清":(d<0?"逾期 "+(-d)+" 天":d===0?"今天到期":d+" 天后")} · ${esc(p.final)}</span></div>`;
+  });
+}
+function markPaid(id){const p=S.projects.find(x=>x.id===id);if(!p)return;if(p.paid>=p.total){p.paid=Math.round(p.total*0.44)}else{p.paid=p.total}save();renderAll();toast(p.paid>=p.total?"尾款已确认收齐":"已恢复为部分付款")}
+function renderStats(){
+  document.getElementById("s-proj").textContent=S.projects.length;
+  let picks=0;S.projects.forEach(p=>p.frames.forEach(f=>{if(starOf(p.id,f)===3)picks++}));
+  document.getElementById("s-pick").textContent=picks;
+  document.getElementById("s-edit").textContent=S.tasks.filter(t=>t.stage===0).length+S.tasks.filter(t=>t.stage===1).length;
+  document.getElementById("s-due").textContent=S.projects.filter(p=>p.final&&p.paid<p.total).length;
+}
+function resetDemo(){S=JSON.parse(JSON.stringify(DEMO));S._seed=false;localStorage.removeItem(K);location.reload()}
+function renderAll(){renderProjs();renderFilm();renderKanban();renderMoney();renderStats()}
+renderAll();
+</script></body></html>
