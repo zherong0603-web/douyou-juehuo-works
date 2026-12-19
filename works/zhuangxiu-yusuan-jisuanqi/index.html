@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装修预算计算器 · 装修要花多少钱一算便知 · 豆包工作</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:linear-gradient(180deg,#FFFBF0 0%,#FFF7E6 45%,#FFFBF0 100%);
+    color:#1F2D27;
+    font-size:14px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 18px 48px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .logo{width:48px;height:48px;border-radius:15px;background:#065F46;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 0 #043D2E}
+  .brand h1{margin:0;font-size:22px;letter-spacing:.5px;color:#064E3B}
+  .brand .sub{font-size:12px;color:#7A6A4F;margin-top:2px}
+  .topbtns{display:flex;gap:10px}
+  button{font-family:inherit;cursor:pointer}
+  .btn{border:none;border-radius:14px;padding:10px 18px;font-size:14px;font-weight:700;line-height:1.2}
+  .btn-yellow{background:#FACC15;color:#422006;box-shadow:0 3px 0 #CA8A04}
+  .btn-white{background:#fff;color:#064E3B;border:1.5px solid #D6D3C4;box-shadow:0 3px 0 #EDE9D8}
+  .btn-green{background:#065F46;color:#fff;box-shadow:0 3px 0 #043D2E}
+  .btn:active{transform:translateY(2px);box-shadow:none}
+
+  .hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+  .hero-main{background:linear-gradient(135deg,#FFFBEB 0%,#FEF3C7 60%,#FDE68A 100%);border-radius:24px;padding:22px 24px;border:1.5px solid #FCD34D}
+  .pill{display:inline-block;background:#065F46;color:#fff;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:700}
+  .hero-big{font-size:50px;font-weight:900;line-height:1.08;color:#064E3B;letter-spacing:-1px;margin-top:12px}
+  .hero-big small{font-size:16px;font-weight:700;color:#7A6A4F;margin-left:8px;letter-spacing:0}
+  .hero-sub{font-size:14px;font-weight:700;color:#3F5248;margin:8px 0 4px}
+  .prog{position:relative;height:14px;background:#fff;border-radius:99px;margin:14px 0 6px;border:1px solid #FDE68A;overflow:hidden}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,#F59E0B,#D97706);border-radius:99px;width:0}
+  .prog-meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;color:#7A6A4F;flex-wrap:wrap}
+  .hero-note{margin-top:12px;background:rgba(255,255,255,.8);border:1px solid #FDE68A;border-radius:14px;padding:10px 13px;font-size:13px;color:#3F5248}
+  .hero-side{background:linear-gradient(150deg,#115E46 0%,#065F46 55%,#043D2E 100%);color:#fff;border-radius:24px;padding:22px 22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 0 rgba(4,61,46,.35)}
+  .side-lab{font-size:12.5px;font-weight:700;opacity:.9}
+  .side-big{font-size:42px;font-weight:900;line-height:1.12;margin:8px 0 4px;letter-spacing:-1px;word-break:break-all}
+  .side-name{font-size:13.5px;font-weight:700;opacity:.95}
+  .side-foot{margin-top:14px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 11px}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+  .kpi{background:#fff;border:1.5px solid #F1EBD5;border-radius:18px;padding:14px 16px}
+  .kpi .k-lab{font-size:12px;font-weight:700;color:#7A6A4F}
+  .kpi .k-val{font-size:25px;font-weight:900;color:#064E3B;line-height:1.25;margin-top:4px;word-break:break-all}
+  .kpi .k-sub{font-size:12px;color:#6B7280;font-weight:600}
+  .kpi.k-warn{border-color:#FDBA74;background:#FFF7ED}
+  .kpi.k-warn .k-val{color:#C2410C}
+  .kpi.k-over{border-color:#FCA5A5;background:#FEF2F2}
+  .kpi.k-over .k-val{color:#B91C1C}
+
+  .hint{display:flex;gap:8px;align-items:flex-start;border-radius:16px;padding:12px 16px;margin-top:16px;font-size:13.5px;font-weight:600;border:1.5px solid transparent}
+  .hint.info{background:#F0FDF4;border-color:#BBF7D0;color:#166534}
+  .hint.ok{background:#ECFDF5;border-color:#86EFAC;color:#065F46}
+  .hint.warn{background:#FFFBEB;border-color:#FCD34D;color:#92400E}
+  .hint.over{background:#FEF2F2;border-color:#FCA5A5;color:#991B1B}
+
+  .panel{background:#fff;border:1.5px solid #F1EBD5;border-radius:20px;padding:18px 20px;margin-top:18px}
+  .sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .sec-title{display:flex;align-items:center;gap:9px;font-size:16.5px;font-weight:900;color:#064E3B}
+  .sec-title .no{width:26px;height:26px;border-radius:9px;background:#065F46;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:900}
+  .sec-meta{font-size:12px;color:#7A6A4F;font-weight:600}
+
+  .cfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:12px;font-weight:800;color:#7A6A4F}
+  input[type="text"],select{font-family:inherit;padding:9px 11px;border:1.5px solid #E3DCC6;border-radius:11px;font-size:14px;background:#FFFDF7;color:#1F2D27;outline:none;width:100%}
+  input[type="text"]:focus,select:focus{border-color:#065F46;box-shadow:0 0 0 3px rgba(6,95,70,.15)}
+  .unit-wrap{display:flex;align-items:center;gap:6px}
+  .unit-wrap span{font-size:13px;font-weight:800;color:#7A6A4F}
+  .ex-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+  .ex-lab{font-size:12px;font-weight:800;color:#7A6A4F}
+  .exbtn{border:1.5px solid #E3DCC6;background:#FFFDF7;color:#3F5248;border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700}
+  .exbtn.on{background:#065F46;border-color:#065F46;color:#fff}
+  .exbtn small{font-weight:700;opacity:.8;margin-left:3px}
+
+  table.cat{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.cat th{text-align:left;font-size:12px;font-weight:800;color:#7A6A4F;padding:8px 10px;border-bottom:2px solid #F1EBD5;white-space:nowrap}
+  table.cat td{padding:10px 10px;border-bottom:1px dashed #EFEAD8;font-weight:700;color:#1F2D27;vertical-align:middle}
+  table.cat td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.cat th.num{text-align:right}
+  table.cat tr.sum td{border-bottom:none;border-top:2px solid #F1EBD5;font-weight:900;color:#064E3B;font-size:14.5px;background:#FFFBEB}
+  table.cat tr.exrow td{background:#FFFDF7}
+  table.cat td .cname{display:flex;align-items:center;gap:7px}
+  table.cat td .mic{font-size:16px}
+  .tbl-wrap{overflow-x:auto}
+  .spent-neg{color:#B91C1C}
+  .spent-pos{color:#047857}
+  .extras-line{font-size:12px;color:#7A6A4F;font-weight:600;margin-top:8px}
+
+  .addform{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1.3fr) auto;gap:10px;align-items:end}
+  .addform .field label{font-size:12px}
+  .addhint{font-size:12px;color:#7A6A4F;margin-top:8px}
+  .ecard{display:flex;align-items:center;gap:12px;border:1.5px solid #F1EBD5;border-radius:14px;padding:11px 14px;margin-top:10px;background:#FFFDF7}
+  .ecard .eico{width:38px;height:38px;border-radius:11px;background:#ECFDF5;display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 auto}
+  .ecard .emain{flex:1;min-width:0}
+  .ecard .ename{font-size:14px;font-weight:800;color:#064E3B;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .ecard .etag{font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px;background:#FEF3C7;color:#92400E}
+  .ecard .esub{font-size:12px;color:#7A6A4F;font-weight:600;margin-top:2px}
+  .ecard .eamt{font-size:16px;font-weight:900;color:#064E3B;white-space:nowrap}
+  .ecard .delbtn{border:1.5px solid #FCA5A5;background:#fff;color:#B91C1C;border-radius:9px;padding:5px 10px;font-size:12px;font-weight:800}
+  .empty{padding:22px 10px;text-align:center;color:#7A6A4F;font-size:13.5px;font-weight:600}
+
+  .exp textarea{width:100%;height:210px;border:1.5px solid #E3DCC6;border-radius:14px;padding:12px 14px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;color:#1F2D27;background:#FFFDF7;resize:vertical;outline:none}
+  .exp-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .exp-hint{font-size:12px;color:#7A6A4F;margin-top:8px}
+
+  footer{margin-top:30px;text-align:center;font-size:12.5px;color:#7A6A4F;line-height:1.9}
+  #toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#064E3B;color:#fff;padding:11px 22px;border-radius:99px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;z-index:99;max-width:86vw;text-align:center;box-shadow:0 8px 24px rgba(6,78,59,.3)}
+  #toast.show{opacity:1}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:minmax(0,1fr)}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cfg{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .addform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">🧾</div>
+      <div>
+        <h1>装修预算计算器</h1>
+        <div class="sub">按面积 × 档次 × 承包方式估总价 · 五大项拆分 · 实际记账对账 · 本页由 豆包工作 制作</div>
+      </div>
+    </div>
+    <div class="topbtns">
+      <button class="btn btn-yellow" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-white" id="btnReset" onclick="resetAll()">重置</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-main">
+      <span class="pill">预估总预算 · 实时测算</span>
+      <div class="hero-big" id="heroBig">¥0</div>
+      <div class="hero-sub" id="heroSub">89㎡ · 中档 · 全包 · 新一线</div>
+      <div class="prog"><i id="pFill" style="width:0%"></i></div>
+      <div class="prog-meta"><span id="pMetaL">已花 0%</span><span id="pMetaR">已花 ¥0 / 预算 ¥0</span></div>
+      <div class="hero-note" id="heroNote">还没开始记账：预估总预算出来后，建议再预留 10% 应急金。</div>
+    </div>
+    <div class="hero-side">
+      <div>
+        <div class="side-lab">实际已花 · 实时对账</div>
+        <div class="side-big" id="sideBig">¥0</div>
+        <div class="side-name" id="sideName">已花 · 占总预算 0%</div>
+      </div>
+      <div class="side-foot" id="sideFoot">剩余 ¥0</div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k-lab">预估总预算</div><div class="k-val" id="kTotal">¥0</div><div class="k-sub" id="kTotalS">约 ¥0/㎡</div></div>
+    <div class="kpi"><div class="k-lab">已花</div><div class="k-val" id="kSpent">¥0</div><div class="k-sub" id="kSpentS">已记 0 笔支出</div></div>
+    <div class="kpi" id="kLeftCard"><div class="k-lab">预算剩余</div><div class="k-val" id="kLeft">¥0</div><div class="k-sub" id="kLeftS">预算充足</div></div>
+    <div class="kpi" id="kPctCard"><div class="k-lab">预算使用率</div><div class="k-val" id="kPct">0%</div><div class="k-sub" id="kPctS">记账后自动更新</div></div>
+  </div>
+
+  <div class="hint info" id="hintBox">还没开始记账：预估总预算出来后，建议再预留 10% 应急金。</div>
+
+  <div class="panel">
+    <div class="sec-head">
+      <div class="sec-title"><span class="no">1</span>预算配置</div>
+      <div class="sec-meta">改任一条件，总预算和五大项拆分立即重算</div>
+    </div>
+    <div class="cfg">
+      <div class="field">
+        <label>建筑面积</label>
+        <div class="unit-wrap"><input type="text" id="fArea" inputmode="decimal" maxlength="7" placeholder="如 89" oninput="onArea(this.value)"><span>㎡</span></div>
+      </div>
+      <div class="field">
+        <label>装修档次</label>
+        <select id="fGrade" onchange="onGrade(this.value)">
+          <option value="basic">简装 · 基础耐用</option>
+          <option value="mid">中档 · 自住常见</option>
+          <option value="high">精装 · 品质设计</option>
+          <option value="lux">高端 · 全案定制</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>承包方式</label>
+        <select id="fMode" onchange="onMode(this.value)">
+          <option value="half">半包 · 施工+辅材</option>
+          <option value="full">全包 · 含主材</option>
+          <option value="all">整装 · 含家具家电</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>所在城市</label>
+        <select id="fCity" onchange="onCity(this.value)">
+          <option value="first">一线城市 ×1.25</option>
+          <option value="new1">新一线 ×1.10</option>
+          <option value="second">二线 ×1.00</option>
+          <option value="third">三四线 ×0.88</option>
+        </select>
+      </div>
+    </div>
+    <div class="ex-row">
+      <span class="ex-lab">可选增项</span>
+      <button class="exbtn" id="ex_demolish" onclick="toggleExtra('demolish')">拆改砌墙<small>+¥6,000</small></button>
+      <button class="exbtn" id="ex_ac" onclick="toggleExtra('ac')">中央空调<small>+¥24,000</small></button>
+      <button class="exbtn" id="ex_floor" onclick="toggleExtra('floor')">地暖<small>+¥14,000</small></button>
+      <button class="exbtn" id="ex_cab" onclick="toggleExtra('cab')">全屋定制柜<small>+¥20,000</small></button>
+      <span class="sec-meta">（增项同样乘以城市系数）</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="sec-head">
+      <div class="sec-title"><span class="no">2</span>预算构成</div>
+      <div class="sec-meta">硬装施工 / 主材 / 家具家电 / 软装 / 设计管理 五项拆分 + 增项</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="cat" id="catTable">
+        <thead>
+          <tr><th>类别</th><th class="num">预估金额</th><th class="num">占基础比</th><th class="num">已花</th><th class="num">剩余</th></tr>
+        </thead>
+        <tbody id="catBody"></tbody>
+      </table>
+    </div>
+    <div class="extras-line" id="extrasLine">未选增项</div>
+  </div>
+
+  <div class="panel">
+    <div class="sec-head">
+      <div class="sec-title"><span class="no">3</span>实际记账</div>
+      <div class="sec-meta">每花一笔就记一笔，实时对账看还剩多少</div>
+    </div>
+    <div class="addform">
+      <div class="field"><label>支出项目</label><input type="text" id="fName" placeholder="如 水电改造" oninput="onName(this.value)"></div>
+      <div class="field"><label>类别</label>
+        <select id="fCat" onchange="onCat(this.value)">
+          <option value="hard">硬装施工</option>
+          <option value="main">主材</option>
+          <option value="furn">家具家电</option>
+          <option value="soft">软装</option>
+          <option value="design">设计管理</option>
+        </select>
+      </div>
+      <div class="field"><label>金额（元）</label><input type="text" id="fAmount" inputmode="numeric" maxlength="8" placeholder="如 28000" oninput="onAmount(this.value)"></div>
+      <div class="field"><label>备注（选填）</label><input type="text" id="fNote" placeholder="如 含开槽" oninput="onNote(this.value)"></div>
+      <button class="btn btn-green" id="btnAdd" onclick="addEntry()">＋ 记一笔</button>
+    </div>
+    <div class="addhint" id="addHint">金额填整数元，项目名称最多 16 个字，备注最多 24 个字。</div>
+    <div class="sec-head" style="margin-top:14px;margin-bottom:0">
+      <div class="sec-meta">支出记录 <b id="listCount">共 0 笔</b></div>
+      <div class="sec-meta">删除后预算对账会同步更新</div>
+    </div>
+    <div id="entryList"></div>
+  </div>
+
+  <div class="panel exp">
+    <div class="sec-head">
+      <div class="sec-title"><span class="no">4</span>导出预算明细</div>
+      <div class="sec-meta">复制或下载 txt，发给装修公司或家人一起对账</div>
+    </div>
+    <textarea id="exportTxt" readonly></textarea>
+    <div class="exp-btns">
+      <button class="btn btn-green" id="btnCopy" onclick="copyReport()">复制明细</button>
+      <button class="btn btn-white" id="btnDownload" onclick="downloadReport()">下载 .txt</button>
+    </div>
+    <div class="exp-hint">导出内容随配置和记账实时更新：含配置参数、预算构成、实际记账明细、分类对账和控制建议。</div>
+  </div>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    估算基于常见市场行情，仅作参考；实际报价以装修公司量房清单为准。数据只保存在当前浏览器本地。
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+var LS_KEY = 'w152_zhuangxiu_yusuan_jisuanqi_v1';
+
+function pad2(n){ n = Number(n); return (n < 10 ? '0' : '') + n; }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+var TODAY = todayStr();
+
+var GRADES = {
+  basic: {label:'简装', note:'基础耐用，出租/过渡'},
+  mid:   {label:'中档', note:'自住常见，品牌主材'},
+  high:  {label:'精装', note:'品质设计，一线品牌'},
+  lux:   {label:'高端', note:'全案定制，进口主材'}
+};
+var MODES = {
+  half: {label:'半包', note:'装修公司出人工+辅材，主材自购'},
+  full: {label:'全包', note:'人工+辅材+主材全包'},
+  all:  {label:'整装', note:'全包 + 基础家具家电软装'}
+};
+var CITIES = {
+  first:  {label:'一线城市', factor:1.25},
+  new1:   {label:'新一线', factor:1.1},
+  second: {label:'二线', factor:1.0},
+  third:  {label:'三四线', factor:0.88}
+};
+var UNIT = {
+  basic: {half:550,  full:1150, all:1650},
+  mid:   {half:850,  full:1850, all:2650},
+  high:  {half:1300, full:2900, all:4200},
+  lux:   {half:1900, full:4400, all:6400}
+};
+var CATS = [
+  {key:'hard',   label:'硬装施工', icon:'🧱'},
+  {key:'main',   label:'主材',     icon:'🚿'},
+  {key:'furn',   label:'家具家电', icon:'🛋'},
+  {key:'soft',   label:'软装',     icon:'🖼'},
+  {key:'design', label:'设计管理', icon:'📐'}
+];
+var CAT_MAP = {};
+CATS.forEach(function(c){ CAT_MAP[c.key] = c; });
+var RATIOS = {
+  half: {hard:0.62, main:0.20, furn:0.10, soft:0.05, design:0.03},
+  full: {hard:0.45, main:0.35, furn:0.10, soft:0.05, design:0.05},
+  all:  {hard:0.36, main:0.26, furn:0.22, soft:0.10, design:0.06}
+};
+var EXTRAS = [
+  {key:'demolish', label:'拆改砌墙',   amount:6000,  icon:'🔨'},
+  {key:'ac',       label:'中央空调',   amount:24000, icon:'❄️'},
+  {key:'floor',    label:'地暖',       amount:14000, icon:'🔥'},
+  {key:'cab',      label:'全屋定制柜', amount:20000, icon:'🚪'}
+];
+var EXTRA_MAP = {};
+EXTRAS.forEach(function(e){ EXTRA_MAP[e.key] = e; });
+var AREA_MIN = 20, AREA_MAX = 1000, AMT_MAX = 9999999;
+
+function esc(s){
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.className = 'show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = ''; }, 2600);
+}
+
+function gradeObj(k){ return GRADES[k] ? {key:k, label:GRADES[k].label, note:GRADES[k].note} : null; }
+function modeObj(k){ return MODES[k] ? {key:k, label:MODES[k].label, note:MODES[k].note} : null; }
+function cityObj(k){ return CITIES[k] ? {key:k, label:CITIES[k].label, factor:CITIES[k].factor} : null; }
+function catObj(k){ return CAT_MAP[k] || null; }
+function catLabel(k){ var c = CAT_MAP[k]; return c ? c.label : ''; }
+
+function fmtNum(n){
+  n = Math.round(Number(n) || 0);
+  var neg = n < 0;
+  var s = String(Math.abs(n));
+  var out = '';
+  while(s.length > 3){ out = ',' + s.slice(-3) + out; s = s.slice(0, -3); }
+  return (neg ? '-' : '') + s + out;
+}
+function fmtY(n){ return '¥' + fmtNum(n); }
+function cleanNumStr(v){
+  var s = String(v === null || v === undefined ? '' : v).replace(/[^\d.]/g, '');
+  var i = s.indexOf('.');
+  if(i >= 0){ s = s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, ''); }
+  if(s.length > 7) s = s.slice(0, 7);
+  if(s.charAt(0) === '.') s = '0' + s;
+  return s;
+}
+function cleanIntStr(v){
+  var s = String(v === null || v === undefined ? '' : v).replace(/[^\d]/g, '');
+  s = s.replace(/^0+(?=\d)/, '');
+  if(s.length > 8) s = s.slice(0, 8);
+  return s;
+}
+function isDateStr(s){
+  if(typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  var y = Number(s.slice(0, 4)), m = Number(s.slice(5, 7)), d = Number(s.slice(8, 10));
+  if(m < 1 || m > 12 || d < 1) return false;
+  var dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function defaultState(){
+  return {
+    area: '89', grade: 'mid', mode: 'full', city: 'new1',
+    extras: {demolish:false, ac:false, floor:false, cab:false},
+    nextId: 1, entries: [],
+    form: {name:'', cat:'hard', amount:'', note:''}
+  };
+}
+function normalizeState(raw){
+  var d = defaultState();
+  if(!raw || typeof raw !== 'object') return d;
+  var s = defaultState();
+  if(typeof raw.area === 'string' || typeof raw.area === 'number'){
+    s.area = cleanNumStr(String(raw.area));
+  }else if(raw.area === ''){
+    s.area = '';
+  }
+  if(!raw.area && raw.area !== 0 && raw.area !== '') s.area = '89';
+  s.grade = GRADES[raw.grade] ? raw.grade : 'mid';
+  s.mode = MODES[raw.mode] ? raw.mode : 'full';
+  s.city = CITIES[raw.city] ? raw.city : 'new1';
+  var ex = raw.extras && typeof raw.extras === 'object' ? raw.extras : {};
+  EXTRAS.forEach(function(e){ s.extras[e.key] = !!ex[e.key]; });
+  s.entries = [];
+  var mx = 0;
+  var used = {};
+  var list = Array.isArray(raw.entries) ? raw.entries : [];
+  list.forEach(function(it){
+    if(!it || typeof it !== 'object') return;
+    var name = typeof it.name === 'string' ? it.name.trim().slice(0, 16) : '';
+    if(!name) return;
+    var amount = Math.round(Number(it.amount));
+    if(!isFinite(amount) || amount <= 0) return;
+    if(amount > AMT_MAX) amount = AMT_MAX;
+    var cat = CAT_MAP[it.cat] ? it.cat : 'hard';
+    var note = typeof it.note === 'string' ? it.note.trim().slice(0, 24) : '';
+    var date = isDateStr(it.date) && it.date <= TODAY ? it.date : TODAY;
+    var id = (typeof it.id === 'string' && /^e\d+$/.test(it.id)) ? it.id : '';
+    if(!id || used[id]){
+      id = 'e' + (mx + 1);
+    }
+    var n = Number(id.slice(1));
+    if(n > mx) mx = n;
+    used[id] = 1;
+    s.entries.push({id:id, name:name, cat:cat, amount:amount, note:note, date:date});
+  });
+  s.nextId = mx + 1;
+  var f = raw.form && typeof raw.form === 'object' ? raw.form : {};
+  s.form = {
+    name: typeof f.name === 'string' ? f.name.trim().slice(0, 16) : '',
+    cat: CAT_MAP[f.cat] ? f.cat : 'hard',
+    amount: cleanIntStr(f.amount),
+    note: typeof f.note === 'string' ? f.note.trim().slice(0, 24) : ''
+  };
+  return s;
+}
+function load(){
+  try{
+    var t = localStorage.getItem(LS_KEY);
+    return t ? JSON.parse(t) : null;
+  }catch(e){ return null; }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+var ST = defaultState();
+
+function areaNum(){
+  var n = parseFloat(ST.area);
+  return (isFinite(n) && n > 0) ? Math.round(n * 100) / 100 : 0;
+}
+function areaValid(){
+  var a = areaNum();
+  return a >= AREA_MIN && a <= AREA_MAX;
+}
+
+function compute(){
+  var area = areaNum();
+  var valid = areaValid();
+  var g = gradeObj(ST.grade), m = modeObj(ST.mode), c = cityObj(ST.city);
+  var unit = UNIT[g.key][m.key];
+  var base = valid ? Math.round(area * unit * c.factor) : 0;
+  var ratios = RATIOS[m.key];
+  var cats = [];
+  var othersSum = 0;
+  CATS.forEach(function(cat){
+    if(cat.key === 'hard') return;
+    var amt = Math.round(base * ratios[cat.key]);
+    othersSum += amt;
+    cats.push({key:cat.key, label:cat.label, icon:cat.icon, pct:Math.round(ratios[cat.key] * 100), amount:amt, spent:0});
+  });
+  cats.unshift({key:'hard', label:CATS[0].label, icon:CATS[0].icon, pct:Math.round(ratios.hard * 100), amount: base - othersSum, spent:0});
+  var extrasList = [];
+  var exRaw = 0;
+  EXTRAS.forEach(function(e){
+    if(ST.extras[e.key]){
+      var v = Math.round(e.amount * c.factor);
+      extrasList.push({key:e.key, label:e.label, amount:v, raw:e.amount});
+      exRaw += v;
+    }
+  });
+  var extrasSum = exRaw;
+  var total = base + extrasSum;
+  var spent = 0;
+  var spentByCat = {};
+  cats.forEach(function(x){ spentByCat[x.key] = 0; });
+  ST.entries.forEach(function(e){
+    spent += e.amount;
+    spentByCat[e.cat] = (spentByCat[e.cat] || 0) + e.amount;
+  });
+  cats.forEach(function(x){
+    x.spent = spentByCat[x.key] || 0;
+    x.left = x.amount - x.spent;
+  });
+  var left = total - spent;
+  var over = total > 0 && spent > total;
+  var pct = total > 0 ? Math.round(spent / total * 100) : 0;
+  var perM2 = (valid && area > 0) ? Math.round(total / area) : 0;
+  return {
+    area: area, valid: valid, grade: g, mode: m, city: c, unit: unit, factor: c.factor,
+    base: base, cats: cats, extrasList: extrasList, extrasSum: extrasSum,
+    total: total, perM2: perM2, spent: spent, left: left, over: over, overAmount: over ? spent - total : 0,
+    pct: pct, pctRaw: total > 0 ? spent / total * 100 : 0, entryN: ST.entries.length
+  };
+}
+
+function adviceText(s){
+  if(!s.valid) return '请填写 20–1000 ㎡ 的建筑面积，马上算出装修预估总预算。';
+  if(s.over) return '已超支 ' + fmtY(s.overAmount) + '：建议压缩软装、家具家电等弹性预算，或把部分项目延后。';
+  if(s.entryN === 0){
+    var em = Math.round(s.total * 0.1);
+    return '还没开始记账：预估总预算 ' + fmtY(s.total) + '，建议再预留 10% 应急金（约 ' + fmtY(em) + '）。';
+  }
+  if(s.pct >= 80) return '预算已用 ' + s.pct + '%，仅剩 ' + fmtY(s.left) + '，非必要项目建议先暂停。';
+  return '预算已用 ' + s.pct + '%，还剩 ' + fmtY(s.left) + '，继续按计划推进即可。';
+}
+
+function renderHero(s){
+  var hb = document.getElementById('heroBig');
+  if(!s.valid){
+    hb.textContent = '—';
+    document.getElementById('heroSub').textContent = '请填写 20–1000 ㎡ 的建筑面积';
+  }else{
+    hb.innerHTML = fmtY(s.total) + '<small>' + s.area + '㎡ · ' + fmtNum(s.perM2) + '元/㎡</small>';
+    document.getElementById('heroSub').textContent = s.area + '㎡ · ' + s.grade.label + ' · ' + s.mode.label + ' · ' + s.city.label;
+  }
+  var barPct = Math.min(100, s.pct);
+  document.getElementById('pFill').style.width = barPct + '%';
+  document.getElementById('pMetaL').textContent = '已花 ' + s.pct + '%';
+  document.getElementById('pMetaR').textContent = '已花 ' + fmtY(s.spent) + ' / 预算 ' + fmtY(s.total);
+  document.getElementById('heroNote').textContent = adviceText(s);
+  document.getElementById('sideBig').textContent = fmtY(s.spent);
+  document.getElementById('sideName').textContent = '已花 · 占总预算 ' + s.pct + '%';
+  document.getElementById('sideFoot').textContent = s.over ? ('已超支 ' + fmtY(s.overAmount)) : ('剩余 ' + fmtY(s.left));
+}
+
+function renderKpis(s){
+  document.getElementById('kTotal').textContent = s.valid ? fmtY(s.total) : '—';
+  document.getElementById('kTotalS').textContent = s.valid ? ('约 ' + fmtY(s.perM2) + '/㎡ · ' + s.area + '㎡') : '先填建筑面积';
+  document.getElementById('kSpent').textContent = fmtY(s.spent);
+  document.getElementById('kSpentS').textContent = '已记 ' + s.entryN + ' 笔支出';
+  var lc = document.getElementById('kLeftCard'), pc = document.getElementById('kPctCard');
+  if(s.over){
+    document.getElementById('kLeft').textContent = '-' + fmtY(s.overAmount);
+    document.getElementById('kLeftS').textContent = '已超支，注意控制';
+    lc.className = 'kpi k-over';
+  }else{
+    document.getElementById('kLeft').textContent = fmtY(s.left);
+    document.getElementById('kLeftS').textContent = s.entryN > 0 ? '预算仍够用' : '预算充足';
+    lc.className = 'kpi' + (s.total > 0 && s.pct >= 80 ? ' k-warn' : '');
+  }
+  document.getElementById('kPct').textContent = s.pct + '%';
+  document.getElementById('kPctS').textContent = s.total > 0 ? ('已花 ' + fmtY(s.spent)) : '先填建筑面积';
+  pc.className = 'kpi' + (s.over ? ' k-over' : (s.total > 0 && s.pct >= 80 ? ' k-warn' : ''));
+}
+
+function renderHint(s){
+  var box = document.getElementById('hintBox');
+  var level;
+  if(!s.valid) level = 'info';
+  else if(s.over) level = 'over';
+  else if(s.entryN === 0) level = 'info';
+  else if(s.pct >= 80) level = 'warn';
+  else level = 'ok';
+  box.className = 'hint ' + level;
+  box.textContent = adviceText(s);
+}
+
+function renderCats(s){
+  var h = '';
+  s.cats.forEach(function(x){
+    h += '<tr id="catrow_' + x.key + '" data-cat="' + x.key + '">';
+    h += '<td><div class="cname"><span class="mic">' + x.icon + '</span><span>' + x.label + '</span></div></td>';
+    h += '<td class="num" id="catamt_' + x.key + '">' + fmtY(x.amount) + '</td>';
+    h += '<td class="num" id="catpct_' + x.key + '">' + x.pct + '%</td>';
+    h += '<td class="num" id="catspent_' + x.key + '">' + fmtY(x.spent) + '</td>';
+    h += '<td class="num ' + (x.left < 0 ? 'spent-neg' : 'spent-pos') + '" id="catleft_' + x.key + '">' + (x.left < 0 ? '-' + fmtY(-x.left) : fmtY(x.left)) + '</td>';
+    h += '</tr>';
+  });
+  h += '<tr class="exrow" id="catrow_extra" data-cat="extra">';
+  h += '<td><div class="cname"><span class="mic">➕</span><span>增项</span></div></td>';
+  h += '<td class="num" id="catamt_extra">' + fmtY(s.extrasSum) + '</td>';
+  h += '<td class="num" id="catpct_extra">—</td>';
+  h += '<td class="num" id="catspent_extra">—</td>';
+  h += '<td class="num" id="catleft_extra">—</td>';
+  h += '</tr>';
+  h += '<tr class="sum" id="sumRow"><td>预估总预算</td><td class="num" id="sumAmt">' + fmtY(s.total) + '</td><td class="num" id="sumPer">' + (s.valid ? fmtY(s.perM2) + '/㎡' : '—') + '</td><td class="num">' + fmtY(s.spent) + '</td><td class="num ' + (s.over ? 'spent-neg' : 'spent-pos') + '">' + (s.over ? '-' + fmtY(s.overAmount) : fmtY(s.left)) + '</td></tr>';
+  document.getElementById('catBody').innerHTML = h;
+  var el = document.getElementById('extrasLine');
+  if(s.extrasList.length){
+    el.textContent = '已选增项：' + s.extrasList.map(function(e){ return e.label + ' ' + fmtY(e.amount); }).join('、') + '（合计 ' + fmtY(s.extrasSum) + '，已乘以城市系数 ×' + s.factor + '）';
+  }else{
+    el.textContent = '未选增项';
+  }
+}
+
+function renderEntries(s){
+  var box = document.getElementById('entryList');
+  document.getElementById('listCount').textContent = '共 ' + ST.entries.length + ' 笔';
+  if(!ST.entries.length){
+    box.innerHTML = '<div class="empty">还没有支出记录：每付一笔款就记一笔，预算对账会实时更新。</div>';
+    return;
+  }
+  var h = '';
+  ST.entries.forEach(function(e){
+    var c = catObj(e.cat) || {icon:'🧾', label:''};
+    h += '<div class="ecard" id="ecard_' + e.id + '" data-id="' + e.id + '" data-cat="' + e.cat + '">';
+    h += '<div class="eico">' + c.icon + '</div>';
+    h += '<div class="emain"><div class="ename">' + esc(e.name) + '<span class="etag">' + c.label + '</span></div>';
+    h += '<div class="esub">' + e.date + (e.note ? ' ｜ 备注：' + esc(e.note) : '') + '</div></div>';
+    h += '<div class="eamt">' + fmtY(e.amount) + '</div>';
+    h += '<button class="delbtn" id="del_' + e.id + '" onclick="delEntry(\'' + e.id + '\')">删除</button>';
+    h += '</div>';
+  });
+  box.innerHTML = h;
+}
+
+function buildReport(){
+  var s = compute();
+  var L = [];
+  L.push('🧾 装修预算明细（豆包工作）');
+  L.push('导出日期：' + TODAY);
+  L.push('');
+  L.push('房屋面积：' + (s.area > 0 ? s.area + ' ㎡' : '未填写') + ' ｜ 装修档次：' + s.grade.label + ' ｜ 承包方式：' + s.mode.label + ' ｜ 城市：' + s.city.label + '（系数 ×' + s.factor + '）');
+  L.push('基础单价：' + fmtY(s.unit) + '/㎡（' + s.grade.label + s.mode.label + '）');
+  L.push('');
+  L.push('【预算构成】');
+  s.cats.forEach(function(x){
+    L.push('- ' + x.label + '：' + fmtY(x.amount) + '（占基础 ' + x.pct + '%）');
+  });
+  L.push('- 增项：' + fmtY(s.extrasSum) + (s.extrasList.length ? ('（' + s.extrasList.map(function(e){ return e.label; }).join('、') + '）') : '（未选增项）'));
+  L.push('预估总预算：' + (s.valid ? fmtY(s.total) + '（约 ' + fmtY(s.perM2) + '/㎡）' : '请填写 20–1000 ㎡ 的建筑面积'));
+  L.push('');
+  L.push('【实际记账】已记 ' + s.entryN + ' 笔，已花 ' + fmtY(s.spent) + '，' + (s.over ? ('已超支 ' + fmtY(s.overAmount)) : ('剩余 ' + fmtY(s.left))) + CASE_PCT(s));
+  if(!s.entryN){
+    L.push('（暂无支出记录）');
+  }else{
+    ST.entries.forEach(function(e, i){
+      L.push((i + 1) + '. ' + e.name + ' ｜ ' + catLabel(e.cat) + ' ｜ ' + fmtY(e.amount) + ' ｜ ' + e.date + (e.note ? (' ｜ 备注：' + e.note) : ''));
+    });
+  }
+  L.push('');
+  L.push('【分类对账】');
+  s.cats.forEach(function(x){
+    L.push('- ' + x.label + '：预算 ' + fmtY(x.amount) + ' ｜ 已花 ' + fmtY(x.spent) + ' ｜ ' + (x.left < 0 ? ('超支 ' + fmtY(-x.left)) : ('剩余 ' + fmtY(x.left))));
+  });
+  L.push('');
+  L.push('【控制建议】');
+  L.push('- ' + adviceText(s));
+  L.push('- 报价单里水电、拆改、增项最容易超预算，签约前确认是否「按实结算」并写明浮动上限。');
+  L.push('');
+  L.push('—— 本页由 豆包工作 制作 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function CASE_PCT(s){ return s.total > 0 ? ('（已用 ' + s.pct + '%）') : ''; }
+
+function renderExport(){
+  var el = document.getElementById('exportTxt');
+  if(el) el.value = buildReport();
+}
+
+function renderAll(){
+  var s = compute();
+  renderHero(s);
+  renderKpis(s);
+  renderHint(s);
+  renderCats(s);
+  renderEntries(s);
+  renderExport();
+}
+
+function syncForm(){
+  var fa = document.getElementById('fArea');
+  if(fa && fa.value !== ST.area) fa.value = ST.area;
+  var fg = document.getElementById('fGrade'); if(fg) fg.value = ST.grade;
+  var fm = document.getElementById('fMode'); if(fm) fm.value = ST.mode;
+  var fc = document.getElementById('fCity'); if(fc) fc.value = ST.city;
+  EXTRAS.forEach(function(e){
+    var b = document.getElementById('ex_' + e.key);
+    if(b) b.className = 'exbtn' + (ST.extras[e.key] ? ' on' : '');
+  });
+  var fn = document.getElementById('fName'); if(fn && fn.value !== ST.form.name) fn.value = ST.form.name;
+  var fcat = document.getElementById('fCat'); if(fcat) fcat.value = ST.form.cat;
+  var fam = document.getElementById('fAmount'); if(fam && fam.value !== ST.form.amount) fam.value = ST.form.amount;
+  var fno = document.getElementById('fNote'); if(fno && fno.value !== ST.form.note) fno.value = ST.form.note;
+}
+
+// ---- 配置输入 ----
+function onArea(v){
+  var raw = String(v === null || v === undefined ? '' : v);
+  var cleaned = cleanNumStr(raw);
+  ST.area = cleaned;
+  var el = document.getElementById('fArea');
+  if(el && el.value !== cleaned) el.value = cleaned;
+  save(); renderAll();
+  if(raw !== cleaned){
+    toast('面积只能填数字和小数点');
+  }else if(cleaned !== '' && !areaValid()){
+    toast('面积请填 ' + AREA_MIN + '–' + AREA_MAX + ' ㎡');
+  }
+}
+function onGrade(v){
+  if(!GRADES[v]){ syncForm(); toast('请选择装修档次'); return; }
+  ST.grade = v; save(); renderAll();
+  toast('已切换档次：' + GRADES[v].label);
+}
+function onMode(v){
+  if(!MODES[v]){ syncForm(); toast('请选择承包方式'); return; }
+  ST.mode = v; save(); renderAll();
+  toast('已切换承包方式：' + MODES[v].label);
+}
+function onCity(v){
+  if(!CITIES[v]){ syncForm(); toast('请选择所在城市'); return; }
+  ST.city = v; save(); renderAll();
+  toast('已切换城市：' + CITIES[v].label + '（系数 ×' + CITIES[v].factor + '）');
+}
+function toggleExtra(key){
+  var e = EXTRA_MAP[key];
+  if(!e) return;
+  ST.extras[key] = !ST.extras[key];
+  save(); syncForm(); renderAll();
+  var c = cityObj(ST.city);
+  if(ST.extras[key]) toast('已加入增项：' + e.label + '（+' + fmtY(Math.round(e.amount * c.factor)) + '）');
+  else toast('已取消增项：' + e.label);
+}
+
+// ---- 记账输入 ----
+function onName(v){
+  var raw = String(v || '');
+  if(raw.length > 16){
+    raw = raw.slice(0, 16);
+    var el = document.getElementById('fName'); if(el) el.value = raw;
+    toast('项目名称不能超过 16 个字');
+  }
+  ST.form.name = raw;
+  save();
+}
+function onCat(v){
+  if(!CAT_MAP[v]){ syncForm(); toast('请选择支出类别'); return; }
+  ST.form.cat = v; save(); syncForm();
+}
+function onAmount(v){
+  var raw = String(v === null || v === undefined ? '' : v);
+  var cleaned = cleanIntStr(raw);
+  ST.form.amount = cleaned;
+  var el = document.getElementById('fAmount');
+  if(el && el.value !== cleaned) el.value = cleaned;
+  save();
+  if(raw !== cleaned && /\D/.test(raw.replace(/\D/g, '')) === false && /[^\d]/.test(raw)) toast('金额只能填整数元');
+}
+function onNote(v){
+  var raw = String(v || '');
+  if(raw.length > 24){
+    raw = raw.slice(0, 24);
+    var el = document.getElementById('fNote'); if(el) el.value = raw;
+    toast('备注最多 24 个字');
+  }
+  ST.form.note = raw;
+  save();
+}
+function addEntry(){
+  var f = ST.form;
+  var name = String(f.name || '').trim();
+  if(!name){ toast('请填写支出项目名称'); return; }
+  if(name.length > 16){ toast('项目名称不能超过 16 个字'); return; }
+  if(!CAT_MAP[f.cat]){ toast('请选择支出类别'); return; }
+  var amtStr = String(f.amount || '').trim();
+  if(!amtStr){ toast('请填写金额（整数元）'); return; }
+  if(!/^\d+$/.test(amtStr)){ toast('金额只能填整数元'); return; }
+  var amount = Number(amtStr);
+  if(!(amount > 0)){ toast('金额需大于 0'); return; }
+  if(amount > AMT_MAX){ toast('金额过大，请检查是否填错'); return; }
+  var note = String(f.note || '').trim();
+  if(note.length > 24){ toast('备注最多 24 个字'); return; }
+  var id = 'e' + ST.nextId;
+  ST.nextId++;
+  ST.entries.push({id:id, name:name, cat:f.cat, amount:amount, note:note, date:TODAY});
+  ST.form = {name:'', cat:f.cat, amount:'', note:''};
+  save(); syncForm(); renderAll();
+  var s = compute();
+  if(s.over) toast('已记一笔：' + name + ' ' + fmtY(amount) + ' · 已超支 ' + fmtY(s.overAmount));
+  else toast('已记一笔：' + name + ' ' + fmtY(amount) + '（' + catLabel(f.cat) + '）');
+}
+function delEntry(id){
+  var idx = -1;
+  ST.entries.forEach(function(e, i){ if(e.id === id) idx = i; });
+  if(idx < 0) return;
+  var name = ST.entries[idx].name, amt = ST.entries[idx].amount;
+  ST.entries.splice(idx, 1);
+  save(); renderAll();
+  toast('已删除支出：' + name + ' ' + fmtY(amt));
+}
+
+function fillDemo(){
+  ST.area = '105';
+  ST.grade = 'high';
+  ST.mode = 'full';
+  ST.city = 'first';
+  ST.extras = {demolish:false, ac:true, floor:true, cab:true};
+  ST.entries = [
+    {id:'e1', name:'水电改造', cat:'hard', amount:28000, date:'2026-11-05', note:'含开槽'},
+    {id:'e2', name:'全屋瓷砖', cat:'main', amount:32000, date:'2026-11-12', note:'客餐厅+厨卫'},
+    {id:'e3', name:'中央空调安装', cat:'furn', amount:26000, date:'2026-11-20', note:'一拖四'},
+    {id:'e4', name:'断桥铝门窗', cat:'main', amount:18000, date:'2026-11-26', note:''},
+    {id:'e5', name:'木地板', cat:'main', amount:14500, date:'2026-12-02', note:'卧室'},
+    {id:'e6', name:'全屋定制柜', cat:'furn', amount:52000, date:'2026-12-08', note:'衣柜+橱柜'},
+    {id:'e7', name:'沙发茶几', cat:'furn', amount:12500, date:'2026-12-12', note:''},
+    {id:'e8', name:'灯具窗帘', cat:'soft', amount:9800, date:'2026-12-16', note:''},
+    {id:'e9', name:'设计费', cat:'design', amount:9500, date:'2026-12-18', note:'含施工图'}
+  ];
+  ST.nextId = 10;
+  ST.form = {name:'', cat:'hard', amount:'', note:''};
+  save(); syncForm(); renderAll();
+  var s = compute();
+  toast('已填充示例数据：' + s.area + '㎡ ' + s.grade.label + s.mode.label + ' · 预估 ' + fmtY(s.total) + ' · ' + s.entryN + ' 笔支出');
+}
+
+function resetAll(){
+  ST = defaultState();
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  save(); syncForm(); renderAll();
+  toast('已重置为初始状态');
+}
+
+function fallbackCopy(text){
+  try{
+    var ta = document.getElementById('exportTxt');
+    if(!ta) return false;
+    ta.focus(); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    window.getSelection && window.getSelection().removeAllRanges && window.getSelection().removeAllRanges();
+    return ok;
+  }catch(e){ return false; }
+}
+function copyText(text, okMsg){
+  var settled = false;
+  function fin(ok){
+    if(settled) return;
+    settled = true;
+    toast(ok ? okMsg : '复制失败，请手动全选复制');
+  }
+  var fallbackTimer = setTimeout(function(){
+    if(!settled){ fin(fallbackCopy(text)); }
+  }, 600);
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        clearTimeout(fallbackTimer);
+        fin(true);
+      }, function(){
+        clearTimeout(fallbackTimer);
+        fin(fallbackCopy(text));
+      });
+      return;
+    }
+  }catch(e){}
+  clearTimeout(fallbackTimer);
+  fin(fallbackCopy(text));
+}
+function copyReport(){
+  copyText(buildReport(), '已复制装修预算明细 ✓');
+}
+function downloadReport(){
+  try{
+    var text = buildReport();
+    var blob = new Blob([text], {type: 'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '装修预算明细_' + TODAY + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+    toast('已开始下载：装修预算明细_' + TODAY + '.txt');
+  }catch(e){
+    toast('下载失败，请手动复制明细');
+  }
+}
+
+function init(){
+  ST = normalizeState(load());
+  save();
+  syncForm();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
