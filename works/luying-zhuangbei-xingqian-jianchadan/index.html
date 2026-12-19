@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>露营装备行前检查单 · 5 大类 30 件装备逐项打包 · 豆包工作</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#F6F3E7 0%,#FBF8EF 40%,#F3F6EC 100%);color:#1F2937;min-height:100vh;line-height:1.5}
+  button{font-family:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 44px}
+  /* 顶栏 */
+  .top{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+  .logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#166534,#14532D);color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none;box-shadow:0 6px 14px rgba(20,83,45,.28)}
+  .tt{flex:1;min-width:220px}
+  .tt h1{font-size:21px;font-weight:800;color:#14532D;letter-spacing:.3px}
+  .tt p{font-size:12.5px;color:#7A7F87;margin-top:2px}
+  .topbtns{display:flex;gap:10px;flex-wrap:wrap}
+  .ghost{border:1.5px solid #D9D0BD;background:#fff;border-radius:12px;padding:9px 16px;font-size:14px;font-weight:700;color:#374151;cursor:pointer}
+  .ghost.primary{background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;border-color:#F97316;box-shadow:0 6px 14px rgba(234,88,12,.25)}
+  /* Hero */
+  .hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+  .hero-main{position:relative;overflow:hidden;border-radius:22px;padding:24px 28px 26px;color:#fff;background:linear-gradient(135deg,#14532D 0%,#166534 52%,#1E7A3E 100%);box-shadow:0 14px 30px rgba(20,83,45,.22)}
+  .hero-main::before{content:"";position:absolute;right:-70px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(251,146,60,.32) 0%,rgba(251,146,60,0) 70%)}
+  .hero-main::after{content:"";position:absolute;right:120px;bottom:-110px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 70%)}
+  .pill{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 13px;font-size:12.5px;font-weight:600;letter-spacing:.5px}
+  .heroBig{font-size:56px;font-weight:900;letter-spacing:1px;margin-top:12px;position:relative;z-index:1;line-height:1.1}
+  .heroBig small{font-size:18px;font-weight:600;opacity:.85;margin-left:8px}
+  .heroSub{font-size:14px;opacity:.92;margin-top:4px;position:relative;z-index:1}
+  .pbar{height:12px;border-radius:999px;background:rgba(255,255,255,.18);margin-top:16px;overflow:hidden;position:relative;z-index:1}
+  .pbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#FB923C,#FDBA74);border-radius:999px}
+  .pmeta{display:flex;justify-content:space-between;font-size:12.5px;opacity:.9;margin-top:7px;position:relative;z-index:1}
+  .heroNote{margin-top:14px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:11px 14px;font-size:13.5px;line-height:1.65;position:relative;z-index:1}
+  /* 侧卡：行程条件 */
+  .side{border-radius:22px;padding:20px 22px 18px;color:#fff;background:linear-gradient(160deg,#FB923C 0%,#F97316 45%,#EA580C 100%);box-shadow:0 14px 30px rgba(234,88,12,.22);display:flex;flex-direction:column}
+  .slabel{font-size:12.5px;font-weight:700;opacity:.92;letter-spacing:.6px}
+  .side-row{display:flex;align-items:center;gap:12px;margin-top:10px}
+  .sbtn{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);background:rgba(255,255,255,.18);color:#fff;font-size:22px;font-weight:700;cursor:pointer;line-height:1;flex:none}
+  .sideBig{font-size:36px;font-weight:900;letter-spacing:.5px;flex:1;text-align:center;white-space:nowrap}
+  .sideName{font-size:13.5px;font-weight:600;margin-top:8px;opacity:.96}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .cchip{border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer}
+  .cchip.on{background:#fff;color:#C2410C;border-color:#fff}
+  .sfoot{margin-top:auto;padding-top:12px;font-size:12.5px;opacity:.92;line-height:1.6}
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+  .kpi{background:#fff;border:1px solid #E7E0D2;border-radius:18px;padding:15px 17px;box-shadow:0 4px 12px rgba(20,83,45,.05)}
+  .kpi .kl{font-size:12.5px;color:#7A7F87;font-weight:600}
+  .kpi .kv{font-size:26px;font-weight:900;color:#14532D;margin-top:3px;line-height:1.2}
+  .kpi .ks{font-size:12px;color:#8A8F98;margin-top:4px;line-height:1.5;word-break:break-all}
+  /* 区块 */
+  .sec{margin-top:26px}
+  .sec h2{font-size:19px;font-weight:800;color:#14532D;display:flex;align-items:center;gap:10px;margin:0 2px 12px}
+  .sec h2 .num{width:28px;height:28px;border-radius:9px;background:#166534;color:#fff;font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .sec h2 .side-tip{margin-left:auto;font-size:12.5px;font-weight:500;color:#8A8F98}
+  .card{background:#fff;border:1px solid #E7E0D2;border-radius:20px;padding:18px 20px;box-shadow:0 4px 14px rgba(20,83,45,.05)}
+  .card + .card{margin-top:14px}
+  .hint{border-radius:14px;padding:12px 16px;font-size:14px;font-weight:600;line-height:1.65}
+  .hint.warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+  .hint.ok{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534}
+  .hint.info{background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412}
+  .adv{display:flex;gap:11px;align-items:flex-start;background:#FFF7ED;border:1px solid #FED7AA;border-radius:14px;padding:12px 15px;margin-top:9px;font-size:14px;color:#7C2D12;line-height:1.65}
+  .adv .ai{font-size:19px;flex:none;line-height:1.4}
+  .adv .at{flex:1;min-width:0}
+  .sugline{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}
+  .suglab{font-size:13px;color:#6B7280;font-weight:600}
+  .sug{border:1.5px dashed #F97316;background:#FFF7ED;color:#C2410C;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer}
+  .sug.done{border:1.5px solid #BBF7D0;background:#F0FDF4;color:#166534;cursor:default}
+  /* 大类瓦片 */
+  .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .ctile{text-align:left;background:#fff;border:1.5px solid #E7E0D2;border-radius:16px;padding:13px 14px;cursor:pointer;box-shadow:0 3px 10px rgba(20,83,45,.04)}
+  .ctile.done{border-color:#4ADE80;background:#F0FDF4}
+  .cico{font-size:22px;line-height:1}
+  .cname{font-size:14.5px;font-weight:800;color:#14532D;margin-top:6px}
+  .cmn{font-size:12.5px;color:#7A7F87;margin-top:3px}
+  .ctile.done .cmn{color:#166534;font-weight:700}
+  .cbar{height:8px;background:#EEF2EC;border-radius:99px;margin-top:8px;overflow:hidden}
+  .cbar i{display:block;height:100%;background:linear-gradient(90deg,#F97316,#FB923C);border-radius:99px}
+  .ctile.done .cbar i{background:linear-gradient(90deg,#16A34A,#4ADE80)}
+  /* 检查单 */
+  .chead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .ctitle{font-size:16px;font-weight:800;color:#14532D}
+  .ccount{font-size:13px;color:#7A7F87;font-weight:600}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .ftab{border-radius:999px;border:1.5px solid #E2DACA;background:#fff;padding:7px 14px;font-size:13.5px;cursor:pointer;color:#4B5563;font-weight:600}
+  .ftab i{font-style:normal;opacity:.75;margin-left:4px;font-size:12.5px}
+  .ftab.on{background:#166534;color:#fff;border-color:#166534}
+  .cblock{margin-top:18px}
+  .cbhead{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#F6F2E8;border-radius:14px}
+  .cbcode{width:30px;height:30px;border-radius:9px;background:#166534;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+  .cbt{flex:1;min-width:0;display:flex;flex-direction:column}
+  .cbt b{font-size:15.5px;color:#14532D}
+  .cbt span{font-size:12.5px;color:#7A7F87}
+  .cball{border:1.5px solid #16A34A;background:#fff;color:#166534;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;flex:none}
+  .cball.on{background:#16A34A;color:#fff}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid #EFE9DC;background:#FFFDF8;margin-top:8px}
+  .row.packed{background:#F0FDF4;border-color:#BBF7D0}
+  .ck{width:30px;height:30px;border-radius:9px;border:2px solid #C9C2B2;background:#fff;cursor:pointer;font-size:17px;font-weight:900;color:transparent;flex:none;display:flex;align-items:center;justify-content:center;line-height:1}
+  .row.packed .ck{background:#16A34A;border-color:#16A34A;color:#fff}
+  .rinfo{flex:1;min-width:0}
+  .rname{font-size:15px;font-weight:700;color:#1F2937;word-break:break-all}
+  .row.packed .rname{color:#4B5563;text-decoration:line-through;text-decoration-color:rgba(22,163,74,.55)}
+  .rqty{font-size:12.5px;color:#8A8F98;margin-top:1px}
+  .opt-tag{display:inline-block;font-size:11px;background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA;border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:700;vertical-align:1px;text-decoration:none}
+  .opt-tag.mine{background:#FEF3C7;color:#92400E;border-color:#FDE68A}
+  .rdel{border:1px solid #FECACA;background:#fff;color:#DC2626;border-radius:9px;padding:5px 11px;font-size:12.5px;font-weight:700;cursor:pointer;flex:none}
+  .empty{padding:26px 10px;text-align:center;color:#8A8F98;font-size:14px}
+  /* 添加表单 */
+  .formgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,.8fr) auto;gap:12px;align-items:end;margin-top:12px}
+  .formgrid label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#6B7280;font-weight:700}
+  .formgrid input,.formgrid select{padding:10px 12px;border:1.5px solid #E2DACA;border-radius:12px;font-size:15px;background:#FFFDF8;color:#1F2937;width:100%;font-family:inherit}
+  #btnAdd{background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;border:0;border-radius:12px;padding:11px 20px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 6px 14px rgba(234,88,12,.22)}
+  .addhint{font-size:12.5px;color:#8A8F98;margin-top:10px;line-height:1.6}
+  /* 导出 */
+  #exportTxt{width:100%;min-height:270px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;font-size:13px;line-height:1.75;background:#FBF8F1;border:1px solid #E7E0D2;border-radius:14px;padding:14px 16px;color:#374151;margin-top:12px;resize:vertical}
+  .exportbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .exportHint{font-size:12.5px;color:#8A8F98;margin-top:10px;line-height:1.6}
+  /* 页脚 & toast */
+  footer{margin-top:34px;text-align:center;font-size:12.5px;color:#8A8F98;line-height:1.9}
+  .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#14532D;color:#fff;padding:12px 22px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;z-index:99;max-width:88vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+  .toast.show{opacity:1}
+  @media (max-width:900px){
+    .hero{grid-template-columns:minmax(0,1fr)}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .formgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  }
+  @media (max-width:560px){
+    .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kpis{grid-template-columns:minmax(0,1fr)}
+    .heroBig{font-size:44px}
+    .formgrid{grid-template-columns:minmax(0,1fr)}
+    .wrap{padding:16px 12px 36px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">⛺</div>
+    <div class="tt">
+      <h1>露营装备行前检查单</h1>
+      <p>5 大类 30 件装备逐项勾选 · 按天气与行程自动给提醒 · 本页由 豆包工作 制作</p>
+    </div>
+    <div class="topbtns">
+      <button class="ghost primary" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="ghost" id="btnReset" onclick="resetAll()">重置</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <span class="pill">露营新手 · 行前检查单</span>
+      <div class="heroBig" id="heroBig">0 / 30<small>件已打包</small></div>
+      <div class="heroSub" id="heroSub">必带 0 / 25 已打包 · 选带 0 / 5 · 自定义 0 / 0</div>
+      <div class="pbar"><i id="pFill"></i></div>
+      <div class="pmeta"><span id="pMetaL">打包进度 0%</span><span id="pMetaR">0 / 30 件已打包</span></div>
+      <div class="heroNote" id="heroNote">还没开始打包：从 A 帐篷睡眠类开始，先搭好帐篷再想别的。</div>
+    </div>
+    <aside class="side">
+      <div class="slabel">行程条件 · 点按钮切换</div>
+      <div class="side-row">
+        <button class="sbtn" id="dayMinus" onclick="stepDays(-1)" aria-label="减少一天">−</button>
+        <div class="sideBig" id="sideBig">1 天 0 夜</div>
+        <button class="sbtn" id="dayPlus" onclick="stepDays(1)" aria-label="增加一天">＋</button>
+      </div>
+      <div class="sideName" id="sideName">当前条件：基础单日行程</div>
+      <div class="chips">
+        <button class="cchip" id="cRain" onclick="toggleCond('rain')">🌧 有雨</button>
+        <button class="cchip" id="cCold" onclick="toggleCond('cold')">🥶 低温 &lt;10℃</button>
+        <button class="cchip" id="cPower" onclick="toggleCond('noPower')">🔌 营地无电</button>
+      </div>
+      <div class="sfoot" id="sideFoot">已生成 1 条提醒</div>
+    </aside>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kl">已打包</div><div class="kv" id="kPacked">0 件</div><div class="ks" id="kPackedS">共 30 件 · 0%</div></div>
+    <div class="kpi"><div class="kl">必带未打包</div><div class="kv" id="kLeft">25 件</div><div class="ks" id="kLeftS">必带共 25 件</div></div>
+    <div class="kpi"><div class="kl">大类完成</div><div class="kv" id="kCat">0 / 5 类</div><div class="ks" id="kCatS">未完成：帐篷睡眠、炊具餐饮、照明电源、衣物防护、急救杂物</div></div>
+    <div class="kpi"><div class="kl">行程提醒</div><div class="kv" id="kAdv">1 条</div><div class="ks" id="kAdvS">1 天 0 夜</div></div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">1</span>行程提醒<span class="side-tip">按天数、天气、营地条件自动生成</span></h2>
+    <div class="hint info" id="hintBox">还没开始打包：从 A 帐篷睡眠类开始，先搭好帐篷再想别的。</div>
+    <div id="advList"></div>
+    <div class="sugline" id="sugChips"></div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">2</span>五大类进度<span class="side-tip">点分类可跳到对应清单</span></h2>
+    <div class="tiles" id="catTiles"></div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">3</span>装备检查单<span class="side-tip">装进包里就点一下方框</span></h2>
+    <div class="card">
+      <div class="chead">
+        <div class="ctitle">装备清单（5 大类 30 件 + 自定义）</div>
+        <div class="ccount" id="listCount">共 30 件</div>
+      </div>
+      <div class="tabs" id="filterBar">
+        <button class="ftab on" id="ft_all" onclick="setFilter('all')">全部<i>30</i></button>
+        <button class="ftab" id="ft_open" onclick="setFilter('open')">未打包<i>30</i></button>
+        <button class="ftab" id="ft_packed" onclick="setFilter('packed')">已打包<i>0</i></button>
+        <button class="ftab" id="ft_opt" onclick="setFilter('opt')">选带项<i>5</i></button>
+        <button class="ftab" id="ft_custom" onclick="setFilter('custom')">自定义<i>0</i></button>
+      </div>
+      <div id="catList"></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">添加自己的装备</div>
+      <div class="formgrid">
+        <label>装备大类
+          <select id="fCat" onchange="onCat(this.value)"></select>
+        </label>
+        <label>装备名称
+          <input type="text" id="fName" maxlength="24" placeholder="如：暖宝宝、折叠水桶" oninput="onName(this.value)">
+        </label>
+        <label>数量
+          <input type="text" id="fQty" maxlength="16" placeholder="如：10 片" oninput="onQty(this.value)">
+        </label>
+        <button id="btnAdd" onclick="addCustom()">＋ 加入清单</button>
+      </div>
+      <div class="addhint" id="addHint">名称最多 20 个字、数量最多 12 个字；自定义装备默认算「必带」，同样计入打包进度和导出清单。</div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">4</span>导出清单<span class="side-tip">复制或下载 txt，发给同行伙伴</span></h2>
+    <div class="card">
+      <div class="ctitle">露营装备行前检查单</div>
+      <textarea id="exportTxt" readonly></textarea>
+      <div class="exportbtns">
+        <button class="ghost primary" id="btnCopy" onclick="copyReport()">复制清单</button>
+        <button class="ghost" id="btnDownload" onclick="downloadReport()">下载 .txt</button>
+      </div>
+      <div class="exportHint" id="exportHint">导出内容会随勾选实时更新：包含打包进度、五大类统计、逐项勾选状态、必带未打包清单和行程提醒。</div>
+    </div>
+  </section>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    数据只保存在当前浏览器本地，换设备请用「下载 .txt」带走清单。
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var LS_KEY = 'w148_luying_zhuangbei_xingqian_jianchadan_v1';
+var MAX_DAYS = 10;
+var CATS = [
+  { key: 'sleep', name: '帐篷睡眠', code: 'A', icon: '⛺', items: [
+    { id: 's1', name: '帐篷（含地钉、风绳）', qty: '1 顶' },
+    { id: 's2', name: '防潮地垫', qty: '1 张' },
+    { id: 's3', name: '充气睡垫 / 蛋巢垫', qty: '1 张 / 人' },
+    { id: 's4', name: '睡袋（按温标选）', qty: '1 条 / 人' },
+    { id: 's5', name: '充气枕头', qty: '1 个 / 人' },
+    { id: 's6', name: '眼罩 + 耳塞', qty: '1 套 / 人', opt: true }
+  ]},
+  { key: 'cook', name: '炊具餐饮', code: 'B', icon: '🍳', items: [
+    { id: 'k1', name: '卡式炉 / 炉头 + 气罐', qty: '1 套' },
+    { id: 'k2', name: '套锅 + 碗筷 + 折叠杯', qty: '1 套' },
+    { id: 'k3', name: '打火机 / 点火器', qty: '2 个' },
+    { id: 'k4', name: '饮用水', qty: '2L / 人 / 天' },
+    { id: 'k5', name: '食材（密封分装）', qty: '按餐数' },
+    { id: 'k6', name: '垃圾袋 + 保鲜袋', qty: '1 卷' }
+  ]},
+  { key: 'power', name: '照明电源', code: 'C', icon: '🔋', items: [
+    { id: 'p1', name: '充电宝（满电）', qty: '1 个' },
+    { id: 'p2', name: '头灯 / 营地灯 + 备用电池', qty: '1 套' },
+    { id: 'p3', name: '手机数据线', qty: '1 根' },
+    { id: 'p4', name: '户外电源（大功率用）', qty: '1 台', opt: true },
+    { id: 'p5', name: '相机 / 运动相机 + 充电器', qty: '1 套', opt: true },
+    { id: 'p6', name: '便携音箱', qty: '1 个', opt: true }
+  ]},
+  { key: 'wear', name: '衣物防护', code: 'D', icon: '🧥', items: [
+    { id: 'w1', name: '速干衣裤', qty: '1 套' },
+    { id: 'w2', name: '抓绒 / 羽绒保暖层', qty: '1 件' },
+    { id: 'w3', name: '防风防雨冲锋衣', qty: '1 件' },
+    { id: 'w4', name: '徒步鞋 + 营地拖鞋', qty: '各 1 双' },
+    { id: 'w5', name: '遮阳帽 + 墨镜', qty: '1 套' },
+    { id: 'w6', name: '防晒霜 + 驱蚊液', qty: '各 1 支' }
+  ]},
+  { key: 'aid', name: '急救杂物', code: 'E', icon: '🩹', items: [
+    { id: 'a1', name: '急救包（创可贴、碘伏、止痛药）', qty: '1 包' },
+    { id: 'a2', name: '纸巾 + 湿巾 + 免洗洗手液', qty: '1 包' },
+    { id: 'a3', name: '多功能小刀 / 剪刀', qty: '1 把' },
+    { id: 'a4', name: '天幕 / 遮阳棚 + 营绳', qty: '1 套' },
+    { id: 'a5', name: '折叠桌椅', qty: '1 套', opt: true },
+    { id: 'a6', name: '身份证 / 驾照 + 少量现金', qty: '1 份' }
+  ]}
+];
+var CONDS = [
+  { key: 'rain', name: '有雨', short: '有雨' },
+  { key: 'cold', name: '低温（<10℃）', short: '低温' },
+  { key: 'noPower', name: '营地无电', short: '营地无电' }
+];
+var FILTERS = [
+  { k: 'all', label: '全部' },
+  { k: 'open', label: '未打包' },
+  { k: 'packed', label: '已打包' },
+  { k: 'opt', label: '选带项' },
+  { k: 'custom', label: '自定义' }
+];
+var FILTER = 'all';
+var ST = null;
+var TODAY = todayStr();
+var _toastTimer = null;
+
+function todayStr() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function toast(msg) {
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.className = 'toast show';
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(function () { t.className = 'toast'; }, 2600);
+}
+function catObj(key) {
+  for (var i = 0; i < CATS.length; i++) { if (CATS[i].key === key) return CATS[i]; }
+  return null;
+}
+function condObj(key) {
+  for (var i = 0; i < CONDS.length; i++) { if (CONDS[i].key === key) return CONDS[i]; }
+  return null;
+}
+function filterObj(k) {
+  for (var i = 0; i < FILTERS.length; i++) { if (FILTERS[i].k === k) return FILTERS[i]; }
+  return null;
+}
+function fixedItem(id) {
+  for (var i = 0; i < CATS.length; i++) {
+    var its = CATS[i].items;
+    for (var j = 0; j < its.length; j++) {
+      if (its[j].id === id) return { id: its[j].id, name: its[j].name, qty: its[j].qty, cat: CATS[i].key, opt: !!its[j].opt, fixed: true };
+    }
+  }
+  return null;
+}
+function customObj(id) {
+  for (var i = 0; i < ST.custom.length; i++) { if (ST.custom[i].id === id) return ST.custom[i]; }
+  return null;
+}
+function findItem(id) {
+  var f = fixedItem(id);
+  if (f) return f;
+  var c = customObj(id);
+  if (c) return { id: c.id, name: c.name, qty: c.qty, cat: c.cat, opt: false, fixed: false };
+  return null;
+}
+function isPacked(it) {
+  if (it.fixed) return !!ST.checks[it.id];
+  var c = customObj(it.id);
+  return !!(c && c.packed);
+}
+function nameExists(name) {
+  var n = String(name || '').trim();
+  for (var i = 0; i < CATS.length; i++) {
+    for (var j = 0; j < CATS[i].items.length; j++) {
+      if (CATS[i].items[j].name === n) return true;
+    }
+  }
+  for (var k = 0; k < ST.custom.length; k++) { if (ST.custom[k].name === n) return true; }
+  return false;
+}
+function defaultState() {
+  var checks = {};
+  for (var i = 0; i < CATS.length; i++) {
+    for (var j = 0; j < CATS[i].items.length; j++) checks[CATS[i].items[j].id] = false;
+  }
+  return { trip: { days: 1, rain: false, cold: false, noPower: false }, checks: checks, custom: [], nextCustom: 1, form: { cat: 'sleep', name: '', qty: '' } };
+}
+function normalizeState(raw) {
+  var s = defaultState();
+  if (!raw || typeof raw !== 'object') return s;
+  var t = raw.trip || {};
+  var d = Math.round(Number(t.days));
+  if (!isFinite(d)) d = 1;
+  s.trip.days = Math.min(MAX_DAYS, Math.max(1, d));
+  s.trip.rain = !!t.rain;
+  s.trip.cold = !!t.cold;
+  s.trip.noPower = !!t.noPower;
+  var ck = raw.checks || {};
+  for (var i = 0; i < CATS.length; i++) {
+    for (var j = 0; j < CATS[i].items.length; j++) {
+      var id = CATS[i].items[j].id;
+      var v = ck[id];
+      s.checks[id] = !!(v && typeof v === 'object' ? v.packed : v);
+    }
+  }
+  var pool = [];
+  if (Object.prototype.toString.call(raw.custom) === '[object Array]') {
+    var seenName = {};
+    for (var a = 0; a < raw.custom.length; a++) {
+      var c = raw.custom[a];
+      if (!c || typeof c !== 'object') continue;
+      var nm = String(c.name === null || c.name === undefined ? '' : c.name).trim().slice(0, 20);
+      if (!nm) continue;
+      if (!catObj(c.cat)) continue;
+      if (seenName[nm]) continue;
+      if (fixedItemByName(nm)) continue;
+      seenName[nm] = 1;
+      var q = String(c.qty === null || c.qty === undefined ? '' : c.qty).trim().slice(0, 12) || '1 件';
+      pool.push({ rawId: String(c.id || ''), name: nm, cat: c.cat, qty: q, packed: !!c.packed });
+    }
+  }
+  var used = {}, mx = 0;
+  for (var b = 0; b < pool.length; b++) {
+    var m = /^c(\d+)$/.exec(pool[b].rawId);
+    if (m) { var n0 = parseInt(m[1], 10); if (n0 > mx) mx = n0; }
+  }
+  for (var e = 0; e < pool.length; e++) {
+    var pid = null;
+    var mm = /^c(\d+)$/.exec(pool[e].rawId);
+    if (mm && !used[pool[e].rawId]) pid = pool[e].rawId;
+    else { do { mx++; pid = 'c' + mx; } while (used[pid]); }
+    used[pid] = 1;
+    s.custom.push({ id: pid, cat: pool[e].cat, name: pool[e].name, qty: pool[e].qty, packed: pool[e].packed });
+  }
+  s.nextCustom = mx + 1;
+  var fm = raw.form || {};
+  s.form.cat = catObj(fm.cat) ? fm.cat : 'sleep';
+  s.form.name = String(fm.name === null || fm.name === undefined ? '' : fm.name).slice(0, 20);
+  s.form.qty = String(fm.qty === null || fm.qty === undefined ? '' : fm.qty).slice(0, 12);
+  return s;
+}
+function fixedItemByName(n) {
+  for (var i = 0; i < CATS.length; i++) {
+    for (var j = 0; j < CATS[i].items.length; j++) {
+      if (CATS[i].items[j].name === n) return CATS[i].items[j];
+    }
+  }
+  return null;
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+function load() {
+  try {
+    var r = localStorage.getItem(LS_KEY);
+    if (!r) return null;
+    return JSON.parse(r);
+  } catch (e) { return null; }
+}
+
+/* ---------- 汇总 ---------- */
+function summarize() {
+  var total = 0, packed = 0, reqTotal = 0, reqPacked = 0, optTotal = 0, optPacked = 0;
+  var customN = ST.custom.length, customPacked = 0;
+  var cats = [], missReq = [], missOpt = [];
+  for (var i = 0; i < CATS.length; i++) {
+    var c = CATS[i], t = 0, p = 0;
+    for (var j = 0; j < c.items.length; j++) {
+      var it = c.items[j];
+      var isP = !!ST.checks[it.id];
+      total++; t++;
+      if (isP) { packed++; p++; }
+      if (it.opt) { optTotal++; if (isP) optPacked++; else missOpt.push(it.name); }
+      else { reqTotal++; if (isP) reqPacked++; else missReq.push(it.name); }
+    }
+    for (var k = 0; k < ST.custom.length; k++) {
+      var x = ST.custom[k];
+      if (x.cat !== c.key) continue;
+      total++; t++; reqTotal++;
+      if (x.packed) { packed++; p++; reqPacked++; customPacked++; }
+      else missReq.push(x.name);
+    }
+    cats.push({ key: c.key, code: c.code, name: c.name, icon: c.icon, total: t, packed: p, done: t > 0 && p === t });
+  }
+  var pct = total ? Math.round(packed / total * 100) : 0;
+  var catsDone = 0;
+  for (var m = 0; m < cats.length; m++) { if (cats[m].done) catsDone++; }
+  var trip = ST.trip;
+  var cond = [trip.days + ' 天 ' + (trip.days - 1) + ' 夜'];
+  if (trip.rain) cond.push('有雨');
+  if (trip.cold) cond.push('低温');
+  if (trip.noPower) cond.push('营地无电');
+  return {
+    total: total, packed: packed, reqTotal: reqTotal, reqPacked: reqPacked,
+    optTotal: optTotal, optPacked: optPacked, customN: customN, customPacked: customPacked,
+    pct: pct, cats: cats, catsDone: catsDone, missReq: missReq, missOpt: missOpt,
+    reqAllPacked: reqPacked === reqTotal, allPacked: total > 0 && packed === total,
+    condText: cond.join(' · ')
+  };
+}
+function getAdvice(t) {
+  var a = [];
+  if (t.days >= 2) a.push({ icon: '💧', text: '过夜 ' + t.days + ' 天：饮用水按 2L × ' + t.days + ' 天 × 人数 备足，食材按餐次分装，气罐多带 2 个（B 类）。' });
+  if (t.days >= 3) a.push({ icon: '👕', text: '3 天以上：睡袋内胆和速干衣裤多带 1 套方便换洗，加厚垃圾袋多备 1 卷。' });
+  if (t.rain) a.push({ icon: '🌧', text: '有雨：天幕搭在帐篷上方并多备 2 根风绳地钉；地垫下加一层防水布，衣物用防水袋分装。' });
+  if (t.cold) a.push({ icon: '🥶', text: '低温：睡袋温标选比当地最低温低 5℃ 的款；气罐睡前放睡袋旁保暖；带暖宝宝和保温杯。' });
+  if (t.noPower) a.push({ icon: '🔌', text: '营地无电：充电宝按 10000mAh / 人 / 天 准备，营地灯带足备用电池，大功率设备配户外电源（C 类）。' });
+  if (!a.length) a.push({ icon: '☀️', text: '当前是最基础的单日行程，按清单逐项打包即可；出发前再确认一下当地天气和营地是否供电。' });
+  return a;
+}
+function getSuggestions(t) {
+  var list = [];
+  function add(name, cat, qty) {
+    for (var i = 0; i < list.length; i++) { if (list[i].name === name) return; }
+    list.push({ name: name, cat: cat, qty: qty });
+  }
+  if (t.rain) { add('防水袋', 'wear', '2 个'); add('雨衣', 'wear', '1 件'); }
+  if (t.cold) { add('暖宝宝', 'aid', '10 片'); add('保温杯', 'cook', '1 个'); }
+  if (t.noPower) { add('插线板', 'power', '1 个'); add('车载充电器', 'power', '1 个'); }
+  if (t.days >= 3) add('折叠水盆', 'aid', '1 个');
+  return list;
+}
+
+/* ---------- 渲染 ---------- */
+function renderHero() {
+  var s = summarize();
+  document.getElementById('heroBig').innerHTML = s.packed + ' / ' + s.total + '<small>件已打包</small>';
+  document.getElementById('heroSub').textContent = '必带 ' + s.reqPacked + ' / ' + s.reqTotal + ' 已打包 · 选带 ' + s.optPacked + ' / ' + s.optTotal + ' · 自定义 ' + s.customPacked + ' / ' + s.customN;
+  document.getElementById('pFill').style.width = s.pct + '%';
+  document.getElementById('pMetaL').textContent = '打包进度 ' + s.pct + '%';
+  document.getElementById('pMetaR').textContent = s.packed + ' / ' + s.total + ' 件已打包';
+  var note;
+  if (s.allPacked) note = '🎉 全部 ' + s.total + ' 件装备已打包！再核对一遍行程提醒就可以出发了。';
+  else if (s.reqAllPacked) note = '必带装备已全部打包 ✓ 还剩 ' + (s.total - s.packed) + ' 件选带项，按需要决定带不带。';
+  else note = '还有 ' + s.missReq.length + ' 件必带装备没打包：' + s.missReq.slice(0, 4).join('、') + (s.missReq.length > 4 ? ' 等' : '') + '。';
+  document.getElementById('heroNote').textContent = note;
+}
+function renderSide() {
+  var t = ST.trip;
+  document.getElementById('sideBig').textContent = t.days + ' 天 ' + (t.days - 1) + ' 夜';
+  var extra = [];
+  if (t.rain) extra.push('有雨');
+  if (t.cold) extra.push('低温（<10℃）');
+  if (t.noPower) extra.push('营地无电');
+  document.getElementById('sideName').textContent = '当前条件：' + (extra.length ? extra.join(' · ') : '基础单日行程');
+  var map = { rain: 'cRain', cold: 'cCold', noPower: 'cPower' };
+  for (var k in map) {
+    var el = document.getElementById(map[k]);
+    if (el) el.className = 'cchip' + (t[k] ? ' on' : '');
+  }
+  var adv = getAdvice(t), sug = getSuggestions(t);
+  document.getElementById('sideFoot').textContent = '已生成 ' + adv.length + ' 条提醒' + (sug.length ? ' · ' + sug.length + ' 件建议补充装备' : '');
+}
+function renderKpis() {
+  var s = summarize(), adv = getAdvice(ST.trip);
+  document.getElementById('kPacked').textContent = s.packed + ' 件';
+  document.getElementById('kPackedS').textContent = '共 ' + s.total + ' 件 · ' + s.pct + '%';
+  document.getElementById('kLeft').textContent = s.missReq.length + ' 件';
+  document.getElementById('kLeftS').textContent = '必带共 ' + s.reqTotal + ' 件 · 已打 ' + s.reqPacked + ' 件';
+  document.getElementById('kCat').textContent = s.catsDone + ' / 5 类';
+  var un = [];
+  for (var i = 0; i < s.cats.length; i++) { if (!s.cats[i].done) un.push(s.cats[i].name); }
+  document.getElementById('kCatS').textContent = un.length ? '未完成：' + un.join('、') : '五大类全部打包完成 ✓';
+  document.getElementById('kAdv').textContent = adv.length + ' 条';
+  document.getElementById('kAdvS').textContent = s.condText;
+}
+function renderHints() {
+  var s = summarize();
+  var el = document.getElementById('hintBox');
+  var cls = 'hint info', txt;
+  if (s.allPacked) {
+    cls = 'hint ok';
+    txt = '全部 ' + s.total + ' 件装备已打包 🎉 出发前最后确认：天气、营地供电、返程时间。';
+  } else if (s.reqAllPacked) {
+    cls = 'hint ok';
+    txt = '必带装备已全部打包 ✓ 还剩 ' + s.missOpt.length + ' 件选带项未打包：' + s.missOpt.join('、') + '（不带也不影响过夜）。';
+  } else if (s.packed === 0) {
+    cls = 'hint info';
+    txt = '还没开始打包：从 A 帐篷睡眠类开始，先搭好帐篷再想别的。';
+  } else {
+    cls = 'hint warn';
+    txt = '还有 ' + s.missReq.length + ' 件必带装备没打包：' + s.missReq.slice(0, 5).join('、') + (s.missReq.length > 5 ? ' 等' : '') + '。打包完记得把地钉和风绳单独装袋。';
+  }
+  el.className = cls;
+  el.textContent = txt;
+}
+function renderAdvice() {
+  var adv = getAdvice(ST.trip), sug = getSuggestions(ST.trip);
+  var h = '';
+  for (var i = 0; i < adv.length; i++) {
+    h += '<div class="adv"><span class="ai">' + adv[i].icon + '</span><div class="at">' + esc(adv[i].text) + '</div></div>';
+  }
+  document.getElementById('advList').innerHTML = h;
+  var sh = '';
+  if (sug.length) {
+    sh += '<span class="suglab">建议顺手加入清单：</span>';
+    for (var j = 0; j < sug.length; j++) {
+      var nm = sug[j].name;
+      if (nameExists(nm)) sh += '<span class="sug done">' + esc(nm) + ' ✓ 已加入</span>';
+      else sh += '<button class="sug" id="sug_' + j + '" onclick="addSuggestion(\'' + esc(nm) + '\')">＋ ' + esc(nm) + '（' + esc(catObj(sug[j].cat).name) + '）</button>';
+    }
+  }
+  document.getElementById('sugChips').innerHTML = sh;
+}
+function renderTiles() {
+  var s = summarize(), h = '';
+  for (var i = 0; i < s.cats.length; i++) {
+    var c = s.cats[i];
+    var p = c.total ? Math.round(c.packed / c.total * 100) : 0;
+    var cat = catObj(c.key);
+    h += '<button class="ctile' + (c.done ? ' done' : '') + '" id="tile_' + c.key + '" data-cat="' + c.key + '" data-total="' + c.total + '" data-packed="' + c.packed + '" onclick="jumpCat(\'' + c.key + '\')">' +
+      '<div class="cico">' + c.icon + '</div>' +
+      '<div class="cname">' + c.code + ' ' + esc(cat.name) + '</div>' +
+      '<div class="cmn">' + c.packed + ' / ' + c.total + ' 已打包' + (c.done ? ' ✓' : '') + '</div>' +
+      '<div class="cbar"><i style="width:' + p + '%"></i></div>' +
+      '</button>';
+  }
+  document.getElementById('catTiles').innerHTML = h;
+}
+function visibleCount() {
+  var s = summarize();
+  if (FILTER === 'open') return s.total - s.packed;
+  if (FILTER === 'packed') return s.packed;
+  if (FILTER === 'opt') return s.optTotal;
+  if (FILTER === 'custom') return s.customN;
+  return s.total;
+}
+function passFilter(packed, opt, fixed) {
+  if (FILTER === 'all') return true;
+  if (FILTER === 'open') return !packed;
+  if (FILTER === 'packed') return packed;
+  if (FILTER === 'opt') return !!opt;
+  if (FILTER === 'custom') return !fixed;
+  return true;
+}
+function renderTabs() {
+  var s = summarize();
+  var counts = { all: s.total, open: s.total - s.packed, packed: s.packed, opt: s.optTotal, custom: s.customN };
+  for (var i = 0; i < FILTERS.length; i++) {
+    var f = FILTERS[i];
+    var el = document.getElementById('ft_' + f.k);
+    if (!el) continue;
+    el.className = 'ftab' + (FILTER === f.k ? ' on' : '');
+    el.innerHTML = esc(f.label) + '<i>' + counts[f.k] + '</i>';
+  }
+}
+function renderList() {
+  var s = summarize();
+  document.getElementById('listCount').textContent = '共 ' + s.total + ' 件';
+  renderTabs();
+  var h = '', shown = 0;
+  for (var i = 0; i < CATS.length; i++) {
+    var c = CATS[i];
+    var items = [];
+    for (var j = 0; j < c.items.length; j++) {
+      var it = c.items[j];
+      var pk = !!ST.checks[it.id];
+      if (passFilter(pk, !!it.opt, true)) items.push({ id: it.id, name: it.name, qty: it.qty, opt: !!it.opt, fixed: true, packed: pk });
+    }
+    for (var k = 0; k < ST.custom.length; k++) {
+      var x = ST.custom[k];
+      if (x.cat !== c.key) continue;
+      if (passFilter(!!x.packed, false, false)) items.push({ id: x.id, name: x.name, qty: x.qty, opt: false, fixed: false, packed: !!x.packed });
+    }
+    if (!items.length) continue;
+    var cs = null;
+    for (var m = 0; m < s.cats.length; m++) { if (s.cats[m].key === c.key) cs = s.cats[m]; }
+    var allP = cs && cs.done;
+    h += '<div class="cblock" id="blk_' + c.key + '" data-cat="' + c.key + '">' +
+      '<div class="cbhead">' +
+        '<span class="cbcode">' + c.code + '</span>' +
+        '<div class="cbt"><b>' + c.icon + ' ' + esc(c.name) + '</b><span>' + cs.packed + ' / ' + cs.total + ' 已打包</span></div>' +
+        '<button class="cball' + (allP ? ' on' : '') + '" id="catall_' + c.key + '" onclick="toggleCat(\'' + c.key + '\')">' + (allP ? '取消本类' : '全选本类') + '</button>' +
+      '</div><div class="rows">';
+    for (var n = 0; n < items.length; n++) {
+      var r = items[n];
+      shown++;
+      h += '<div class="row' + (r.packed ? ' packed' : '') + (r.opt ? ' isopt' : '') + '" data-id="' + r.id + '" data-cat="' + c.key + '" data-packed="' + (r.packed ? '1' : '0') + '" data-opt="' + (r.opt ? '1' : '0') + '" data-fixed="' + (r.fixed ? '1' : '0') + '">' +
+        '<button class="ck" id="ck_' + r.id + '" onclick="togglePacked(\'' + r.id + '\')" aria-label="切换打包状态">✓</button>' +
+        '<div class="rinfo"><div class="rname">' + esc(r.name) + (r.opt ? '<span class="opt-tag">选带</span>' : '') + (!r.fixed ? '<span class="opt-tag mine">自定义</span>' : '') + '</div>' +
+        '<div class="rqty">' + (r.fixed ? '建议数量：' : '数量：') + esc(r.qty) + '</div></div>' +
+        (!r.fixed ? '<button class="rdel" id="del_' + r.id + '" onclick="delCustom(\'' + r.id + '\')">删除</button>' : '') +
+        '</div>';
+    }
+    h += '</div></div>';
+  }
+  if (!shown) {
+    var f = filterObj(FILTER) || FILTERS[0];
+    h = '<div class="empty">当前筛选「' + esc(f.label) + '」下没有装备</div>';
+  }
+  document.getElementById('catList').innerHTML = h;
+}
+function renderExport() {
+  document.getElementById('exportTxt').value = buildReport();
+}
+function renderAll() {
+  renderHero();
+  renderSide();
+  renderKpis();
+  renderHints();
+  renderAdvice();
+  renderTiles();
+  renderList();
+  renderExport();
+}
+function syncForm() {
+  var sel = document.getElementById('fCat');
+  if (sel) sel.value = catObj(ST.form.cat) ? ST.form.cat : 'sleep';
+  var n = document.getElementById('fName'); if (n) n.value = ST.form.name || '';
+  var q = document.getElementById('fQty'); if (q) q.value = ST.form.qty || '';
+}
+function buildSelect() {
+  var sel = document.getElementById('fCat');
+  if (!sel) return;
+  var h = '';
+  for (var i = 0; i < CATS.length; i++) {
+    h += '<option value="' + CATS[i].key + '">' + CATS[i].code + ' ' + esc(CATS[i].name) + '</option>';
+  }
+  sel.innerHTML = h;
+}
+
+/* ---------- 交互 ---------- */
+function togglePacked(id) {
+  var it = findItem(id);
+  if (!it) return;
+  if (it.fixed) ST.checks[id] = !ST.checks[id];
+  else { var c = customObj(id); if (!c) return; c.packed = !c.packed; }
+  save();
+  renderAll();
+  var nowP = isPacked(it);
+  if (nowP) {
+    var s = summarize();
+    if (s.allPacked) toast('🎉 全部 ' + s.total + ' 件装备已打包！可以装车出发了');
+    else if (s.reqAllPacked) toast('必带装备全部打包完成 ✓ 已打包：' + it.name + '（还有 ' + (s.total - s.packed) + ' 件选带项）');
+    else toast('已打包：' + it.name + '（' + s.packed + ' / ' + s.total + ' 件）');
+  } else {
+    toast('已取消打包：' + it.name);
+  }
+}
+function toggleCat(key) {
+  var c = catObj(key);
+  if (!c) return;
+  var allP = true, i;
+  for (i = 0; i < c.items.length; i++) { if (!ST.checks[c.items[i].id]) allP = false; }
+  var cus = [];
+  for (i = 0; i < ST.custom.length; i++) { if (ST.custom[i].cat === key) { cus.push(ST.custom[i]); if (!ST.custom[i].packed) allP = false; } }
+  var tot = c.items.length + cus.length;
+  if (allP) {
+    for (i = 0; i < c.items.length; i++) ST.checks[c.items[i].id] = false;
+    for (i = 0; i < cus.length; i++) cus[i].packed = false;
+    toast('已取消本类打包：' + c.name);
+  } else {
+    for (i = 0; i < c.items.length; i++) ST.checks[c.items[i].id] = true;
+    for (i = 0; i < cus.length; i++) cus[i].packed = true;
+    toast('已打包本类全部 ' + tot + ' 件：' + c.name);
+  }
+  save();
+  renderAll();
+}
+function jumpCat(key) {
+  var c = catObj(key);
+  if (!c) return;
+  var el = document.getElementById('blk_' + key);
+  if (!el && FILTER !== 'all') {
+    FILTER = 'all';
+    renderList();
+    el = document.getElementById('blk_' + key);
+  }
+  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  toast('已定位到：' + c.code + ' ' + c.name);
+}
+function setFilter(k) {
+  var f = filterObj(k);
+  if (!f) return;
+  FILTER = k;
+  renderList();
+  toast('已筛选：' + f.label + '（' + visibleCount() + ' 项）');
+}
+function stepDays(delta) {
+  var d = ST.trip.days + delta;
+  var clamped = d;
+  if (d < 1) { clamped = 1; toast('行程最少 1 天'); }
+  else if (d > MAX_DAYS) { clamped = MAX_DAYS; toast('行程最多 ' + MAX_DAYS + ' 天，更长的路线请分段准备'); }
+  if (clamped === ST.trip.days) return;
+  ST.trip.days = clamped;
+  save();
+  renderAll();
+  if (d >= 1 && d <= MAX_DAYS) toast('行程已设为 ' + clamped + ' 天 ' + (clamped - 1) + ' 夜');
+}
+function toggleCond(key) {
+  var c = condObj(key);
+  if (!c) return;
+  ST.trip[key] = !ST.trip[key];
+  save();
+  renderAll();
+  toast((ST.trip[key] ? '已开启条件：' : '已关闭条件：') + c.name);
+}
+function onCat(v) {
+  if (catObj(v)) ST.form.cat = v;
+  else { syncForm(); toast('请选择装备大类'); return; }
+  save();
+}
+function onName(v) {
+  var s = String(v || '');
+  if (s.length > 20) { s = s.slice(0, 20); document.getElementById('fName').value = s; toast('装备名称最多 20 个字'); }
+  ST.form.name = s;
+  save();
+}
+function onQty(v) {
+  var s = String(v || '');
+  if (s.length > 12) { s = s.slice(0, 12); document.getElementById('fQty').value = s; toast('数量描述最多 12 个字'); }
+  ST.form.qty = s;
+  save();
+}
+function addCustom() {
+  var cat = document.getElementById('fCat').value;
+  var name = String(document.getElementById('fName').value || '').trim();
+  var qty = String(document.getElementById('fQty').value || '').trim();
+  ST.form = { cat: cat, name: name, qty: qty };
+  if (!catObj(cat)) { toast('请选择装备大类'); return; }
+  if (!name) { toast('请填写装备名称'); return; }
+  if (name.length > 20) { toast('装备名称不能超过 20 个字'); return; }
+  if (nameExists(name)) { toast('清单里已经有「' + name + '」了，换个名字试试'); return; }
+  if (!qty) qty = '1 件';
+  if (qty.length > 12) { toast('数量描述不能超过 12 个字'); return; }
+  var id = 'c' + (ST.nextCustom++);
+  ST.custom.push({ id: id, cat: cat, name: name, qty: qty, packed: false });
+  ST.form = { cat: cat, name: '', qty: '' };
+  save();
+  syncForm();
+  renderAll();
+  toast('已添加装备：' + name + '（' + catObj(cat).name + '）');
+}
+function delCustom(id) {
+  var idx = -1;
+  for (var i = 0; i < ST.custom.length; i++) { if (ST.custom[i].id === id) idx = i; }
+  if (idx < 0) return;
+  var nm = ST.custom[idx].name;
+  ST.custom.splice(idx, 1);
+  save();
+  renderAll();
+  toast('已删除装备：' + nm);
+}
+function addSuggestion(name) {
+  var sug = getSuggestions(ST.trip), s = null;
+  for (var i = 0; i < sug.length; i++) { if (sug[i].name === name) s = sug[i]; }
+  if (!s) { toast('当前行程不需要这件装备'); return; }
+  if (nameExists(name)) { toast('清单里已经有「' + name + '」了'); return; }
+  var id = 'c' + (ST.nextCustom++);
+  ST.custom.push({ id: id, cat: s.cat, name: s.name, qty: s.qty, packed: false });
+  save();
+  renderAll();
+  toast('已加入清单：' + s.name + ' → ' + catObj(s.cat).name);
+}
+function fillDemo() {
+  ST = defaultState();
+  ST.trip = { days: 2, rain: true, cold: true, noPower: false };
+  var on = ['s1', 's2', 's3', 's4', 'k1', 'k2', 'k3', 'k4', 'p1', 'p2', 'p3', 'w1', 'w2', 'w3', 'w4', 'w5', 'a1', 'a2', 'a3'];
+  for (var i = 0; i < on.length; i++) ST.checks[on[i]] = true;
+  ST.custom = [
+    { id: 'c1', cat: 'aid', name: '暖宝宝', qty: '10 片', packed: true },
+    { id: 'c2', cat: 'cook', name: '保温杯', qty: '1 个', packed: false }
+  ];
+  ST.nextCustom = 3;
+  ST.form = { cat: 'sleep', name: '', qty: '' };
+  FILTER = 'all';
+  save();
+  syncForm();
+  renderAll();
+  var s = summarize();
+  toast('已填充示例数据：2 天 1 夜 · 已打包 ' + s.packed + ' / ' + s.total + ' 件');
+}
+function resetAll() {
+  ST = defaultState();
+  FILTER = 'all';
+  save();
+  syncForm();
+  renderAll();
+  toast('已重置为初始状态');
+}
+
+/* ---------- 导出 ---------- */
+function buildReport() {
+  var s = summarize(), t = ST.trip;
+  var L = [];
+  L.push('⛺ 露营装备行前检查单（豆包工作）');
+  L.push('导出日期：' + TODAY);
+  L.push('行程条件：' + s.condText);
+  L.push('打包进度：' + s.packed + ' / ' + s.total + ' 件已打包（' + s.pct + '%）｜ 必带 ' + s.reqPacked + ' / ' + s.reqTotal + ' ｜ 选带 ' + s.optPacked + ' / ' + s.optTotal + ' ｜ 自定义 ' + s.customPacked + ' / ' + s.customN);
+  L.push('');
+  L.push('【五大类进度】');
+  for (var i = 0; i < s.cats.length; i++) {
+    var c = s.cats[i];
+    L.push(c.code + ' ' + c.name + '：' + c.packed + ' / ' + c.total + ' 已打包' + (c.done ? ' ✓' : ''));
+  }
+  L.push('');
+  L.push('【检查清单】');
+  for (var j = 0; j < CATS.length; j++) {
+    var cat = CATS[j];
+    var rows = [];
+    for (var k = 0; k < cat.items.length; k++) {
+      var it = cat.items[k];
+      rows.push((ST.checks[it.id] ? '[✓] ' : '[ ] ') + it.name + ' × ' + it.qty + (it.opt ? '（选带）' : ''));
+    }
+    for (var m = 0; m < ST.custom.length; m++) {
+      var x = ST.custom[m];
+      if (x.cat !== cat.key) continue;
+      rows.push((x.packed ? '[✓] ' : '[ ] ') + x.name + ' × ' + x.qty + '（自定义）');
+    }
+    L.push('[' + cat.code + ' ' + cat.name + ']');
+    for (var r = 0; r < rows.length; r++) L.push(rows[r]);
+  }
+  L.push('');
+  if (s.missReq.length) L.push('【必带未打包】' + s.missReq.length + ' 件：' + s.missReq.join('、'));
+  else L.push('【必带未打包】无，必带装备已全部打包 ✓');
+  if (s.missOpt.length) L.push('【选带未打包】' + s.missOpt.length + ' 件：' + s.missOpt.join('、'));
+  L.push('');
+  L.push('【行程提醒】');
+  var adv = getAdvice(t);
+  for (var a = 0; a < adv.length; a++) L.push('- ' + adv[a].icon + ' ' + adv[a].text);
+  var sug = getSuggestions(t);
+  var sugLeft = [];
+  for (var b = 0; b < sug.length; b++) { if (!nameExists(sug[b].name)) sugLeft.push(sug[b].name); }
+  if (sugLeft.length) L.push('【建议补充装备】' + sugLeft.join('、'));
+  L.push('');
+  L.push('—— 本页由 豆包工作 制作 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function copyText(text, okMsg, failMsg) {
+  var done = false;
+  function fin(ok) {
+    if (done) return;
+    done = true;
+    toast(ok ? (okMsg || '已复制 ✓') : (failMsg || '复制失败，请手动全选复制'));
+  }
+  function fallback() {
+    if (done) return;
+    try {
+      var ta = document.getElementById('exportTxt');
+      ta.focus();
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      fin(ok);
+    } catch (e) { fin(false); }
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { fin(true); }, function () { fallback(); });
+      setTimeout(function () { if (!done) fallback(); }, 600);
+    } else fallback();
+  } catch (e) { fallback(); }
+}
+function copyReport() {
+  copyText(document.getElementById('exportTxt').value, '已复制露营装备清单 ✓', '复制失败，请手动全选复制');
+}
+function downloadReport() {
+  try {
+    var txt = document.getElementById('exportTxt').value;
+    var blob = new Blob(['\ufeff' + txt], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '露营装备检查单_' + TODAY + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+    toast('已开始下载：露营装备检查单_' + TODAY + '.txt');
+  } catch (e) {
+    toast('下载失败，请手动复制导出');
+  }
+}
+
+/* ---------- 初始化 ---------- */
+function init() {
+  ST = normalizeState(load());
+  buildSelect();
+  syncForm();
+  save();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
