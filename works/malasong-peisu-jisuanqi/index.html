@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>马拉松配速计算器 · 跑者的比赛配速卡</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#080d20;color:#e6edff;line-height:1.55;padding:18px 14px 40px}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:linear-gradient(135deg,#0b1230 0%,#122150 55%,#1a2f6e 100%);border:1px solid #2a3d7a;border-radius:20px;padding:26px 28px 22px;position:relative;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.hero:before{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(163,230,53,.28),rgba(163,230,53,0) 70%)}
+.hero:after{content:"";position:absolute;right:40px;bottom:-40px;width:140px;height:140px;border-radius:50%;border:18px solid rgba(56,189,248,.12)}
+.badges{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;position:relative}
+.badge{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(163,230,53,.4);color:#d9f99d;letter-spacing:.3px}
+.badge.lime{background:#a3e635;color:#10230a;border-color:#a3e635;font-weight:800}
+.hero h1{font-size:32px;letter-spacing:1px;font-weight:800;color:#d9f99d;margin-bottom:8px;position:relative}
+.hero p{font-size:14px;color:#c7d5f5;max-width:790px;position:relative}
+.hbtns{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;position:relative}
+.btn{border:0;cursor:pointer;font-family:inherit;font-size:14px;font-weight:800;border-radius:10px;padding:9px 18px;line-height:1.3}
+.btn.lime{background:#a3e635;color:#10230a}
+.btn.lime:hover{background:#bef264}
+.btn.ghost{background:rgba(255,255,255,.05);color:#d9f99d;border:1px solid rgba(163,230,53,.4)}
+.btn.ghost:hover{background:rgba(163,230,53,.14)}
+.btn.sky{background:#38bdf8;color:#062033}
+.btn.sky:hover{background:#7dd3fc}
+.btn.line{background:transparent;color:#bef264;border:1px solid rgba(163,230,53,.5)}
+.btn.line:hover{background:rgba(163,230,53,.12)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.kpi{background:#101a3c;border:1px solid #24336a;border-radius:14px;padding:14px 16px;min-width:0;border-top:3px solid #a3e635}
+.kpi.s{border-top-color:#38bdf8}
+.kpi.p{border-top-color:#c084fc}
+.kpi.o{border-top-color:#fb923c}
+.kl{font-size:12px;color:#8ea2cc;font-weight:700}
+.kv{font-size:28px;font-weight:800;color:#d9f99d;line-height:1.25;margin:2px 0;letter-spacing:.3px}
+.kpi.s .kv{color:#7dd3fc}
+.kpi.p .kv{color:#e9d5ff}
+.kpi.o .kv{color:#fdba74}
+.ks{font-size:12px;color:#8ea2cc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 376px;gap:14px;margin-top:14px;align-items:start}
+.cols>*{min-width:0}
+.card{background:#101a3c;border:1px solid #24336a;border-radius:16px;padding:18px 20px;margin-bottom:14px;min-width:0;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.h2{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800;color:#d9f99d;margin-bottom:6px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;background:#a3e635;color:#10230a;font-size:13px;font-weight:800;flex:none}
+.num.alt{background:#2c3d78;color:#bef264}
+.desc{font-size:13px;color:#8ea2cc;margin-bottom:12px}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}
+.fld{min-width:0}
+.fld label{display:block;font-size:12px;font-weight:700;color:#b9c8ea;margin-bottom:3px}
+.fld input,.fld select{width:100%;height:38px;border:1px solid #31427e;border-radius:9px;padding:0 10px;font-size:14px;font-family:inherit;background:#0a1230;color:#e6edff}
+.fld input:focus,.fld select:focus{outline:2px solid rgba(163,230,53,.55);border-color:#a3e635}
+.fld.w2{grid-column:span 2}
+.fbtn{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ftip{font-size:12px;color:#7f92bd}
+.tablewrap{max-height:430px;overflow:auto;border:1px solid #24336a;border-radius:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{position:sticky;top:0;background:#18275a;color:#d9f99d;font-size:12px;text-align:left;padding:8px 10px;font-weight:800;z-index:1}
+.tbl td{padding:6px 10px;border-top:1px solid #1d2b5a;color:#cfdbf5;white-space:nowrap}
+.tbl tr.aid td{background:rgba(163,230,53,.07)}
+.tbl tr.aid td:first-child{box-shadow:inset 3px 0 0 #a3e635}
+.tbl tr.fin td{background:rgba(56,189,248,.12);color:#bae6fd;font-weight:800}
+.tbl .b{color:#fff;font-weight:800}
+.tbl .pace{color:#a3e635;font-weight:800}
+.tbl .tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#a3e635;color:#10230a}
+.tbl .tag.fin{background:#38bdf8;color:#062033}
+.empty{border:1px dashed #31427e;border-radius:10px;padding:16px;text-align:center;font-size:13px;color:#8ea2cc;background:#0c1432}
+.empty.bad{border-color:#f87171;color:#fca5a5;background:rgba(248,113,113,.07)}
+.cp{border:1px solid #24336a;border-radius:12px;padding:9px 11px;margin-bottom:8px;background:#0c1432}
+.cptop{display:flex;align-items:baseline;gap:8px}
+.cpd{font-size:17px;font-weight:800;color:#d9f99d}
+.cpc{margin-left:auto;font-size:13px;color:#cfdbf5;font-weight:700}
+.cpbot{display:flex;gap:10px;align-items:center;font-size:12px;color:#8ea2cc;margin-top:3px}
+.cpp{color:#7dd3fc;font-weight:800}
+.cpdiff{margin-left:auto;font-weight:800}
+.cpdiff.fast{color:#a3e635}
+.cpdiff.slow{color:#fdba74}
+.cpdiff.eq{color:#8ea2cc}
+.bar{height:8px;border-radius:999px;background:#1d2b5a;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#a3e635);border-radius:999px}
+.strat{font-size:13px;color:#cfdbf5;line-height:1.75}
+.strat b{color:#d9f99d}
+.strat .hl{color:#7dd3fc;font-weight:800}
+.strat .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #24336a;padding:6px 0}
+.strat .row:last-child{border-bottom:0}
+.aid{border:1px solid #24336a;border-left:4px solid #a3e635;border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#0c1432}
+.aidtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.aidno{font-size:11px;font-weight:800;background:#a3e635;color:#10230a;border-radius:6px;padding:1px 7px}
+.aidkm{font-size:15px;font-weight:800;color:#fff}
+.aideta{margin-left:auto;font-size:13px;font-weight:800;color:#7dd3fc}
+.aidtxt{font-size:12px;color:#b9c8ea;margin-top:4px;line-height:1.6}
+.aidtags{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.at{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.4)}
+.at.g{background:rgba(163,230,53,.12);color:#bef264;border-color:rgba(163,230,53,.4)}
+.eqgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.eq{background:#0c1432;border:1px solid #24336a;border-radius:10px;padding:8px 10px;min-width:0}
+.eq span{display:block;font-size:11px;color:#8ea2cc;font-weight:700}
+.eq b{display:block;font-size:18px;color:#d9f99d;font-weight:800}
+#expText{width:100%;height:180px;border:1px solid #31427e;border-radius:10px;padding:9px 10px;font-size:12px;line-height:1.65;font-family:"SF Mono",Menlo,Consolas,monospace;background:#0a1230;color:#cfdbf5;resize:vertical;margin-bottom:4px}
+.tips{font-size:12px;color:#9fb1d6;padding-left:16px;line-height:1.8}
+.tips li{margin-bottom:2px}
+footer{margin-top:8px;text-align:center;font-size:12px;color:#7f92bd;line-height:1.9}
+footer b{color:#bef264}
+.toast{display:none;position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#a3e635;color:#10230a;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:800;z-index:99;max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.toast.show{display:block}
+@media (max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.form{grid-template-columns:repeat(2,minmax(0,1fr))}.eqgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.form{grid-template-columns:minmax(0,1fr)}.fld.w2{grid-column:auto}.hero h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badges"><span class="badge lime">豆有绝活 · 投稿作品</span><span class="badge">计算器</span><span class="badge">豆包工作</span></div>
+    <h1>马拉松配速计算器</h1>
+    <p>豆包工作给马拉松跑者做的比赛配速卡：输入目标成绩，马上算出每公里该跑多快、平均时速多少；还能按匀速 / 负分段 / 正分段生成每公里用时表、每 5 公里分段配速和补给点到达时间，赛前存一份，起跑心里不慌。</p>
+    <div class="hbtns">
+      <button class="btn lime" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn ghost" id="btnReset" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kl">目标配速</div><div class="kv" id="kvPace">—</div><div class="ks" id="ksPace">每公里用时</div></div>
+    <div class="kpi s"><div class="kl">平均时速</div><div class="kv" id="kvSpeed">—</div><div class="ks" id="ksSpeed">按目标成绩折算</div></div>
+    <div class="kpi p"><div class="kl">目标成绩</div><div class="kv" id="kvTime">—</div><div class="ks" id="ksTime">等待输入</div></div>
+    <div class="kpi o"><div class="kl">补给站</div><div class="kv" id="kvAid">—</div><div class="ks" id="ksAid">按每 N 公里一站铺开</div></div>
+  </section>
+
+  <div class="cols">
+    <div class="main">
+      <section class="card">
+        <div class="h2"><span class="num">1</span>填你的比赛目标</div>
+        <div class="desc">改任何一项都会立刻重新计算。目标成绩按枪声成绩算；自定义距离只在「比赛距离」选自定义时生效。</div>
+        <div class="form">
+          <div class="fld w2"><label for="dDist">比赛距离</label><select id="dDist" onchange="onFormChange()"><option value="fm">全程马拉松 · 42.195 km</option><option value="hm">半程马拉松 · 21.0975 km</option><option value="10">10 公里</option><option value="5">5 公里</option><option value="custom">自定义距离</option></select></div>
+          <div class="fld w2"><label for="dCustomKm">自定义距离（公里）</label><input id="dCustomKm" type="text" inputmode="decimal" maxlength="6" placeholder="1–200" oninput="onFormChange()"></div>
+          <div class="fld"><label for="tH">目标成绩 · 时</label><input id="tH" type="number" min="0" max="12" placeholder="0–12" oninput="onFormChange()"></div>
+          <div class="fld"><label for="tM">分</label><input id="tM" type="number" min="0" max="59" placeholder="0–59" oninput="onFormChange()"></div>
+          <div class="fld"><label for="tS">秒</label><input id="tS" type="number" min="0" max="59" placeholder="0–59" oninput="onFormChange()"></div>
+          <div class="fld"><label for="sStrat">配速策略</label><select id="sStrat" onchange="onFormChange()"><option value="even">匀速：全程一样快</option><option value="neg">负分段：前半慢 1%，后半快 1%</option><option value="pos">正分段：前半快 1%，后半慢 1%</option></select></div>
+          <div class="fld"><label for="sStart">起跑时间</label><input id="sStart" type="time" oninput="onFormChange()"></div>
+          <div class="fld"><label for="sGap">补给间隔（公里）</label><input id="sGap" type="number" min="1" max="20" placeholder="1–20" oninput="onFormChange()"></div>
+        </div>
+        <div class="fbtn"><button class="btn sky" id="btnCalc" onclick="calc()">重新计算并提示</button><span class="ftip">提示：负分段更适合大多数业余跑者，后半程不容易掉速</span></div>
+      </section>
+
+      <section class="card">
+        <div class="h2"><span class="num">2</span>每公里用时（分段配速表）</div>
+        <div class="desc">每一公里该跑多久、跑到这里是几点几分，都在表里。左侧带绿条的行是补给站，最后一行是终点。</div>
+        <div id="splitBox"></div>
+      </section>
+
+      <section class="card">
+        <div class="h2"><span class="num">3</span>不同距离等效成绩</div>
+        <div class="desc">以当前平均配速跑其他常见距离会用时多少，用来对比训练目标或接力赛配速。</div>
+        <div class="eqgrid" id="equivBox"></div>
+      </section>
+
+      <section class="card">
+        <div class="h2"><span class="num">4</span>导出配速卡</div>
+        <div class="desc">生成纯文本配速卡，可以直接发到跑团微信群，或者存进手机备忘录比赛日看。</div>
+        <textarea id="expText" readonly spellcheck="false"></textarea>
+        <div class="fbtn"><button class="btn lime" id="btnCopyExp" onclick="copyExp()">复制配速卡</button><button class="btn line" id="btnDlExp" onclick="downloadExp()">下载 TXT 文件</button><span class="ftip" id="expHint"></span></div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="card">
+        <div class="h2"><span class="num alt">A</span>每 5 公里分段</div>
+        <div class="desc">每到一个 5 公里节点，累计用时和这一段配速分别是多少。</div>
+        <div id="cpList"></div>
+      </section>
+
+      <section class="card">
+        <div class="h2"><span class="num alt">B</span>配速策略</div>
+        <div class="desc">前半程和后半程分别要跑多快，按你选的策略拆开算。</div>
+        <div id="stratBox"></div>
+      </section>
+
+      <section class="card">
+        <div class="h2"><span class="num alt">C</span>补给点提醒</div>
+        <div class="desc">按补给间隔推算到达每个补给站的钟点，并给出这一站该做什么。</div>
+        <div id="aidList"></div>
+      </section>
+
+      <section class="card">
+        <div class="h2"><span class="num alt">D</span>比赛日小贴士</div>
+        <ul class="tips">
+          <li>目标成绩按枪声成绩算，起跑站位靠后记得给净计时留 1–2 分钟余量。</li>
+          <li>负分段（后半程略快）更适合大多数业余跑者，前半程冲太猛容易 30 公里后掉速。</li>
+          <li>补给站人多时会耽搁几秒，这版计算没有把停留时间算进成绩。</li>
+          <li>气温每升高 5℃，配速通常要放慢 3–5 秒/公里，热天记得下调目标。</li>
+          <li>本页是配速换算参考，不构成训练或医疗建议；身体不适请及时降速并向赛道志愿者求助。</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <footer>
+    <div><b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b></div>
+    <div>马拉松配速计算器是一个跑者配速换算小工具，配速、分段与补给点时间仅为按输入参数推算的参考值，实际赛道距离、补给站位置与天气请以赛事官方手册为准。数据仅保存在本机浏览器。</div>
+  </footer>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+var LS='w111_malasong_peisu_jisuanqi_v1';
+var DIST_NAMES={fm:'全程马拉松 42.195 km',hm:'半程马拉松 21.0975 km','10':'10 公里','5':'5 公里'};
+var STRAT_NAMES={even:'匀速',neg:'负分段（前慢 1% / 后快 1%）',pos:'正分段（前快 1% / 后慢 1%）'};
+var STRAT_F={even:[1,1],neg:[1.01,0.99],pos:[0.99,1.01]};
+var state=defaultState();
+
+function defaultState(){return {dist:'fm',customKm:'42.2',h:'',m:'',s:'',strat:'neg',start:'07:30',gap:'5'};}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad2(n){return n<10?'0'+n:''+n;}
+function trim(x){return String(x==null?'':x).replace(/^\s+|\s+$/g,'');}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+function load(){
+  try{
+    var raw=localStorage.getItem(LS);if(!raw)return;
+    var o=JSON.parse(raw);if(!o||typeof o!=='object')return;
+    var st=defaultState();
+    if(['fm','hm','10','5','custom'].indexOf(o.dist)>=0)st.dist=o.dist;
+    if(typeof o.customKm==='string'||typeof o.customKm==='number')st.customKm=String(o.customKm).slice(0,6);
+    if(typeof o.h==='string'||typeof o.h==='number')st.h=String(o.h).slice(0,3);
+    if(typeof o.m==='string'||typeof o.m==='number')st.m=String(o.m).slice(0,3);
+    if(typeof o.s==='string'||typeof o.s==='number')st.s=String(o.s).slice(0,3);
+    if(['even','neg','pos'].indexOf(o.strat)>=0)st.strat=o.strat;
+    if(typeof o.start==='string'&&/^\d{2}:\d{2}$/.test(o.start))st.start=o.start;
+    if(typeof o.gap==='string'||typeof o.gap==='number')st.gap=String(o.gap).slice(0,3);
+    state=st;
+  }catch(e){}
+}
+
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show';
+  if(toast._t)clearTimeout(toast._t);
+  toast._t=setTimeout(function(){t.className='toast';},2600);
+}
+
+function fmtPace(secPerKm){
+  var v=Math.round(secPerKm);
+  var m=Math.floor(v/60),s=v%60;
+  return m+'′'+pad2(s)+'″';
+}
+function fmtHMS(sec){
+  var v=Math.round(sec);
+  var h=Math.floor(v/3600),m=Math.floor((v%3600)/60),s=v%60;
+  return h+':'+pad2(m)+':'+pad2(s);
+}
+function fmtMS(sec){
+  var v=Math.round(sec);
+  if(v>=3600)return fmtHMS(v);
+  var m=Math.floor(v/60),s=v%60;
+  return m+':'+pad2(s);
+}
+function clockAt(startStr,sec){
+  var parts=String(startStr||'07:30').split(':');
+  var base=(parseInt(parts[0],10)||0)*60+(parseInt(parts[1],10)||0);
+  var tot=(base*60+Math.round(sec))%86400;
+  if(tot<0)tot+=86400;
+  return pad2(Math.floor(tot/3600))+':'+pad2(Math.floor((tot%3600)/60));
+}
+
+function parsePlanParams(){
+  var st=state;
+  var dist=0,dname='';
+  if(st.dist==='custom'){
+    var ck=trim(String(st.customKm));
+    if(!/^\d+(\.\d+)?$/.test(ck))return {ok:false,err:'自定义距离请填 1 到 200 之间的公里数'};
+    var v=parseFloat(ck);
+    if(!(v>=1&&v<=200))return {ok:false,err:'自定义距离请填 1 到 200 之间的公里数'};
+    dist=v;dname='自定义 '+v+' km';
+  }else{
+    dist=st.dist==='fm'?42.195:st.dist==='hm'?21.0975:st.dist==='10'?10:5;
+    dname=DIST_NAMES[st.dist];
+  }
+  var hs=trim(String(st.h)),ms=trim(String(st.m)),ss=trim(String(st.s));
+  if(hs===''&&ms===''&&ss==='')return {ok:false,err:'请输入目标成绩（时、分、秒）'};
+  if(hs!==''&&!/^\d+$/.test(hs))return {ok:false,err:'目标成绩的“时”请填 0 到 12 的整数'};
+  if(ms!==''&&!/^\d+$/.test(ms))return {ok:false,err:'目标成绩的“分”请填 0 到 59 的整数'};
+  if(ss!==''&&!/^\d+$/.test(ss))return {ok:false,err:'目标成绩的“秒”请填 0 到 59 的整数'};
+  var h=hs===''?0:parseInt(hs,10),m=ms===''?0:parseInt(ms,10),s=ss===''?0:parseInt(ss,10);
+  if(h>12)return {ok:false,err:'目标成绩的“时”请填 0 到 12 的整数'};
+  if(m>59||s>59)return {ok:false,err:'分和秒请填 0 到 59 的整数'};
+  var total=h*3600+m*60+s;
+  if(total<=0)return {ok:false,err:'目标成绩要大于 0 秒'};
+  var gap=trim(String(st.gap));
+  if(!/^\d+$/.test(gap))return {ok:false,err:'补给间隔请填 1 到 20 之间的整数（公里）'};
+  gap=parseInt(gap,10);
+  if(gap<1||gap>20)return {ok:false,err:'补给间隔请填 1 到 20 之间的整数（公里）'};
+  var strat=['even','neg','pos'].indexOf(st.strat)>=0?st.strat:'even';
+  var start=/^\d{2}:\d{2}$/.test(st.start)?st.start:'07:30';
+  var basePace=total/dist;
+  var f=STRAT_F[strat];
+  var p1=basePace*f[0],p2=basePace*f[1];
+  return {ok:true,dist:dist,dname:dname,totalSec:total,h:h,m:m,s:s,basePace:basePace,p1:p1,p2:p2,strat:strat,start:start,gap:gap,speed:dist/(total/3600)};
+}
+
+function kmTime(plan,i){
+  var half=plan.dist/2;
+  var a=i-1,b=Math.min(i,plan.dist);
+  var t=0;
+  if(a<half)t+=(Math.min(b,half)-a)*plan.p1;
+  if(b>half)t+=(b-Math.max(a,half))*plan.p2;
+  return t;
+}
+function timeUpTo(plan,d){
+  var half=plan.dist/2,dd=Math.min(d,plan.dist),t=0;
+  if(dd<=0)return 0;
+  if(dd<=half)return dd*plan.p1;
+  return half*plan.p1+(dd-half)*plan.p2;
+}
+function buildPlan(plan){
+  var n=Math.ceil(plan.dist-1e-9);
+  var splits=[],acc=0,aidMap={};
+  for(var k=plan.gap;k<=plan.dist-0.4;k+=plan.gap)aidMap[k]=true;
+  for(var i=1;i<=n;i++){
+    var t=kmTime(plan,i);acc+=t;
+    var len=Math.min(i,plan.dist)-(i-1);
+    var last=(i===n);
+    var label=last&&Math.abs(plan.dist-Math.round(plan.dist))>1e-9?String(Math.round(plan.dist*1000)/1000):String(i);
+    splits.push({i:i,label:label,t:t,cum:acc,pace:t/len,aid:!!aidMap[i]&&!last,fin:last});
+  }
+  var cps=[],bounds=[];
+  for(var b=5;b<=plan.dist-0.4;b+=5)bounds.push(b);
+  bounds.push(plan.dist);
+  var prevCum=0,prevD=0;
+  for(var j=0;j<bounds.length;j++){
+    var d=bounds[j],cum=timeUpTo(plan,d);
+    var segD=d-prevD,segP=(cum-prevCum)/segD;
+    cps.push({d:d,cum:cum,segPace:segP,segD:segD,diff:Math.round(segP-plan.basePace)});
+    prevCum=cum;prevD=d;
+  }
+  var aids=[];
+  var idx=0;
+  for(var a=plan.gap;a<=plan.dist-0.4;a+=plan.gap){
+    idx++;
+    var cumT=timeUpTo(plan,a);
+    var isGel=(a%10===0)||(idx===Math.ceil((plan.dist-0.4)/plan.gap)&&plan.dist>=15);
+    var txt,tags;
+    if(idx===1){txt='第一站先小口补水，别猛灌。感受一下呼吸和腿部状态，确认配速没有跑快。';tags=['小口补水','运动饮料'];isGel=false;}
+    else if(isGel){txt='能量胶 + 补水：提前 10 分钟把胶撕开，配水吞下，别等饿了才吃。';tags=['能量胶','补水','盐丸按需'];}
+    else if(idx%2===1){txt='补水为主：小口喝 2–3 口运动饮料，顺便用水浇头或手臂降温。';tags=['运动饮料','浇水降温'];}
+    else{txt='吃半根香蕉或喝两口运动饮料，边走边吃 10 秒也没关系，别呛到。';tags=['香蕉','运动饮料'];}
+    aids.push({no:idx,km:a,cum:cumT,eta:clockAt(plan.start,cumT),txt:txt,tags:tags});
+  }
+  return {splits:splits,cps:cps,aids:aids};
+}
+
+function renderKpi(plan){
+  var kvp=document.getElementById('kvPace'),ksp=document.getElementById('ksPace');
+  var kvs=document.getElementById('kvSpeed'),kss=document.getElementById('ksSpeed');
+  var kvt=document.getElementById('kvTime'),kst=document.getElementById('ksTime');
+  var kva=document.getElementById('kvAid'),ksa=document.getElementById('ksAid');
+  if(!plan.ok){
+    kvp.textContent='—';ksp.textContent='每公里用时';
+    kvs.textContent='—';kss.textContent='按目标成绩折算';
+    kvt.textContent='—';kst.textContent='等待输入';
+    kva.textContent='—';ksa.textContent='按每 N 公里一站铺开';
+    return;
+  }
+  var bp=buildPlan(plan);
+  kvp.textContent=fmtPace(plan.basePace)+'/km';
+  if(plan.strat==='even'){ksp.textContent='全程匀速，前后半程一样';}
+  else if(plan.strat==='neg'){ksp.textContent='前半 '+fmtPace(plan.p1)+' / 后半 '+fmtPace(plan.p2);}
+  else{ksp.textContent='前半 '+fmtPace(plan.p1)+' / 后半 '+fmtPace(plan.p2);}
+  kvs.textContent=plan.speed.toFixed(1)+' km/h';
+  kss.textContent='目标 '+plan.dist+' km / '+fmtHMS(plan.totalSec);
+  kvt.textContent=fmtHMS(plan.totalSec);
+  kst.textContent=plan.dname;
+  kva.textContent=bp.aids.length;
+  ksa.textContent=bp.aids.length?('每 '+plan.gap+' 公里一站 · '+plan.start+' 起跑'):'这个距离不用中途补给';
+}
+
+function renderSplits(plan){
+  var box=document.getElementById('splitBox');
+  if(!plan.ok){box.innerHTML='<div class="empty bad">'+esc(plan.err)+'</div>';return;}
+  var bp=buildPlan(plan);
+  var h='<div class="tablewrap"><table class="tbl"><thead><tr><th>公里</th><th>分段用时</th><th>累计用时</th><th>本公里配速</th><th>预计钟点</th><th>标记</th></tr></thead><tbody>';
+  bp.splits.forEach(function(s){
+    h+='<tr class="'+(s.fin?'fin':(s.aid?'aid':''))+'"><td class="b">'+esc(s.label)+'</td><td>'+fmtMS(s.t)+'</td><td class="b">'+fmtHMS(s.cum)+'</td><td class="pace">'+fmtPace(s.pace)+'</td><td>'+clockAt(plan.start,s.cum)+'</td><td>'+(s.fin?'<span class="tag fin">终点</span>':(s.aid?'<span class="tag">补给站</span>':'—'))+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  box.innerHTML=h;
+}
+
+function renderCp(plan){
+  var box=document.getElementById('cpList');
+  if(!plan.ok){box.innerHTML='<div class="empty">'+esc(plan.err)+'</div>';return;}
+  var bp=buildPlan(plan);
+  var h='';
+  bp.cps.forEach(function(c){
+    var df=c.diff;
+    var cls=df<0?'fast':(df>0?'slow':'eq');
+    var dtxt=df===0?'与平均持平':(df<0?'快 '+Math.abs(df)+'″/km':'慢 '+df+'″/km');
+    var pct=Math.max(4,Math.min(100,Math.round(c.cum/plan.totalSec*100)));
+    h+='<div class="cp"><div class="cptop"><span class="cpd">'+esc(String(Math.round(c.d*1000)/1000))+' km</span><span class="cpc">累计 '+fmtHMS(c.cum)+'</span></div>'
+      +'<div class="cpbot"><span>本段配速 <span class="cpp">'+fmtPace(c.segPace)+'</span></span><span class="cpdiff '+cls+'">'+dtxt+'</span></div>'
+      +'<div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+  });
+  box.innerHTML=h;
+}
+
+function renderStrat(plan){
+  var box=document.getElementById('stratBox');
+  if(!plan.ok){box.innerHTML='<div class="empty">'+esc(plan.err)+'</div>';return;}
+  var half=plan.dist/2;
+  var t1=timeUpTo(plan,half),t2=plan.totalSec-t1;
+  var h='<div class="strat">';
+  h+='<div class="row"><span>配速策略</span><b>'+esc(STRAT_NAMES[plan.strat])+'</b></div>';
+  h+='<div class="row"><span>平均配速</span><span class="hl">'+fmtPace(plan.basePace)+'/km</span></div>';
+  if(plan.strat==='even'){
+    h+='<div class="row"><span>前半程（到 '+esc(String(Math.round(half*1000)/1000))+' km）</span><span class="hl">'+fmtPace(plan.p1)+'/km · '+fmtHMS(t1)+'</span></div>';
+    h+='<div class="row"><span>后半程</span><span class="hl">'+fmtPace(plan.p2)+'/km · '+fmtHMS(t2)+'</span></div>';
+    h+='<div style="margin-top:6px;color:#9fb1d6">匀速策略前后半程一样快，最省心；实际比赛前半程通常会比计划慢几秒，别急着追。</div>';
+  }else if(plan.strat==='neg'){
+    h+='<div class="row"><span>前半程（到 '+esc(String(Math.round(half*1000)/1000))+' km）</span><span class="hl">'+fmtPace(plan.p1)+'/km · '+fmtHMS(t1)+'</span></div>';
+    h+='<div class="row"><span>后半程</span><span class="hl">'+fmtPace(plan.p2)+'/km · '+fmtHMS(t2)+'</span></div>';
+    h+='<div style="margin-top:6px;color:#9fb1d6">负分段：前半程比平均配速慢约 1%，后半程快约 1%，总成绩不变。前 21 公里压住速度，30 公里后如果还有余力再提速。</div>';
+  }else{
+    h+='<div class="row"><span>前半程（到 '+esc(String(Math.round(half*1000)/1000))+' km）</span><span class="hl">'+fmtPace(plan.p1)+'/km · '+fmtHMS(t1)+'</span></div>';
+    h+='<div class="row"><span>后半程</span><span class="hl">'+fmtPace(plan.p2)+'/km · '+fmtHMS(t2)+'</span></div>';
+    h+='<div style="margin-top:6px;color:#9fb1d6">正分段：前半程比平均配速快约 1%，后半程慢约 1%，总成绩不变。适合前半程有体力优势、后半程准备走跑结合的打法。</div>';
+  }
+  h+='</div>';
+  box.innerHTML=h;
+}
+
+function renderAids(plan){
+  var box=document.getElementById('aidList');
+  if(!plan.ok){box.innerHTML='<div class="empty">'+esc(plan.err)+'</div>';return;}
+  var bp=buildPlan(plan);
+  if(!bp.aids.length){
+    box.innerHTML='<div class="empty">按每 '+plan.gap+' 公里补给算，'+esc(plan.dname)+' 中途不需要进补给站；起跑前 1–2 小时吃好早餐、出发前 15 分钟补一次水就可以。</div>';
+    return;
+  }
+  var h='';
+  bp.aids.forEach(function(a){
+    var tags='';
+    a.tags.forEach(function(t,i){tags+='<span class="at'+(i===0?' g':'')+'">'+esc(t)+'</span>';});
+    h+='<div class="aid"><div class="aidtop"><span class="aidno">第 '+a.no+' 站</span><span class="aidkm">'+a.km+' km</span><span class="aideta">约 '+a.eta+' 到</span></div><div class="aidtxt">'+esc(a.txt)+'</div><div class="aidtags">'+tags+'</div></div>';
+  });
+  box.innerHTML=h;
+}
+
+function renderEquiv(plan){
+  var box=document.getElementById('equivBox');
+  var items=[{n:'5 公里',d:5},{n:'10 公里',d:10},{n:'半程 21.0975 km',d:21.0975},{n:'全程 42.195 km',d:42.195}];
+  if(!plan.ok){
+    var e='';items.forEach(function(it){e+='<div class="eq"><span>'+it.n+'</span><b>—</b></div>';});
+    box.innerHTML=e;return;
+  }
+  var h='';
+  items.forEach(function(it){
+    h+='<div class="eq"><span>'+esc(it.n)+'</span><b>'+fmtHMS(plan.basePace*it.d)+'</b></div>';
+  });
+  box.innerHTML=h;
+}
+
+function buildExport(){
+  var plan=parsePlanParams();
+  var lines=['马拉松配速卡（'+today()+'）','===================================='];
+  if(!plan.ok){lines.push('（'+plan.err+'）');lines.push('由 豆包工作 · 马拉松配速计算器 生成');return lines.join('\n');}
+  var bp=buildPlan(plan);
+  lines.push('距离：'+plan.dname+'　目标成绩：'+fmtHMS(plan.totalSec)+'　策略：'+STRAT_NAMES[plan.strat]);
+  lines.push('平均配速：'+fmtPace(plan.basePace)+'/km　平均时速：'+plan.speed.toFixed(1)+' km/h　起跑：'+plan.start);
+  lines.push('前半程：'+fmtPace(plan.p1)+'/km　后半程：'+fmtPace(plan.p2)+'/km');
+  lines.push('---- 每 5 公里分段 ----');
+  bp.cps.forEach(function(c){
+    var df=c.diff;
+    var dtxt=df===0?'与平均持平':(df<0?'快 '+Math.abs(df)+'″/km':'慢 '+df+'″/km');
+    lines.push('  '+String(Math.round(c.d*1000)/1000).padEnd(6,' ')+' km  累计 '+fmtHMS(c.cum)+'  本段 '+fmtPace(c.segPace)+'/km（'+dtxt+'）');
+  });
+  lines.push('---- 补给点（每 '+plan.gap+' 公里一站，共 '+bp.aids.length+' 站）----');
+  if(!bp.aids.length)lines.push('  中途无需补给');
+  bp.aids.forEach(function(a){
+    lines.push('  第'+a.no+'站 '+a.km+' km  约 '+a.eta+' 到  ['+a.tags.join(' / ')+']');
+  });
+  lines.push('由 豆包工作 · 马拉松配速计算器 生成');
+  return lines.join('\n');
+}
+
+function renderExport(){
+  document.getElementById('expText').value=buildExport();
+  var plan=parsePlanParams();
+  document.getElementById('expHint').textContent=plan.ok?('已生成：'+plan.dname+' · 目标 '+fmtHMS(plan.totalSec)):'填好目标成绩后自动生成';
+}
+
+function renderAll(){
+  var plan=parsePlanParams();
+  renderKpi(plan);
+  renderSplits(plan);
+  renderCp(plan);
+  renderStrat(plan);
+  renderAids(plan);
+  renderEquiv(plan);
+  renderExport();
+}
+
+function syncInputs(){
+  document.getElementById('dDist').value=state.dist;
+  document.getElementById('dCustomKm').value=state.customKm;
+  document.getElementById('tH').value=state.h;
+  document.getElementById('tM').value=state.m;
+  document.getElementById('tS').value=state.s;
+  document.getElementById('sStrat').value=state.strat;
+  document.getElementById('sStart').value=state.start;
+  document.getElementById('sGap').value=state.gap;
+}
+function readInputs(){
+  state.dist=document.getElementById('dDist').value;
+  if(['fm','hm','10','5','custom'].indexOf(state.dist)<0)state.dist='fm';
+  state.customKm=trim(document.getElementById('dCustomKm').value).slice(0,6);
+  state.h=trim(document.getElementById('tH').value).slice(0,3);
+  state.m=trim(document.getElementById('tM').value).slice(0,3);
+  state.s=trim(document.getElementById('tS').value).slice(0,3);
+  state.strat=document.getElementById('sStrat').value;
+  if(['even','neg','pos'].indexOf(state.strat)<0)state.strat='even';
+  state.start=document.getElementById('sStart').value||'07:30';
+  state.gap=trim(document.getElementById('sGap').value).slice(0,3);
+}
+function onFormChange(){
+  readInputs();
+  save();
+  renderAll();
+}
+function calc(){
+  readInputs();
+  var plan=parsePlanParams();
+  if(!plan.ok){save();renderAll();toast(plan.err);return;}
+  save();
+  renderAll();
+  toast('已更新：目标配速 '+fmtPace(plan.basePace)+'/km，约 '+plan.speed.toFixed(1)+' km/h');
+}
+
+function copyExp(){
+  var ta=document.getElementById('expText');
+  var ok=false;
+  try{ta.focus();ta.select();ok=document.execCommand('copy');}catch(e){ok=false;}
+  toast(ok?'已复制配速卡，可直接粘贴到微信或备忘录':'复制失败，请手动全选文本复制');
+  try{ta.setSelectionRange(0,0);ta.blur();}catch(e){}
+}
+function downloadExp(){
+  var plan=parsePlanParams();
+  var tag=plan.ok?(plan.dist===42.195?'全马':plan.dist===21.0975?'半马':plan.dist+'k'):'配速卡';
+  var name='马拉松配速卡_'+tag+'_'+today()+'.txt';
+  try{
+    var blob=new Blob(['\ufeff'+buildExport()],{type:'text/plain;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url;a.download=name;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url);},600);
+    toast('已下载：'+name);
+  }catch(e){
+    toast('下载失败，请手动复制文本框里的配速卡');
+  }
+}
+
+function fillDemo(){
+  state={dist:'fm',customKm:'42.2',h:'3',m:'30',s:'0',strat:'neg',start:'07:30',gap:'5'};
+  syncInputs();
+  save();
+  renderAll();
+  var plan=parsePlanParams();
+  if(plan.ok){
+    var bp=buildPlan(plan);
+    toast('已填充示例：全马 3:30:00 · 平均配速 '+fmtPace(plan.basePace)+'/km · '+bp.aids.length+' 个补给站');
+  }
+}
+function resetAll(){
+  state=defaultState();
+  syncInputs();
+  save();
+  renderAll();
+  toast('已恢复默认：输入已清空');
+}
+
+load();
+syncInputs();
+renderAll();
+</script>
+</body>
+</html>
