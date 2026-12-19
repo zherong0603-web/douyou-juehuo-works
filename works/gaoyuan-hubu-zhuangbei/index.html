@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高原徒步装备检查单 · 豆包工作</title>
+<style>
+:root{
+  --slate:#2e4356; --slate2:#3f5a73; --slate3:#22303d; --ice:#dbe7f1; --bg:#edf2f6;
+  --line:#d6e0e9; --ink:#22303d; --sub:#5f7186; --orange:#ea580c; --orange2:#fb923c; --amber:#d97706; --green:#2f8f6b; --red:#dc2626;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.6;}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 20px 40px;}
+.hero{background:linear-gradient(120deg,#1c2b39 0%,#33495e 48%,#5b7891 100%);color:#fff;border-radius:20px;padding:24px 28px 22px;position:relative;overflow:hidden;}
+.hero:after{content:"";position:absolute;right:-70px;top:-90px;width:310px;height:310px;border-radius:50%;background:rgba(251,146,60,.16);}
+.hero .tag{display:inline-block;font-size:12px;letter-spacing:.5px;background:rgba(251,146,60,.18);color:#ffd0ad;border:1px solid rgba(251,146,60,.55);padding:2px 10px;border-radius:999px;margin-bottom:10px;}
+.hero h1{margin:0 0 6px;font-size:30px;line-height:1.25;display:flex;align-items:center;gap:12px;}
+.hero h1 .ico{width:48px;height:48px;border-radius:14px;background:rgba(251,146,60,.18);border:1px solid rgba(251,146,60,.5);display:inline-flex;align-items:center;justify-content:center;font-size:26px;}
+.hero p{margin:0;color:#d5e0ea;max-width:780px;font-size:14px;}
+.hero .acts{position:absolute;right:26px;top:24px;display:flex;gap:10px;z-index:2;}
+.btn{border:none;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn.demo{background:var(--orange2);color:#3b1804;}
+.btn.demo:hover{background:#fdba74;}
+.btn.ghost{background:rgba(255,255,255,.08);color:#eef4fa;border:1px solid rgba(255,255,255,.35);}
+.btn.ghost:hover{background:rgba(255,255,255,.16);}
+.btn.pri{background:var(--slate);color:#fff;}
+.btn.pri:hover{background:#263a4c;}
+.btn.orange{background:var(--orange);color:#fff;}
+.btn.orange:hover{background:#c2410c;}
+.btn.line{background:#fff;color:var(--slate);border:1px solid #bccddc;}
+.btn.line:hover{background:#f1f6fb;}
+.btn.sm{padding:5px 11px;font-size:12px;border-radius:8px;}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0;}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 2px 8px rgba(46,67,86,.06);min-width:0;}
+.kpi .k{font-size:12px;color:var(--sub);}
+.kpi .v{font-size:27px;font-weight:800;color:var(--slate3);letter-spacing:-.5px;margin:4px 0 2px;white-space:nowrap;}
+.kpi .v small{font-size:13px;font-weight:500;color:var(--sub);}
+.kpi .s{font-size:12px;color:var(--sub);}
+.kpi.k2{background:linear-gradient(160deg,#263b4e,#3f5a73);border-color:#3f5a73;color:#fff;}
+.kpi.k2 .k,.kpi.k2 .s{color:#c9d8e6;}
+.kpi.k2 .v{color:#fff;}
+.kpi.k2 .v small{color:#b4c7d9;}
+.kpi.k4 .v{color:var(--orange);}
+.pbar{height:8px;border-radius:999px;background:#e2e9f0;overflow:hidden;}
+.pbar i{display:block;height:100%;border-radius:999px;background:var(--slate2);}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 452px;gap:18px;align-items:start;}
+.col{min-width:0;display:flex;flex-direction:column;gap:16px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0;box-shadow:0 2px 8px rgba(46,67,86,.06);}
+.card h2{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:9px;color:var(--slate3);}
+.num{display:inline-flex;width:24px;height:24px;border-radius:8px;background:var(--slate);color:#fff;font-size:13px;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto;}
+.card .desc{font-size:12px;color:var(--sub);margin:0 0 12px;}
+.frow{display:flex;flex-wrap:wrap;gap:10px 12px;margin-bottom:8px;}
+.fld{display:flex;flex-direction:column;gap:3px;flex:1 1 150px;min-width:0;}
+.fld.wide{flex:1.6 1 200px;}
+.fld.full{flex:1 1 100%;}
+.fld label{font-size:11.5px;color:var(--sub);}
+.fld input,.fld select,.fld textarea{width:100%;padding:8px 10px;border:1px solid #c7d5e2;border-radius:9px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#fbfdff;outline:none;min-width:0;}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--slate2);background:#fff;box-shadow:0 0 0 3px rgba(63,90,115,.14);}
+.addbox{margin-top:14px;border-top:1px dashed #d3dee8;padding-top:12px;}
+.addbox .lbl{font-size:12.5px;font-weight:700;color:var(--slate3);margin-bottom:8px;display:block;}
+.grp{margin-top:10px;}
+.grp-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--slate3);padding:7px 10px;background:#f3f7fb;border-radius:10px;margin-bottom:4px;}
+.grp-h em{font-style:normal;font-weight:500;font-size:12px;color:var(--sub);}
+.grp-h .gw{margin-left:auto;font-size:12px;font-weight:600;color:var(--slate2);font-variant-numeric:tabular-nums;}
+.gdot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto;}
+.gi{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:9px;border:1px solid transparent;}
+.gi:hover{background:#f7fafc;}
+.gi input[type=checkbox]{width:16px;height:16px;accent-color:var(--slate);cursor:pointer;flex:0 0 auto;margin:0;}
+.gi .gn{font-size:13.5px;cursor:pointer;color:var(--ink);}
+.gi.on{background:#f1f7f4;}
+.gi.on .gn{color:#43595f;}
+.gi.on .gn:before{content:"✓ ";color:var(--green);font-weight:700;}
+.gi .must{font-size:10.5px;color:var(--orange);border:1px solid #f6c7a6;background:#fff6ee;border-radius:5px;padding:0 5px;line-height:1.5;flex:0 0 auto;}
+.gi .cust{font-size:10.5px;color:var(--slate2);border:1px solid #c3d3e1;background:#f1f6fb;border-radius:5px;padding:0 5px;line-height:1.5;flex:0 0 auto;}
+.gi .gw{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub);white-space:nowrap;flex:0 0 auto;}
+.gi .gw input{width:60px;padding:3px 6px;border:1px solid #c7d5e2;border-radius:7px;font-size:12.5px;text-align:right;font-family:inherit;color:var(--ink);background:#fff;}
+.gi .gw b{color:var(--slate2);font-variant-numeric:tabular-nums;min-width:44px;text-align:right;}
+.xdel{border:none;background:transparent;color:#a9b8c6;cursor:pointer;font-size:15px;line-height:1;padding:0 3px;flex:0 0 auto;}
+.xdel:hover{color:var(--red);}
+.med{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border-radius:9px;}
+.med:hover{background:#f7fafc;}
+.med input{width:16px;height:16px;accent-color:var(--orange);cursor:pointer;flex:0 0 auto;margin:2px 0 0 0;}
+.med .mn{font-size:13.5px;color:var(--ink);cursor:pointer;}
+.med.on .mn{color:#7b8a90;text-decoration:line-through;text-decoration-color:#a8b8b4;}
+.med .mnote{font-size:11.5px;color:#8b9aab;margin-left:4px;}
+.med .xdel{margin-left:auto;}
+.ct{border:1px solid #e0e8ef;background:#fbfdff;border-radius:12px;padding:9px 12px;margin-bottom:8px;}
+.ct .ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.ct .ch b{font-size:14px;color:var(--slate3);}
+.ct .rel{font-size:11px;padding:1px 8px;border-radius:999px;background:#e8f0f7;color:var(--slate2);font-weight:600;}
+.ct .ph{font-size:13.5px;color:var(--orange);font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto;}
+.ct .del{border:none;background:transparent;color:#a9b8c6;cursor:pointer;font-size:12px;}
+.ct .del:hover{color:var(--red);}
+.ct .cn{font-size:12px;color:var(--sub);margin-top:3px;}
+.sos{margin-top:10px;font-size:12px;color:var(--sub);background:#fff6ee;border:1px dashed #f3c5a4;border-radius:10px;padding:8px 12px;}
+.sos b{color:var(--orange);}
+.wbig{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.wbig b{font-size:28px;font-weight:800;color:var(--slate3);letter-spacing:-.5px;font-variant-numeric:tabular-nums;}
+.wbig span{font-size:13px;color:var(--sub);}
+.wbig .pill{margin-left:auto;}
+.pill{display:inline-block;font-size:11.5px;padding:2px 10px;border-radius:999px;font-weight:700;white-space:nowrap;}
+.pill.ok{background:#d9f0e6;color:#1c6a4b;}
+.pill.mid{background:#fdebc8;color:#8a5606;}
+.pill.bad{background:#fbdcd8;color:#b3261e;}
+.wbar{height:12px;margin-bottom:6px;}
+.wsub{font-size:12px;color:var(--sub);margin-bottom:10px;}
+.wcat-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;}
+.wcat-row .wn{flex:0 0 92px;color:var(--slate3);font-weight:600;}
+.wcat-row .pbar{flex:1;height:6px;}
+.wcat-row .wv{flex:0 0 100px;text-align:right;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.wheavy{margin-top:10px;border-top:1px dashed #d3dee8;padding-top:10px;font-size:12px;color:var(--sub);line-height:1.8;}
+.wheavy b{color:var(--slate3);}
+.empty{font-size:12.5px;color:#8496a8;padding:16px;text-align:center;border:1px dashed #c8d6e3;border-radius:12px;background:#fafcfe;}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;}
+.tip{display:flex;gap:10px;background:#f5f8fb;border:1px solid #dbe5ee;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#3b4d60;}
+.tip b{color:var(--orange);}
+.tip .tn{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--slate);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;margin-top:1px;}
+.muted{font-size:12px;color:#8b9aab;}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#22303d;color:#f3f7fb;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;box-shadow:0 6px 20px rgba(34,48,61,.3);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.foot{text-align:center;color:#8496a8;font-size:12px;margin-top:24px;line-height:2;}
+.foot b{color:var(--slate2);}
+@media(max-width:1080px){.grid{grid-template-columns:minmax(0,1fr);}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.hero .acts{position:static;margin-top:12px;}.tips{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:640px){.kpis{grid-template-columns:minmax(0,1fr);}.gi .gw input{width:52px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="tag">豆有绝活 · 投稿作品 · 检查单</div>
+    <h1><span class="ico">⛰️</span>高原徒步装备检查单</h1>
+    <p>氧气、药品、保暖、补给，出发前按清单核对。豆包工作为高原徒步爱好者准备的出发前检查单：氧气与监测、保暖分层、补给饮水、照明电子、防护装备 5 类 32 项逐一打勾，药品与急救单独核对，重量预算实时算到克，紧急联络卡一键备好。</p>
+    <div class="acts">
+      <button class="btn demo" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn ghost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="k">装备装包进度</div>
+      <div class="v" id="kPack">0.0%</div>
+      <div class="s" id="kPackSub">已装包 0 / 0 项</div>
+      <div class="pbar"><i id="kPackBar" style="width:0%"></i></div>
+    </div>
+    <div class="kpi k2">
+      <div class="k">重量预算</div>
+      <div class="v" id="kWeight">0.0 <small>/ 0.0 kg</small></div>
+      <div class="s" id="kWeightSub">—</div>
+      <div class="pbar"><i id="kWeightBar" style="width:0%"></i></div>
+    </div>
+    <div class="kpi">
+      <div class="k">药品与急救</div>
+      <div class="v" id="kMed">0.0%</div>
+      <div class="s" id="kMedSub">已装包 0 / 0 项</div>
+    </div>
+    <div class="kpi k4">
+      <div class="k">紧急联络人</div>
+      <div class="v" id="kCon">0 位</div>
+      <div class="s" id="kConSub">建议至少填 2 位</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 左栏 -->
+    <div class="col">
+      <div class="card">
+        <h2><span class="num">1</span>行程信息</h2>
+        <p class="desc">先填路线、天数、最高海拔和重量预算，重量预算会实时对照你的装备清单。</p>
+        <div class="frow">
+          <div class="fld wide"><label>路线名称</label><input id="tRoute" type="text" placeholder="如：四姑娘山长坪沟穿越" oninput="onTrip('route', this.value)"></div>
+          <div class="fld"><label>行程天数</label><input id="tDays" type="number" min="1" max="60" step="1" inputmode="numeric" oninput="onTrip('days', this.value)"></div>
+          <div class="fld"><label>最高海拔（米）</label><input id="tAlt" type="number" min="0" max="9000" step="50" inputmode="numeric" oninput="onTrip('maxAlt', this.value)"></div>
+          <div class="fld"><label>重量预算（kg）</label><input id="tBudget" type="number" min="0" step="0.5" inputmode="decimal" oninput="onTrip('budget', this.value)"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">2</span>高原专项装备清单</h2>
+        <p class="desc">按「氧气与监测 / 保暖分层 / 补给与饮水 / 照明与电子 / 防护与其他」5 类核对。重量可按实际装备直接改，勾选代表已装入背包。</p>
+        <div class="sp-acts" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn sm line" onclick="packAll()">全部装包</button>
+          <button class="btn sm line" onclick="unpackAll()">全部卸下</button>
+          <span class="muted" style="margin-left:auto;align-self:center;" id="gearSummary">—</span>
+        </div>
+        <div id="gearList"></div>
+        <div class="addbox">
+          <span class="lbl">＋ 添加自定义装备</span>
+          <div class="frow">
+            <div class="fld wide"><label>装备名称</label><input id="gName" type="text" placeholder="如：冰爪（简易）"></div>
+            <div class="fld"><label>类别</label>
+              <select id="gCat">
+                <option value="c1">氧气与监测</option><option value="c2">保暖分层</option><option value="c3">补给与饮水</option><option value="c4">照明与电子</option><option value="c5">防护与其他</option>
+              </select>
+            </div>
+            <div class="fld"><label>单件重量（g）</label><input id="gWeight" type="number" min="0" step="5" value="100" inputmode="numeric"></div>
+            <div class="fld"><label>数量</label><input id="gQty" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
+          </div>
+          <button class="btn pri" onclick="addGear()">＋ 添加装备</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🏔️ 高原徒步 5 条保命提醒</h2>
+        <div class="tips">
+          <div class="tip"><span class="tn">1</span><span><b>海拔每天爬升别超过 300–500 米。</b>2500 米以上每升高 1000 米，多留一天适应；到达当天不洗澡、不喝酒、不剧烈运动。</span></div>
+          <div class="tip"><span class="tn">2</span><span><b>头痛、恶心、心慌是高原反应信号。</b>立即停下测血氧、吸氧、保暖补水；出现走路不稳、咳粉红色泡沫痰、意识模糊，必须立刻下撤并拨打 120。</span></div>
+          <div class="tip"><span class="tn">3</span><span><b>保暖比你想的更重要。</b>高原昼夜温差大，采用「排汗内衣 + 抓绒 + 硬壳 / 羽绒」三层穿法，帽子手套袜子别省，失温比高反更致命。</span></div>
+          <div class="tip"><span class="tn">4</span><span><b>每天多喝 500–1000 ml 水。</b>少量多次补水，配合电解质和葡萄糖；高热量路餐随身放，别等饿了才吃。</span></div>
+          <div class="tip"><span class="tn">5</span><span><b>出发前把行程告诉联络人。</b>写下每天的路线、住宿点和预计返回时间，绑定紧急联络人；无信号路段提前下载离线地图和轨迹。</span></div>
+          <div class="tip"><span class="tn">✓</span><span><b>处方药要提前咨询医生。</b>乙酰唑胺、地塞米松等高原用药需遵医嘱，先确认过敏史；红景天一般提前 7 天开始服用。</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右栏 -->
+    <div class="col">
+      <div class="card">
+        <h2><span class="num">A</span>重量预算</h2>
+        <p class="desc">按清单重量 × 数量汇总（含未装包项），对照重量预算看是否超重。</p>
+        <div class="wbig"><b id="wTotal">0.00 kg</b><span>/ 预算 <i id="wBudget" style="font-style:normal;font-weight:600;">0.0 kg</i></span><span class="pill ok" id="wPill">预算充足</span></div>
+        <div class="pbar wbar"><i id="wBar" style="width:0%;background:#2f8f6b;"></i></div>
+        <div class="wsub" id="wSub">—</div>
+        <div id="wCat"></div>
+        <div class="wheavy" id="wHeavy"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">B</span>药品与急救</h2>
+        <p class="desc" id="medNote">出发前逐项核对；处方药请提前咨询医生并遵医嘱。</p>
+        <div id="medList"></div>
+        <div class="addbox">
+          <span class="lbl">＋ 添加自定义药品 / 急救品</span>
+          <div class="frow">
+            <div class="fld"><label>名称</label><input id="mName" type="text" placeholder="如：过敏药"></div>
+            <div class="fld wide"><label>用法 / 备注</label><input id="mNote" type="text" placeholder="如：氯雷他定，按说明书"></div>
+          </div>
+          <button class="btn pri" onclick="addMed()">＋ 添加药品</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">C</span>紧急联络卡</h2>
+        <p class="desc" id="conNote">写清楚出发前要告知的人：家属、同行队友、当地救援。点删除可移除。</p>
+        <div id="conList"></div>
+        <div class="sos"><b>紧急电话：</b>120 急救 · 110 报警 · 119 火警 · 出发前把当地景区救援值班电话存进手机。</div>
+        <div class="addbox">
+          <span class="lbl">＋ 添加联络人</span>
+          <div class="frow">
+            <div class="fld"><label>姓名 / 称谓</label><input id="cName" type="text" placeholder="如：王敏"></div>
+            <div class="fld"><label>关系 / 身份</label><input id="cRel" type="text" placeholder="如：家属（妻子）"></div>
+            <div class="fld"><label>电话</label><input id="cPhone" type="tel" placeholder="如：138-0000-1001"></div>
+          </div>
+          <div class="frow">
+            <div class="fld full"><label>备注</label><input id="cNote" type="text" placeholder="如：第一联系人，知道我的行程和住宿点"></div>
+          </div>
+          <button class="btn pri" onclick="addContact()">＋ 添加联络人</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+    数据只保存在当前浏览器（localStorage），不会上传到任何服务器 · 豆包工作 · 高原徒步装备检查单
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var KEY = 'w099_gaoyuan_hubu_v1';
+
+var CATS = [
+  {id:'c1', name:'氧气与监测', color:'#ea580c'},
+  {id:'c2', name:'保暖分层', color:'#3f5a73'},
+  {id:'c3', name:'补给与饮水', color:'#2f8f6b'},
+  {id:'c4', name:'照明与电子', color:'#7c5cbf'},
+  {id:'c5', name:'防护与其他', color:'#5b7891'}
+];
+
+/* 模板装备：[类别, 名称, 单件克重, 数量, 是否高原必需, 示例中是否已装包] */
+var TEMPLATE = [
+  ['c1','便携氧气罐（按压式）',320,2,1,1],
+  ['c1','血氧仪（指夹式）',50,1,1,1],
+  ['c1','高原反应应对卡（症状对照）',20,1,0,1],
+  ['c2','硬壳冲锋衣',520,1,1,1],
+  ['c2','轻量羽绒服',380,1,1,1],
+  ['c2','抓绒衣',320,1,0,1],
+  ['c2','排汗保暖内衣',240,1,1,1],
+  ['c2','羊毛帽',70,1,1,1],
+  ['c2','防风手套',90,1,1,1],
+  ['c2','厚羊毛袜',80,2,1,1],
+  ['c2','雪套',180,1,0,0],
+  ['c2','应急保温毯',60,1,0,0],
+  ['c3','保温杯 500ml',320,1,0,1],
+  ['c3','水袋 2L',180,1,0,1],
+  ['c3','电解质冲剂',15,8,1,1],
+  ['c3','葡萄糖口服液',25,4,1,1],
+  ['c3','高热量路餐（坚果 / 能量棒）',60,6,0,1],
+  ['c3','压缩饼干',100,2,0,0],
+  ['c4','头灯 + 备用电池',120,1,1,1],
+  ['c4','充电宝 10000mAh',220,1,0,1],
+  ['c4','手机离线地图 + 轨迹',200,1,0,1],
+  ['c4','求生哨',15,1,0,1],
+  ['c4','对讲机',220,1,0,0],
+  ['c5','防晒霜 SPF50+',80,1,1,1],
+  ['c5','偏光墨镜（UV400）',30,1,1,1],
+  ['c5','润唇膏',10,1,0,1],
+  ['c5','登山杖（一对）',480,1,0,1],
+  ['c5','睡袋（舒适温标 -5℃）',1100,1,1,1],
+  ['c5','轻量帐篷（含地垫与地钉）',1800,1,1,1],
+  ['c5','雨衣',200,1,0,1],
+  ['c5','垃圾袋',10,3,0,1],
+  ['c5','急救包',300,1,0,1]
+];
+
+/* 模板药品：[名称, 用法备注, 示例中是否已装包] */
+var MED_TEMPLATE = [
+  ['红景天胶囊（提前 7 天）','出发前一周开始，按说明书服用',1],
+  ['乙酰唑胺（处方药）','须医生处方，确认过敏史后再用',0],
+  ['布洛芬','缓解高原头痛，饭后服用',1],
+  ['蒙脱石散','止泻，按说明冲服',1],
+  ['口服补液盐','腹泻或大量出汗后补充',1],
+  ['复方感冒药','受凉鼻塞时备用',1],
+  ['创可贴 + 无菌纱布','小伤口处理',1],
+  ['碘伏棉签','伤口消毒',1],
+  ['弹力绷带','扭伤加压固定',1],
+  ['地塞米松（处方药）','仅重度高原反应应急，遵医嘱',0],
+  ['晕车药','盘山路前半小时服用',1],
+  ['个人常用药','按自身情况准备，带够天数',0]
+];
+
+function buildGear(demo){
+  var arr = [];
+  for(var i = 0; i < TEMPLATE.length; i++){
+    var t = TEMPLATE[i];
+    arr.push({id:'i' + (i + 1), cat:t[0], name:t[1], w:t[2], qty:t[3], must:!!t[4], packed: demo ? !!t[5] : false, custom:false});
+  }
+  return arr;
+}
+function buildMeds(demo){
+  var arr = [];
+  for(var i = 0; i < MED_TEMPLATE.length; i++){
+    var t = MED_TEMPLATE[i];
+    arr.push({id:'m' + (i + 1), name:t[0], note:t[1], packed: demo ? !!t[2] : false, custom:false});
+  }
+  return arr;
+}
+
+function defaults(){
+  return {
+    trip:{route:'', days:3, maxAlt:3500, budget:12},
+    gear: buildGear(false),
+    meds: buildMeds(false),
+    contacts:[],
+    gseq:100, mseq:100, cseq:100
+  };
+}
+var state = defaults();
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    var o = JSON.parse(raw);
+    if(o && typeof o === 'object'){
+      var d = defaults();
+      if(o.trip && typeof o.trip === 'object'){
+        d.trip.route = typeof o.trip.route === 'string' ? o.trip.route : '';
+        d.trip.days = num(o.trip.days) || 3;
+        d.trip.maxAlt = num(o.trip.maxAlt);
+        d.trip.budget = num(o.trip.budget);
+      }
+      if(Array.isArray(o.gear)) d.gear = o.gear;
+      if(Array.isArray(o.meds)) d.meds = o.meds;
+      if(Array.isArray(o.contacts)) d.contacts = o.contacts;
+      if(o.gseq !== undefined) d.gseq = o.gseq;
+      if(o.mseq !== undefined) d.mseq = o.mseq;
+      if(o.cseq !== undefined) d.cseq = o.cseq;
+      state = d;
+    }
+  }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------- 工具 ---------- */
+function num(v){
+  var n = parseFloat(v);
+  return isNaN(n) ? 0 : n;
+}
+function esc(s){
+  return String(s === undefined || s === null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function rfix(n, d){
+  if(!isFinite(n)) n = 0;
+  var m = Math.pow(10, d);
+  var v = Math.round(n * m + (n >= 0 ? 1e-7 : -1e-7)) / m;
+  return v;
+}
+function pct1(n){ return rfix(n, 1).toFixed(1) + '%'; }
+function kg2(g){ return rfix(g / 1000, 2).toFixed(2) + ' kg'; }
+function kg1(g){ return rfix(g / 1000, 1).toFixed(1); }
+function gfmt(g){
+  if(g >= 1000) return (g / 1000).toFixed(2) + ' kg';
+  return Math.round(g) + ' g';
+}
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = 'toast'; }, 2400);
+}
+function findGear(id){
+  for(var i = 0; i < state.gear.length; i++){ if(state.gear[i].id === id) return state.gear[i]; }
+  return null;
+}
+function findMed(id){
+  for(var i = 0; i < state.meds.length; i++){ if(state.meds[i].id === id) return state.meds[i]; }
+  return null;
+}
+
+/* ---------- 计算 ---------- */
+function compute(){
+  var s = state, i;
+  var totalGear = s.gear.length, packedGear = 0, totalW = 0, packedW = 0;
+  var catW = {}, catCnt = {}, catPacked = {};
+  for(i = 0; i < CATS.length; i++){ catW[CATS[i].id] = 0; catCnt[CATS[i].id] = 0; catPacked[CATS[i].id] = 0; }
+  for(i = 0; i < s.gear.length; i++){
+    var it = s.gear[i];
+    var w = Math.max(0, num(it.w)) * Math.max(1, Math.round(num(it.qty) || 1));
+    totalW += w;
+    if(it.packed) packedGear++;
+    if(catW[it.cat] === undefined){ catW[it.cat] = 0; catCnt[it.cat] = 0; catPacked[it.cat] = 0; }
+    catW[it.cat] += w;
+    catCnt[it.cat]++;
+    if(it.packed) catPacked[it.cat]++;
+    if(it.packed) packedW += w;
+  }
+  var medsTotal = s.meds.length, medsPacked = 0;
+  for(i = 0; i < s.meds.length; i++){ if(s.meds[i].packed) medsPacked++; }
+  var budgetG = Math.max(0, num(s.trip.budget)) * 1000;
+  var ratio = budgetG > 0 ? totalW / budgetG * 100 : 0;
+  var remain = budgetG - totalW;
+  var wStatus;
+  if(budgetG <= 0){ wStatus = {cls:'mid', text:'未设预算'}; }
+  else if(ratio > 100){ wStatus = {cls:'bad', text:'超重 ' + kg2(-remain)}; }
+  else if(ratio >= 85){ wStatus = {cls:'mid', text:'接近上限'}; }
+  else { wStatus = {cls:'ok', text:'预算充足'}; }
+  var wColor = wStatus.cls === 'bad' ? '#dc2626' : (wStatus.cls === 'mid' ? '#d97706' : '#2f8f6b');
+  var phoneCnt = 0;
+  for(i = 0; i < s.contacts.length; i++){ if(String(s.contacts[i].phone || '').replace(/\D/g, '').length >= 7) phoneCnt++; }
+  return {
+    totalGear: totalGear, packedGear: packedGear, packPct: totalGear ? packedGear / totalGear * 100 : 0,
+    totalW: totalW, packedW: packedW, unpackedW: totalW - packedW,
+    budgetG: budgetG, ratio: ratio, remain: remain, wStatus: wStatus, wColor: wColor,
+    catW: catW, catCnt: catCnt, catPacked: catPacked, packedPct: totalW > 0 ? packedW / totalW * 100 : 0,
+    medsTotal: medsTotal, medsPacked: medsPacked, medPct: medsTotal ? medsPacked / medsTotal * 100 : 0,
+    conCnt: s.contacts.length, phoneCnt: phoneCnt
+  };
+}
+
+/* ---------- 行程输入 ---------- */
+function onTrip(key, val){
+  if(key === 'route'){ state.trip.route = val; }
+  else if(key === 'days'){ state.trip.days = Math.max(1, Math.min(60, Math.round(num(val) || 1))); }
+  else if(key === 'maxAlt'){ state.trip.maxAlt = Math.max(0, Math.min(9000, Math.round(num(val)))); }
+  else if(key === 'budget'){ state.trip.budget = Math.max(0, num(val)); }
+  render();
+}
+function syncTripInputs(){
+  document.getElementById('tRoute').value = state.trip.route;
+  document.getElementById('tDays').value = state.trip.days;
+  document.getElementById('tAlt').value = state.trip.maxAlt;
+  document.getElementById('tBudget').value = state.trip.budget;
+}
+
+/* ---------- 装备操作 ---------- */
+function toggleGear(id){
+  var g = findGear(id);
+  if(!g) return;
+  g.packed = !g.packed;
+  render();
+}
+function setWeight(id, val){
+  var g = findGear(id);
+  if(!g) return;
+  g.w = Math.max(0, Math.min(5000, Math.round(num(val))));
+  render();
+}
+function packAll(){
+  for(var i = 0; i < state.gear.length; i++){ state.gear[i].packed = true; }
+  render();
+  toast('已把全部 ' + state.gear.length + ' 项装备标记为已装包');
+}
+function unpackAll(){
+  for(var i = 0; i < state.gear.length; i++){ state.gear[i].packed = false; }
+  render();
+  toast('已全部卸下，开始重新装包吧');
+}
+function addGear(){
+  var name = document.getElementById('gName').value.trim();
+  var cat = document.getElementById('gCat').value;
+  var w = Math.round(num(document.getElementById('gWeight').value));
+  var qty = Math.round(num(document.getElementById('gQty').value));
+  if(!name){ toast('请先填写装备名称'); return; }
+  if(w <= 0){ toast('单件重量要大于 0 克'); return; }
+  if(w > 5000){ toast('单件重量超过 5000 克，请确认单位是克（g）'); return; }
+  if(!(qty >= 1)){ toast('数量至少为 1'); return; }
+  var validCat = false;
+  for(var i = 0; i < CATS.length; i++){ if(CATS[i].id === cat) validCat = true; }
+  if(!validCat) cat = 'c5';
+  var it = {id:'x' + state.gseq, cat:cat, name:name, w:w, qty:Math.min(99, qty), must:false, packed:false, custom:true};
+  state.gseq = state.gseq + 1;
+  state.gear.push(it);
+  document.getElementById('gName').value = '';
+  render();
+  toast('已添加装备「' + name + '」' + w + ' g × ' + it.qty + '（未装包）');
+}
+function delGear(id){
+  var g = findGear(id);
+  if(!g || !g.custom) return;
+  var next = [];
+  for(var i = 0; i < state.gear.length; i++){ if(state.gear[i].id !== id) next.push(state.gear[i]); }
+  state.gear = next;
+  render();
+  toast('已删除自定义装备「' + g.name + '」');
+}
+
+/* ---------- 药品操作 ---------- */
+function toggleMed(id){
+  var m = findMed(id);
+  if(!m) return;
+  m.packed = !m.packed;
+  render();
+}
+function addMed(){
+  var name = document.getElementById('mName').value.trim();
+  var note = document.getElementById('mNote').value.trim();
+  if(!name){ toast('请先填写药品或急救品名称'); return; }
+  var m = {id:'y' + state.mseq, name:name, note:note, packed:false, custom:true};
+  state.mseq = state.mseq + 1;
+  state.meds.push(m);
+  document.getElementById('mName').value = '';
+  document.getElementById('mNote').value = '';
+  render();
+  toast('已添加药品「' + name + '」（未装包）');
+}
+function delMed(id){
+  var m = findMed(id);
+  if(!m || !m.custom) return;
+  var next = [];
+  for(var i = 0; i < state.meds.length; i++){ if(state.meds[i].id !== id) next.push(state.meds[i]); }
+  state.meds = next;
+  render();
+  toast('已删除药品「' + m.name + '」');
+}
+
+/* ---------- 联络人操作 ---------- */
+function addContact(){
+  var name = document.getElementById('cName').value.trim();
+  var rel = document.getElementById('cRel').value.trim();
+  var phone = document.getElementById('cPhone').value.trim();
+  var note = document.getElementById('cNote').value.trim();
+  if(!name){ toast('请先填写联络人姓名'); return; }
+  var digits = phone.replace(/\D/g, '');
+  if(digits.length < 7){ toast('请填写有效的电话号码（至少 7 位数字）'); return; }
+  var c = {id:'c' + state.cseq, name:name, rel:rel || '联系人', phone:phone, note:note};
+  state.cseq = state.cseq + 1;
+  state.contacts.push(c);
+  document.getElementById('cName').value = '';
+  document.getElementById('cRel').value = '';
+  document.getElementById('cPhone').value = '';
+  document.getElementById('cNote').value = '';
+  render();
+  toast('已添加紧急联络人「' + name + '」');
+}
+function delContact(id){
+  var target = null;
+  var next = [];
+  for(var i = 0; i < state.contacts.length; i++){
+    if(state.contacts[i].id === id) target = state.contacts[i];
+    else next.push(state.contacts[i]);
+  }
+  state.contacts = next;
+  render();
+  if(target) toast('已删除联络人「' + target.name + '」');
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  var s = state;
+  var c = compute();
+
+  /* KPI */
+  document.getElementById('kPack').textContent = pct1(c.packPct);
+  document.getElementById('kPackSub').textContent = '已装包 ' + c.packedGear + ' / ' + c.totalGear + ' 项';
+  document.getElementById('kPackBar').style.width = c.packPct.toFixed(1) + '%';
+  document.getElementById('kWeight').innerHTML = kg1(c.totalW) + ' <small>/ ' + num(s.trip.budget).toFixed(1) + ' kg</small>';
+  var remTxt = c.budgetG > 0 ? (c.remain >= 0 ? '余量 ' + kg2(c.remain) : '超重 ' + kg2(-c.remain)) : '未设预算';
+  document.getElementById('kWeightSub').textContent = remTxt + ' · 已装包 ' + kg2(c.packedW);
+  document.getElementById('kWeightBar').style.width = rfix(Math.min(100, c.ratio), 1).toFixed(1) + '%';
+  document.getElementById('kWeightBar').style.background = c.wColor;
+  document.getElementById('kMed').textContent = pct1(c.medPct);
+  document.getElementById('kMedSub').textContent = '已装包 ' + c.medsPacked + ' / ' + c.medsTotal + ' 项 · 处方药遵医嘱';
+  document.getElementById('kCon').textContent = c.conCnt + ' 位';
+  document.getElementById('kConSub').textContent = (c.conCnt >= 2 ? '电话已填 ' + c.phoneCnt + ' 个 · 已达标' : '建议至少填 2 位 · 电话 ' + c.phoneCnt + ' 个');
+
+  renderGear(c);
+  renderWeight(c);
+  renderMeds(c);
+  renderContacts(c);
+  save();
+}
+
+function renderGear(c){
+  var s = state;
+  document.getElementById('gearSummary').textContent = '共 ' + c.totalGear + ' 项 · 计划总重 ' + kg2(c.totalW) + ' · 已装包 ' + c.packedGear + ' 项';
+  var html = '';
+  for(var g = 0; g < CATS.length; g++){
+    var cat = CATS[g];
+    var its = [];
+    for(var i = 0; i < s.gear.length; i++){ if(s.gear[i].cat === cat.id) its.push(s.gear[i]); }
+    html += '<div class="grp"><div class="grp-h"><span class="gdot" style="background:' + cat.color + '"></span>' + cat.name
+      + ' <em>已装包 ' + (c.catPacked[cat.id] || 0) + ' / ' + its.length + ' 项</em>'
+      + '<span class="gw" style="color:' + cat.color + '">' + kg2(c.catW[cat.id] || 0) + '</span></div>';
+    if(!its.length){
+      html += '<div class="muted" style="padding:6px 10px;">这一类别还没有装备，可在下方「添加自定义装备」里补充。</div>';
+    }
+    for(var j = 0; j < its.length; j++){
+      var it = its[j];
+      var sub = Math.max(0, num(it.w)) * Math.max(1, Math.round(num(it.qty) || 1));
+      html += '<div class="gi' + (it.packed ? ' on' : '') + '">'
+        + '<input type="checkbox"' + (it.packed ? ' checked' : '') + ' onchange="toggleGear(\'' + it.id + '\')">'
+        + '<span class="gn" onclick="toggleGear(\'' + it.id + '\')">' + esc(it.name) + '</span>'
+        + (it.must ? '<span class="must">必需</span>' : '')
+        + (it.custom ? '<span class="cust">自定义</span><button class="xdel" title="删除" onclick="delGear(\'' + it.id + '\')">×</button>' : '')
+        + '<span class="gw"><input type="number" min="0" max="5000" step="5" value="' + Math.round(num(it.w)) + '" onchange="setWeight(\'' + it.id + '\', this.value)"> g'
+        + (it.qty > 1 ? ' × ' + it.qty : '') + ' ＝ <b>' + gfmt(sub) + '</b></span>'
+        + '</div>';
+    }
+    html += '</div>';
+  }
+  document.getElementById('gearList').innerHTML = html;
+}
+
+function renderWeight(c){
+  var s = state;
+  document.getElementById('wTotal').textContent = kg2(c.totalW);
+  document.getElementById('wBudget').textContent = num(s.trip.budget).toFixed(1) + ' kg';
+  var pill = document.getElementById('wPill');
+  pill.textContent = c.wStatus.text;
+  pill.className = 'pill ' + c.wStatus.cls;
+  var bar = document.getElementById('wBar');
+  bar.style.width = rfix(Math.min(100, c.ratio), 1).toFixed(1) + '%';
+  bar.style.background = c.wColor;
+  var sub;
+  if(c.budgetG <= 0){
+    sub = '还没有设重量预算，当前计划总重 ' + kg2(c.totalW) + ' · 已装包 ' + kg2(c.packedW);
+  }else{
+    sub = '预算使用率 ' + pct1(c.ratio) + ' · ' + (c.remain >= 0 ? '余量 ' + kg2(c.remain) : '已超重 ' + kg2(-c.remain)) + ' · 已装包 ' + kg2(c.packedW) + ' · 未装包 ' + kg2(c.unpackedW);
+  }
+  document.getElementById('wSub').textContent = sub;
+
+  var maxW = 1;
+  for(var g = 0; g < CATS.length; g++){ if((c.catW[CATS[g].id] || 0) > maxW) maxW = c.catW[CATS[g].id]; }
+  var ch = '';
+  for(var k = 0; k < CATS.length; k++){
+    var cat = CATS[k];
+    var w = c.catW[cat.id] || 0;
+    var share = c.totalW > 0 ? w / c.totalW * 100 : 0;
+    ch += '<div class="wcat-row"><span class="wn" style="color:' + cat.color + '">' + cat.name + '</span>'
+      + '<div class="pbar"><i style="width:' + (w / maxW * 100).toFixed(1) + '%;background:' + cat.color + '"></i></div>'
+      + '<span class="wv">' + kg2(w) + ' · ' + Math.round(share) + '%</span></div>';
+  }
+  document.getElementById('wCat').innerHTML = ch;
+
+  /* 最重 3 件 */
+  var sorted = s.gear.slice().sort(function(a, b){
+    return (num(b.w) * Math.max(1, Math.round(num(b.qty) || 1))) - (num(a.w) * Math.max(1, Math.round(num(a.qty) || 1)));
+  });
+  var top = [];
+  for(var t = 0; t < Math.min(3, sorted.length); t++){
+    var it = sorted[t];
+    var tt = num(it.w) * Math.max(1, Math.round(num(it.qty) || 1));
+    if(tt <= 0) continue;
+    top.push(esc(it.name) + ' <b>' + kg2(tt) + '</b>');
+  }
+  document.getElementById('wHeavy').innerHTML = top.length ? ('最重的 ' + top.length + ' 件：' + top.join(' · ') + '<br>小提示：要减重优先换掉最重的睡觉装备，氧气罐和水按沿途补给点分配。') : '';
+}
+
+function renderMeds(c){
+  var s = state;
+  document.getElementById('medNote').textContent = '已装包 ' + c.medsPacked + ' / ' + c.medsTotal + ' 项 · 处方药请提前咨询医生并遵医嘱，出发前检查有效期。';
+  var html = '';
+  if(!s.meds.length){ html = '<div class="empty">还没有药品清单，点下方「添加药品」补充。</div>'; }
+  for(var i = 0; i < s.meds.length; i++){
+    var m = s.meds[i];
+    html += '<div class="med' + (m.packed ? ' on' : '') + '">'
+      + '<input type="checkbox"' + (m.packed ? ' checked' : '') + ' onchange="toggleMed(\'' + m.id + '\')">'
+      + '<span class="mn" onclick="toggleMed(\'' + m.id + '\')">' + esc(m.name) + '</span>'
+      + (m.note ? '<span class="mnote">' + esc(m.note) + '</span>' : '')
+      + (m.custom ? '<button class="xdel" title="删除" onclick="delMed(\'' + m.id + '\')">×</button>' : '')
+      + '</div>';
+  }
+  document.getElementById('medList').innerHTML = html;
+}
+
+function renderContacts(c){
+  var s = state;
+  document.getElementById('conNote').textContent = '已登记 ' + c.conCnt + ' 位联络人' + (c.conCnt >= 2 ? '（已满足至少 2 位）' : '（建议至少 2 位：1 位家属 + 1 位同行队友）') + '。';
+  var html = '';
+  if(!s.contacts.length){ html = '<div class="empty">还没有紧急联络人。把家属和同行队友的电话填进来，出发前发一份行程给他们。</div>'; }
+  for(var i = 0; i < s.contacts.length; i++){
+    var p = s.contacts[i];
+    html += '<div class="ct"><div class="ch"><b>' + esc(p.name) + '</b><span class="rel">' + esc(p.rel || '联系人') + '</span><span class="ph">' + esc(p.phone) + '</span><button class="del" onclick="delContact(\'' + p.id + '\')">删除</button></div>'
+      + (p.note ? '<div class="cn">' + esc(p.note) + '</div>' : '') + '</div>';
+  }
+  document.getElementById('conList').innerHTML = html;
+}
+
+/* ---------- 示例 / 重置 ---------- */
+function demoState(){
+  var d = defaults();
+  d.trip = {route:'四姑娘山长坪沟穿越', days:5, maxAlt:4200, budget:10};
+  d.gear = buildGear(true);
+  d.meds = buildMeds(true);
+  d.contacts = [
+    {id:'c100', name:'王敏', rel:'家属（妻子）', phone:'138-0000-1001', note:'第一联系人，每天知道我的行程和住宿点'},
+    {id:'c101', name:'林建国', rel:'家属（父亲）', phone:'139-0000-2002', note:'备用联系人，紧急情况先联系王敏再联系他'},
+    {id:'c102', name:'周航', rel:'同行队长', phone:'137-0000-3003', note:'同队，带卫星电话，熟悉路线撤退点'}
+  ];
+  d.gseq = 100; d.mseq = 100; d.cseq = 103;
+  return d;
+}
+function fillDemo(){
+  state = demoState();
+  var ids = ['gName','gWeight','gQty','mName','mNote','cName','cRel','cPhone','cNote'];
+  for(var i = 0; i < ids.length; i++){ document.getElementById(ids[i]).value = ''; }
+  document.getElementById('gWeight').value = '100';
+  document.getElementById('gQty').value = '1';
+  syncTripInputs();
+  render();
+  toast('已填充示例：5 天 4200 米路线，32 项装备已装包 28 项、总重 8.82 kg（预算 10 kg 接近上限）、药品 9 / 12、3 位联络人。');
+}
+function resetAll(){
+  state = defaults();
+  var ids = ['gName','gWeight','gQty','mName','mNote','cName','cRel','cPhone','cNote'];
+  for(var i = 0; i < ids.length; i++){ document.getElementById(ids[i]).value = ''; }
+  document.getElementById('gWeight').value = '100';
+  document.getElementById('gQty').value = '1';
+  syncTripInputs();
+  render();
+  toast('已恢复默认：保留 32 项模板装备和 12 项模板药品（均未装包），可从头开始核对');
+}
+
+/* ---------- 启动 ---------- */
+load();
+syncTripInputs();
+render();
+</script>
+</body>
+</html>
