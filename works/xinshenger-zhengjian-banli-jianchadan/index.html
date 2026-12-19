@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新生儿证件办理检查单 · 豆包工作</title>
+<style>
+:root{
+  --main:#DB2777; --deep:#831843; --bg:#FDF2F8; --card:#FFFFFF; --soft:#FCE7F3;
+  --line:#FBCFE8; --muted:#9D5B7E; --ok:#15803D; --okbg:#DCFCE7; --warn:#9D174D; --warnbg:#FCE7F3; --bad:#B91C1C; --badbg:#FEE2E2;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--deep);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.6;font-size:15px}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:linear-gradient(135deg,#9D174D 0%,#DB2777 55%,#F472B6 100%);color:#fff;border-radius:22px;padding:22px 22px 20px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;box-shadow:0 10px 26px rgba(157,23,77,.24)}
+.ring{width:136px;height:136px;flex:0 0 136px;position:relative}
+.ring svg{width:136px;height:136px;display:block}
+.ring .bgc{fill:none;stroke:rgba(255,255,255,.24);stroke-width:12}
+.ring .fgc{fill:none;stroke:#FDE68A;stroke-width:12;stroke-linecap:round;stroke-dasharray:263.89;stroke-dashoffset:263.89}
+.ring .in{position:absolute;left:0;top:0;width:136px;height:136px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct{font-size:29px;font-weight:800;line-height:1.1}
+.ring .lb{font-size:11px;opacity:.9;margin-top:3px}
+.hero-main{flex:1 1 260px;min-width:220px}
+.hero-main h1{margin:0 0 6px;font-size:24px;line-height:1.3;letter-spacing:.5px}
+.hero-sub{font-size:13.5px;opacity:.95}
+.hero-tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:2px 10px;border-radius:999px;font-size:12px;margin-bottom:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 4px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center}
+.kpi b{display:block;font-size:20px;color:var(--main);line-height:1.25;white-space:nowrap}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;margin:14px 0 4px;font-size:14px;border:1px solid transparent}
+.alert.warn{background:var(--warnbg);border-color:#F9A8D4;color:#831843}
+.alert.ok{background:var(--okbg);border-color:#BBF7D0;color:#14532D}
+.alert.bad{background:var(--badbg);border-color:#FECACA;color:#7F1D1D}
+.alert .ic{font-size:18px;line-height:1.3}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;margin-top:18px;box-shadow:0 4px 14px rgba(157,23,77,.05)}
+.sec-h{display:flex;align-items:center;gap:9px;margin:0 0 4px}
+.sec-h .n{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--main);color:#fff;font-weight:700;font-size:14px;align-items:center;justify-content:center;flex:0 0 26px}
+.sec-h h2{margin:0;font-size:18px}
+.sec-d{font-size:13px;color:var(--muted);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:12.5px;color:#9D174D;font-weight:600}
+.fld input,.fld select{border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14.5px;background:#FFFAFC;color:var(--deep);outline:none;font-family:inherit;width:100%}
+.fld input:focus{border-color:var(--main);background:#fff}
+.fld .hint{font-size:11.5px;color:var(--muted)}
+.cd{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.cdbox{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#FFFAFC}
+.cdbox .cn{font-size:13px;font-weight:700;color:var(--deep)}
+.cdbox .cv{font-size:20px;font-weight:800;color:var(--main);line-height:1.35}
+.cdbox .cdt{font-size:11.5px;color:var(--muted)}
+.cdbox.soon{background:#FEF3C7;border-color:#FCD34D}
+.cdbox.soon .cv{color:#B45309}
+.cdbox.over{background:var(--badbg);border-color:#FCA5A5}
+.cdbox.over .cv{color:var(--bad)}
+.cdbox.done{background:var(--okbg);border-color:#A7F3D0}
+.cdbox.done .cv{color:var(--ok);font-size:15px}
+.grp{border:1.5px solid var(--line);border-radius:16px;padding:11px 12px 6px;margin-bottom:12px;background:#FFFAFC}
+.grp-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.grp-h .gi{font-size:19px}
+.grp-h .gn{font-weight:800;font-size:15.5px;flex:1}
+.grp-h .gc{font-size:12px;font-weight:700;color:var(--main);background:var(--soft);border-radius:999px;padding:1px 10px}
+.grp.full .gc{background:var(--okbg);color:var(--ok)}
+.item{border:1.5px solid var(--line);border-radius:13px;padding:10px 11px;margin-bottom:8px;background:#fff}
+.item.on{background:var(--okbg);border-color:#A7F3D0}
+.item .it-h{display:flex;gap:9px;align-items:flex-start}
+.item .box{flex:0 0 22px;width:22px;height:22px;border-radius:7px;border:2px solid #F0A6C8;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;font-weight:900;cursor:pointer;background:#fff}
+.item.on .box{background:var(--ok);border-color:var(--ok)}
+.item .it-t{flex:1;min-width:0}
+.item .ttl{font-weight:700;font-size:15px;cursor:pointer}
+.item.on .ttl{color:#166534}
+.item .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tg{font-size:11px;border-radius:999px;padding:1px 8px;font-weight:700;background:var(--soft);color:#9D174D;white-space:nowrap}
+.tg.w{background:#FEF3C7;color:#92400E}
+.tg.o{background:#E0F2FE;color:#075985}
+.tg.d{background:#EDE9FE;color:#5B21B6}
+.item .det{margin-top:8px;font-size:13px;color:#5B3A4C}
+.item .det div{padding:2px 0;display:flex;gap:6px}
+.item .det .k{flex:0 0 62px;color:var(--muted);font-weight:700}
+.item .drow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.item .drow label{font-size:12px;color:var(--muted);font-weight:700}
+.item .drow input[type=date]{border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12.5px;font-family:inherit;color:var(--deep);background:#FFFAFC}
+.item .tip{margin-top:6px;font-size:12.5px;color:#9D174D;background:#FFF3F8;border-radius:8px;padding:5px 8px}
+.item.on .tip{color:#166534;background:#F0FDF4}
+.sumline{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.pill{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;color:var(--deep)}
+.pill.g{background:var(--okbg);border-color:#BBF7D0;color:var(--ok)}
+.pill.w{background:#FEF3C7;border-color:#FDE68A;color:#92400E}
+.nextbox{border:1.5px solid #F9A8D4;background:#FFF3F8;border-radius:14px;padding:11px 13px;font-size:13.5px;margin-top:10px}
+.nextbox b{color:var(--main)}
+.note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:none;border-radius:11px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.p{background:var(--main);color:#fff}
+.btn.p:hover{background:#9D174D}
+.btn.o{background:#fff;color:var(--main);border:1.5px solid var(--main)}
+.btn.g{background:var(--soft);color:var(--deep);border:1.5px solid var(--line)}
+pre.report{background:#3B0A22;color:#FDE7F1;border-radius:14px;padding:14px;font-size:12.8px;line-height:1.7;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow:auto;font-family:"PingFang SC","Menlo",monospace;margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#3B0A22;color:#FDE7F1;padding:10px 18px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;z-index:99;max-width:88vw;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.9}
+footer b{color:var(--main)}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.hero{padding:16px}.hero-main h1{font-size:20px}.ring,.ring svg{width:110px;height:110px;flex-basis:110px}.ring .in{width:110px;height:110px}.ring .pct{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <div class="ring">
+    <svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"></circle><circle class="fgc" id="heroRing" cx="50" cy="50" r="42" transform="rotate(-90 50 50)"></circle></svg>
+    <div class="in"><div class="pct" id="heroPct">0%</div><div class="lb">办理进度</div></div>
+  </div>
+  <div class="hero-main">
+    <span class="hero-tag">🍼 豆包工作 · 新手爸妈不跑冤枉路</span>
+    <h1>新生儿证件办理检查单</h1>
+    <div class="hero-sub" id="heroSub">已办 0 / 16 项 · 填上宝宝出生日期，自动算医保 90 天黄金期</div>
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><b id="kDone">0/16</b><span>已办事项</span><small id="kDoneS">待办 16 项</small></div>
+  <div class="kpi"><b id="kEvt">—</b><span>医保参保 90 天窗口</span><small id="kEvtS">先填出生日期</small></div>
+  <div class="kpi"><b id="kDay">—</b><span>宝宝已出生</span><small id="kDayS">—</small></div>
+  <div class="kpi"><b id="kDue">—</b><span>最近到期节点</span><small id="kDueS">—</small></div>
+</div>
+
+<div class="alert ok" id="alertBox"><span class="ic" id="alertIc">💡</span><span id="alertText">先填宝宝出生日期，帮你算医保参保 90 天黄金期、满月体检等节点还剩几天。</span></div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">1</span><h2>宝宝信息</h2></div>
+  <p class="sec-d">只存在你自己的浏览器里。出生日期用来算倒计时，名字只用于生成清单。</p>
+  <div class="grid">
+    <div class="fld"><label for="fName">宝宝小名（可选）</label><input type="text" id="fName" placeholder="例如：念念" maxlength="12"></div>
+    <div class="fld"><label for="fBirth">出生日期</label><input type="date" id="fBirth"></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">2</span><h2>关键节点倒计时</h2></div>
+  <p class="sec-d">这几个时间点最容易错过：<b>出生后 90 天内办好新生儿医保参保</b>，从出生之日起的住院费用就能按规定追溯报销；满月体检、42 天复查也别忘。</p>
+  <div class="cd" id="cdWrap"></div>
+  <div class="note">时限为多数城市常见口径，各地略有差异；生育津贴、医保参保等以当地医保局、社保局公布为准（可拨 12345 或 12393 咨询）。</div>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">3</span><h2>16 项办理检查单</h2></div>
+  <p class="sec-d">按先后顺序排好了：<b>点标题或方框打勾</b>，办了哪项就在下面记下办理日期。有前置要求的事项，要按顺序来。</p>
+  <div class="sumline" id="sumLine"></div>
+  <div id="listWrap"></div>
+  <div class="nextbox" id="nextBox"></div>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="n">4</span><h2>一键生成办理清单（可复制 / 导出）</h2></div>
+  <p class="sec-d">把进度、倒计时和还差的事整理成一份纯文本，发给另一半或家人照着跑。</p>
+  <div class="btns">
+    <button class="btn p" id="btnCopy" type="button">📋 复制待办清单</button>
+    <button class="btn o" id="btnExport" type="button">⬇️ 导出清单 txt</button>
+    <button class="btn g" id="btnDemo" type="button">✨ 填充示例</button>
+    <button class="btn g" id="btnReset" type="button">↺ 清空重来</button>
+  </div>
+  <pre class="report" id="reportPre"></pre>
+</div>
+
+<footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>数据只保存在你自己的浏览器本地（localStorage），关掉页面再打开还在 · 各地政策不同，以当地官方公布为准</footer>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "w195_xinshenger_zhengjian_jianchadan_v1";
+  function pad(n){ return (n<10?"0":"")+n; }
+  function todayDate(){ var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function todayStr(){ var d = todayDate(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function parseDate(str){
+    if(!str) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+    if(!m) return null;
+    var d = new Date(+m[1], +m[2]-1, +m[3]);
+    if(d.getFullYear()!==+m[1] || d.getMonth()!==+m[2]-1 || d.getDate()!==+m[3]) return null;
+    return d;
+  }
+  function fmtD(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function addDays(str, n){ var d = parseDate(str); if(!d) return ""; d.setDate(d.getDate()+n); return fmtD(d); }
+  function mmdd(str){ return str ? str.slice(5) : ""; }
+  function daysBetween(a, b){ var da = parseDate(a), db = parseDate(b); if(!da || !db) return null; return Math.round((db.getTime()-da.getTime())/86400000); }
+  function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+  var GROUPS = [
+    {key:"g1", icon:"🏥", name:"出生医院先办", items:[
+      {id:"c1", t:"出生医学证明（首签）", where:"出生医院产科 / 出生证明办理窗口", bring:"父母双方身份证原件、结婚证（部分医院需复印件），提前想好宝宝名字", when:"出院前或出生后 1 个月内", online:"一般需现场办理（部分地区支持线上申领邮寄）", tip:"这是后面上户口、办医保、领生育津贴的“母证”，信息核对无误再签字，丢了补办很麻烦。"},
+      {id:"c2", t:"出院结算与费用清单", where:"医院出院结算窗口", bring:"住院押金条、医保卡/身份证", when:"出院当天", online:"不能网办", tip:"收好三样：住院发票原件、费用总清单、出院记录（小结），后面报销生育医疗费都要用。"},
+      {id:"c3", t:"卡介苗 & 乙肝疫苗第 1 针", where:"出生医院产科 / 接种室", bring:"无需额外材料，带好接种记录单", when:"出生 24 小时内（卡介苗按医院安排）", online:"不能网办", tip:"拿到接种记录后收好，满月前去社区接种门诊换正式《预防接种证》并预约第二针。"}
+    ]},
+    {key:"g2", icon:"📒", name:"户口与身份", items:[
+      {id:"c4", t:"“出生一件事”联办", where:"当地政务 APP（如“一网通办”“粤省事”“浙里办”等）或政务服务中心", bring:"父母身份证、结婚证、出生医学证明", when:"出院后尽快，常见建议 1 个月内", online:"多数城市可全程网办，一次联办户口、医保、社保卡", tip:"先查当地有没有“出生一件事”专区：能一次提交、多证联办，比一个个窗口跑省很多事。"},
+      {id:"c5", t:"户口登记（上户口）", where:"父或母户籍所在地派出所 / 政务服务中心公安窗口", bring:"出生医学证明、父母户口簿、身份证、结婚证", when:"建议出生后 1 个月内", online:"部分地区支持线上预约/预审", tip:"上完户口宝宝就有了身份证号，这是办医保、社保卡的基础；民族、姓名等内容当场核对清楚。"},
+      {id:"c6", t:"宝宝身份证（可选）", opt:true, where:"户籍地派出所户籍窗口", bring:"户口簿、出生医学证明、监护人身份证", when:"上户口之后，按需办理", online:"一般需现场拍照办理", tip:"不是必须项：上户口后宝宝已有身份证号，日常用人口信息即可；要坐飞机、办证件时再申领也不迟。"}
+    ]},
+    {key:"g3", icon:"🩺", name:"医保与社保卡", items:[
+      {id:"c7", t:"城乡居民医保参保登记（新生儿）", where:"当地医保 APP / 政务服务网 / 社区（村）便民服务站 / 医保经办窗口", bring:"户口簿、出生医学证明、监护人身份证", when:"出生后 90 天内（黄金期）", online:"多数城市可线上办理", tip:"关键：出生后 90 天内参保，通常可从出生之日起享受医保待遇，出生时住院的费用也能追溯报销；超过时限各地政策不同，越早越好。"},
+      {id:"c8", t:"缴纳城乡居民医保费", where:"当地税务 / 医保缴费 APP、微信/支付宝城市服务", bring:"参保登记完成后按提示缴费即可", when:"参保登记后尽快（按参保年度标准）", online:"可以网上缴费", tip:"登记和缴费是两步：登记成功不等于参保成功，缴完费记得截图留存凭证。", pre:"c7"},
+      {id:"c9", t:"申领社会保障卡（含电子社保卡）", where:"人社 APP / 合作银行网点 / 政务服务中心", bring:"户口簿或出生医学证明、监护人身份证、宝宝白底证件照（部分地方免照）", when:"参保后尽快", online:"多数地区可线上申领、邮寄到家", tip:"拿到实体卡之前，可以在 APP 里先领电子社保卡；医保结算用得最多的是宝宝的医保电子凭证。", pre:"c7"},
+      {id:"c10", t:"医保电子凭证 · 亲情账户绑定", where:"国家医保服务平台 APP / 支付宝 / 微信医保码", bring:"宝宝参保信息、户口簿（按提示上传）", when:"宝宝参保后随时可绑", online:"全程线上", tip:"绑好后带宝宝去医院，用手机就能刷宝宝的医保码，不用每次都翻实体卡。", pre:"c7"}
+    ]},
+    {key:"g4", icon:"💰", name:"生育待遇与报销", items:[
+      {id:"c11", t:"生育医疗费报销（产检 + 分娩）", where:"医院医保窗口直接结算，或当地医保经办窗口 / 线上申报", bring:"住院发票原件、费用总清单、出院记录、生育登记信息、银行卡", when:"产后尽快，多数地区要求 6–12 个月内", online:"部分地区支持线上申报", tip:"能直接结算的尽量出院时直接结算；不能直接结算的，把发票、清单、出院记录、产检本按顺序整理好再交。"},
+      {id:"c12", t:"生育津贴申领", where:"由单位 HR 代办，或个人向参保地医保经办机构申请", bring:"出生医学证明、生育登记信息、出院记录、本人银行卡", when:"产假结束前后，按当地时限（常见 6–12 个月内）", online:"部分地区支持单位网厅或个人线上申报", tip:"先问清楚单位是否代办、需要你交哪些原件；津贴计发天数和基数各地不同，到账后核对明细。", pre:"c1"},
+      {id:"c13", t:"生育登记 & 单位产假手续归档", where:"当地政务 APP 生育登记专区 / 单位 HR", bring:"夫妻双方身份证、结婚证、户口簿", when:"孕期或产后尽快", online:"多数地区可在政务 APP 线上登记", tip:"生育登记信息是报销和津贴的常用材料；产假审批单、工资条也建议拍照归档。"}
+    ]},
+    {key:"g5", icon:"💉", name:"体检、筛查与接种", items:[
+      {id:"c14", t:"新生儿疾病筛查 & 听力筛查复查", where:"出生医院 / 通知指定的复查医院", bring:"筛查告知单、出院记录", when:"初筛在出生医院完成；未通过者按通知在 42 天内复查", online:"不能网办，按通知时间到院", tip:"出院时确认两项筛查都已经采样、结果怎么查、没通过去哪复查——早发现早干预，别因为怕麻烦就不去复查。"},
+      {id:"c15", t:"满月体检 & 42 天产后复查", where:"社区卫生服务中心儿保科 / 医院儿保科、妇产科", bring:"出生医学证明、预防接种证、出院记录、母子健康手册", when:"满月（约 28 天）体检；产后 42 天妈妈和宝宝一起复查", online:"一般需预约到院", tip:"满月体检看体重增长、黄疸、髋关节等；42 天复查同时看妈妈子宫恢复和伤口，建议一次约好。"},
+      {id:"c16", t:"预防接种证办理 & 满月疫苗预约", where:"居住地社区卫生服务中心接种门诊", bring:"出生医学证明、出生医院接种记录、户口簿或居住证明", when:"满月前办理，预约乙肝第 2 针（满 1 月龄）", online:"多数地区需在接种门诊登记，可线上预约时段", tip:"接种证是入托入学的必备材料，从第一针开始留好；打疫苗前一天给宝宝洗澡、带好接种证和备用衣物。"}
+    ]}
+  ];
+  var ITEMS = [];
+  GROUPS.forEach(function(g){ g.items.forEach(function(it){ it.grp = g.key; ITEMS.push(it); }); });
+  var ALL_IDS = ITEMS.map(function(it){ return it.id; });
+  function itemById(id){ for(var i=0;i<ITEMS.length;i++){ if(ITEMS[i].id === id) return ITEMS[i]; } return null; }
+
+  var NODES = [
+    {key:"n28", days:28, name:"满月体检", hint:"满月前后 3 天都可"},
+    {key:"n30", days:30, name:"户口登记 / 出生一件事", hint:"建议 1 个月内"},
+    {key:"n42", days:42, name:"42 天产后复查", hint:"妈妈和宝宝一起"},
+    {key:"n90", days:90, name:"新生儿医保参保", hint:"90 天黄金期，可追溯报销", check:"c7"},
+    {key:"n180", days:180, name:"生育津贴申领（参考）", hint:"以当地时限为准"}
+  ];
+
+  function defState(){
+    var checks = {}, dates = {};
+    ALL_IDS.forEach(function(id){ checks[id] = false; dates[id] = ""; });
+    return {v:1, name:"", birth:"", checks:checks, dates:dates};
+  }
+  function load(){
+    var s = defState();
+    try{
+      var raw = localStorage.getItem(LS_KEY); if(!raw) return s;
+      var o = JSON.parse(raw); if(!o || typeof o !== "object") return s;
+      s.name = String(o.name || "").slice(0, 12);
+      s.birth = (typeof o.birth === "string" && parseDate(o.birth)) ? o.birth : "";
+      if(o.checks) ALL_IDS.forEach(function(id){ s.checks[id] = !!o.checks[id]; });
+      if(o.dates) ALL_IDS.forEach(function(id){ s.dates[id] = (typeof o.dates[id] === "string" && parseDate(o.dates[id])) ? o.dates[id] : ""; });
+    }catch(e){ return s; }
+    return s;
+  }
+  var ST = load();
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById("toastBox");
+    el.textContent = msg; el.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+  function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){} }
+
+  function calc(){
+    var done = 0; ALL_IDS.forEach(function(id){ if(ST.checks[id]) done++; });
+    var pct = Math.round(done / ITEMS.length * 100);
+    var todo = ITEMS.length - done;
+    var nextItem = null, firstOpt = null; for(var i=0;i<ITEMS.length;i++){ if(!ST.checks[ITEMS[i].id]){ if(!ITEMS[i].opt){ nextItem = ITEMS[i]; break; } if(!firstOpt) firstOpt = ITEMS[i]; } } if(!nextItem) nextItem = firstOpt;
+    var nodes = [];
+    var t = todayStr();
+    NODES.forEach(function(n){
+      var date = ST.birth ? addDays(ST.birth, n.days) : "";
+      var left = ST.birth ? daysBetween(t, date) : null;
+      var doneFlag = n.check ? !!ST.checks[n.check] : false;
+      nodes.push({key:n.key, name:n.name, hint:n.hint, days:n.days, date:date, left:left, done:doneFlag});
+    });
+    var babyDays = ST.birth ? daysBetween(ST.birth, t) : null;
+    return {done:done, pct:pct, todo:todo, nextItem:nextItem, nodes:nodes, babyDays:babyDays};
+  }
+
+  function renderHero(){
+    var c = calc();
+    document.getElementById("heroPct").textContent = c.pct + "%";
+    document.getElementById("heroRing").setAttribute("stroke-dashoffset", (263.89 * (1 - c.pct/100)).toFixed(2));
+    var nm = ST.name ? (ST.name + " · ") : "";
+    document.getElementById("heroSub").textContent = nm + "已办 " + c.done + " / " + ITEMS.length + " 项 · " + (c.nextItem ? ("下一步：" + c.nextItem.t) : "全部办完，太棒了");
+    document.getElementById("kDone").textContent = c.done + "/" + ITEMS.length;
+    document.getElementById("kDoneS").textContent = "待办 " + c.todo + " 项";
+    var n90 = c.nodes[3];
+    if(!ST.birth){
+      document.getElementById("kEvt").textContent = "—";
+      document.getElementById("kEvtS").textContent = "先填出生日期";
+      document.getElementById("kDay").textContent = "—"; document.getElementById("kDayS").textContent = "—";
+      document.getElementById("kDue").textContent = "—"; document.getElementById("kDueS").textContent = "—";
+    }else{
+      if(n90.done){ document.getElementById("kEvt").textContent = "已参保"; document.getElementById("kEvtS").textContent = "截止 " + n90.date; }
+      else if(n90.left >= 0){ document.getElementById("kEvt").textContent = "还剩" + n90.left + "天"; document.getElementById("kEvtS").textContent = "截止 " + n90.date; }
+      else { document.getElementById("kEvt").textContent = "已过" + (-n90.left) + "天"; document.getElementById("kEvtS").textContent = "截止 " + n90.date + " · 尽快咨询当地医保局"; }
+      document.getElementById("kDay").textContent = c.babyDays + " 天";
+      document.getElementById("kDayS").textContent = "出生 " + ST.birth;
+      var soon = null;
+      c.nodes.forEach(function(n){ if(n.left !== null && n.left >= 0 && !n.done){ if(!soon || n.left < soon.left) soon = n; } });
+      if(soon){ document.getElementById("kDue").textContent = soon.left + " 天"; document.getElementById("kDueS").textContent = soon.name + " · " + mmdd(soon.date); }
+      else { document.getElementById("kDue").textContent = "无"; document.getElementById("kDueS").textContent = "近期节点都已完成"; }
+    }
+    renderAlert(c);
+  }
+
+  function renderAlert(c){
+    var box = document.getElementById("alertBox"), ic = document.getElementById("alertIc"), tx = document.getElementById("alertText");
+    box.className = "alert ok"; ic.textContent = "💡";
+    var n90 = c.nodes[3];
+    if(!ST.birth){
+      box.className = "alert warn"; ic.textContent = "⚠️";
+      tx.textContent = "先填宝宝出生日期，帮你算医保参保 90 天黄金期、满月体检等节点还剩几天。";
+      return;
+    }
+    if(c.pct === 100){
+      box.className = "alert ok"; ic.textContent = "🎉";
+      tx.textContent = "16 项全部办完 ✓ 出生医学证明、户口、医保、预防接种证收进一个文件袋，以后入托入学报销都要用。";
+      return;
+    }
+    if(n90.left < 0 && !n90.done){
+      box.className = "alert bad"; ic.textContent = "🛑";
+      tx.textContent = "注意：新生儿医保参保 90 天窗口已过 " + (-n90.left) + " 天（截止 " + n90.date + "）。各地补办政策不同，尽快打 12393 或去医保经办窗口问能否补办，别拖。";
+      return;
+    }
+    if(c.pct < 50){
+      box.className = "alert warn"; ic.textContent = "📌";
+      tx.textContent = "已办 " + c.done + " / 16 项，还差 " + c.todo + " 项；下一步先办「" + c.nextItem.t + "」（" + c.nextItem.when + "）。医保窗口" + (n90.done ? "已参保 ✓" : ("还剩 " + n90.left + " 天")) + "。";
+      return;
+    }
+    if(!n90.done && n90.left <= 14){
+      box.className = "alert warn"; ic.textContent = "⏰";
+      tx.textContent = "医保参保窗口只剩 " + n90.left + " 天（截止 " + n90.date + "）：先办「" + c.nextItem.t + "」，超过 90 天出生时的费用可能报不了。";
+      return;
+    }
+    tx.textContent = "已办 " + c.done + " / 16 项，进度不错；下一步：「" + c.nextItem.t + "」——" + c.nextItem.where + "。" + (n90.done ? "医保已参保 ✓" : ("医保窗口还剩 " + n90.left + " 天。"));
+  }
+
+  function renderCD(){
+    var c = calc();
+    var html = "";
+    c.nodes.forEach(function(n){
+      var cls = "cdbox", val = "—", sub = "填出生日期后自动计算";
+      if(ST.birth){
+        if(n.done){ cls += " done"; val = "已完成 ✓"; sub = "截止 " + n.date + "（出生 +" + n.days + " 天）"; }
+        else if(n.left < 0){ cls += " over"; val = "已过 " + (-n.left) + " 天"; sub = "截止 " + n.date + "（出生 +" + n.days + " 天）"; }
+        else{
+          if(n.left <= 14) cls += " soon";
+          val = (n.left === 0 ? "就是今天" : "还剩 " + n.left + " 天");
+          sub = "截止 " + n.date + "（出生 +" + n.days + " 天）";
+        }
+      }
+      html += '<div class="' + cls + '" data-cd="' + n.key + '"><div class="cn">' + esc(n.name) + '</div><div class="cv">' + val + '</div><div class="cdt">' + esc(n.hint) + (ST.birth ? " · " + sub : "") + '</div></div>';
+    });
+    document.getElementById("cdWrap").innerHTML = html;
+  }
+
+  function renderList(){
+    var c = calc();
+    var html = "";
+    GROUPS.forEach(function(g){
+      var dn = 0; g.items.forEach(function(it){ if(ST.checks[it.id]) dn++; });
+      html += '<div class="grp' + (dn === g.items.length ? " full" : "") + '" data-grp="' + g.key + '">'
+        + '<div class="grp-h"><span class="gi">' + g.icon + '</span><span class="gn">' + esc(g.name) + '</span><span class="gc">' + dn + ' / ' + g.items.length + '</span></div>';
+      g.items.forEach(function(it){
+        var on = !!ST.checks[it.id];
+        var pre = it.pre ? itemById(it.pre) : null;
+        var preOn = pre ? !!ST.checks[pre.id] : true;
+        html += '<div class="item' + (on ? " on" : "") + '" data-item="' + it.id + '">'
+          + '<div class="it-h"><span class="box" data-toggle="' + it.id + '" role="checkbox" aria-checked="' + on + '">' + (on ? "✓" : "") + '</span>'
+          + '<div class="it-t"><div class="ttl" data-toggle="' + it.id + '">' + esc(it.t) + '</div>'
+          + '<div class="tags"><span class="tg w">⏰ ' + esc(it.when) + '</span><span class="tg">' + esc(it.where) + '</span><span class="tg ' + (it.online.indexOf("不能") >= 0 || it.online.indexOf("一般需") >= 0 ? "d" : "o") + '">' + esc(it.online) + '</span></div></div></div>'
+          + '<div class="det"><div><span class="k">去哪办</span><span>' + esc(it.where) + '</span></div><div><span class="k">带什么</span><span>' + esc(it.bring) + '</span></div></div>'
+          + '<div class="tip">💡 ' + esc(it.tip) + '</div>'
+          + (pre && !preOn && on ? '<div class="tip">⚠️ 前置事项「' + esc(pre.t) + '」还没打勾，建议先补办。</div>' : '')
+          + (pre ? '<div class="tags" style="margin-top:6px"><span class="tg d">需先办：' + esc(pre.t) + (preOn ? " ✓" : "") + '</span></div>' : '')
+          + '<div class="drow"><label>办理日期</label><input type="date" data-date="' + it.id + '" value="' + esc(ST.dates[it.id] || "") + '"><span class="tg' + (on ? "" : " w") + '">' + (on ? "已办 ✓" : "未办") + '</span></div>'
+          + '</div>';
+      });
+      html += '</div>';
+    });
+    document.getElementById("listWrap").innerHTML = html;
+    document.getElementById("sumLine").innerHTML = '<span class="pill">共 16 项</span><span class="pill g">已办 ' + c.done + ' 项</span><span class="pill w">待办 ' + c.todo + ' 项</span><span class="pill">进度 ' + c.pct + '%</span>';
+    var nb = document.getElementById("nextBox");
+    if(!c.nextItem){
+      nb.innerHTML = "🎉 <b>16 项全部办完</b>：把出生医学证明、户口簿、医保参保凭证、社保卡、预防接种证统一收进一个文件袋，后面入托、入学、报销都用得上。";
+    }else{
+      nb.innerHTML = "👉 <b>下一步先办：" + esc(c.nextItem.t) + "</b><br>去哪办：" + esc(c.nextItem.where) + "｜建议时机：" + esc(c.nextItem.when) + "<br>要带：" + esc(c.nextItem.bring);
+    }
+  }
+
+  function buildReport(){
+    var c = calc();
+    var L = [];
+    L.push("🍼 新生儿证件办理检查单（豆包工作）");
+    L.push("生成日期：" + todayStr());
+    L.push("");
+    L.push("一、宝宝信息");
+    L.push("   小名：" + (ST.name || "（未填）") + " · 出生日期：" + (ST.birth || "（未填）") + (ST.birth ? "（已出生 " + c.babyDays + " 天）" : ""));
+    L.push("");
+    L.push("二、关键节点倒计时");
+    if(!ST.birth){
+      L.push("   （填上出生日期后自动计算）");
+    }else{
+      c.nodes.forEach(function(n){
+        var st = n.done ? "已完成 ✓" : (n.left < 0 ? "已过 " + (-n.left) + " 天" : "还剩 " + n.left + " 天");
+        L.push("   · " + n.name + "：" + st + "（截止 " + n.date + "，出生 +" + n.days + " 天）");
+      });
+    }
+    L.push("");
+    L.push("三、办理清单（已办 " + c.done + " / 16 项 · 进度 " + c.pct + "%）");
+    GROUPS.forEach(function(g){
+      var dn = 0; g.items.forEach(function(it){ if(ST.checks[it.id]) dn++; });
+      L.push("   【" + g.name + "】" + dn + " / " + g.items.length);
+      g.items.forEach(function(it){
+        if(ST.checks[it.id]){
+          L.push("     [✓] " + it.t + (ST.dates[it.id] ? "（办理日期：" + ST.dates[it.id] + "）" : ""));
+        }else{
+          L.push("     [ ] " + it.t + "｜" + it.when + "｜" + it.where);
+        }
+      });
+    });
+    L.push("");
+    L.push("四、下一步");
+    if(c.nextItem){
+      L.push("   先办：" + c.nextItem.t);
+      L.push("   去哪办：" + c.nextItem.where);
+      L.push("   要带：" + c.nextItem.bring);
+      L.push("   建议时机：" + c.nextItem.when);
+    }else{
+      L.push("   16 项全部办完 ✓");
+    }
+    L.push("");
+    L.push("五、温馨提示");
+    L.push("   · 身份证、结婚证、户口簿多复印几份，手机里存一份扫描件，窗口来回跑最费时间。");
+    L.push("   · 有「出生一件事」联办的城市优先用联办，能少跑好几个窗口。");
+    L.push("   · 新生儿医保参保越早越好：出生后 90 天内参保，通常可从出生之日起享受待遇。");
+    L.push("   · 各地时限与材料略有不同，拿不准打 12345 / 12393 问一句再出门。");
+    L.push("");
+    L.push("提醒：本清单为办事整理参考，具体材料与时限以当地官方最新公布为准。");
+    L.push("本清单由 豆包工作 生成 · 豆有绝活投稿作品");
+    return L.join("\n");
+  }
+  function renderReport(){ document.getElementById("reportPre").textContent = buildReport(); }
+  function syncInputs(){
+    document.getElementById("fName").value = ST.name || "";
+    document.getElementById("fBirth").value = ST.birth || "";
+  }
+  function renderAll(){ renderHero(); renderCD(); renderList(); renderReport(); syncInputs(); }
+
+  // 基础信息
+  document.getElementById("fName").addEventListener("input", function(){
+    ST.name = this.value.slice(0, 12); save(); renderHero(); renderReport();
+  });
+  document.getElementById("fBirth").addEventListener("change", function(){
+    if(this.value && !parseDate(this.value)){ this.value = ST.birth || ""; toast("日期格式不对，请重新选择"); return; }
+    ST.birth = this.value; save(); renderAll();
+    if(ST.birth) toast("已记录出生日期：" + ST.birth + "（已出生 " + calc().babyDays + " 天）");
+  });
+
+  // 清单点击
+  document.getElementById("listWrap").addEventListener("click", function(e){
+    var el = e.target;
+    while(el && el !== this && !(el.getAttribute && el.getAttribute("data-toggle"))) el = el.parentNode;
+    if(!el || el === this) return;
+    var id = el.getAttribute("data-toggle");
+    var it = itemById(id); if(!it) return;
+    if(!ST.checks[id]){
+      if(it.pre && !ST.checks[it.pre]){
+        var p = itemById(it.pre);
+        toast("先办「" + p.t + "」：「" + it.t + "」需要用到它");
+        return;
+      }
+      ST.checks[id] = true;
+    }else{
+      ST.checks[id] = false;
+    }
+    save(); renderHero(); renderCD(); renderList(); renderReport();
+    var c = calc();
+    if(ST.checks[id]) toast("已办 ✓ " + it.t + (c.pct === 100 ? " —— 16 项全部办完，太棒了！" : "（已办 " + c.done + " / 16 项）"));
+    else toast("已取消勾选：" + it.t);
+  });
+  document.getElementById("listWrap").addEventListener("change", function(e){
+    var el = e.target;
+    if(!el || el.getAttribute("data-date") === null && !el.getAttribute("data-date")) return;
+    var id = el.getAttribute("data-date"); if(!id) return;
+    var it = itemById(id); if(!it) return;
+    if(el.value && !parseDate(el.value)){ el.value = ST.dates[id] || ""; toast("日期格式不对，请重新选择"); return; }
+    ST.dates[id] = el.value; save(); renderReport();
+    if(el.value) toast("已记录办理日期：" + it.t + " · " + el.value);
+  });
+
+  function copyText(text, okMsg, failMsg){
+    function fallback(){
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.top = "0";
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        var ok = false;
+        try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+        document.body.removeChild(ta);
+        if(ok) toast(okMsg); else toast(failMsg);
+      }catch(e){ toast(failMsg); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    }else{ fallback(); }
+  }
+  document.getElementById("btnCopy").addEventListener("click", function(){
+    copyText(buildReport(), "办理清单已复制 ✓ 可以直接发给另一半或家人照着办", "复制失败，请改用「导出清单 txt」");
+  });
+  document.getElementById("btnExport").addEventListener("click", function(){
+    var txt = buildReport();
+    try{
+      var blob = new Blob([txt], {type:"text/plain;charset=utf-8"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "新生儿证件办理清单_" + todayStr() + ".txt";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
+      toast("已导出办理清单 txt（共 " + txt.length + " 字）");
+    }catch(e){ toast("导出失败，请改用「复制待办清单」"); }
+  });
+
+  document.getElementById("btnDemo").addEventListener("click", function(){
+    ST = defState();
+    ST.name = "念念"; ST.birth = "2026-12-01";
+    ST.checks.c1 = true; ST.checks.c2 = true; ST.checks.c3 = true; ST.checks.c4 = true; ST.checks.c5 = true;
+    ST.dates = {c1:"2026-12-02", c2:"2026-12-04", c3:"2026-12-01", c4:"2026-12-10", c5:"2026-12-11"};
+    save(); renderAll();
+    toast("已填充示例：念念出生 19 天 · 已办 5 / 16 项 · 医保窗口还剩 71 天");
+  });
+  document.getElementById("btnReset").addEventListener("click", function(){
+    ST = defState();
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    renderAll();
+    toast("已恢复默认：全部清空，从填宝宝出生日期开始吧");
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
