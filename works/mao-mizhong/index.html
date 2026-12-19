@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>猫咪体重呼吸记录台 · 每周称重·每天数呼吸·复诊给医生看</title>
+<style>
+:root{--pink:#f06e96;--pink2:#ffb3c9;--pink3:#ffe4ec;--cream:#fffaf3;--ink:#4a2b36;--muted:#9a7d88;--line:#f0dde3;--ok:#2f9e6b;--warn:#c47a06;--bad:#d43c3c;--blue:#3b78c4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);line-height:1.55;background:var(--cream);background-image:radial-gradient(#f9e6ec 2px,transparent 2px);background-size:30px 30px;padding-bottom:44px}
+.wrap{max-width:1380px;margin:0 auto;padding:0 26px}
+header{background:linear-gradient(120deg,#fff4f7,#ffe9f0 55%,#fff9f0);border-bottom:5px solid var(--pink)}
+header .wrap{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap;padding-top:24px;padding-bottom:22px}
+.tag{display:inline-block;font-size:12px;letter-spacing:2.5px;font-weight:800;color:#b34468;background:#fff;border:1.5px solid var(--pink2);border-radius:20px;padding:2px 11px;margin-bottom:9px}
+h1{font-size:37px;font-weight:900;letter-spacing:1px;line-height:1.25;color:#3d1f2a}
+h1 .m1{background:linear-gradient(transparent 55%,var(--pink2) 55%);padding:0 3px}
+h1 .m2{background:linear-gradient(transparent 55%,#ffe28a 55%);padding:0 3px}
+.sub{color:#8a6673;font-size:14px;margin-top:8px;max-width:760px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn-pink{background:var(--pink);color:#fff;border-bottom:3px solid #c74a72}
+.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--pink2);border-bottom:3px solid var(--pink2)}
+.btn-sm{padding:6px 12px;font-size:12.5px;background:var(--ink);color:#fff;border-bottom:2px solid #1f0d14}
+.paw{width:40px;height:40px;vertical-align:middle}
+.main{padding-top:18px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 3px 0 rgba(240,110,150,.12)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card-head h2{font-size:18px;font-weight:900;color:#3d1f2a;display:flex;align-items:center;gap:8px}
+.card-head h2 i{font-style:normal;display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--pink2);color:#7a2d47;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.hint{font-size:12.5px;color:var(--muted)}
+.form-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:700}
+.fld input,.fld select{border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;font-size:14px;font-family:inherit;color:var(--ink);background:#fffdf9}
+.fld input:focus,.fld select:focus,.rb-row input:focus,.rb-row select:focus{outline:2px solid var(--pink2);border-color:var(--pink)}
+.fld input[type=number]{width:112px}
+.fld.grow{flex:1;min-width:240px}
+.fld.grow input{width:100%}
+.rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rec-box{border:1.5px dashed var(--pink2);border-radius:12px;padding:12px;background:#fffafc}
+.rb-title{font-size:13.5px;font-weight:900;color:#a23c60;margin-bottom:8px}
+.rb-row{display:grid;grid-template-columns:1.05fr .8fr 1.1fr auto;gap:7px}
+.rb-row input,.rb-row select{border:1.5px solid var(--line);border-radius:8px;padding:8px 9px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#fff;width:100%;min-width:0}
+.rb-row .btn{padding:8px 12px;font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .kl{font-size:12px;color:var(--muted);font-weight:700}
+.kpi .kn{font-size:26px;font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums;color:#3d1f2a}
+.kpi .kn small{font-size:13px;font-weight:700;color:var(--muted);margin-left:2px}
+.kpi .ks{font-size:12px;font-weight:700;margin-top:1px}
+.ks.ok{color:var(--ok)}.ks.warn{color:var(--warn)}.ks.bad{color:var(--bad)}.ks.mut{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+.chart{background:#fffaf3;border:1px solid #f3e4e9;border-radius:12px;overflow:hidden}
+.chart-note{font-size:12px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.alerts{display:flex;flex-direction:column;gap:8px}
+.alert{border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;border-left:5px solid #ccc}
+.alert b{display:block;font-size:13.5px;margin-bottom:1px}
+.alert.danger{background:#fff0ef;border-left-color:var(--bad);color:#7c1d1d}
+.alert.warn{background:#fff8e6;border-left-color:#e0a020;color:#6d4a05}
+.alert.info{background:#eef5fd;border-left-color:var(--blue);color:#1d4575}
+.alert.ok{background:#effaf3;border-left-color:var(--ok);color:#145c3b}
+.summary{background:#fffaf3;border:1.5px solid var(--line);border-radius:10px;padding:12px 13px;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;font-size:12.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;max-height:400px;overflow:auto;color:#4a323a}
+.sum-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rec-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rec-list{display:flex;flex-direction:column}
+.rec-item{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 2px;border-bottom:1px dashed #f3e0e6;font-size:12.5px}
+.rec-item:last-child{border-bottom:none}
+.rec-item .rv{font-weight:900;color:#a23c60;font-variant-numeric:tabular-nums}
+.rec-item .rn{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.rec-item button{border:1px solid #efc6d2;background:#fff;color:#c04a70;border-radius:6px;font-size:11.5px;font-weight:800;padding:2px 7px;cursor:pointer;font-family:inherit}
+.tips{font-size:13px;line-height:1.9;color:#6b4a56}
+.tips b{color:#3d1f2a}
+.tips .tp{display:flex;gap:8px;margin-bottom:4px}
+.tips .tpn{flex:0 0 22px;height:22px;border-radius:50%;background:var(--pink3);color:#a23c60;font-weight:900;font-size:12px;display:inline-flex;align-items:center;justify-content:center;margin-top:2px}
+footer{max-width:1380px;margin:8px auto 0;padding:15px 26px 0;text-align:center;color:var(--muted);font-size:12.5px;border-top:2px dashed var(--line)}
+footer .brand{color:#3d1f2a;font-weight:900;background:linear-gradient(transparent 58%,var(--pink2) 58%);padding:0 3px}
+#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:14px;border-bottom:3px solid var(--pink2);opacity:0;pointer-events:none;z-index:99;max-width:86vw;text-align:center}
+#toast.show{opacity:1}
+@media(max-width:1060px){.grid{grid-template-columns:1fr}.rec-grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}h1{font-size:28px}}
+@media(max-width:700px){.rec-cols{grid-template-columns:1fr}.rb-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <div class="tag">CAT WEIGHT &amp; BREATHING TRACKER · 豆有绝活</div>
+      <h1><svg class="paw" viewBox="0 0 64 64" aria-hidden="true"><g fill="#f7a6bd"><ellipse cx="32" cy="43" rx="15" ry="11"/><circle cx="13" cy="28" r="6"/><circle cx="25" cy="17" r="6"/><circle cx="39" cy="17" r="6"/><circle cx="51" cy="28" r="6"/></g></svg>猫咪<span class="m1">体重</span><span class="m2">呼吸</span>记录台</h1>
+      <p class="sub">用豆包工作搭的猫咪居家监测台：每周称一次体重、每天数一次熟睡呼吸，曲线自动画出来、超标自动提醒，复诊时一键导出摘要给医生看。数据只存在本机浏览器。</p>
+    </div>
+    <div class="acts">
+      <button class="btn btn-pink" id="btnDemo">填充示例数据</button>
+      <button class="btn btn-ghost" id="btnClear">清空重来</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap main">
+  <section class="card">
+    <div class="card-head">
+      <h2><i>①</i>猫咪档案</h2>
+      <span class="hint">理想体重按医生建议或品种成年标准填，体重提醒会对照它</span>
+    </div>
+    <div class="form-row">
+      <label class="fld">名字<input id="cName" placeholder="如 奶糖"></label>
+      <label class="fld">品种<select id="cBreed"><option>中华田园猫</option><option>英国短毛猫</option><option>美国短毛猫</option><option>布偶猫</option><option>暹罗猫</option><option>橘猫</option><option>其他</option></select></label>
+      <label class="fld">年龄（岁）<input id="cAge" type="number" step="0.5" min="0" placeholder="3"></label>
+      <label class="fld">绝育<select id="cNeuter"><option>已绝育</option><option>未绝育</option></select></label>
+      <label class="fld">理想体重 kg<input id="cTarget" type="number" step="0.1" min="0.5" placeholder="4.5"></label>
+      <label class="fld grow">主人备注（食欲 / 饮水 / 用药 / 近况）<input id="cNote" placeholder="如：近两周食欲略差、爱躲床底，未用药"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2><i>②</i>记一笔</h2>
+      <span class="hint">体重：每周同一天早晨空腹称 ｜ 呼吸：猫咪熟睡时看胸腹起伏数满 60 秒</span>
+    </div>
+    <div class="rec-grid">
+      <div class="rec-box">
+        <div class="rb-title">⚖ 体重记录</div>
+        <div class="rb-row">
+          <input id="wDate" type="date" title="日期">
+          <input id="wKg" type="number" step="0.01" placeholder="体重 kg">
+          <input id="wNote" placeholder="备注（选填）">
+          <button class="btn btn-pink" id="btnAddW">记体重</button>
+        </div>
+      </div>
+      <div class="rec-box">
+        <div class="rb-title">🫁 静息呼吸记录</div>
+        <div class="rb-row">
+          <input id="rDate" type="date" title="日期">
+          <input id="rRate" type="number" step="1" placeholder="次/分">
+          <select id="rState" title="测量时状态"><option>熟睡</option><option>刚睡醒</option><option>清醒安静</option></select>
+          <button class="btn btn-pink" id="btnAddR">记呼吸</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kl">最新体重</div><div class="kn" id="kWLatest">—<small>kg</small></div><div class="ks mut" id="kWSub">还没有记录</div></div>
+    <div class="kpi"><div class="kl">较 30 天窗口变化</div><div class="kn" id="kWChg">—<small>%</small></div><div class="ks mut" id="kWChgSub">—</div></div>
+    <div class="kpi"><div class="kl">最新静息呼吸</div><div class="kn" id="kRLatest">—<small>次/分</small></div><div class="ks mut" id="kRSub">还没有记录</div></div>
+    <div class="kpi"><div class="kl">近 3 次呼吸均值</div><div class="kn" id="kRAvg">—<small>次/分</small></div><div class="ks mut" id="kRAvgSub">正常 15–30</div></div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <div class="card-head">
+          <h2><i>③</i>体重折线</h2>
+          <span class="hint" id="wChartHint"></span>
+        </div>
+        <div class="chart" id="wChart"></div>
+        <div class="chart-note"><span>粉色虚线 = 理想体重</span><span>猫 1 个月体重下降 ≥3% 就值得复诊；单次误差请看 2–3 次趋势</span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><i>④</i>静息呼吸柱状图</h2>
+          <span class="hint" id="rChartHint"></span>
+        </div>
+        <div class="chart" id="rChart"></div>
+        <div class="chart-note"><span>绿色 15–30 正常 ｜ 黄色 30–35 观察 ｜ 红色 &gt;35 紧急</span><span>熟睡时测，呼噜声不算呼吸</span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><i>⑤</i>记录明细</h2>
+          <span class="hint">各显示最近 5 条，点「删」可删掉误记的一条</span>
+        </div>
+        <div class="rec-cols">
+          <div><div class="rb-title">体重</div><div id="wList" class="rec-list"></div></div>
+          <div><div class="rb-title">静息呼吸</div><div id="rList" class="rec-list"></div></div>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <div class="card-head">
+          <h2><i>⑥</i>异常阈值提醒</h2>
+          <span class="hint">随记录自动判断</span>
+        </div>
+        <div class="alerts" id="alertList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><i>⑦</i>复诊摘要导出</h2>
+          <span class="hint">复制后直接发给医生</span>
+        </div>
+        <div class="summary" id="sumBox"></div>
+        <div class="sum-acts">
+          <button class="btn btn-pink" id="btnCopySum">复制复诊摘要</button>
+          <button class="btn btn-ghost" id="btnDownload">下载 .txt</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2><i>⑧</i>数呼吸 &amp; 称重小贴士</h2></div>
+        <div class="tips">
+          <div class="tp"><span class="tpn">1</span><span>选猫咪<b>真正熟睡</b>的时候（不是刚跑完、也不是呼噜呼噜时），看胸腹一起一伏算 1 次。</span></div>
+          <div class="tp"><span class="tpn">2</span><span>数满 <b>60 秒</b>，正常 <b>15–30 次/分</b>；30–35 次记下来连续观察，<b>&gt;35 次</b>尽快联系医生。</span></div>
+          <div class="tp"><span class="tpn">3</span><span>称重用同一台秤：早晨饭前，抱猫称减去自己体重，或把猫放盆里归零再称。</span></div>
+          <div class="tp"><span class="tpn">4</span><span>刚换粮、换季、应激后波动正常，<b>连续 2–3 次同方向变化</b>才下结论。</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<footer>本页由 <span class="brand">豆包工作</span> 制作 · 豆有绝活投稿作品 · 记录只保存在本机浏览器 · 提醒仅供居家参考，不能替代宠物医生诊断</footer>
+<div id="toast"></div>
+
+<script>
+var LS='cat_weight_rr_v1';
+function pad(n){ return n<10?'0'+n:''+n; }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function defaultState(){ return {cat:{name:'',breed:'中华田园猫',age:'',neuter:'已绝育',target:'',note:''},weights:[],rates:[]}; }
+var state=defaultState();
+try{ var raw=localStorage.getItem(LS); if(raw){ var s=JSON.parse(raw); if(s&&s.cat&&Array.isArray(s.weights)&&Array.isArray(s.rates)) state=s; } }catch(e){}
+function $(id){ return document.getElementById(id); }
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function save(){ try{ localStorage.setItem(LS,JSON.stringify(state)); }catch(e){} }
+var toastTimer=null;
+function toast(msg){ var el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('show'); },2400); }
+function byDate(a,b){ if(a.date===b.date) return 0; return a.date<b.date?-1:1; }
+function d2t(s){ return new Date(s+'T00:00:00').getTime(); }
+function daysBetween(a,b){ return Math.round((d2t(b)-d2t(a))/86400000); }
+function findByDate(arr,date){ for(var i=0;i<arr.length;i++){ if(arr[i].date===date) return i; } return -1; }
+
+function analyze(){
+  var w=state.weights.slice().sort(byDate), r=state.rates.slice().sort(byDate);
+  var c=state.cat; var tgt=Number(c.target)||0;
+  var latestW=w.length?w[w.length-1]:null;
+  var latestR=r.length?r[r.length-1]:null;
+  var res={latestW:latestW,latestR:latestR,alerts:[],wChg:null,wSpan:0,wBase:null,rAvg3:null,last3:r.slice(-3)};
+  // 体重：30 天窗口
+  if(latestW && w.length>=2){
+    var base=null;
+    for(var i=0;i<w.length;i++){ var dd=daysBetween(w[i].date,latestW.date); if(dd<=30){ base=w[i]; break; } }
+    if(base && base.date!==latestW.date){
+      res.wBase=base; res.wSpan=daysBetween(base.date,latestW.date);
+      res.wChg=(latestW.kg-base.kg)/base.kg*100;
+    }
+  }
+  if(latestR){
+    var sum=0; res.last3.forEach(function(x){ sum+=Number(x.rate); });
+    res.rAvg3=sum/res.last3.length;
+  }
+  var A=res.alerts;
+  if(latestR){
+    var rv=Number(latestR.rate);
+    if(rv>35) A.push({lvl:'danger',t:'🚨 静息呼吸 '+rv+' 次/分，超过 35 紧急线',d:'让猫咪在安静环境休息几分钟复测一次；若仍 >35，或有张口呼吸、牙龈发紫、精神差，请尽快联系医生或急诊。'});
+    else if(rv>=30) A.push({lvl:'warn',t:'⚠ 静息呼吸 '+rv+' 次/分，落在 30–35 观察区',d:'今天安静时再复测 1–2 次；如果连续 2 次 ≥30 或平均值 >30，建议 24–48 小时内复诊。'});
+    else if(rv<15) A.push({lvl:'warn',t:'⚠ 静息呼吸 '+rv+' 次/分，低于 15',d:'如果是在深睡或刚用了镇静/麻醉类药物可能偏低；清醒安静时复测一次，仍低请咨询医生。'});
+  }
+  if(res.rAvg3!=null && res.rAvg3>=30 && latestR && Number(latestR.rate)<=35){
+    A.push({lvl:'warn',t:'⚠ 近 3 次呼吸平均 '+res.rAvg3.toFixed(1)+' 次/分，持续偏高',d:'连续多次 ≥30 比单次超标更值得重视，复诊时把这段趋势给医生看。'});
+  }
+  if(res.wChg!=null){
+    var p=res.wChg;
+    if(p<=-7) A.push({lvl:'danger',t:'🚨 近 '+res.wSpan+' 天体重下降 '+Math.abs(p).toFixed(1)+'%',d:'从 '+res.wBase.kg+' kg 降到 '+latestW.kg+' kg。猫短期体重明显下降要尽快就医，排查食欲、口腔、内脏与代谢问题。'});
+    else if(p<=-3) A.push({lvl:'warn',t:'⚠ 近 '+res.wSpan+' 天体重下降 '+Math.abs(p).toFixed(1)+'%',d:'从 '+res.wBase.kg+' kg 降到 '+latestW.kg+' kg。猫 1 个月下降 ≥3% 就建议重视，1 周内复诊或先电话咨询医生。'});
+    else if(p>=7) A.push({lvl:'warn',t:'⚠ 近 '+res.wSpan+' 天体重增加 '+p.toFixed(1)+'%',d:'从 '+res.wBase.kg+' kg 升到 '+latestW.kg+' kg。注意肥胖风险，也要排除腹水、水肿，建议控制零食并复诊确认。'});
+  }
+  if(latestW && tgt){
+    var vp=(latestW.kg-tgt)/tgt*100;
+    res.vsTarget=vp;
+    if(vp<=-10) A.push({lvl:'danger',t:'🚨 体重比理想体重低 '+Math.abs(vp).toFixed(1)+'%',d:'最新 '+latestW.kg+' kg，理想 '+tgt+' kg。明显偏瘦会降低抵抗力，请尽快复诊评估。'});
+    else if(vp<-5) A.push({lvl:'info',t:'最新体重比理想体重低 '+Math.abs(vp).toFixed(1)+'%',d:'最新 '+latestW.kg+' kg，理想 '+tgt+' kg，建议结合下降趋势一起看。'});
+    else if(vp>10) A.push({lvl:'warn',t:'⚠ 体重比理想体重高 '+vp.toFixed(1)+'%',d:'最新 '+latestW.kg+' kg，理想 '+tgt+' kg，建议定量喂食、增加互动运动。'});
+  }
+  if(latestW){ var dw=daysBetween(latestW.date,todayStr()); if(dw>9) A.push({lvl:'info',t:'已经 '+dw+' 天没称重',d:'建议每周固定一天早晨空腹称一次，趋势比单次数字更重要。'}); }
+  if(latestR){ var dr=daysBetween(latestR.date,todayStr()); if(dr>3) A.push({lvl:'info',t:'已经 '+dr+' 天没数呼吸',d:'熟睡时数 1 分钟即可，1 天 1 次就够。'}); }
+  var hasData=w.length||r.length;
+  if(hasData && !A.some(function(x){ return x.lvl==='danger'||x.lvl==='warn'; })){
+    A.unshift({lvl:'ok',t:'✓ 目前记录都在安全范围内',d:'体重与静息呼吸没有触发提醒，继续保持每周称重、每天数呼吸。'});
+  }
+  if(!hasData){
+    A.push({lvl:'info',t:'还没有记录',d:'先在上方记一笔体重或呼吸，这里会自动判断是否超出阈值；也可以点右上角「填充示例数据」看效果。'});
+  }
+  var order={danger:0,warn:1,info:2,ok:3};
+  A.sort(function(a,b){ return order[a.lvl]-order[b.lvl]; });
+  return res;
+}
+
+function svgWeight(a){
+  var W=760,H=250,L=54,R=22,T=24,B=34;
+  var w=state.weights.slice().sort(byDate);
+  if(!w.length) return '<svg viewBox="0 0 760 250" style="width:100%;height:auto;display:block"><text x="380" y="128" text-anchor="middle" font-size="15" fill="#b79aa4">还没有体重记录，记一笔后这里自动画出折线</text></svg>';
+  var tgt=Number(state.cat.target)||0;
+  var ts=w.map(function(p){ return d2t(p.date); });
+  var vs=w.map(function(p){ return Number(p.kg); });
+  var minX=Math.min.apply(null,ts), maxX=Math.max.apply(null,ts);
+  if(minX===maxX){ minX-=86400000*2; maxX+=86400000*2; }
+  var pool=vs.slice(); if(tgt) pool.push(tgt);
+  var lo=Math.min.apply(null,pool)-0.25, hi=Math.max.apply(null,pool)+0.25;
+  var X=function(t){ return L+(t-minX)/(maxX-minX)*(W-L-R); };
+  var Y=function(v){ return T+(hi-v)/(hi-lo)*(H-T-B); };
+  var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">';
+  s+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fffaf3"/>';
+  for(var g=0;g<4;g++){
+    var gv=lo+(hi-lo)*g/3, gy=Y(gv);
+    s+='<line x1="'+L+'" y1="'+gy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+gy.toFixed(1)+'" stroke="#f3e2e8" stroke-width="1"/>';
+    s+='<text x="'+(L-8)+'" y="'+(gy+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="#b79aa4">'+gv.toFixed(2)+'</text>';
+  }
+  if(tgt){
+    var ty=Y(tgt);
+    s+='<line x1="'+L+'" y1="'+ty.toFixed(1)+'" x2="'+(W-R)+'" y2="'+ty.toFixed(1)+'" stroke="#f06e96" stroke-width="1.6" stroke-dasharray="6 4"/>';
+    s+='<text x="'+(W-R)+'" y="'+(ty-6).toFixed(1)+'" text-anchor="end" font-size="11" fill="#d0507a" font-weight="800">理想体重 '+tgt.toFixed(2)+' kg</text>';
+  }
+  var pts=w.map(function(p,i){ return X(ts[i]).toFixed(1)+','+Y(vs[i]).toFixed(1); }).join(' ');
+  s+='<polyline points="'+pts+'" fill="none" stroke="#e85d8a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+  w.forEach(function(p,i){
+    var cx=X(ts[i]), cy=Y(vs[i]), last=(i===w.length-1);
+    s+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(last?6:4)+'" fill="#fff" stroke="#e85d8a" stroke-width="2.5"/>';
+    if(last || w.length<=8 || i%2===0){ s+='<text x="'+cx.toFixed(1)+'" y="'+(cy-10).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#7a4a5a">'+Number(p.kg).toFixed(2)+'</text>'; }
+  });
+  var lx=[0, Math.floor((w.length-1)/2), w.length-1].filter(function(v,i,arr){ return arr.indexOf(v)===i; });
+  lx.forEach(function(i){ s+='<text x="'+X(ts[i]).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#b79aa4">'+w[i].date.slice(5)+'</text>'; });
+  s+='</svg>';
+  return s;
+}
+
+function svgRate(a){
+  var W=760,H=240,L=44,R=70,T=20,B=36;
+  var r=state.rates.slice().sort(byDate);
+  if(!r.length) return '<svg viewBox="0 0 760 240" style="width:100%;height:auto;display:block"><text x="380" y="124" text-anchor="middle" font-size="15" fill="#b79aa4">还没有呼吸记录，记一笔后这里自动画出柱状图</text></svg>';
+  var mx=45; r.forEach(function(p){ var v=Number(p.rate); if(v+5>mx) mx=v+5; });
+  var maxV=mx;
+  var Y=function(v){ return T+(maxV-v)/maxV*(H-T-B); };
+  var span=W-L-R, n=r.length, stepW=span/Math.max(n,1), bw=Math.min(38,stepW*0.56);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">';
+  s+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fffaf3"/>';
+  s+='<rect x="'+L+'" y="'+Y(30).toFixed(1)+'" width="'+span+'" height="'+(Y(15)-Y(30)).toFixed(1)+'" fill="#e6f7ed"/>';
+  s+='<rect x="'+L+'" y="'+Y(35).toFixed(1)+'" width="'+span+'" height="'+(Y(30)-Y(35)).toFixed(1)+'" fill="#fff3d6"/>';
+  s+='<rect x="'+L+'" y="'+Y(maxV).toFixed(1)+'" width="'+span+'" height="'+(Y(35)-Y(maxV)).toFixed(1)+'" fill="#ffe3e0"/>';
+  [0,15,30,35,maxV].forEach(function(v){
+    var y=Y(v);
+    s+='<line x1="'+L+'" y1="'+y.toFixed(1)+'" x2="'+(W-R)+'" y2="'+y.toFixed(1)+'" stroke="#f3e2e8" stroke-width="1" stroke-dasharray="'+(v===30||v===35?'4 3':'0')+'"/>';
+    s+='<text x="'+(L-8)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="#b79aa4">'+v+'</text>';
+  });
+  s+='<text x="'+(W-R+6)+'" y="'+(Y(22.5)+4).toFixed(1)+'" font-size="11" font-weight="800" fill="#2f9e6b">15–30 正常</text>';
+  s+='<text x="'+(W-R+6)+'" y="'+(Y(32.5)+4).toFixed(1)+'" font-size="11" font-weight="800" fill="#c47a06">30–35 观察</text>';
+  s+='<text x="'+(W-R+6)+'" y="'+(Y((35+maxV)/2)+4).toFixed(1)+'" font-size="11" font-weight="800" fill="#d43c3c">&gt;35 紧急</text>';
+  r.forEach(function(p,i){
+    var v=Number(p.rate), cx=L+stepW*(i+0.5), y=Y(v);
+    var col=v>35?'#e04f4f':(v>=30?'#e8a72c':'#4fbf86');
+    s+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(Y(0)-y).toFixed(1)+'" rx="4" fill="'+col+'"/>';
+    s+='<text x="'+cx.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5a3a45">'+v+'</text>';
+    if(n<=10 || i%2===0 || i===n-1){ s+='<text x="'+cx.toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle" font-size="10.5" fill="#b79aa4">'+p.date.slice(5)+'</text>'; }
+  });
+  s+='<line x1="'+L+'" y1="'+Y(0).toFixed(1)+'" x2="'+(W-R)+'" y2="'+Y(0).toFixed(1)+'" stroke="#e3ccd4" stroke-width="1.5"/>';
+  s+='</svg>';
+  return s;
+}
+
+function buildSummary(a){
+  var c=state.cat, w=state.weights.slice().sort(byDate), r=state.rates.slice().sort(byDate);
+  var lines=[];
+  lines.push('【猫咪复诊摘要】'+(c.name||'未填名字')+(c.breed?' · '+c.breed:'')+(c.age?' · '+c.age+' 岁':'')+(c.neuter?' · '+c.neuter:''));
+  if(c.target) lines.push('理想体重：'+c.target+' kg');
+  if(c.note) lines.push('主人备注：'+c.note);
+  lines.push('');
+  if(w.length){
+    var lw=w[w.length-1];
+    lines.push('—— 体重（共 '+w.length+' 条，'+w[0].date+' ~ '+lw.date+'）——');
+    var s1='最新：'+lw.date+'　'+Number(lw.kg).toFixed(2)+' kg';
+    if(a.wChg!=null) s1+='（较 '+a.wSpan+' 天前 '+(a.wChg>0?'+':'')+a.wChg.toFixed(1)+'%）';
+    if(a.vsTarget!=null) s1+='（比理想体重 '+(a.vsTarget>0?'+':'')+a.vsTarget.toFixed(1)+'%）';
+    lines.push(s1);
+    lines.push('近 5 次：'+w.slice(-5).map(function(p){ return p.date.slice(5)+' '+Number(p.kg).toFixed(2); }).join(' ／ '));
+    if(lw.note) lines.push('最近一次备注：'+lw.note);
+  } else { lines.push('—— 体重 ——（暂无记录）'); }
+  lines.push('');
+  if(r.length){
+    var lr=r[r.length-1];
+    lines.push('—— 静息呼吸（共 '+r.length+' 条，'+r[0].date+' ~ '+lr.date+'）——');
+    lines.push('最新：'+lr.date+'　'+lr.rate+' 次/分（测量状态：'+(lr.state||'熟睡')+'）');
+    lines.push('近 '+Math.min(7,r.length)+' 次：'+r.slice(-7).map(function(p){ return p.date.slice(5)+' '+p.rate; }).join(' ／ '));
+    if(a.rAvg3!=null) lines.push('近 3 次均值：'+a.rAvg3.toFixed(1)+' 次/分　（正常 15–30，30–35 观察，>35 紧急）');
+  } else { lines.push('—— 静息呼吸 ——（暂无记录）'); }
+  lines.push('');
+  lines.push('—— 异常提醒 ——');
+  var key=a.alerts.filter(function(x){ return x.lvl==='danger'||x.lvl==='warn'||x.lvl==='info'; });
+  if(key.length){ key.forEach(function(x){ lines.push((x.lvl==='info'?'· ':'')+x.t+'：'+x.d); }); }
+  else lines.push('暂未触发异常阈值提醒。');
+  lines.push('');
+  lines.push('【测量说明】体重为主人居家用同一台电子秤晨起称量；静息呼吸为猫咪熟睡时数胸腹起伏 1 分钟所得，均为居家估算，仅供医生参考。');
+  lines.push('—— 由 豆包工作 · 猫咪体重呼吸记录台 导出');
+  return lines.join('\n');
+}
+
+function render(){
+  var a=analyze();
+  var w=state.weights.slice().sort(byDate), r=state.rates.slice().sort(byDate);
+  // KPI
+  if(a.latestW){
+    $('kWLatest').innerHTML=Number(a.latestW.kg).toFixed(2)+'<small>kg</small>';
+    var dw=daysBetween(a.latestW.date,todayStr());
+    $('kWSub').textContent=a.latestW.date+(dw===0?'（今天）':dw>0?'（'+dw+' 天前）':'');
+    $('kWSub').className='ks mut';
+  } else { $('kWLatest').innerHTML='—<small>kg</small>'; $('kWSub').textContent='还没有记录'; $('kWSub').className='ks mut'; }
+  if(a.wChg!=null){
+    $('kWChg').innerHTML=(a.wChg>0?'+':'')+a.wChg.toFixed(1)+'<small>%</small>';
+    $('kWChgSub').textContent=a.wSpan+' 天内（'+a.wBase.kg+' → '+a.latestW.kg+' kg）';
+    var wc=a.wChg<=-7?'bad':(a.wChg<=-3?'warn':(a.wChg>=7?'warn':'ok'));
+    $('kWChg').style.color=wc==='bad'?'#d43c3c':(wc==='warn'?'#c47a06':'#2f9e6b');
+    $('kWChgSub').className='ks '+(wc==='ok'?'ok':wc);
+  } else { $('kWChg').innerHTML='—<small>%</small>'; $('kWChg').style.color='#3d1f2a'; $('kWChgSub').textContent='至少需要 2 条体重记录'; $('kWChgSub').className='ks mut'; }
+  if(a.latestR){
+    var rv=Number(a.latestR.rate);
+    $('kRLatest').innerHTML=rv+'<small>次/分</small>';
+    $('kRLatest').style.color=rv>35?'#d43c3c':(rv>=30?'#c47a06':'#2f9e6b');
+    $('kRSub').textContent=a.latestR.date+' · '+(a.latestR.state||'熟睡')+(rv>35?' · 超紧急线':rv>=30?' · 观察区':' · 正常');
+    $('kRSub').className='ks '+(rv>35?'bad':rv>=30?'warn':'ok');
+  } else { $('kRLatest').innerHTML='—<small>次/分</small>'; $('kRLatest').style.color='#3d1f2a'; $('kRSub').textContent='还没有记录'; $('kRSub').className='ks mut'; }
+  if(a.rAvg3!=null){
+    $('kRAvg').innerHTML=a.rAvg3.toFixed(1)+'<small>次/分</small>';
+    $('kRAvg').style.color=a.rAvg3>35?'#d43c3c':(a.rAvg3>=30?'#c47a06':'#2f9e6b');
+    $('kRAvgSub').textContent='基于最近 '+a.last3.length+' 条记录';
+    $('kRAvgSub').className='ks '+(a.rAvg3>35?'bad':a.rAvg3>=30?'warn':'ok');
+  } else { $('kRAvg').innerHTML='—<small>次/分</small>'; $('kRAvg').style.color='#3d1f2a'; $('kRAvgSub').textContent='正常 15–30'; $('kRAvgSub').className='ks mut'; }
+  // charts
+  $('wChart').innerHTML=svgWeight(a);
+  $('rChart').innerHTML=svgRate(a);
+  $('wChartHint').textContent=w.length?('共 '+w.length+' 条 · '+w[0].date.slice(5)+' ~ '+w[w.length-1].date.slice(5)):'暂无记录';
+  $('rChartHint').textContent=r.length?('共 '+r.length+' 条 · '+r[0].date.slice(5)+' ~ '+r[r.length-1].date.slice(5)):'暂无记录';
+  // alerts
+  $('alertList').innerHTML=a.alerts.map(function(x){
+    return '<div class="alert '+x.lvl+'"><b>'+esc(x.t)+'</b>'+esc(x.d)+'</div>';
+  }).join('');
+  // summary
+  $('sumBox').textContent=buildSummary(a);
+  // record lists (latest first)
+  var wl=w.slice().reverse().slice(0,5);
+  $('wList').innerHTML=wl.length?wl.map(function(p){
+    var wi=w.indexOf(p);
+    return '<div class="rec-item"><span class="rv">'+Number(p.kg).toFixed(2)+' kg</span><span class="rn">'+p.date.slice(5)+(p.note?' · '+esc(p.note):'')+'</span><button data-kind="w" data-i="'+wi+'">删</button></div>';
+  }).join(''):'<div class="hint" style="padding:6px 0">还没有体重记录</div>';
+  var rl=r.slice().reverse().slice(0,5);
+  $('rList').innerHTML=rl.length?rl.map(function(p){
+    var ri=r.indexOf(p);
+    return '<div class="rec-item"><span class="rv">'+p.rate+' 次/分</span><span class="rn">'+p.date.slice(5)+' · '+esc(p.state||'熟睡')+'</span><button data-kind="r" data-i="'+ri+'">删</button></div>';
+  }).join(''):'<div class="hint" style="padding:6px 0">还没有呼吸记录</div>';
+  save();
+}
+
+function readCat(){
+  state.cat.name=$('cName').value.trim();
+  state.cat.breed=$('cBreed').value;
+  state.cat.age=$('cAge').value;
+  state.cat.neuter=$('cNeuter').value;
+  state.cat.target=$('cTarget').value;
+  state.cat.note=$('cNote').value.trim();
+}
+function syncCatUI(){
+  var c=state.cat;
+  $('cName').value=c.name||'';
+  $('cBreed').value=c.breed||'中华田园猫';
+  $('cAge').value=c.age||'';
+  $('cNeuter').value=c.neuter||'已绝育';
+  $('cTarget').value=c.target||'';
+  $('cNote').value=c.note||'';
+}
+
+function addWeight(){
+  readCat();
+  var date=$('wDate').value||todayStr();
+  var kg=parseFloat($('wKg').value);
+  var note=$('wNote').value.trim();
+  if(!(kg>=0.5&&kg<=15)){ toast('体重请填 0.5–15 kg 之间的数字'); $('wKg').focus(); return; }
+  var i=findByDate(state.weights,date);
+  if(i>=0){ state.weights[i]={date:date,kg:Math.round(kg*100)/100,note:note}; toast('已更新 '+date.slice(5)+' 的体重：'+kg.toFixed(2)+' kg'); }
+  else { state.weights.push({date:date,kg:Math.round(kg*100)/100,note:note}); state.weights.sort(byDate); toast('已记 '+date.slice(5)+' 体重：'+kg.toFixed(2)+' kg'); }
+  $('wKg').value=''; $('wNote').value='';
+  render();
+}
+function addRate(){
+  readCat();
+  var date=$('rDate').value||todayStr();
+  var rate=parseInt($('rRate').value,10);
+  var st=$('rState').value;
+  if(!(rate>=5&&rate<=80)){ toast('呼吸次数请填 5–80 次/分之间的整数'); $('rRate').focus(); return; }
+  var i=findByDate(state.rates,date);
+  if(i>=0){ state.rates[i]={date:date,rate:rate,state:st}; toast('已更新 '+date.slice(5)+' 的静息呼吸：'+rate+' 次/分'); }
+  else { state.rates.push({date:date,rate:rate,state:st}); state.rates.sort(byDate); toast('已记 '+date.slice(5)+' 静息呼吸：'+rate+' 次/分（'+st+'）'); }
+  $('rRate').value='';
+  render();
+}
+
+function copySummary(){
+  var txt=$('sumBox').textContent;
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('复诊摘要已复制，可以发给医生了'); }catch(e){ toast('复制失败，请手动选中摘要复制'); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('复诊摘要已复制，可以发给医生了'); },fallback);
+  } else { fallback(); }
+}
+function downloadTxt(){
+  var txt=$('sumBox').textContent;
+  var name=(state.cat.name||'猫咪')+'_复诊摘要_'+todayStr()+'.txt';
+  try{
+    var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a'); a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); },800);
+    toast('已下载 '+name);
+  }catch(e){ toast('下载失败，可以先复制摘要'); }
+}
+
+function loadDemo(){
+  state={cat:{name:'奶糖',breed:'英国短毛猫',age:3,neuter:'已绝育',target:4.5,note:'近两周食欲略差、爱躲床底，未用药'},
+    weights:[
+      {date:'2026-10-10',kg:4.62,note:''},{date:'2026-10-17',kg:4.58,note:''},{date:'2026-10-24',kg:4.55,note:''},
+      {date:'2026-10-31',kg:4.60,note:'换粮第一周'},{date:'2026-11-07',kg:4.52,note:''},{date:'2026-11-14',kg:4.48,note:''},
+      {date:'2026-11-21',kg:4.42,note:''},{date:'2026-11-28',kg:4.38,note:''},{date:'2026-12-05',kg:4.33,note:''},
+      {date:'2026-12-12',kg:4.26,note:'饭量减少'},{date:'2026-12-19',kg:4.18,note:'今天称重'}
+    ],
+    rates:[
+      {date:'2026-12-13',rate:26,state:'熟睡'},{date:'2026-12-14',rate:28,state:'熟睡'},{date:'2026-12-15',rate:30,state:'熟睡'},
+      {date:'2026-12-16',rate:30,state:'熟睡'},{date:'2026-12-17',rate:32,state:'熟睡'},{date:'2026-12-18',rate:34,state:'熟睡'},
+      {date:'2026-12-19',rate:36,state:'熟睡'}
+    ]};
+  syncCatUI();
+  render();
+  var a=analyze();
+  var nd=a.alerts.filter(function(x){ return x.lvl==='danger'; }).length;
+  var nw=a.alerts.filter(function(x){ return x.lvl==='warn'; }).length;
+  toast('已填充示例：奶糖 11 条体重 + 7 条呼吸；触发 '+nd+' 条紧急、'+nw+' 条关注提醒');
+}
+function clearAll(){
+  state=defaultState();
+  syncCatUI();
+  render();
+  toast('已清空，开始记录你家猫咪的数据');
+}
+
+function init(){
+  $('wDate').value=todayStr();
+  $('rDate').value=todayStr();
+  syncCatUI();
+  ['cName','cBreed','cAge','cNeuter','cTarget','cNote'].forEach(function(id){
+    $(id).addEventListener('input',function(){ readCat(); render(); });
+    $(id).addEventListener('change',function(){ readCat(); render(); });
+  });
+  $('btnAddW').addEventListener('click',addWeight);
+  $('btnAddR').addEventListener('click',addRate);
+  $('wKg').addEventListener('keydown',function(e){ if(e.key==='Enter') addWeight(); });
+  $('rRate').addEventListener('keydown',function(e){ if(e.key==='Enter') addRate(); });
+  $('btnDemo').addEventListener('click',loadDemo);
+  $('btnClear').addEventListener('click',clearAll);
+  $('btnCopySum').addEventListener('click',copySummary);
+  $('btnDownload').addEventListener('click',downloadTxt);
+  ['wList','rList'].forEach(function(id){
+    $(id).addEventListener('click',function(e){
+      var b=e.target.closest?e.target.closest('button[data-kind]'):null;
+      if(!b) return;
+      var kind=b.getAttribute('data-kind'), i=Number(b.getAttribute('data-i'));
+      var arr=kind==='w'?state.weights.slice().sort(byDate):state.rates.slice().sort(byDate);
+      var item=arr[i]; if(!item) return;
+      var target=kind==='w'?state.weights:state.rates;
+      for(var k=0;k<target.length;k++){ if(target[k].date===item.date){ target.splice(k,1); break; } }
+      render();
+      toast('已删除 '+item.date.slice(5)+' 的记录');
+    });
+  });
+  render();
+}
+init();
+</script>
+</body>
+</html>
