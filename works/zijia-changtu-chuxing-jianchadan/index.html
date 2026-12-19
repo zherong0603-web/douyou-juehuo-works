@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自驾长途出行检查单 · 自驾游家庭 · 豆有绝活投稿作品</title>
+<style>
+:root{
+  --olive:#5c6b34; --olive-d:#3f4a22; --olive-deep:#2d3517; --olive-l:#9aab6a; --olive-bg:#edf0e1;
+  --cream:#faf6ee; --card:#fffdf7; --ink:#2a301d; --muted:#777d63;
+  --line:#e2e3d2; --amber:#c58a2a; --amber-bg:#fbf0da; --red:#b9543c;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  color:var(--ink); background:linear-gradient(180deg,#ecefe0 0,#faf6ee 540px,#faf6ee 100%);
+  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.hero{
+  background:radial-gradient(circle at 90% 10%,rgba(255,255,255,.2) 0 92px,transparent 93px),
+             radial-gradient(circle at 8% 98%,rgba(255,255,255,.12) 0 130px,transparent 131px),
+             linear-gradient(135deg,#2f3918 0,#5c6b34 52%,#93a662 100%);
+  color:#fff; border-radius:0 0 30px 30px; padding:34px 24px 30px;
+}
+.hero-in{max-width:1060px;margin:0 auto;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.tag{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);padding:4px 12px;border-radius:999px;font-size:12.5px;letter-spacing:.3px;}
+.hero h1{margin:0 0 10px;font-size:34px;line-height:1.25;letter-spacing:.5px;font-weight:800;}
+.hero .sub{margin:0 0 18px;font-size:15.5px;max-width:780px;color:#f2f5e6;}
+.hero-btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.hero-note{font-size:12.5px;color:#e2e8cf;}
+main{max-width:1060px;margin:0 auto;padding:18px 18px 8px;}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:2px 0 6px;}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 13px;box-shadow:0 6px 16px rgba(70,85,35,.08);}
+.kpi .kl{font-size:12.5px;color:var(--muted);margin-bottom:4px;letter-spacing:.3px;}
+.kpi .kv{font-size:24px;font-weight:800;color:var(--olive-deep);line-height:1.25;word-break:break-word;}
+.kpi .ks{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45;}
+.kpi.hi{background:linear-gradient(160deg,#e9eedb,#fffdf7);border-color:#c9d4ad;}
+.kpi.warm{background:linear-gradient(160deg,#fdf1dc,#fffdf7);border-color:#ecd7b2;}
+.kpi.warm .kv{color:#9a6410;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 24px 20px;margin:16px 0;box-shadow:0 8px 22px rgba(70,85,35,.07);}
+.card h2{margin:0 0 4px;font-size:19px;font-weight:800;color:var(--olive-deep);display:inline-block;vertical-align:middle;}
+.card .tagline{display:inline-block;margin-left:10px;vertical-align:middle;background:var(--olive-bg);color:var(--olive-deep);font-size:12.5px;padding:3px 10px;border-radius:999px;font-weight:600;}
+.card .tagline.warm{background:var(--amber-bg);color:#8d5a0c;}
+.card .hint{margin:6px 0 14px;font-size:13px;color:var(--muted);}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600;}
+.field input[type=number],.field input[type=time],.field input[type=text]{
+  width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  font-size:15px;background:#fff;color:var(--ink);font-family:inherit;outline:none;
+}
+.field input:focus{border-color:var(--olive-l);box-shadow:0 0 0 3px rgba(154,171,106,.24);}
+.btn{border:none;border-radius:12px;padding:10px 17px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
+.btn.light{background:#fff;color:var(--olive-deep);}
+.btn.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55);}
+.btn.solid{background:var(--olive);color:#fff;}
+.btn.warm{background:#b57a20;color:#fff;}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 12px;}
+.trip-sum{margin-top:6px;font-size:13.5px;color:#3d4626;background:var(--olive-bg);border-radius:12px;padding:10px 13px;line-height:1.65;}
+.trip-sum b{color:var(--olive-deep);}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 10px;}
+.node{background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:13px 13px 12px;position:relative;}
+.node.rest{background:#fdf6e6;border-color:#ecd7b2;}
+.node.end{background:#e9eedb;border-color:#c9d4ad;}
+.ndot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;background:var(--olive);margin-bottom:8px;}
+.node.rest .ndot{background:#c58a2a;}
+.node.end .ndot{background:var(--olive-deep);}
+.ntime{font-size:21px;font-weight:800;color:var(--olive-deep);line-height:1.2;}
+.node.rest .ntime{color:#8d5a0c;}
+.nkm{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:3px;}
+.nlabel{font-size:14px;font-weight:800;color:var(--ink);}
+.ntip{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;}
+.restnote{font-size:13px;color:#5b5028;background:var(--amber-bg);border-radius:12px;padding:10px 13px;line-height:1.7;margin-top:6px;}
+.restnote b{color:#8d5a0c;}
+.gcard{border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;background:#fffdf8;}
+.gcard.pack{background:#f9f8f0;}
+.ghead{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.ghead h3{margin:0;font-size:16px;font-weight:800;color:var(--olive-deep);}
+.gtag{font-size:11.5px;color:var(--muted);background:var(--olive-bg);padding:2px 8px;border-radius:999px;font-weight:600;}
+.gcnt{margin-left:auto;font-size:13px;font-weight:800;color:var(--olive-deep);white-space:nowrap;}
+.gbar{height:7px;border-radius:4px;background:#e9ebdc;overflow:hidden;margin-bottom:8px;}
+.gbar i{display:block;height:7px;background:linear-gradient(90deg,#7d8f4e,#b7c47f);border-radius:4px;}
+.gcard.done .gbar i{background:linear-gradient(90deg,#4f8a48,#8fc46a);}
+.item{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:11px;background:#fff;border:1px solid #e9e9d8;margin:6px 0;cursor:pointer;font-size:13.5px;line-height:1.5;color:var(--ink);}
+.item .box{flex:0 0 19px;height:19px;border-radius:6px;border:2px solid #b9c29a;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;margin-top:2px;}
+.item.on{background:#edf4e4;border-color:#c4d6a8;}
+.item.on .box{background:#5c8a3a;border-color:#5c8a3a;}
+.item.on .itxt{color:#7c8568;text-decoration:line-through;}
+.item .star{margin-left:auto;flex:0 0 auto;font-style:normal;font-size:11px;font-weight:700;color:#a05a12;background:#fdeccf;padding:1px 7px;border-radius:999px;margin-top:3px;}
+.checknote{font-size:12.5px;color:#5b5028;background:var(--amber-bg);border-radius:12px;padding:10px 13px;line-height:1.7;margin-top:12px;}
+textarea#exportText{
+  width:100%;min-height:320px;border-radius:14px;border:1px solid var(--line);
+  padding:12px 14px;background:#faf9f0;color:#3a412a;font-size:12.5px;line-height:1.65;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;
+  resize:vertical;outline:none;
+}
+.tips ul{margin:8px 0 0;padding-left:20px;}
+.tips li{margin:6px 0;font-size:14px;color:#3a4128;}
+.tips li b{color:var(--olive-deep);}
+footer{max-width:1060px;margin:10px auto 0;padding:16px 20px 34px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.8;}
+footer b{color:var(--olive-deep);}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#262d16;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:86vw;z-index:99;opacity:0;pointer-events:none;box-shadow:0 8px 24px rgba(25,30,10,.3);}
+.toast.show{opacity:1;}
+@media (max-width:880px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .grid2,.grid3{grid-template-columns:minmax(0,1fr);}
+  .hero h1{font-size:26px;}
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-in">
+    <div class="tags"><span class="tag">自驾游家庭</span><span class="tag">检查单</span><span class="tag">豆有绝活投稿作品</span></div>
+    <h1>自驾长途出行检查单</h1>
+    <p class="sub">带全家跑长途，出发前把车况、证件、随车物品逐项打勾，路上少踩坑。</p>
+    <div class="hero-btns">
+      <button class="btn light" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn ghost" onclick="resetAll()">重置默认</button>
+    </div>
+    <div class="hero-note">打勾记录自动保存在浏览器里 · 不联网、不上传 · 本页由 豆包工作 制作</div>
+  </div>
+</div>
+
+<main>
+  <section class="kpis" id="kpis">
+    <div class="kpi">
+      <div class="kl">车况检查</div>
+      <div class="kv" id="kvCar">—</div>
+      <div class="ks" id="ksCar">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">证件与保单</div>
+      <div class="kv" id="kvDoc">—</div>
+      <div class="ks" id="ksDoc">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">随车物品</div>
+      <div class="kv" id="kvPack">—</div>
+      <div class="ks" id="ksPack">—</div>
+    </div>
+    <div class="kpi hi">
+      <div class="kl">出发准备度</div>
+      <div class="kv" id="kvReady">—</div>
+      <div class="ks" id="ksReady">—</div>
+    </div>
+    <div class="kpi warm">
+      <div class="kl">预计到达时间</div>
+      <div class="kv" id="kvEta">—</div>
+      <div class="ks" id="ksEta">—</div>
+    </div>
+  </section>
+
+  <section class="card" id="secTrip">
+    <h2>① 行程信息与休息节点</h2><span class="tagline warm" id="tripTag">—</span>
+    <p class="hint">填上目的地、出发时间和单程里程，下面自动排出出发、服务区休息和预计到达的时间节点。按平均 90 km/h 估算，每 150 km 进一次服务区休息 20 分钟。</p>
+    <div class="grid3">
+      <div class="field">
+        <label>目的地（选填，例如：千岛湖）</label>
+        <input type="text" id="fDest" maxlength="20" placeholder="例如：千岛湖" oninput="destEdit(this.value)">
+      </div>
+      <div class="field">
+        <label>出发时间</label>
+        <input type="time" id="fDepart" onchange="departEdit(this.value)">
+      </div>
+      <div class="field">
+        <label>单程里程（km · 10–5000）</label>
+        <input type="number" id="fKm" min="10" max="5000" step="10" oninput="kmEdit(this.value)">
+      </div>
+    </div>
+    <div class="trip-sum" id="tripSummary">—</div>
+    <div class="nodes" id="nodeList"></div>
+    <div class="restnote">🛣 <b>休息提醒：</b>每 2 小时或每 150 km 进一次服务区，休息 20 分钟（上厕所、换司机、活动一下）；连续驾驶不超过 4 小时；午后 13:00–15:00 最容易犯困，尽量安排休息或换人开。</div>
+  </section>
+
+  <section class="card" id="secCar">
+    <h2>② 出发前：车况与证件逐项检查</h2><span class="tagline" id="carTag">—</span>
+    <p class="hint">建议出发前 1 天或当天早上绕车看一圈、上车试一遍。带「必查」标记的别跳过，半路出问题最费时间。</p>
+    <div class="grid2">
+      <div class="gcard" id="g_car"></div>
+      <div class="gcard" id="g_doc"></div>
+    </div>
+    <div class="checknote">🔧 <b>小提醒：</b>胎压数值以车门框或油箱盖内侧标注为准；机油、冷却液冷车看更准；如果仪表盘有故障灯亮起，先查清原因再上高速。</div>
+  </section>
+
+  <section class="card" id="secPack">
+    <h2>③ 随车物品清单：打包逐项核对</h2><span class="tagline warm" id="packTag">—</span>
+    <p class="hint">装车时边装边点：安全应急放后备箱固定位置，补给放后排随手能拿到，带娃或带老人的加项按需打勾。</p>
+    <div class="grid3">
+      <div class="gcard pack" id="g_safe"></div>
+      <div class="gcard pack" id="g_supply"></div>
+      <div class="gcard pack" id="g_kid"></div>
+    </div>
+  </section>
+
+  <section class="card" id="secExport">
+    <h2>④ 检查结果导出</h2><span class="tagline">发家庭群 / 存备忘录</span>
+    <div class="btnrow">
+      <button class="btn solid" id="btnCopy" onclick="copyPlan()">复制检查结果</button>
+      <button class="btn warm" id="btnDownload" onclick="downloadPlan()">下载 TXT</button>
+    </div>
+    <textarea id="exportText" readonly></textarea>
+  </section>
+
+  <section class="card tips" id="secTips">
+    <h2>长途自驾 5 条提醒</h2><span class="tagline">豆包工作 整理</span>
+    <ul>
+      <li><b>逢三进一，每 2 小时歇一次。</b>每经过 2–3 个服务区，或连续开了 2 小时，就进服务区休息 20 分钟；山路、雨雪天和夜间行车缩短到 1.5 小时。</li>
+      <li><b>午后 13:00–15:00 最容易犯困。</b>这段时间尽量安排休息或换人开；连续驾驶超过 4 小时不休息属于疲劳驾驶，既危险又违法。</li>
+      <li><b>孩子必须坐安全座椅。</b>12 岁以下坐后排，安全座椅装牢并扣好安全带；老人同行时，常用药和医保卡放在随手能拿到的位置。</li>
+      <li><b>出发前看一眼天气和路况。</b>雨雪雾天降速、开雾灯、拉大车距；长途尽量在白天跑，不赶夜路，不为了省几分钟冒险超车。</li>
+      <li><b>把这页当检查单，不是保险。</b>本页由「豆包工作」制作，检查项是通用建议，请按车型、季节和路线实际情况增减。</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+  检查项与时间估算为通用建议，请结合车型、天气与路况调整 · 打勾记录仅保存在你的本机浏览器
+</footer>
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY = 'w129_zijia_changtu_chuxing_jianchadan_v1';
+const WD_CN = ['周日','周一','周二','周三','周四','周五','周六'];
+const TODAY_DATE = new Date();
+const TODAY = fmtDate(TODAY_DATE);
+const SPEED = 90;
+const STOP_KM = 150;
+const STOP_MIN = 20;
+const GROUPS = [
+  {key:'car', name:'车况', title:'出发前车况', tag:'先绕车一圈', items:[
+    {id:'car0', t:'轮胎胎压正常、胎纹够深（备胎也看一眼）', key:true},
+    {id:'car1', t:'机油、冷却液、玻璃水液位在正常范围', key:false},
+    {id:'car2', t:'刹车灵敏不跑偏，刹车油液位够', key:true},
+    {id:'car3', t:'大灯、转向灯、刹车灯、雾灯都亮', key:true},
+    {id:'car4', t:'雨刮片不老化，玻璃水能喷出来', key:false},
+    {id:'car5', t:'电瓶启动有力，接线柱没有松动', key:false},
+    {id:'car6', t:'仪表盘没有故障灯亮起', key:false},
+    {id:'car7', t:'油箱加满 / 电量充到 90% 以上', key:true}
+  ]},
+  {key:'doc', name:'证件', title:'证件与保单', tag:'出发前放进随身包', items:[
+    {id:'doc0', t:'驾驶证在有效期内', key:true},
+    {id:'doc1', t:'行驶证随车携带', key:true},
+    {id:'doc2', t:'交强险、商业险保单（电子版也行）', key:false},
+    {id:'doc3', t:'每位乘车人的身份证', key:false},
+    {id:'doc4', t:'ETC 卡 / 高速通行码可用', key:false},
+    {id:'doc5', t:'车辆年检在有效期内（含电子凭证）', key:false}
+  ]},
+  {key:'safe', name:'安全应急', title:'安全应急', tag:'后备箱固定位置', items:[
+    {id:'safe0', t:'三角警示牌、反光背心', key:true},
+    {id:'safe1', t:'千斤顶、备胎、轮胎扳手', key:false},
+    {id:'safe2', t:'搭电线或应急启动电源', key:false},
+    {id:'safe3', t:'灭火器（压力表指针在绿区）', key:false},
+    {id:'safe4', t:'急救包：创可贴、碘伏、晕车药、常用药', key:false},
+    {id:'safe5', t:'拖车绳、防滑链（冬季或走山路时）', key:false}
+  ]},
+  {key:'supply', name:'补给舒适', title:'补给与舒适', tag:'后排随手能拿到', items:[
+    {id:'supply0', t:'饮用水（每人每天至少 2 瓶）', key:false},
+    {id:'supply1', t:'零食、纸巾、湿巾、垃圾袋', key:false},
+    {id:'supply2', t:'手机支架、车充、充电宝', key:false},
+    {id:'supply3', t:'保温杯、薄外套或小毯子', key:false},
+    {id:'supply4', t:'墨镜、防晒、遮阳挡', key:false}
+  ]},
+  {key:'kid', name:'带娃加项', title:'带娃 / 老人加项', tag:'按需打勾', items:[
+    {id:'kid0', t:'儿童安全座椅安装牢固、安全带扣好', key:false},
+    {id:'kid1', t:'孩子的水杯、小零食、绘本或玩具', key:false},
+    {id:'kid2', t:'晕车贴 / 晕车药', key:false},
+    {id:'kid3', t:'尿不湿、换洗衣物（带小宝宝时）', key:false},
+    {id:'kid4', t:'老人常用药、医保卡', key:false}
+  ]}
+];
+const ITEM_MAP = {};
+const GROUP_ITEMS = {};
+GROUPS.forEach(function(g){
+  GROUP_ITEMS[g.key] = g.items;
+  g.items.forEach(function(it){ ITEM_MAP[it.id] = {t:it.t, key:it.key, group:g.key, name:g.name, title:g.title}; });
+});
+const TOTAL_ITEMS = GROUPS.reduce(function(a,g){ return a + g.items.length; }, 0);
+
+function fmtDate(d){
+  const m = d.getMonth()+1, dd = d.getDate();
+  return d.getFullYear()+'-'+(m<10?'0'+m:m)+'-'+(dd<10?'0'+dd:dd);
+}
+function mmdd(d){
+  const m = d.getMonth()+1, dd = d.getDate();
+  return (m<10?'0'+m:m)+'-'+(dd<10?'0'+dd:dd);
+}
+function wcn(d){ return WD_CN[d.getDay()]; }
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function pad2(n){ return (n<10?'0':'') + n; }
+function hhmm(mins){
+  let m = ((mins % 1440) + 1440) % 1440;
+  return pad2(Math.floor(m/60)) + ':' + pad2(m % 60);
+}
+function parseTime(s){
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(s||''));
+  if(!m) return null;
+  const h = Number(m[1]), mi = Number(m[2]);
+  if(h<0 || h>23 || mi<0 || mi>59) return null;
+  return h*60 + mi;
+}
+function durTxt(mins){
+  const h = Math.floor(mins/60), m = mins % 60;
+  if(h<=0) return '约 ' + m + ' 分钟';
+  if(m===0) return '约 ' + h + ' 小时';
+  return '约 ' + h + ' 小时 ' + m + ' 分';
+}
+
+function defState(){
+  return {dest:'', depart:'08:00', km:420, checked:{}};
+}
+let state = defState();
+let toastTimer = null;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    const o = JSON.parse(raw);
+    const d = defState();
+    if(o && typeof o === 'object'){
+      if(typeof o.dest === 'string') d.dest = o.dest.slice(0,20);
+      if(parseTime(o.depart) !== null) d.depart = hhmm(parseTime(o.depart));
+      if(isFinite(o.km)) d.km = Math.min(5000, Math.max(10, Math.round(o.km)));
+      if(o.checked && typeof o.checked === 'object'){
+        Object.keys(o.checked).forEach(function(k){ if(o.checked[k] && ITEM_MAP[k]) d.checked[k] = true; });
+      }
+      state = d;
+    }
+  }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+function tripCalc(){
+  const s = state;
+  const km = s.km;
+  const dm = parseTime(s.depart);
+  const departMin = dm === null ? 480 : dm;
+  const stops = km > STOP_KM ? Math.floor((km - 1) / STOP_KM) : 0;
+  const driveMin = Math.round(km * 60 / SPEED);
+  const restMin = stops * STOP_MIN;
+  const totalMin = driveMin + restMin;
+  const arrRaw = departMin + totalMin;
+  const nodes = [];
+  const fmtT = function(raw){ return (raw >= 1440 ? '次日 ' : '') + hhmm(raw); };
+  nodes.push({type:'start', time:fmtT(departMin), km:0, label:'出发', tip:'清单全部打勾再上路', dot:'起'});
+  let cur = departMin;
+  for(let i=1; i<=stops; i++){
+    cur += Math.round(STOP_KM * 60 / SPEED);
+    nodes.push({type:'rest', time:fmtT(cur), km:i*STOP_KM, label:'休息点 ' + i, tip:'进服务区休息 ' + STOP_MIN + ' 分钟：上厕所、换司机、活动一下', dot:'休'});
+    cur += STOP_MIN;
+  }
+  cur += Math.round((km - stops*STOP_KM) * 60 / SPEED);
+  nodes.push({type:'end', time:fmtT(arrRaw), km:km, label:'预计到达', tip:(s.dest ? s.dest + ' · ' : '') + '到了先别急着搬行李，活动一下腰', dot:'达'});
+  return {km:km, departMin:departMin, departTxt:hhmm(departMin), stops:stops, driveMin:driveMin, restMin:restMin, totalMin:totalMin, arrRaw:arrRaw, etaTxt:fmtT(arrRaw), nodes:nodes};
+}
+
+function countGroup(key){
+  let n = 0;
+  GROUP_ITEMS[key].forEach(function(it){ if(state.checked[it.id]) n++; });
+  return n;
+}
+function stats(){
+  const c = {car:countGroup('car'), doc:countGroup('doc'), safe:countGroup('safe'), supply:countGroup('supply'), kid:countGroup('kid')};
+  c.pack = c.safe + c.supply + c.kid;
+  c.done = c.car + c.doc + c.pack;
+  c.total = TOTAL_ITEMS;
+  c.pct = Math.round(c.done * 100 / TOTAL_ITEMS);
+  return c;
+}
+
+function render(){
+  const st = stats();
+  const tr = tripCalc();
+  // KPIs
+  document.getElementById('kvCar').textContent = st.car + ' / ' + GROUP_ITEMS.car.length + ' 项';
+  document.getElementById('ksCar').textContent = st.car === GROUP_ITEMS.car.length ? '出发前车况 · 全部检查完毕 ✓' : ('出发前车况 · 还有 ' + (GROUP_ITEMS.car.length - st.car) + ' 项没检查');
+  document.getElementById('kvDoc').textContent = st.doc + ' / ' + GROUP_ITEMS.doc.length + ' 项';
+  document.getElementById('ksDoc').textContent = st.doc === GROUP_ITEMS.doc.length ? '证件与保单 · 全部带齐 ✓' : ('证件与保单 · 还有 ' + (GROUP_ITEMS.doc.length - st.doc) + ' 项没确认');
+  document.getElementById('kvPack').textContent = st.pack + ' / ' + (GROUP_ITEMS.safe.length + GROUP_ITEMS.supply.length + GROUP_ITEMS.kid.length) + ' 项';
+  document.getElementById('ksPack').textContent = st.pack === (GROUP_ITEMS.safe.length + GROUP_ITEMS.supply.length + GROUP_ITEMS.kid.length) ? '随车物品 · 全部打包完毕 ✓' : ('随车物品 · 还有 ' + ((GROUP_ITEMS.safe.length + GROUP_ITEMS.supply.length + GROUP_ITEMS.kid.length) - st.pack) + ' 项没打包');
+  document.getElementById('kvReady').textContent = st.pct + '%';
+  document.getElementById('ksReady').textContent = st.done === st.total ? '已确认 ' + st.done + ' / ' + st.total + ' 项 · 全部打勾，可以出发啦！' : ('已确认 ' + st.done + ' / ' + st.total + ' 项 · 全部打勾再出发');
+  document.getElementById('kvEta').textContent = tr.etaTxt;
+  document.getElementById('ksEta').textContent = '全程 ' + tr.km + ' km · ' + durTxt(tr.totalMin) + '（含 ' + tr.stops + ' 次休息 ×' + STOP_MIN + ' 分钟）· 共 ' + tr.nodes.length + ' 个行程节点';
+
+  // trip
+  const destName = state.dest || '目的地';
+  document.getElementById('tripTag').textContent = '单程 ' + tr.km + ' km · ' + tr.stops + ' 个休息点';
+  document.getElementById('tripSummary').innerHTML = '行程：<b>' + esc(destName) + '</b> · 单程 <b>' + tr.km + ' km</b> · <b>' + tr.departTxt + '</b> 出发 · 预计 <b>' + esc(tr.etaTxt) + '</b> 到达，全程' + durTxt(tr.totalMin) + '（开车 ' + durTxt(tr.driveMin) + ' + 休息 ' + tr.restMin + ' 分钟）';
+  let nh = '';
+  tr.nodes.forEach(function(n, i){
+    nh += '<div class="node ' + n.type + '" id="node_' + i + '"><div class="ndot">' + n.dot + '</div><div class="ntime">' + esc(n.time) + '</div><div class="nkm">' + n.km + ' km</div><div class="nlabel">' + esc(n.label) + '</div><div class="ntip">' + esc(n.tip) + '</div></div>';
+  });
+  document.getElementById('nodeList').innerHTML = nh;
+
+  // groups
+  ['car','doc','safe','supply','kid'].forEach(function(k){
+    renderGroup(k);
+  });
+
+  // section tags
+  const allTotal = GROUPS.length;
+  document.getElementById('carTag').textContent = '车况 ' + st.car + '/' + GROUP_ITEMS.car.length + ' · 证件 ' + st.doc + '/' + GROUP_ITEMS.doc.length;
+  document.getElementById('packTag').textContent = '物品 ' + st.pack + '/' + (GROUP_ITEMS.safe.length + GROUP_ITEMS.supply.length + GROUP_ITEMS.kid.length);
+
+  // export
+  document.getElementById('exportText').value = buildExport(st, tr);
+  save();
+}
+
+function renderGroup(k){
+  const g = GROUPS.find(function(x){ return x.key === k; });
+  if(!g) return;
+  const n = countGroup(k);
+  const total = g.items.length;
+  const pct = Math.round(n * 100 / total);
+  let h = '';
+  h += '<div class="ghead"><h3>' + esc(g.title) + '</h3><span class="gtag">' + esc(g.tag) + '</span><span class="gcnt" id="cnt_' + k + '">' + n + '/' + total + '</span></div>';
+  h += '<div class="gbar"><i id="bar_' + k + '" style="width:' + pct + '%"></i></div>';
+  g.items.forEach(function(it){
+    const on = !!state.checked[it.id];
+    h += '<div class="item' + (on?' on':'') + '" id="it_' + it.id + '" onclick="toggleItem(\'' + it.id + '\')"><span class="box">' + (on?'✓':'') + '</span><span class="itxt">' + esc(it.t) + '</span>' + (it.key ? '<em class="star">必查</em>' : '') + '</div>';
+  });
+  const el = document.getElementById('g_' + k);
+  el.innerHTML = h;
+  el.className = 'gcard' + (k==='safe'||k==='supply'||k==='kid' ? ' pack' : '') + (n===total ? ' done' : '');
+}
+
+function buildExport(st, tr){
+  const s = state;
+  const destName = s.dest || '自驾出行';
+  const L = [];
+  L.push('════ 自驾长途出行检查单 ════');
+  L.push('行程：' + destName + ' · 单程 ' + tr.km + ' km');
+  L.push('出发：' + TODAY + ' ' + tr.departTxt + '（' + wcn(TODAY_DATE) + '） ｜ 预计到达：' + tr.etaTxt + ' ｜ 全程' + durTxt(tr.totalMin) + '（含 ' + tr.stops + ' 次休息 × ' + STOP_MIN + ' 分钟）');
+  L.push('生成日期：' + TODAY + '（' + wcn(TODAY_DATE) + '）· 豆有绝活投稿作品');
+  L.push('');
+  L.push('【一、出发准备度】');
+  L.push('已确认 ' + st.done + ' / ' + st.total + ' 项（' + st.pct + '%）');
+  L.push('车况 ' + st.car + '/' + GROUP_ITEMS.car.length + ' · 证件 ' + st.doc + '/' + GROUP_ITEMS.doc.length + ' · 随车物品 ' + st.pack + '/' + (GROUP_ITEMS.safe.length + GROUP_ITEMS.supply.length + GROUP_ITEMS.kid.length));
+  L.push('');
+  L.push('【二、行程节点与休息提醒】');
+  tr.nodes.forEach(function(n){
+    let line = '  ' + n.time + '　' + n.label + '（' + n.km + ' km）';
+    if(n.type === 'rest') line += ' ' + n.tip;
+    else if(n.type === 'end') line += ' ' + n.tip;
+    else line += ' · ' + n.tip;
+    L.push(line);
+  });
+  L.push('  休息提醒：每 2 小时或每 150 km 进一次服务区，休息 20 分钟；连续驾驶不超过 4 小时；午后 13:00–15:00 最容易犯困，尽量安排休息或换人开。');
+  L.push('');
+  L.push('【三、出发前车况与证件】');
+  ['car','doc'].forEach(function(k){
+    const g = GROUPS.find(function(x){ return x.key === k; });
+    L.push('▍' + g.title + '（' + countGroup(k) + '/' + g.items.length + '）');
+    g.items.forEach(function(it){
+      L.push('  ' + (s.checked[it.id] ? '✓' : '○') + ' ' + it.t + (it.key ? '　[必查]' : ''));
+    });
+  });
+  L.push('');
+  L.push('【四、随车物品清单】');
+  ['safe','supply','kid'].forEach(function(k){
+    const g = GROUPS.find(function(x){ return x.key === k; });
+    L.push('▍' + g.title + '（' + countGroup(k) + '/' + g.items.length + '）');
+    g.items.forEach(function(it){
+      L.push('  ' + (s.checked[it.id] ? '✓' : '○') + ' ' + it.t);
+    });
+  });
+  L.push('');
+  L.push('【五、长途自驾提醒】');
+  L.push('1. 逢三进一：每 2 小时或每 150 km 进一次服务区休息 20 分钟，山路、雨雪天和夜间缩短到 1.5 小时。');
+  L.push('2. 午后 13:00–15:00 最容易犯困，尽量安排休息或换人开；连续驾驶不超过 4 小时。');
+  L.push('3. 12 岁以下孩子坐后排安全座椅；老人常用药和医保卡放手边。');
+  L.push('4. 出发前看天气和路况，雨雪雾天降速、开雾灯、拉大车距，不赶夜路。');
+  L.push('5. 本检查单是通用建议，请按车型、季节和路线实际情况增减。');
+  L.push('');
+  L.push('本检查单由「豆包工作」制作的豆有绝活投稿作品生成 · 打勾记录仅保存在你的本机浏览器');
+  return L.join('\n');
+}
+
+function toggleItem(id){
+  const info = ITEM_MAP[id];
+  if(!info) return;
+  const s = state;
+  if(s.checked[id]){
+    delete s.checked[id];
+    render();
+    toast('已取消打勾：' + shortTxt(info.t));
+    return;
+  }
+  s.checked[id] = true;
+  const st = stats();
+  render();
+  if(st.done === st.total){
+    toast('全部 ' + st.total + ' 项都确认完毕，可以放心出发啦！');
+  }else{
+    toast('已打勾：' + shortTxt(info.t));
+  }
+}
+function shortTxt(t){
+  t = String(t||'');
+  return t.length > 16 ? t.slice(0,16) + '…' : t;
+}
+function destEdit(v){
+  state.dest = String(v||'').slice(0,20);
+  render();
+}
+function departEdit(v){
+  const m = parseTime(v);
+  if(m === null){ toast('请选择一个有效的出发时间'); return; }
+  state.depart = hhmm(m);
+  render();
+  toast('出发时间已改为 ' + state.depart + '，到达时间已重算');
+}
+function kmEdit(v){
+  const n = parseFloat(v);
+  if(!isFinite(n)) return;
+  state.km = Math.max(10, Math.min(5000, Math.round(n)));
+  render();
+}
+function syncInputs(){
+  document.getElementById('fDest').value = state.dest;
+  document.getElementById('fDepart').value = state.depart;
+  document.getElementById('fKm').value = state.km;
+}
+function copyPlan(){
+  const t = document.getElementById('exportText');
+  const txt = t.value;
+  const done = function(){ toast('已复制检查结果，可以直接粘贴发到家庭群或存进备忘录'); };
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){
+        try{ t.focus(); t.select(); document.execCommand('copy'); }catch(e){}
+        done();
+      });
+      return;
+    }
+  }catch(e){}
+  try{ t.focus(); t.select(); document.execCommand('copy'); }catch(e){}
+  done();
+}
+function downloadPlan(){
+  const txt = document.getElementById('exportText').value;
+  try{
+    const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '自驾长途出行检查单_' + TODAY + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 1500);
+    toast('已开始下载 TXT 检查结果');
+  }catch(e){
+    toast('当前环境不支持自动下载，请手动复制文本框内容');
+  }
+}
+function fillDemo(){
+  const ck = {};
+  ['car0','car1','car2','car3','car4','car5'].forEach(function(k){ ck[k] = true; });
+  ['doc0','doc1','doc2','doc3','doc4'].forEach(function(k){ ck[k] = true; });
+  ['safe0','safe1','safe2','safe3','safe4'].forEach(function(k){ ck[k] = true; });
+  ['supply0','supply1','supply2','supply3'].forEach(function(k){ ck[k] = true; });
+  ['kid0','kid1','kid2'].forEach(function(k){ ck[k] = true; });
+  state = {dest:'千岛湖', depart:'08:00', km:420, checked:ck};
+  syncInputs();
+  render();
+  const st = stats();
+  toast('已填充示例数据：千岛湖 · 420 km · 已确认 ' + st.done + '/' + st.total + ' 项（' + st.pct + '%）');
+}
+function resetAll(){
+  state = defState();
+  syncInputs();
+  render();
+  toast('已重置：行程回到 420 km 08:00 出发，打勾记录已清空');
+}
+function init(){
+  load();
+  syncInputs();
+  render();
+}
+init();
+</script>
+</body>
+</html>
