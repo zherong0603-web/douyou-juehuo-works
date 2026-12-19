@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家政阿姨接单排班台 · 大字大按钮 · 豆有绝活</title>
+<style>
+:root{--bg:#fff7ee;--card:#fffdf9;--line:#f3dfc8;--or:#f07b2d;--or2:#ffb168;--or3:#fff0e0;--ink:#3a2a1c;--sub:#96795f;--ok:#2a9a5e;--ok2:#e3f5ea;--red:#d4523c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 80px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:3px solid var(--or);padding-bottom:12px}
+.kick{color:var(--or);font-weight:800;letter-spacing:3px;font-size:14px}
+h1{margin:4px 0;font-size:36px;font-weight:800;color:#8a4310}
+.hero p{margin:0;color:var(--sub);font-size:16px}
+button{font:inherit;cursor:pointer;border-radius:14px;padding:10px 18px;border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:700}
+button.p{background:var(--or);border-color:var(--or);color:#fff}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 6px}
+@media(max-width:860px){.sum{grid-template-columns:repeat(2,1fr)}}
+.sum .s{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.sum .l{font-size:15px;color:var(--sub)}
+.sum .v{font-size:34px;font-weight:800;font-family:ui-monospace,Menlo,monospace;color:#8a4310;line-height:1.25}
+.week{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+@media(max-width:980px){.week{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:660px){.week{grid-template-columns:1fr}}
+.day{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.day h2{margin:0 0 8px;font-size:22px;color:#8a4310;display:flex;justify-content:space-between;align-items:center}
+.day h2 small{font-size:15px;color:var(--sub);font-weight:500}
+.slot{border:2px dashed var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.slot.empty{border-color:#f0c99e;background:#fffbf4;cursor:pointer}
+.slot.empty:hover{background:var(--or3)}
+.slot.empty .plus{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--or);font-weight:700}
+.slot .plus b{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--or);color:#fff;align-items:center;justify-content:center;font-size:24px;line-height:1}
+.slot.filled{cursor:pointer;border-style:solid;border-color:#f5cfa6}
+.slot.filled.done{background:#f1faf4;border-color:#a9dfc0}
+.slot .time{font-size:15px;color:var(--sub);display:flex;justify-content:space-between;align-items:center}
+.slot .time b{color:var(--or);font-size:15px}
+.slot .who{font-size:22px;font-weight:800;margin:2px 0}
+.slot .addr{font-size:16px;color:#5d4834}
+.slot .note{font-size:15px;color:#a0651f;background:#fff4e3;border-radius:9px;padding:3px 8px;display:inline-block;margin-top:4px}
+.slot .money{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:16px}
+.slot .money b{font-family:ui-monospace,Menlo,monospace;font-size:19px;color:#2a9a5e}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:14px}
+.card h2{margin:0 0 10px;font-size:21px;color:#8a4310;display:flex;align-items:center;gap:8px}
+.card h2 small{font-size:14px;color:var(--sub);font-weight:500;margin-left:auto}
+.gaps{display:flex;flex-wrap:wrap;gap:10px}
+.gap{background:var(--or3);border:2px solid #f6d6b3;border-radius:14px;padding:9px 13px;font-size:16px;line-height:1.5;max-width:100%}
+.gap b{color:#a04a0a}
+.gap .go{display:inline-block;margin-left:8px;background:var(--or);color:#fff;border-radius:10px;padding:4px 12px;font-size:15px;cursor:pointer}
+.hint{font-size:15px;color:var(--sub);line-height:1.7}
+dialog{border:none;border-radius:20px;padding:0;max-width:560px;width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(40,25,10,.45)}
+.dlg{padding:20px 22px}
+.dlg h3{margin:0 0 12px;font-size:24px;color:#8a4310}
+.f{margin-bottom:11px}
+.f label{display:block;font-size:15px;color:var(--sub);margin-bottom:4px}
+.f input,.f select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:18px;outline:none;background:#fff;color:var(--ink)}
+.f input:focus{border-color:var(--or)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg .btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.dlg .btns .del{background:#fff;border-color:#f2c2b8;color:var(--red);margin-right:auto}
+footer{margin-top:22px;padding-top:14px;border-top:2px dashed var(--line);color:var(--sub);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#8a4310;color:#fff;padding:10px 20px;border-radius:12px;font-size:17px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kick">HOME SERVICE · 豆有绝活</div>
+      <h1>家政阿姨接单排班台</h1>
+      <p>周一到周六，几点去哪家、门禁多少、做几小时、收多少钱，大字大按钮，一眼看清。</p>
+    </div>
+    <div class="tools">
+      <button class="p" id="btnDemo">填充示例数据</button>
+      <button id="btnClear">清空本周</button>
+    </div>
+  </div>
+
+  <div class="sum">
+    <div class="s"><div class="l">本周接单</div><div class="v" id="vOrders">0 单</div></div>
+    <div class="s"><div class="l">本周工时</div><div class="v" id="vHours">0 小时</div></div>
+    <div class="s"><div class="l">本周预计收入</div><div class="v" id="vIncome">¥0</div></div>
+    <div class="s"><div class="l">已完成 / 已收</div><div class="v" id="vDone">¥0</div></div>
+  </div>
+
+  <div class="week" id="week"></div>
+
+  <div class="card">
+    <h2>🗓 空档时段（还能接单） <small>按空闲时段推荐的招揽提示</small></h2>
+    <div class="gaps" id="gaps"></div>
+  </div>
+
+  <footer>
+    <span>本页由 豆包工作 制作 · 豆有绝活投稿作品</span>
+    <span>点空白时段加单，点已排的单可修改或删除；数据只存在本机浏览器</span>
+  </footer>
+</div>
+
+<dialog id="dlg">
+  <form class="dlg" id="frm" method="dialog">
+    <h3 id="dlgTitle">添加一单</h3>
+    <div class="f"><label>客户称呼</label><input type="text" id="fClient" placeholder="例如 李阿姨" required></div>
+    <div class="f"><label>地址（小区、楼号、单元）</label><input type="text" id="fAddr" placeholder="例如 凉城二村 12号 502"></div>
+    <div class="f"><label>门禁 / 钥匙 / 备注</label><input type="text" id="fNote" placeholder="例如 门禁密码 1234，钥匙放鞋柜上"></div>
+    <div class="f2">
+      <div class="f"><label>做几小时</label><input type="number" id="fHours" min="0.5" step="0.5" value="3"></div>
+      <div class="f"><label>每小时多少钱</label><input type="number" id="fRate" min="0" step="5" value="45"></div>
+    </div>
+    <div class="f"><label>状态</label>
+      <select id="fDone"><option value="0">还没做</option><option value="1">已做完（收入已到账）</option></select>
+    </div>
+    <div class="btns">
+      <button type="button" class="del" id="btnDel">删除这单</button>
+      <button type="button" id="btnCancel">取消</button>
+      <button type="button" class="p" id="btnSave">保存</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY="jz_paiban_v1";
+var DAYS=["周一","周二","周三","周四","周五","周六"];
+var SLOTS=[["am","上午 8:30–11:30"],["pm","下午 14:00–17:00"],["eve","傍晚 18:00–20:30"]];
+function blank(){return {orders:[]};}
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&r.orders)return r;}catch(e){}return blank();}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("show");},1600);}
+function fm(n){return "¥"+Math.round(n||0).toLocaleString("zh-CN");}
+function find(d,s){for(var i=0;i<S.orders.length;i++){if(S.orders[i].d===d&&S.orders[i].s===s)return i;}return -1;}
+var editing=null;
+
+function render(){
+  var tot={n:0,h:0,inc:0,done:0};
+  var week=document.getElementById("week");week.innerHTML="";
+  DAYS.forEach(function(dn,di){
+    var dayIncome=0,dayH=0,dayN=0;
+    var card=document.createElement("div");card.className="day";
+    var slotsHtml="";
+    SLOTS.forEach(function(sl){
+      var idx=find(di,sl[0]);
+      if(idx<0){
+        slotsHtml+='<div class="slot empty" data-d="'+di+'" data-s="'+sl[0]+'"><div class="plus"><b>＋</b><span>'+sl[1]+' · 空着，点这里接单</span></div></div>';
+      }else{
+        var o=S.orders[idx];var money=(+o.hours||0)*(+o.rate||0);
+        tot.n++;tot.h+=+o.hours||0;tot.inc+=money;if(o.done)tot.done+=money;
+        dayIncome+=money;dayH+=+o.hours||0;dayN++;
+        slotsHtml+='<div class="slot filled'+(o.done?' done':'')+'" data-d="'+di+'" data-s="'+sl[0]+'">'+
+          '<div class="time"><span>'+sl[1]+'</span><b>'+(o.done?'✓ 已做完':'待上门')+'</b></div>'+
+          '<div class="who">'+esc(o.client)+'</div>'+
+          '<div class="addr">📍 '+esc(o.addr||"地址待补")+'</div>'+
+          (o.note?'<div class="note">🔑 '+esc(o.note)+'</div>':'')+
+          '<div class="money"><span>'+o.hours+' 小时 × '+o.rate+' 元</span><b>'+fm(money)+'</b></div>'+
+        '</div>';
+      }
+    });
+    card.innerHTML='<h2>'+dn+' <small>'+(dayN?dayN+' 单 · '+dayH+' 小时 · '+fm(dayIncome):'今天空着')+'</small></h2>'+slotsHtml;
+    week.appendChild(card);
+  });
+  document.getElementById("vOrders").textContent=tot.n+" 单";
+  document.getElementById("vHours").textContent=tot.h+" 小时";
+  document.getElementById("vIncome").textContent=fm(tot.inc);
+  document.getElementById("vDone").textContent=fm(tot.done);
+
+  var gaps=document.getElementById("gaps");gaps.innerHTML="";
+  var freeList=[];
+  DAYS.forEach(function(dn,di){SLOTS.forEach(function(sl){if(find(di,sl[0])<0)freeList.push(dn+" "+sl[1].split(" ")[0]);});});
+  if(freeList.length===0){gaps.innerHTML='<div class="hint">本周 18 个时段全排满了，太能干了！记得留半天休息。</div>';}
+  else{
+    var tips=[];
+    tips.push('<b>本周还有 '+freeList.length+' 个时段空着</b>：'+freeList.slice(0,9).join("、")+(freeList.length>9?" 等":""));
+    var amFree=0,pmFree=0;
+    DAYS.forEach(function(dn,di){if(find(di,"am")<0)amFree++;if(find(di,"pm")<0)pmFree++;});
+    if(amFree>0) tips.push('<b>上午空 '+amFree+' 个</b>：上午阿姨最难找，可以给老客户发一句“这周上午还有空，要不要加一次保洁？”成交率最高。');
+    if(pmFree>0) tips.push('<b>下午空 '+pmFree+' 个</b>：下午适合排深度保洁或擦玻璃这类大活，单价可以报高一点。');
+    tips.push('老客户优先：优先问问住得近、以前做过的客户，路熟、省时间、还容易续单。');
+    tips.forEach(function(t){var d=document.createElement("div");d.className="gap";d.innerHTML=t;gaps.appendChild(d);});
+  }
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+function openDlg(di,si){
+  editing={d:di,s:si};
+  var idx=find(di,si);
+  var dn=DAYS[di],sn=SLOTS.filter(function(x){return x[0]===si;})[0][1];
+  document.getElementById("dlgTitle").textContent=(idx<0?"添加一单 · ":"修改这一单 · ")+dn+" "+sn;
+  var o=idx<0?{client:"",addr:"",note:"",hours:3,rate:45,done:false}:S.orders[idx];
+  document.getElementById("fClient").value=o.client||"";
+  document.getElementById("fAddr").value=o.addr||"";
+  document.getElementById("fNote").value=o.note||"";
+  document.getElementById("fHours").value=o.hours||3;
+  document.getElementById("fRate").value=o.rate||45;
+  document.getElementById("fDone").value=o.done?"1":"0";
+  document.getElementById("btnDel").style.display=idx<0?"none":"inline-block";
+  document.getElementById("dlg").showModal();
+  document.getElementById("fClient").focus();
+}
+document.getElementById("week").addEventListener("click",function(e){
+  var s=e.target.closest(".slot");if(!s)return;
+  openDlg(+s.getAttribute("data-d"),s.getAttribute("data-s"));
+});
+document.getElementById("btnSave").addEventListener("click",function(){
+  if(!editing)return;
+  var client=document.getElementById("fClient").value.trim();
+  if(!client){toast("先填一下客户怎么称呼");return;}
+  var o={d:editing.d,s:editing.s,client:client,addr:document.getElementById("fAddr").value.trim(),
+    note:document.getElementById("fNote").value.trim(),hours:Math.max(0.5,+document.getElementById("fHours").value||1),
+    rate:Math.max(0,+document.getElementById("fRate").value||0),done:document.getElementById("fDone").value==="1"};
+  var idx=find(editing.d,editing.s);
+  if(idx<0)S.orders.push(o);else S.orders[idx]=o;
+  save();document.getElementById("dlg").close();render();toast("已保存："+DAYS[editing.d]+" "+client);
+});
+document.getElementById("btnDel").addEventListener("click",function(){
+  if(!editing)return;var idx=find(editing.d,editing.s);
+  if(idx>=0){var nm=S.orders[idx].client;S.orders.splice(idx,1);save();}
+  document.getElementById("dlg").close();render();toast("已删除这一单");
+});
+document.getElementById("btnCancel").addEventListener("click",function(){document.getElementById("dlg").close();});
+document.getElementById("btnDemo").addEventListener("click",function(){
+  S.orders=[
+    {d:0,s:"am",client:"李阿姨",addr:"凉城二村 12号 502",note:"门禁 1234，钥匙在鞋柜上",hours:3,rate:45,done:true},
+    {d:0,s:"pm",client:"王先生",addr:"水电路 88弄 3号 801",note:"家里有猫，别开窗",hours:3,rate:50,done:true},
+    {d:1,s:"am",client:"陈太太",addr:"中虹锦绣 5号 1201",note:"密码 0215#",hours:4,rate:45,done:false},
+    {d:1,s:"eve",client:"周老师",addr:"汶水东路 210弄 6号 302",note:"做晚饭 + 简单收纳",hours:2.5,rate:50,done:false},
+    {d:2,s:"am",client:"李阿姨",addr:"凉城二村 12号 502",note:"每周固定，拖地擦灰",hours:3,rate:45,done:false},
+    {d:3,s:"pm",client:"赵奶奶",addr:"丰镇路 14号 101",note:"老人独居，顺手带个菜",hours:3,rate:45,done:false},
+    {d:4,s:"am",client:"王先生",addr:"水电路 88弄 3号 801",note:"",hours:3,rate:50,done:false},
+    {d:5,s:"am",client:"陈太太",addr:"中虹锦绣 5号 1201",note:"深度保洁，带好擦玻璃的工具",hours:4,rate:55,done:false}
+  ];
+  save();render();toast("已填入一周示例排班");
+});
+document.getElementById("btnClear").addEventListener("click",function(){
+  if(S.orders.length&&!confirm("确定清空本周所有排班？"))return;
+  S=blank();save();render();toast("已清空");
+});
+render();
+})();
+</script>
+</body></html>
