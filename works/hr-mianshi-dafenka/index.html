@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>面试评估打分卡 · 用豆包工作搭的 HR 面试评分工具</title>
+<style>
+:root{--navy:#0f2557;--blue:#1e40af;--blue2:#2f6fed;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;--bg:#eef2f7;--gold:#f59e0b;--red:#dc2626;--green:#0d9488}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.page{max-width:1180px;margin:0 auto;padding:22px 18px 10px}
+.hero{background:linear-gradient(135deg,#0b1e45,#1e3a8a 55%,#2f6fed);color:#fff;border-radius:22px;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:0 14px 30px rgba(15,37,87,.22)}
+.heroL{display:flex;align-items:center;gap:18px;min-width:260px;flex:1}
+.heroIcon{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);display:grid;place-items:center;font-size:32px;flex:none}
+.hero h1{font-size:28px;margin:0;letter-spacing:.5px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.badge{display:inline-block;background:rgba(255,255,255,.16);padding:3px 11px;border-radius:999px;font-size:12px;font-weight:500;letter-spacing:.3px}
+.tagline{margin:6px 0 0;font-size:13.5px;color:rgba(255,255,255,.8)}
+.heroBtns{display:flex;gap:10px;flex-wrap:wrap}
+#btnDemo{background:#fff;color:#1e3a8a;font-weight:800;padding:12px 22px;border-radius:12px;border:none;cursor:pointer;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.18);font-family:inherit}
+#btnDemo:hover{background:#eef4ff}
+.btnGhost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.38);padding:12px 18px;border-radius:12px;cursor:pointer;font-size:14px;font-family:inherit}
+.btnGhost:hover{background:rgba(255,255,255,.2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.kpi{background:#fff;border-radius:16px;padding:15px 18px;box-shadow:0 6px 16px rgba(15,37,87,.06);border-top:3px solid #dbe4f3}
+.kpi .lb{font-size:12.5px;color:var(--sub);font-weight:600;letter-spacing:.3px}
+.kpi .val{font-size:30px;font-weight:800;color:var(--navy);margin-top:4px;line-height:1.2}
+.kpi .val .unit{font-size:13px;font-weight:600;color:var(--sub);margin-left:4px}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.card{background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 6px 18px rgba(15,37,87,.06)}
+.cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.cardHead h2{font-size:17px;margin:0;color:var(--navy);letter-spacing:.3px}
+.tag{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#e0e7ff;color:#1e40af;letter-spacing:.4px}
+.frow{display:grid;grid-template-columns:1.2fr 1.3fr 1fr;gap:10px;margin-top:12px}
+.frow label{display:block;font-size:12px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.frow input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#f8fafc;font-family:inherit;color:var(--ink)}
+.frow input:focus{outline:none;border-color:#2f6fed;background:#fff}
+.critList{margin-top:10px}
+.crit{border-top:1px solid var(--line);padding:11px 0 10px}
+.crit:first-child{border-top:none}
+.critTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.critName{font-weight:800;font-size:14.5px;color:#0f2557}
+.critW{font-size:11.5px;color:#1e40af;background:#e0e7ff;padding:1px 8px;border-radius:999px;font-weight:700}
+.critTip{font-size:12px;color:var(--sub);margin:3px 0 7px}
+.scRow{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.scoreBtn{width:40px;height:34px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;font-size:14px;font-family:inherit}
+.scoreBtn:hover{border-color:#2f6fed;color:#1e40af}
+.scoreBtn.on{background:#1e40af;border-color:#1e40af;color:#fff;box-shadow:0 3px 8px rgba(30,64,175,.3)}
+.scLabel{font-size:12px;color:var(--sub);margin-left:6px}
+.ringWrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.ring{width:134px;height:134px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ringIn{width:106px;height:106px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringIn b{font-size:31px;color:var(--navy);line-height:1.1;font-weight:800}
+.ringIn span{font-size:11.5px;color:var(--sub);margin-top:3px}
+.gradeCol{flex:1;min-width:170px}
+.rGrade{display:inline-block;padding:5px 15px;border-radius:999px;font-weight:800;font-size:14px;letter-spacing:.5px}
+.gA{background:#dbeafe;color:#1e3a8a}
+.gB{background:#ccfbf1;color:#0f766e}
+.gC{background:#fef3c7;color:#b45309}
+.gD{background:#fee2e2;color:#b91c1c}
+.gP{background:#e2e8f0;color:#475569}
+.gradeSub{font-size:12.5px;color:var(--sub);margin-top:8px}
+.rAdvice{margin-top:14px;padding:11px 14px;border-radius:12px;background:#f8fafc;border-left:4px solid var(--blue);font-size:13.5px;line-height:1.65;color:#334155}
+.rBreak{margin-top:12px}
+.brk{margin-top:9px}
+.brkTop{display:flex;align-items:center;gap:8px;font-size:13px}
+.brkName{font-weight:700;width:72px;color:#0f2557}
+.brkW{color:var(--sub);font-size:12px;width:64px}
+.brkB{color:#475569;font-size:12px}
+.brkP{margin-left:auto;font-weight:800;color:#1e40af}
+.bar{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2f6fed,#1e3a8a);border-radius:999px}
+.noteGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.noteLabel{font-size:12.5px;font-weight:800;letter-spacing:.3px}
+.nlS{color:#0f766e}
+.nlR{color:#b91c1c}
+.noteGrid textarea{width:100%;min-height:64px;border-radius:10px;border:1px solid var(--line);padding:8px 10px;font-size:13px;font-family:inherit;background:#f8fafc;color:var(--ink);resize:vertical;margin-top:5px}
+.noteGrid textarea:focus{outline:none;border-color:#2f6fed;background:#fff}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btnP{flex:1;min-width:150px;background:#1e3a8a;color:#fff;border:none;border-radius:12px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(30,58,138,.25)}
+.btnP:hover{background:#1e3a8a}
+.btnO{background:#fff;border:1px solid #cbd5e1;color:#334155;border-radius:12px;padding:12px 16px;cursor:pointer;font-weight:600;font-size:14px;font-family:inherit}
+.btnO:hover{border-color:#94a3b8}
+.hint{margin-top:8px;font-size:13px;color:#b45309;min-height:19px;font-weight:600}
+.cmpCard{margin-top:16px}
+.crow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:10px;background:#fbfcfe}
+.cRank{width:34px;height:34px;border-radius:50%;background:#e0e7ff;color:#1e3a8a;font-weight:800;display:grid;place-items:center;flex:none;font-size:14px}
+.cRank.top{background:#1e3a8a;color:#fff}
+.cMain{flex:1;min-width:170px}
+.cName{font-weight:800;font-size:15px;color:#0f2557}
+.cMeta{font-size:12px;color:var(--sub);margin-top:1px}
+.cScore{width:66px;text-align:right;flex:none}
+.cScore b{font-size:22px;color:var(--navy);font-weight:800;display:block;line-height:1.1}
+.cScore span{font-size:11px;color:var(--sub)}
+.cDots{display:flex;gap:4px;flex:none}
+.cDot{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:11.5px;font-weight:800;background:#e0e7ff;color:#1e3a8a}
+.cDot.low{background:#fee2e2;color:#b91c1c}
+.cDot.hi{background:#1e3a8a;color:#fff}
+.cActs{display:flex;gap:6px;flex:none}
+.mini{border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:6px 11px;font-size:12.5px;cursor:pointer;color:#334155;font-weight:600;font-family:inherit}
+.mini:hover{border-color:#2f6fed;color:#1e40af}
+.mini.del:hover{border-color:#dc2626;color:#dc2626}
+.cNoteLine{flex-basis:100%;font-size:12.5px;color:#475569;background:#f1f5f9;border-radius:9px;padding:6px 10px;line-height:1.55}
+.cNoteLine b{color:#0f766e}
+.cNoteLine i{color:#b91c1c;font-style:normal}
+.empty{font-size:13.5px;color:var(--sub);padding:16px;text-align:center;background:#f8fafc;border-radius:12px;margin-top:10px;border:1px dashed #cbd5e1}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{background:#eef2ff;color:#1e3a8a;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600}
+.pill.warn{background:#fef3c7;color:#92400e}
+.guideGrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:8px}
+.gRow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:13px;color:#334155;line-height:1.6}
+.gRow:first-child{border-top:none}
+.gRow .rGrade{font-size:12px;padding:3px 10px;flex:none;min-width:74px;text-align:center}
+.qList{margin:0;padding:0;list-style:none}
+.qList li{display:flex;gap:9px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;color:#334155;line-height:1.6}
+.qList li:first-child{border-top:none}
+.qList li b{color:#1e40af;flex:none;width:72px}
+.qTip{font-size:12px;color:var(--sub);margin:0 0 4px}
+.foot{text-align:center;color:#64748b;font-size:13px;padding:22px 0 10px;line-height:1.9}
+.foot b{color:#1e3a8a}
+@media(max-width:920px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+  .noteGrid{grid-template-columns:1fr}
+  .guideGrid{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="heroL">
+      <div class="heroIcon">🗂️</div>
+      <div>
+        <h1>面试评估打分卡 <span class="badge">本页由 豆包工作 制作</span></h1>
+        <p class="tagline">六项能力按权重打分，自动算总分与录用建议 · 每个候选人一张卡 · 本页由 豆包工作 制作，点开就能用</p>
+      </div>
+    </div>
+    <div class="heroBtns">
+      <button id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btnGhost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="lb">当前综合得分</div><div class="val" id="kTotal">0.0<span class="unit">分</span></div></div>
+    <div class="kpi"><div class="lb">录用建议</div><div class="val" id="kGrade" style="font-size:20px;padding-top:8px">—</div></div>
+    <div class="kpi"><div class="lb">已评项目</div><div class="val" id="kDone">0<span class="unit">/ 6 项</span></div></div>
+    <div class="kpi"><div class="lb">已保存候选人</div><div class="val" id="kSaved">0<span class="unit">人</span></div></div>
+  </section>
+
+  <div class="grid">
+    <div class="card">
+      <div class="cardHead"><h2>当前候选人 · 能力项打分</h2><span class="tag">1 分 待提升 · 5 分 标杆</span></div>
+      <div class="frow">
+        <div><label>候选人姓名</label><input id="fName" oninput="setField('name',this.value)" placeholder="例如：林晓岚"></div>
+        <div><label>应聘岗位</label><input id="fRole" oninput="setField('role',this.value)" placeholder="例如：高级运营经理"></div>
+        <div><label>面试日期</label><input id="fDate" oninput="setField('date',this.value)" placeholder="例如：2026-12-18"></div>
+      </div>
+      <div class="critList" id="critList"></div>
+    </div>
+
+    <div class="card">
+      <div class="cardHead"><h2>评分结果与录用建议</h2><span class="tag">加权百分制</span></div>
+      <div class="ringWrap" id="ringWrap"></div>
+      <div class="rAdvice" id="rAdvice">填写候选人信息并逐项打分后，这里会自动给出综合得分与录用建议。</div>
+      <div class="rBreak" id="rBreak"></div>
+      <div class="noteGrid">
+        <div>
+          <div class="noteLabel nlS">▲ 亮点记录</div>
+          <textarea id="nStrength" oninput="setNote('strength',this.value)" placeholder="记下候选人最有说服力的 1-3 个表现或成果"></textarea>
+        </div>
+        <div>
+          <div class="noteLabel nlR">▼ 风险记录</div>
+          <textarea id="nRisk" oninput="setNote('risk',this.value)" placeholder="记下需要二面验证的疑点或短板"></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btnP" onclick="saveCand()">保存到对比</button>
+        <button class="btnO" onclick="clearCur()">清空当前卡</button>
+      </div>
+      <div class="hint" id="hint"></div>
+    </div>
+  </div>
+
+  <section class="card cmpCard">
+    <div class="cardHead"><h2>候选人横向对比</h2><span class="tag">按综合得分排序</span></div>
+    <div id="candList"></div>
+    <div class="pills" id="cmpPills"></div>
+  </section>
+
+  <section class="card cmpCard">
+    <div class="cardHead"><h2>评级说明 &amp; 面试追问参考</h2><span class="tag">照着问不冷场</span></div>
+    <div class="guideGrid">
+      <div>
+        <p class="qTip">综合得分 = 各能力项得分 ÷ 5 × 权重 之和（满分 100 分）</p>
+        <div class="gRow"><span class="rGrade gA">A ≥ 85</span><span><b>强烈推荐</b>：核心项无明显短板，建议尽快推进下一轮，终面重点确认稳定性与到岗时间。</span></div>
+        <div class="gRow"><span class="rGrade gB">B 75–84</span><span><b>推荐</b>：整体达标，可进入下一轮；风险项留到二面用行为问题再验证一次。</span></div>
+        <div class="gRow"><span class="rGrade gC">C 60–74</span><span><b>待定</b>：有亮点也有明显短板，建议加面一轮聚焦短板，或布置一个小作业再判断。</span></div>
+        <div class="gRow"><span class="rGrade gD">D &lt; 60</span><span><b>不推荐</b>：多项低于岗位要求，建议婉拒，并在人才库备注可再关注的方向。</span></div>
+      </div>
+      <div>
+        <p class="qTip">每项能力配一个行为追问，让对方讲具体例子而不是观点</p>
+        <ul class="qList">
+          <li><b>专业能力</b><span>讲一个你独立负责的最复杂项目：目标是什么、你具体做了哪三步、结果多少？</span></li>
+          <li><b>逻辑思维</b><span>如果这个岗位的核心指标下个月要翻倍，你会先看哪三个数、按什么顺序排查？</span></li>
+          <li><b>沟通表达</b><span>请用一分钟，把刚才那个案例讲给一个完全不懂行的同事听。</span></li>
+          <li><b>结果导向</b><span>过去一年最有成就感的一个数字是多少？其中哪部分是你亲手带来的？</span></li>
+          <li><b>协作契合</b><span>讲一次你和同事意见冲突的经历：分歧在哪、你怎么处理、最后结果如何？</span></li>
+          <li><b>成长潜力</b><span>最近半年你主动学过什么？有没有真正用到工作里、带来了什么变化？</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div><b>面试评估打分卡</b> · 数据仅保存在你本机浏览器（localStorage），不会上传</div>
+    <div>本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+  </footer>
+</div>
+
+<script>
+var CRIT = [
+  {k:'k1', name:'专业能力', w:25, tip:'岗位硬技能与经验匹配度：能否独立完成该岗位的核心工作'},
+  {k:'k2', name:'逻辑思维', w:20, tip:'拆解问题是否有框架、有数据依据、有清晰因果'},
+  {k:'k3', name:'沟通表达', w:15, tip:'回答是否简洁有条理，能否听懂追问并回应要点'},
+  {k:'k4', name:'结果导向', w:15, tip:'过往是否有可量化的成果，对目标和复盘是否有感'},
+  {k:'k5', name:'协作契合', w:15, tip:'团队协作意识、文化契合度、处理分歧的方式'},
+  {k:'k6', name:'成长潜力', w:10, tip:'学习曲线、自我认知、对反馈的开放程度'}
+];
+var KEY = 'w081_mianshi_v1';
+
+function blankCur(){ return {name:'', role:'', date:'', scores:{}, strength:'', risk:''}; }
+function defaultState(){ return {cur:blankCur(), cands:[], seq:1}; }
+function copyScores(s){ var o={}; CRIT.forEach(function(c){ o[c.k]=(s&&s[c.k])?s[c.k]:0; }); return o; }
+
+function demoState(){
+  return {
+    cur:{
+      name:'林晓岚', role:'高级运营经理', date:'2026-12-18',
+      scores:{k1:4,k2:4,k3:5,k4:4,k5:3,k6:4},
+      strength:'带过 8 人团队，操盘过从 0 到 1 的会员增长项目，一年把复购率从 21% 拉到 34%，数据口径讲得很清楚。',
+      risk:'跨部门协作案例里偏向自己扛，遇到资源冲突时的推动方式还需要在二面追问。'
+    },
+    cands:[
+      {id:'c1', name:'陈一舟', role:'数据分析师', date:'2026-12-15', scores:{k1:5,k2:5,k3:3,k4:4,k5:4,k6:4}, strength:'SQL 与实验设计功底扎实，现场推导指标拆解条理清楚。', risk:'表达偏书面化，给业务方讲结论时不够抓重点。'},
+      {id:'c2', name:'周明宇', role:'高级运营经理', date:'2026-12-16', scores:{k1:4,k2:3,k3:4,k4:5,k5:4,k6:3}, strength:'结果数字硬，过去两年连续完成 120% 以上目标。', risk:'复盘多停留在执行层，策略层思考偏少。'},
+      {id:'c3', name:'赵可欣', role:'数据分析师', date:'2026-12-17', scores:{k1:3,k2:4,k3:4,k4:3,k5:5,k6:4}, strength:'协作口碑很好，跨团队推动经验丰富，学习意愿强。', risk:'独立负责复杂分析项目的经验不足，专业深度待确认。'}
+    ],
+    seq:4
+  };
+}
+
+var state = load();
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return defaultState();
+    var s = JSON.parse(raw);
+    if(!s || !s.cur) return defaultState();
+    if(!s.cands) s.cands = [];
+    if(!s.seq) s.seq = s.cands.length + 1;
+    return s;
+  }catch(e){ return defaultState(); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+
+function totalOf(scores){
+  var total = 0, done = 0;
+  CRIT.forEach(function(c){
+    var s = (scores && scores[c.k]) ? scores[c.k] : 0;
+    if(s > 0) done++;
+    total += (s / 5) * c.w;
+  });
+  return {total: Math.round(total * 10) / 10, done: done};
+}
+function gradeOf(total, done){
+  if(done < 6){
+    return {code:'P', label:'评分中', advice:'还有 ' + (6 - done) + ' 项未评分，评完全部 6 项后自动给出评级建议。'};
+  }
+  if(total >= 85) return {code:'A', label:'A · 强烈推荐', advice:'核心项无明显短板，建议尽快推进下一轮，并在终面重点确认稳定性与到岗时间。'};
+  if(total >= 75) return {code:'B', label:'B · 推荐', advice:'整体达标，可以进入下一轮；记录里的风险项建议在二面用行为问题再验证一次。'};
+  if(total >= 60) return {code:'C', label:'C · 待定', advice:'有亮点也有明显短板，建议加面一轮聚焦短板项，或用一个小作业再判断。'};
+  return {code:'D', label:'D · 不推荐', advice:'多项低于岗位要求，建议婉拒，并在人才库标注可再关注的方向。'};
+}
+function gCls(code){ return code==='A'?'gA':code==='B'?'gB':code==='C'?'gC':code==='D'?'gD':'gP'; }
+
+function render(){
+  syncForm();
+  renderForm();
+  renderResult();
+  renderCmp();
+}
+function syncForm(){
+  var a = document.getElementById('fName'); if(a) a.value = state.cur.name || '';
+  var b = document.getElementById('fRole'); if(b) b.value = state.cur.role || '';
+  var c = document.getElementById('fDate'); if(c) c.value = state.cur.date || '';
+  var d = document.getElementById('nStrength'); if(d) d.value = state.cur.strength || '';
+  var e = document.getElementById('nRisk'); if(e) e.value = state.cur.risk || '';
+}
+function renderForm(){
+  var html = '';
+  CRIT.forEach(function(c){
+    var v = state.cur.scores[c.k] || 0;
+    html += '<div class="crit">';
+    html += '<div class="critTop"><span class="critName">' + c.name + '</span><span class="critW">权重 ' + c.w + '%</span></div>';
+    html += '<div class="critTip">' + c.tip + '</div>';
+    html += '<div class="scRow">';
+    for(var i = 1; i <= 5; i++){
+      html += '<button class="scoreBtn' + (v === i ? ' on' : '') + '" onclick="setScore(\'' + c.k + '\',' + i + ')">' + i + '</button>';
+    }
+    html += '<span class="scLabel">' + (v ? ['','待提升','偏弱','达标','良好','标杆'][v] : '未评') + '</span>';
+    html += '</div></div>';
+  });
+  document.getElementById('critList').innerHTML = html;
+}
+function renderResult(){
+  var r = totalOf(state.cur.scores);
+  var g = gradeOf(r.total, r.done);
+  var deg = Math.max(0, Math.min(360, r.total * 3.6));
+  var html = '<div class="ring" style="background:conic-gradient(#1e40af ' + deg + 'deg,#e2e8f0 0)"><div class="ringIn"><b>' + r.total.toFixed(1) + '</b><span>综合得分 / 100</span></div></div>';
+  html += '<div class="gradeCol"><span class="rGrade ' + gCls(g.code) + '">' + g.label + '</span><div class="gradeSub">' + (r.done < 6 ? '已评 ' + r.done + ' / 6 项' : '六项已评完 · 满分 100 分') + '</div></div>';
+  document.getElementById('ringWrap').innerHTML = html;
+  document.getElementById('rAdvice').innerHTML = g.advice;
+
+  var bk = '';
+  CRIT.forEach(function(c){
+    var s = state.cur.scores[c.k] || 0;
+    var pts = (s / 5) * c.w;
+    var pct = Math.round((s / 5) * 100);
+    bk += '<div class="brk"><div class="brkTop"><span class="brkName">' + c.name + '</span><span class="brkW">权重 ' + c.w + '%</span><span class="brkB">' + (s ? s + ' 分' : '未评') + '</span><span class="brkP">+' + pts.toFixed(1) + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+  });
+  document.getElementById('rBreak').innerHTML = bk;
+
+  document.getElementById('kTotal').innerHTML = r.total.toFixed(1) + '<span class="unit">分</span>';
+  document.getElementById('kGrade').innerHTML = '<span class="rGrade ' + gCls(g.code) + '" style="font-size:13.5px;padding:4px 12px">' + g.label + '</span>';
+  document.getElementById('kDone').innerHTML = r.done + '<span class="unit">/ 6 项</span>';
+  document.getElementById('kSaved').innerHTML = state.cands.length + '<span class="unit">人</span>';
+}
+function renderCmp(){
+  var box = document.getElementById('candList');
+  var pills = document.getElementById('cmpPills');
+  if(!state.cands.length){
+    box.innerHTML = '<div class="empty">还没有保存的候选人。给左边当前候选人打完 6 项分后，点「保存到对比」就会出现在这里。</div>';
+    pills.innerHTML = '';
+    return;
+  }
+  var rows = state.cands.map(function(c){
+    var r = totalOf(c.scores);
+    var g = gradeOf(r.total, r.done);
+    return {c:c, total:r.total, done:r.done, g:g};
+  });
+  rows.sort(function(a, b){ return b.total - a.total; });
+  var html = '';
+  rows.forEach(function(row, idx){
+    var c = row.c;
+    var dots = '';
+    CRIT.forEach(function(cc){
+      var s = c.scores[cc.k] || 0;
+      var cls = s >= 5 ? ' hi' : (s <= 2 ? ' low' : '');
+      dots += '<span class="cDot' + cls + '" title="' + cc.name + ' ' + s + ' 分">' + s + '</span>';
+    });
+    html += '<div class="crow">';
+    html += '<div class="cRank' + (idx === 0 ? ' top' : '') + '">' + (idx + 1) + '</div>';
+    html += '<div class="cMain"><div class="cName">' + esc(c.name) + (idx === 0 ? ' 👑' : '') + '</div><div class="cMeta">' + esc(c.role || '未填岗位') + ' · ' + esc(c.date || '未填日期') + '</div></div>';
+    html += '<div class="cScore"><b>' + row.total.toFixed(1) + '</b><span>综合分</span></div>';
+    html += '<span class="rGrade ' + gCls(row.g.code) + '" style="font-size:12px;padding:3px 10px">' + row.g.label + '</span>';
+    html += '<div class="cDots">' + dots + '</div>';
+    html += '<div class="cActs"><button class="mini" onclick="loadCand(\'' + esc(c.id) + '\')">载入修改</button><button class="mini del" onclick="delCand(\'' + esc(c.id) + '\')">删除</button></div>';
+    if(c.strength || c.risk){
+      html += '<div class="cNoteLine">' + (c.strength ? '<b>亮点：</b>' + esc(c.strength) : '') + (c.risk ? '　<i>风险：</i>' + esc(c.risk) : '') + '</div>';
+    }
+    html += '</div>';
+  });
+  box.innerHTML = html;
+
+  var sum = 0, best = rows[0], pass = 0;
+  rows.forEach(function(r){ sum += r.total; if(r.total >= 75) pass++; });
+  var avg = sum / rows.length;
+  var ph = '';
+  ph += '<span class="pill">已保存 ' + rows.length + ' 人</span>';
+  ph += '<span class="pill">平均分 ' + avg.toFixed(1) + '</span>';
+  ph += '<span class="pill">最高分 ' + best.total.toFixed(1) + '（' + esc(best.c.name) + '）</span>';
+  ph += '<span class="pill">达到推荐线（≥75）' + pass + ' 人</span>';
+  if(rows.length >= 2){
+    var diff = rows[0].total - rows[rows.length - 1].total;
+    ph += '<span class="pill' + (diff >= 15 ? ' warn' : '') + '">头尾分差 ' + diff.toFixed(1) + ' 分</span>';
+  }
+  pills.innerHTML = ph;
+}
+
+function setScore(k, v){ state.cur.scores[k] = v; save(); render(); }
+function setField(f, v){ state.cur[f] = v; save(); }
+function setNote(f, v){ state.cur[f] = v; save(); }
+function hint(msg){ var el = document.getElementById('hint'); if(el) el.textContent = msg || ''; }
+
+function saveCand(){
+  var name = (state.cur.name || '').trim();
+  if(!name){ hint('请先填写候选人姓名，再保存到对比。'); return; }
+  var r = totalOf(state.cur.scores);
+  if(r.done < 6){ hint('还有 ' + (6 - r.done) + ' 项未评分，全部评完才能保存这张打分卡。'); return; }
+  state.cands.push({
+    id: 'c' + state.seq,
+    name: name,
+    role: (state.cur.role || '').trim(),
+    date: (state.cur.date || '').trim(),
+    scores: copyScores(state.cur.scores),
+    strength: (state.cur.strength || '').trim(),
+    risk: (state.cur.risk || '').trim()
+  });
+  state.seq++;
+  state.cur = blankCur();
+  save();
+  render();
+  hint('已保存「' + name + '」到候选人对比，当前卡片已清空，可继续评估下一位。');
+}
+function clearCur(){
+  state.cur = blankCur();
+  save();
+  render();
+  hint('当前打分卡已清空。');
+}
+function loadCand(id){
+  var c = null;
+  state.cands.forEach(function(x){ if(x.id === id) c = x; });
+  if(!c) return;
+  state.cur = {name:c.name, role:c.role, date:c.date, scores:copyScores(c.scores), strength:c.strength || '', risk:c.risk || ''};
+  save();
+  render();
+  hint('已把「' + c.name + '」载入当前打分卡，修改后点「保存到对比」会新增一条记录，原记录可先删除。');
+}
+function delCand(id){
+  var nm = '';
+  state.cands.forEach(function(x){ if(x.id === id) nm = x.name; });
+  state.cands = state.cands.filter(function(x){ return x.id !== id; });
+  save();
+  render();
+  hint(nm ? '已删除「' + nm + '」的记录。' : '已删除该记录。');
+}
+function fillDemo(){
+  state = demoState();
+  save();
+  render();
+  hint('已填入示例数据：当前卡为「林晓岚」，下方还有 3 位已保存候选人可横向对比。');
+}
+function resetAll(){
+  state = defaultState();
+  save();
+  render();
+  hint('已恢复默认：所有数据已清空。');
+}
+
+render();
+</script>
+</body>
+</html>
