@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>班主任排座位工作台 · 豆有绝活</title>
+<style>
+:root{--bg:#1f3a2e;--board:#254a39;--chalk:#f2f0e4;--chalk2:#cfd8c8;--line:#3d6b55;--green:#8fe3b0;--warn:#ffd166;--red:#ff8f8f}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#1b3328,#22402f 400px,#1b3328);color:var(--chalk);font:14px/1.6 "Kaiti SC","STKaiti","KaiTi",-apple-system,"PingFang SC",serif;min-height:100vh}
+.wrap{max-width:1160px;margin:0 auto;padding:26px 20px 70px}
+.hero{border-bottom:2px dashed var(--line);padding-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.chalk{font-family:"PingFang SC",sans-serif;letter-spacing:3px;color:var(--chalk2);font-size:12px}
+h1{margin:6px 0 4px;font-size:32px;font-weight:700;letter-spacing:2px}
+.hero p{margin:0;color:var(--chalk2);font-family:"PingFang SC",sans-serif;font-size:13px}
+.podium{background:var(--board);border:3px solid #d9d2b6;border-radius:8px;padding:6px 26px;font-size:18px;letter-spacing:6px;text-align:center;box-shadow:0 4px 0 #132419}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+button,input,select{font-family:"PingFang SC",sans-serif;font-size:13px}
+button{background:#2e5d47;color:var(--chalk);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--green)}button.pri{background:var(--green);color:#12281c;border:0;font-weight:700}
+button.ghost{background:transparent}
+input,select{background:#14291f;border:1px solid var(--line);color:var(--chalk);border-radius:8px;padding:6px 9px;outline:none}
+.panel{background:var(--board);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.panel h2{margin:0 0 8px;font-size:16px;letter-spacing:1px;font-family:"PingFang SC",sans-serif;color:var(--green);font-weight:650}
+.layout{display:grid;grid-template-columns:1fr 300px;gap:14px}
+@media(max-width:940px){.layout{grid-template-columns:1fr}}
+.students{display:flex;flex-wrap:wrap;gap:6px;min-height:36px}
+.chip{background:#14291f;border:1px dashed var(--line);border-radius:8px;padding:4px 9px;font-family:"PingFang SC",sans-serif;font-size:13px;cursor:grab;user-select:none}
+.chip.short{border-color:var(--green)}.chip.near{outline:1px solid var(--warn)}.chip.fixed{opacity:.35}
+.chip.sel{border:2px solid var(--warn);background:#2a3a1f}
+.grid-seats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+@media(max-width:680px){.grid-seats{grid-template-columns:repeat(4,1fr)}}
+.seat{background:#14291f;border:1px dashed var(--line);border-radius:10px;min-height:74px;padding:6px 6px 4px;position:relative;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;transition:.12s}
+.seat:hover{border-color:var(--green)}
+.seat .no{font-size:11px;color:var(--chalk2);font-family:ui-monospace,Menlo,monospace}
+.seat .who{font-family:"PingFang SC",sans-serif;font-size:14px;font-weight:600;line-height:1.3;word-break:break-all}
+.seat .tags{display:flex;gap:3px;flex-wrap:wrap}
+.seat .tg{font-size:10.5px;padding:1px 5px;border-radius:6px;font-family:"PingFang SC",sans-serif;border:1px solid var(--line);color:var(--chalk2)}
+.seat .tg.short{color:#12281c;background:var(--green);border-color:var(--green)}
+.seat .tg.near{color:#3a2c00;background:var(--warn);border-color:var(--warn)}
+.seat .tg.same{color:#3a1010;background:var(--red);border-color:var(--red)}
+.seat.sel{border:2px solid #ffd166;background:#2a3a1f}
+.seat.prev{box-shadow:inset 0 0 0 2px #5c8f78}
+.aside .item{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-family:"PingFang SC",sans-serif;font-size:13px}
+.aside .item input[type=text]{flex:1;min-width:0}
+.aside .item label{display:flex;align-items:center;gap:3px;white-space:nowrap;color:var(--chalk2);font-size:12px}
+.alerts{font-family:"PingFang SC",sans-serif;font-size:13px}
+.alert{padding:6px 9px;border-radius:8px;margin-bottom:6px;background:#3a2c14;border-left:3px solid var(--warn);color:#ffe2a3}
+.alert.ok{background:#143524;border-color:var(--green);color:var(--chalk)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14291f;border:1px solid var(--green);color:var(--green);padding:8px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-size:13px;font-family:"PingFang SC",sans-serif}
+.toast.show{opacity:1}
+footer{text-align:center;color:var(--chalk2);font-size:12.5px;margin-top:24px;font-family:"PingFang SC",sans-serif}
+footer b{color:var(--green)}
+@media print{.toolbar,.aside,footer,.hero p{display:none}body{background:#fff;color:#000}.panel,.seat{background:#fff;border-color:#999}}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div><div class="chalk">CLASSROOM · SEATING PLAN</div><h1>排座位工作台</h1>
+      <p>近视的靠前、个子矮的靠前、爱说话的拆开坐——点两下换位，自动检查规则冲突。</p></div>
+    <div class="podium">讲 台</div>
+  </div>
+
+  <div class="panel">
+    <h2>① 录入学生（名单 + 规则标签）</h2>
+    <div class="toolbar">
+      <input id="s-name" placeholder="学生姓名" style="width:120px">
+      <label style="font-family:'PingFang SC',sans-serif;font-size:13px"><input type="checkbox" id="s-short"> 个子矮</label>
+      <label style="font-family:'PingFang SC',sans-serif;font-size:13px"><input type="checkbox" id="s-near"> 近视</label>
+      <label style="font-family:'PingFang SC',sans-serif;font-size:13px"><input type="checkbox" id="s-talk"> 爱说话</label>
+      <button class="pri" onclick="addStudent()">加入名单</button>
+      <button class="ghost" onclick="demoRoster()">一键演示名单</button>
+      <button class="ghost" onclick="shuffleSeats()">随机排座</button>
+      <button class="ghost" onclick="savePrev()">存为前次座位</button>
+      <button class="ghost" onclick="window.print()">导出/打印截图</button>
+    </div>
+    <div class="students" id="pool"></div>
+    <div class="chalk" style="margin-top:8px;font-family:'PingFang SC',sans-serif">没排座的学生在这里：点一个学生，再点一个空座位放进去；点两个已有学生的座位可互换；点座位再点「移回名单」可清空。</div>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <h2>② 座位网格（6 列 × 8 排，靠讲台为前排）</h2>
+      <div class="grid-seats" id="seats"></div>
+      <div class="toolbar" style="margin-top:10px">
+        <span id="selInfo" class="chalk" style="font-family:'PingFang SC',sans-serif">未选中</span>
+        <button class="ghost" id="btnBack" onclick="seatToPool()">移回名单</button>
+        <button class="ghost" onclick="clearSeats()">清空全部座位</button>
+      </div>
+    </div>
+    <div class="aside panel">
+      <h2>③ 规则冲突检查</h2>
+      <div class="alerts" id="alerts"></div>
+      <h2 style="margin-top:12px">图例</h2>
+      <div class="alerts">
+        <div style="color:var(--chalk2);font-size:12.5px;line-height:2">
+          <span class="tg short" style="background:#8fe3b0;color:#12281c;padding:1px 5px;border-radius:6px">矮</span> 个子矮 · 建议前 4 排<br>
+          <span class="tg near" style="background:#ffd166;color:#3a2c00;padding:1px 5px;border-radius:6px">近</span> 近视 · 建议前 3 排<br>
+          <span class="tg same" style="background:#ff8f8f;color:#3a1010;padding:1px 5px;border-radius:6px">同桌</span> 与上次同排同桌<br>
+          蓝边座位 = 上一次的座位（用于对比防固定同桌）
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 · 数据保存在本机浏览器</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const K="teacher_seat_v1";const ROWS=8,COLS=6,SEATS=ROWS*COLS;
+let S={students:[],seats:Array(SEATS).fill(null),prev:Array(SEATS).fill(null),sel:null};
+try{const d=JSON.parse(localStorage.getItem(K)||"null");if(d)S=Object.assign(S,d)}catch(e){}
+function save(){localStorage.setItem(K,JSON.stringify(S))}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1300)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]))}
+function byName(n){return S.students.find(x=>x.name===n)}
+function rowOf(i){return Math.floor(i/COLS)+1}
+function addStudent(){const n=document.getElementById("s-name").value.trim();if(!n){toast("填姓名");return}if(byName(n)){toast("重名了");return}S.students.push({name:n,short:document.getElementById("s-short").checked,near:document.getElementById("s-near").checked,talk:document.getElementById("s-talk").checked});save();document.getElementById("s-name").value="";render();}
+function delStudent(n){const i=S.seats.indexOf(n);if(i>=0)S.seats[i]=null;S.students=S.students.filter(x=>x.name!==n);save();render()}
+function render(){
+  const pool=document.getElementById("pool");pool.innerHTML="";
+  const placed=new Set(S.seats.filter(Boolean));
+  const free=S.students.filter(s=>!placed.has(s.name));
+  if(!free.length)pool.innerHTML='<span class="chalk" style="font-family:PingFang SC,sans-serif">（全部已排座）</span>';
+  free.forEach(s=>{
+    const c=document.createElement("span");c.className="chip"+(s.short?" short":"")+(S.sel&&S.sel.from==="pool"&&S.sel.name===s.name?" sel":"");
+    c.innerHTML=esc(s.name)+(s.short?" 矮":"")+(s.near?" 近":"")+(s.talk?" 话":"")+' <span style="opacity:.5" onclick="event.stopPropagation();delStudent(\''+esc(s.name)+'\')">×</span>';
+    c.onclick=()=>{S.sel={from:"pool",name:s.name};render()};
+    pool.appendChild(c);
+  });
+  const grid=document.getElementById("seats");grid.innerHTML="";
+  for(let i=0;i<SEATS;i++){
+    const nm=S.seats[i];const st=nm?byName(nm):null;
+    const el=document.createElement("div");el.className="seat"+(S.sel&&S.sel.from==="seat"&&S.sel.idx===i?" sel":"")+(S.prev[i]?" prev":"");
+    let tags="";
+    if(st){if(st.short)tags+='<span class="tg short">矮</span>';if(st.near)tags+='<span class="tg near">近</span>';
+      if(S.prev[i]&&S.prev[i]===nm)tags+='<span class="tg same">同桌</span>';}
+    el.innerHTML=`<div class="no">${rowOf(i)}排·${(i%COLS)+1}座</div><div class="who">${nm?esc(nm):"<span style='opacity:.25'>空</span>"}</div><div class="tags">${tags}</div>`;
+    el.onclick=()=>clickSeat(i);
+    grid.appendChild(el);
+  }
+  document.getElementById("selInfo").textContent=S.sel?(S.sel.from==="pool"?"已选学生："+S.sel.name+"（点一个座位放下）":"已选座位："+(S.sel.from==="seat"?rowOf(S.sel.idx)+"排"+(S.sel.idx%COLS+1)+"座":"")):"未选中";
+  check();
+}
+function clickSeat(i){
+  if(!S.sel){ if(S.seats[i]){S.sel={from:"seat",idx:i};render()} return; }
+  if(S.sel.from==="pool"){
+    const name=S.sel.name;const prev=S.seats[i];S.seats[i]=name;
+    if(prev){/* 被替换的学生回到名单，无需额外处理 */}
+    S.sel=null;save();render();return;
+  }
+  if(S.sel.from==="seat"){
+    const a=S.sel.idx;if(a===i){S.sel=null;render();return}
+    const t=S.seats[a];S.seats[a]=S.seats[i];S.seats[i]=t;S.sel=null;save();render();return;
+  }
+}
+function seatToPool(){if(S.sel&&S.sel.from==="seat"){S.seats[S.sel.idx]=null;S.sel=null;save();render()}else toast("先点一个座位")}
+function clearSeats(){if(confirm("清空全部座位？")){S.seats=Array(SEATS).fill(null);S.sel=null;save();render()}}
+function savePrev(){S.prev=S.seats.slice();save();render();toast("已保存为前次座位")}
+function shuffleSeats(){
+  const names=S.students.map(s=>s.name);for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]]}
+  const arr=Array(SEATS).fill(null);names.forEach((n,k)=>{if(k<SEATS)arr[k]=n});
+  // 让个子矮/近视尽量靠前
+  arr.sort((a,b)=>{const sa=a?byName(a):null,sb=b?byName(b):null;const pa=sa?(sa.short||sa.near?0:1):2,pb=sb?(sb.short||sb.near?0:1):2;return pa-pb});
+  S.seats=arr;S.sel=null;save();render();toast("已随机排座（矮/近视优先靠前）")
+}
+function check(){
+  const box=document.getElementById("alerts");let out=[];
+  let nearBad=[],shortBad=[],talkAdj=[];
+  for(let i=0;i<SEATS;i++){
+    const nm=S.seats[i];if(!nm)continue;const st=byName(nm);if(!st)continue;const r=rowOf(i);
+    if(st.near&&r>3)nearBad.push(nm+"（第"+r+"排）");
+    if(st.short&&r>4)shortBad.push(nm+"（第"+r+"排）");
+    if(st.talk&&(i%COLS)<COLS-1&&S.seats[i+1]){const b=byName(S.seats[i+1]);if(b&&b.talk)talkAdj.push(nm+" & "+b.name+"（"+r+"排）")}
+  }
+  if(nearBad.length)out.push('<div class="alert">近视但不在前 3 排：'+esc(nearBad.join("、"))+'</div>');
+  if(shortBad.length)out.push('<div class="alert">个子矮但不在前 4 排：'+esc(shortBad.join("、"))+'</div>');
+  if(talkAdj.length)out.push('<div class="alert">爱说话的同学挨着坐：'+esc(talkAdj.join("；"))+'</div>');
+  const prevSame=[];for(let i=0;i<SEATS;i++){if(S.prev[i]&&S.seats[i]&&S.prev[i]===S.seats[i])prevSame.push(S.seats[i])}
+  if(prevSame.length)out.push('<div class="alert">和上次同桌没变：'+esc(prevSame.join("、"))+'（'+prevSame.length+' 人）</div>');
+  const empty=S.seats.filter(x=>!x).length;
+  out.push('<div class="alert ok">已排 '+ (SEATS-empty) +' / '+SEATS+' 座，未排 '+empty+' 座'+(out.length===0?"，规则全部通过 ✔":"")+'</div>');
+  box.innerHTML=out.join("");
+}
+function demoRoster(){
+  const names=[["王小明",1,0,1],["李思琪",1,1,0],["张浩然",0,0,1],["陈雨桐",1,0,0],["刘子轩",0,1,1],["赵欣怡",1,0,0],["周天宇",0,0,1],["吴梓涵",1,1,0],["郑一鸣",0,0,0],["孙可馨",1,0,0],["何俊杰",0,1,0],["林诗涵",1,0,1],["高远",0,0,0],["马晓萌",1,0,0],["胡宇宸",0,0,1],["郭佳宁",1,1,0],["罗嘉豪",0,0,0],["梁雨萱",1,0,0]];
+  S.students=names.map(n=>({name:n[0],short:!!n[1],near:!!n[2],talk:!!n[3]}));
+  S.seats=Array(SEATS).fill(null);S.prev=Array(SEATS).fill(null);S.sel=null;save();shuffleSeats();
+}
+render();
+</script></body></html>
