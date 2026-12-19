@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>14 天断舍离打卡表 · 豆包工作</title>
+<style>
+:root{
+  --green:#15803D; --green2:#166534; --deep:#14532D; --mint:#DCFCE7; --mint2:#F0FDF4;
+  --paper:#F0FDF4; --card:#FFFFFF; --ink:#14532D; --ink2:#1F2937; --muted:#6B7280; --muted2:#9CA3AF;
+  --line:#DCEFE1; --amber:#B45309; --amber-soft:#FEF3C7; --red:#B91C1C; --red-soft:#FEE2E2;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 18px 60px}
+.hero{background:linear-gradient(135deg,#14532D 0%,#166534 55%,#15803D 100%);color:#F0FDF4;border-radius:22px;padding:26px 26px 22px;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(20,83,45,.24)}
+.hero:before{content:"";position:absolute;right:-70px;top:-80px;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(134,239,172,.3),rgba(134,239,172,0) 70%)}
+.brandrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.04em;color:#DCFCE7}
+.brand b{display:inline-flex;width:26px;height:26px;border-radius:8px;background:#86EFAC;color:var(--deep);align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(134,239,172,.18);color:#BBF7D0;border:1px solid rgba(134,239,172,.45);border-radius:999px;padding:3px 11px;font-size:12px;white-space:nowrap}
+.hero h1{font-size:26px;line-height:1.3;font-weight:800;position:relative;z-index:2}
+.hero .lead{font-size:13.5px;color:#BBF7D0;margin-top:6px;position:relative;z-index:2}
+.heroCore{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin-top:18px;position:relative;z-index:2}
+.heroNum{flex:1 1 300px}
+.heroNum .lab{font-size:12.5px;color:#86EFAC;letter-spacing:.05em;margin-bottom:2px}
+.heroNum .big{font-size:50px;font-weight:800;line-height:1.06;color:#FFFFFF;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.heroNum .sub{font-size:13px;color:#DCFCE7;margin-top:6px;line-height:1.6}
+.heroSide{flex:0 1 290px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px}
+.heroSide .row{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#BBF7D0;padding:3px 0}
+.heroSide .row b{color:#FFFFFF;font-variant-numeric:tabular-nums}
+.hbar{height:11px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:14px;position:relative;z-index:2}
+.hbar i{display:block;height:100%;background:linear-gradient(90deg,#86EFAC,#4ADE80);border-radius:999px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px}
+.kpi .k{font-size:12px;color:var(--muted);margin-bottom:4px}
+.kpi .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--deep)}
+.kpi .s{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.kpi.g .v{color:var(--green)}
+.kpi.m .v{color:#0F766E}
+.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:16px;margin-top:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;margin-top:16px}
+.grid .card{margin-top:0}
+.card h2{font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card h2 .n{display:inline-flex;width:24px;height:24px;border-radius:8px;background:var(--deep);color:#86EFAC;font-size:12.5px;align-items:center;justify-content:center;font-weight:800}
+.card .desc{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+.field label em{font-style:normal;color:var(--muted);font-weight:500;margin-left:4px}
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:11px;background:#fff;overflow:hidden}
+.inp:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(21,128,61,.14)}
+.inp input{flex:1;min-width:0;border:0;outline:0;padding:10px 11px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);background:transparent;width:100%}
+.inp .suf{padding:0 11px;font-size:12.5px;color:var(--muted);background:#F3FAF5;align-self:stretch;display:flex;align-items:center;white-space:nowrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;border-radius:11px;padding:10px 15px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.btn.deep{background:var(--deep);color:#BBF7D0}
+.btn.green{background:var(--green);color:#fff}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink2)}
+.btn.soft{background:#EFF9F1;color:var(--ink2);border:1px solid var(--line)}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:9px}
+.btn:active{transform:translateY(1px)}
+.alert{border-radius:12px;padding:10px 13px;font-size:13px;line-height:1.55;margin-top:13px;border:1px solid transparent}
+.alert.ok{background:#DCFCE7;color:#166534;border-color:#BBF7D0}
+.alert.warn{background:var(--amber-soft);color:#92400E;border-color:#FDE68A}
+.alert.bad{background:var(--red-soft);color:#991B1B;border-color:#FECACA}
+.calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.calCell{position:relative;border:1.5px solid var(--line);border-radius:12px;padding:8px 8px 7px;background:#fff;cursor:pointer;text-align:left;font-family:inherit;min-height:82px;display:flex;flex-direction:column;gap:2px}
+.calCell .cd{font-size:11.5px;font-weight:800;color:var(--muted)}
+.calCell .ca{font-size:12px;font-weight:800;color:var(--ink);line-height:1.3}
+.calCell .cs{font-size:10.5px;color:var(--muted);margin-top:auto;line-height:1.35}
+.calCell.done{background:#E9FBEE;border-color:#86EFAC}
+.calCell.done .cd{color:var(--green)}
+.calCell.done .cs{color:#166534;font-weight:700}
+.calCell.cur{border-color:var(--deep);box-shadow:0 0 0 3px rgba(20,83,45,.16)}
+.calCell .dot{position:absolute;right:7px;top:7px;width:8px;height:8px;border-radius:50%;background:#86EFAC;display:none}
+.calCell.done .dot{display:block}
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin-top:9px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.activeBox{background:#F7FEF9;border:1.5px solid #BBF7D0;border-radius:14px;padding:13px 14px;margin-top:14px}
+.activeTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.activeTop b{font-size:15px;color:var(--deep)}
+.activeSub{font-size:12px;color:var(--muted);margin-top:3px}
+.activeTask{font-size:12.5px;color:var(--ink2);line-height:1.65;margin-top:8px}
+.activeTip{font-size:12px;color:#166534;background:#DCFCE7;border-radius:10px;padding:7px 10px;margin-top:8px;line-height:1.6}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;margin-left:auto}
+.tag.todo{background:#FEF3C7;color:#92400E}
+.tag.ok{background:#BBF7D0;color:#166534}
+.tag.doneTagM{background:#DCFCE7;color:#166534}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.barWrap{margin-top:8px}
+.barChart{display:flex;align-items:flex-end;gap:6px;height:150px;padding:6px 2px 0;border-bottom:2px solid var(--line)}
+.barCol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px;min-width:0}
+.barCol .bv{font-size:10.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
+.barCol .bb{width:100%;max-width:34px;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#4ADE80,#16A34A);min-height:3px}
+.barCol.cur .bb{background:linear-gradient(180deg,#14532D,#166534);outline:3px solid rgba(21,128,61,.25);outline-offset:2px}
+.barCol.empty .bb{background:#E5E7EB}
+.barCol.empty .bv{color:var(--muted2);font-weight:600}
+.barLabels{display:flex;gap:6px;padding:5px 2px 0}
+.barLabels div{flex:1;text-align:center;font-size:10.5px;color:var(--muted);min-width:0}
+.barInfo{font-size:12.5px;color:var(--ink2);background:#F7FEF9;border:1px dashed #BBF7D0;border-radius:10px;padding:8px 11px;margin-top:10px;line-height:1.6}
+.tblWrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--muted);font-weight:700;padding:8px 7px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+td{padding:8px 7px;border-bottom:1px solid #EFF7F1;font-variant-numeric:tabular-nums;vertical-align:top}
+.empty{font-size:13px;color:var(--muted);padding:10px 2px;line-height:1.7}
+.pendAdd{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pendAdd input{flex:1 1 200px;border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;font-size:13.5px;font-family:inherit;color:var(--ink);outline:0;background:#fff}
+.pendAdd input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(21,128,61,.14)}
+.pendItem{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;margin-bottom:7px;flex-wrap:wrap;background:#fff}
+.pendItem .pn{font-size:13px;font-weight:800;color:var(--ink)}
+.pendItem .pd{font-size:11.5px;color:var(--muted)}
+.pendItem .pw{font-size:11px;font-weight:800;color:#92400E;background:#FEF3C7;border-radius:999px;padding:2px 8px}
+.pendItem .pw.fresh{color:#166534;background:#DCFCE7}
+.pendItem .del{margin-left:auto;border:1px solid #BBF7D0;background:#F0FDF4;color:#166534;border-radius:9px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.rule{background:#F7FEF9;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.rule b{display:block;font-size:13px;margin-bottom:3px;color:var(--deep)}
+.rule span{font-size:12px;color:var(--muted);line-height:1.55}
+pre.report{white-space:pre-wrap;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;line-height:1.75;background:#F8FCF9;border:1px solid var(--line);border-radius:12px;padding:14px;color:#1F2937;max-height:430px;overflow:auto}
+.copyfield{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+footer{margin-top:26px;text-align:center;font-size:12px;color:var(--muted);line-height:1.8}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--deep);color:#F0FDF4;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;max-width:90vw;text-align:center;z-index:99;box-shadow:0 10px 26px rgba(20,83,45,.32)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.rules{grid-template-columns:1fr}}
+@media (max-width:620px){.calGrid{grid-template-columns:repeat(4,1fr)}.row3{grid-template-columns:1fr}.hero h1{font-size:22px}.heroNum .big{font-size:42px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="brandrow">
+      <div class="brand"><b>豆</b><span>豆包工作 · 居家整理打卡</span></div>
+      <span class="chip">🧹 每天 15 分钟，只整理一个小地方</span>
+    </div>
+    <h1>14 天断舍离打卡表</h1>
+    <p class="lead">不用一口气收拾整个家。14 天，每天一个小任务，记下丢掉几件、捐掉几件、卖了几块钱，回头一看家就空了。</p>
+    <div class="heroCore">
+      <div class="heroNum">
+        <div class="lab">打卡进度</div>
+        <div class="big" id="heroBig">0 / 14 天</div>
+        <div class="sub" id="heroSub">已打卡 0 天 · 清理 0 件 · 转卖收入 ¥0 · 待定箱 0 件</div>
+      </div>
+      <div class="heroSide">
+        <div class="row"><span>完成度</span><b id="heroPct">0%</b></div>
+        <div class="row"><span>待定箱</span><b id="heroPend">0 件</b></div>
+        <div class="row"><span>已满 30 天</span><b id="heroPend30">0 件</b></div>
+      </div>
+    </div>
+    <div class="hbar"><i id="heroBar" style="width:0%"></i></div>
+  </section>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">已打卡</div><div class="v" id="kDone">0 天</div><div class="s" id="kDoneS">剩余 14 天 · 已捐出 0 件</div></div>
+    <div class="kpi g"><div class="k">连续打卡</div><div class="v" id="kStreak">0 天</div><div class="s" id="kStreakS">还没有打卡记录</div></div>
+    <div class="kpi"><div class="k">累计清理</div><div class="v" id="kCleared">0 件</div><div class="s" id="kClearedS">丢掉/卖掉 0 件 · 捐出 0 件</div></div>
+    <div class="kpi m"><div class="k">转卖收入</div><div class="v" id="kSaved">¥0</div><div class="s" id="kSavedS">还没有转卖收入</div></div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2><span class="n">1</span>先设开始日期</h2>
+      <p class="desc">不填就默认从今天开始算。填好之后，14 天里每天对应哪一天会自动排出来。</p>
+      <div class="field">
+        <label for="fStart">开始日期 <em>第 1 天</em></label>
+        <div class="inp"><input id="fStart" type="date" value=""></div>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn green" id="btnDemo">✨ 填充示例</button>
+        <button type="button" class="btn ghost" id="btnReset">恢复默认</button>
+      </div>
+      <div class="alert warn" id="alertBox">还没开始打卡：先点下面日历的第 1 天，完成「玄关鞋柜」后来这里记一笔。</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span>14 天打卡日历</h2>
+      <p class="desc">点任意一格切换到那一天；绿底带圆点的是已经打过卡的。</p>
+      <div class="calGrid" id="calGrid"></div>
+      <div class="legend"><span><i style="background:#E9FBEE;border:1px solid #86EFAC"></i>已打卡</span><span><i style="background:#fff;border:1px solid #DCEFE1"></i>未打卡</span><span><i style="background:#14532D"></i>当前选中</span></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2><span class="n">3</span>今天这一步</h2>
+    <div class="activeBox">
+      <div class="activeTop">
+        <b id="activeTitle">第 1 天 · 玄关鞋柜</b>
+        <span class="tag todo" id="activeTag">未打卡</span>
+      </div>
+      <div class="activeSub" id="activeSub">—</div>
+      <div class="activeTask" id="activeTask">—</div>
+      <div class="activeTip" id="activeTip">—</div>
+    </div>
+    <div class="row3" style="margin-top:12px">
+      <div class="field" style="margin-bottom:0">
+        <label for="fDrop">丢掉 / 卖掉 <em>件</em></label>
+        <div class="inp"><input id="fDrop" type="number" inputmode="numeric" value="" min="0" max="999" step="1" placeholder="0"><span class="suf">件</span></div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="fDonate">捐出 / 送人 <em>件</em></label>
+        <div class="inp"><input id="fDonate" type="number" inputmode="numeric" value="" min="0" max="999" step="1" placeholder="0"><span class="suf">件</span></div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="fSold">转卖收入 <em>元</em></label>
+        <div class="inp"><input id="fSold" type="number" inputmode="decimal" value="" min="0" max="99999" step="1" placeholder="0"><span class="suf">元</span></div>
+      </div>
+    </div>
+    <div class="field" style="margin-top:12px;margin-bottom:0">
+      <label for="fNote">今天的心得 <em>选填，最多 30 字</em></label>
+      <div class="inp"><input id="fNote" type="text" maxlength="30" placeholder="例如：玄关只留了 4 双常穿的鞋"></div>
+    </div>
+    <div class="btns">
+      <button type="button" class="btn green" id="btnSave">✓ 保存这一天的打卡</button>
+      <button type="button" class="btn ghost" id="btnClear">清除这一天</button>
+    </div>
+    <div class="hint" style="font-size:11.5px;color:var(--muted);margin-top:7px">小提示：手机相册、微信收藏这类电子整理，可以按「10 张算 1 件」折算来记。</div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2><span class="n">4</span>每天清理了多少件</h2>
+      <p class="desc">柱子越高，那天清掉的东西越多（丢掉 / 卖掉 + 捐出）。</p>
+      <div class="barWrap"><div class="barChart" id="barChart"></div><div class="barLabels" id="barLabels"></div></div>
+      <div class="barInfo" id="barInfo">还没有打卡记录，完成任意一天后这里会统计清理件数。</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">5</span>待定箱 <span style="font-size:12px;color:var(--muted);font-weight:500" id="pendCount">（0 件）</span></h2>
+      <p class="desc">有点舍不得又确实用不上的，先放进来。30 天没用过，就处理掉。</p>
+      <div class="pendAdd">
+        <input id="fPending" type="text" maxlength="20" placeholder="例如：旧吉他、大学教材一箱">
+        <button type="button" class="btn deep" id="btnAddPending">＋ 放进待定箱</button>
+      </div>
+      <div id="pendList"></div>
+      <div class="barInfo" id="pendTip">待定箱是空的：遇到「有点舍不得又用不上」的东西，先记在这里，30 天没用就处理。</div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2><span class="n">6</span>打卡记录</h2>
+    <div class="tblWrap">
+      <table id="logTbl">
+        <thead><tr><th>天数</th><th>日期</th><th>整理区域</th><th>清理</th><th>转卖</th><th>心得</th></tr></thead>
+        <tbody id="logBody"><tr><td colspan="6" class="empty">还没有打卡记录。完成第 1 天后来这里看看。</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">7</span>断舍离三条规则 & 打卡报告</h2>
+    <div class="rules">
+      <div class="rule"><b>① 一年没用过</b><span>过去一年一次都没用过的东西，直接处理，不用犹豫「以后万一用得上」。</span></div>
+      <div class="rule"><b>② 犹豫就进待定箱</b><span>拿不准的先放待定箱，写上日期。30 天里没想起它，就说明真的不需要。</span></div>
+      <div class="rule"><b>③ 一进一出</b><span>买一件新的，就处理一件旧的。家里东西的总量才会真的变少。</span></div>
+    </div>
+    <pre class="report" id="reportPre" style="margin-top:14px"></pre>
+    <div class="copyfield">
+      <button type="button" class="btn deep" id="btnCopy">📋 复制打卡报告</button>
+      <button type="button" class="btn ghost" id="btnExport">⬇️ 导出 txt</button>
+      <button type="button" class="btn soft" id="btnCopy2">复制精简版</button>
+      <button type="button" class="btn soft" id="btnExport2">再导出一份</button>
+    </div>
+  </section>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    所有打卡记录只保存在你自己的浏览器里，不上传、不同步。
+  </footer>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY = 'w189_duansheli_14tian_daka_v1';
+var DAYS = 14;
+var TASKS = [
+  { area:'玄关鞋柜', desc:'打开鞋柜，只留当季常穿的鞋，一年没穿过的、磨脚再也不穿的都请出去；顺手清一下钥匙盘和雨伞架。', tip:'判断标准：去年一整年没穿过的鞋，今年也不会穿。', min:'10–15 分钟' },
+  { area:'护肤品与化妆品', desc:'把瓶瓶罐罐全部拿出来，过期的、开封超过一年的、用着不舒服的都清掉，剩下的按使用顺序摆好。', tip:'开封后的护肤品保质期通常只有 6–12 个月，别只看瓶身上的到期日。', min:'10 分钟' },
+  { area:'客厅一个抽屉', desc:'挑客厅最乱的那个抽屉，清掉旧票据、坏掉的充电线、不知道配哪个电器的说明书。', tip:'说明书可以拍照存手机；充电线只留常用的 2–3 根。', min:'15 分钟' },
+  { area:'冰箱', desc:'检查冷藏室和冷冻室，过期酱料、开封太久的调味品、忘记是什么的冷冻包全部清掉。', tip:'清完顺便擦一遍隔板，后面买菜心里更有数。', min:'15 分钟' },
+  { area:'衣柜上层', desc:'把衣柜上层一年没穿的外套、旧被褥翻出来，能捐的捐、能卖的卖。', tip:'两年没穿的羽绒服和外套别压箱底，捐掉或挂二手平台都比放着强。', min:'20 分钟' },
+  { area:'床头柜和书桌', desc:'清掉写不出水的笔、过期日历、坏掉的小物，桌面只留每天真的会用的东西。', tip:'桌面只留 3 样：台灯、水杯、正在看的书。', min:'10 分钟' },
+  { area:'厨房台面与小家电', desc:'只用过两次的酸奶机、面包机、榨汁机，要么挂二手卖掉，要么送人，别让它们继续占台面。', tip:'台面越空，越愿意在家做饭。', min:'15 分钟' },
+  { area:'卫生间', desc:'清掉酒店带回来的小样、用旧的毛巾、空瓶子，洗漱台只留每天在用的。', tip:'小样集中用完再拿新的，别囤。', min:'10 分钟' },
+  { area:'阳台与储物间', desc:'拆掉堆着的快递纸箱，清掉生锈的工具和再也用不上的花盆。', tip:'纸箱可以卖废品，既腾地方又有点小收入。', min:'15 分钟' },
+  { area:'书架', desc:'把不会再读第二遍的书挑出来，可以捐给社区图书角或挂二手平台。', tip:'「以后可能会看」的书，通常十年都不会翻。', min:'15 分钟' },
+  { area:'包和行李箱', desc:'清掉不用的充电宝、旧钱包、塞在夹层里的旧票据，行李箱里不需要的衣服也拿出来。', tip:'旧充电宝要单独投到有害垃圾或回收点。', min:'10 分钟' },
+  { area:'药箱', desc:'检查药箱，过期药品单独收好，送到有害垃圾点，别直接扔垃圾桶。', tip:'药品和包装盒一起处理，别让小孩或宠物碰到。', min:'10 分钟' },
+  { area:'手机相册与收藏', desc:'删掉模糊截图、重复的照片、收藏了但永远不会看的文章。', tip:'手机里的整理按「10 张算 1 件」折算来记，删 100 张就是 10 件。', min:'15 分钟' },
+  { area:'复盘与待定箱', desc:'打开待定箱，把放了 30 天还没用上的东西处理掉，给 14 天画个句号。', tip:'处理完待定箱，给自己一点小奖励，这 14 天不容易。', min:'15 分钟' }
+];
+
+function q(id){ return document.getElementById(id); }
+function pad2(n){ return String(n).padStart(2, '0'); }
+function fmtDate(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayStr(){ return fmtDate(new Date()); }
+function parseDate(s){
+  if(typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  var p = s.split('-');
+  var y = parseInt(p[0], 10), m = parseInt(p[1], 10), d = parseInt(p[2], 10);
+  var dt = new Date(y, m - 1, d);
+  if(dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
+function isValidDate(s){ return !!parseDate(s); }
+function addDays(s, n){ var dt = parseDate(s); if(!dt) return ''; dt.setDate(dt.getDate() + n); return fmtDate(dt); }
+function diffDays(a, b){ var da = parseDate(a), db = parseDate(b); if(!da || !db) return 0; return Math.round((db.getTime() - da.getTime()) / 86400000); }
+function clampInt(v, min, max, dft){ var n = parseInt(v, 10); if(!isFinite(n)) return dft; if(n < min) return min; if(n > max) return max; return n; }
+function clampNum(v, min, max, dft){ var n = parseFloat(v); if(!isFinite(n)) return dft; if(n < min) return min; if(n > max) return max; return n; }
+function round2(n){ var s = n < 0 ? -1 : 1; return Math.round((n + s * Math.abs(n) * Number.EPSILON) * 100) / 100; }
+function fmtMoney(n){ var v = Math.abs(n) < 0.005 ? 0 : n; var neg = v < 0; v = Math.abs(v); var str = v.toFixed(2).replace(/\.?0+$/, ''); var parts = str.split('.'); parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (neg ? '-¥' : '¥') + parts.join('.'); }
+function escapeHtml(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+function defaultState(){
+  var recs = []; for(var i = 0; i < DAYS; i++) recs.push(null);
+  return { v:1, startDate:'', activeDay:1, records:recs, pending:[], seq:0 };
+}
+function normalize(st){
+  var d = defaultState();
+  if(!st || typeof st !== 'object') return d;
+  var out = defaultState();
+  out.startDate = isValidDate(st.startDate) ? st.startDate : '';
+  out.activeDay = clampInt(st.activeDay, 1, DAYS, 1);
+  out.records = [];
+  var arr = Array.isArray(st.records) ? st.records : [];
+  for(var i = 0; i < DAYS; i++){
+    var r = arr[i];
+    if(r && typeof r === 'object'){
+      out.records.push({
+        drop: clampInt(r.drop, 0, 999, 0),
+        donate: clampInt(r.donate, 0, 999, 0),
+        sold: round2(clampNum(r.sold, 0, 99999, 0)),
+        note: String(r.note == null ? '' : r.note).slice(0, 30)
+      });
+    }else out.records.push(null);
+  }
+  out.seq = clampInt(st.seq, 0, 9999, 0);
+  if(Array.isArray(st.pending)){
+    st.pending.slice(0, 30).forEach(function(p){
+      if(p && typeof p === 'object' && typeof p.name === 'string' && p.name.trim()){
+        out.pending.push({ id: String(p.id || ('p' + (out.seq + 1))), name: p.name.trim().slice(0, 20), date: isValidDate(p.date) ? p.date : todayStr() });
+      }
+    });
+  }
+  return out;
+}
+function loadState(){
+  try{ var raw = localStorage.getItem(LS_KEY); if(!raw) return defaultState(); return normalize(JSON.parse(raw)); }catch(e){ return defaultState(); }
+}
+var ST = loadState();
+
+function baseDate(){ return ST.startDate || todayStr(); }
+function dayDate(d){ return addDays(baseDate(), d - 1); }
+function taskOf(d){ return TASKS[d - 1]; }
+function loadRecord(d){ return ST.records[d - 1]; }
+function clearedOf(r){ return r ? r.drop + r.donate : 0; }
+
+function computeView(){
+  var today = todayStr();
+  var doneCount = 0, streak = 0, broke = false;
+  var totalCleared = 0, totalDrop = 0, totalDonate = 0, totalSold = 0, soldDays = 0, maxDay = 0, maxVal = 0, bestDay = 0;
+  for(var d = 1; d <= DAYS; d++){
+    var r = loadRecord(d);
+    if(r){
+      doneCount++;
+      var c = clearedOf(r);
+      totalCleared += c; totalDrop += r.drop; totalDonate += r.donate; totalSold = round2(totalSold + r.sold);
+      if(r.sold > 0) soldDays++;
+      if(c > maxVal){ maxVal = c; bestDay = d; }
+      if(!broke && streak === d - 1) streak = d; else broke = true;
+    }else{
+      if(!broke && d - 1 === streak) broke = true;
+    }
+  }
+  var pending = ST.pending.map(function(p){
+    var held = Math.max(0, diffDays(p.date, today));
+    return { id:p.id, name:p.name, date:p.date, held:held, due: held >= 30 };
+  });
+  var dueCount = pending.filter(function(p){ return p.due; }).length;
+  return { today:today, doneCount:doneCount, pct: Math.round(doneCount / DAYS * 100), streak:streak,
+    totalCleared:totalCleared, totalDrop:totalDrop, totalDonate:totalDonate, totalSold:round2(totalSold), soldDays:soldDays,
+    bestDay:bestDay, maxVal:maxVal, avg: doneCount > 0 ? totalCleared / doneCount : 0,
+    pending:pending, dueCount:dueCount };
+}
+
+function buildReport(){
+  var v = computeView();
+  var L = [];
+  L.push('🧹 14 天断舍离打卡报告（豆包工作）');
+  L.push('生成日期：' + v.today);
+  L.push('开始日期：' + baseDate());
+  L.push('挑战进度：' + v.doneCount + ' / ' + DAYS + ' 天（' + v.pct + '%）');
+  L.push('');
+  L.push('一、总体成绩');
+  L.push('   累计清理：' + v.totalCleared + ' 件（丢掉/卖掉 ' + v.totalDrop + ' 件 · 捐出 ' + v.totalDonate + ' 件）');
+  L.push('   转卖收入：' + fmtMoney(v.totalSold) + '（' + v.soldDays + ' 天有收入 · 日均 ' + fmtMoney(v.doneCount > 0 ? round2(v.totalSold / DAYS) : 0) + '）');
+  L.push('   连续打卡：' + v.streak + ' 天');
+  L.push('   待定箱：' + v.pending.length + ' 件（其中 ' + v.dueCount + ' 件已满 30 天，建议处理）');
+  L.push('');
+  L.push('二、每日打卡记录');
+  var any = false;
+  for(var d = 1; d <= DAYS; d++){
+    var r = loadRecord(d);
+    if(!r) continue;
+    any = true;
+    var t = taskOf(d);
+    var line = '   第 ' + d + ' 天（' + dayDate(d) + '）· ' + t.area + '：清理 ' + clearedOf(r) + ' 件（丢 ' + r.drop + ' / 捐 ' + r.donate + '）· 转卖 ' + fmtMoney(r.sold);
+    if(r.note) line += ' · 心得：' + r.note;
+    L.push(line);
+  }
+  if(!any) L.push('   （还没有打卡记录）');
+  L.push('');
+  L.push('三、待定箱清单（放了 30 天还没用就处理掉）');
+  if(v.pending.length === 0){
+    L.push('   （待定箱是空的）');
+  }else{
+    v.pending.forEach(function(p, i){
+      L.push('   ' + (i + 1) + '. ' + p.name + '（' + p.date + ' 放入 · 已放 ' + p.held + ' 天）' + (p.due ? '⚠ 满 30 天，建议处理' : ''));
+    });
+  }
+  L.push('');
+  L.push('四、断舍离三条规则');
+  L.push('   · 一年没用过：直接处理，不用犹豫。');
+  L.push('   · 有点犹豫：放进待定箱，30 天没用就处理。');
+  L.push('   · 一进一出：买一件新的，就处理一件旧的。');
+  L.push('');
+  L.push('本报告由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function renderActiveInputs(){
+  var r = loadRecord(ST.activeDay);
+  q('fDrop').value = r ? r.drop : '';
+  q('fDonate').value = r ? r.donate : '';
+  q('fSold').value = r && r.sold > 0 ? r.sold : (r ? 0 : '');
+  q('fNote').value = r ? r.note : '';
+}
+
+function render(){
+  var v = computeView();
+  var today = todayStr();
+  q('heroBig').textContent = v.doneCount + ' / ' + DAYS + ' 天';
+  q('heroSub').textContent = '已打卡 ' + v.doneCount + ' 天 · 清理 ' + v.totalCleared + ' 件 · 转卖收入 ' + fmtMoney(v.totalSold) + ' · 待定箱 ' + v.pending.length + ' 件';
+  q('heroPct').textContent = v.pct + '%';
+  q('heroPend').textContent = v.pending.length + ' 件';
+  q('heroPend30').textContent = v.dueCount + ' 件';
+  q('heroBar').style.width = v.pct + '%';
+
+  q('kDone').textContent = v.doneCount + ' 天';
+  q('kDoneS').textContent = '剩余 ' + (DAYS - v.doneCount) + ' 天 · 已捐出 ' + v.totalDonate + ' 件';
+  q('kStreak').textContent = v.streak + ' 天';
+  q('kStreakS').textContent = v.doneCount === 0 ? '还没有打卡记录' : (v.streak === v.doneCount ? '从第 1 天起连续打卡' : '第 ' + (v.streak + 1) + ' 天中断 · 从第 1 天起连续打卡');
+  q('kCleared').textContent = v.totalCleared + ' 件';
+  q('kClearedS').textContent = '丢掉/卖掉 ' + v.totalDrop + ' 件 · 捐出 ' + v.totalDonate + ' 件';
+  q('kSaved').textContent = fmtMoney(v.totalSold);
+  q('kSavedS').textContent = v.soldDays > 0 ? (v.soldDays + ' 天有转卖收入 · 日均 ' + fmtMoney(round2(v.totalSold / DAYS))) : '还没有转卖收入';
+
+  // alert
+  var a = q('alertBox');
+  if(v.doneCount === DAYS){
+    a.className = 'alert ok';
+    a.textContent = '14 天全部打卡完成！累计清理 ' + v.totalCleared + ' 件，转卖收入 ' + fmtMoney(v.totalSold) + '，捐出 ' + v.totalDonate + ' 件，给家里腾出了不少空间。';
+  }else if(v.doneCount === 0){
+    a.className = 'alert warn';
+    a.textContent = '还没开始打卡：先点下面日历的第 1 天，完成「玄关鞋柜」后来这里记一笔。';
+  }else{
+    a.className = 'alert ok';
+    a.textContent = '已经完成 ' + v.doneCount + ' / ' + DAYS + ' 天，连续打卡 ' + v.streak + ' 天，累计清理 ' + v.totalCleared + ' 件。下一步：第 ' + nextUndone() + ' 天「' + taskOf(nextUndone()).area + '」。';
+  }
+
+  // calendar
+  var ch = '';
+  for(var d = 1; d <= DAYS; d++){
+    var r = loadRecord(d), t = taskOf(d);
+    var cls = 'calCell' + (r ? ' done' : '') + (d === ST.activeDay ? ' cur' : '');
+    var sum = r ? ('清理 ' + clearedOf(r) + ' 件' + (r.sold > 0 ? ' · ¥' + r.sold : '')) : ('建议 ' + t.min);
+    ch += '<button type="button" class="' + cls + '" data-day="' + d + '"><span class="dot"></span><span class="cd">第 ' + d + ' 天</span><span class="ca">' + escapeHtml(t.area) + '</span><span class="cs">' + sum + '</span></button>';
+  }
+  q('calGrid').innerHTML = ch;
+
+  // active
+  var d0 = ST.activeDay, t0 = taskOf(d0), r0 = loadRecord(d0);
+  q('activeTitle').textContent = '第 ' + d0 + ' 天 · ' + t0.area;
+  var dd = dayDate(d0);
+  q('activeSub').textContent = dd + '（' + (dd === today ? '今天' : (dd < today ? '已过' : '还没到')) + '）· 建议 ' + t0.min;
+  q('activeTask').textContent = t0.desc;
+  q('activeTip').textContent = '💡 ' + t0.tip;
+  var tg = q('activeTag');
+  if(r0){
+    tg.className = 'tag ok';
+    tg.textContent = '已完成 ✓ 清理 ' + clearedOf(r0) + ' 件' + (r0.sold > 0 ? ' · 转卖 ' + fmtMoney(r0.sold) : '');
+  }else{
+    tg.className = 'tag todo';
+    tg.textContent = '未打卡';
+  }
+
+  // chart
+  var maxC = 0;
+  for(var k = 1; k <= DAYS; k++){ var rr = loadRecord(k); if(rr && clearedOf(rr) > maxC) maxC = clearedOf(rr); }
+  var maxScale = Math.max(maxC, 1);
+  var bh = '', bl = '';
+  for(var j = 1; j <= DAYS; j++){
+    var rj = loadRecord(j), cj = rj ? clearedOf(rj) : 0;
+    var hp = rj ? Math.max(3, (cj / maxScale) * 100) : 2;
+    bh += '<div class="barCol ' + (j === ST.activeDay ? 'cur ' : '') + (rj ? '' : 'empty') + '"><div class="bv">' + (rj ? cj : '·') + '</div><div class="bb" style="height:' + hp.toFixed(1) + '%"></div></div>';
+    bl += '<div>' + j + '</div>';
+  }
+  q('barChart').innerHTML = bh;
+  q('barLabels').innerHTML = bl;
+  if(v.doneCount === 0){
+    q('barInfo').textContent = '还没有打卡记录，完成任意一天后这里会统计清理件数。';
+  }else{
+    q('barInfo').textContent = '已打卡 ' + v.doneCount + ' 天共清理 ' + v.totalCleared + ' 件，平均每天 ' + v.avg.toFixed(1) + ' 件；最多的是第 ' + v.bestDay + ' 天（' + v.maxVal + ' 件）。';
+  }
+
+  // pending
+  q('pendCount').textContent = '（' + v.pending.length + ' 件）';
+  if(v.pending.length === 0){
+    q('pendList').innerHTML = '';
+    q('pendTip').textContent = '待定箱是空的：遇到「有点舍不得又用不上」的东西，先记在这里，30 天没用就处理。';
+  }else{
+    q('pendList').innerHTML = v.pending.map(function(p){
+      return '<div class="pendItem"><span class="pn">' + escapeHtml(p.name) + '</span><span class="pd">' + p.date + ' 放入 · 已放 ' + p.held + ' 天</span><span class="pw ' + (p.due ? '' : 'fresh') + '">' + (p.due ? '满 30 天，建议处理' : '再等等') + '</span><button type="button" class="del" data-del="' + escapeHtml(p.id) + '">已处理 ✓</button></div>';
+    }).join('');
+    q('pendTip').textContent = '待定箱 ' + v.pending.length + ' 件，其中 ' + v.dueCount + ' 件已满 30 天' + (v.dueCount > 0 ? '，可以趁第 14 天一起处理掉。' : '，还没到 30 天，不用急。');
+  }
+
+  // log table
+  var rows = '';
+  for(var m = 1; m <= DAYS; m++){
+    var rm = loadRecord(m);
+    if(!rm) continue;
+    rows += '<tr><td>第 ' + m + ' 天</td><td>' + dayDate(m) + '</td><td>' + escapeHtml(taskOf(m).area) + '</td><td>' + clearedOf(rm) + ' 件（丢 ' + rm.drop + ' / 捐 ' + rm.donate + '）</td><td>' + fmtMoney(rm.sold) + '</td><td>' + escapeHtml(rm.note || '—') + '</td></tr>';
+  }
+  q('logBody').innerHTML = rows || '<tr><td colspan="6" class="empty">还没有打卡记录。完成第 1 天后来这里看看。</td></tr>';
+
+  q('reportPre').textContent = buildReport();
+}
+
+function nextUndone(){
+  for(var d = 1; d <= DAYS; d++){ if(!loadRecord(d)) return d; }
+  return DAYS;
+}
+
+var toastTimer = null;
+function toast(msg){
+  var el = q('toastBox'); el.textContent = msg; el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2400);
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){} }
+
+function selectDay(d){
+  d = clampInt(d, 1, DAYS, 1);
+  ST.activeDay = d; save();
+  renderActiveInputs(); render();
+}
+function saveDay(){
+  var d = ST.activeDay;
+  var drop = clampInt(q('fDrop').value, 0, 999, 0);
+  var donate = clampInt(q('fDonate').value, 0, 999, 0);
+  var soldRaw = q('fSold').value;
+  var sold = round2(clampNum(soldRaw === '' ? 0 : soldRaw, 0, 99999, 0));
+  var note = String(q('fNote').value || '').trim().slice(0, 30);
+  var cleared = drop + donate;
+  if(cleared === 0 && sold === 0 && note === ''){
+    toast('第 ' + d + ' 天还没记录：至少填清理或捐出的件数，或者写一句心得');
+    return;
+  }
+  ST.records[d - 1] = { drop:drop, donate:donate, sold:sold, note:note };
+  save(); renderActiveInputs(); render();
+  var v = computeView();
+  var msg = '第 ' + d + ' 天已打卡 ✓ 清理 ' + cleared + ' 件';
+  if(sold > 0) msg += ' · 转卖 ' + fmtMoney(sold);
+  msg += ' · 累计清理 ' + v.totalCleared + ' 件';
+  if(v.doneCount === DAYS) msg = '第 ' + d + ' 天已打卡 ✓ 14 天全部完成！累计清理 ' + v.totalCleared + ' 件 · 转卖 ' + fmtMoney(v.totalSold);
+  toast(msg);
+}
+function clearDay(){
+  var d = ST.activeDay;
+  if(!loadRecord(d)){ toast('第 ' + d + ' 天本来就没有记录，先填一下再保存吧'); return; }
+  ST.records[d - 1] = null;
+  save(); renderActiveInputs(); render();
+  toast('已清除第 ' + d + ' 天的记录');
+}
+function onStartDate(){
+  var val = q('fStart').value;
+  if(!isValidDate(val)){ q('fStart').value = ST.startDate; toast('日期格式不对，已还原'); return; }
+  ST.startDate = val; save(); render();
+  toast('已更新开始日期：' + val + ' · 第 1 天 ' + dayDate(1) + ' → 第 14 天 ' + dayDate(DAYS));
+}
+function addPending(){
+  var name = String(q('fPending').value || '').trim();
+  if(name === ''){ toast('先写一下要放进待定箱的东西，比如「旧吉他」'); return; }
+  if(name.length > 20){ toast('名称最多 20 个字，写短一点就行'); return; }
+  if(ST.pending.length >= 30){ toast('待定箱最多记 30 件，先处理掉一些吧'); return; }
+  ST.seq = (ST.seq || 0) + 1;
+  ST.pending.push({ id:'p' + ST.seq, name:name, date:todayStr() });
+  q('fPending').value = '';
+  save(); render();
+  toast('已放进待定箱：' + name + '（30 天没用就处理掉）');
+}
+function removePending(id){
+  var idx = -1;
+  for(var i = 0; i < ST.pending.length; i++){ if(ST.pending[i].id === id){ idx = i; break; } }
+  if(idx < 0){ toast('没有找到这件东西，可能已经处理掉了'); return; }
+  var nm = ST.pending[idx].name;
+  ST.pending.splice(idx, 1);
+  save(); render();
+  toast('已从待定箱移除：' + nm + ' · 又少了一件牵挂');
+}
+function fillDemo(){
+  var recs = [
+    { drop:6, donate:3, sold:0, note:'玄关只留了 4 双常穿的鞋' },
+    { drop:5, donate:2, sold:85, note:'过期护肤品清完，闲置卖了 85' },
+    { drop:8, donate:0, sold:0, note:'抽屉里翻出 3 根坏数据线' },
+    { drop:4, donate:0, sold:0, note:'冰箱清出两盒过期酱料' },
+    { drop:7, donate:5, sold:120, note:'旧外套捐 5 件，两件羽绒服卖 120' },
+    { drop:3, donate:0, sold:0, note:'' },
+    { drop:2, donate:1, sold:0, note:'酸奶机送邻居了' },
+    { drop:9, donate:2, sold:0, note:'酒店小样全扔掉' },
+    { drop:12, donate:0, sold:15, note:'纸箱卖了 15 块' },
+    { drop:6, donate:10, sold:0, note:'书捐给社区图书角' },
+    { drop:4, donate:1, sold:30, note:'旧充电宝回收，旧钱包卖 30' },
+    { drop:5, donate:0, sold:0, note:'过期药送到有害垃圾点' },
+    { drop:8, donate:0, sold:0, note:'删了 86 张截图，按 10 张算 1 件' },
+    { drop:4, donate:2, sold:0, note:'待定箱 30 天没用的全处理了' }
+  ];
+  ST.startDate = '2026-12-07';
+  ST.records = recs;
+  ST.activeDay = 14;
+  ST.pending = [
+    { id:'p1', name:'旧吉他', date:'2026-11-10' },
+    { id:'p2', name:'大学教材一箱', date:'2026-11-20' },
+    { id:'p3', name:'露营折叠椅', date:'2026-12-15' }
+  ];
+  ST.seq = 3;
+  q('fStart').value = ST.startDate;
+  save(); renderActiveInputs(); render();
+  var v = computeView();
+  toast('已填充示例：2026-12-07 开始 · 已打卡 ' + v.doneCount + ' 天 · 清理 ' + v.totalCleared + ' 件 · 转卖 ' + fmtMoney(v.totalSold));
+}
+function resetAll(){
+  ST = defaultState();
+  q('fStart').value = '';
+  save(); renderActiveInputs(); render();
+  toast('已恢复默认：14 天任务已清空，从第 1 天开始吧');
+}
+function copyText(txt, okMsg){
+  function fallback(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast(okMsg); }, function(){ toast(fallback() ? okMsg : '复制失败，请改用「导出 txt」'); });
+  }else{
+    toast(fallback() ? okMsg : '复制失败，请改用「导出 txt」');
+  }
+}
+function exportTxt(){
+  var txt = buildReport();
+  var name = '14天断舍离打卡报告_' + todayStr() + '.txt';
+  try{
+    var blob = new Blob([txt], { type:'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+  }catch(e){}
+  var v = computeView();
+  toast('已导出 14 天报告 txt（已打卡 ' + v.doneCount + ' / ' + DAYS + ' 天 · 清理 ' + v.totalCleared + ' 件）');
+}
+
+function init(){
+  q('fStart').value = ST.startDate;
+  q('fStart').addEventListener('change', onStartDate);
+  q('btnDemo').addEventListener('click', fillDemo);
+  q('btnReset').addEventListener('click', resetAll);
+  q('btnSave').addEventListener('click', saveDay);
+  q('btnClear').addEventListener('click', clearDay);
+  q('calGrid').addEventListener('click', function(ev){
+    var t = ev.target;
+    while(t && t !== q('calGrid') && !(t.getAttribute && t.getAttribute('data-day'))) t = t.parentNode;
+    if(!t || t === q('calGrid')) return;
+    selectDay(parseInt(t.getAttribute('data-day'), 10));
+  });
+  q('btnAddPending').addEventListener('click', addPending);
+  q('pendList').addEventListener('click', function(ev){
+    var t = ev.target;
+    if(t && t.getAttribute && t.getAttribute('data-del') !== null) removePending(t.getAttribute('data-del'));
+  });
+  q('btnCopy').addEventListener('click', function(){ copyText(buildReport(), '打卡报告已复制 ✓ 可以发给一起收拾屋子的家人朋友'); });
+  q('btnCopy2').addEventListener('click', function(){
+    var v = computeView();
+    var s = '【14 天断舍离】已打卡 ' + v.doneCount + '/' + DAYS + ' 天，累计清理 ' + v.totalCleared + ' 件（丢 ' + v.totalDrop + ' / 捐 ' + v.totalDonate + '），转卖收入 ' + fmtMoney(v.totalSold) + '，待定箱 ' + v.pending.length + ' 件。';
+    copyText(s, '精简版已复制 ✓ 适合直接发朋友圈');
+  });
+  q('btnExport').addEventListener('click', exportTxt);
+  q('btnExport2').addEventListener('click', exportTxt);
+  renderActiveInputs();
+  render();
+}
+init();
+</script>
+</body>
+</html>
