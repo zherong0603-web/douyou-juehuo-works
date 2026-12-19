@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>会员储值台账 · 豆有绝活投稿作品</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--wood:#78350f;--wood2:#92400e;--amber:#d97706;--amberl:#fef3c7;--cream:#faf5ee;--paper:#fffdf9;--line:#eadbc8;--line2:#f0e6d8;--ink:#292524;--ink2:#57534e;--muted:#8a7f74;--red:#b91c1c;--redbg:#fef2f2;--redl:#fecaca;--green:#15803d;--greenbg:#f0fdf4;--greenl:#bbf7d0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--cream);color:var(--ink);line-height:1.55;padding:18px 14px 40px}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:radial-gradient(760px 320px at 92% -30%,rgba(251,191,36,.38),transparent 62%),linear-gradient(135deg,#451a03,#78350f 52%,#92400e);color:#fff7ed;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(120,53,15,.24)}
+.hero-in{padding:23px 26px 24px}
+.badge{display:inline-block;background:#fbbf24;color:#451a03;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.badge-o{background:rgba(255,247,237,.14);border:1px solid rgba(255,247,237,.42);color:#fff7ed;margin-left:6px}
+.hero h1{font-size:34px;letter-spacing:1px;margin:10px 0 8px;line-height:1.25}
+.hero .sub{color:#fde9cf;font-size:14px;max-width:900px;line-height:1.7}
+.hbtns{margin-top:14px}
+.btn{border:none;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.4}
+.btn-amber{background:#fbbf24;color:#451a03}
+.btn-amber:hover{background:#fcd34d}
+.btn-ghost{background:transparent;border:1.5px solid rgba(255,247,237,.45);color:#fff7ed;margin-left:8px}
+.btn-ghost:hover{border-color:#fbbf24;color:#fbbf24}
+.btn-brown{background:var(--wood);color:#fff7ed}
+.btn-brown:hover{background:#5c2a0c}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:#166534}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:#991b1b}
+.btn-sm{padding:5px 12px;font-size:12.5px;border-radius:9px}
+.btn-line{background:#fff;border:1.5px solid var(--line);color:var(--ink2)}
+.btn-line:hover{border-color:#d6b98c;color:var(--wood)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--wood);border-radius:16px;padding:13px 16px;min-width:0;box-shadow:0 2px 10px rgba(68,42,20,.05)}
+.kpi:nth-child(2){border-top-color:var(--amber)}
+.kpi:nth-child(3){border-top-color:var(--amber)}
+.kpi:nth-child(4){border-top-color:var(--red)}
+.kpi .kl{font-size:12.5px;color:var(--muted);font-weight:600}
+.kpi .kv{font-size:30px;font-weight:800;color:var(--wood);margin:2px 0;letter-spacing:.5px;line-height:1.25}
+.kpi .kv.over{color:var(--red)}
+.kpi .ks{font-size:12.5px;color:var(--ink2);line-height:1.45;word-break:break-all}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px;align-items:start}
+main{min-width:0}
+aside{min-width:0;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:16px;min-width:0;box-shadow:0 2px 10px rgba(68,42,20,.05)}
+aside .card{margin-bottom:0}
+aside .card.hl{border-color:#e5c99c;background:linear-gradient(180deg,#fff8ec,#fffdf9 72%)}
+h2{font-size:18px;display:flex;align-items:center;gap:8px;margin-bottom:6px;line-height:1.4}
+.num{width:26px;height:26px;border-radius:8px;background:var(--wood);color:#fde68a;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.nalpha{width:26px;height:26px;border-radius:8px;background:var(--amber);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.hint{font-size:13px;color:var(--muted);line-height:1.6;margin:4px 0 6px}
+.selbox{background:var(--amberl);border:1px solid #f5d68a;border-radius:12px;padding:10px 13px;font-size:13.5px;font-weight:700;color:var(--wood);margin:8px 0 12px;line-height:1.55}
+.selbox .sb-sub{font-weight:600;color:#92400e;font-size:12.5px}
+.selbox.off{background:#f7f1e8;border-color:var(--line);color:var(--muted);font-weight:600}
+.opgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opbox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;min-width:0}
+.opbox h3{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.opbox.recharge h3{color:var(--green)}
+.opbox.consume h3{color:var(--wood)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.dot.g{background:var(--green)}
+.dot.b{background:var(--amber)}
+.frow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.frow1{margin-top:8px}
+.fld{min-width:0}
+.fld label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3px}
+.fld input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#fff;outline:none}
+.fld input:focus{border-color:#d97706;background:#fffbf3}
+.opbtn{width:100%;margin-top:10px}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:8px;margin:8px 0 4px;align-items:end}
+.searchrow{margin:8px 0 10px}
+.searchrow input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#fff;outline:none}
+.searchrow input:focus{border-color:#d97706;background:#fffbf3}
+.member{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff;min-width:0}
+.member.sel{border-color:var(--amber);background:#fffaf0;box-shadow:0 0 0 2px rgba(217,119,6,.14)}
+.member.low{border-left:4px solid var(--red)}
+.mtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mname{font-size:15.5px;font-weight:800;color:var(--ink)}
+.lv{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:0 7px;line-height:1.75;white-space:nowrap}
+.lv0{background:#f5efe5;color:#78350f;border:1px solid #eadbc8}
+.lv1{background:#eef2f7;color:#475569;border:1px solid #d5dde8}
+.lv2{background:#fef3c7;color:#b45309;border:1px solid #f5d68a}
+.mphone{font-size:12.5px;color:var(--muted)}
+.mtag{margin-left:auto;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.mtag.ok{background:var(--greenbg);color:var(--green);border:1px solid var(--greenl)}
+.mtag.bad{background:var(--redbg);color:var(--red);border:1px solid var(--redl)}
+.mtag.mid{background:#f5efe5;color:#78350f;border:1px solid #eadbc8}
+.mbody{display:flex;align-items:baseline;gap:8px;margin-top:6px;flex-wrap:wrap}
+.mbal{font-size:24px;font-weight:800;color:var(--wood);letter-spacing:.3px}
+.mbal.bad{color:var(--red)}
+.mballab{font-size:12px;color:var(--muted)}
+.mmeta{font-size:12.5px;color:var(--ink2);margin-top:3px;line-height:1.6}
+.macts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ftabs{display:flex;gap:8px;margin:10px 0 10px;flex-wrap:wrap}
+.ftab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink2)}
+.ftab.on{background:var(--wood);color:#fff;border-color:var(--wood)}
+.flow{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line2);border-radius:12px;padding:9px 11px;margin-bottom:7px;background:#fff;min-width:0}
+.ftag{flex:0 0 auto;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;line-height:1.7;margin-top:1px;white-space:nowrap}
+.ftag.r{background:var(--greenbg);color:var(--green);border:1px solid var(--greenl)}
+.ftag.c{background:#fff7ed;color:#b45309;border:1px solid #fed7aa}
+.fmain{flex:1;min-width:0}
+.fl1{font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.5}
+.fl1 .plus{color:var(--green)}
+.fl1 .minus{color:var(--red)}
+.fl1 .bonus{font-weight:600;color:var(--green);font-size:12.5px}
+.fl2{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.55}
+.empty{font-size:13px;color:var(--muted);background:#faf6ef;border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;line-height:1.6}
+.setrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.alertbox{margin-top:10px}
+.alrow{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--redl);background:var(--redbg);border-radius:10px;padding:7px 10px;margin-top:6px;font-size:13px;min-width:0}
+.alrow .aln{font-weight:700;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alrow .alb{font-weight:800;color:var(--red);flex:0 0 auto}
+.alertok{font-size:12.5px;color:var(--green);background:var(--greenbg);border:1px solid var(--greenl);border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.55}
+.smstabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.smstab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;font-family:inherit}
+.smstab.on{background:var(--amber);border-color:var(--amber);color:#fff}
+.smshint{font-size:12.5px;color:var(--ink2);margin-top:8px;line-height:1.55}
+.smshint b{color:var(--wood)}
+textarea#smsText{width:100%;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;padding:10px 11px;font-size:13px;font-family:inherit;line-height:1.7;color:var(--ink);background:#fffbf3;resize:vertical;min-height:118px;outline:none}
+textarea#smsText:focus{border-color:#d97706}
+.smsbtns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.sumrow:last-child{border-bottom:none}
+.sumrow span{color:var(--ink2)}
+.sumrow b{color:var(--wood);font-weight:800;font-size:14px}
+.sumrow b.red{color:var(--red)}
+.sumrow.total{border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.sumrow.total b{font-size:19px;color:var(--wood)}
+.sumrow.total b.red{color:var(--red)}
+.sumnote{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+.tiplist{margin-top:10px}
+.tiplist li{font-size:12.5px;color:var(--ink2);margin-left:18px;margin-bottom:4px;line-height:1.6}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:22px;padding-top:14px;border-top:1px dashed var(--line);line-height:1.8}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:rgba(41,37,36,.95);color:#fff;padding:9px 18px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;z-index:99;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1}
+@media (max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.opgrid{grid-template-columns:minmax(0,1fr)}.addrow{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-in">
+      <div><span class="badge">豆有绝活 · 投稿作品</span><span class="badge badge-o">工作台</span></div>
+      <h1>会员储值台账</h1>
+      <p class="sub">豆包工作给小店老板做的储值记账小工作台：谁充了多少、送了多少、余额还剩多少、每一笔消费和充值流水，全部记清楚，月底对账不扯皮；余额快用完的会员自动预警，点一下就能生成可直接发给顾客的短信提醒文案，数据只存在这台设备的浏览器里。</p>
+      <div class="hbtns"><button class="btn btn-amber" id="btnDemo" onclick="fillDemo()">填充示例数据</button><button class="btn btn-ghost" onclick="resetAll()">恢复默认</button></div>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpiBox"></section>
+
+  <div class="grid">
+    <main>
+      <section class="card">
+        <h2><span class="num">1</span>快速记账：储值登记 / 余额扣减</h2>
+        <p class="hint">先在下面「会员列表」点「选中」，再回来填金额确认；每一笔都会自动记入流水并更新余额。</p>
+        <div class="selbox off" id="selBox"></div>
+        <div class="opgrid">
+          <div class="opbox recharge">
+            <h3><span class="dot g"></span>储值登记（充值）</h3>
+            <div class="frow2">
+              <div class="fld"><label>充值金额（元）</label><input id="rAmount" type="number" min="0" step="0.01" placeholder="如：1000"></div>
+              <div class="fld"><label>赠送金额（元，可填 0）</label><input id="rBonus" type="number" min="0" step="0.01" placeholder="如：100"></div>
+            </div>
+            <div class="fld frow1"><label>备注（选填）</label><input id="rNote" type="text" placeholder="如：充1000送100"></div>
+            <button class="btn btn-green opbtn" onclick="doRecharge()">＋ 确认储值</button>
+          </div>
+          <div class="opbox consume">
+            <h3><span class="dot b"></span>余额扣减（消费）</h3>
+            <div class="frow2">
+              <div class="fld"><label>消费金额（元）</label><input id="cAmount" type="number" min="0" step="0.01" placeholder="如：168"></div>
+              <div class="fld"><label>本次消费项目</label><input id="cNote" type="text" placeholder="如：晚餐"></div>
+            </div>
+            <button class="btn btn-brown opbtn" onclick="doConsume()">－ 确认扣款</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">2</span>会员列表</h2>
+        <p class="hint">新增会员后先点「选中」，再到上方储值或扣款。会员等级按累计实充自动升级：满 500 银卡，满 2000 金卡。</p>
+        <div class="addrow">
+          <div class="fld"><label>新会员姓名</label><input id="aName" type="text" placeholder="如：刘女士"></div>
+          <div class="fld"><label>手机号</label><input id="aPhone" type="text" placeholder="11 位手机号"></div>
+          <button class="btn btn-brown" onclick="addMember()">＋ 新增会员</button>
+        </div>
+        <div class="searchrow"><input id="mSearch" type="text" placeholder="搜索会员：姓名或手机号……" oninput="onSearchMember(this.value)"></div>
+        <div id="memberList"></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">3</span>消费流水</h2>
+        <p class="hint">每笔储值和消费都按时间倒序记在这里，显示当时的余额；记错了可以点「撤销」，会同时把会员余额和累计金额改回去。</p>
+        <div class="ftabs">
+          <button class="ftab" id="ftab_all" onclick="setFFilter('all')">全部</button>
+          <button class="ftab" id="ftab_recharge" onclick="setFFilter('recharge')">储值</button>
+          <button class="ftab" id="ftab_consume" onclick="setFFilter('consume')">消费</button>
+        </div>
+        <div id="flowList"></div>
+      </section>
+    </main>
+
+    <aside>
+      <section class="card hl">
+        <h2><span class="nalpha">A</span>店铺设置与续充预警</h2>
+        <p class="hint">店名会出现在短信文案开头；余额低于预警线的会员会被标红并在这里列出。</p>
+        <div class="setrow">
+          <div class="fld"><label>店铺名称</label><input id="shopName" type="text" placeholder="如：暖心小馆" oninput="onShopName(this.value)"></div>
+          <div class="fld"><label>预警线（元）</label><input id="thresholdInput" type="number" min="0" step="1" placeholder="如：100" oninput="onThreshold(this.value)"></div>
+        </div>
+        <div class="alertbox" id="alertBox"></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="nalpha">B</span>短信提醒文案</h2>
+        <p class="hint">选好模板后会自动带入当前会员的姓名、余额和最近一笔记录，可以直接修改后复制发给顾客。</p>
+        <div class="smstabs" id="smsTabs"></div>
+        <div class="smshint" id="smsHint"></div>
+        <textarea id="smsText" rows="5" spellcheck="false"></textarea>
+        <div class="smsbtns"><button class="btn btn-brown btn-sm" onclick="copySms()">复制短信文案</button></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="nalpha">C</span>账目小结</h2>
+        <div id="sumBox"></div>
+        <ul class="tiplist">
+          <li>每天打烊前对一次「储值余额合计」，和收银机 / 现金抽屉里的余额对得上就放心。</li>
+          <li>赠送金额单独统计，方便算清楚活动一共让利了多少。</li>
+          <li>撤销流水会同步回滚余额和累计数，撤销后记得和顾客确认一下。</li>
+          <li>本页数据保存在本机浏览器，换设备或清理缓存前请先抄录或截图留存。</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <div>本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+    <div>本台账为小店会员储值的通用记账参考，不构成财务或法律意见；退款、退卡、发票与预付卡备案等请按当地规定和实际经营情况处理。所有会员、流水与设置只保存在本机浏览器（localStorage）。</div>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var LS_KEY='w108_xiaodian_huiyuan_chuzhi_v1';
+var SMS_TYPES=[{id:'recharge',name:'储值到账'},{id:'consume',name:'消费扣款'},{id:'low',name:'余额不足提醒'},{id:'promo',name:'节日活动'}];
+var SMS_NAME={recharge:'储值到账',consume:'消费扣款',low:'余额不足提醒',promo:'节日活动'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function r2(n){return Math.round(n*100)/100;}
+function fmt(n){n=r2(Number(n)||0); return (Math.abs(n)%1===0)?String(n):n.toFixed(2);}
+function pad2(n){return n<10?'0'+n:''+n;}
+function dateStr(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function timeStr(d){return pad2(d.getHours())+':'+pad2(d.getMinutes());}
+function nowStr(){var d=new Date();return dateStr(d)+' '+timeStr(d);}
+function offDateStr(off){var d=new Date();d.setDate(d.getDate()-off);return dateStr(d);}
+function freshState(){return {shop:'我的小店',threshold:100,members:[],flow:[],seq:100,fseq:100,selectedId:'',smsType:'consume',ffilter:'all',q:''};}
+function loadState(){
+ try{
+  var raw=localStorage.getItem(LS_KEY);
+  if(!raw) return freshState();
+  var s=JSON.parse(raw); var f=freshState();
+  for(var k in f){ if(!(k in s)) s[k]=f[k]; }
+  if(!s.members) s.members=[];
+  if(!s.flow) s.flow=[];
+  if(typeof s.threshold!=='number' || isNaN(s.threshold)) s.threshold=100;
+  if(typeof s.shop!=='string' || !s.shop) s.shop='我的小店';
+  if(!SMS_NAME[s.smsType]) s.smsType='consume';
+  if(s.ffilter!=='all' && s.ffilter!=='recharge' && s.ffilter!=='consume') s.ffilter='all';
+  return s;
+ }catch(e){return freshState();}
+}
+var state=loadState();
+var toastTimer=null;
+function toast(msg){
+ var t=document.getElementById('toast'); if(!t) return;
+ t.textContent=msg; t.className='toast show';
+ if(toastTimer) clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){t.className='toast';},2600);
+}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
+function findMember(id){for(var i=0;i<state.members.length;i++){if(state.members[i].id===id) return state.members[i];}return null;}
+function findFlow(id){for(var i=0;i<state.flow.length;i++){if(state.flow[i].id===id) return state.flow[i];}return null;}
+function selectedMember(){return findMember(state.selectedId);}
+function levelOf(m){ if(m.totalRecharge>=2000) return '金卡会员'; if(m.totalRecharge>=500) return '银卡会员'; return '普通会员'; }
+function levelCls(m){ if(m.totalRecharge>=2000) return 'lv2'; if(m.totalRecharge>=500) return 'lv1'; return 'lv0'; }
+function isLow(m){ return m.totalRecharge>0 && m.balance < Number(state.threshold||0); }
+function monthKey(){ return dateStr(new Date()).slice(0,7); }
+function calc(){
+ var totalBal=0,sumRecharge=0,sumBonus=0,sumSpend=0,low=[],zero=0,hasBal=0;
+ state.members.forEach(function(m){
+  totalBal+=m.balance; sumRecharge+=m.totalRecharge; sumBonus+=m.totalBonus; sumSpend+=m.totalSpend;
+  if(isLow(m)) low.push(m);
+  if(m.balance>0) hasBal++; else zero++;
+ });
+ low.sort(function(a,b){return a.balance-b.balance;});
+ var mk=monthKey(),mSpend=0,mRecharge=0;
+ state.flow.forEach(function(f){ if(String(f.time).slice(0,7)===mk){ if(f.type==='consume') mSpend+=f.amount; else mRecharge+=f.amount; } });
+ return {totalBal:r2(totalBal),sumRecharge:r2(sumRecharge),sumBonus:r2(sumBonus),sumSpend:r2(sumSpend),low:low,zero:zero,hasBal:hasBal,mSpend:r2(mSpend),mRecharge:r2(mRecharge)};
+}
+function renderKPIs(){
+ var a=calc(); var h='';
+ h+='<div class="kpi"><div class="kl">会员总数</div><div class="kv">'+state.members.length+'</div><div class="ks">'+(state.members.length?(a.low.length?'余额低于 ¥'+fmt(state.threshold)+'：'+esc(a.low.map(function(m){return m.name;}).join('、')):(state.members.some(function(m){return m.totalRecharge>0;})?'全部会员余额正常':'还没有会员储值记录')):'还没有会员，先在下方新增一位')+'</div></div>';
+ h+='<div class="kpi"><div class="kl">储值余额合计</div><div class="kv">¥'+fmt(a.totalBal)+'</div><div class="ks">累计实充 ¥'+fmt(a.sumRecharge)+' · 赠送 ¥'+fmt(a.sumBonus)+'</div></div>';
+ h+='<div class="kpi"><div class="kl">本月消费</div><div class="kv">¥'+fmt(a.mSpend)+'</div><div class="ks">本月储值 ¥'+fmt(a.mRecharge)+'（按实充金额计，不含赠送）</div></div>';
+ h+='<div class="kpi"><div class="kl">需要提醒续充</div><div class="kv'+(a.low.length?' over':'')+'">'+a.low.length+'</div><div class="ks">'+(a.low.length?'余额低于预警线 ¥'+fmt(state.threshold)+'，在右侧选「余额不足提醒」生成短信':'暂时没有低于预警线的会员')+'</div></div>';
+ document.getElementById('kpiBox').innerHTML=h;
+}
+function renderSel(){
+ var box=document.getElementById('selBox'); var m=selectedMember();
+ if(!m){ box.className='selbox off'; box.innerHTML='当前没有选中会员：在下方「会员列表」点某位会员的「选中」按钮，再来记账。'; return; }
+ box.className='selbox';
+ box.innerHTML='当前选中：'+esc(m.name)+'（'+levelOf(m)+'） · 余额 <span style="font-size:17px">¥'+fmt(m.balance)+'</span> <span class="sb-sub">· 手机 '+esc(m.phone)+(isLow(m)?' · ⚠ 低于预警线 ¥'+fmt(state.threshold):'')+'</span>';
+}
+function renderMembers(){
+ var q=String(state.q||'').trim().toLowerCase();
+ var list=state.members.filter(function(m){ if(!q) return true; return (m.name+' '+m.phone).toLowerCase().indexOf(q)>=0; });
+ var h='';
+ if(!state.members.length){ h='<div class="empty">还没有会员。在上方填好姓名和手机号，点「＋ 新增会员」开始建台账。</div>'; }
+ else if(!list.length){ h='<div class="empty">没有找到匹配「'+esc(String(state.q).trim())+'」的会员，换个姓名或手机号试试。</div>'; }
+ else{
+  list.forEach(function(m){
+   var low=isLow(m), sel=(state.selectedId===m.id);
+   var balShown=(m.balance>0||m.totalRecharge>0);
+   h+='<div class="member'+(sel?' sel':'')+(low?' low':'')+'" id="card_'+m.id+'">'
+    +'<div class="mtop"><span class="mname">'+esc(m.name)+'</span><span class="lv '+levelCls(m)+'">'+levelOf(m)+'</span><span class="mphone">'+esc(m.phone)+'</span>'
+    +'<span class="mtag '+(low?'bad':(m.totalRecharge>0?'ok':'mid'))+'">'+(low?'余额不足 · 低于 ¥'+fmt(state.threshold):(m.totalRecharge>0?'余额正常':'尚未储值'))+'</span></div>'
+    +'<div class="mbody"><span class="mbal'+(low?' bad':'')+'">¥'+fmt(m.balance)+'</span><span class="mballab">当前余额</span></div>'
+    +'<div class="mmeta">累计实充 ¥'+fmt(m.totalRecharge)+' · 赠送 ¥'+fmt(m.totalBonus)+' · 累计消费 ¥'+fmt(m.totalSpend)+' · 入会 '+esc(m.createdAt)+(m.lastAt?' · 最近变动 '+esc(String(m.lastAt).slice(0,10)+' '+String(m.lastAt).slice(11)):' · 暂无流水')+'</div>'
+    +'<div class="macts"><button class="btn btn-amber btn-sm" onclick="selectMember(\''+m.id+'\')">'+(sel?'✓ 已选中':'选中')+'</button>'
+    +'<button class="btn btn-line btn-sm" onclick="delMember(\''+m.id+'\')">删除</button></div>'
+    +'</div>';
+  });
+ }
+ document.getElementById('memberList').innerHTML=h;
+}
+function renderFlows(){
+ var cnt={all:state.flow.length,recharge:0,consume:0};
+ state.flow.forEach(function(f){ cnt[f.type]++; });
+ var tabs=[['all','全部'],['recharge','储值'],['consume','消费']];
+ tabs.forEach(function(t){ var b=document.getElementById('ftab_'+t[0]); if(b){ b.textContent=t[1]+' '+cnt[t[0]]; b.className='ftab'+(state.ffilter===t[0]?' on':''); } });
+ var list=state.flow.filter(function(f){ return state.ffilter==='all'||f.type===state.ffilter; });
+ list=list.slice().sort(function(x,y){ return x.id<y.id?1:(x.id>y.id?-1:0); });
+ var h='';
+ if(!list.length){ h='<div class="empty">'+(state.flow.length?'这个筛选下还没有流水。':'还没有任何流水。完成一笔储值或扣款后，记录会自动出现在这里。')+'</div>'; }
+ else{
+  list.forEach(function(f){
+   var m=findMember(f.mid); var nm=m?m.name:'（已删除会员）';
+   var isR=f.type==='recharge';
+   var total=isR?(f.amount+(f.bonus||0)):f.amount;
+   h+='<div class="flow" id="flow_'+f.id+'"><span class="ftag '+(isR?'r':'c')+'">'+(isR?'储值':'消费')+'</span>'
+    +'<div class="fmain"><div class="fl1">'+esc(nm)+' '+(isR?'<span class="plus">+¥'+fmt(f.amount)+'</span>':'<span class="minus">-¥'+fmt(f.amount)+'</span>')+(isR&&f.bonus>0?' <span class="bonus">（赠送 ¥'+fmt(f.bonus)+'）</span>':'')+' · 余额 ¥'+fmt(f.balAfter)+'</div>'
+    +'<div class="fl2">'+esc(f.time)+(f.note?' · '+esc(f.note):'')+' · 流水号 '+esc(f.id)+'</div></div>'
+    +'<button class="btn btn-line btn-sm" onclick="undoFlow(\''+f.id+'\')">撤销</button></div>';
+  });
+ }
+ document.getElementById('flowList').innerHTML=h;
+}
+function renderAlert(){
+ var a=calc(); var el=document.getElementById('alertBox');
+ if(!state.members.length){ el.innerHTML='<div class="alertok" style="background:#faf6ef;border-color:var(--line);color:var(--muted)">新增会员并储值后，余额低于 ¥'+fmt(state.threshold)+' 的会员会列在这里。</div>'; return; }
+ if(!a.low.length){ el.innerHTML='<div class="alertok">✓ 当前没有余额低于 ¥'+fmt(state.threshold)+' 的会员，继续保持～</div>'; return; }
+ var h='<div style="font-size:12.5px;font-weight:700;color:var(--red);margin-top:2px">⚠ '+a.low.length+' 位会员余额低于 ¥'+fmt(state.threshold)+'，建议提醒续充：</div>';
+ a.low.forEach(function(m){
+  h+='<div class="alrow" id="alrow_'+m.id+'"><span class="aln">'+esc(m.name)+' · '+esc(m.phone)+'</span><span class="alb">¥'+fmt(m.balance)+'</span></div>';
+ });
+ el.innerHTML=h;
+}
+function renderSummary(){
+ var a=calc();
+ var h='';
+ h+='<div class="sumrow"><span>会员总数</span><b>'+state.members.length+' 位</b></div>';
+ h+='<div class="sumrow"><span>有余额会员 / 零余额会员</span><b>'+a.hasBal+' / '+a.zero+'</b></div>';
+ h+='<div class="sumrow"><span>累计实充</span><b>¥'+fmt(a.sumRecharge)+'</b></div>';
+ h+='<div class="sumrow"><span>累计赠送</span><b>¥'+fmt(a.sumBonus)+'</b></div>';
+ h+='<div class="sumrow"><span>累计消费</span><b>¥'+fmt(a.sumSpend)+'</b></div>';
+ h+='<div class="sumrow total"><span>储值余额合计</span><b class="'+(a.totalBal<0?'red':'')+'">¥'+fmt(a.totalBal)+'</b></div>';
+ h+='<div class="sumnote">对平口径：实充 ¥'+fmt(a.sumRecharge)+' + 赠送 ¥'+fmt(a.sumBonus)+' − 消费 ¥'+fmt(a.sumSpend)+' = ¥'+fmt(r2(a.sumRecharge+a.sumBonus-a.sumSpend))+'，与余额合计一致即账目无误。</div>';
+ document.getElementById('sumBox').innerHTML=h;
+}
+function smsBody(m,type){
+ var shop=String(state.shop||'我的小店');
+ var bal=fmt(m.balance);
+ var name=m.name;
+ if(type==='recharge'){
+  var rf=null;
+  for(var i=state.flow.length-1;i>=0;i--){ if(state.flow[i].mid===m.id && state.flow[i].type==='recharge'){ rf=state.flow[i]; break; } }
+  var dt=rf?String(rf.time).slice(0,10):dateStr(new Date());
+  if(!rf) return '【'+shop+'】'+name+'您好，您于 '+dt+' 在本店储值，当前会员卡余额 '+bal+' 元。感谢您的信任，期待再次光临～';
+  return '【'+shop+'】'+name+'您好，您于 '+dt+' 储值 '+fmt(rf.amount)+' 元'+(rf.bonus>0?'（赠送 '+fmt(rf.bonus)+' 元）':'')+'，当前余额 '+bal+' 元。感谢您的信任，期待再次光临～';
+ }
+ if(type==='consume'){
+  var cf=null;
+  for(var j=state.flow.length-1;j>=0;j--){ if(state.flow[j].mid===m.id && state.flow[j].type==='consume'){ cf=state.flow[j]; break; } }
+  if(!cf) return '【'+shop+'】'+name+'您好，您当前会员卡余额 '+bal+' 元。本次消费已为您记账，如有疑问请联系我们。';
+  return '【'+shop+'】'+name+'您好，您于 '+String(cf.time).slice(0,10)+' 消费 '+fmt(cf.amount)+' 元，当前余额 '+bal+' 元。本次消费已从会员卡扣除，如有疑问请联系我们。';
+ }
+ if(type==='low'){
+  var thr=Number(state.threshold||0);
+  var sug=Math.max(200,Math.ceil((thr*2-m.balance)/100)*100);
+  return '【'+shop+'】'+name+'您好，您的会员卡余额仅剩 '+bal+' 元（低于预警线 '+fmt(thr)+' 元），建议续充 '+fmt(sug)+' 元继续享受会员优惠，详情请咨询店员～';
+ }
+ return '【'+shop+'】'+name+'您好，本店会员专享活动来啦：储值满 500 送 50，储值满 1000 送 120，积分双倍累计。您当前卡内余额 '+bal+' 元，欢迎到店使用～';
+}
+function renderSms(){
+ var tabs=document.getElementById('smsTabs'); var th='';
+ SMS_TYPES.forEach(function(t){ th+='<button class="smstab'+(state.smsType===t.id?' on':'')+'" id="smsb_'+t.id+'" onclick="setSmsType(\''+t.id+'\')">'+esc(t.name)+'</button>'; });
+ tabs.innerHTML=th;
+ var m=selectedMember(); var hint=document.getElementById('smsHint'); var ta=document.getElementById('smsText');
+ if(!m){ hint.innerHTML='请先在会员列表选中一位会员，这里会自动带入他/她的姓名和余额生成文案。'; ta.value=''; return; }
+ hint.innerHTML='当前模板：<b>'+esc(SMS_NAME[state.smsType])+'</b> · 为会员 <b>'+esc(m.name)+'</b> 生成 · 余额 ¥'+fmt(m.balance)+'，可直接修改后复制';
+ ta.value=smsBody(m,state.smsType);
+}
+function render(){
+ renderKPIs(); renderSel(); renderMembers(); renderFlows(); renderAlert(); renderSummary(); renderSms();
+}
+function syncStatic(){
+ document.getElementById('aName').value='';
+ document.getElementById('aPhone').value='';
+ document.getElementById('rAmount').value='';
+ document.getElementById('rBonus').value='';
+ document.getElementById('rNote').value='';
+ document.getElementById('cAmount').value='';
+ document.getElementById('cNote').value='';
+ document.getElementById('mSearch').value=state.q||'';
+ document.getElementById('shopName').value=state.shop||'';
+ document.getElementById('thresholdInput').value=state.threshold;
+}
+function numVal(id){ var v=String(document.getElementById(id).value).replace(/^\s+|\s+$/g,''); if(v==='') return NaN; return Number(v); }
+function trimStr(s){ return String(s==null?'':s).replace(/^\s+|\s+$/g,''); }
+function onShopName(val){ state.shop=trimStr(val)||'我的小店'; save(); }
+function onThreshold(val){
+ var n=Number(val);
+ if(String(val).replace(/^\s+|\s+$/g,'')==='' || isNaN(n) || n<0) return;
+ if(n>100000) n=100000;
+ state.threshold=r2(n); save();
+ renderKPIs(); renderMembers(); renderAlert(); renderSummary();
+}
+function onSearchMember(val){ state.q=val; save(); renderMembers(); }
+function setFFilter(f){ state.ffilter=f; save(); renderFlows(); }
+function setSmsType(t){ if(!SMS_NAME[t]) return; state.smsType=t; save(); renderSms(); }
+function addMember(){
+ var name=trimStr(document.getElementById('aName').value);
+ var phone=trimStr(document.getElementById('aPhone').value);
+ if(!name){ toast('请填写会员姓名'); return; }
+ if(name.length>20){ toast('会员姓名最多 20 个字'); return; }
+ if(!/^1\d{10}$/.test(phone)){ toast('请填写 11 位手机号'); return; }
+ for(var i=0;i<state.members.length;i++){ if(state.members[i].phone===phone){ toast('该手机号已经是会员了：'+state.members[i].name); return; } }
+ if(state.members.length>=500){ toast('会员数量已达上限 500 位'); return; }
+ var m={id:'m'+(state.seq++),name:name,phone:phone,balance:0,totalRecharge:0,totalBonus:0,totalSpend:0,createdAt:dateStr(new Date()),lastAt:''};
+ state.members.push(m);
+ save();
+ document.getElementById('aName').value=''; document.getElementById('aPhone').value='';
+ render();
+ toast('已新增会员：'+name);
+}
+function selectMember(id){
+ var m=findMember(id); if(!m) return;
+ if(state.selectedId===id){ toast('已经是当前选中会员：'+m.name); return; }
+ state.selectedId=id; save(); render();
+ toast('已选中：'+m.name+'（余额 ¥'+fmt(m.balance)+'）');
+}
+function delMember(id){
+ var m=findMember(id); if(!m) return;
+ if(m.balance>0.001){ toast('该会员还有余额 ¥'+fmt(m.balance)+'，请先退卡或消费完再删除'); return; }
+ var n=0;
+ state.flow=state.flow.filter(function(f){ if(f.mid===id){ n++; return false; } return true; });
+ state.members=state.members.filter(function(x){ return x.id!==id; });
+ if(state.selectedId===id) state.selectedId='';
+ save(); render();
+ toast('已删除会员：'+m.name+(n?'（连同 '+n+' 条流水）':''));
+}
+function doRecharge(){
+ var m=selectedMember();
+ if(!m){ toast('请先在会员列表选中一位会员'); return; }
+ var amt=numVal('rAmount');
+ if(isNaN(amt)||amt<=0){ toast('请输入大于 0 的充值金额'); return; }
+ if(amt>50000){ toast('单笔储值金额不能超过 50000 元'); return; }
+ var bonus=0; var bv=trimStr(document.getElementById('rBonus').value);
+ if(bv!==''){ bonus=Number(bv); if(isNaN(bonus)||bonus<0){ toast('赠送金额不能为负数'); return; } if(bonus>amt){ toast('赠送金额不能超过充值金额'); return; } }
+ amt=r2(amt); bonus=r2(bonus);
+ var note=trimStr(document.getElementById('rNote').value).slice(0,40);
+ var f={id:'f'+(state.fseq++),mid:m.id,type:'recharge',amount:amt,bonus:bonus,note:note,time:nowStr(),balAfter:r2(m.balance+amt+bonus)};
+ state.flow.push(f);
+ m.balance=f.balAfter; m.totalRecharge=r2(m.totalRecharge+amt); m.totalBonus=r2(m.totalBonus+bonus); m.lastAt=f.time;
+ save();
+ document.getElementById('rAmount').value=''; document.getElementById('rBonus').value=''; document.getElementById('rNote').value='';
+ render();
+ toast('储值成功：'+m.name+' 充值 ¥'+fmt(amt)+(bonus>0?' + 赠送 ¥'+fmt(bonus):'')+'，余额 ¥'+fmt(m.balance));
+}
+function doConsume(){
+ var m=selectedMember();
+ if(!m){ toast('请先在会员列表选中一位会员'); return; }
+ var amt=numVal('cAmount');
+ if(isNaN(amt)||amt<=0){ toast('请输入大于 0 的消费金额'); return; }
+ amt=r2(amt);
+ if(amt>m.balance+0.0001){ toast('余额不足：当前余额 ¥'+fmt(m.balance)+'，还差 ¥'+fmt(r2(amt-m.balance))); return; }
+ var note=trimStr(document.getElementById('cNote').value).slice(0,40);
+ var f={id:'f'+(state.fseq++),mid:m.id,type:'consume',amount:amt,bonus:0,note:note,time:nowStr(),balAfter:r2(m.balance-amt)};
+ state.flow.push(f);
+ m.balance=f.balAfter; m.totalSpend=r2(m.totalSpend+amt); m.lastAt=f.time;
+ save();
+ document.getElementById('cAmount').value=''; document.getElementById('cNote').value='';
+ render();
+ var lowNow=isLow(m);
+ toast('扣款成功：'+m.name+' -¥'+fmt(amt)+'，余额 ¥'+fmt(m.balance)+(lowNow?'（低于预警线）':''));
+}
+function undoFlow(id){
+ var f=findFlow(id); if(!f) return;
+ var m=findMember(f.mid);
+ if(m){
+  if(f.type==='recharge'){ m.balance=r2(m.balance-f.amount-(f.bonus||0)); m.totalRecharge=r2(m.totalRecharge-f.amount); m.totalBonus=r2(m.totalBonus-(f.bonus||0)); }
+  else{ m.balance=r2(m.balance+f.amount); m.totalSpend=r2(m.totalSpend-f.amount); }
+  if(m.balance<0.0001) m.balance=0;
+ }
+ state.flow=state.flow.filter(function(x){ return x.id!==id; });
+ if(m){ var last=null; for(var i=state.flow.length-1;i>=0;i--){ if(state.flow[i].mid===m.id){ last=state.flow[i]; break; } } m.lastAt=last?last.time:''; }
+ save(); render();
+ toast('已撤销流水并回滚余额：'+(m?m.name:'未知会员')+' ¥'+fmt(f.type==='recharge'?f.amount+(f.bonus||0):f.amount));
+}
+function copySms(){
+ var m=selectedMember();
+ if(!m){ toast('请先选中一位会员，再复制短信文案'); return; }
+ var ta=document.getElementById('smsText'); var text=ta.value||'';
+ var ok=false;
+ try{
+  ta.focus(); ta.select();
+  ok=document.execCommand('copy');
+  if(!ok){
+   var tmp=document.createElement('textarea');
+   tmp.value=text; tmp.style.position='fixed'; tmp.style.left='-9999px'; tmp.style.top='0';
+   document.body.appendChild(tmp); tmp.focus(); tmp.select();
+   ok=document.execCommand('copy');
+   document.body.removeChild(tmp);
+  }
+ }catch(e){ ok=false; }
+ toast(ok?'已复制短信文案，可直接粘贴发送':'复制失败，请手动全选文案复制');
+}
+function resetAll(){
+ state=freshState();
+ try{localStorage.removeItem(LS_KEY);}catch(e){}
+ syncStatic(); render(); toast('已恢复默认状态');
+}
+function fillDemo(){
+ var s=freshState();
+ s.shop='暖心小馆'; s.threshold=100; s.smsType='consume'; s.selectedId='m100'; s.ffilter='all'; s.q='';
+ s.seq=105; s.fseq=112;
+ function ds(off,hm){ return offDateStr(off)+' '+hm; }
+ s.members=[
+  {id:'m100',name:'张阿姨',phone:'13800001111',balance:1644,totalRecharge:2000,totalBonus:300,totalSpend:656,createdAt:offDateStr(14),lastAt:ds(1,'19:05')},
+  {id:'m101',name:'王先生',phone:'13900002222',balance:272,totalRecharge:500,totalBonus:50,totalSpend:278,createdAt:offDateStr(13),lastAt:ds(0,'12:10')},
+  {id:'m102',name:'李姐',phone:'13700003333',balance:540,totalRecharge:1000,totalBonus:100,totalSpend:560,createdAt:offDateStr(11),lastAt:ds(6,'19:25')},
+  {id:'m103',name:'小陈',phone:'13600004444',balance:32,totalRecharge:300,totalBonus:0,totalSpend:268,createdAt:offDateStr(7),lastAt:ds(5,'15:00')},
+  {id:'m104',name:'赵阿姨',phone:'13500005555',balance:70,totalRecharge:200,totalBonus:20,totalSpend:150,createdAt:offDateStr(3),lastAt:ds(2,'13:50')}
+ ];
+ s.flow=[
+  {id:'f100',mid:'m100',type:'recharge',amount:2000,bonus:300,note:'开业充值活动',time:ds(14,'10:20'),balAfter:2300},
+  {id:'f101',mid:'m101',type:'recharge',amount:500,bonus:50,note:'充500送50',time:ds(13,'11:05'),balAfter:550},
+  {id:'f102',mid:'m101',type:'consume',amount:128,bonus:0,note:'晚餐',time:ds(12,'18:30'),balAfter:422},
+  {id:'f103',mid:'m102',type:'recharge',amount:1000,bonus:100,note:'充1000送100',time:ds(11,'09:15'),balAfter:1100},
+  {id:'f104',mid:'m100',type:'consume',amount:368,bonus:0,note:'家庭聚餐',time:ds(9,'20:10'),balAfter:1932},
+  {id:'f105',mid:'m103',type:'recharge',amount:300,bonus:0,note:'现金储值',time:ds(7,'12:40'),balAfter:300},
+  {id:'f106',mid:'m102',type:'consume',amount:560,bonus:0,note:'朋友聚会',time:ds(6,'19:25'),balAfter:540},
+  {id:'f107',mid:'m103',type:'consume',amount:268,bonus:0,note:'下午茶套餐',time:ds(5,'15:00'),balAfter:32},
+  {id:'f108',mid:'m104',type:'recharge',amount:200,bonus:20,note:'充200送20',time:ds(3,'10:30'),balAfter:220},
+  {id:'f109',mid:'m104',type:'consume',amount:150,bonus:0,note:'双人套餐',time:ds(2,'13:50'),balAfter:70},
+  {id:'f110',mid:'m100',type:'consume',amount:288,bonus:0,note:'晚餐',time:ds(1,'19:05'),balAfter:1644},
+  {id:'f111',mid:'m101',type:'consume',amount:150,bonus:0,note:'工作餐',time:ds(0,'12:10'),balAfter:272}
+ ];
+ state=s; save(); syncStatic(); render(); toast('已填充示例数据');
+}
+syncStatic();
+render();
+</script>
+</body>
+</html>
