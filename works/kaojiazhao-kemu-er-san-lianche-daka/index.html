@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>科目二科目三练车打卡表 · 考驾照学员 · 豆有绝活投稿作品</title>
+<style>
+:root{
+  --sun:#f2b01e; --sun-d:#c88a00; --sun-deep:#8a5e00; --sun-bg:#fdf3d6; --sun-l:#ffd76a;
+  --coal:#232529; --coal-2:#34373d; --coal-3:#4b4f57;
+  --paper:#f7f6f1; --card:#ffffff; --ink:#232529; --muted:#77776c;
+  --line:#e7e3d6; --green:#2f8f5b; --green-bg:#e2f3e9; --amber-bg:#fdf0d2; --gray-bg:#eeede7;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  color:var(--ink); background:linear-gradient(180deg,#f1efe6 0,#f7f6f1 560px,#f7f6f1 100%);
+  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.hero{
+  background:radial-gradient(circle at 90% 10%,rgba(242,176,30,.34) 0 96px,transparent 97px),
+             radial-gradient(circle at 8% 98%,rgba(242,176,30,.2) 0 130px,transparent 131px),
+             linear-gradient(135deg,#1b1d20 0,#2c2f35 52%,#474b53 100%);
+  color:#fff; border-radius:0 0 30px 30px; padding:34px 24px 30px;
+}
+.hero-in{max-width:1060px;margin:0 auto;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.tag{background:rgba(242,176,30,.18);border:1px solid rgba(255,215,106,.6);padding:4px 12px;border-radius:999px;font-size:12.5px;letter-spacing:.3px;color:#ffe9b3;}
+.hero h1{margin:0 0 10px;font-size:34px;line-height:1.25;letter-spacing:.5px;font-weight:800;}
+.hero .sub{margin:0 0 18px;font-size:15.5px;max-width:780px;color:#e6e2d6;}
+.hero-btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.hero-note{font-size:12.5px;color:#c9c6ba;}
+main{max-width:1060px;margin:0 auto;padding:18px 18px 8px;}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:2px 0 6px;}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 13px;box-shadow:0 6px 16px rgba(40,38,20,.08);}
+.kpi .kl{font-size:12.5px;color:var(--muted);margin-bottom:4px;letter-spacing:.3px;}
+.kpi .kv{font-size:24px;font-weight:800;color:var(--ink);line-height:1.25;word-break:break-word;}
+.kpi .ks{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45;}
+.kpi.hi{background:linear-gradient(160deg,#fff2c8,#ffffff);border-color:#f3d67d;}
+.kpi.hi .kv{color:var(--sun-deep);}
+.kpi.warm{background:linear-gradient(160deg,#2a2d32,#3c4048);border-color:#2a2d32;}
+.kpi.warm .kl{color:#c9c6ba;}
+.kpi.warm .kv{color:#ffd76a;}
+.kpi.warm .ks{color:#d6d3c6;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 24px 20px;margin:16px 0;box-shadow:0 8px 22px rgba(40,38,20,.07);}
+.card h2{margin:0 0 4px;font-size:19px;font-weight:800;color:var(--ink);display:inline-block;vertical-align:middle;}
+.card .tagline{display:inline-block;margin-left:10px;vertical-align:middle;background:var(--sun-bg);color:var(--sun-deep);font-size:12.5px;padding:3px 10px;border-radius:999px;font-weight:700;}
+.card .tagline.dark{background:#e9e8e2;color:var(--coal-2);}
+.card .hint{margin:6px 0 14px;font-size:13px;color:var(--muted);}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;}
+.field{margin-bottom:11px;}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600;}
+.field input[type=number],.field input[type=date],.field input[type=text]{
+  width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  font-size:15px;background:#fff;color:var(--ink);font-family:inherit;outline:none;
+}
+.field input:focus{border-color:var(--sun);box-shadow:0 0 0 3px rgba(242,176,30,.24);}
+.btn{border:none;border-radius:12px;padding:10px 17px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn.sun{background:var(--sun);color:#231d08;}
+.btn.light{background:var(--sun);color:#231d08;}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.45);}
+.btn.solid{background:var(--coal);color:#fff;}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 12px;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px;color:var(--ink);font-family:inherit;font-weight:600;}
+.chip.on{background:var(--coal);border-color:var(--coal);color:#fff;font-weight:800;}
+.chip.sun-on{background:var(--sun);border-color:var(--sun);color:#231d08;font-weight:800;}
+.ichips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.ichip{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fbfaf6;cursor:pointer;font-size:13.5px;color:var(--ink);font-family:inherit;text-align:left;line-height:1.4;font-weight:600;}
+.ichip.on{background:var(--sun-bg);border-color:var(--sun);color:#5c3e00;font-weight:800;}
+.ichip .plus{font-weight:800;color:var(--sun-d);margin-right:4px;}
+.gcard{border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;background:#fbfaf6;}
+.ghead{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.ghead h3{margin:0;font-size:16px;font-weight:800;color:var(--ink);}
+.gcnt{margin-left:auto;font-size:13px;font-weight:800;color:var(--sun-deep);white-space:nowrap;}
+.pitem{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:12px;background:#fff;border:1px solid #ebe7da;border-left:4px solid #cfccc0;margin:7px 0;}
+.pitem.st1{border-left-color:var(--sun);}
+.pitem.st2{border-left-color:var(--green);background:#f6fbf7;border-color:#d7eadf;border-left-color:var(--green);}
+.pitem .pinfo{flex:1 1 auto;min-width:0;}
+.pitem .pname{font-size:14px;font-weight:800;color:var(--ink);line-height:1.4;}
+.pitem .pmeta{font-size:12px;color:var(--muted);margin-top:1px;}
+.pst{flex:0 0 auto;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--gray-bg);color:#6d6d63;white-space:nowrap;}
+.st1 .pst{background:var(--amber-bg);color:#8a5e00;}
+.st2 .pst{background:var(--green-bg);color:#1f6b43;}
+.punchbox{background:#fbf8ee;border:1px solid #efe5c4;border-radius:16px;padding:14px 15px 13px;margin-bottom:14px;}
+.rule{font-size:12.5px;color:var(--muted);margin:2px 0 12px;line-height:1.6;}
+.pbtnrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:2px;}
+.pbtnrow .hint{margin:0;font-size:12.5px;color:var(--muted);}
+.lhead{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:14px 0 6px;font-weight:600;}
+.lhead b{color:var(--ink);}
+.empty{font-size:13px;color:var(--muted);background:#f6f5ef;border-radius:12px;padding:14px 12px;text-align:center;line-height:1.6;}
+.sess{background:#fff;border:1px solid #ebe7da;border-radius:14px;padding:11px 13px 10px;margin:8px 0;}
+.shead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.sdate{font-size:13.5px;font-weight:800;color:var(--ink);}
+.spill{font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--coal);color:#fff;}
+.spill.k3{background:var(--sun);color:#231d08;}
+.smin{font-size:12.5px;color:var(--muted);font-weight:700;}
+.sdel{margin-left:auto;border:1px solid #e3dccb;background:#fff;color:var(--muted);border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer;font-family:inherit;}
+.sdel:hover{color:#b23a22;border-color:#e9b8ad;}
+.sitems{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
+.sitem{font-size:12px;font-weight:700;background:var(--sun-bg);color:#5c3e00;padding:2px 9px;border-radius:999px;}
+.snote{font-size:12.5px;color:#5c5c52;margin-top:7px;line-height:1.6;}
+.snote b{color:var(--ink);}
+.examline{margin:4px 0 12px;font-size:13.5px;color:#3b3a33;background:#fbf8ee;border:1px solid #efe5c4;border-radius:12px;padding:10px 13px;line-height:1.65;}
+.examline b{color:var(--sun-deep);}
+.remind{margin:0;padding-left:20px;}
+.remind li{margin:6px 0;font-size:14px;color:#37372f;}
+.remind li b{color:var(--ink);}
+textarea#exportText{
+  width:100%;min-height:320px;border-radius:14px;border:1px solid var(--line);
+  padding:12px 14px;background:#faf9f4;color:#33332c;font-size:12.5px;line-height:1.65;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;
+  resize:vertical;outline:none;
+}
+.tips ul{margin:8px 0 0;padding-left:20px;}
+.tips li{margin:6px 0;font-size:14px;color:#3b3a33;}
+.tips li b{color:var(--ink);}
+footer{max-width:1060px;margin:10px auto 0;padding:16px 20px 34px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.8;}
+footer b{color:var(--ink);}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1b1d20;color:#ffd76a;padding:12px 18px;border-radius:12px;font-size:14px;max-width:86vw;z-index:99;opacity:0;pointer-events:none;box-shadow:0 8px 24px rgba(20,20,10,.34);font-weight:600;}
+.toast.show{opacity:1;}
+@media (max-width:880px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .grid2{grid-template-columns:minmax(0,1fr);}
+  .ichips{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .hero h1{font-size:26px;}
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-in">
+    <div class="tags"><span class="tag">考驾照学员</span><span class="tag">打卡</span><span class="tag">豆有绝活投稿作品</span></div>
+    <h1>科目二科目三练车打卡表</h1>
+    <p class="sub">科二五项、科三六个关键动作，练一次打一次卡，哪项还不稳一眼看到，考前不慌。</p>
+    <div class="hero-btns">
+      <button class="btn light" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn ghost" onclick="resetAll()">重置默认</button>
+    </div>
+    <div class="hero-note">打卡记录自动保存在浏览器里 · 不联网、不上传 · 本页由 豆包工作 制作</div>
+  </div>
+</div>
+
+<main>
+  <section class="kpis" id="kpis">
+    <div class="kpi warm">
+      <div class="kl">距离考试</div>
+      <div class="kv" id="kvExam">—</div>
+      <div class="ks" id="ksExam">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">科目二进度</div>
+      <div class="kv" id="kvK2">—</div>
+      <div class="ks" id="ksK2">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">科目三进度</div>
+      <div class="kv" id="kvK3">—</div>
+      <div class="ks" id="ksK3">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">累计打卡</div>
+      <div class="kv" id="kvTotal">—</div>
+      <div class="ks" id="ksTotal">—</div>
+    </div>
+    <div class="kpi hi">
+      <div class="kl">熟练度</div>
+      <div class="kv" id="kvReady">—</div>
+      <div class="ks" id="ksReady">—</div>
+    </div>
+  </section>
+
+  <section class="card" id="secItems">
+    <h2>① 练车项目逐项看</h2><span class="tagline dark" id="itemTag">—</span>
+    <p class="hint">每项打卡满 3 次算「已熟练」，1–2 次算「还不稳」，没打过卡是「未练」。哪项还不稳，下次练车就重点安排哪项。</p>
+    <div class="grid2">
+      <div class="gcard" id="g_k2"></div>
+      <div class="gcard" id="g_k3"></div>
+    </div>
+  </section>
+
+  <section class="card" id="secPunch">
+    <h2>② 练完一次，打一次卡</h2><span class="tagline" id="sessTag">—</span>
+    <p class="hint">每次练完车，选一下今天练的科目和项目，填上练了多久、教练怎么说的，点「完成本次打卡」，选中的项目各记一次。</p>
+    <div class="punchbox">
+      <div class="field">
+        <label>今天练的科目</label>
+        <div class="chips">
+          <button class="chip" id="sub_k2" onclick="pickSub('科目二')">科目二</button>
+          <button class="chip" id="sub_k3" onclick="pickSub('科目三')">科目三</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>今天练了哪几项（可多选）</label>
+        <div class="ichips" id="itemChips"></div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>本次练车时长（分钟 · 5–600）</label>
+          <input type="number" id="sMin" min="5" max="600" step="5" placeholder="例如 45">
+        </div>
+        <div class="field">
+          <label>教练点评 / 自己记一句（选填）</label>
+          <input type="text" id="sNote" maxlength="40" placeholder="例如：倒车入库稳了，坡道起步离合再慢一点">
+        </div>
+      </div>
+      <div class="pbtnrow">
+        <button class="btn sun" id="btnPunch" onclick="punch()">✓ 完成本次打卡</button>
+        <span class="hint">科目二和科目三分开记；选了科目三，上面就只显示科三的 6 项。</span>
+      </div>
+    </div>
+    <div class="lhead">练车记录 <b id="sessCnt">0 次</b></div>
+    <div id="sessList"></div>
+  </section>
+
+  <section class="card" id="secExam">
+    <h2>③ 考试倒计时与考前提醒</h2><span class="tagline dark" id="examTag">—</span>
+    <p class="hint">选一下你下一场考的是科目几、考试在哪天，倒计时和考前提醒会跟着更新。</p>
+    <div class="grid2">
+      <div class="field">
+        <label>下一场考试科目</label>
+        <div class="chips">
+          <button class="chip" id="ex_k2" onclick="pickExamSub('科目二')">科目二</button>
+          <button class="chip" id="ex_k3" onclick="pickExamSub('科目三')">科目三</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>考试日期</label>
+        <input type="date" id="fExam" onchange="examEdit(this.value)">
+      </div>
+    </div>
+    <div class="examline" id="examTxt">—</div>
+    <ul class="remind">
+      <li><b>带好身份证，提前 30 分钟到考场。</b>手机按考场要求存放，别把紧张写在脸上。</li>
+      <li><b>科二上车先调座椅、后视镜，再系安全带。</b>离合慢抬找半联动，坡道起步别慌；倒车入库宁早打方向，不要晚打。</li>
+      <li><b>科三灯光听语音播完再动作。</b>直线行驶看远处，加减挡别低头看挡，变更车道先看后视镜再打灯。</li>
+      <li><b>转向灯和观察是科三最常见的扣分点。</b>每次练车都当成考试，养成「打灯 — 看镜 — 转头 — 动方向」的顺序。</li>
+      <li><b>考前一晚再过一遍「还不稳」的项目，早点睡。</b>上车前深呼吸三次，第一项稳住了后面就顺了。</li>
+    </ul>
+  </section>
+
+  <section class="card" id="secExport">
+    <h2>④ 练车打卡进度导出</h2><span class="tagline">发给教练 / 存备忘录</span>
+    <div class="btnrow">
+      <button class="btn solid" id="btnCopy" onclick="copyPlan()">复制进度</button>
+      <button class="btn sun" id="btnDownload" onclick="downloadPlan()">下载 TXT</button>
+    </div>
+    <textarea id="exportText" readonly></textarea>
+  </section>
+
+  <section class="card tips" id="secTips">
+    <h2>练车打卡 4 条提醒</h2><span class="tagline dark">豆包工作 整理</span>
+    <ul>
+      <li><b>练完就打卡，别攒着。</b>趁还记得教练说了什么，把项目和点评一起记上，下次练车前翻一眼就知道重点练哪项。</li>
+      <li><b>连续练同一项比分散练更有效。</b>能把一项做到连续 3 次不出大错，再换下一项，比五项都摸一点更稳。</li>
+      <li><b>「还不稳」的项目考前要重点过。</b>考前一晚只回顾这些项目和教练点评，不刷新题、不熬夜。</li>
+      <li><b>这是个人练车记录，不是考试标准。</b>本页由「豆包工作」制作，考试项目和评判以你所在地区车管所和驾校为准，数据只保存在你的浏览器里。</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+  练车项目与考前提醒为通用建议，请以当地车管所考试规则和驾校安排为准 · 打卡记录仅保存在你的本机浏览器
+</footer>
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY = 'w131_kaojiazhao_kemu_er_san_lianche_daka_v1';
+const WD_CN = ['周日','周一','周二','周三','周四','周五','周六'];
+const TODAY_DATE = new Date();
+const TODAY = fmtDate(TODAY_DATE);
+const MATURE_AT = 3;
+const K2 = [
+  {id:'k2_0', name:'倒车入库'},
+  {id:'k2_1', name:'侧方停车'},
+  {id:'k2_2', name:'坡道定点停车与起步'},
+  {id:'k2_3', name:'直角转弯'},
+  {id:'k2_4', name:'曲线行驶'}
+];
+const K3 = [
+  {id:'k3_0', name:'上车准备与模拟灯光'},
+  {id:'k3_1', name:'起步与直线行驶'},
+  {id:'k3_2', name:'加减挡位操作'},
+  {id:'k3_3', name:'变更车道与超车'},
+  {id:'k3_4', name:'路口、人行横道与学校区域'},
+  {id:'k3_5', name:'靠边停车'}
+];
+const ALL_ITEMS = K2.concat(K3);
+const ITEM_MAP = {};
+ALL_ITEMS.forEach(function(it){ ITEM_MAP[it.id] = it; });
+const TOTAL_ITEMS = ALL_ITEMS.length;
+const SUBS = ['科目二','科目三'];
+
+let state = defState();
+let toastTimer = null;
+
+function fmtDate(d){
+  const m = d.getMonth()+1, dd = d.getDate();
+  return d.getFullYear()+'-'+(m<10?'0'+m:m)+'-'+(dd<10?'0'+dd:dd);
+}
+function mmdd(s){
+  const p = String(s||'').split('-');
+  return p.length===3 ? p[1]+'-'+p[2] : String(s||'');
+}
+function wcn(d){ return WD_CN[d.getDay()]; }
+function dayWcn(s){
+  const p = String(s||'').split('-').map(Number);
+  if(p.length!==3) return '';
+  return wcn(new Date(p[0], p[1]-1, p[2]));
+}
+function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()+n); }
+function parseYmd(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||''))) return null;
+  const p = s.split('-').map(Number);
+  const d = new Date(p[0], p[1]-1, p[2]);
+  if(d.getFullYear()!==p[0] || d.getMonth()!==p[1]-1 || d.getDate()!==p[2]) return null;
+  return d;
+}
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function pad2(n){ return (n<10?'0':'') + n; }
+function subOfItem(id){ return id.indexOf('k2_')===0 ? '科目二' : '科目三'; }
+
+function defState(){
+  return {exam:fmtDate(addDays(TODAY_DATE, 14)), examSub:'科目二', sub:'科目二', pick:[], sessions:[], seq:101};
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    const o = JSON.parse(raw);
+    const d = defState();
+    if(o && typeof o === 'object'){
+      if(parseYmd(o.exam)) d.exam = o.exam;
+      if(SUBS.indexOf(o.examSub)>=0) d.examSub = o.examSub;
+      if(SUBS.indexOf(o.sub)>=0) d.sub = o.sub;
+      if(Array.isArray(o.pick)){
+        d.pick = Array.from(new Set(o.pick.filter(function(id){ return ITEM_MAP[id] && subOfItem(id)===d.sub; })));
+      }
+      if(Array.isArray(o.sessions)){
+        d.sessions = o.sessions.filter(function(x){ return x && typeof x.id === 'string' && Array.isArray(x.items); }).map(function(x){
+          const sub = SUBS.indexOf(x.sub)>=0 ? x.sub : '科目二';
+          const items = x.items.filter(function(id){ return ITEM_MAP[id] && subOfItem(id)===sub; });
+          return {id:x.id, date:typeof x.date==='string' ? x.date : TODAY, sub:sub, items:items, min:isFinite(x.min) ? Math.round(x.min) : 0, note:typeof x.note==='string' ? x.note.slice(0,40) : '未填写'};
+        }).filter(function(x){ return x.items.length > 0; });
+      }
+      let mx = 100;
+      d.sessions.forEach(function(x){
+        const n = parseInt(String(x.id).replace(/\D/g,''), 10);
+        if(isFinite(n) && n > mx) mx = n;
+      });
+      d.seq = Math.max(isFinite(o.seq) ? Math.round(o.seq) : 101, mx + 1);
+      state = d;
+    }
+  }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+function itemStats(){
+  const counts = {}, last = {};
+  ALL_ITEMS.forEach(function(it){ counts[it.id] = 0; last[it.id] = ''; });
+  state.sessions.forEach(function(s){
+    s.items.forEach(function(id){
+      if(counts[id] === undefined) return;
+      counts[id]++;
+      if(!last[id] || s.date > last[id]) last[id] = s.date;
+    });
+  });
+  return {counts:counts, last:last};
+}
+function tagOf(n){
+  if(n <= 0) return '未练';
+  return n >= MATURE_AT ? '已熟练' : '还不稳';
+}
+function stCls(n){
+  if(n <= 0) return 'st0';
+  return n >= MATURE_AT ? 'st2' : 'st1';
+}
+function subSummary(list, counts){
+  let practiced = 0, mature = 0, shaky = 0, none = 0;
+  list.forEach(function(it){
+    const n = counts[it.id] || 0;
+    if(n > 0) practiced++;
+    if(n <= 0) none++;
+    else if(n >= MATURE_AT) mature++;
+    else shaky++;
+  });
+  return {practiced:practiced, mature:mature, shaky:shaky, none:none, total:list.length};
+}
+function totals(){
+  const st = itemStats();
+  const k2 = subSummary(K2, st.counts);
+  const k3 = subSummary(K3, st.counts);
+  let punches = 0, mins = 0;
+  ALL_ITEMS.forEach(function(it){ punches += st.counts[it.id] || 0; });
+  state.sessions.forEach(function(s){ mins += s.min; });
+  const mature = k2.mature + k3.mature;
+  const pct = Math.round(mature * 100 / TOTAL_ITEMS);
+  let diff = 0;
+  const ed = parseYmd(state.exam);
+  if(ed) diff = Math.round((ed - TODAY_DATE) / 86400000);
+  return {counts:st.counts, last:st.last, k2:k2, k3:k3, punches:punches, mins:mins, nSess:state.sessions.length, mature:mature, pct:pct, diff:diff, examDate:ed};
+}
+
+function render(){
+  const s = state;
+  const t = totals();
+  // KPI exam
+  const kvExam = document.getElementById('kvExam');
+  if(t.diff > 1) kvExam.textContent = '还有 ' + t.diff + ' 天';
+  else if(t.diff === 1) kvExam.textContent = '还有 1 天';
+  else if(t.diff === 0) kvExam.textContent = '今天考试';
+  else kvExam.textContent = '已考完 ' + (-t.diff) + ' 天';
+  const ed = t.examDate || addDays(TODAY_DATE, 14);
+  document.getElementById('ksExam').textContent = s.examSub + '考试 ' + s.exam + '（' + wcn(ed) + '）· 带好身份证，提前 30 分钟到考场';
+
+  document.getElementById('kvK2').textContent = t.k2.practiced + ' / ' + t.k2.total + ' 项';
+  document.getElementById('ksK2').textContent = '科目二 · 已熟练 ' + t.k2.mature + ' 项 · 还不稳 ' + t.k2.shaky + ' 项 · 未练 ' + t.k2.none + ' 项';
+  document.getElementById('kvK3').textContent = t.k3.practiced + ' / ' + t.k3.total + ' 项';
+  document.getElementById('ksK3').textContent = '科目三 · 已熟练 ' + t.k3.mature + ' 项 · 还不稳 ' + t.k3.shaky + ' 项 · 未练 ' + t.k3.none + ' 项';
+  document.getElementById('kvTotal').textContent = t.punches + ' 次';
+  document.getElementById('ksTotal').textContent = t.nSess ? ('共 ' + t.nSess + ' 次练车 · 累计 ' + t.mins + ' 分钟') : '还没有练车记录，练完一次在下面打一次卡';
+  document.getElementById('kvReady').textContent = t.pct + '%';
+  document.getElementById('ksReady').textContent = '熟练度 · 已熟练 ' + t.mature + ' / ' + TOTAL_ITEMS + ' 项（每项打卡满 ' + MATURE_AT + ' 次算熟练）';
+
+  // item cards
+  renderGroupCard('k2', K2, '科目二 · 5 个必考项目', t);
+  renderGroupCard('k3', K3, '科目三 · 6 个关键动作', t);
+  document.getElementById('itemTag').textContent = '已熟练 ' + t.mature + ' / ' + TOTAL_ITEMS + ' 项';
+
+  // punch form
+  document.getElementById('sub_k2').className = 'chip' + (s.sub==='科目二' ? ' sun-on' : '');
+  document.getElementById('sub_k3').className = 'chip' + (s.sub==='科目三' ? ' sun-on' : '');
+  const list = s.sub==='科目二' ? K2 : K3;
+  let ch = '';
+  list.forEach(function(it){
+    const on = s.pick.indexOf(it.id) >= 0;
+    const cnt = t.counts[it.id] || 0;
+    ch += '<button class="ichip' + (on?' on':'') + '" id="chip_' + it.id + '" onclick="togglePick(\'' + it.id + '\')"><span class="plus">' + (on?'✓':'＋') + '</span>' + esc(it.name) + (cnt ? '（已练 ' + cnt + ' 次）' : '') + '</button>';
+  });
+  document.getElementById('itemChips').innerHTML = ch;
+
+  document.getElementById('sessTag').textContent = '共 ' + t.nSess + ' 次练车 · ' + t.mins + ' 分钟';
+  document.getElementById('sessCnt').textContent = t.nSess + ' 次';
+  const sl = document.getElementById('sessList');
+  if(!s.sessions.length){
+    sl.innerHTML = '<div class="empty">还没有练车记录。选好科目和今天练的项目，填上时长和教练点评，点「完成本次打卡」，这里就会多一条记录。</div>';
+  }else{
+    let h = '';
+    for(let i=s.sessions.length-1; i>=0; i--){
+      const se = s.sessions[i];
+      let itemsHtml = '';
+      se.items.forEach(function(id){ itemsHtml += '<span class="sitem">' + esc(ITEM_MAP[id] ? ITEM_MAP[id].name : id) + '</span>'; });
+      h += '<div class="sess" id="sess_' + se.id + '"><div class="shead"><span class="sdate">' + mmdd(se.date) + '（' + dayWcn(se.date) + '）</span><span class="spill' + (se.sub==='科目三'?' k3':'') + '">' + se.sub + '</span><span class="smin">' + se.min + ' 分钟</span><button class="sdel" id="del_' + se.id + '" onclick="delSession(\'' + se.id + '\')">删除</button></div><div class="sitems">' + itemsHtml + '</div><div class="snote"><b>教练点评：</b>' + esc(se.note) + '</div></div>';
+    }
+    sl.innerHTML = h;
+  }
+
+  // exam section
+  document.getElementById('ex_k2').className = 'chip' + (s.examSub==='科目二' ? ' sun-on' : '');
+  document.getElementById('ex_k3').className = 'chip' + (s.examSub==='科目三' ? ' sun-on' : '');
+  document.getElementById('examTag').textContent = t.diff > 0 ? ('倒计时 ' + t.diff + ' 天') : (t.diff === 0 ? '今天考试' : '已考完 ' + (-t.diff) + ' 天');
+  document.getElementById('examTxt').innerHTML = '下一场考试：<b>' + s.examSub + '</b> · <b>' + s.exam + '（' + wcn(ed) + '）</b> · ' + (t.diff > 0 ? ('还有 <b>' + t.diff + '</b> 天') : (t.diff === 0 ? '就是<b>今天</b>' : ('已经考完 <b>' + (-t.diff) + '</b> 天'))) + ' · 目前「还不稳」的项目：科目二 ' + t.k2.shaky + ' 项、科目三 ' + t.k3.shaky + ' 项，考前优先过这些。';
+
+  document.getElementById('exportText').value = buildExport(t);
+  save();
+}
+
+function renderGroupCard(prefix, list, title, t){
+  const ss = prefix==='k2' ? t.k2 : t.k3;
+  let h = '<div class="ghead"><h3>' + esc(title) + '</h3><span class="gcnt" id="cnt_' + prefix + '">已练 ' + ss.practiced + ' / ' + ss.total + ' 项</span></div>';
+  list.forEach(function(it){
+    const n = t.counts[it.id] || 0;
+    const meta = n > 0 ? ('打卡 ' + n + ' 次 · 最近 ' + mmdd(t.last[it.id])) : '还没练过';
+    h += '<div class="pitem ' + stCls(n) + '" id="pi_' + it.id + '"><div class="pinfo"><div class="pname">' + esc(it.name) + '</div><div class="pmeta" id="pm_' + it.id + '">' + meta + '</div></div><span class="pst" id="ps_' + it.id + '">' + tagOf(n) + '</span></div>';
+  });
+  document.getElementById('g_' + prefix).innerHTML = h;
+}
+
+function buildExport(t){
+  const s = state;
+  const ed = t.examDate || addDays(TODAY_DATE, 14);
+  const L = [];
+  L.push('════ 科目二科目三练车打卡表 ════');
+  L.push('导出日期：' + TODAY + '（' + wcn(TODAY_DATE) + '）· 豆有绝活投稿作品');
+  L.push('下一场考试：' + s.examSub + ' · ' + s.exam + '（' + wcn(ed) + '）· ' + (t.diff > 0 ? ('还有 ' + t.diff + ' 天') : (t.diff === 0 ? '今天考试' : ('已考完 ' + (-t.diff) + ' 天'))));
+  L.push('');
+  L.push('【一、练车进度】');
+  L.push('熟练度：' + t.pct + '%（已熟练 ' + t.mature + ' / ' + TOTAL_ITEMS + ' 项，每项打卡满 ' + MATURE_AT + ' 次算熟练）');
+  L.push('科目二：已练 ' + t.k2.practiced + ' / ' + t.k2.total + ' 项 · 已熟练 ' + t.k2.mature + ' 项 · 还不稳 ' + t.k2.shaky + ' 项 · 未练 ' + t.k2.none + ' 项');
+  L.push('科目三：已练 ' + t.k3.practiced + ' / ' + t.k3.total + ' 项 · 已熟练 ' + t.k3.mature + ' 项 · 还不稳 ' + t.k3.shaky + ' 项 · 未练 ' + t.k3.none + ' 项');
+  L.push('累计打卡：' + t.punches + ' 次 · 练车 ' + t.nSess + ' 次 · 共 ' + t.mins + ' 分钟');
+  L.push('');
+  L.push('【二、科目二项目进度】');
+  K2.forEach(function(it){
+    const n = t.counts[it.id] || 0;
+    const mark = n >= MATURE_AT ? '✓' : '○';
+    L.push('  ' + mark + ' ' + it.name + '：' + (n > 0 ? ('打卡 ' + n + ' 次 · ' + tagOf(n) + '（最近 ' + mmdd(t.last[it.id]) + '）') : ('还没练过 · ' + tagOf(n))));
+  });
+  L.push('');
+  L.push('【三、科目三项目进度】');
+  K3.forEach(function(it){
+    const n = t.counts[it.id] || 0;
+    const mark = n >= MATURE_AT ? '✓' : '○';
+    L.push('  ' + mark + ' ' + it.name + '：' + (n > 0 ? ('打卡 ' + n + ' 次 · ' + tagOf(n) + '（最近 ' + mmdd(t.last[it.id]) + '）') : ('还没练过 · ' + tagOf(n))));
+  });
+  L.push('');
+  L.push('【四、练车记录（共 ' + t.nSess + ' 次，最新在前）】');
+  if(!s.sessions.length) L.push('  （还没有练车记录）');
+  for(let i=s.sessions.length-1; i>=0; i--){
+    const se = s.sessions[i];
+    L.push('  ━━ ' + mmdd(se.date) + '（' + dayWcn(se.date) + '）· ' + se.sub + ' · ' + se.min + ' 分钟 ━━');
+    L.push('    项目：' + se.items.map(function(id){ return ITEM_MAP[id] ? ITEM_MAP[id].name : id; }).join('、'));
+    L.push('    教练点评：' + se.note);
+  }
+  L.push('');
+  L.push('【五、考前提醒】');
+  L.push('1. 带好身份证，提前 30 分钟到考场，手机按考场要求存放。');
+  L.push('2. 科目二上车先调座椅、后视镜再系安全带；离合慢抬找半联动，倒车入库宁早打方向不晚打。');
+  L.push('3. 科目三灯光听语音播完再动作；直线行驶看远处，加减挡别低头看挡，变道先看后视镜再打灯。');
+  L.push('4. 考前一晚只过「还不稳」的项目和教练点评，早点睡，上车前深呼吸三次。');
+  L.push('');
+  L.push('打卡规则：每项累计打卡满 ' + MATURE_AT + ' 次记为「已熟练」，1–2 次为「还不稳」，0 次为「未练」。');
+  L.push('本表由「豆包工作」制作的豆有绝活投稿作品生成 · 数据仅保存在你的本机浏览器');
+  return L.join('\n');
+}
+
+function pickSub(sub){
+  if(SUBS.indexOf(sub) < 0) return;
+  if(state.sub === sub) return;
+  state.sub = sub;
+  state.pick = [];
+  render();
+  toast('已切换到' + sub + '，下面选今天练的项目');
+}
+function togglePick(id){
+  if(!ITEM_MAP[id]) return;
+  if(subOfItem(id) !== state.sub) return;
+  const idx = state.pick.indexOf(id);
+  if(idx >= 0) state.pick.splice(idx, 1);
+  else state.pick.push(id);
+  render();
+}
+function punch(){
+  const s = state;
+  if(!s.pick.length){
+    toast('请先点选今天练的项目');
+    return;
+  }
+  const mEl = document.getElementById('sMin');
+  const nEl = document.getElementById('sNote');
+  const raw = parseFloat(mEl.value);
+  if(!isFinite(raw) || raw <= 0){
+    toast('请填写本次练车时长（分钟）');
+    return;
+  }
+  if(raw < 5){
+    toast('练车时长至少 5 分钟，再确认一下');
+    return;
+  }
+  const m = Math.min(600, Math.round(raw));
+  const note = String(nEl.value||'').trim().slice(0,40) || '未填写';
+  const items = s.pick.slice();
+  const sess = {id:'s' + (s.seq++), date:TODAY, sub:s.sub, items:items, min:m, note:note};
+  s.sessions.push(sess);
+  s.pick = [];
+  mEl.value = '';
+  nEl.value = '';
+  render();
+  const t = totals();
+  const first = ITEM_MAP[items[0]].name;
+  const label = items.length > 1 ? (first + ' 等 ' + items.length + ' 项') : first;
+  toast('打卡成功：' + sess.sub + ' · ' + label + ' · ' + m + ' 分钟 · 累计 ' + t.punches + ' 次打卡');
+}
+function delSession(id){
+  const idx = state.sessions.findIndex(function(x){ return x.id === id; });
+  if(idx < 0) return;
+  const se = state.sessions[idx];
+  state.sessions.splice(idx, 1);
+  render();
+  toast('已删除这条练车记录：' + mmdd(se.date) + ' · ' + se.sub + ' · ' + se.min + ' 分钟');
+}
+function pickExamSub(sub){
+  if(SUBS.indexOf(sub) < 0) return;
+  state.examSub = sub;
+  render();
+  toast('已切换考试科目：' + sub);
+}
+function examEdit(v){
+  const d = parseYmd(v);
+  if(!d){ toast('请选择一个有效的考试日期'); return; }
+  state.exam = v;
+  render();
+  toast('考试日期已改为 ' + v + '（' + wcn(d) + '），倒计时已更新');
+}
+function syncInputs(){
+  document.getElementById('fExam').value = state.exam;
+}
+function copyPlan(){
+  const t = document.getElementById('exportText');
+  const txt = t.value;
+  const done = function(){ toast('已复制练车进度，可以直接粘贴发给教练或存进备忘录'); };
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){
+        try{ t.focus(); t.select(); document.execCommand('copy'); }catch(e){}
+        done();
+      });
+      return;
+    }
+  }catch(e){}
+  try{ t.focus(); t.select(); document.execCommand('copy'); }catch(e){}
+  done();
+}
+function downloadPlan(){
+  const txt = document.getElementById('exportText').value;
+  try{
+    const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '科目二科目三练车打卡表_' + TODAY + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 1500);
+    toast('已开始下载 TXT 练车打卡表');
+  }catch(e){
+    toast('当前环境不支持自动下载，请手动复制文本框内容');
+  }
+}
+function fillDemo(){
+  function d(n){ return fmtDate(addDays(TODAY_DATE, n)); }
+  const sessions = [
+    {id:'s201', date:d(-7), sub:'科目二', items:['k2_0','k2_1'], min:45, note:'第一次摸车，先找离合半联动的位置'},
+    {id:'s202', date:d(-5), sub:'科目二', items:['k2_0','k2_2','k2_3'], min:60, note:'倒车入库看点有点晚，方向盘回正要快'},
+    {id:'s203', date:d(-4), sub:'科目三', items:['k3_2'], min:30, note:'只练了加减挡，这周再加两把'},
+    {id:'s204', date:d(-3), sub:'科目二', items:['k2_0','k2_3','k2_4'], min:50, note:'曲线行驶速度压住，直角转弯别压线'},
+    {id:'s205', date:d(-2), sub:'科目二', items:['k2_0','k2_1','k2_4'], min:45, note:'倒车入库稳了，侧方停车记得打灯'},
+    {id:'s206', date:d(-1), sub:'科目三', items:['k3_0','k3_1','k3_2','k3_3'], min:60, note:'灯光别抢语音，直线行驶看远处'},
+    {id:'s207', date:d(0), sub:'科目三', items:['k3_0','k3_1','k3_2'], min:55, note:'加减挡别低头看挡，变更车道先看后视镜'}
+  ];
+  state = {exam:d(10), examSub:'科目二', sub:'科目二', pick:[], sessions:sessions, seq:301};
+  syncInputs();
+  render();
+  const t = totals();
+  toast('已填充示例数据：' + t.nSess + ' 次练车 · 累计 ' + t.punches + ' 次打卡 · 已熟练 ' + t.mature + ' / ' + TOTAL_ITEMS + ' 项');
+}
+function resetAll(){
+  state = defState();
+  syncInputs();
+  render();
+  toast('已重置：清空打卡记录，考试日期回到 14 天后');
+}
+function init(){
+  load();
+  syncInputs();
+  render();
+}
+init();
+</script>
+</body>
+</html>
