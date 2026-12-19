@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>周末短途游行程台 · 两天一夜排班、预算、天气一屏搞定（豆有绝活）</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#EAF5FA;
+    --card:#FFFFFF;
+    --card2:#F4FAFD;
+    --ink:#123A4D;
+    --muted:#5E7F8F;
+    --line:#C9E3EE;
+    --blue:#2F7FA8;
+    --blue-d:#1B5C7A;
+    --blue-l:#DCEFF7;
+    --lemon:#FFD84D;
+    --lemon-l:#FFF6CC;
+    --coral:#FF8A65;
+    --teal:#2BB6A3;
+    --gray:#C5CFD6;
+  }
+  html,body{min-height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;
+    color:var(--ink);line-height:1.55;
+    background-color:var(--bg);
+    background-image:radial-gradient(rgba(47,127,168,.12) 1.5px,transparent 1.5px);
+    background-size:26px 26px;
+    padding:22px 18px 40px;
+  }
+  .wrap{max-width:1320px;margin:0 auto}
+  .card{
+    background:var(--card);border:1.5px solid var(--line);border-radius:24px;
+    box-shadow:0 10px 26px rgba(18,58,77,.08);padding:18px 20px;
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:20px;
+    background:linear-gradient(120deg,#1F6E93 0%,#2F87B0 55%,#57B4D3 100%);
+    color:#fff;border-radius:28px;padding:22px 30px;margin-bottom:16px;
+    box-shadow:0 14px 30px rgba(27,92,122,.28);
+  }
+  .hero::before{
+    content:"";position:absolute;right:240px;top:-46px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,216,77,.85),rgba(255,216,77,.25) 55%,transparent 72%);pointer-events:none;
+  }
+  .hero::after{
+    content:"";position:absolute;left:0;right:0;bottom:-26px;height:70px;
+    background:radial-gradient(ellipse at 50% 0,rgba(255,255,255,.22) 0 30%,transparent 31%) 0 0/120px 60px repeat-x;opacity:.7;pointer-events:none;
+  }
+  .hero-l{position:relative;z-index:1}
+  .kicker{
+    display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+    font-size:12px;font-weight:800;letter-spacing:2px;padding:3px 12px;border-radius:999px;margin-bottom:8px;
+  }
+  h1{font-size:39px;font-weight:900;letter-spacing:1.5px;line-height:1.15}
+  h1 span{
+    display:inline-block;background:var(--lemon);color:#123A4D;padding:0 14px;margin-left:6px;
+    border-radius:14px;transform:rotate(-1.5deg);box-shadow:0 4px 0 rgba(18,58,77,.2);
+  }
+  .sub{font-size:14px;font-weight:600;margin-top:9px;max-width:790px;color:#E2F5FC}
+  .hero-r{display:flex;flex-direction:column;gap:10px;flex:0 0 auto;z-index:1}
+  .btn{
+    font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;border-radius:15px;
+    padding:11px 20px;border:none;white-space:nowrap;transition:transform .08s,box-shadow .08s;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(2px)}
+  .btn-lemon{background:var(--lemon);color:#123A4D;box-shadow:0 5px 0 #C9A521;font-size:18px;padding:13px 24px}
+  .btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+  .btn-ghost:hover{background:rgba(255,255,255,.24)}
+  .btn-blue{background:var(--blue);color:#fff;box-shadow:0 3px 0 #1B5C7A}
+  .btn-sm{font-size:13px;padding:7px 14px;border-radius:11px}
+
+  /* ============ CONTROL PANEL ============ */
+  .panel{margin-bottom:18px}
+  .sec-title{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:900;margin-bottom:4px;color:var(--ink)}
+  .secno{
+    display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;
+    background:var(--blue);color:#fff;border-radius:10px;font-size:14px;font-weight:900;flex:0 0 auto;
+  }
+  .sec-sub{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 12px 40px}
+  .sec-title .pill{
+    margin-left:auto;font-size:12px;font-weight:900;color:#8A6A10;background:var(--lemon-l);
+    border-radius:999px;padding:2px 11px;white-space:nowrap;
+  }
+
+  .destbar{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+  .dest{
+    font-family:inherit;cursor:pointer;text-align:left;background:var(--card2);border:1.5px solid var(--line);
+    border-radius:16px;padding:9px 11px;display:flex;align-items:center;gap:8px;color:var(--ink);min-width:0;
+    transition:transform .08s,background .15s;
+  }
+  .dest:hover{transform:translateY(-1px);background:#fff}
+  .dest .dico{font-size:20px;flex:0 0 auto}
+  .dest .dt{min-width:0}
+  .dest .dt b{display:block;font-size:13.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dest .dt span{display:block;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .dest.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 14px rgba(47,127,168,.28)}
+  .dest.on .dt span{color:#D6EEF8}
+
+  .ctlrow{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+  .ctl{display:flex;align-items:center;gap:7px}
+  .ctl label{font-size:12.5px;font-weight:900;color:var(--muted);white-space:nowrap}
+  .ctl select,.ctl input[type=number]{
+    font-family:inherit;font-size:13.5px;font-weight:800;color:var(--ink);border:1.5px solid var(--line);
+    border-radius:11px;padding:6px 9px;background:#FBFEFF;outline:none;
+  }
+  .ctl select:focus,.ctl input[type=number]:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,127,168,.15)}
+  #inpBudget{width:86px}
+  .stepper{display:flex;align-items:center;gap:1px;border:1.5px solid var(--line);border-radius:11px;background:#FBFEFF;padding:2px}
+  .stepper button{
+    font-family:inherit;width:26px;height:26px;border:none;background:transparent;font-size:16px;font-weight:900;
+    color:var(--blue);cursor:pointer;border-radius:8px;line-height:1;
+  }
+  .stepper button:hover{background:var(--blue-l)}
+  .stepper .sv{font-size:14px;font-weight:900;min-width:42px;text-align:center}
+
+  /* ============ STAGE ============ */
+  .stage{display:grid;grid-template-columns:1.04fr 1fr;gap:18px;align-items:start;margin-bottom:18px}
+  .rightcol{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+  /* ---------- budget ---------- */
+  .totrow{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+  .tot-main .tl{font-size:12.5px;font-weight:800;color:var(--muted)}
+  .tot-main .tv{font-size:40px;font-weight:900;line-height:1.1;color:var(--ink);white-space:nowrap}
+  .tot-main .tv small{font-size:16px;font-weight:900;margin-right:2px}
+  .tot-side{padding-bottom:6px}
+  .tot-side .pv{font-size:20px;font-weight:900;color:var(--blue);white-space:nowrap}
+  .tot-side .pl{font-size:12px;font-weight:800;color:var(--muted)}
+  .verdict{
+    margin-left:auto;font-size:13px;font-weight:900;border-radius:999px;padding:5px 13px;white-space:nowrap;margin-bottom:6px;
+  }
+  .verdict.ok{background:#DDF7EE;color:#12805A}
+  .verdict.over{background:#FFE5DE;color:#C0392B}
+  .stack{display:flex;height:26px;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);background:var(--card2);margin-bottom:9px}
+  .seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden}
+  .legend{display:flex;flex-wrap:wrap;gap:5px 14px;margin-bottom:12px}
+  .lg{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--ink)}
+  .dot{width:11px;height:11px;border-radius:4px;display:inline-block;flex:0 0 auto}
+  .brow{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:7px 2px;border-bottom:1.5px dashed #E2F0F6}
+  .brow:last-of-type{border-bottom:none}
+  .brow .bi{font-size:16px;text-align:center}
+  .brow .bn b{font-size:13.5px;font-weight:900;color:var(--ink);display:block}
+  .brow .bn span{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .brow .bv{font-size:16px;font-weight:900;color:var(--ink);white-space:nowrap}
+  .savetip{font-size:12.5px;font-weight:700;color:#155E78;background:var(--blue-l);border-radius:13px;padding:9px 12px;margin-top:11px;line-height:1.65}
+  .savetip b{color:#0E4258}
+  .savetip .warnline{color:#C0392B;font-weight:900}
+
+  /* ---------- weather ---------- */
+  .wchips{display:flex;gap:6px;margin-bottom:10px}
+  .wchip{
+    font-family:inherit;cursor:pointer;font-size:12.5px;font-weight:800;color:var(--ink);background:#fff;
+    border:1.5px solid var(--line);border-radius:999px;padding:3px 12px;
+  }
+  .wchip.on{background:var(--ink);color:var(--lemon);border-color:var(--ink)}
+  .wmain{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#E3F4FB,#FFF9DD);border-radius:18px;padding:12px 15px;margin-bottom:10px;border:1.5px solid #D8EAF2}
+  .wico{font-size:44px;line-height:1;flex:0 0 auto}
+  .wt{min-width:0}
+  .wt .wt-t{font-size:25px;font-weight:900;color:var(--ink);line-height:1.2;white-space:nowrap}
+  .wt .wt-d{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .wt .wt-loc{margin-left:auto;font-size:12px;font-weight:900;color:var(--blue);white-space:nowrap;text-align:right}
+  .wlist{display:flex;flex-direction:column;gap:6px}
+  .witem{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:700;color:#2E5364;line-height:1.6}
+  .witem i{font-style:normal;flex:0 0 auto}
+
+  /* ---------- plan B ---------- */
+  .pb{border:1.5px solid var(--line);border-radius:16px;padding:10px 13px;background:var(--card2);margin-bottom:9px}
+  .pb:last-child{margin-bottom:0}
+  .pb-h{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:900;color:var(--ink);margin-bottom:3px}
+  .pb-tag{font-size:10.5px;font-weight:900;border-radius:999px;padding:1px 8px;background:var(--lemon);color:#123A4D;white-space:nowrap}
+  .pb-tag.blue{background:var(--blue-l);color:var(--blue-d)}
+  .pb p{font-size:12.5px;font-weight:600;color:#476878;line-height:1.65}
+  .altrow{
+    display:flex;align-items:center;gap:9px;padding:7px 6px;border-radius:11px;cursor:pointer;font-size:13px;font-weight:800;color:var(--ink);
+  }
+  .altrow:hover{background:#fff;box-shadow:0 0 0 1.5px var(--line)}
+  .altrow .aico{font-size:17px;flex:0 0 auto}
+  .altrow .aname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .altrow .ameta{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .altrow .adiff{font-size:12.5px;font-weight:900;white-space:nowrap;min-width:74px;text-align:right}
+  .altrow .adiff.save{color:#12805A}
+  .altrow .adiff.more{color:#C0392B}
+
+  /* ---------- timeline ---------- */
+  .days{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .dayhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .daybadge{background:var(--blue);color:#fff;font-size:12px;font-weight:900;border-radius:999px;padding:3px 11px;white-space:nowrap}
+  .daybadge.sun{background:var(--lemon);color:#123A4D}
+  .dayhead b{font-size:15px;font-weight:900}
+  .dayhead span{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--muted)}
+  .titem{display:grid;grid-template-columns:50px 20px 1fr;gap:0 8px;position:relative;padding-bottom:11px}
+  .titem:last-child{padding-bottom:0}
+  .titem .ttime{font-size:12.5px;font-weight:900;color:var(--blue);text-align:right;padding-top:6px;font-variant-numeric:tabular-nums}
+  .titem .tdot{position:relative;display:flex;justify-content:center}
+  .titem .tdot::before{content:"";position:absolute;top:14px;bottom:-16px;width:2px;background:#D5E8F0}
+  .titem:last-child .tdot::before{display:none}
+  .titem .tdot i{
+    position:relative;z-index:1;width:12px;height:12px;border-radius:50%;margin-top:8px;background:var(--blue);
+    border:2.5px solid #fff;box-shadow:0 0 0 1.5px var(--blue);
+  }
+  .titem.t-food .tdot i{background:var(--coral);box-shadow:0 0 0 1.5px var(--coral)}
+  .titem.t-spot .tdot i{background:var(--teal);box-shadow:0 0 0 1.5px var(--teal)}
+  .titem.t-stay .tdot i{background:var(--lemon);box-shadow:0 0 0 1.5px #C9A521}
+  .titem.t-night .tdot i{background:#7C6FD6;box-shadow:0 0 0 1.5px #7C6FD6}
+  .titem.t-rest .tdot i{background:#9FB3BF;box-shadow:0 0 0 1.5px #9FB3BF}
+  .titem .tcard{background:var(--card2);border:1.5px solid var(--line);border-radius:13px;padding:7px 11px;min-width:0}
+  .titem.t-drive .tcard{background:#E8F4FA;border-color:#C5E0EE}
+  .titem.t-food .tcard{background:#FFF5F0;border-color:#FFD9CC}
+  .titem.t-spot .tcard{background:#EFFAF7;border-color:#C3EBE2}
+  .titem.t-night .tcard{background:#F3F1FC;border-color:#DAD5F3}
+  .tcard .tt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .tcard .tt b{font-size:13.5px;font-weight:900;color:var(--ink)}
+  .tcard .tstay{font-size:10.5px;font-weight:900;color:var(--blue);background:#fff;border:1px solid var(--line);border-radius:999px;padding:0 7px;white-space:nowrap}
+  .tcard .tn{font-size:11.5px;font-weight:600;color:#567383;line-height:1.55;margin-top:2px}
+
+  footer{
+    text-align:center;font-size:13px;font-weight:700;color:#4E7587;
+    margin-top:24px;padding:16px 0 6px;border-top:2px dashed #BFE0ED;
+  }
+  footer b{color:var(--ink)}
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,30px);
+    background:var(--ink);color:var(--lemon);font-weight:900;font-size:14.5px;
+    padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:99;max-width:90vw;text-align:center;
+    box-shadow:0 8px 20px rgba(18,58,77,.3);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width: 980px){
+    .stage{grid-template-columns:1fr}
+    .destbar{grid-template-columns:repeat(3,1fr)}
+    .days{grid-template-columns:1fr}
+    .hero{flex-direction:column;align-items:flex-start}
+    .hero-r{flex-direction:row}
+    h1{font-size:30px}
+    .tot-main .tv{font-size:34px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-l">
+      <div class="kicker">WEEKEND ESCAPE · 豆有绝活</div>
+      <h1>周末短途游<span>行程台</span></h1>
+      <p class="sub">两天一夜去哪、几点出发、吃什么、住哪、花多少钱、穿什么——选个目的地，车程、预算、天气、时间轴一口气排完，还附送下雨和起晚了的备选方案。本页由 <b>豆包工作</b> 制作。</p>
+    </div>
+    <div class="hero-r">
+      <button id="btnDemo" class="btn btn-lemon">填充示例数据</button>
+      <button id="btnReset" class="btn btn-ghost">恢复默认设置</button>
+    </div>
+  </header>
+
+  <!-- 设置 -->
+  <section class="card panel">
+    <div class="sec-title"><span class="secno">1</span>选个目的地，填 5 个数字<span class="pill" id="ctlPill">—</span></div>
+    <p class="sec-sub">所有内容实时重算：换目的地、改人数、改交通方式，预算和时间轴马上跟着变</p>
+    <div class="destbar" id="destBar"></div>
+    <div class="ctlrow">
+      <div class="ctl"><label>出行人数</label>
+        <div class="stepper"><button id="pMinus" title="减一人">−</button><span class="sv" id="pVal">2 人</span><button id="pPlus" title="加一人">+</button></div>
+      </div>
+      <div class="ctl"><label for="selStart">周六出发时间</label>
+        <select id="selStart">
+          <option value="06:00">06:00 早起出发</option>
+          <option value="07:00">07:00</option>
+          <option value="08:00">08:00 正常出发</option>
+          <option value="09:00">09:00 睡个懒觉</option>
+          <option value="10:00">10:00 佛系出发</option>
+        </select>
+      </div>
+      <div class="ctl"><label for="selMode">交通方式</label>
+        <select id="selMode">
+          <option value="fuel">自驾 · 油车（约 1.2 元/km）</option>
+          <option value="ev">自驾 · 电车（约 0.5 元/km）</option>
+          <option value="train">高铁 + 当地打车</option>
+        </select>
+      </div>
+      <div class="ctl"><label for="selStay">住宿档次</label>
+        <select id="selStay">
+          <option value="eco">舒适民宿 / 经济酒店</option>
+          <option value="premium">品质酒店（约 1.6 倍）</option>
+        </select>
+      </div>
+      <div class="ctl"><label for="inpBudget">人均预算上限 ¥</label>
+        <input type="number" id="inpBudget" min="100" max="20000" step="100" value="1200">
+      </div>
+    </div>
+  </section>
+
+  <main class="stage">
+    <!-- 预算 -->
+    <section class="card">
+      <div class="sec-title"><span class="secno">2</span>两天一夜预算拆解<span class="pill" id="budPill">—</span></div>
+      <p class="sec-sub">交通、住宿、餐饮、门票、杂费，一次算清；超预算会自动提示哪里能省</p>
+      <div class="totrow">
+        <div class="tot-main"><div class="tl">两人同行合计（示例）</div><div class="tv" id="budTotal"><small>¥</small>0</div></div>
+        <div class="tot-side"><div class="pv" id="budPer">¥0 / 人</div><div class="pl">人均花费</div></div>
+        <span class="verdict ok" id="budVerdict">—</span>
+      </div>
+      <div class="stack" id="budStack"></div>
+      <div class="legend" id="budLegend"></div>
+      <div id="budRows"></div>
+      <div class="savetip" id="saveTip"></div>
+    </section>
+
+    <div class="rightcol">
+      <!-- 天气与穿衣 -->
+      <section class="card">
+        <div class="sec-title"><span class="secno">3</span>天气与穿衣建议<span class="pill" id="wPill">—</span></div>
+        <p class="sec-sub">按月份默认当季，也可以点别的季节看看要带什么</p>
+        <div class="wchips" id="wChips"></div>
+        <div class="wmain">
+          <div class="wico" id="wIcon">🌤</div>
+          <div class="wt">
+            <div class="wt-t" id="wTemp">—</div>
+            <div class="wt-d" id="wDesc">—</div>
+          </div>
+          <div class="wt-loc" id="wLoc">—</div>
+        </div>
+        <div class="wlist" id="wList"></div>
+      </section>
+
+      <!-- 备选方案 -->
+      <section class="card">
+        <div class="sec-title"><span class="secno">4</span>备选方案<span class="pill">Plan B</span></div>
+        <p class="sec-sub">下雨、起晚了、想换个目的地——点一下就能直接切换</p>
+        <div id="planB"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 行程时间轴 -->
+  <section class="card">
+    <div class="sec-title"><span class="secno">5</span>行程时间轴<span class="pill" id="tlPill">—</span></div>
+    <p class="sec-sub" id="tlSub">周六去程 + 周日返程，几点到哪、停多久都排好了，照着走就行</p>
+    <div class="days" id="days"></div>
+  </section>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "weekend_trip_v1";
+  var ORDER = ["moganshan","qiandaohu","xishan","wuzhen","chongming","zhujiajian"];
+  var SEASONS = [
+    {k:"spring", label:"春"},
+    {k:"summer", label:"夏"},
+    {k:"autumn", label:"秋"},
+    {k:"winter", label:"冬"}
+  ];
+  var MODE_LABEL = { fuel:"自驾 · 油车", ev:"自驾 · 电车", train:"高铁 + 打车" };
+
+  var DESTS = {
+    moganshan: {
+      name:"莫干山", short:"莫干山", icon:"⛰", region:"湖州·德清", km:200, driveMin:150,
+      stay:680, stayName:"山间设计民宿", food:120, ticket:90,
+      spots:[
+        {name:"庾村文化市集", dur:80, note:"老车站改造的市集，先喝杯咖啡醒醒神"},
+        {name:"义远有机农场", dur:90, note:"稻田边散步、喂小动物，拍照很出片"},
+        {name:"剑池 & 芦花荡步道", dur:110, note:"轻徒步看小瀑布，穿双防滑的鞋"}
+      ],
+      meals:["周六午餐：笋干老鸭煲 · 人均 ¥60","周六晚餐：土灶柴火鸡 · 人均 ¥70","周日早餐：民宿早餐 + 手冲咖啡（含房费）","周日午餐：庾村面馆 · 人均 ¥35"],
+      night:"回民宿露台喝茶看星星，围炉聊天，21:30 前回房",
+      rain:"下雨就把农场换成「莫干山民国图书馆 + 庾村咖啡馆」，步道改到民宿里泡澡看书。",
+      tip:"山上加油站少，出发前加满油或充满电；订民宿前确认有没有停车位、离庾村多远。",
+      weather:{
+        spring:{t:"11–19℃", icon:"🌤", desc:"多云，山里早晚有雾"},
+        summer:{t:"23–31℃", icon:"⛅", desc:"午后雷阵雨，山上比市区凉 3℃"},
+        autumn:{t:"12–22℃", icon:"☀", desc:"秋高气爽，日落后降温快"},
+        winter:{t:"1–8℃", icon:"☁", desc:"湿冷，山上可能结霜"}
+      }
+    },
+    qiandaohu: {
+      name:"千岛湖", short:"千岛湖", icon:"🏞", region:"杭州·淳安", km:320, driveMin:210,
+      stay:760, stayName:"湖景度假酒店", food:150, ticket:120,
+      spots:[
+        {name:"天屿山观景台", dur:70, note:"扶梯上山，俯瞰千岛湖全景"},
+        {name:"环湖骑行 · 排岭半岛", dur:120, note:"租辆双人自行车，骑 8 公里精华段"},
+        {name:"啤酒小镇 & 湖滨步道", dur:80, note:"逛啤酒博物馆，湖边吹风"}
+      ],
+      meals:["周六午餐：千岛湖鱼头汤 · 人均 ¥85","周六晚餐：湖边烤鱼排档 · 人均 ¥80","周日早餐：酒店早餐（含房费）","周日午餐：街边小馆 · 人均 ¥55"],
+      night:"湖滨夜景散步 + 啤酒小镇灯光，回酒店泡个澡",
+      rain:"下雨把骑行换成「啤酒博物馆 + 湖景下午茶」，鱼头汤照吃不误。",
+      tip:"环湖公路测速多，别为了看景分神；鱼头汤两三人点中份就够，先问价再下单。",
+      weather:{
+        spring:{t:"12–21℃", icon:"🌤", desc:"湖边风大，体感偏凉"},
+        summer:{t:"24–32℃", icon:"⛅", desc:"午后阵雨，紫外线强"},
+        autumn:{t:"13–23℃", icon:"☀", desc:"晴天多，湖面反光强"},
+        winter:{t:"2–9℃", icon:"☁", desc:"湖风冷，体感比市区低 2℃"}
+      }
+    },
+    xishan: {
+      name:"西山岛", short:"西山岛", icon:"🏝", region:"苏州·太湖", km:110, driveMin:95,
+      stay:560, stayName:"太湖边民宿", food:130, ticket:80,
+      spots:[
+        {name:"明月湾古村", dur:80, note:"太湖边千年古村，古樟树和石板路"},
+        {name:"石公山", dur:90, note:"看太湖礁石和湖景，台阶不多"},
+        {name:"林屋洞", dur:70, note:"天下第九洞天，洞里冬暖夏凉"}
+      ],
+      meals:["周六午餐：太湖三白小馆 · 人均 ¥75","周六晚餐：农家乐土鸡汤 + 时蔬 · 人均 ¥65","周日早餐：民宿粥和小菜（含房费）","周日午餐：太湖面馆 · 人均 ¥40"],
+      night:"湖边看日落，回民宿小院喝茶聊天",
+      rain:"下雨就躲进林屋洞（洞里淋不到），再去古村茶馆喝杯碧螺春。",
+      tip:"从上海过去 1.5 小时最省力；太湖边风大，帽子拿稳；农家乐点菜先确认时价。",
+      weather:{
+        spring:{t:"12–20℃", icon:"🌤", desc:"湖边微雨，空气湿润"},
+        summer:{t:"25–33℃", icon:"☀", desc:"湖边闷热，午后注意防晒"},
+        autumn:{t:"14–24℃", icon:"☀", desc:"秋日湖景最舒服"},
+        winter:{t:"2–10℃", icon:"☁", desc:"湖边湿冷，风大"}
+      }
+    },
+    wuzhen: {
+      name:"乌镇", short:"乌镇", icon:"🏘", region:"嘉兴·桐乡", km:130, driveMin:105,
+      stay:520, stayName:"西栅外民宿", food:110, ticket:150,
+      spots:[
+        {name:"西栅景区 · 白天", dur:120, note:"坐摇橹船、逛染坊和昭明书院"},
+        {name:"木心美术馆", dur:70, note:"建筑和展陈都值得慢慢看"},
+        {name:"早茶客 & 水上集市", dur:80, note:"周日早上吃定胜糕、喝早茶"}
+      ],
+      meals:["周六午餐：红烧羊肉面 · 人均 ¥45","周六晚餐：西栅河边小馆 · 人均 ¥75","周日早餐：早茶客 · 人均 ¥30","周日午餐：乌镇土菜 · 人均 ¥55"],
+      night:"西栅夜游：灯亮后的水巷最出片，20:30 前回民宿",
+      rain:"下雨正好坐摇橹船看烟雨江南，再去木心美术馆待一下午。",
+      tip:"西栅门票当天有效，夜游要确认能不能二次入园；住景区外记得问民宿能不能代叫车。",
+      weather:{
+        spring:{t:"12–19℃", icon:"🌧", desc:"春雨多，石板路湿滑"},
+        summer:{t:"25–33℃", icon:"⛅", desc:"闷热，午后有阵雨"},
+        autumn:{t:"14–23℃", icon:"🌤", desc:"秋高气爽，夜游舒服"},
+        winter:{t:"2–9℃", icon:"☁", desc:"湿冷，晚上风大"}
+      }
+    },
+    chongming: {
+      name:"崇明岛", short:"崇明岛", icon:"🌲", region:"上海·崇明", km:90, driveMin:95,
+      stay:480, stayName:"森林边民宿", food:100, ticket:70,
+      spots:[
+        {name:"东平国家森林公园", dur:100, note:"骑车穿水杉林，吸氧洗肺"},
+        {name:"西沙湿地", dur:90, note:"看芦苇和潮沟，傍晚看日落"},
+        {name:"明珠湖公园", dur:70, note:"湖边散步，带点面包喂鱼"}
+      ],
+      meals:["周六午餐：崇明糕 + 农家菜 · 人均 ¥50","周六晚餐：白山羊火锅 · 人均 ¥65","周日早餐：民宿早餐（含房费）","周日午餐：岛上小馆 · 人均 ¥35"],
+      night:"森林边看星星，民宿院子里烤红薯",
+      rain:"下雨把湿地换成「崇明学宫 + 农家乐」，雨停后再去明珠湖。",
+      tip:"不用出上海，过江隧道周末上午 9 点前不堵；湿地蚊虫多，驱蚊液一定带。",
+      weather:{
+        spring:{t:"11–19℃", icon:"🌤", desc:"江风大，湿度高"},
+        summer:{t:"24–32℃", icon:"⛅", desc:"林中凉快，蚊虫多"},
+        autumn:{t:"13–23℃", icon:"☀", desc:"芦苇季，日落很美"},
+        winter:{t:"2–9℃", icon:"☁", desc:"江边风大，湿冷"}
+      }
+    },
+    zhujiajian: {
+      name:"朱家尖", short:"朱家尖", icon:"🌊", region:"舟山·普陀", km:330, driveMin:230,
+      stay:720, stayName:"海景民宿", food:160, ticket:100,
+      spots:[
+        {name:"大青山环岛路", dur:100, note:"自驾环岛，一路海景随时停车拍照"},
+        {name:"东沙沙滩", dur:100, note:"踩沙看海，记得带双拖鞋"},
+        {name:"乌石塘", dur:70, note:"黑色鹅卵石滩，听海浪声"}
+      ],
+      meals:["周六午餐：海鲜面 · 人均 ¥60","周六晚餐：梭子蟹 + 海鲜排档 · 人均 ¥110","周日早餐：民宿海鲜粥（含房费）","周日午餐：沈家门小馆 · 人均 ¥65"],
+      night:"海边听浪散步，排档打包点小海鲜回民宿",
+      rain:"下雨改去「舟山博物馆 + 沈家门渔港室内排档」，海边风大别硬撑。",
+      tip:"节假日去要过跨海大桥，上午 8 点前出发最稳；排档点海鲜先确认单价和称重。",
+      weather:{
+        spring:{t:"12–19℃", icon:"🌤", desc:"海风大，早晚凉"},
+        summer:{t:"26–33℃", icon:"☀", desc:"日晒强，台风季看预报"},
+        autumn:{t:"15–24℃", icon:"☀", desc:"开渔季，海鲜肥美"},
+        winter:{t:"3–10℃", icon:"🌬", desc:"海风刺骨，体感更低"}
+      }
+    }
+  };
+
+  var DEFAULTS = { dest:"moganshan", people:2, start:"08:00", mode:"fuel", stay:"eco", budget:1200, weatherSeason:"" };
+
+  var S = { dest:"moganshan", people:2, start:"08:00", mode:"fuel", stay:"eco", budget:1200, weatherSeason:"winter" };
+  var toastTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function fmt(n){
+    var v = Math.round(n);
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function seasonByMonth(){
+    var m = new Date().getMonth() + 1;
+    if(m >= 3 && m <= 5) return "spring";
+    if(m >= 6 && m <= 8) return "summer";
+    if(m >= 9 && m <= 11) return "autumn";
+    return "winter";
+  }
+  function seasonName(k){
+    for(var i=0;i<SEASONS.length;i++){ if(SEASONS[i].k === k) return SEASONS[i].label + "季"; }
+    return "";
+  }
+  function hmToMin(s){
+    var m = /^(\d{1,2}):(\d{2})$/.exec(s || "");
+    if(!m) return 480;
+    return Number(m[1]) * 60 + Number(m[2]);
+  }
+  function minToHM(v){
+    var d = Math.floor(v / 1440);
+    var r = v % 1440;
+    if(r < 0) r += 1440;
+    var h = Math.floor(r / 60), m = r % 60;
+    return (h < 10 ? "0" + h : h) + ":" + (m < 10 ? "0" + m : m);
+  }
+  function durText(min){
+    if(!min) return "";
+    if(min < 60) return "停留约 " + min + " 分钟";
+    var h = Math.floor(min / 60), m = min % 60;
+    return "停留约 " + h + " 小时" + (m ? " " + m + " 分" : "");
+  }
+
+  function load(){
+    var raw = null;
+    try{ raw = localStorage.getItem(KEY); }catch(e){ raw = null; }
+    var o = null;
+    try{ o = raw ? JSON.parse(raw) : null; }catch(e){ o = null; }
+    if(o && typeof o === "object"){
+      S.dest = DESTS[o.dest] ? o.dest : DEFAULTS.dest;
+      S.people = Math.max(1, Math.min(8, parseInt(o.people, 10) || 2));
+      S.start = /^\d{2}:\d{2}$/.test(o.start || "") ? o.start : DEFAULTS.start;
+      S.mode = MODE_LABEL[o.mode] ? o.mode : DEFAULTS.mode;
+      S.stay = (o.stay === "premium") ? "premium" : "eco";
+      S.budget = Math.max(100, Math.min(20000, Number(o.budget) || 1200));
+      S.weatherSeason = ["spring","summer","autumn","winter"].indexOf(o.weatherSeason) >= 0 ? o.weatherSeason : seasonByMonth();
+    }else{
+      S = { dest:DEFAULTS.dest, people:DEFAULTS.people, start:DEFAULTS.start, mode:DEFAULTS.mode, stay:DEFAULTS.stay, budget:DEFAULTS.budget, weatherSeason:seasonByMonth() };
+      save();
+    }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ /* 本地存储不可用时只在内存运行 */ }
+  }
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "toast show";
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.className = "toast"; }, 2400);
+  }
+  function D(){ return DESTS[S.dest]; }
+
+  /* ---------- 预算 ---------- */
+  function budgetFor(id, over){
+    var d = DESTS[id];
+    var people = over && over.people ? over.people : S.people;
+    var mode = over && over.mode ? over.mode : S.mode;
+    var stay = over && over.stay ? over.stay : S.stay;
+    var rooms = Math.ceil(people / 2);
+    var transport = 0, transportNote = "";
+    if(mode === "fuel"){
+      transport = Math.round(d.km * 2 * 1.2 + 40);
+      transportNote = "往返 " + d.km * 2 + " km × 1.2 元/km + 停车 40";
+    }else if(mode === "ev"){
+      transport = Math.round(d.km * 2 * 0.5 + 40);
+      transportNote = "往返 " + d.km * 2 + " km × 0.5 元/km + 停车 40";
+    }else{
+      transport = Math.round(d.km * 2 * 0.55) * people + 160;
+      transportNote = "高铁 " + Math.round(d.km * 2 * 0.55) + " 元/人 × " + people + " 人 + 当地打车 160";
+    }
+    var stayUnit = stay === "premium" ? Math.round(d.stay * 1.6 / 10) * 10 : d.stay;
+    var stayCost = stayUnit * rooms;
+    var food = d.food * people * 2;
+    var ticket = d.ticket * people;
+    var misc = 80 * people;
+    var total = transport + stayCost + food + ticket + misc;
+    return {
+      dest:d, people:people, mode:mode, stay:stay, rooms:rooms,
+      transport:transport, transportNote:transportNote,
+      stayUnit:stayUnit, stayCost:stayCost, stayNote:(stay === "premium" ? "品质酒店" : "舒适民宿") + " ¥" + stayUnit + "/晚 × " + rooms + " 间 × 1 晚",
+      food:food, foodNote:"¥" + d.food + "/人/天 × " + people + " 人 × 2 天",
+      ticket:ticket, ticketNote:"¥" + d.ticket + "/人 × " + people + " 人",
+      misc:misc, miscNote:"¥80/人 × " + people + " 人（零食、停车零头、纪念品）",
+      total:total, per: total / people
+    };
+  }
+
+  function renderBudget(){
+    var b = budgetFor(S.dest);
+    var budgetTotal = S.budget * S.people;
+    var diff = budgetTotal - b.total;
+    var over = diff < -0.5;
+
+    $("budPill").textContent = D().name + " · " + b.people + " 人 · " + MODE_LABEL[b.mode];
+    $("budTotal").innerHTML = "<small>¥</small>" + fmt(b.total);
+    $("budPer").textContent = "¥" + fmt(b.per) + " / 人";
+    var vd = $("budVerdict");
+    if(over){
+      vd.className = "verdict over";
+      vd.textContent = "超出预算 ¥" + fmt(-diff);
+    }else{
+      vd.className = "verdict ok";
+      vd.textContent = "在预算内 · 还剩 ¥" + fmt(diff);
+    }
+
+    // 堆叠条
+    var parts = [
+      {k:"交通", v:b.transport, c:"var(--blue)", ic:"🚗"},
+      {k:"住宿", v:b.stayCost, c:"var(--lemon)", ic:"🛏"},
+      {k:"餐饮", v:b.food, c:"var(--coral)", ic:"🍜"},
+      {k:"门票玩乐", v:b.ticket, c:"var(--teal)", ic:"🎫"},
+      {k:"其他", v:b.misc, c:"var(--gray)", ic:"🎒"}
+    ];
+    var stack = "", legend = "";
+    parts.forEach(function(p){
+      var pct = b.total ? (p.v / b.total * 100) : 0;
+      var txt = pct >= 12 ? (p.k + " " + Math.round(pct) + "%") : "";
+      stack += '<div class="seg" style="width:' + pct.toFixed(2) + '%;background:' + p.c + ';color:' + (p.c === "var(--lemon)" || p.c === "var(--gray)" ? "#123A4D" : "#fff") + '">' + txt + '</div>';
+      legend += '<span class="lg"><i class="dot" style="background:' + p.c + '"></i>' + p.ic + ' ' + p.k + ' ¥' + fmt(p.v) + '</span>';
+    });
+    $("budStack").innerHTML = stack;
+    $("budLegend").innerHTML = legend;
+
+    // 明细
+    var rows = [
+      {ic:"🚗", n:"交通 · " + MODE_LABEL[b.mode], s:b.transportNote, v:b.transport},
+      {ic:"🛏", n:"住宿 · " + D().stayName, s:b.stayNote, v:b.stayCost},
+      {ic:"🍜", n:"餐饮 · 当地特色", s:b.foodNote, v:b.food},
+      {ic:"🎫", n:"门票与体验", s:b.ticketNote, v:b.ticket},
+      {ic:"🎒", n:"其他杂费", s:b.miscNote, v:b.misc}
+    ];
+    var html = "";
+    rows.forEach(function(r){
+      html += '<div class="brow"><span class="bi">' + r.ic + '</span><span class="bn"><b>' + esc(r.n) + '</b><span>' + esc(r.s) + '</span></span><span class="bv">¥' + fmt(r.v) + '</span></div>';
+    });
+    $("budRows").innerHTML = html;
+
+    // 省钱建议
+    var tips = [];
+    if(b.mode === "fuel"){
+      var evSave = budgetFor(S.dest, {mode:"ev"}).transport;
+      tips.push("开电车去：交通从 ¥" + fmt(b.transport) + " 降到 ¥" + fmt(evSave) + "，一进一出省 <b>¥" + fmt(b.transport - evSave) + "</b>");
+    }else if(b.mode === "train" && S.people >= 2){
+      var fuelCost = budgetFor(S.dest, {mode:"fuel"}).transport;
+      if(fuelCost < b.transport) tips.push("两人自驾油车反而更省：交通约 ¥" + fmt(fuelCost) + "，省 <b>¥" + fmt(b.transport - fuelCost) + "</b>");
+    }
+    if(b.stay === "premium"){
+      var eco = budgetFor(S.dest, {stay:"eco"}).stayCost;
+      tips.push("住宿从品质酒店换成舒适民宿：省 <b>¥" + fmt(b.stayCost - eco) + "</b>");
+    }else{
+      var premSave = budgetFor(S.dest, {stay:"premium"}).stayCost - b.stayCost;
+      tips.push("住宿已经是性价比档；想升级品质酒店大约多花 ¥" + fmt(premSave));
+    }
+    if(S.dest === "zhujiajian" || S.dest === "qiandaohu"){
+      tips.push("车程超过 3 小时：把出发时间提前到 07:00，中午前到，下午玩得更从容");
+    }
+    var saveHtml = "";
+    if(over){
+      saveHtml += '<span class="warnline">⚠ 已超预算 ¥' + fmt(-diff) + '：</span>';
+      saveHtml += tips.join("；") + "。";
+    }else{
+      saveHtml += '<b>预算内还有 ¥' + fmt(diff) + ' 余量。</b>';
+      saveHtml += "想再省一点：" + tips.join("；") + "。";
+    }
+    $("saveTip").innerHTML = saveHtml;
+  }
+
+  /* ---------- 天气 ---------- */
+  function renderWeather(){
+    var d = D();
+    var chips = "";
+    SEASONS.forEach(function(s){
+      chips += '<button class="wchip' + (s.k === S.weatherSeason ? ' on' : '') + '" data-ws="' + s.k + '">' + s.label + '季</button>';
+    });
+    $("wChips").innerHTML = chips;
+    var w = d.weather[S.weatherSeason];
+    $("wPill").textContent = seasonName(S.weatherSeason) + " · " + d.name;
+    $("wIcon").textContent = w.icon;
+    $("wTemp").textContent = w.t;
+    $("wDesc").textContent = w.desc;
+    $("wLoc").innerHTML = d.region + '<br>' + d.name;
+
+    // 温度中值
+    var nums = (w.t || "").match(/\d+/g) || ["15","22"];
+    var lo = Number(nums[0]), hi = Number(nums[nums.length - 1]);
+    var avg = (lo + hi) / 2;
+    var clothes = "";
+    if(avg >= 26) clothes = "短袖 T 恤 + 短裤/薄裙，配防晒帽和凉鞋；带一件薄外套挡空调和夜风。";
+    else if(avg >= 20) clothes = "长袖 T / 薄衬衫 + 薄外套或卫衣，早晚加一层，鞋子穿透气运动鞋。";
+    else if(avg >= 12) clothes = "卫衣 + 薄风衣/夹克，下装长裤；早晚温差大，带条薄围巾。";
+    else if(avg >= 5) clothes = "毛衣 + 厚外套或羽绒服，里层加保暖内衣；怕冷带手套和围巾。";
+    else clothes = "羽绒服 + 保暖内衣 + 加绒裤，帽子手套围巾全套，鞋子要防滑保暖。";
+
+    var rain = (w.desc || "").indexOf("雨") >= 0 || w.icon === "🌧";
+    var items = [];
+    items.push('<div class="witem"><i>👕</i><span><b>穿衣：</b>' + esc(clothes) + '</span></div>');
+    items.push('<div class="witem"><i>' + (rain ? "☂" : "🕶") + '</i><span><b>' + (rain ? "要带伞：" : "防晒：") + '</b>' + (rain ? "预报有雨，放一把折叠伞或防水外套在包里，鞋选不怕湿的。" : "紫外线不弱，防晒霜、墨镜/帽子带上，湖边海边更要注意。") + '</span></div>');
+    items.push('<div class="witem"><i>🎒</i><span><b>两天一夜清单：</b>换洗内衣 1 套、洗漱小样、充电宝、身份证/驾照、常用药（肠胃药 + 创可贴）。</span></div>');
+    items.push('<div class="witem"><i>💡</i><span><b>当地提醒：</b>' + esc(d.tip) + '</span></div>');
+    $("wList").innerHTML = items.join("");
+  }
+
+  /* ---------- 备选方案 ---------- */
+  function altDests(){
+    var cur = D();
+    var list = ORDER.filter(function(id){ return id !== S.dest; });
+    list.sort(function(a, b){
+      return Math.abs(DESTS[a].driveMin - cur.driveMin) - Math.abs(DESTS[b].driveMin - cur.driveMin);
+    });
+    return list.slice(0, 2);
+  }
+  function renderPlanB(){
+    var d = D();
+    var curB = budgetFor(S.dest);
+    var html = "";
+    html += '<div class="pb"><div class="pb-h"><span class="pb-tag">☔ 下雨 Plan B</span></div><p>' + esc(d.rain) + '</p></div>';
+    html += '<div class="pb"><div class="pb-h"><span class="pb-tag blue">😴 起晚了 Plan B</span></div><p>如果周六想睡到自然醒：把出发时间改成 09:00，时间轴整体顺延 1 小时，景点一个不砍；再晚就直接去掉第 2 个景点，晚饭不变。点上面的出发时间就能重排。</p></div>';
+
+    var alts = altDests();
+    html += '<div class="pb"><div class="pb-h"><span class="pb-tag blue">🔁 换个目的地</span><span style="margin-left:auto;font-size:11px;font-weight:700;color:var(--muted)">点一下直接切换</span></div>';
+    alts.forEach(function(id){
+      var a = DESTS[id];
+      var ab = budgetFor(id);
+      var diff = ab.per - curB.per;
+      var diffTxt = diff >= 0 ? ("贵 ¥" + fmt(diff) + "/人") : ("省 ¥" + fmt(-diff) + "/人");
+      var cls = diff >= 0 ? "more" : "save";
+      html += '<div class="altrow" data-alt="' + id + '"><span class="aico">' + a.icon + '</span><span class="aname">' + a.name + '</span>';
+      html += '<span class="ameta">车程 ' + (a.driveMin / 60).toFixed(1) + 'h · 人均 ¥' + fmt(ab.per) + '</span> <span class="adiff ' + cls + '">' + diffTxt + '</span></div>';
+    });
+    html += '</div>';
+    $("planB").innerHTML = html;
+  }
+
+  /* ---------- 时间轴 ---------- */
+  function buildTimeline(){
+    var d = D();
+    var startMin = hmToMin(S.start);
+    var day1 = [], day2 = [];
+    var t = startMin;
+    function push(arr, time, title, note, type, stayMin, stayTxt){
+      arr.push({ time:minToHM(time), title:title, note:note, type:type, stay:stayTxt !== undefined ? stayTxt : durText(stayMin) });
+    }
+    push(day1, t, "出发 · " + d.name, MODE_LABEL[S.mode] + (S.mode === "train" ? "，提前 20 分钟到站取票" : "，加满油/充满电，导航设「" + d.stayName + "」"), "drive", 0, "车程约 " + (d.driveMin >= 60 ? Math.floor(d.driveMin / 60) + " 小时" + (d.driveMin % 60 ? " " + d.driveMin % 60 + " 分" : "") : d.driveMin + " 分钟"));
+    t += d.driveMin;
+    push(day1, t, "抵达 " + d.region + " · 停车休整", "车停好，行李先别急着搬，上个洗手间、活动一下腿", "go", 15);
+    t += 15;
+    if(t < 690){
+      push(day1, t, "先把行李放进民宿 / 周边逛逛", "还没到饭点：行李寄存在民宿前台或车上，村里/湖边随便走走", "rest", 690 - t);
+      t = 690;
+    }
+    push(day1, t, d.meals[0], "第一顿先吃当地招牌，别急着点太多", "food", 60);
+    t += 60;
+    push(day1, t, d.spots[0].name, d.spots[0].note, "spot", d.spots[0].dur);
+    t += d.spots[0].dur;
+    push(day1, t, d.spots[1].name, d.spots[1].note, "spot", d.spots[1].dur);
+    t += d.spots[1].dur;
+    push(day1, t, "入住 " + d.stayName, "放行李、洗把脸、歇 30 分钟再出门", "stay", 30);
+    t += 30;
+    if(t < 1050){
+      push(day1, t, "回房歇脚 · 周边散步", "不赶行程：睡个午觉、泡壶茶，等太阳落山再出门吃晚饭", "rest", 1050 - t);
+      t = 1050;
+    }
+    push(day1, t, d.meals[1], "晚饭吃好一点，慢慢吃", "food", 75);
+    t += 75;
+    push(day1, t, d.night, "不赶行程，困了就早点回房", "night", 90);
+    t += 90;
+    push(day1, t, "回民宿休息", "早点睡，第二天还要玩半天", "rest", 0, "");
+
+    var u = 8 * 60 + 30;
+    push(day2, u, d.meals[2], "吃饱再出门，顺便打包点小零食", "food", 40);
+    u += 40;
+    push(day2, u, "退房 & 装车", "检查充电器、身份证、房卡别落下", "go", 15);
+    u += 15;
+    push(day2, u, d.spots[2].name, d.spots[2].note, "spot", d.spots[2].dur);
+    u += d.spots[2].dur;
+    push(day2, u, d.meals[3], "返程前最后一顿，吃完再走", "food", 60);
+    u += 60;
+    push(day2, u, "返程 · 回上海", "路程约 " + Math.floor(d.driveMin / 60) + " 小时" + (d.driveMin % 60 ? " " + d.driveMin % 60 + " 分" : "") + "，尽量 16:00 前上高速避开返城高峰", "drive", 0, "车程约 " + (d.driveMin / 60).toFixed(1) + " 小时");
+    u += d.driveMin;
+    push(day2, u, "到家", "周日晚上还能洗个澡、收个心，周一不崩溃", "rest", 0, "");
+
+    return {day1:day1, day2:day2, homeTime:minToHM(u)};
+  }
+
+  function renderTimeline(){
+    var tl = buildTimeline();
+    function col(items){
+      var h = "";
+      items.forEach(function(it){
+        h += '<div class="titem t-' + it.type + '">';
+        h += '<div class="ttime">' + it.time + '</div>';
+        h += '<div class="tdot"><i></i></div>';
+        h += '<div class="tcard"><div class="tt"><b>' + esc(it.title) + '</b>' + (it.stay ? '<span class="tstay">' + esc(it.stay) + '</span>' : '') + '</div>';
+        if(it.note) h += '<div class="tn">' + esc(it.note) + '</div>';
+        h += '</div></div>';
+      });
+      return h;
+    }
+    $("tlPill").textContent = D().name + " · " + S.start + " 出发 · 周日 " + tl.homeTime + " 到家";
+    $("tlSub").textContent = "周六去程 + 周日返程，几点到哪、停多久都排好了；当前 " + D().name + " · " + S.people + " 人 · " + MODE_LABEL[S.mode];
+    $("days").innerHTML =
+      '<div class="daycol"><div class="dayhead"><span class="daybadge">周六 · Day 1</span><b>' + esc(D().name) + ' 去程 + 玩半天</b><span>' + tl.day1[0].time + ' 出发</span></div>' + col(tl.day1) + '</div>' +
+      '<div class="daycol"><div class="dayhead"><span class="daybadge sun">周日 · Day 2</span><b>睡到自然醒 + 返程</b><span>' + tl.homeTime + ' 到家</span></div>' + col(tl.day2) + '</div>';
+  }
+
+  /* ---------- 控制区 ---------- */
+  function renderControls(){
+    var html = "";
+    ORDER.forEach(function(id){
+      var d = DESTS[id];
+      html += '<button class="dest' + (id === S.dest ? ' on' : '') + '" data-dest="' + id + '">';
+      html += '<span class="dico">' + d.icon + '</span><span class="dt"><b>' + d.name + '</b><span>' + (d.driveMin / 60).toFixed(1) + 'h · ' + d.km + 'km</span></span></button>';
+    });
+    $("destBar").innerHTML = html;
+    $("pVal").textContent = S.people + " 人";
+    $("selStart").value = S.start;
+    $("selMode").value = S.mode;
+    $("selStay").value = S.stay;
+    $("inpBudget").value = S.budget;
+    $("ctlPill").textContent = D().name + " · " + S.people + " 人 · " + MODE_LABEL[S.mode];
+  }
+
+  function renderAll(){
+    renderControls();
+    renderBudget();
+    renderWeather();
+    renderPlanB();
+    renderTimeline();
+  }
+
+  /* ---------- 示例 / 重置 ---------- */
+  function demo(){
+    S = { dest:"moganshan", people:2, start:"08:00", mode:"fuel", stay:"eco", budget:1200, weatherSeason:"winter" };
+    save();
+    renderAll();
+    toast("示例已填好：莫干山 2 人 · 周六 08:00 油车出发 · 合计 ¥2,020 · 人均 ¥1,010，预算内还剩 ¥380");
+  }
+  function resetAll(){
+    S = { dest:DEFAULTS.dest, people:DEFAULTS.people, start:DEFAULTS.start, mode:DEFAULTS.mode, stay:DEFAULTS.stay, budget:DEFAULTS.budget, weatherSeason:seasonByMonth() };
+    save();
+    renderAll();
+    toast("已恢复默认设置：莫干山 · 2 人 · 08:00 出发 · 人均预算 ¥1,200");
+  }
+
+  /* ---------- 事件 ---------- */
+  function bind(){
+    $("btnDemo").onclick = demo;
+    $("btnReset").onclick = resetAll;
+
+    $("destBar").onclick = function(e){
+      var t = e.target;
+      var btn = t && t.closest ? t.closest("[data-dest]") : null;
+      if(!btn) return;
+      var id = btn.getAttribute("data-dest");
+      if(!DESTS[id] || id === S.dest) return;
+      S.dest = id;
+      save();
+      renderAll();
+      toast("已切换目的地：" + DESTS[id].name + "（" + DESTS[id].region + "，车程约 " + (DESTS[id].driveMin / 60).toFixed(1) + " 小时）");
+    };
+
+    $("pMinus").onclick = function(){
+      if(S.people <= 1){ toast("至少 1 个人出发"); return; }
+      S.people--;
+      save(); renderAll();
+    };
+    $("pPlus").onclick = function(){
+      if(S.people >= 8){ toast("这台计算器按最多 8 人算，人再多建议包车"); return; }
+      S.people++;
+      save(); renderAll();
+    };
+    $("selStart").onchange = function(){ S.start = this.value; save(); renderAll(); };
+    $("selMode").onchange = function(){ S.mode = this.value; save(); renderAll(); };
+    $("selStay").onchange = function(){ S.stay = this.value; save(); renderAll(); };
+    $("inpBudget").addEventListener("input", function(){
+      var v = Number(this.value);
+      if(!isFinite(v) || v <= 0) return;
+      S.budget = Math.max(100, Math.min(20000, v));
+      save();
+      renderBudget();
+      renderControls();
+      renderPlanB();
+    });
+
+    $("wChips").onclick = function(e){
+      var t = e.target;
+      if(!t || !t.getAttribute) return;
+      var k = t.getAttribute("data-ws");
+      if(!k) return;
+      S.weatherSeason = k;
+      save();
+      renderWeather();
+    };
+
+    $("planB").onclick = function(e){
+      var t = e.target;
+      var row = t && t.closest ? t.closest("[data-alt]") : null;
+      if(!row) return;
+      var id = row.getAttribute("data-alt");
+      if(!DESTS[id]) return;
+      S.dest = id;
+      save();
+      renderAll();
+      toast("已换成备选目的地：" + DESTS[id].name);
+    };
+  }
+
+  /* ---------- 启动 ---------- */
+  function init(){
+    load();
+    renderAll();
+    bind();
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  }else{
+    init();
+  }
+})();
+</script>
+</body>
+</html>
