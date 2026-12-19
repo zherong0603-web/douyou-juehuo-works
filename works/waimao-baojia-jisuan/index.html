@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>外贸报价计算器 · 豆包工作</title>
+<style>
+:root{
+  --deep:#083b3c; --teal:#0f5f5a; --teal2:#0f766e; --mint:#5eead4; --mint2:#ccfbf1;
+  --ink:#12302f; --sub:#52706e; --line:#d7e7e5; --bg:#f1f7f6; --amber:#b45309; --red:#c2410c; --green:#0f766e;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.6;}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 20px 40px;}
+.hero{background:linear-gradient(120deg,#06302f 0%,#0c4f4b 48%,#0f766e 100%);color:#fff;border-radius:20px;padding:24px 28px 22px;position:relative;overflow:hidden;}
+.hero:after{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:rgba(94,234,212,.13);}
+.hero .tag{display:inline-block;font-size:12px;letter-spacing:.5px;background:rgba(94,234,212,.18);color:var(--mint);border:1px solid rgba(94,234,212,.45);padding:2px 10px;border-radius:999px;margin-bottom:10px;}
+.hero h1{margin:0 0 6px;font-size:30px;line-height:1.25;display:flex;align-items:center;gap:12px;}
+.hero h1 .ico{width:48px;height:48px;border-radius:14px;background:rgba(94,234,212,.16);border:1px solid rgba(94,234,212,.4);display:inline-flex;align-items:center;justify-content:center;font-size:26px;}
+.hero p{margin:0;color:#cdeae7;max-width:760px;font-size:14px;}
+.hero .acts{position:absolute;right:26px;top:24px;display:flex;gap:10px;z-index:2;}
+.btn{border:none;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn.demo{background:var(--mint);color:#053b37;}
+.btn.demo:hover{background:#8df2e2;}
+.btn.ghost{background:rgba(255,255,255,.08);color:#e6fffb;border:1px solid rgba(255,255,255,.35);}
+.btn.ghost:hover{background:rgba(255,255,255,.16);}
+.btn.pri{background:var(--teal2);color:#fff;}
+.btn.pri:hover{background:#0d655e;}
+.btn.line{background:#fff;color:var(--teal2);border:1px solid #a7d6d1;}
+.btn.line:hover{background:#effcf9;}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:8px;}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0;}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 2px 8px rgba(8,59,60,.04);min-width:0;}
+.kpi .k{font-size:12px;color:var(--sub);}
+.kpi .v{font-size:27px;font-weight:800;color:var(--deep);letter-spacing:-.5px;margin:4px 0 2px;white-space:nowrap;}
+.kpi .v small{font-size:13px;font-weight:500;color:var(--sub);}
+.kpi .s{font-size:12px;color:var(--sub);}
+.kpi.k2{background:linear-gradient(160deg,#0b4a47,#0f766e);border-color:#0f766e;color:#fff;}
+.kpi.k2 .k,.kpi.k2 .s{color:#c9efeb;}
+.kpi.k2 .v{color:#fff;}
+.kpi.k2 .v small{color:#a7e3dc;}
+.kpi.k3 .v{color:var(--teal2);}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 462px;gap:18px;align-items:start;}
+.col{min-width:0;display:flex;flex-direction:column;gap:16px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0;box-shadow:0 2px 8px rgba(8,59,60,.04);}
+.card h2{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:9px;color:var(--deep);}
+.num{display:inline-flex;width:24px;height:24px;border-radius:8px;background:var(--teal2);color:#fff;font-size:13px;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto;}
+.card .desc{font-size:12px;color:var(--sub);margin:0 0 12px;}
+.frow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;margin-bottom:10px;}
+.frow.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.fld label{font-size:12px;color:var(--sub);}
+.fld input,.fld select{width:100%;padding:8px 10px;border:1px solid #c5dcd9;border-radius:9px;font-size:14px;font-family:inherit;color:var(--ink);background:#fbfefe;outline:none;min-width:0;}
+.fld input:focus,.fld select:focus{border-color:var(--teal2);background:#fff;box-shadow:0 0 0 3px rgba(15,118,110,.1);}
+.fld .hint{font-size:11px;color:#7d9a97;}
+.seg{display:flex;background:#e8f4f2;border-radius:10px;padding:3px;gap:2px;}
+.seg button{border:none;background:transparent;padding:6px 10px;border-radius:8px;font-size:12.5px;cursor:pointer;color:var(--sub);font-family:inherit;}
+.seg button.on{background:var(--teal2);color:#fff;font-weight:600;}
+table.bd{width:100%;border-collapse:collapse;font-size:13px;}
+table.bd th{text-align:left;font-weight:600;color:var(--sub);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line);}
+table.bd td{padding:7px 8px;border-bottom:1px dashed #e3efed;}
+table.bd td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+table.bd tr.hi td{background:#effbf8;font-weight:700;color:var(--deep);}
+table.bd tr.minus td.r.c1{color:var(--green);}
+table.bd tr:last-child td{border-bottom:none;}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.tip{display:flex;gap:10px;background:#f4faf9;border:1px solid #dcecea;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#2c4d4b;}
+.tip b{color:var(--teal2);}
+.tip .tn{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--teal2);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;margin-top:1px;}
+.bc-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:#f4faf9;margin-bottom:8px;font-size:13px;}
+.bc-row b{color:var(--deep);font-variant-numeric:tabular-nums;}
+.bc-res{margin-top:8px;padding:10px 12px;border-radius:12px;background:#f8fdfc;border:1px dashed #badcd8;font-size:13px;}
+.bc-res .big{font-size:20px;font-weight:800;color:var(--deep);}
+.pill{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;font-weight:600;margin-left:6px;vertical-align:2px;}
+.pill.ok{background:#d9f5ef;color:#0b5f59;}
+.pill.bad{background:#fde8df;color:#b2401a;}
+.pill.mid{background:#fdf1d7;color:#96590a;}
+.fxout{font-size:15px;font-weight:700;color:var(--deep);background:#f4faf9;border-radius:10px;padding:10px 12px;margin-top:10px;font-variant-numeric:tabular-nums;}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.chip{border:1px solid #b7dbd6;background:#fff;color:var(--teal2);border-radius:999px;font-size:12px;padding:3px 10px;cursor:pointer;font-family:inherit;}
+.chip:hover{background:#eafaf6;}
+textarea.quote{width:100%;min-height:196px;border:1px solid #c5dcd9;border-radius:10px;padding:10px 12px;font-size:12.5px;font-family:"SFMono-Regular",Consolas,"PingFang SC",monospace;color:#18403e;background:#fbfefe;resize:vertical;line-height:1.65;}
+.qacts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.rec{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid #e0edeb;border-radius:12px;background:#fbfefe;margin-bottom:8px;}
+.rec .rt{font-size:13.5px;font-weight:600;color:var(--deep);}
+.rec .rs{font-size:12px;color:var(--sub);margin-top:2px;}
+.rec .rr{text-align:right;flex:0 0 auto;}
+.rec .rp{font-size:13.5px;font-weight:700;color:var(--teal2);font-variant-numeric:tabular-nums;}
+.rec .rm{font-size:11.5px;color:var(--sub);}
+.rec .del{border:none;background:transparent;color:#9bb5b2;cursor:pointer;font-size:12px;margin-left:6px;}
+.rec .del:hover{color:var(--red);}
+.recsum{font-size:12px;color:var(--sub);margin-bottom:8px;}
+.empty{font-size:12.5px;color:#829c99;padding:14px;text-align:center;border:1px dashed #c9e0dd;border-radius:12px;background:#fafefd;}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#083b3c;color:#e8fffb;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;box-shadow:0 6px 20px rgba(8,59,60,.25);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.foot{text-align:center;color:#7d9895;font-size:12px;margin-top:24px;line-height:2;}
+.foot b{color:var(--teal2);}
+.lbl-strong{font-size:12.5px;font-weight:600;color:var(--deep);margin:4px 0 6px;display:block;}
+@media(max-width:1080px){.grid{grid-template-columns:minmax(0,1fr);}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.hero .acts{position:static;margin-top:12px;}.tips{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:620px){.frow{grid-template-columns:minmax(0,1fr);}.kpis{grid-template-columns:minmax(0,1fr);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="tag">豆有绝活 · 投稿作品 · 计算器</div>
+    <h1><span class="ico">📦</span>外贸报价计算器</h1>
+    <p>成本、运费、汇率、利润，一步步算出 FOB / CIF 价。豆包工作为外贸业务员准备的报价核算台：含税采购价扣掉出口退税、摊薄国内费用，按目标利润率或成本加成倒算单价，再叠海运费和保险费得到 CIF 报价，还能一键复制报价单。</p>
+    <div class="acts">
+      <button class="btn demo" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn ghost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="k">FOB 单价（离岸价）</div>
+      <div class="v" id="kFob">$0.00 <small>/ 件</small></div>
+      <div class="s" id="kFobSub">—</div>
+    </div>
+    <div class="kpi k2">
+      <div class="k">CIF 单价（到岸价）</div>
+      <div class="v" id="kCif">$0.00 <small>/ 件</small></div>
+      <div class="s" id="kCifSub">—</div>
+    </div>
+    <div class="kpi k3">
+      <div class="k">订单总价（CIF）</div>
+      <div class="v" id="kTotal">$0.00</div>
+      <div class="s" id="kTotalSub">—</div>
+    </div>
+    <div class="kpi">
+      <div class="k">预计利润</div>
+      <div class="v" id="kProfit">¥0.00</div>
+      <div class="s" id="kProfitSub">—</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 左栏 -->
+    <div class="col">
+      <div class="card">
+        <h2><span class="num">1</span>产品与订单信息</h2>
+        <p class="desc">填你要报价的产品、客户和数量，报价单上的品名和数量会跟着变。</p>
+        <div class="frow two">
+          <div class="fld"><label>产品名称</label><input id="pName" type="text" placeholder="如：便携式太阳能露营灯" oninput="onField('product', this.value)"></div>
+          <div class="fld"><label>客户名称</label><input id="pCustomer" type="text" placeholder="如：Nordic Outdoor AB" oninput="onField('customer', this.value)"></div>
+        </div>
+        <div class="frow">
+          <div class="fld"><label>数量</label><input id="pQty" type="number" min="1" step="1" inputmode="decimal" oninput="onField('qty', this.value)"></div>
+          <div class="fld"><label>计价单位</label>
+            <select id="pUnit" onchange="onField('unit', this.value)">
+              <option value="件">件</option><option value="套">套</option><option value="个">个</option><option value="箱">箱</option><option value="千克">千克</option><option value="米">米</option>
+            </select>
+          </div>
+          <div class="fld"><label>报价口径</label>
+            <select id="pIncoterm" onchange="onField('incoterm', this.value)">
+              <option value="FOB">FOB 上海（离岸价）</option><option value="CIF">CIF 目的港（到岸价）</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">2</span>成本参数（人民币）</h2>
+        <p class="desc">采购单价是含 13% 增值税的含税价；出口退税额 = 含税价 ÷ (1 + 增值税率) × 退税率，实际采购成本 = 含税价 − 退税额。</p>
+        <div class="frow">
+          <div class="fld"><label>含税采购单价（¥ / 单位）</label><input id="pCost" type="number" min="0" step="0.01" inputmode="decimal" oninput="onField('cost', this.value)"></div>
+          <div class="fld"><label>增值税率（%）</label><input id="pVat" type="number" min="0" max="100" step="1" inputmode="decimal" oninput="onField('vat', this.value)"></div>
+          <div class="fld"><label>出口退税率（%）</label><input id="pRefund" type="number" min="0" max="100" step="1" inputmode="decimal" oninput="onField('refund', this.value)"></div>
+        </div>
+        <div class="frow">
+          <div class="fld"><label>包装费（¥ / 单位）</label><input id="pPack" type="number" min="0" step="0.01" inputmode="decimal" oninput="onField('pack', this.value)"></div>
+          <div class="fld"><label>国内运费（整单 ¥）</label><input id="pInland" type="number" min="0" step="1" inputmode="decimal" oninput="onField('inland', this.value)"></div>
+          <div class="fld"><label>报关单证费（整单 ¥）</label><input id="pCustoms" type="number" min="0" step="1" inputmode="decimal" oninput="onField('customs', this.value)"></div>
+        </div>
+        <div class="frow">
+          <div class="fld"><label>港杂费（整单 ¥）</label><input id="pPort" type="number" min="0" step="1" inputmode="decimal" oninput="onField('port', this.value)"></div>
+          <div class="fld"><label>合计国内费用（整单 ¥）</label><input id="pDomSum" type="text" readonly tabindex="-1" style="background:#eef7f5;color:#2c5d59;font-weight:600"></div>
+          <div class="fld"><label>整单费用摊到每单位（¥ / 单位）</label><input id="pDomUnit" type="text" readonly tabindex="-1" style="background:#eef7f5;color:#2c5d59;font-weight:600"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">3</span>汇率、运费与利润</h2>
+        <p class="desc">CIF 价 = (FOB 价 + 每单位海运费) ÷ (1 − 110% × 保险费率)，保险费按 CIF 价加成 110% 投保。</p>
+        <div class="frow">
+          <div class="fld"><label>汇率（1 USD = ? CNY）</label><input id="pRate" type="number" min="0.01" step="0.01" inputmode="decimal" oninput="onField('rate', this.value)"></div>
+          <div class="fld"><label>海运费（整单，USD）</label><input id="pOcean" type="number" min="0" step="10" inputmode="decimal" oninput="onField('ocean', this.value)"></div>
+          <div class="fld"><label>保险费率（%，按 CIF×110%）</label><input id="pIns" type="number" min="0" max="30" step="0.01" inputmode="decimal" oninput="onField('ins', this.value)"></div>
+        </div>
+        <div class="frow two">
+          <div class="fld"><label>定价方式</label>
+            <select id="pMode" onchange="onMode(this.value)">
+              <option value="rate">按目标利润率倒算（售价 = 成本 ÷ (1 − 利润率)）</option>
+              <option value="markup">按成本加成（售价 = 成本 × (1 + 加成率)）</option>
+            </select>
+          </div>
+          <div class="fld"><label id="marginLabel">目标利润率（按售价倒算，%）</label><input id="pMargin" type="number" min="0" step="0.5" inputmode="decimal" oninput="onMargin(this.value)"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">4</span>费用拆解（每 1 单位）</h2>
+        <p class="desc">从含税采购价一路拆到 CIF 报价，人民币和美元对照看，哪一步吃掉了利润一目了然。</p>
+        <table class="bd">
+          <thead><tr><th style="width:46%">项目</th><th class="r">人民币（¥）</th><th class="r">美元（$）</th><th style="width:24%">说明</th></tr></thead>
+          <tbody id="bdBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>🌱 外贸报价 4 个小提示</h2>
+        <div class="tips" style="margin-top:8px;">
+          <div class="tip"><span class="tn">1</span><span><b>先扣退税再算成本。</b>含税采购价高不代表成本高，退税率和增值税率不一样时，实际采购成本以「含税价 ÷ (1 + 增值税率) × 退税率」为准。</span></div>
+          <div class="tip"><span class="tn">2</span><span><b>利润率是按售价倒算的。</b>利润率 18% = 成本 ÷ (1 − 18%)，相当于成本加成 21.95%；成本加成 20% 的利润率只有 16.67%，报价前先说清口径。</span></div>
+          <div class="tip"><span class="tn">3</span><span><b>整单费用一定要摊到每单位。</b>国内运费、报关、港杂、海运费都是整单金额，数量越小每单位摊得越多，小单报价往往还不赚钱。</span></div>
+          <div class="tip"><span class="tn">4</span><span><b>报价单写清贸易术语和有效期。</b>标明 FOB 港口或 CIF 目的港、报价有效期 30 天，以及不含目的港清关和关税，能少很多扯皮。</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右栏 -->
+    <div class="col">
+      <div class="card">
+        <h2><span class="num">A</span>利润率倒算</h2>
+        <p class="desc">先看保本价，再输入客户的目标价，倒算真实利润率，看值不值得接。</p>
+        <div class="bc-row"><span>保本价（利润 0%）：FOB / CIF</span><b id="bcBreak">$0.00 / $0.00</b></div>
+        <div class="fld" style="margin-bottom:6px;">
+          <label>客户目标价（按 FOB 口径，USD / 单位）</label>
+          <input id="pTarget" type="number" min="0" step="0.01" inputmode="decimal" placeholder="如：11.50" oninput="onField('targetUsd', this.value)">
+        </div>
+        <div class="bc-res" id="bcRes">输入客户出价后，自动倒算按 FOB 口径的实际利润率、每单位利润和折合 CIF 价。</div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">B</span>汇率换算</h2>
+        <p class="desc" id="fxRateNote">当前报价汇率：1 USD = 7.12 CNY</p>
+        <div class="frow two" style="margin-bottom:0;">
+          <div class="fld"><label>金额</label><input id="fxAmt" type="number" min="0" step="100" inputmode="decimal" oninput="onField('fxAmt', this.value)"></div>
+          <div class="fld"><label>换算方向</label>
+            <select id="fxDir" onchange="onField('fxDir', this.value)">
+              <option value="c2u">人民币 → 美元（÷ 汇率）</option>
+              <option value="u2c">美元 → 人民币（× 汇率）</option>
+            </select>
+          </div>
+        </div>
+        <div class="fxout" id="fxOut">—</div>
+        <div style="margin-top:8px;font-size:12px;color:var(--sub);">常用汇率一键填入：</div>
+        <div class="chips">
+          <button class="chip" onclick="setRate(7.0)">7.00</button>
+          <button class="chip" onclick="setRate(7.1)">7.10</button>
+          <button class="chip" onclick="setRate(7.2)">7.20</button>
+          <button class="chip" onclick="setRate(7.3)">7.30</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">C</span>报价单（可复制）</h2>
+        <p class="desc">自动按当前参数生成对外报价单文本，只含报价、不含成本，点一下复制发给客户。</p>
+        <textarea class="quote" id="quoteText" readonly></textarea>
+        <div class="qacts">
+          <button class="btn pri" onclick="copyQuote()">复制报价单</button>
+          <button class="btn line" onclick="saveQuote()">保存到报价记录</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">D</span>报价记录</h2>
+        <p class="desc">把每次报价存下来，回头比一比哪个客户、哪个价还能做。</p>
+        <div class="recsum" id="recSum">共 0 条报价</div>
+        <div id="recList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+    数据只保存在当前浏览器（localStorage），不会上传到任何服务器 · 豆包工作 · 外贸报价计算器
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var KEY = 'w097_waimao_baojia_v1';
+var UNITS = ['件','套','个','箱','千克','米'];
+
+function defaults(){
+  return {
+    product:'', customer:'', qty:100, unit:'件', incoterm:'FOB',
+    cost:50, vat:13, refund:13, pack:1, inland:600, customs:300, port:400,
+    rate:7.1, ocean:1000, ins:0.3,
+    mode:'rate', marginPct:15, markupPct:20,
+    targetUsd:0, fxAmt:10000, fxDir:'c2u',
+    records:[], seq:100
+  };
+}
+
+var state = defaults();
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    var o = JSON.parse(raw);
+    if(o && typeof o === 'object'){
+      var d = defaults();
+      for(var k in d){ if(o[k] !== undefined) d[k] = o[k]; }
+      if(!o.records) d.records = [];
+      if(UNITS.indexOf(d.unit) < 0) d.unit = '件';
+      if(d.mode !== 'markup') d.mode = 'rate';
+      if(d.incoterm !== 'CIF') d.incoterm = 'FOB';
+      state = d;
+    }
+  }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------- 工具函数 ---------- */
+function num(v){
+  var n = parseFloat(v);
+  return isNaN(n) ? 0 : n;
+}
+function money(n){
+  if(!isFinite(n)) n = 0;
+  var neg = n < 0;
+  n = Math.abs(n);
+  var s = n.toFixed(2);
+  var parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + parts.join('.');
+}
+function usd(n){ return '$' + money(n); }
+function rmb(n){ return '¥' + money(n); }
+function pct1(n){ return (isFinite(n) ? n.toFixed(1) : '0.0') + '%'; }
+function trimNum(n){
+  var s = String(Math.round(n * 10000) / 10000);
+  return s;
+}
+function todayStr(){
+  var d = new Date();
+  var m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+}
+function offsetDate(n){
+  var d = new Date();
+  d.setDate(d.getDate() + n);
+  var m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+}
+function esc(s){
+  return String(s === undefined || s === null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = 'toast'; }, 2400);
+}
+
+/* ---------- 核心计算 ---------- */
+function compute(){
+  var s = state;
+  var qty = Math.max(1, Math.round(num(s.qty) || 1));
+  var rate = num(s.rate) > 0 ? num(s.rate) : 7.1;
+  var vat = Math.min(100, Math.max(0, num(s.vat)));
+  var refund = Math.min(100, Math.max(0, num(s.refund)));
+  var cost = Math.max(0, num(s.cost));
+  var pack = Math.max(0, num(s.pack));
+  var inland = Math.max(0, num(s.inland));
+  var customs = Math.max(0, num(s.customs));
+  var port = Math.max(0, num(s.port));
+  var ins = Math.min(30, Math.max(0, num(s.ins))) / 100;
+
+  var refundUnit = cost / (1 + vat / 100) * (refund / 100);
+  var actualCost = cost - refundUnit;
+  var domTotal = inland + customs + port;
+  var domUnit = domTotal / qty;
+  var domestic = domUnit + pack;
+  var baseCost = actualCost + domestic;           /* FOB 保本成本 ¥/单位 */
+  var baseFobUsd = baseCost / rate;               /* FOB 保本价 $/单位 */
+  var ocean = Math.max(0, num(s.ocean));
+  var oceanUnit = ocean / qty;                    /* $/单位 */
+  var baseCifUsd = (baseFobUsd + oceanUnit) / (1 - 1.1 * ins);
+
+  var pvRaw = state.mode === 'rate' ? Math.min(90, Math.max(0, num(s.marginPct))) : Math.max(0, num(s.markupPct));
+  var priceRmb = state.mode === 'rate' ? baseCost / (1 - pvRaw / 100) : baseCost * (1 + pvRaw / 100);
+  var profitUnit = priceRmb - baseCost;
+  var fobUsd = priceRmb / rate;
+  var cifUsd = (fobUsd + oceanUnit) / (1 - 1.1 * ins);
+  var insUnitUsd = cifUsd * 1.1 * ins;
+  var fobTotal = fobUsd * qty;
+  var cifTotal = cifUsd * qty;
+  var insTotal = insUnitUsd * qty;
+  var profitTotal = profitUnit * qty;
+  var refundTotal = refundUnit * qty;
+  var fobTotalRmb = priceRmb * qty;
+  var realMargin = fobTotalRmb > 0 ? profitTotal / fobTotalRmb * 100 : 0;
+  var targetPv = state.mode === 'rate' ? pvRaw : (pvRaw / (1 + pvRaw / 100)); /* 统一成利润率口径 */
+  var cifRmbUnit = cifUsd * rate;
+
+  /* 目标价倒算（按 FOB 口径） */
+  var tgt = Math.max(0, num(s.targetUsd));
+  var tgtRmb = tgt * rate;
+  var tgtProfit = tgtRmb - baseCost;
+  var tgtMargin = tgtRmb > 0 ? tgtProfit / tgtRmb * 100 : 0;
+  var tgtCif = tgt > 0 ? (tgt + oceanUnit) / (1 - 1.1 * ins) : 0;
+  /* 达到目标利润率时客户至少该付多少（FOB 最低可接价） */
+  var minFobUsd = priceRmb / rate;
+
+  return {
+    qty:qty, rate:rate, vat:vat, refund:refund, cost:cost, pack:pack,
+    inland:inland, customs:customs, port:port, insPct:ins*100, ins:ins,
+    refundUnit:refundUnit, actualCost:actualCost, domTotal:domTotal, domUnit:domUnit,
+    domestic:domestic, baseCost:baseCost, baseFobUsd:baseFobUsd, baseCifUsd:baseCifUsd,
+    ocean:ocean, oceanUnit:oceanUnit, pvRaw:pvRaw, priceRmb:priceRmb, profitUnit:profitUnit,
+    fobUsd:fobUsd, cifUsd:cifUsd, insUnitUsd:insUnitUsd, fobTotal:fobTotal, cifTotal:cifTotal,
+    insTotal:insTotal, profitTotal:profitTotal, refundTotal:refundTotal, realMargin:realMargin,
+    targetPv:targetPv, tgt:tgt, tgtRmb:tgtRmb, tgtProfit:tgtProfit, tgtMargin:tgtMargin,
+    tgtCif:tgtCif, minFobUsd:minFobUsd, cifRmbUnit:cifRmbUnit, mode:state.mode
+  };
+}
+
+/* ---------- 输入事件 ---------- */
+var NUM_KEYS = {qty:1, cost:1, vat:1, refund:1, pack:1, inland:1, customs:1, port:1, rate:1, ocean:1, ins:1, targetUsd:1, fxAmt:1};
+function onField(key, val){
+  if(NUM_KEYS[key]){ state[key] = num(val); }
+  else { state[key] = val; }
+  save(); render();
+}
+function onMode(val){
+  state.mode = (val === 'markup') ? 'markup' : 'rate';
+  var lbl = document.getElementById('marginLabel');
+  var inp = document.getElementById('pMargin');
+  lbl.textContent = state.mode === 'rate' ? '目标利润率（按售价倒算，%）' : '成本加成率（%）';
+  inp.value = trimNum(state.mode === 'rate' ? state.marginPct : state.markupPct);
+  save(); render();
+}
+function onMargin(val){
+  var n = Math.max(0, num(val));
+  if(state.mode === 'rate'){ state.marginPct = Math.min(90, n); }
+  else { state.markupPct = n; }
+  save(); render();
+}
+function setRate(r){
+  state.rate = r;
+  document.getElementById('pRate').value = trimNum(r);
+  save(); render();
+  toast('报价汇率已设为 1 USD = ' + r.toFixed(2) + ' CNY');
+}
+
+/* ---------- 静态输入框同步 ---------- */
+function syncInputs(){
+  var s = state;
+  document.getElementById('pName').value = s.product;
+  document.getElementById('pCustomer').value = s.customer;
+  document.getElementById('pQty').value = trimNum(s.qty);
+  document.getElementById('pUnit').value = s.unit;
+  document.getElementById('pIncoterm').value = s.incoterm;
+  document.getElementById('pCost').value = trimNum(s.cost);
+  document.getElementById('pVat').value = trimNum(s.vat);
+  document.getElementById('pRefund').value = trimNum(s.refund);
+  document.getElementById('pPack').value = trimNum(s.pack);
+  document.getElementById('pInland').value = trimNum(s.inland);
+  document.getElementById('pCustoms').value = trimNum(s.customs);
+  document.getElementById('pPort').value = trimNum(s.port);
+  document.getElementById('pRate').value = trimNum(s.rate);
+  document.getElementById('pOcean').value = trimNum(s.ocean);
+  document.getElementById('pIns').value = trimNum(s.ins);
+  document.getElementById('pMode').value = s.mode;
+  document.getElementById('marginLabel').textContent = s.mode === 'rate' ? '目标利润率（按售价倒算，%）' : '成本加成率（%）';
+  document.getElementById('pMargin').value = trimNum(s.mode === 'rate' ? s.marginPct : s.markupPct);
+  document.getElementById('pTarget').value = s.targetUsd ? trimNum(s.targetUsd) : '';
+  document.getElementById('fxAmt').value = trimNum(s.fxAmt);
+  document.getElementById('fxDir').value = s.fxDir;
+}
+
+/* ---------- 报价单文本 ---------- */
+function buildQuote(c){
+  var s = state;
+  var unit = s.unit || '件';
+  var incoterm = s.incoterm === 'CIF' ? 'CIF' : 'FOB';
+  var lines = [];
+  lines.push('【报价单】' + (s.product || '未命名产品'));
+  lines.push('客户：' + (s.customer || '—'));
+  lines.push('日期：' + todayStr());
+  lines.push('数量：' + c.qty + ' ' + unit);
+  lines.push('--------------------------------');
+  if(incoterm === 'FOB'){
+    lines.push('报价：FOB 上海 USD ' + money(c.fobUsd) + ' / ' + unit);
+    lines.push('总价：USD ' + money(c.fobTotal));
+    lines.push('（参考 CIF 价：USD ' + money(c.cifUsd) + ' / ' + unit + '，总价 USD ' + money(c.cifTotal) + '）');
+  }else{
+    lines.push('报价：CIF 目的港 USD ' + money(c.cifUsd) + ' / ' + unit);
+    lines.push('总价：USD ' + money(c.cifTotal));
+    lines.push('（含海运费及保险费；参考 FOB 价：USD ' + money(c.fobUsd) + ' / ' + unit + '，总价 USD ' + money(c.fobTotal) + '）');
+  }
+  lines.push('--------------------------------');
+  lines.push('1. 报价有效期：30 天');
+  lines.push('2. 以上价格不含目的港清关费用及进口关税');
+  lines.push('3. 付款方式与交期以双方合同为准');
+  return lines.join('\n');
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  var s = state;
+  var c = compute();
+  var unit = s.unit || '件';
+
+  /* KPI */
+  document.getElementById('kFob').innerHTML = usd(c.fobUsd) + ' <small>/ ' + esc(unit) + '</small>';
+  document.getElementById('kFobSub').textContent = 'RMB ' + money(c.priceRmb) + ' / ' + unit + ' · 保本 ' + usd(c.baseFobUsd);
+  document.getElementById('kCif').innerHTML = usd(c.cifUsd) + ' <small>/ ' + esc(unit) + '</small>';
+  document.getElementById('kCifSub').textContent = '保险费 ' + usd(c.insUnitUsd) + ' / ' + unit + ' · 保费合计 ' + usd(c.insTotal);
+  document.getElementById('kTotal').textContent = usd(c.cifTotal);
+  document.getElementById('kTotalSub').textContent = 'FOB 总价 ' + usd(c.fobTotal) + ' · 海运费 ' + usd(c.ocean);
+  document.getElementById('kProfit').textContent = rmb(c.profitTotal);
+  document.getElementById('kProfitSub').textContent = '利润率 ' + pct1(c.realMargin) + ' · 退税合计 ' + rmb(c.refundTotal);
+
+  /* 国内费用辅助框 */
+  document.getElementById('pDomSum').value = rmb(c.domTotal);
+  document.getElementById('pDomUnit').value = rmb(c.domUnit);
+
+  /* 拆解表 */
+  var rows = [
+    {n:'含税采购单价', r:c.cost, u:'', t:'含 ' + trimNum(c.vat) + '% 增值税', cls:''},
+    {n:'出口退税额（退税率 ' + trimNum(c.refund) + '%）', r:-c.refundUnit, u:'', t:'可退回', cls:'minus'},
+    {n:'实际采购成本', r:c.actualCost, u:'', t:'含税价 − 退税', cls:''},
+    {n:'包装费', r:c.pack, u:'', t:'¥ / ' + unit, cls:''},
+    {n:'国内运费 + 报关 + 港杂（按 ' + c.qty + ' ' + unit + '分摊）', r:c.domUnit, u:'', t:'整单 ' + rmb(c.domTotal), cls:''},
+    {n:'FOB 保本成本', r:c.baseCost, u:usd(c.baseFobUsd), t:'利润 0% 底线', cls:''},
+    {n:'预期利润', r:c.profitUnit, u:'', t:'利润率 ' + pct1(c.realMargin), cls:''},
+    {n:'FOB 报价（单价）', r:c.priceRmb, u:usd(c.fobUsd), t:'总价 ' + usd(c.fobTotal), cls:'hi'},
+    {n:'海运费（按 ' + c.qty + ' ' + unit + '分摊）', r:c.oceanUnit * c.rate, u:usd(c.oceanUnit), t:'整单 ' + usd(c.ocean), cls:''},
+    {n:'保险费（CIF × 110% × ' + trimNum(c.insPct) + '%）', r:c.insUnitUsd * c.rate, u:usd(c.insUnitUsd), t:'保费合计 ' + usd(c.insTotal), cls:''},
+    {n:'CIF 报价（单价）', r:c.cifRmbUnit, u:usd(c.cifUsd), t:'总价 ' + usd(c.cifTotal) + ' · ' + rmb(c.cifTotal * c.rate), cls:'hi'}
+  ];
+  var html = '';
+  for(var i = 0; i < rows.length; i++){
+    var rw = rows[i];
+    var rTxt = rw.r < 0 ? '− ' + money(-rw.r) : money(rw.r);
+    html += '<tr class="' + rw.cls + '"><td>' + esc(rw.n) + '</td><td class="r c1">' + rTxt + '</td><td class="r">' + (rw.u || '—') + '</td><td style="color:#6e8b88;font-size:12px">' + esc(rw.t) + '</td></tr>';
+  }
+  document.getElementById('bdBody').innerHTML = html;
+
+  /* 利润率倒算 */
+  document.getElementById('bcBreak').textContent = usd(c.baseFobUsd) + ' / ' + usd(c.baseCifUsd);
+  var bcr = document.getElementById('bcRes');
+  if(c.tgt <= 0){
+    bcr.innerHTML = '输入客户出价后，自动倒算按 FOB 口径的实际利润率、每单位利润和折合 CIF 价。当前目标利润率 ' + pct1(c.targetPv) + '，至少要报 <b>' + usd(c.minFobUsd) + ' / ' + esc(unit) + '</b>。';
+  }else{
+    var diff = c.tgtMargin - c.targetPv;
+    var pill = '';
+    if(diff >= -0.0001){ pill = '<span class="pill ok">达标 · 高于目标 ' + Math.abs(diff).toFixed(1) + ' 个百分点</span>'; }
+    else if(diff > -5){ pill = '<span class="pill mid">略低 · 比目标低 ' + Math.abs(diff).toFixed(1) + ' 个百分点</span>'; }
+    else { pill = '<span class="pill bad">偏低 · 比目标低 ' + Math.abs(diff).toFixed(1) + ' 个百分点</span>'; }
+    var line1 = '按 FOB ' + usd(c.tgt) + ' 成交：每' + esc(unit) + '利润 <b>' + rmb(c.tgtProfit) + '</b>，实际利润率 <span class="big">' + pct1(c.tgtMargin) + '</span>' + pill;
+    var line2 = '<div style="margin-top:4px;font-size:12.5px;color:#52706e;">订单利润 ' + rmb(c.tgtProfit * c.qty) + '（' + c.qty + ' ' + esc(unit) + '）· 折合 CIF 报价 ' + usd(c.tgtCif) + ' / ' + esc(unit) + ' · 目标利润率 ' + pct1(c.targetPv) + ' 对应最低 FOB ' + usd(c.minFobUsd) + '</div>';
+    bcr.innerHTML = line1 + line2;
+  }
+
+  /* 汇率换算 */
+  document.getElementById('fxRateNote').textContent = '当前报价汇率：1 USD = ' + money(c.rate) + ' CNY';
+  var amt = Math.max(0, num(s.fxAmt));
+  var fxOut;
+  if(s.fxDir === 'u2c'){ fxOut = usd(amt) + ' = ' + rmb(amt * c.rate); }
+  else { fxOut = rmb(amt) + ' = ' + usd(amt / c.rate); }
+  document.getElementById('fxOut').textContent = fxOut;
+
+  /* 报价单 */
+  document.getElementById('quoteText').value = buildQuote(c);
+
+  renderRecords();
+}
+
+function renderRecords(){
+  var s = state;
+  var box = document.getElementById('recList');
+  var sum = document.getElementById('recSum');
+  var list = s.records || [];
+  var totalUsd = 0, totalProfit = 0;
+  for(var i = 0; i < list.length; i++){ totalUsd += num(list[i].totalUsd); totalProfit += num(list[i].profitRmb); }
+  sum.textContent = '共 ' + list.length + ' 条报价' + (list.length ? ' · 累计报价 ' + usd(totalUsd) + ' · 预计利润 ' + rmb(totalProfit) : '');
+  if(!list.length){
+    box.innerHTML = '<div class="empty">还没有保存的报价。调好参数后点「保存到报价记录」，这里会列出来。</div>';
+    return;
+  }
+  var html = '';
+  for(var j = 0; j < list.length; j++){
+    var r = list[j];
+    html += '<div class="rec">'
+      + '<div style="min-width:0"><div class="rt">' + esc(r.customer || '未填写客户') + ' · ' + esc(r.product || '未命名产品') + '</div>'
+      + '<div class="rs">' + esc(r.date) + ' · ' + r.qty + ' ' + esc(r.unit) + ' · 利润率 ' + pct1(num(r.marginPct)) + ' · 预计利润 ' + rmb(num(r.profitRmb)) + '</div></div>'
+      + '<div class="rr"><div class="rp">' + usd(num(r.unitPrice)) + ' / ' + esc(r.unit) + '</div>'
+      + '<div class="rm">' + esc(r.incoterm) + ' 总价 ' + usd(num(r.totalUsd))
+      + ' <button class="del" onclick="delRecord(\'' + r.id + '\')">删除</button></div></div>'
+      + '</div>';
+  }
+  box.innerHTML = html;
+}
+
+/* ---------- 报价记录操作 ---------- */
+function saveQuote(){
+  var c = compute();
+  var s = state;
+  var unit = s.unit || '件';
+  var isCif = s.incoterm === 'CIF';
+  var rec = {
+    id: 'r' + (s.seq || 100),
+    date: todayStr(),
+    customer: s.customer || '',
+    product: s.product || '',
+    qty: c.qty,
+    unit: unit,
+    incoterm: s.incoterm === 'CIF' ? 'CIF' : 'FOB',
+    unitPrice: Math.round((isCif ? c.cifUsd : c.fobUsd) * 100) / 100,
+    totalUsd: Math.round((isCif ? c.cifTotal : c.fobTotal) * 100) / 100,
+    fobUnit: Math.round(c.fobUsd * 100) / 100,
+    cifUnit: Math.round(c.cifUsd * 100) / 100,
+    marginPct: Math.round(c.realMargin * 10) / 10,
+    profitRmb: Math.round(c.profitTotal * 100) / 100
+  };
+  s.seq = (s.seq || 100) + 1;
+  s.records.unshift(rec);
+  save(); render();
+  toast('已保存报价：' + (rec.customer || '未填写客户') + ' · ' + usd(rec.unitPrice) + ' / ' + unit + '（' + rec.incoterm + '）');
+}
+function delRecord(id){
+  var s = state;
+  var next = [];
+  for(var i = 0; i < s.records.length; i++){ if(s.records[i].id !== id) next.push(s.records[i]); }
+  s.records = next;
+  save(); render();
+  toast('已删除 1 条报价记录');
+}
+function copyQuote(){
+  var ta = document.getElementById('quoteText');
+  var text = ta.value;
+  ta.focus();
+  ta.select();
+  var ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+  if(ok){ toast('报价单已复制，去粘贴给客户吧'); return; }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast('报价单已复制'); }, function(){ toast('复制失败，请手动全选文本框复制'); });
+      return;
+    }
+  }catch(e){}
+  toast('复制失败，请手动全选文本框复制');
+}
+
+/* ---------- 示例 / 重置 ---------- */
+function demoState(){
+  var d = defaults();
+  d.product = '便携式太阳能露营灯';
+  d.customer = 'Nordic Outdoor AB';
+  d.qty = 500; d.unit = '件'; d.incoterm = 'FOB';
+  d.cost = 42.5; d.vat = 13; d.refund = 13; d.pack = 1.2;
+  d.inland = 850; d.customs = 320; d.port = 460;
+  d.rate = 7.12; d.ocean = 1450; d.ins = 0.3;
+  d.mode = 'rate'; d.marginPct = 18; d.markupPct = 22;
+  d._demo = true;
+  d.targetUsd = 6.9; d.fxAmt = 50000; d.fxDir = 'c2u';
+  d.records = [
+    {id:'r102', date:offsetDate(-3), customer:'Pacific Living Inc.', product:'不锈钢户外保温杯 500ml', qty:800, unit:'件', incoterm:'FOB', unitPrice:6.2, totalUsd:4960, fobUnit:6.2, cifUnit:6.74, marginPct:16.4, profitRmb:7270.4},
+    {id:'r101', date:offsetDate(-7), customer:'Alpen Home GmbH', product:'折叠收纳箱 60L', qty:1200, unit:'件', incoterm:'CIF', unitPrice:8.4, totalUsd:10080, fobUnit:7.92, cifUnit:8.4, marginPct:15.8, profitRmb:12586.8},
+    {id:'r100', date:offsetDate(-11), customer:'Nordic Outdoor AB', product:'便携式太阳能露营灯', qty:500, unit:'件', incoterm:'FOB', unitPrice:12.85, totalUsd:6425, fobUnit:12.85, cifUnit:13.99, marginPct:18.0, profitRmb:7913.5}
+  ];
+  d.seq = 103;
+  return d;
+}
+function fillDemo(){
+  state = demoState();
+  document.getElementById('pTarget').value = trimNum(state.targetUsd);
+  document.getElementById('fxAmt').value = trimNum(state.fxAmt);
+  document.getElementById('fxDir').value = state.fxDir;
+  syncInputs();
+  save(); render();
+  toast('已填充示例：500 件便携式太阳能露营灯，目标利润率 18%，客户出价 $6.90 略低于目标价，可看右侧利润率倒算。');
+}
+function resetAll(){
+  state = defaults();
+  syncInputs();
+  save(); render();
+  toast('已恢复默认参数，报价记录已清空');
+}
+
+/* ---------- 启动 ---------- */
+load();
+syncInputs();
+render();
+</script>
+</body>
+</html>
