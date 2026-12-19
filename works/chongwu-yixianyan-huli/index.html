@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="豆包工作">
+<title>球球 · 胰腺炎居家护理台</title>
+<style>
+:root{
+  --cream:#FBF4EA; --paper:#FFFDF9; --tomato:#E0593C; --tomato-deep:#C7442A;
+  --amber:#F2B24C; --sage:#6E9A62; --ink:#2E2520; --ink2:#6F6259; --ink3:#A6978B;
+  --line:#EADFD0; --line2:#F3EAE0; --shadow:0 10px 30px rgba(120,70,40,.08);
+  --serif:"Songti SC","Noto Serif SC","STSong",serif;
+  --sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--cream);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 500px at 85% -10%,rgba(224,89,60,.10),transparent 60%),radial-gradient(700px 400px at -10% 20%,rgba(242,178,76,.12),transparent 60%)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px;position:relative}
+/* top */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 18px;border-bottom:1px dashed var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:14px;background:var(--tomato);color:#fff;display:grid;place-items:center;font-size:24px;box-shadow:0 6px 16px rgba(224,89,60,.32)}
+.brand b{font-size:19px;letter-spacing:.5px;display:block}
+.brand small{color:var(--ink2);font-size:12.5px;letter-spacing:.8px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.chip{font-size:12.5px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--ink2);white-space:nowrap}
+.chip.ok{background:#EEF6EA;border-color:#CFE5C6;color:#3F6E33;font-weight:600}
+/* hero */
+.hero{padding:38px 0 26px}
+.hero .kicker{font-size:12px;letter-spacing:2.4px;color:var(--tomato-deep);font-weight:600}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.28;margin:12px 0 14px;letter-spacing:1px}
+.hero h1 em{font-style:normal;color:var(--tomato);border-bottom:5px solid rgba(224,89,60,.22)}
+.hero p{color:var(--ink2);max-width:640px;font-size:15px}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;margin-top:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow);position:relative}
+.card h2{font-size:17px;display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.card h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--tomato);display:inline-block;box-shadow:0 0 0 4px rgba(224,89,60,.14)}
+.card .sub{font-size:12.5px;color:var(--ink3);margin-bottom:16px}
+.meds{grid-column:span 5}
+.feed{grid-column:span 7}
+.symptoms{grid-column:span 7}
+.labs{grid-column:span 5}
+.flags{grid-column:span 12}
+/* meds */
+.medlist{display:flex;flex-direction:column;gap:9px}
+.med{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--line2);border-radius:13px;cursor:pointer;transition:.18s;background:#fff;user-select:none}
+.med:hover{border-color:#E7CDB9}
+.med.done{background:#F4F9F1;border-color:#CFE3C7}
+.med .tick{width:24px;height:24px;border-radius:50%;border:2px solid #D9C9BB;display:grid;place-items:center;flex-shrink:0;transition:.18s;color:transparent;font-size:13px;font-weight:700}
+.med.done .tick{background:var(--sage);border-color:var(--sage);color:#fff}
+.med .t{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--tomato-deep);font-weight:600;width:52px}
+.med .n{font-size:14.5px;font-weight:600}
+.med .d{font-size:12px;color:var(--ink3);margin-left:auto;text-align:right}
+.med.done .n{text-decoration:line-through;color:var(--ink3)}
+.mednote{margin-top:14px;font-size:12px;color:var(--ink3);background:#FBF3E6;border-radius:11px;padding:10px 12px;border-left:3px solid var(--amber)}
+.progressbar{height:8px;background:#F0E6DA;border-radius:99px;margin:14px 0 4px;overflow:hidden}
+.progressbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--tomato));border-radius:99px;transition:width .3s}
+/* feed */
+.feedrow{display:flex;gap:14px;flex-wrap:wrap}
+label.field{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--ink2);flex:1 1 120px}
+input[type=number],select,input[type=text],input[type=date]{font-family:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);outline:none;width:100%}
+input:focus,select:focus{border-color:var(--tomato);box-shadow:0 0 0 3px rgba(224,89,60,.12)}
+.feedout{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.stat{flex:1 1 140px;background:#FBF5EC;border-radius:14px;padding:14px 16px;border:1px solid var(--line2)}
+.stat small{font-size:11.5px;color:var(--ink3);display:block;letter-spacing:.4px}
+.stat b{font-size:26px;font-family:ui-monospace,Menlo,monospace;letter-spacing:-.5px}
+.stat b span{font-size:12px;font-weight:400;color:var(--ink2);margin-left:3px}
+.stat.hl{background:#FDEFE9;border-color:#F5D3C5}
+.stat.hl b{color:var(--tomato-deep)}
+.feedhint{margin-top:14px;font-size:12.5px;color:var(--ink2);background:#fff;border:1px dashed var(--line);border-radius:11px;padding:10px 12px}
+/* symptoms */
+.sform{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{padding:7px 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;cursor:pointer;background:#fff;color:var(--ink2);transition:.15s}
+.pill.on{background:var(--tomato);border-color:var(--tomato);color:#fff;font-weight:600}
+.btn{background:var(--ink);color:#fff;border:none;border-radius:11px;padding:11px 18px;font-size:14px;cursor:pointer;font-family:inherit;transition:.15s}
+.btn:hover{background:var(--tomato-deep)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:8px;border-top:1px dashed var(--line);margin-top:6px}
+.barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bar{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#F3B7A6,var(--tomato));min-height:4px;transition:.25s;position:relative}
+.bar.zero{background:#EFE6DA}
+.bar .v{font-size:11px;color:var(--ink2);font-family:ui-monospace,monospace}
+.barcol .d{font-size:11px;color:var(--ink3)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.moodrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mood{font-size:12px;color:var(--ink2);background:#F7F0E7;padding:4px 9px;border-radius:8px}
+/* labs */
+.labchart{width:100%;height:auto;display:block}
+.labentry{display:flex;gap:8px;margin-top:12px}
+.labentry input{flex:1}
+.labhint{font-size:12.5px;color:var(--ink2);margin-top:10px}
+/* flags */
+.flags ul{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;list-style:none;margin-top:12px}
+.flags li{background:#FDF1EC;border:1px solid #F4D6CB;border-radius:13px;padding:13px 15px;font-size:13.5px}
+.flags li b{display:block;color:var(--tomato-deep);font-size:14px;margin-bottom:2px}
+.flags li span{color:var(--ink2);font-size:12.5px}
+/* footer */
+footer{margin:44px 0 36px;text-align:center;color:var(--ink3);font-size:12.5px}
+footer b{color:var(--tomato-deep)}
+@media(max-width:900px){.meds,.feed,.symptoms,.labs{grid-column:span 12}.flags ul{grid-template-columns:1fr}.wrap{padding:0 18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🐾</div>
+      <div><b>球球 · 胰腺炎居家护理台</b><small>FRENCH BULLDOG · 出院第 14 天 · 恢复期</small></div>
+    </div>
+    <div class="chips">
+      <span class="chip ok" id="medChip">今日用药 0/4</span>
+      <span class="chip">数据只存本机浏览器</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="kicker">PANCREATITIS HOME CARE · 居家护理</div>
+    <h1>出院不是结束，<br>是把护理<em>接回家</em>。</h1>
+    <p>给狗狗家长自己用的护理台：几点喂药、每顿吃多少、今天有没有吐、下次复查看哪项指标——四件事放在一页，夜里有情况也不用翻聊天记录。</p>
+  </section>
+
+  <div class="grid">
+    <!-- 用药 -->
+    <section class="card meds">
+      <h2><span class="dot"></span>今日用药时间表</h2>
+      <div class="sub">点一下卡片即可打卡 · 按原兽医处方的时间为准</div>
+      <div class="medlist" id="medList"></div>
+      <div class="progressbar"><i id="medBar"></i></div>
+      <div class="mednote">示例时间仅作记录用，药名、剂量与顺序请以原兽医处方为准；呕吐后是否补服请先咨询医生。</div>
+    </section>
+
+    <!-- 喂食 -->
+    <section class="card feed">
+      <h2><span class="dot"></span>低脂喂食量计算器</h2>
+      <div class="sub">输入体重和处方粮热量，算出每天总量与每顿克数</div>
+      <div class="feedrow">
+        <label class="field">体重（kg）<input type="number" id="weight" value="12.8" min="1" max="60" step="0.1"></label>
+        <label class="field">处方粮热量（kcal/100g）<input type="number" id="kcal100" value="360" min="200" max="500" step="5"></label>
+        <label class="field">每日份数<select id="meals"><option value="4">4 顿（恢复期推荐少量多餐）</option><option value="3">3 顿</option><option value="2">2 顿</option></select></label>
+        <label class="field">阶段<select id="factor"><option value="1.1">恢复早期（×1.1）</option><option value="1.25">恢复后期（×1.25）</option><option value="1.0">严格控量（×1.0）</option></select></label>
+      </div>
+      <div class="feedout">
+        <div class="stat"><small>静息热量 RER</small><b id="rerVal">—<span>kcal</span></b></div>
+        <div class="stat"><small>每日总热量</small><b id="dayVal">—<span>kcal</span></b></div>
+        <div class="stat hl"><small>每日总克数</small><b id="gramDay">—<span>g</span></b></div>
+        <div class="stat hl"><small>每顿</small><b id="gramMeal">—<span>g</span></b></div>
+      </div>
+      <div class="feedhint" id="feedHint">—</div>
+    </section>
+
+    <!-- 症状 -->
+    <section class="card symptoms">
+      <h2><span class="dot"></span>今日症状打卡</h2>
+      <div class="sub">每天 30 秒，复诊时把七日趋势直接给医生看</div>
+      <div class="sform">
+        <label class="field" style="flex:0 0 auto">今天呕吐次数
+          <div class="pills" id="vomitPills"></div>
+        </label>
+        <label class="field" style="flex:0 0 auto">精神状态
+          <div class="pills" id="spiritPills"></div>
+        </label>
+        <button class="btn" id="saveBtn">打卡</button>
+      </div>
+      <div class="chart" id="chart"></div>
+      <div class="legend"><span><i style="background:var(--tomato)"></i>呕吐次数（柱）</span><span><i style="background:var(--sage)"></i>精神评分 1–5（点下方）</span></div>
+      <div class="moodrow" id="moodRow"></div>
+    </section>
+
+    <!-- 指标 -->
+    <section class="card labs">
+      <h2><span class="dot"></span>复诊指标趋势</h2>
+      <div class="sub">cPL / fPL 胰腺特异性脂肪酶 · 参考线 200 μg/L</div>
+      <svg class="labchart" id="labChart" viewBox="0 0 420 180" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="labentry">
+        <input type="date" id="labDate">
+        <input type="number" id="labVal" placeholder="检测值" min="0" step="1">
+        <button class="btn" id="labBtn">记录</button>
+      </div>
+      <div class="labhint" id="labHint">—</div>
+    </section>
+
+    <!-- 危险信号 -->
+    <section class="card flags">
+      <h2><span class="dot"></span>出现这些情况，先别等复诊</h2>
+      <ul>
+        <li><b>反复呕吐 / 干呕</b><span>一天内 ≥3 次，或连水也留不住</span></li>
+        <li><b>腹痛表现</b><span>弓背、祈祷姿势、不让摸肚子</span></li>
+        <li><b>精神骤降</b><span>叫不应、躲角落、站不起来</span></li>
+        <li><b>拒食超过 24 小时</b><span>或只喝一点水就不想动</span></li>
+        <li><b>便便发黑 / 带血</b><span>颜色像柏油或明显血丝</span></li>
+        <li><b>呼吸急促</b><span>安静时呼吸明显变快、嘴唇发白</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 · 内容仅作家庭护理记录参考，不替代兽医诊疗</footer>
+</div>
+
+<script>
+(function(){
+  var KEY='qiuqiu_pancare_v1';
+  function loadDB(){
+    try{ var r=localStorage.getItem(KEY); if(r) return JSON.parse(r); }catch(e){}
+    return null;
+  }
+  function saveDB(db){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){} }
+  function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function addDays(base, diff){ var b=new Date(base+'T00:00:00'); b.setDate(b.getDate()+diff); return b.getFullYear()+'-'+String(b.getMonth()+1).padStart(2,'0')+'-'+String(b.getDate()).padStart(2,'0'); }
+
+  // ---------- 默认示例数据（首次打开时展示） ----------
+  var DEF = {
+    medsTaken: {},
+    logs: (function(){
+      var t=today(), arr=[];
+      var v=[0,1,0,0,2,0], s=[4,3,4,4,3,4];
+      for(var i=0;i<6;i++){ arr.push({date:addDays(t, i-6), vomit:v[i], spirit:s[i]}); }
+      return arr;
+    })(),
+    labs: [
+      {date:'2026-12-05', val:890}, {date:'2026-12-08', val:520},
+      {date:'2026-12-12', val:260}, {date:'2026-12-17', val:195}
+    ]
+  };
+  var db = loadDB() || JSON.parse(JSON.stringify(DEF));
+  if(!db.medsTaken) db.medsTaken = {};
+  if(!db.logs) db.logs = [];
+  if(!db.labs) db.labs = [];
+
+  // ---------- 用药 ----------
+  var MEDS=[
+    {time:'08:00', name:'奥美拉唑肠溶片', dose:'空腹 · 遵医嘱剂量'},
+    {time:'08:30', name:'马罗匹坦注射液', dose:'少量餐后 · 遵医嘱'},
+    {time:'12:30', name:'胰酶肠溶胶囊', dose:'随餐 · 遵医嘱'},
+    {time:'20:30', name:'马罗匹坦注射液', dose:'少量餐后 · 遵医嘱'}
+  ];
+  var medList=document.getElementById('medList');
+  var key=today();
+  if(!db.medsTaken[key]) db.medsTaken[key]=[];
+  function renderMeds(){
+    medList.innerHTML='';
+    MEDS.forEach(function(m,i){
+      var done=db.medsTaken[key].indexOf(i)>-1;
+      var el=document.createElement('div');
+      el.className='med'+(done?' done':'');
+      el.innerHTML='<div class="tick">✓</div><div class="t">'+m.time+'</div><div class="n">'+m.name+'</div><div class="d">'+m.dose+'</div>';
+      el.addEventListener('click',function(){
+        var arr=db.medsTaken[key]; var at=arr.indexOf(i);
+        if(at>-1) arr.splice(at,1); else arr.push(i);
+        saveDB(db); renderMeds();
+      });
+      medList.appendChild(el);
+    });
+    var n=db.medsTaken[key].length;
+    document.getElementById('medChip').textContent='今日用药 '+n+'/'+MEDS.length;
+    document.getElementById('medBar').style.width=(n/MEDS.length*100)+'%';
+  }
+  renderMeds();
+
+  // ---------- 喂食计算 ----------
+  function calcFeed(){
+    var w=parseFloat(document.getElementById('weight').value)||0;
+    var k=parseFloat(document.getElementById('kcal100').value)||0;
+    var meals=parseInt(document.getElementById('meals').value,10);
+    var f=parseFloat(document.getElementById('factor').value);
+    var rer=70*Math.pow(w,0.75);
+    var day=rer*f;
+    var grams=day/(k/100);
+    document.getElementById('rerVal').innerHTML=rer.toFixed(0)+'<span>kcal</span>';
+    document.getElementById('dayVal').innerHTML=day.toFixed(0)+'<span>kcal</span>';
+    document.getElementById('gramDay').innerHTML=grams.toFixed(0)+'<span>g</span>';
+    document.getElementById('gramMeal').innerHTML=(grams/meals).toFixed(0)+'<span>g</span>';
+    document.getElementById('feedHint').textContent='提示：每顿 '+(grams/meals).toFixed(0)+'g，先用温水泡软再喂；换回普通粮要慢慢过渡，具体脂肪上限以兽医处方为准。';
+  }
+  ['weight','kcal100','meals','factor'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',calcFeed);
+    document.getElementById(id).addEventListener('change',calcFeed);
+  });
+  calcFeed();
+
+  // ---------- 症状打卡 ----------
+  var vomitVal=0, spiritVal=4;
+  var vomitPills=document.getElementById('vomitPills');
+  ['0 次','1 次','2 次','3+ 次'].forEach(function(t,i){
+    var p=document.createElement('span'); p.className='pill'+(i===0?' on':''); p.textContent=t;
+    p.addEventListener('click',function(){ vomitVal=i; Array.prototype.forEach.call(vomitPills.children,function(c,ci){ c.className='pill'+(ci===i?' on':''); }); });
+    vomitPills.appendChild(p);
+  });
+  var spiritPills=document.getElementById('spiritPills');
+  [1,2,3,4,5].forEach(function(n){
+    var p=document.createElement('span'); p.className='pill'+(n===spiritVal?' on':''); p.textContent=n+' 分';
+    p.addEventListener('click',function(){ spiritVal=n; Array.prototype.forEach.call(spiritPills.children,function(c,ci){ c.className='pill'+(ci+1===n?' on':''); }); });
+    spiritPills.appendChild(p);
+  });
+  // 初始化已有今日记录
+  var exist=null;
+  db.logs.forEach(function(l){ if(l.date===key) exist=l; });
+  if(exist){ vomitVal=exist.vomit; spiritVal=exist.spirit; }
+
+  function renderChart(){
+    var chart=document.getElementById('chart'); chart.innerHTML='';
+    var logs=db.logs.slice().sort(function(a,b){ return a.date<b.date?-1:1; }).slice(-7);
+    var maxV=3;
+    logs.forEach(function(l){
+      var col=document.createElement('div'); col.className='barcol';
+      var v=Math.min(l.vomit,maxV);
+      var bar=document.createElement('div'); bar.className='bar'+(l.vomit===0?' zero':'');
+      bar.style.height=(12+v/maxV*72)+'%';
+      bar.innerHTML='<div class="v">'+l.vomit+'</div>';
+      col.appendChild(bar);
+      var d=document.createElement('div'); d.className='d'; d.textContent=l.date.slice(5);
+      col.appendChild(d); chart.appendChild(col);
+    });
+    var mood=document.getElementById('moodRow'); mood.innerHTML='';
+    logs.slice(-3).forEach(function(l){
+      var m=document.createElement('span'); m.className='mood';
+      m.textContent=l.date.slice(5)+' 精神 '+l.spirit+'/5 · 呕吐 '+l.vomit+' 次';
+      mood.appendChild(m);
+    });
+  }
+  renderChart();
+  document.getElementById('saveBtn').addEventListener('click',function(){
+    var found=false;
+    db.logs.forEach(function(l){ if(l.date===key){ l.vomit=vomitVal; l.spirit=spiritVal; found=true; } });
+    if(!found) db.logs.push({date:key, vomit:vomitVal, spirit:spiritVal});
+    saveDB(db); renderChart();
+    this.textContent='已记录 ✓'; var btn=this;
+    setTimeout(function(){ btn.textContent='打卡'; },1500);
+  });
+
+  // ---------- 指标趋势 ----------
+  function renderLab(){
+    var svg=document.getElementById('labChart');
+    var labs=db.labs.slice().sort(function(a,b){ return a.date<b.date?-1:1; });
+    if(!labs.length){ svg.innerHTML=''; return; }
+    var W=420,H=180,padL=42,padR=14,padT=16,padB=28;
+    var maxV=Math.max(300, Math.max.apply(null, labs.map(function(x){return x.val;})));
+    maxV=Math.ceil(maxV/100)*100;
+    var iw=W-padL-padR, ih=H-padT-padB;
+    function x(i){ return padL + (labs.length===1? iw/2 : i*iw/(labs.length-1)); }
+    function y(v){ return padT + ih - (v/maxV)*ih; }
+    var s='';
+    [0,0.25,0.5,0.75,1].forEach(function(f){
+      var yy=padT+ih*f; var val=Math.round(maxV*(1-f));
+      s+='<line x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'" stroke="#EFE5D8" stroke-width="1"/>';
+      s+='<text x="'+(padL-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="10" fill="#A6978B">'+val+'</text>';
+    });
+    var refY=y(200);
+    s+='<line x1="'+padL+'" y1="'+refY+'" x2="'+(W-padR)+'" y2="'+refY+'" stroke="#6E9A62" stroke-width="1.2" stroke-dasharray="5 4"/>';
+    s+='<text x="'+(W-padR)+'" y="'+(refY-5)+'" text-anchor="end" font-size="10" fill="#6E9A62">参考线 200</text>';
+    var pts=labs.map(function(l,i){ return x(i)+','+y(l.val); }).join(' ');
+    s+='<polyline points="'+pts+'" fill="none" stroke="#E0593C" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+    labs.forEach(function(l,i){
+      s+='<circle cx="'+x(i)+'" cy="'+y(l.val)+'" r="4.2" fill="#fff" stroke="#E0593C" stroke-width="2.4"/>';
+      s+='<text x="'+x(i)+'" y="'+(y(l.val)-9)+'" text-anchor="middle" font-size="10.5" fill="#C7442A" font-weight="600">'+l.val+'</text>';
+      s+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="#A6978B">'+l.date.slice(5)+'</text>';
+    });
+    svg.innerHTML=s;
+    var last=labs[labs.length-1];
+    document.getElementById('labHint').textContent='最近一次：'+last.date+'，'+last.val+' μg/L'+(last.val<=200?'，已回到参考范围内，继续按医嘱复查。':'，仍高于参考线，继续按医嘱复查。');
+  }
+  renderLab();
+  document.getElementById('labDate').value=today();
+  document.getElementById('labBtn').addEventListener('click',function(){
+    var d=document.getElementById('labDate').value; var v=parseFloat(document.getElementById('labVal').value);
+    if(!d||isNaN(v)||v<0){ return; }
+    var found=false;
+    db.labs.forEach(function(l){ if(l.date===d){ l.val=v; found=true; } });
+    if(!found) db.labs.push({date:d,val:v});
+    saveDB(db); renderLab(); document.getElementById('labVal').value='';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="豆包工作">
+<title>花店节气 · 节日订单工作台</title>
+<style>
+:root{
+  --paper:#FAF6F1; --card:#FFFFFF; --rose:#C2476A; --rose-soft:#F6E3E8; --rose-deep:#9E3453;
+  --leaf:#3F7A5E; --leaf-soft:#E4EFE8; --gold:#B98B4E; --ink:#2B2422; --ink2:#6B5F5B; --ink3:#A39792;
+  --line:#EBE0D8; --line2:#F2EAE4; --shadow:0 8px 24px rgba(90,50,40,.07);
+  --serif:"Songti SC","Noto Serif SC","STSong",serif;
+  --sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);line-height:1.65;background:var(--paper);
+  background-image:radial-gradient(rgba(194,71,106,.055) 1px,transparent 1px);background-size:22px 22px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 30px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:30px 0 20px;border-bottom:1px solid var(--ink)}
+.brand .no{font-family:var(--serif);font-size:12px;letter-spacing:4px;color:var(--rose)}
+.brand h1{font-family:var(--serif);font-weight:700;font-size:34px;letter-spacing:2px;line-height:1.2;margin-top:4px}
+.brand h1 span{color:var(--rose)}
+.hdate{text-align:right;font-size:12.5px;color:var(--ink2)}
+.hdate b{display:block;font-family:var(--serif);font-size:22px;color:var(--ink);letter-spacing:1px}
+/* summary bands */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}
+.sumbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.sumbox small{font-size:12px;color:var(--ink3);letter-spacing:1px;display:block}
+.sumbox b{font-family:var(--serif);font-size:28px;line-height:1.3;display:block}
+.sumbox b i{font-style:normal;font-size:13px;color:var(--ink2);margin-left:3px;font-family:var(--sans)}
+.sumbox em{font-style:normal;font-size:12px;color:var(--ink2)}
+.sumbox.rose b{color:var(--rose)} .sumbox.leaf b{color:var(--leaf)}
+/* kanban */
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.col{background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:16px;padding:14px}
+.colhead{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 12px}
+.colhead b{font-family:var(--serif);font-size:16px;letter-spacing:1px}
+.colhead .cnt{font-size:12px;background:var(--rose-soft);color:var(--rose-deep);padding:2px 10px;border-radius:99px;font-weight:700}
+.col[data-st="1"] .cnt{background:#FBF0DB;color:#9A6A1F}
+.col[data-st="2"] .cnt{background:var(--leaf-soft);color:var(--leaf)}
+.orders{display:flex;flex-direction:column;gap:12px;min-height:40px}
+.order{background:var(--card);border:1px solid var(--line2);border-radius:13px;padding:14px 15px;box-shadow:0 3px 10px rgba(90,50,40,.04);transition:.2s}
+.order:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.o-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink3)}
+.o-top .id{font-weight:700;color:var(--rose-deep);letter-spacing:.5px}
+.o-tit{font-size:15px;font-weight:700;margin:6px 0 2px}
+.o-sub{font-size:12.5px;color:var(--ink2)}
+.o-flowers{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 10px}
+.o-flowers span{font-size:11.5px;background:var(--rose-soft);color:var(--rose-deep);border-radius:6px;padding:2px 7px}
+.o-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);padding-top:9px}
+.money{font-size:12.5px;color:var(--ink2)}
+.money b{font-size:16px;color:var(--ink);font-family:ui-monospace,Menlo,monospace}
+.money i{font-style:normal;color:var(--leaf);font-weight:700;margin-left:6px}
+.act{border:none;background:var(--ink);color:#fff;border-radius:8px;padding:6px 12px;font-size:12.5px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.act:hover{background:var(--rose)}
+.act.done{background:var(--leaf-soft);color:var(--leaf);cursor:default}
+/* panels */
+.panels{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin:22px 0 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow)}
+.panel h2{font-family:var(--serif);font-size:19px;letter-spacing:1px;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.panel h2 small{font-family:var(--sans);font-size:12px;color:var(--ink3);font-weight:400;letter-spacing:0}
+.panel .desc{font-size:12.5px;color:var(--ink2);margin-bottom:14px}
+.stocklist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stock{display:flex;justify-content:space-between;align-items:center;background:var(--paper);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;font-size:13.5px}
+.stock b{font-family:ui-monospace,Menlo,monospace;font-size:16px;color:var(--rose-deep)}
+.stock b i{font-style:normal;font-size:11px;color:var(--ink3);font-weight:400;margin-left:2px}
+.cardrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cardrow select,.cardrow input{font-family:inherit;font-size:13.5px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none;flex:1;min-width:120px}
+.cardout{background:var(--paper);border:1px dashed var(--line);border-radius:12px;padding:16px 18px;font-family:var(--serif);font-size:15.5px;line-height:2;white-space:pre-wrap;min-height:96px}
+.cardbtns{display:flex;gap:8px;margin-top:10px}
+.btn2{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn2:hover{background:var(--ink);color:#fff}
+footer{margin:36px 0 30px;text-align:center;font-size:12.5px;color:var(--ink3)}
+footer b{color:var(--rose)}
+@media(max-width:1000px){.board{grid-template-columns:1fr}.panels{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}.wrap{padding:0 18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="no">FLOWER SHOP · 节日订单工作台</div>
+      <h1>花店节气 <span>·</span> 今日订单</h1>
+    </div>
+    <div class="hdate"><b>2 月 14 日 · 情人节</b><span id="clock">上午班 · 08:30 开店</span></div>
+  </header>
+
+  <section class="summary">
+    <div class="sumbox rose"><small>今日订单</small><b id="sTotal">—<i>单</i></b><em id="sTodo">待配花 — 单</em></div>
+    <div class="sumbox"><small>预计营业额</small><b id="sGmv">—</b><em>含未送达订单</em></div>
+    <div class="sumbox leaf"><small>预计毛利</small><b id="sProfit">—</b><em id="sMargin">毛利率 —</em></div>
+    <div class="sumbox"><small>待配送</small><b id="sShip">—<i>单</i></b><em>骑手 14:00 前取走</em></div>
+  </section>
+
+  <section class="board" id="board">
+    <div class="col" data-st="0"><div class="colhead"><b>待配花</b><span class="cnt" id="c0">0</span></div><div class="orders" id="list0"></div></div>
+    <div class="col" data-st="1"><div class="colhead"><b>配送中</b><span class="cnt" id="c1">0</span></div><div class="orders" id="list1"></div></div>
+    <div class="col" data-st="2"><div class="colhead"><b>已送达</b><span class="cnt" id="c2">0</span></div><div class="orders" id="list2"></div></div>
+  </section>
+
+  <div class="panels">
+    <section class="panel">
+      <h2>今日花材备货 <small>按“待配花”订单自动汇总，照着备料不浪费</small></h2>
+      <div class="desc">每换一单状态，备货清单会自动更新；已送达和配送中的花材已扣掉。</div>
+      <div class="stocklist" id="stock"></div>
+    </section>
+
+    <section class="panel">
+      <h2>贺卡文案 <small>选一选，改两句，直接抄</small></h2>
+      <div class="desc">花送到时，卡片才是那句说不出口的话。</div>
+      <div class="cardrow">
+        <select id="scene">
+          <option value="valentine">情人节</option>
+          <option value="birthday">生日</option>
+          <option value="sorry">道歉</option>
+          <option value="thanks">感谢</option>
+          <option value="mom">给妈妈</option>
+        </select>
+        <input id="toName" type="text" placeholder="称呼（如：小敏）" value="小敏">
+        <button class="btn2" id="genCard">换一版</button>
+      </div>
+      <div class="cardout" id="cardOut">—</div>
+      <div class="cardbtns"><button class="btn2" id="copyCard">复制贺卡文案</button></div>
+    </section>
+  </div>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品 · 订单为演示样例数据，刷新后恢复</footer>
+</div>
+
+<script>
+(function(){
+  var ORDERS=[
+    {id:'A021', time:'09:00', who:'张先生', to:'静安寺 · 送到前台', title:'11 支红玫瑰花束', flowers:{'红玫瑰':11,'尤加利叶':3}, price:399, cost:168, st:0},
+    {id:'A022', time:'09:30', who:'李女士', to:'徐汇 · 滨江小区', title:'19 支香槟玫瑰礼盒', flowers:{'香槟玫瑰':19,'洋桔梗':6,'尤加利叶':4}, price:699, cost:285, st:0},
+    {id:'A023', time:'10:00', who:'王先生', to:'陆家嘴 · 写字楼', title:'99 支红玫瑰塔', flowers:{'红玫瑰':99,'满天星':10}, price:2999, cost:1280, st:1},
+    {id:'A024', time:'10:15', who:'陈小姐', to:'长宁 · 自提', title:'向日葵混搭花束', flowers:{'向日葵':5,'洋桔梗':3,'尤加利叶':2}, price:268, cost:96, st:0},
+    {id:'A025', time:'10:40', who:'刘先生', to:'浦东 · 仁济医院', title:'白玫瑰配蓝绣球', flowers:{'白玫瑰':11,'蓝绣球':2}, price:520, cost:215, st:2},
+    {id:'A026', time:'11:05', who:'周女士', to:'虹口 · 凉城新村', title:'郁金香杯花', flowers:{'郁金香':9,'洋桔梗':2}, price:188, cost:72, st:1},
+    {id:'A027', time:'11:20', who:'匿名', to:'黄浦 · 新天地', title:'33 支粉玫瑰抱抱桶', flowers:{'粉玫瑰':33,'尤加利叶':5}, price:899, cost:356, st:0},
+    {id:'A028', time:'11:35', who:'孙先生', to:'普陀 · 环球港', title:'满天星干花礼盒', flowers:{'满天星':6,'尤加利叶':1}, price:168, cost:58, st:2}
+  ];
+  var ST=['待配花','配送中','已送达'];
+  function $(id){ return document.getElementById(id); }
+  function money(n){ return '¥'+(+n).toLocaleString('zh-CN'); }
+
+  function render(){
+    [0,1,2].forEach(function(s){
+      var list=ORDERS.filter(function(o){ return o.st===s; });
+      $('c'+s).textContent=list.length;
+      var box=$('list'+s); box.innerHTML='';
+      list.forEach(function(o){
+        var f=Object.keys(o.flowers).map(function(k){ return k+' ×'+o.flowers[k]; }).join('、');
+        var profit=o.price-o.cost;
+        var btn='';
+        if(s===0) btn='<button class="act" data-id="'+o.id+'">开始配送 →</button>';
+        else if(s===1) btn='<button class="act" data-id="'+o.id+'">标记已送达 ✓</button>';
+        else btn='<button class="act done" disabled>已完工</button>';
+        var el=document.createElement('div'); el.className='order';
+        el.innerHTML='<div class="o-top"><span class="id">#'+o.id+'</span><span>'+o.time+' · '+o.who+'</span></div>'+
+          '<div class="o-tit">'+o.title+'</div><div class="o-sub">'+o.to+'</div>'+
+          '<div class="o-flowers"><span>'+f.split('、').join('</span><span>')+'</span></div>'+
+          '<div class="o-bottom"><div class="money"><b>'+money(o.price)+'</b><i>毛利 '+money(profit)+'</i></div>'+btn+'</div>';
+        box.appendChild(el);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.act[data-id]'),function(b){
+      b.addEventListener('click',function(){
+        var o=ORDERS.filter(function(x){ return x.id===b.getAttribute('data-id'); })[0];
+        if(o && o.st<2){ o.st++; render(); }
+      });
+    });
+    // 汇总
+    var total=ORDERS.length;
+    var gmv=ORDERS.reduce(function(a,o){ return a+o.price; },0);
+    var profit=ORDERS.reduce(function(a,o){ return a+(o.price-o.cost); },0);
+    var todo=ORDERS.filter(function(o){ return o.st===0; }).length;
+    var ship=ORDERS.filter(function(o){ return o.st===1; }).length;
+    $('sTotal').innerHTML=total+'<i>单</i>';
+    $('sTodo').textContent='待配花 '+todo+' 单';
+    $('sGmv').textContent=money(gmv);
+    $('sProfit').innerHTML=money(profit);
+    $('sMargin').textContent='毛利率 '+(gmv? (profit/gmv*100).toFixed(1):0)+'%';
+    $('sShip').innerHTML=ship+'<i>单</i>';
+
+    // 备货汇总（待配花）
+    var need={};
+    ORDERS.filter(function(o){ return o.st===0; }).forEach(function(o){
+      Object.keys(o.flowers).forEach(function(k){ need[k]=(need[k]||0)+o.flowers[k]; });
+    });
+    var keys=Object.keys(need).sort(function(a,b){ return need[b]-need[a]; });
+    var stockBox=$('stock');
+    if(!keys.length){ stockBox.innerHTML='<div class="stock">今天的单都配好啦，收工喝杯水。</div>'; }
+    else{
+      stockBox.innerHTML=keys.map(function(k){
+        return '<div class="stock"><span>'+k+'</span><b>'+need[k]+'<i>支</i></b></div>';
+      }).join('');
+    }
+  }
+  render();
+
+  // 贺卡文案
+  var TPL={
+    valentine:[
+      '致 {to}：\n今天的花是红的，话是笨的。\n但喜欢你这件事，是认真的。',
+      '给 {to}：\n花会谢，但今天想和你过的这份心，不会。',
+      '亲爱的 {to}：\n把一整个春天都包进这束花里了，\n拆开的时候，请顺便收下我。'
+    ],
+    birthday:[
+      '祝 {to} 生日快乐：\n愿你新的一岁，像今天的花一样，\n被好好宠爱，也自由生长。',
+      '{to}，生日快乐！\n愿你眼里总有光，手里总有花，\n想去的地方都能出发。'
+    ],
+    sorry:[
+      '给 {to}：\n是我不好，话没说对，事没做好。\n这束花先替我低头，剩下的我慢慢改。',
+      '{to}，对不起。\n不找借口，只想说：\n你比道理重要。别气了，好不好？'
+    ],
+    thanks:[
+      '致 {to}：\n谢谢你一直在，辛苦了。\n这束花和我这句迟到的感谢，一起收下吧。',
+      '{to}，谢谢你。\n有些帮忙不是理所当然，\n所以我一直记得。'
+    ],
+    mom:[
+      '给妈妈：\n你总说别乱花钱，\n可你值得所有好看的花。',
+      '妈妈：\n小时候你把我抱在怀里，\n现在换我送你一束花。节日快乐。'
+    ]
+  };
+  var lastPick='';
+  function genCard(){
+    var scene=$('scene').value, to=($('toName').value||'你').trim();
+    var arr=TPL[scene];
+    var pick=arr[Math.floor(Math.random()*arr.length)];
+    if(arr.length>1 && pick===lastPick) pick=arr[(arr.indexOf(pick)+1)%arr.length];
+    lastPick=pick;
+    $('cardOut').textContent=pick.replace('{to}',to);
+  }
+  genCard();
+  $('genCard').addEventListener('click',genCard);
+  $('copyCard').addEventListener('click',function(){
+    var t=$('cardOut').textContent;
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done, done); } else { done(); }
+    function done(){ var b=$('copyCard'); b.textContent='已复制 ✓'; setTimeout(function(){ b.textContent='复制贺卡文案'; },1500); }
+  });
+})();
+</script>
+</body>
+</html>
