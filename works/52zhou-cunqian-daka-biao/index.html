@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>52 周存钱打卡表 · 豆有绝活投稿作品</title>
+<style>
+:root{
+  --navy:#1e2a5a; --navy-d:#141d40; --navy-l:#dfe4f6;
+  --yellow:#f7c531; --yellow-d:#c99a0c; --yellow-l:#fdf0bd;
+  --bg:#fdf6df; --card:#fffef8; --ink:#1d2440; --muted:#6f7590; --line:#e9e2c8;
+  --ok:#1b7f5a; --warn:#b45309;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+.hero{background:linear-gradient(135deg,#141d40 0%,#1e2a5a 55%,#33448a 100%);color:#fff;border-radius:22px;padding:30px 30px 26px;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(20,29,64,.28)}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;background:rgba(247,197,49,.16)}
+.hero::before{content:"";position:absolute;right:120px;bottom:-110px;width:230px;height:230px;border-radius:50%;background:rgba(247,197,49,.09)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;position:relative;z-index:1}
+.badge{display:inline-block;background:rgba(247,197,49,.22);border:1px solid rgba(247,197,49,.6);color:#ffe07a;font-size:12.5px;padding:4px 12px;border-radius:999px;letter-spacing:.3px}
+.badge.ghost{background:transparent;border-color:rgba(255,255,255,.4);color:#fff}
+.hero h1{margin:0 0 8px;font-size:32px;line-height:1.25;letter-spacing:.5px;position:relative;z-index:1}
+.hero h1 em{font-style:normal;color:var(--yellow)}
+.hero .sub{margin:0 0 18px;font-size:15px;opacity:.94;max-width:740px;position:relative;z-index:1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{border:none;border-radius:999px;padding:10px 22px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.3}
+.btn-yellow{background:var(--yellow);color:var(--navy-d);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.btn-yellow:hover{background:#ffd75c}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.btn-ghost:hover{background:rgba(255,255,255,.22)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--navy-d)}
+.btn-outline{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn-outline:hover{background:var(--navy-l)}
+.btn-sm{padding:6px 14px;font-size:13px}
+.hero .tip{margin:14px 0 0;font-size:12.5px;opacity:.8;position:relative;z-index:1}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0;box-shadow:0 2px 8px rgba(30,42,90,.05)}
+.kpi .k{font-size:12.5px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-size:25px;font-weight:800;line-height:1.25;color:var(--navy);word-break:break-all}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.kpi.win{background:linear-gradient(160deg,#1e2a5a,#2f4187);border-color:#1e2a5a;color:#fff}
+.kpi.win .k,.kpi.win .s{color:rgba(255,255,255,.85)}
+.kpi.win .v{color:var(--yellow)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px 22px;margin-bottom:16px;box-shadow:0 3px 12px rgba(30,42,90,.05);min-width:0}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head h2{margin:0;font-size:18px;color:var(--navy);letter-spacing:.3px}
+.tag{display:inline-block;font-size:12px;background:var(--yellow-l);color:#7a5c05;padding:3px 11px;border-radius:999px;white-space:nowrap;font-weight:700}
+.tag.navy{background:var(--navy-l);color:var(--navy)}
+/* 本周打卡面板 */
+.week-panel{display:flex;gap:16px;flex-wrap:wrap;align-items:stretch}
+.week-now{flex:1 1 260px;min-width:0;background:linear-gradient(150deg,#1e2a5a,#33448a);color:#fff;border-radius:16px;padding:16px 18px}
+.week-now .lbl{font-size:12px;color:rgba(255,255,255,.7);letter-spacing:1px;margin-bottom:4px}
+.week-now .big{font-size:24px;font-weight:800;color:var(--yellow);line-height:1.3}
+.week-now .info{font-size:13px;color:rgba(255,255,255,.88);margin-top:6px;line-height:1.6}
+.week-form{flex:2 1 420px;min-width:0;background:#fdf8e6;border:1px dashed #e0d29c;border-radius:16px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.fd{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 150px}
+.fd label{font-size:12.5px;color:var(--muted)}
+.fd input{width:100%;border:1px solid #d8d1b0;border-radius:10px;padding:9px 11px;font-size:16px;font-weight:700;font-family:inherit;background:#fffef9;color:var(--navy);min-width:0}
+.fd input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(30,42,90,.14)}
+.wk-btns{display:flex;gap:8px;flex-wrap:wrap}
+/* 52 周格子 */
+.setrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px;background:#fdf8e6;border:1px dashed #e0d29c;border-radius:14px;padding:12px 14px}
+.setrow .lbl{font-size:13.5px;color:var(--ink);font-weight:700}
+.setrow .hint{font-size:12.5px;color:var(--muted)}
+.fbase-wrap{display:flex;align-items:center;gap:6px}
+.fbase-wrap input{width:100px;border:1px solid #d8d1b0;border-radius:9px;padding:7px 9px;font-size:15px;font-weight:700;font-family:inherit;background:#fffef9;color:var(--navy)}
+.chipbtn{border:1.5px solid #d8d1b0;background:#fff;color:var(--navy);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.chipbtn.on{background:var(--navy);border-color:var(--navy);color:var(--yellow)}
+.wk-grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:7px}
+.wtile{border:1.5px solid #e2dbbf;background:#fff;border-radius:10px;padding:6px 2px 5px;text-align:center;cursor:pointer;font-family:inherit;color:var(--ink);min-width:0;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:1px}
+.wtile:hover{border-color:var(--navy)}
+.wtile .wn{font-size:11px;color:var(--muted)}
+.wtile .wa{font-size:12.5px;font-weight:700;color:var(--navy);white-space:nowrap}
+.wtile .wk{font-size:11px;height:13px;line-height:13px;color:var(--yellow)}
+.wtile.on{background:var(--navy);border-color:var(--navy)}
+.wtile.on .wn{color:rgba(255,255,255,.65)}
+.wtile.on .wa{color:#fff}
+.wtile.sel{box-shadow:0 0 0 3px var(--yellow);border-color:var(--yellow-d)}
+.wtile.sel:not(.on){background:var(--yellow-l)}
+/* 进度与里程碑 */
+.prog{height:16px;border-radius:999px;background:#ece6cd;overflow:hidden;margin-bottom:8px}
+.prog span{display:block;height:100%;background:linear-gradient(90deg,#1e2a5a,#3d52a3);border-radius:999px}
+.prog-lbl{font-size:13.5px;color:var(--ink);font-weight:700;margin-bottom:14px}
+.ms-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ms{border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;background:#fbf8ec;min-width:0;position:relative}
+.ms .msh{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.ms .msh b{font-size:14px;color:var(--ink)}
+.ms .msb{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eee8d2;color:var(--muted);white-space:nowrap}
+.ms .msamt{font-size:20px;font-weight:800;color:var(--navy);line-height:1.3}
+.ms .msd{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.ms.on{background:linear-gradient(160deg,#1e2a5a,#34478f);border-color:#1e2a5a}
+.ms.on .msh b{color:#fff}
+.ms.on .msb{background:var(--yellow);color:var(--navy-d)}
+.ms.on .msamt{color:var(--yellow)}
+.ms.on .msd{color:rgba(255,255,255,.85)}
+.exp-actions{display:flex;gap:10px;flex-wrap:wrap}
+#exportText{width:100%;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;color:#28304f;background:#fbf8ec;resize:vertical;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:18px 0 6px;line-height:1.9}
+footer b{color:var(--navy)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#141d40;color:#fff;padding:10px 20px;border-radius:999px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.28);z-index:99;max-width:88vw;text-align:center;opacity:0;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:980px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wk-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .ms-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero h1{font-size:25px}
+}
+@media (max-width:560px){
+  .wk-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .wrap{padding:12px 10px 40px}
+  .card{padding:16px 13px 16px}
+  .hero{padding:22px 18px 20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badges"><span class="badge">豆有绝活 · 想攒钱的人</span><span class="badge ghost">打卡</span><span class="badge ghost">豆包工作 出品</span></div>
+    <h1><em>52 周</em>存钱打卡表</h1>
+    <p class="sub">存钱不靠意志力，靠一张每周只存一笔的阶梯表，一年悄悄攒下一笔钱。</p>
+    <div class="actions">
+      <button id="btnDemo" class="btn btn-yellow" onclick="fillDemo()">填充示例数据</button>
+      <button id="btnReset" class="btn btn-ghost" onclick="resetAll()">清空重置</button>
+    </div>
+    <p class="tip">数据只保存在本机浏览器 · 本页由 豆包工作 制作</p>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi win" id="kpiSaved"><div class="k">累计已存</div><div class="v" id="kvSaved">¥0</div><div class="s" id="ksSaved">累计已存 · 52 周计划目标 ¥13,780</div></div>
+    <div class="kpi" id="kpiWeeks"><div class="k">打卡周数</div><div class="v" id="kvWeeks">0 / 52 周</div><div class="s" id="ksWeeks">还没开始打卡，从第 1 周开始吧</div></div>
+    <div class="kpi" id="kpiLeft"><div class="k">剩余计划</div><div class="v" id="kvLeft">¥13,780</div><div class="s" id="ksLeft">剩余 52 周按计划</div></div>
+    <div class="kpi" id="kpiMs"><div class="k">里程碑</div><div class="v" id="kvMs">0 / 5</div><div class="s" id="ksMs">下一个：起步 10% · ¥1,380 · 还差 ¥1,380</div></div>
+    <div class="kpi" id="kpiAvg"><div class="k">周均已存</div><div class="v" id="kvAvg">¥0</div><div class="s" id="ksAvg">已打卡周平均 · 按计划周均 ¥265</div></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>① 本周打卡</h2><span class="tag">点下面 52 周表里的任意一格切换周次</span></div>
+    <div class="week-panel">
+      <div class="week-now">
+        <div class="lbl">当前选中的一周</div>
+        <div class="big" id="wkTitle">第 1 周 · 计划存 ¥10</div>
+        <div class="info" id="wkInfo">这一周还没打卡，按计划存 ¥10；多存少存都可以，改右边的金额再点打卡。</div>
+      </div>
+      <div class="week-form">
+        <div class="fd"><label for="wActual">这一周实际存了多少（元）</label><input id="wActual" type="number" min="0" step="1" value="10"></div>
+        <div class="wk-btns">
+          <button id="btnFillPlan" class="btn btn-outline btn-sm" onclick="fillPlan()">填入计划金额</button>
+          <button id="btnSaveWeek" class="btn btn-navy btn-sm" onclick="saveWeek()">本周打卡</button>
+          <button id="btnUndoWeek" class="btn btn-outline btn-sm" onclick="undoWeek()">取消打卡</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>② 52 周阶梯存钱表</h2><span class="tag navy" id="gridTag">已打卡 0/52</span></div>
+    <div class="setrow">
+      <span class="lbl">每周递增金额</span>
+      <div class="fbase-wrap"><input id="fBase" type="number" min="1" step="1" value="10" oninput="baseEdit(this.value)"><span class="hint">元 / 周</span></div>
+      <button class="chipbtn" id="preset_10" onclick="pickBase(10)">¥10 轻松版</button>
+      <button class="chipbtn" id="preset_20" onclick="pickBase(20)">¥20 进阶版</button>
+      <button class="chipbtn" id="preset_50" onclick="pickBase(50)">¥50 挑战版</button>
+      <span class="hint" id="baseTag">每周递增 ¥10 · 52 周合计 ¥13,780</span>
+    </div>
+    <div class="wk-grid" id="wkGrid"></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>③ 存钱进度与里程碑</h2><span class="tag navy" id="msTag">已达成 0/5</span></div>
+    <div class="prog"><span id="progFill" style="width:0%"></span></div>
+    <div class="prog-lbl" id="progLbl">总进度 0% · 已存 ¥0 / ¥13,780</div>
+    <div class="ms-list" id="msList"></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>④ 存钱计划导出</h2>
+      <div class="exp-actions">
+        <button id="btnCopy" class="btn btn-navy btn-sm" onclick="copyExport()">复制计划</button>
+        <button id="btnDownload" class="btn btn-outline btn-sm" onclick="downloadExport()">下载 TXT</button>
+      </div>
+    </div>
+    <textarea id="exportText" readonly></textarea>
+  </section>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>计划金额为自填记录，不构成任何理财建议；存进去的钱记得放在取用方便的活期或货基里</footer>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+var KEY = 'w126_52zhou_cunqian_daka_biao_v1';
+var MS = [
+  {key:'m10', pct:10, name:'起步'},
+  {key:'m25', pct:25, name:'小有积蓄'},
+  {key:'m50', pct:50, name:'半程'},
+  {key:'m75', pct:75, name:'胜利在望'},
+  {key:'m100', pct:100, name:'攒满一年'}
+];
+let state = {base:10, weeks:{}, selected:1};
+
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function ds(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayStr(){ return ds(new Date()); }
+function addDays(n){ var d = new Date(); d.setDate(d.getDate() + n); return ds(d); }
+function money(n){
+  if (typeof n !== 'number' || !isFinite(n)) n = 0;
+  var neg = n < 0 ? -1 : 1;
+  var a = Math.abs(n);
+  var r = Math.round(a * 100) / 100;
+  var s = r.toFixed(Math.abs(r - Math.round(r)) < 0.005 ? 0 : 2);
+  var parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg < 0 ? '-¥' : '¥') + parts.join('.');
+}
+function fmtRate(r){ return String(Math.round(r * 10) / 10); }
+function planTotalOf(base){ return base * 52 * 53 / 2; }
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (!o) return;
+    var b = parseFloat(o.base);
+    if (!isNaN(b)) state.base = Math.min(10000, Math.max(1, Math.round(b * 100) / 100));
+    var ws = {};
+    if (o.weeks && typeof o.weeks === 'object'){
+      for (var k in o.weeks){
+        if (!o.weeks.hasOwnProperty(k)) continue;
+        var n = parseInt(k, 10);
+        if (!(n >= 1 && n <= 52)) continue;
+        var w = o.weeks[k];
+        if (w && typeof w.actual === 'number' && isFinite(w.actual) && w.actual >= 0){
+          ws[String(n)] = {actual: Math.round(w.actual * 100) / 100, date: typeof w.date === 'string' ? w.date : ''};
+        }
+      }
+    }
+    state.weeks = ws;
+    var sel = parseInt(o.selected, 10);
+    state.selected = (sel >= 1 && sel <= 52) ? sel : 1;
+  } catch(e){}
+}
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast on';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = 'toast'; }, 2600);
+}
+function calcAll(){
+  var base = state.base;
+  var planTotal = planTotalOf(base);
+  var saved = 0, planDone = 0, doneCount = 0;
+  for (var n = 1; n <= 52; n++){
+    var w = state.weeks[String(n)];
+    if (w){ doneCount++; saved += w.actual; planDone += n * base; }
+  }
+  var remaining = planTotal - planDone;
+  var diff = saved - planDone;
+  var rate = planTotal > 0 ? saved / planTotal * 100 : 0;
+  var avg = doneCount ? saved / doneCount : 0;
+  var avgPlan = base * 26.5;
+  var next = null, reached = 0;
+  for (var i = 0; i < MS.length; i++){
+    var amt = Math.round(planTotal * MS[i].pct / 100);
+    if (saved >= amt) reached++;
+    else if (!next) next = {key:MS[i].key, pct:MS[i].pct, name:MS[i].name, amount:amt};
+  }
+  return {base:base, planTotal:planTotal, saved:saved, planDone:planDone, doneCount:doneCount, remaining:remaining, diff:diff, rate:rate, avg:avg, avgPlan:avgPlan, next:next, reached:reached};
+}
+
+/* ---------- 操作 ---------- */
+function selectWeek(n){
+  n = parseInt(n, 10);
+  if (!(n >= 1 && n <= 52)) return;
+  state.selected = n;
+  save(); render();
+  toast('已选中第 ' + n + ' 周');
+}
+function baseEdit(v){
+  var b = parseFloat(v);
+  if (isNaN(b) || b < 1) b = 1;
+  if (b > 10000) b = 10000;
+  state.base = Math.round(b * 100) / 100;
+  save(); render();
+}
+function pickBase(v){
+  v = parseFloat(v);
+  if (!(v >= 1)) return;
+  state.base = v;
+  document.getElementById('fBase').value = v;
+  save(); render();
+  toast('已切换为每周递增 ' + money(v) + ' · 52 周计划攒 ' + money(planTotalOf(v)));
+}
+function fillPlan(){
+  var n = state.selected;
+  document.getElementById('wActual').value = n * state.base;
+  toast('已填入第 ' + n + ' 周计划金额 ' + money(n * state.base));
+}
+function saveWeek(){
+  var n = state.selected;
+  var raw = document.getElementById('wActual').value.trim();
+  var amt = parseFloat(raw);
+  if (raw === '' || isNaN(amt)){ toast('请填写本周实际存入金额'); return; }
+  if (amt <= 0){ toast('请填写大于 0 的实际存入金额'); return; }
+  amt = Math.round(amt * 100) / 100;
+  var existed = !!state.weeks[String(n)];
+  state.weeks[String(n)] = {actual: amt, date: todayStr()};
+  var c = calcAll();
+  // 自动跳到下一周未打卡的
+  var nxt = 0;
+  for (var i = 1; i <= 52; i++){
+    var k = ((n - 1 + i) % 52) + 1;
+    if (!state.weeks[String(k)]){ nxt = k; break; }
+  }
+  state.selected = nxt || n;
+  save(); render();
+  if (existed) toast('已更新第 ' + n + ' 周：实际存 ' + money(amt) + ' · 累计已存 ' + money(c.saved));
+  else toast('第 ' + n + ' 周打卡成功：存入 ' + money(amt) + ' · 累计已存 ' + money(c.saved));
+}
+function undoWeek(){
+  var n = state.selected;
+  if (!state.weeks[String(n)]){ toast('第 ' + n + ' 周还没打卡'); return; }
+  delete state.weeks[String(n)];
+  save(); render();
+  toast('已取消第 ' + n + ' 周打卡');
+}
+
+/* ---------- 渲染 ---------- */
+function syncDetail(){
+  var n = state.selected;
+  var plan = n * state.base;
+  var w = state.weeks[String(n)];
+  document.getElementById('wkTitle').textContent = '第 ' + n + ' 周 · 计划存 ' + money(plan);
+  var info;
+  if (w){
+    var d = w.actual - plan;
+    var cmp = Math.abs(d) < 0.005 ? '与计划持平' : (d > 0 ? '比计划多存 ' + money(d) : '比计划少存 ' + money(-d));
+    info = '已打卡（' + (w.date || '已记录') + '）· 计划 ' + money(plan) + ' · 实际 ' + money(w.actual) + ' · ' + cmp;
+  } else {
+    info = '这一周还没打卡，按计划存 ' + money(plan) + '；多存少存都可以，改右边的金额再点打卡。';
+  }
+  document.getElementById('wkInfo').textContent = info;
+  document.getElementById('wActual').value = w ? w.actual : plan;
+  document.getElementById('btnSaveWeek').textContent = w ? '更新打卡' : '本周打卡';
+}
+function renderKpi(c){
+  document.getElementById('kvSaved').textContent = money(c.saved);
+  document.getElementById('ksSaved').textContent = '累计已存 · 52 周计划目标 ' + money(c.planTotal);
+  document.getElementById('kvWeeks').textContent = c.doneCount + ' / 52 周';
+  document.getElementById('ksWeeks').textContent = c.doneCount
+    ? '已打卡 ' + c.doneCount + ' 周 · 还剩 ' + (52 - c.doneCount) + ' 周'
+    : '还没开始打卡，从第 1 周开始吧';
+  document.getElementById('kvLeft').textContent = money(c.remaining);
+  var diffText = '';
+  if (c.doneCount > 0){
+    if (Math.abs(c.diff) < 0.005) diffText = ' · 已打卡周与计划持平';
+    else if (c.diff > 0) diffText = ' · 已打卡周比计划多存 ' + money(c.diff);
+    else diffText = ' · 已打卡周比计划少存 ' + money(-c.diff);
+  }
+  document.getElementById('ksLeft').textContent = '剩余 ' + (52 - c.doneCount) + ' 周按计划' + diffText;
+  document.getElementById('kvMs').textContent = c.reached + ' / ' + MS.length;
+  document.getElementById('ksMs').textContent = c.next
+    ? '下一个：' + c.next.name + ' ' + c.next.pct + '% · ' + money(c.next.amount) + ' · 还差 ' + money(c.next.amount - c.saved)
+    : MS.length + ' 个里程碑全部达成，太能攒了！';
+  document.getElementById('kvAvg').textContent = money(c.avg);
+  document.getElementById('ksAvg').textContent = '已打卡周平均 · 按计划周均 ' + money(c.avgPlan);
+}
+function renderGrid(){
+  var h = '';
+  for (var n = 1; n <= 52; n++){
+    var w = state.weeks[String(n)];
+    var cls = 'wtile' + (w ? ' on' : '') + (state.selected === n ? ' sel' : '');
+    var amt = w ? w.actual : n * state.base;
+    h += '<button class="' + cls + '" id="wk_' + n + '" onclick="selectWeek(' + n + ')">'
+      + '<span class="wn">第' + n + '周</span>'
+      + '<span class="wa">' + money(amt) + '</span>'
+      + '<span class="wk">' + (w ? '✓' : ' ') + '</span></button>';
+  }
+  document.getElementById('wkGrid').innerHTML = h;
+  var done = 0;
+  for (var k in state.weeks) if (state.weeks.hasOwnProperty(k)) done++;
+  document.getElementById('gridTag').textContent = '已打卡 ' + done + '/52';
+}
+function renderSetRow(){
+  document.getElementById('baseTag').textContent = '每周递增 ' + money(state.base) + ' · 52 周合计 ' + money(planTotalOf(state.base));
+  [10, 20, 50].forEach(function(v){
+    var el = document.getElementById('preset_' + v);
+    if (el) el.className = 'chipbtn' + (state.base === v ? ' on' : '');
+  });
+}
+function renderMs(c){
+  var h = '';
+  for (var i = 0; i < MS.length; i++){
+    var m = MS[i];
+    var amt = Math.round(c.planTotal * m.pct / 100);
+    var on = c.saved >= amt;
+    h += '<div class="ms' + (on ? ' on' : '') + '" id="ms_' + m.key + '">'
+      + '<div class="msh"><b>' + m.name + ' ' + m.pct + '%</b><span class="msb">' + (on ? '已达成 ✓' : '还差 ' + money(amt - c.saved)) + '</span></div>'
+      + '<div class="msamt">' + money(amt) + '</div>'
+      + '<div class="msd">' + (on ? '已存 ' + money(c.saved) + '，超出里程碑 ' + money(c.saved - amt) : '已存 ' + money(c.saved) + ' / ' + money(amt)) + '</div></div>';
+  }
+  document.getElementById('msList').innerHTML = h;
+  document.getElementById('msTag').textContent = '已达成 ' + c.reached + '/' + MS.length;
+  var pct = c.planTotal > 0 ? Math.min(100, c.rate) : 0;
+  document.getElementById('progFill').style.width = fmtRate(pct) + '%';
+  document.getElementById('progLbl').textContent = '总进度 ' + fmtRate(c.rate) + '% · 已存 ' + money(c.saved) + ' / ' + money(c.planTotal);
+}
+function render(){
+  var c = calcAll();
+  renderKpi(c);
+  renderSetRow();
+  renderGrid();
+  renderMs(c);
+  syncDetail();
+  document.getElementById('exportText').value = buildExport();
+}
+
+/* ---------- 导出 ---------- */
+function buildExport(){
+  var today = todayStr();
+  var c = calcAll();
+  var L = [];
+  L.push('════ 52 周存钱打卡表 · 存钱计划 ════');
+  L.push('导出日期：' + today);
+  L.push('每周递增：' + money(c.base) + ' · 52 周计划总额：' + money(c.planTotal));
+  L.push('');
+  L.push('【一、当前进度】');
+  L.push('  已存总额：' + money(c.saved) + '（占计划 ' + fmtRate(c.rate) + '%）');
+  L.push('  已打卡：' + c.doneCount + ' / 52 周 · 剩余 ' + (52 - c.doneCount) + ' 周按计划还要存 ' + money(c.remaining));
+  L.push('  已打卡周平均：' + money(c.avg) + ' / 周（按计划周均 ' + money(c.avgPlan) + '）');
+  var diffLine;
+  if (c.doneCount === 0) diffLine = '还没打卡，暂无对比';
+  else if (Math.abs(c.diff) < 0.005) diffLine = '已打卡周与计划持平';
+  else if (c.diff > 0) diffLine = '已打卡周实际比计划多存 ' + money(c.diff);
+  else diffLine = '已打卡周实际比计划少存 ' + money(-c.diff);
+  L.push('  与计划对比：' + diffLine);
+  L.push('  里程碑：已达成 ' + c.reached + ' / ' + MS.length + ' 个' + (c.next ? '（下一个：' + c.next.name + ' ' + c.next.pct + '% · ' + money(c.next.amount) + '，还差 ' + money(c.next.amount - c.saved) + '）' : '（全部达成）'));
+  L.push('');
+  L.push('【二、里程碑】');
+  for (var i = 0; i < MS.length; i++){
+    var m = MS[i];
+    var amt = Math.round(c.planTotal * m.pct / 100);
+    var on = c.saved >= amt;
+    L.push('  ' + (on ? '✓' : '○') + ' ' + m.name + ' ' + m.pct + '%　' + money(amt) + '　' + (on ? '已达成' : '还差 ' + money(amt - c.saved)));
+  }
+  L.push('');
+  L.push('【三、52 周明细】');
+  for (var n = 1; n <= 52; n++){
+    var w = state.weeks[String(n)];
+    var plan = n * c.base;
+    if (w) L.push('  ✓ 第 ' + n + ' 周　计划 ' + money(plan) + '　实存 ' + money(w.actual) + (w.date ? '　' + w.date : ''));
+    else L.push('  ○ 第 ' + n + ' 周　计划 ' + money(plan));
+  }
+  L.push('');
+  L.push('【四、接下来 5 周】');
+  var cnt = 0;
+  for (var k = 1; k <= 52 && cnt < 5; k++){
+    if (!state.weeks[String(k)]){
+      L.push('  · 第 ' + k + ' 周　计划存 ' + money(k * c.base));
+      cnt++;
+    }
+  }
+  if (cnt === 0) L.push('  · 52 周全部打卡完成，明年可以把每周递增提高一档再来一轮。');
+  L.push('');
+  L.push('生成日期：' + today + ' · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function copyExport(){
+  var text = document.getElementById('exportText').value;
+  function done(){ toast('已复制存钱计划，可以直接粘贴发给家人或存进备忘录'); }
+  function fallback(){
+    try {
+      var ta = document.getElementById('exportText');
+      ta.focus(); ta.select();
+      document.execCommand('copy');
+      done();
+    } catch(e){ toast('复制失败，请手动全选文本框内容复制'); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else { fallback(); }
+}
+function downloadExport(){
+  var text = document.getElementById('exportText').value;
+  try {
+    var blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '52周存钱计划_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+  } catch(e){}
+  toast('已开始下载 TXT 存钱计划');
+}
+function fillDemo(){
+  var demo = [[1,20],[2,20],[3,30],[4,30],[5,50],[6,120],[7,70],[8,80],[9,90],[10,100],[11,110],[12,120],[13,130],[14,150],[15,160],[16,180]];
+  var ws = {};
+  for (var i = 0; i < demo.length; i++){
+    ws[String(demo[i][0])] = {actual: demo[i][1], date: addDays(-(demo.length - demo[i][0]) * 7)};
+  }
+  state = {base:10, weeks:ws, selected:17};
+  document.getElementById('fBase').value = 10;
+  save(); render();
+  var c = calcAll();
+  toast('已填充示例数据：已打卡 ' + c.doneCount + ' 周 · 累计存入 ' + money(c.saved) + ' · 进度 ' + fmtRate(c.rate) + '%');
+}
+function resetAll(){
+  state = {base:10, weeks:{}, selected:1};
+  document.getElementById('fBase').value = 10;
+  save(); render();
+  toast('已重置存钱计划，从第 1 周重新开始');
+}
+function init(){
+  load();
+  document.getElementById('fBase').value = state.base;
+  render();
+}
+init();
+</script>
+</body>
+</html>
