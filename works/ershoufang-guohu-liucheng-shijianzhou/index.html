@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二手房交易过户时间轴 · 豆包工作</title>
+<style>
+:root{
+  --navy:#0C4A6E; --blue:#0369A1; --blue2:#0284C7; --sky:#E0F2FE; --sky2:#F0F9FF;
+  --paper:#F0F9FF; --card:#FFFFFF; --ink:#0F172A; --ink2:#1E293B; --muted:#64748B; --muted2:#94A3B8;
+  --line:#E2E8F0; --ok:#0F766E; --ok-soft:#CCFBF1; --amber:#D97706; --amber-soft:#FEF3C7; --red:#DC2626; --red-soft:#FEE2E2;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 18px 60px}
+.hero{background:linear-gradient(135deg,#0C4A6E 0%,#075985 52%,#0369A1 100%);color:#F0F9FF;border-radius:22px;padding:26px 26px 22px;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(12,74,110,.25)}
+.hero:before{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(125,211,252,.3),rgba(125,211,252,0) 70%)}
+.brandrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.04em;color:#E0F2FE}
+.brand b{display:inline-flex;width:26px;height:26px;border-radius:8px;background:#7DD3FC;color:#0C4A6E;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(125,211,252,.18);color:#BAE6FD;border:1px solid rgba(125,211,252,.45);border-radius:999px;padding:3px 11px;font-size:12px;white-space:nowrap}
+.hero h1{font-size:26px;line-height:1.3;font-weight:800;letter-spacing:.01em;position:relative;z-index:2}
+.hero .lead{font-size:13.5px;color:#BAE6FD;margin-top:6px;position:relative;z-index:2}
+.heroCore{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin-top:18px;position:relative;z-index:2}
+.heroNum{flex:1 1 300px}
+.heroNum .lab{font-size:12.5px;color:#7DD3FC;letter-spacing:.05em;margin-bottom:2px}
+.heroNum .big{font-size:48px;font-weight:800;line-height:1.08;color:#FFFFFF;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.heroNum .sub{font-size:13px;color:#BAE6FD;margin-top:6px;line-height:1.6}
+.heroSide{flex:0 1 280px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px}
+.heroSide .row{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#BAE6FD;padding:3px 0}
+.heroSide .row b{color:#FFFFFF;font-variant-numeric:tabular-nums;text-align:right}
+.hbar{height:11px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:14px;position:relative;z-index:2}
+.hbar i{display:block;height:100%;background:linear-gradient(90deg,#7DD3FC,#38BDF8);border-radius:999px}
+.heroNext{margin-top:10px;font-size:13px;color:#E0F2FE;position:relative;z-index:2;background:rgba(12,74,110,.35);border:1px solid rgba(125,211,252,.35);border-radius:11px;padding:8px 12px}
+.heroNext b{color:#FFFFFF}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px}
+.kpi .k{font-size:12px;color:var(--muted);margin-bottom:4px}
+.kpi .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .s{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.kpi.blue .v{color:var(--blue)}
+.kpi.ok .v{color:var(--ok)}
+.kpi.warn .v{color:var(--amber)}
+.kpi.bad .v{color:var(--red)}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;margin-top:16px}
+.grid .card{margin-top:0}
+.card h2{font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card h2 .n{display:inline-flex;width:24px;height:24px;border-radius:8px;background:var(--navy);color:#7DD3FC;font-size:12.5px;align-items:center;justify-content:center;font-weight:800}
+.card .desc{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+.field label em{font-style:normal;color:var(--muted);font-weight:500;margin-left:4px}
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:11px;background:#fff;overflow:hidden;max-width:320px}
+.inp:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(3,105,161,.14)}
+.inp input{flex:1;min-width:0;border:0;outline:0;padding:10px 11px;font-size:16px;font-weight:700;color:var(--ink);background:transparent;width:100%;font-family:inherit}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;border-radius:11px;padding:10px 15px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.btn.navy{background:var(--navy);color:#BAE6FD}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink2)}
+.btn.soft{background:var(--sky2);color:var(--ink2);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:12.5px;border-radius:9px}
+.btn:active{transform:translateY(1px)}
+.alert{border-radius:12px;padding:10px 13px;font-size:13px;line-height:1.55;margin-top:13px;border:1px solid transparent}
+.alert.ok{background:var(--ok-soft);color:#115E59;border-color:#99F6E4}
+.alert.warn{background:var(--amber-soft);color:#92400E;border-color:#FDE68A}
+.alert.bad{background:var(--red-soft);color:#991B1B;border-color:#FECACA}
+.stageMini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sm-item{background:var(--sky2);border:1px solid var(--line);border-radius:11px;padding:8px 10px}
+.sm-item .t{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between}
+.sm-item .t b{color:var(--ink2)}
+.sm-item .bar{height:6px;border-radius:999px;background:#E2E8F0;overflow:hidden;margin-top:6px}
+.sm-item .bar i{display:block;height:100%;background:var(--blue);border-radius:999px}
+.sm-item.full .bar i{background:var(--ok)}
+.sm-item.cur{border-color:#7DD3FC;background:#E0F2FE}
+.stagesIntro{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+.phaseHead{display:flex;align-items:center;gap:9px;margin:20px 0 10px}
+.phaseHead:first-child{margin-top:6px}
+.phaseHead .dot{width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px var(--sky)}
+.phaseHead b{font-size:14px}
+.phaseHead span{font-size:11.5px;color:var(--muted)}
+.phaseHead .cnt{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--blue);background:var(--sky);border-radius:999px;padding:2px 10px}
+.step{display:flex;gap:11px;position:relative;padding-bottom:12px}
+.step:before{content:"";position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--line)}
+.step:last-child:before{display:none}
+.step.done:before{background:#99F6E4}
+.node{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid #CBD5E1;color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;z-index:2;font-variant-numeric:tabular-nums}
+.step.done .node{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.active .node{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 4px var(--amber-soft)}
+.step.overdue .node{border-color:var(--red);color:var(--red);box-shadow:0 0 0 4px var(--red-soft)}
+.stepBody{flex:1;border:1.5px solid var(--line);border-radius:13px;background:#fff;overflow:hidden;min-width:0}
+.step.done .stepBody{background:#F8FFFE;border-color:#99F6E4}
+.step.active .stepBody{border-color:#FCD34D;box-shadow:0 4px 14px rgba(217,119,6,.1)}
+.step.overdue .stepBody{border-color:#FCA5A5;box-shadow:0 4px 14px rgba(220,38,38,.1)}
+.stepHead{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;flex-wrap:wrap}
+.stepHead .stTitle{font-size:13.5px;font-weight:800;color:var(--ink);flex:1 1 180px}
+.step.done .stepHead .stTitle{color:#115E59}
+.pill{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.pill.done{background:var(--ok-soft);color:#115E59}
+.pill.active{background:var(--amber-soft);color:#92400E}
+.pill.overdue{background:var(--red-soft);color:#991B1B}
+.pill.todo{background:#F1F5F9;color:var(--muted)}
+.stepHead .meta{width:100%;font-size:11.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;padding-left:1px}
+.stepHead .meta b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.stepHead .arrow{margin-left:auto;color:var(--muted2);font-size:11px}
+.stepBody.open .arrow{transform:rotate(180deg)}
+.stepDetail{display:none;padding:0 12px 12px;border-top:1px dashed var(--line);margin-top:0}
+.stepBody.open .stepDetail{display:block}
+.stepDetail .dDesc{font-size:12.5px;color:var(--ink2);line-height:1.65;margin:10px 0 8px}
+.subT{font-size:11.5px;font-weight:800;color:var(--blue);letter-spacing:.03em;margin:8px 0 4px}
+.mat{list-style:none;display:flex;flex-wrap:wrap;gap:5px}
+.mat li{font-size:11.5px;background:var(--sky2);border:1px solid #BAE6FD;color:#075985;border-radius:8px;padding:3px 8px}
+.tipBox{font-size:12px;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:7px 10px;line-height:1.6;margin-top:8px}
+.actRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.actRow label{font-size:11.5px;color:var(--muted)}
+.actRow input[type=date]{border:1.5px solid var(--line);border-radius:9px;padding:6px 8px;font-size:12.5px;font-family:inherit;color:var(--ink);font-weight:700;background:#fff}
+.actRow input[type=date]:focus{outline:0;border-color:var(--blue)}
+.doneTag{font-size:12px;font-weight:800;color:#115E59;background:var(--ok-soft);border-radius:9px;padding:5px 10px;display:inline-block}
+pre.report{white-space:pre-wrap;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;line-height:1.75;background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:14px;color:#1E293B;max-height:440px;overflow:auto}
+.copyfield{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.rule{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.rule b{display:block;font-size:13px;margin-bottom:3px;color:var(--ink)}
+.rule span{font-size:12px;color:var(--muted);line-height:1.55}
+footer{margin-top:26px;text-align:center;font-size:12px;color:var(--muted);line-height:1.8}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--navy);color:#F0F9FF;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;max-width:90vw;text-align:center;z-index:99;box-shadow:0 10px 26px rgba(12,74,110,.32)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.stageMini{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.hero h1{font-size:22px}.heroNum .big{font-size:38px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="brandrow">
+      <div class="brand"><b>豆</b><span>豆包工作 · 二手房交易进度管理</span></div>
+      <span class="chip">🏠 第一次买二手房不迷路</span>
+    </div>
+    <h1>二手房交易过户时间轴</h1>
+    <p class="lead">从确定预算到交房拿钥匙，14 个步骤排成一条线。做完一步打一个卡，剩几步、该干嘛、要带啥，一眼看清。</p>
+    <div class="heroCore">
+      <div class="heroNum">
+        <div class="lab">交易总进度</div>
+        <div class="big" id="heroBig">0 / 14 步</div>
+        <div class="sub" id="heroSub">已用时 0 天 · 预计拿钥匙 —</div>
+      </div>
+      <div class="heroSide">
+        <div class="row"><span>签约日期</span><b id="heroSideDate">—</b></div>
+        <div class="row"><span>签约后预计耗时</span><b id="heroSideDays">48 天</b></div>
+        <div class="row"><span>当前阶段</span><b id="heroSideStage">准备阶段</b></div>
+      </div>
+    </div>
+    <div class="hbar"><i id="heroBar" style="width:0%"></i></div>
+    <div class="heroNext" id="heroNext">当前步骤：第 1 步 · 确定预算与购房资格</div>
+  </section>
+
+  <div class="kpis">
+    <div class="kpi blue"><div class="k">已完成</div><div class="v" id="kDone">0 步</div><div class="s" id="kDoneS">总进度 0% · 还剩 14 步</div></div>
+    <div class="kpi"><div class="k">已用时</div><div class="v" id="kUsed">0 天</div><div class="s" id="kUsedS">从签约日期算起</div></div>
+    <div class="kpi ok"><div class="k">预计拿钥匙</div><div class="v" id="kKeys">—</div><div class="s" id="kKeysS">按签约后 48 天估算</div></div>
+    <div class="kpi warn"><div class="k">当前节奏</div><div class="v" id="kAlert">—</div><div class="s" id="kAlertS">—</div></div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2><span class="n">1</span>先填签约日期</h2>
+      <p class="desc">填好合同上的签约日期，后面每一步的预计完成日期会自动推算出来。日期只存在你自己的浏览器里。</p>
+      <div class="field">
+        <label for="fSignDate">签约日期 <em>买卖合同上的日期</em></label>
+        <div class="inp"><input id="fSignDate" type="date" value=""></div>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn blue" id="btnDemo">✨ 填充示例进度</button>
+        <button type="button" class="btn ghost" id="btnReset">恢复默认</button>
+      </div>
+      <div class="alert ok" id="alertBox">还没开始打卡：从第 1 步「确定预算与购房资格」开始，每完成一步就在下面打个卡。</div>
+      <div class="stagesIntro">签约之后的大致节奏：网签 3 天 → 贷款审批约 20 天 → 过户领证约 10 天 → 抵押放款 7 天 → 交割交房约 7 天，合计约 48 天。各地政务效率不同，以实际通知为准。</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span>各阶段完成情况</h2>
+      <p class="desc">六个阶段分开看，哪一段卡住了很清楚。</p>
+      <div class="stageMini" id="stageMini"></div>
+      <pre class="report" id="reportPre" style="margin-top:14px;max-height:330px"></pre>
+      <div class="copyfield">
+        <button type="button" class="btn navy" id="btnCopy">📋 复制进度单</button>
+        <button type="button" class="btn ghost" id="btnExport">⬇️ 导出 txt</button>
+        <button type="button" class="btn soft" id="btnCopy2">复制精简版</button>
+        <button type="button" class="btn soft" id="btnExport2">再导出一份</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2><span class="n">3</span>14 步交易时间轴</h2>
+    <p class="desc">点任意一步展开材料清单和避坑提醒；做完就点「完成打卡」，会自动跳到下一步。</p>
+    <div id="timeline"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span>二手房交易避坑小抄</h2>
+    <div class="rules">
+      <div class="rule"><b>① 钱一定走监管</b><span>首付和尾款都走银行或房管局的资金监管账户，不要私下转给卖家或中介个人账户，过户完成才会解冻给对方。</span></div>
+      <div class="rule"><b>② 合同越细越安心</b><span>户口迁出日期、交房日期、家电家具清单、尾款支付条件、违约赔偿比例，都要白纸黑字写进买卖合同。</span></div>
+      <div class="rule"><b>③ 每次交接留凭证</b><span>定金收据、首付凭证、完税证明、监管回执、交房确认书全部拍照存档，水电燃气抄表当场拍照。</span></div>
+    </div>
+  </section>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    时间轴天数为常见流程参考，不构成法律或交易建议；具体税费、贷款与过户要求请以当地不动产登记中心和贷款银行规定为准。
+  </footer>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY = 'w188_ershoufang_guohu_shijianzhou_v1';
+var PHASES = [
+  { key:'prep', name:'准备阶段', note:'签约前完成' },
+  { key:'sign', name:'签约阶段', note:'付定金 · 网签' },
+  { key:'loan', name:'贷款阶段', note:'评估 · 面签 · 审批' },
+  { key:'title', name:'过户阶段', note:'监管 · 缴税 · 领证' },
+  { key:'pay', name:'放款阶段', note:'抵押登记 · 放款' },
+  { key:'hand', name:'交割阶段', note:'物业 · 户口 · 交房' }
+];
+var STEPS = [
+  { id:'s1', phase:'prep', title:'确定预算与购房资格', days:0, desc:'先算清首付、税费和中介费的总支出，确认自己在上海的限购政策下有没有购房资格，以及能用公积金还是商业贷款。',
+    materials:['身份证','户口本','婚姻证明','社保或个税缴纳记录','个人征信报告（自查版）'],
+    tip:'月供尽量不超过家庭月收入的 40%；提前查清限购政策和公积金可贷额度，别等看中房子才发现贷不了。' },
+  { id:'s2', phase:'prep', title:'看房选房 & 谈价', days:0, desc:'至少看 3 套同小区同户型，了解近 3 个月真实成交价，再和卖家谈价格与付款节奏。',
+    materials:['购房需求清单','同小区近 3 个月成交价','看房记录'],
+    tip:'问清是否「满五唯一」、房子有没有抵押、是否带租约；带租约的房子要确认租客放弃优先购买权。' },
+  { id:'s3', phase:'prep', title:'查产权（产调）& 签意向', days:0, desc:'去不动产登记中心调取房屋产权调查，确认产权人、共有情况、抵押和查封状态，再签意向书。',
+    materials:['不动产权证复印件','产权人身份证复印件','产调证明','意向金收据'],
+    tip:'所有产权人及共有人都要同意出售并到场签字；意向金（定金）尽量不超过总价 5%，并写明贷款不批可退。' },
+  { id:'s4', phase:'sign', title:'签买卖合同 & 付定金', days:1, desc:'买卖双方签正式买卖合同，支付定金，约定首付时间、贷款方式、交房时间与违约责任。',
+    materials:['买卖双方身份证','定金','买卖合同','中介居间合同','房产证原件'],
+    tip:'户口迁出日期、交房日期、家电家具清单、违约赔偿比例都必须写进合同，口头承诺不算数。' },
+  { id:'s5', phase:'sign', title:'办理网签备案', days:3, desc:'通过当地住房交易系统做网签备案，网签合同是后面贷款、缴税、过户的基础文件。',
+    materials:['买卖双方身份证','房产证','婚姻证明','网签合同'],
+    tip:'网签价影响可贷额度和税费，不要为了省税低报太多，否则评估价不够、贷款批不下来差额要自己补。' },
+  { id:'s6', phase:'loan', title:'申请贷款 & 银行评估', days:7, desc:'向银行提交贷款申请，银行委托评估公司对房子做评估，确定可贷额度。',
+    materials:['收入证明','近 6–12 个月银行流水','征信报告','购房合同','首付凭证'],
+    tip:'流水最好能覆盖月供的 2 倍；评估价低于成交价时，差额部分要自己补进首付，提前留好余地。' },
+  { id:'s7', phase:'loan', title:'银行面签', days:3, desc:'买卖双方和借款人到银行网点面签借款合同、抵押合同，核验身份和资料原件。',
+    materials:['夫妻双方身份证','结婚证','户口本','收入证明','银行流水原件'],
+    tip:'夫妻共同贷款通常要求双方都到场；所有原件和复印件拍照留存，记下面签经理的联系方式。' },
+  { id:'s8', phase:'loan', title:'贷款审批通过 & 出同意贷款书', days:10, desc:'银行完成审批并出具同意贷款通知书，明确贷款金额、年限、利率和放款条件。',
+    materials:['审批通知','评估报告','同意贷款书'],
+    tip:'同意贷款书一般有 3–6 个月有效期，注意后续过户别拖过期；额度不够要提前想好追加多少首付。' },
+  { id:'s9', phase:'title', title:'首付款资金监管 & 存管', days:2, desc:'把首付款（成交价减去贷款额）存入资金监管账户，过户完成后再解冻给卖家。',
+    materials:['首付资金','资金监管协议','本人银行卡'],
+    tip:'一定走资金监管，不要私下转给卖家；监管金额 = 成交价 − 银行批贷金额，转账凭证留好。' },
+  { id:'s10', phase:'title', title:'缴税（契税 / 个税 / 增值税）', days:3, desc:'买卖双方到税务窗口或线上申报缴税，拿到完税证明后才能递件过户。',
+    materials:['网签合同','双方身份证','结婚证','户口本','房产证','原购房发票或契税票'],
+    tip:'满五唯一可免个税；契税首套 90㎡ 以下通常 1%、90㎡ 以上 1.5%，二套更高；具体以当地当年政策为准。' },
+  { id:'s11', phase:'title', title:'过户递件 & 领新房产证', days:5, desc:'买卖双方带齐材料到不动产登记中心递交过户申请，审核通过后领取写着你名字的新房产证。',
+    materials:['不动产登记申请表','买卖双方身份证','完税证明','资金监管凭证','原房产证'],
+    tip:'买卖双方一般都要到场；拿到受理单后记清领证日期，可以选邮寄或现场领取。' },
+  { id:'s12', phase:'pay', title:'抵押登记 & 银行放款', days:7, desc:'拿新房产证去办抵押登记，银行拿到他项权证后把贷款打给卖家。',
+    materials:['新房产证','抵押登记申请','借款合同','银行要求的其他材料'],
+    tip:'放款通常直接打给卖家账户；放款后让卖家写收据，并确认所有款项已结清。' },
+  { id:'s13', phase:'hand', title:'物业交割 & 水电燃气结算', days:2, desc:'和卖家一起去物业、水电燃气公司核对读数、结清欠费，办理过户或更名。',
+    materials:['物业费结清单','水电燃气读数','钥匙','门禁卡','维修基金凭证'],
+    tip:'当场抄表拍照、查清有没有欠费；物业费、供暖费、维修基金一并结清，别替上一任房主买单。' },
+  { id:'s14', phase:'hand', title:'户口迁出核查 & 交房拿钥匙', days:5, desc:'去派出所查询房子名下还有没有原房主户口，确认迁出后验收房屋、签交房确认书、拿钥匙。',
+    materials:['户口迁出证明或户籍查询记录','交房确认书','钥匙','尾款凭证'],
+    tip:'户口问题最容易扯皮，务必先查到房子名下无户口再付尾款；交房时对照合同清单清点家电家具。' }
+];
+var TOTAL_DAYS = 48;
+
+function q(id){ return document.getElementById(id); }
+function pad2(n){ return String(n).padStart(2, '0'); }
+function fmtDate(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayStr(){ return fmtDate(new Date()); }
+function parseDate(s){
+  if(typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  var p = s.split('-');
+  var y = parseInt(p[0], 10), m = parseInt(p[1], 10), d = parseInt(p[2], 10);
+  var dt = new Date(y, m - 1, d);
+  if(dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
+function isValidDate(s){ return !!parseDate(s); }
+function addDays(s, n){
+  var dt = parseDate(s); if(!dt) return '';
+  dt.setDate(dt.getDate() + n);
+  return fmtDate(dt);
+}
+function diffDays(a, b){
+  var da = parseDate(a), db = parseDate(b);
+  if(!da || !db) return 0;
+  return Math.round((db.getTime() - da.getTime()) / 86400000);
+}
+function round2(n){ var s = n < 0 ? -1 : 1; return Math.round((n + s * Math.abs(n) * Number.EPSILON) * 100) / 100; }
+function escapeHtml(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+function stepIndex(id){ for(var i = 0; i < STEPS.length; i++){ if(STEPS[i].id === id) return i; } return -1; }
+function phaseInfo(k){ for(var i = 0; i < PHASES.length; i++){ if(PHASES[i].key === k) return PHASES[i]; } return PHASES[0]; }
+function cumDayOf(idx){
+  var sum = 0;
+  for(var i = 0; i < STEPS.length; i++){
+    if(STEPS[i].phase !== 'prep') sum += STEPS[i].days;
+    if(i === idx) return STEPS[i].phase === 'prep' ? 0 : sum;
+  }
+  return sum;
+}
+
+function defaultState(){ return { v:1, signDate: todayStr(), done:{}, open:'s1' }; }
+function normalize(st){
+  var d = defaultState();
+  if(!st || typeof st !== 'object') return d;
+  var out = { v:1, signDate: isValidDate(st.signDate) ? st.signDate : d.signDate, done:{}, open: 's1' };
+  if(st.done && typeof st.done === 'object'){
+    STEPS.forEach(function(s){
+      var v = st.done[s.id];
+      if(typeof v === 'string' && isValidDate(v)) out.done[s.id] = v;
+    });
+  }
+  if(typeof st.open === 'string' && stepIndex(st.open) >= 0) out.open = st.open;
+  if(st.open === null) out.open = '';
+  return out;
+}
+function loadState(){
+  try{ var raw = localStorage.getItem(LS_KEY); if(!raw) return defaultState(); return normalize(JSON.parse(raw)); }catch(e){ return defaultState(); }
+}
+var ST = loadState();
+
+function computeView(){
+  var today = todayStr();
+  var sign = ST.signDate;
+  var doneCount = 0, firstUndone = -1;
+  STEPS.forEach(function(s, i){ if(ST.done[s.id]) doneCount++; else if(firstUndone < 0) firstUndone = i; });
+  var pct = Math.round(doneCount / STEPS.length * 100);
+  var keys = addDays(sign, TOTAL_DAYS);
+  var used = Math.max(0, diffDays(sign, today));
+  var remain = diffDays(today, keys);
+  var activeIdx = firstUndone;
+  var active = activeIdx >= 0 ? STEPS[activeIdx] : null;
+  var activeExp = active ? (active.phase === 'prep' ? '' : addDays(sign, cumDayOf(activeIdx))) : '';
+  var overdueDays = (active && activeExp && diffDays(activeExp, today) > 0) ? diffDays(activeExp, today) : 0;
+  var doneOnTime = 0, doneLate = 0, doneEarly = 0;
+  STEPS.forEach(function(s, i){
+    var d = ST.done[s.id]; if(!d || s.phase === 'prep') return;
+    var exp = addDays(sign, cumDayOf(i));
+    var dd = diffDays(exp, d);
+    if(dd > 0) doneLate++; else if(dd < 0) doneEarly++; else doneOnTime++;
+  });
+  return { today:today, sign:sign, doneCount:doneCount, pct:pct, keys:keys, used:used, remain:remain, activeIdx:activeIdx, active:active, activeExp:activeExp, overdueDays:overdueDays, doneOnTime:doneOnTime, doneLate:doneLate, doneEarly:doneEarly, allDone: doneCount === STEPS.length };
+}
+
+function stepStatus(s, i, v){
+  if(ST.done[s.id]) return { cls:'done', label:'已完成', pill:'done' };
+  if(v.overdueDays > 0 && i === v.activeIdx) return { cls:'overdue', label:'已逾期 ' + v.overdueDays + ' 天', pill:'overdue' };
+  if(i === v.activeIdx) return { cls:'active', label:'进行中', pill:'active' };
+  return { cls:'', label:'未开始', pill:'todo' };
+}
+
+function buildReport(){
+  var v = computeView();
+  var L = [];
+  L.push('🏠 二手房交易过户进度单（豆包工作）');
+  L.push('生成日期：' + v.today);
+  L.push('签约日期：' + v.sign);
+  L.push('预计拿钥匙：' + v.keys + '（' + (v.allDone ? '已全部完成' : (v.remain >= 0 ? '按计划还剩 ' + v.remain + ' 天' : '按计划已超期 ' + Math.abs(v.remain) + ' 天')) + '）');
+  L.push('总进度：' + v.doneCount + ' / ' + STEPS.length + ' 步（' + v.pct + '%）');
+  L.push('已用时：签约至今 ' + v.used + ' 天');
+  L.push('');
+  L.push('一、各阶段进度');
+  PHASES.forEach(function(ph){
+    var arr = STEPS.filter(function(s){ return s.phase === ph.key; });
+    var dn = arr.filter(function(s){ return ST.done[s.id]; }).length;
+    var tag = dn === arr.length ? '✓ 已完成' : (dn > 0 ? '进行中' : '未开始');
+    L.push('   ' + ph.name + '：' + dn + ' / ' + arr.length + ' 步（' + tag + '）');
+  });
+  L.push('');
+  L.push('二、逐步骤明细（✓ 已完成 · ● 进行中 · ○ 未开始 · ⚠ 已逾期）');
+  STEPS.forEach(function(s, i){
+    var ph = phaseInfo(s.phase);
+    var expTxt = s.phase === 'prep' ? '签约前完成' : '预计 ' + addDays(v.sign, cumDayOf(i)) + ' · 耗时 ' + s.days + ' 天';
+    if(ST.done[s.id]){
+      var extra = '';
+      if(s.phase !== 'prep'){
+        var dd = diffDays(addDays(v.sign, cumDayOf(i)), ST.done[s.id]);
+        if(dd > 0) extra = ' · 比计划晚 ' + dd + ' 天';
+        else if(dd < 0) extra = ' · 比计划早 ' + Math.abs(dd) + ' 天';
+      }
+      L.push('   ' + (i + 1) + '. [✓] ' + s.title + '（' + ph.name + ' · 完成于 ' + ST.done[s.id] + extra + '）');
+    }else if(i === v.activeIdx){
+      if(v.overdueDays > 0) L.push('   ' + (i + 1) + '. [⚠] ' + s.title + '（' + ph.name + ' · ' + expTxt + ' · 已逾期 ' + v.overdueDays + ' 天）');
+      else L.push('   ' + (i + 1) + '. [●] ' + s.title + '（' + ph.name + ' · ' + expTxt + '）');
+    }else{
+      L.push('   ' + (i + 1) + '. [○] ' + s.title + '（' + ph.name + ' · ' + expTxt + '）');
+    }
+  });
+  L.push('');
+  L.push('三、下一步要带什么');
+  if(v.active){
+    L.push('   第 ' + (v.activeIdx + 1) + ' 步「' + v.active.title + '」所需材料：');
+    v.active.materials.forEach(function(m){ L.push('     · ' + m); });
+    L.push('   ⚠ 避坑提醒：' + v.active.tip);
+  }else{
+    L.push('   14 步已经全部完成，恭喜拿到钥匙！记得保存好购房合同、发票、完税证明和新房产证。');
+  }
+  L.push('');
+  L.push('四、给你的提醒');
+  L.push('   · 首付和尾款都走资金监管账户，不要私下转给卖家或中介个人账户。');
+  L.push('   · 合同里写明户口迁出日期、交房日期、家电家具清单和违约赔偿比例。');
+  L.push('   · 定金收据、首付凭证、完税证明、监管回执、交房确认书全部拍照存档。');
+  L.push('   · 同意贷款书一般有有效期，注意后续过户别拖过期。');
+  L.push('');
+  L.push('本进度单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function render(){
+  var v = computeView();
+  q('heroBig').textContent = v.doneCount + ' / ' + STEPS.length + ' 步';
+  var sub = '已用时 ' + v.used + ' 天 · 预计拿钥匙 ' + v.keys;
+  if(v.allDone) sub = '已用时 ' + v.used + ' 天 · ' + v.keys + ' 前已拿钥匙 🎉';
+  else if(v.remain >= 0) sub += '（还有 ' + v.remain + ' 天）';
+  else sub += '（按计划已超期 ' + Math.abs(v.remain) + ' 天）';
+  q('heroSub').textContent = sub;
+  q('heroBar').style.width = v.pct + '%';
+  q('heroSideDate').textContent = v.sign;
+  q('heroSideDays').textContent = TOTAL_DAYS + ' 天';
+  q('heroSideStage').textContent = v.active ? phaseInfo(v.active.phase).name : '全部完成';
+  if(v.active){
+    var expTxt = v.active.phase === 'prep' ? '签约前完成' : '预计 ' + v.activeExp + ' 完成';
+    q('heroNext').innerHTML = '当前步骤：<b>第 ' + (v.activeIdx + 1) + ' 步 · ' + escapeHtml(v.active.title) + '</b>（' + expTxt + '）';
+  }else{
+    q('heroNext').innerHTML = '🎉 14 步全部完成，<b>房子已经是你的了</b>，记得保存好合同和票据。';
+  }
+
+  q('kDone').textContent = v.doneCount + ' 步';
+  q('kDoneS').textContent = '总进度 ' + v.pct + '% · 还剩 ' + (STEPS.length - v.doneCount) + ' 步';
+  q('kUsed').textContent = v.used + ' 天';
+  q('kUsedS').textContent = '从签约日 ' + v.sign + ' 算起';
+  q('kKeys').textContent = v.keys;
+  q('kKeysS').textContent = '按签约后 ' + TOTAL_DAYS + ' 天估算' + (v.allDone ? '' : (v.remain >= 0 ? ' · 还有 ' + v.remain + ' 天' : ' · 已超期 ' + Math.abs(v.remain) + ' 天'));
+  var ka = q('kAlert'), kas = q('kAlertS'), kc = q('kAlert').parentNode;
+  kc.className = 'kpi';
+  if(v.allDone){ ka.textContent = '已拿钥匙'; kas.textContent = '14 步全部完成'; kc.classList.add('ok'); }
+  else if(v.overdueDays > 0){ ka.textContent = '逾期 ' + v.overdueDays + ' 天'; kas.textContent = '第 ' + (v.activeIdx + 1) + ' 步原定 ' + v.activeExp; kc.classList.add('bad'); }
+  else if(v.active && v.active.phase !== 'prep' && v.remain >= 0){ ka.textContent = '正常'; kas.textContent = '下一节点还有 ' + Math.max(0, diffDays(v.today, v.activeExp)) + ' 天'; kc.classList.add('ok'); }
+  else if(v.active && v.active.phase !== 'prep' && v.remain < 0){ ka.textContent = '整体偏慢'; kas.textContent = '按 48 天计划已超期 ' + Math.abs(v.remain) + ' 天'; kc.classList.add('warn'); }
+  else { ka.textContent = '准备中'; kas.textContent = '签约前 ' + (3 - v.doneCount) + ' 步待完成'; kc.classList.add('blue'); }
+
+  // alert box
+  var a = q('alertBox');
+  if(v.allDone){
+    a.className = 'alert ok';
+    a.textContent = '14 步全部完成，恭喜拿钥匙！记得把合同、发票、完税证明和新房产证都收好，后面办落户、提取公积金都用得上。';
+  }else if(v.overdueDays > 0){
+    a.className = 'alert bad';
+    a.textContent = '第 ' + (v.activeIdx + 1) + ' 步「' + v.active.title + '」原定 ' + v.activeExp + ' 完成，已经逾期 ' + v.overdueDays + ' 天。抓紧联系中介或经办窗口，问清卡在哪一环。';
+  }else if(v.active && v.active.phase !== 'prep'){
+    a.className = 'alert ok';
+    a.textContent = '进度正常：下一步「' + v.active.title + '」预计 ' + v.activeExp + ' 完成（还有 ' + Math.max(0, diffDays(v.today, v.activeExp)) + ' 天）；按计划 ' + v.keys + ' 拿钥匙。';
+  }else{
+    a.className = 'alert ok';
+    a.textContent = '还没签约：先完成准备阶段的 ' + (3 - v.doneCount) + ' 步（预算与资格、看房选房、查产权），第 4 步签约后这里会自动按日期推算每一步。';
+  }
+
+  // stage mini
+  var sm = '';
+  PHASES.forEach(function(ph){
+    var arr = STEPS.filter(function(s){ return s.phase === ph.key; });
+    var dn = arr.filter(function(s){ return ST.done[s.id]; }).length;
+    var p = Math.round(dn / arr.length * 100);
+    var cls = 'sm-item' + (dn === arr.length ? ' full' : (dn > 0 ? ' cur' : ''));
+    sm += '<div class="' + cls + '"><div class="t"><span>' + ph.name + '</span><b>' + dn + '/' + arr.length + '</b></div><div class="bar"><i style="width:' + p + '%"></i></div></div>';
+  });
+  q('stageMini').innerHTML = sm;
+
+  // timeline
+  var html = '';
+  PHASES.forEach(function(ph){
+    var idxs = [];
+    STEPS.forEach(function(s, i){ if(s.phase === ph.key) idxs.push(i); });
+    var dn = idxs.filter(function(i){ return ST.done[STEPS[i].id]; }).length;
+    html += '<div class="phaseHead"><span class="dot"></span><b>' + ph.name + '</b><span>' + ph.note + '</span><span class="cnt">' + dn + ' / ' + idxs.length + '</span></div>';
+    idxs.forEach(function(i){
+      var s = STEPS[i];
+      var st = stepStatus(s, i, v);
+      var expTxt = s.phase === 'prep' ? '签约前完成' : ('预计 ' + addDays(v.sign, cumDayOf(i)) + ' 完成 · 耗时 ' + s.days + ' 天');
+      var isOpen = ST.open === s.id;
+      var metaExtra = '';
+      if(ST.done[s.id]){
+        metaExtra = '<span>完成于 <b>' + ST.done[s.id] + '</b></span>';
+        if(s.phase !== 'prep'){
+          var dd = diffDays(addDays(v.sign, cumDayOf(i)), ST.done[s.id]);
+          if(dd > 0) metaExtra += '<span style="color:var(--red)">比计划晚 ' + dd + ' 天</span>';
+          else if(dd < 0) metaExtra += '<span style="color:var(--ok)">比计划早 ' + Math.abs(dd) + ' 天</span>';
+        }
+      }else if(i === v.activeIdx && v.overdueDays > 0){
+        metaExtra = '<span>预计 <b>' + v.activeExp + '</b> 完成 · 耗时 ' + s.days + ' 天</span><span style="color:var(--red);font-weight:700">已逾期 ' + v.overdueDays + ' 天</span>';
+      }else{
+        metaExtra = '<span>' + expTxt + '</span>';
+      }
+      html += '<div class="step ' + st.cls + '" data-step="' + s.id + '">' +
+        '<div class="node">' + (ST.done[s.id] ? '✓' : (i + 1)) + '</div>' +
+        '<div class="stepBody ' + (isOpen ? 'open' : '') + '">' +
+          '<div class="stepHead" data-act="toggle" data-id="' + s.id + '">' +
+            '<span class="stTitle">' + (i + 1) + '. ' + escapeHtml(s.title) + '</span>' +
+            '<span class="pill ' + st.pill + '">' + st.label + '</span>' +
+            '<span class="arrow">▼</span>' +
+            '<span class="meta">' + metaExtra + '</span>' +
+          '</div>' +
+          '<div class="stepDetail">' +
+            '<div class="dDesc">' + escapeHtml(s.desc) + '</div>' +
+            '<div class="subT">需要准备的材料</div>' +
+            '<ul class="mat">' + s.materials.map(function(m){ return '<li>' + escapeHtml(m) + '</li>'; }).join('') + '</ul>' +
+            '<div class="tipBox">⚠️ 避坑提醒：' + escapeHtml(s.tip) + '</div>' +
+            '<div class="actRow">' +
+              (ST.done[s.id]
+                ? '<span class="doneTag">✓ 已完成于 ' + ST.done[s.id] + '</span><button type="button" class="btn ghost sm" data-act="undo" data-id="' + s.id + '">撤销完成</button>'
+                : '<label for="date-' + s.id + '">完成日期</label><input type="date" id="date-' + s.id + '" value="' + (i === v.activeIdx ? v.today : (s.phase === 'prep' ? v.today : addDays(v.sign, cumDayOf(i)))) + '"><button type="button" class="btn blue sm" data-act="done" data-id="' + s.id + '">✓ 完成打卡</button>'
+              ) +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    });
+  });
+  q('timeline').innerHTML = html;
+  q('reportPre').textContent = buildReport();
+}
+
+var toastTimer = null;
+function toast(msg){
+  var el = q('toastBox'); el.textContent = msg; el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2400);
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){} }
+
+function markDone(id){
+  var i = stepIndex(id); if(i < 0){ toast('没有找到这个步骤'); return; }
+  var s = STEPS[i];
+  if(ST.done[id]){ toast('这一步已经打过卡了'); return; }
+  var inp = q('date-' + id);
+  var dv = inp ? inp.value : '';
+  if(!isValidDate(dv)){ toast('请先选一个有效的完成日期，再点完成打卡'); return; }
+  ST.done[id] = dv;
+  var nextIdx = -1;
+  for(var k = 0; k < STEPS.length; k++){ if(!ST.done[STEPS[k].id]){ nextIdx = k; break; } }
+  ST.open = nextIdx >= 0 ? STEPS[nextIdx].id : '';
+  save(); render();
+  if(nextIdx >= 0){
+    var nx = STEPS[nextIdx];
+    var when = nx.phase === 'prep' ? '签约前完成' : '预计 ' + addDays(ST.signDate, cumDayOf(nextIdx)) + ' 完成';
+    toast('第 ' + (i + 1) + ' 步已完成打卡 ✓ 下一步：第 ' + (nextIdx + 1) + ' 步 · ' + nx.title + '（' + when + '）');
+  }else{
+    toast('第 ' + (i + 1) + ' 步已完成 ✓ 14 步全部完成，恭喜拿钥匙！');
+  }
+}
+function undoStep(id){
+  var i = stepIndex(id); if(i < 0){ toast('没有找到这个步骤'); return; }
+  var s = STEPS[i];
+  if(!ST.done[id]){ toast('这一步还没有打卡，不用撤销'); return; }
+  delete ST.done[id];
+  ST.open = id;
+  save(); render();
+  toast('已撤销：第 ' + (i + 1) + ' 步 · ' + s.title);
+}
+function toggleOpen(id){
+  ST.open = (ST.open === id) ? '' : id;
+  save(); render();
+}
+function onSignDate(){
+  var v = q('fSignDate').value;
+  if(!isValidDate(v)){ q('fSignDate').value = ST.signDate; toast('日期格式不对，已还原为 ' + ST.signDate); return; }
+  ST.signDate = v; save(); render();
+  toast('已更新签约日期：' + v + ' · 预计 ' + addDays(v, TOTAL_DAYS) + ' 拿钥匙');
+}
+function fillDemo(){
+  var done = {
+    s1:'2026-10-25', s2:'2026-11-05', s3:'2026-11-15', s4:'2026-11-20', s5:'2026-11-23',
+    s6:'2026-11-30', s7:'2026-12-03', s8:'2026-12-12', s9:'2026-12-15', s10:'2026-12-18'
+  };
+  ST.signDate = '2026-11-20'; ST.done = done; ST.open = 's11';
+  q('fSignDate').value = ST.signDate;
+  save(); render();
+  var v = computeView();
+  toast('已填充示例：2026-11-20 签约 · 已完成 ' + v.doneCount + ' / 14 步 · 预计 ' + v.keys + ' 拿钥匙');
+}
+function resetAll(){
+  ST = defaultState(); ST.signDate = todayStr(); ST.done = {}; ST.open = 's1';
+  q('fSignDate').value = ST.signDate;
+  save(); render();
+  toast('已恢复默认：从今天 ' + ST.signDate + ' 开始算，14 步全部未开始');
+}
+function copyText(txt, okMsg){
+  function fallback(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast(okMsg); }, function(){ toast(fallback() ? okMsg : '复制失败，请改用「导出 txt」'); });
+  }else{
+    toast(fallback() ? okMsg : '复制失败，请改用「导出 txt」');
+  }
+}
+function exportTxt(){
+  var txt = buildReport();
+  var name = '二手房交易过户进度单_' + todayStr() + '.txt';
+  try{
+    var blob = new Blob([txt], { type:'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+  }catch(e){}
+  var v = computeView();
+  toast('已导出交易进度 txt（已完成 ' + v.doneCount + ' / 14 步）');
+}
+
+function init(){
+  q('fSignDate').value = ST.signDate;
+  q('fSignDate').addEventListener('change', onSignDate);
+  q('fSignDate').addEventListener(inputEvt(), onSignDate);
+  q('btnDemo').addEventListener('click', fillDemo);
+  q('btnReset').addEventListener('click', resetAll);
+  q('timeline').addEventListener('click', function(ev){
+    var t = ev.target;
+    while(t && t !== q('timeline') && !(t.getAttribute && t.getAttribute('data-act'))) t = t.parentNode;
+    if(!t || t === q('timeline')) return;
+    var act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+    if(act === 'toggle') toggleOpen(id);
+    else if(act === 'done') markDone(id);
+    else if(act === 'undo') undoStep(id);
+  });
+  q('btnCopy').addEventListener('click', function(){ copyText(buildReport(), '进度单已复制 ✓ 可以直接发给中介或另一半对进度'); });
+  q('btnCopy2').addEventListener('click', function(){
+    var v = computeView();
+    var s = v.allDone
+      ? '【二手房过户进度】14 步全部完成，已拿钥匙 🎉'
+      : '【二手房过户进度】' + v.sign + ' 签约，已完成 ' + v.doneCount + '/14 步，下一步：' + v.active.title + '（' + (v.active.phase === 'prep' ? '签约前完成' : '预计 ' + v.activeExp) + '），预计 ' + v.keys + ' 拿钥匙。';
+    copyText(s, '精简版已复制 ✓ 适合直接发微信问中介');
+  });
+  q('btnExport').addEventListener('click', exportTxt);
+  q('btnExport2').addEventListener('click', exportTxt);
+  render();
+}
+function inputEvt(){ return 'input'; }
+init();
+</script>
+</body>
+</html>
