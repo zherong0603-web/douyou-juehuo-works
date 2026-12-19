@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>骑手跑单收入看板 · 外卖骑手 · 豆有绝活投稿作品</title>
+<style>
+:root{
+  --navy:#14294c; --navy-d:#0d1c36; --navy-l:#2b4d86; --navy-bg:#e8eef8;
+  --orange:#ff7a1a; --orange-d:#d95d05; --orange-bg:#fff1e2; --orange-l:#ffb057;
+  --paper:#f7f5ef; --card:#ffffff; --ink:#182a44; --muted:#697891;
+  --line:#dfe6f0; --green:#1e9e6a; --red:#c7472f;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  color:var(--ink); background:linear-gradient(180deg,#e6edf8 0,#f7f5ef 540px,#f7f5ef 100%);
+  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.hero{
+  background:radial-gradient(circle at 90% 10%,rgba(255,138,43,.28) 0 96px,transparent 97px),
+             radial-gradient(circle at 8% 98%,rgba(255,138,43,.16) 0 130px,transparent 131px),
+             linear-gradient(135deg,#0c1c38 0,#17325e 52%,#2c5596 100%);
+  color:#fff; border-radius:0 0 30px 30px; padding:34px 24px 30px;
+}
+.hero-in{max-width:1060px;margin:0 auto;}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.tag{background:rgba(255,138,43,.22);border:1px solid rgba(255,176,87,.62);padding:4px 12px;border-radius:999px;font-size:12.5px;letter-spacing:.3px;color:#ffe3c6;}
+.hero h1{margin:0 0 10px;font-size:34px;line-height:1.25;letter-spacing:.5px;font-weight:800;}
+.hero .sub{margin:0 0 18px;font-size:15.5px;max-width:780px;color:#e3ebf8;}
+.hero-btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.hero-note{font-size:12.5px;color:#c5d4ec;}
+main{max-width:1060px;margin:0 auto;padding:18px 18px 8px;}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:2px 0 6px;}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 13px;box-shadow:0 6px 16px rgba(20,41,76,.08);}
+.kpi .kl{font-size:12.5px;color:var(--muted);margin-bottom:4px;letter-spacing:.3px;}
+.kpi .kv{font-size:24px;font-weight:800;color:var(--navy);line-height:1.25;word-break:break-word;}
+.kpi .ks{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45;}
+.kpi.hi{background:linear-gradient(160deg,#fff0df,#ffffff);border-color:#ffcf9d;}
+.kpi.hi .kv{color:var(--orange-d);}
+.kpi.navy{background:linear-gradient(160deg,#17325e,#24477f);border-color:#17325e;}
+.kpi.navy .kl{color:#bcd0ee;}
+.kpi.navy .kv{color:#fff;}
+.kpi.navy .ks{color:#c9d8ef;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 24px 20px;margin:16px 0;box-shadow:0 8px 22px rgba(20,41,76,.07);}
+.card h2{margin:0 0 4px;font-size:19px;font-weight:800;color:var(--navy);display:inline-block;vertical-align:middle;}
+.card .tagline{display:inline-block;margin-left:10px;vertical-align:middle;background:var(--orange-bg);color:var(--orange-d);font-size:12.5px;padding:3px 10px;border-radius:999px;font-weight:700;}
+.card .tagline.navy{background:var(--navy-bg);color:var(--navy);}
+.card .hint{margin:6px 0 14px;font-size:13px;color:var(--muted);}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;}
+.field{margin-bottom:10px;}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600;}
+.field input[type=number],.field input[type=text],.field select{
+  width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  font-size:15px;background:#fff;color:var(--ink);font-family:inherit;outline:none;
+}
+.field input:focus,.field select:focus{border-color:var(--orange-l);box-shadow:0 0 0 3px rgba(255,138,43,.2);}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}
+.frow3{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr) minmax(0,1.4fr) auto;gap:10px;align-items:end;}
+.btn{border:none;border-radius:12px;padding:10px 17px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn.light{background:#fff;color:var(--navy);}
+.btn.orange{background:var(--orange);color:#fff;}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.55);}
+.btn.solid{background:var(--navy);color:#fff;}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 12px;}
+.subcard{border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;background:#fbfcff;}
+.subcard.exp{background:#fffaf4;border-color:#f4e0c8;}
+.sq{font-size:14.5px;font-weight:800;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sq span{font-size:12px;font-weight:700;color:var(--orange-d);background:var(--orange-bg);padding:2px 9px;border-radius:999px;}
+.sq em{margin-left:auto;font-style:normal;font-size:12px;color:var(--muted);font-weight:600;}
+.list{margin-top:12px;}
+.lhead{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:0 0 6px;font-weight:600;}
+.lhead b{color:var(--navy);}
+.empty{font-size:13px;color:var(--muted);background:#f4f7fc;border-radius:12px;padding:14px 12px;text-align:center;line-height:1.6;}
+.orow{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:11px;background:#fff;border:1px solid #e6ecf4;border-left:4px solid var(--orange);margin:6px 0;font-size:13.5px;}
+.orow .ono{flex:0 0 34px;font-size:12px;font-weight:800;color:var(--muted);}
+.orow .oamt{flex:0 0 70px;font-weight:800;color:var(--navy);font-size:15px;}
+.orow .okm{flex:0 0 62px;color:var(--muted);font-size:12.5px;}
+.orow .onote{flex:1 1 auto;min-width:0;color:#5a6a82;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.erow{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:11px;background:#fff;border:1px solid #f0e2cf;margin:6px 0;font-size:13.5px;}
+.erow .etag{flex:0 0 auto;font-size:12px;font-weight:700;color:#8a4a08;background:var(--orange-bg);padding:2px 9px;border-radius:999px;}
+.erow .eamt{flex:0 0 70px;font-weight:800;color:var(--red);font-size:15px;text-align:right;}
+.erow .enote{flex:1 1 auto;min-width:0;color:#7a6a55;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.xbtn{flex:0 0 auto;border:1px solid #e3d6c4;background:#fff;color:var(--muted);border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer;font-family:inherit;}
+.xbtn:hover{color:var(--red);border-color:#e9b8ad;}
+textarea#exportText{
+  width:100%;min-height:320px;border-radius:14px;border:1px solid var(--line);
+  padding:12px 14px;background:#f7f9fd;color:#22344e;font-size:12.5px;line-height:1.65;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;
+  resize:vertical;outline:none;
+}
+.tips ul{margin:8px 0 0;padding-left:20px;}
+.tips li{margin:6px 0;font-size:14px;color:#2c3e58;}
+.tips li b{color:var(--navy);}
+footer{max-width:1060px;margin:10px auto 0;padding:16px 20px 34px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.8;}
+footer b{color:var(--navy);}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#0d1c36;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:86vw;z-index:99;opacity:0;pointer-events:none;box-shadow:0 8px 24px rgba(10,20,40,.34);}
+.toast.show{opacity:1;}
+@media (max-width:880px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .grid2{grid-template-columns:minmax(0,1fr);}
+  .frow3{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .hero h1{font-size:26px;}
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-in">
+    <div class="tags"><span class="tag">外卖骑手</span><span class="tag">看板</span><span class="tag">豆有绝活投稿作品</span></div>
+    <h1>骑手跑单收入看板</h1>
+    <p class="sub">跑了一天到底赚了多少？把每单流水和油钱饭钱记进去，时薪、每单均价一眼看清。</p>
+    <div class="hero-btns">
+      <button class="btn light" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn ghost" onclick="resetAll()">重置默认</button>
+    </div>
+    <div class="hero-note">记录只保存在你的浏览器里 · 不联网、不上传 · 本页由 豆包工作 制作</div>
+  </div>
+</div>
+
+<main>
+  <section class="kpis" id="kpis">
+    <div class="kpi">
+      <div class="kl">今日单量</div>
+      <div class="kv" id="kvOrders">—</div>
+      <div class="ks" id="ksOrders">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">今日流水</div>
+      <div class="kv" id="kvGross">—</div>
+      <div class="ks" id="ksGross">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">今日支出</div>
+      <div class="kv" id="kvCost">—</div>
+      <div class="ks" id="ksCost">—</div>
+    </div>
+    <div class="kpi hi">
+      <div class="kl">今日净收入</div>
+      <div class="kv" id="kvNet">—</div>
+      <div class="ks" id="ksNet">—</div>
+    </div>
+    <div class="kpi navy">
+      <div class="kl">时薪</div>
+      <div class="kv" id="kvHour">—</div>
+      <div class="ks" id="ksHour">—</div>
+    </div>
+  </section>
+
+  <section class="card" id="secOnline">
+    <h2>① 今天在线多久</h2><span class="tagline navy" id="todayTag">—</span>
+    <p class="hint">填今天从上线到收车一共在线的小时数（含等单时间），时薪会按净收入 ÷ 在线时长来算。改一下数字，时薪马上更新。</p>
+    <div class="field" style="max-width:260px;margin-bottom:0;">
+      <label>今日在线时长（小时 · 0.5–24）</label>
+      <input type="number" id="fOnline" min="0.5" max="24" step="0.5" oninput="hoursEdit(this.value)">
+    </div>
+  </section>
+
+  <section class="card" id="secBoard">
+    <h2>② 记一单流水 · 记一笔支出</h2><span class="tagline">边跑边记，收车汇总</span>
+    <p class="hint">每送完一单记一笔金额和里程；加油充电、吃饭、话费、修车、罚款这些支出也别漏，净收入才是真正到手的钱。</p>
+    <div class="grid2">
+      <div class="subcard" id="subOrder">
+        <div class="sq">跑单流水 <span id="orderTag">0 单 · ¥0.00</span></div>
+        <div class="frow">
+          <div class="field">
+            <label>本单金额（元）</label>
+            <input type="number" id="oAmount" min="0" step="0.1" placeholder="例如 8.5">
+          </div>
+          <div class="field">
+            <label>配送里程（km，选填）</label>
+            <input type="number" id="oKm" min="0" step="0.1" placeholder="例如 2.8">
+          </div>
+        </div>
+        <div class="frow">
+          <div class="field">
+            <label>备注（选填：午高峰 / 远单 / 下雨加价…）</label>
+            <input type="text" id="oNote" maxlength="20" placeholder="例如 午高峰">
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn orange" id="btnAddOrder" onclick="addOrder()" style="width:100%;">＋ 记一单</button>
+          </div>
+        </div>
+        <div class="list">
+          <div class="lhead">今日订单明细 <b id="orderCnt">0 笔</b></div>
+          <div id="orderList"></div>
+        </div>
+      </div>
+      <div class="subcard exp" id="subExp">
+        <div class="sq">今日支出 <span id="expTag" style="background:#fde5d3;color:#a83e12;">0 笔 · ¥0.00</span></div>
+        <div class="frow3" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);">
+          <div class="field">
+            <label>支出类型</label>
+            <select id="eType">
+              <option value="加油/充电">加油/充电</option>
+              <option value="餐费">餐费</option>
+              <option value="话费">话费</option>
+              <option value="修车保养">修车保养</option>
+              <option value="罚款">罚款</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>支出金额（元）</label>
+            <input type="number" id="eAmount" min="0" step="0.1" placeholder="例如 15">
+          </div>
+        </div>
+        <div class="frow3" style="grid-template-columns:minmax(0,1.6fr) auto;">
+          <div class="field">
+            <label>备注（选填）</label>
+            <input type="text" id="eNote" maxlength="20" placeholder="例如 午饭 + 矿泉水">
+          </div>
+          <div class="field">
+            <button class="btn orange" id="btnAddExpense" onclick="addExpense()" style="width:100%;">＋ 记支出</button>
+          </div>
+        </div>
+        <div class="list">
+          <div class="lhead">今日支出明细 <b id="expCnt">0 笔</b></div>
+          <div id="expList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="secExport">
+    <h2>③ 跑单日报导出</h2><span class="tagline navy">发车友群 / 存备忘录</span>
+    <div class="btnrow">
+      <button class="btn solid" id="btnCopy" onclick="copyPlan()">复制日报</button>
+      <button class="btn orange" id="btnDownload" onclick="downloadPlan()">下载 TXT</button>
+    </div>
+    <textarea id="exportText" readonly></textarea>
+  </section>
+
+  <section class="card tips" id="secTips">
+    <h2>骑手记账 5 条提醒</h2><span class="tagline navy">豆包工作 整理</span>
+    <ul>
+      <li><b>先记流水再记支出，净收入才是真到手。</b>收车前花两分钟把今天的单和油钱饭钱记上，比月底对账靠谱得多。</li>
+      <li><b>时薪比单量更重要。</b>同样在线 10 小时，单多不一定赚得多；盯住时薪和每单均价，才知道哪个时段、哪个平台更划算。</li>
+      <li><b>加价和罚款都别漏。</b>雨天、夜宵、远单的加价按实际到账金额记；罚款、修车费摊到每天，才是真实的跑单成本。</li>
+      <li><b>每跑 2–3 小时歇 10 分钟。</b>午高峰和晚高峰前先吃点东西；电动车算好续航，别卡在半路推车。</li>
+      <li><b>这是个人记账口径，不是平台账单。</b>本页由「豆包工作」制作，金额以平台结算和实际支出为准，数据只保存在你的浏览器里。</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+  记录为个人记账口径，请以平台结算单与实际支出为准 · 数据仅保存在你的本机浏览器
+</footer>
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY = 'w130_waimai_qishou_paodan_shouru_kanban_v1';
+const WD_CN = ['周日','周一','周二','周三','周四','周五','周六'];
+const TODAY_DATE = new Date();
+const TODAY = fmtDate(TODAY_DATE);
+const TYPES = ['加油/充电','餐费','话费','修车保养','罚款','其他'];
+let state = defState();
+let toastTimer = null;
+
+function fmtDate(d){
+  const m = d.getMonth()+1, dd = d.getDate();
+  return d.getFullYear()+'-'+(m<10?'0'+m:m)+'-'+(dd<10?'0'+dd:dd);
+}
+function mmdd(s){
+  const p = String(s||'').split('-');
+  return p.length===3 ? p[1]+'-'+p[2] : String(s||'');
+}
+function wcn(d){ return WD_CN[d.getDay()]; }
+function dayWcn(s){
+  const p = String(s||'').split('-').map(Number);
+  if(p.length!==3) return '';
+  return wcn(new Date(p[0], p[1]-1, p[2]));
+}
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function pad2(n){ return (n<10?'0':'') + n; }
+function cents(n){ return Math.round((Number(n)||0) * 100); }
+function money(n){
+  const c = Number(n)||0;
+  const neg = c < 0;
+  const s = Math.abs(c).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-¥' : '¥') + s;
+}
+function round2(n){ return Math.round((Number(n)||0) * 100) / 100; }
+function round1(n){ return Math.round((Number(n)||0) * 10) / 10; }
+
+function defState(){
+  return {online:10, orders:[], expenses:[], seq:101};
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    const o = JSON.parse(raw);
+    const d = defState();
+    if(o && typeof o === 'object'){
+      if(isFinite(o.online)) d.online = Math.min(24, Math.max(0.5, Math.round(o.online*2)/2));
+      if(Array.isArray(o.orders)) d.orders = o.orders.filter(function(x){ return x && typeof x.id === 'string' && isFinite(x.amount); }).map(function(x){
+        return {id:x.id, date:typeof x.date==='string' ? x.date : TODAY, amount:round2(x.amount), km:round1(x.km), note:typeof x.note==='string' ? x.note.slice(0,20) : ''};
+      });
+      if(Array.isArray(o.expenses)) d.expenses = o.expenses.filter(function(x){ return x && typeof x.id === 'string' && isFinite(x.amount); }).map(function(x){
+        return {id:x.id, date:typeof x.date==='string' ? x.date : TODAY, type:TYPES.indexOf(x.type)>=0 ? x.type : '其他', amount:round2(x.amount), note:typeof x.note==='string' ? x.note.slice(0,20) : ''};
+      });
+      let mx = 100;
+      d.orders.concat(d.expenses).forEach(function(x){
+        const n = parseInt(String(x.id).replace(/\D/g,''), 10);
+        if(isFinite(n) && n > mx) mx = n;
+      });
+      d.seq = Math.max(isFinite(o.seq) ? Math.round(o.seq) : 101, mx + 1);
+      state = d;
+    }
+  }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+function calc(){
+  const s = state;
+  let grossC = 0, kmSum = 0;
+  s.orders.forEach(function(o){ grossC += cents(o.amount); kmSum += (Number(o.km)||0); });
+  let costC = 0;
+  const byType = {};
+  TYPES.forEach(function(t){ byType[t] = 0; });
+  s.expenses.forEach(function(e){
+    costC += cents(e.amount);
+    const t = TYPES.indexOf(e.type)>=0 ? e.type : '其他';
+    byType[t] += cents(e.amount);
+  });
+  const netC = grossC - costC;
+  const n = s.orders.length;
+  const gross = grossC/100, cost = costC/100, net = netC/100;
+  const avg = n ? (gross/n) : 0;
+  const avgKm = n ? kmSum/n : 0;
+  const online = s.online;
+  const hourly = online > 0 ? netC/100/online : 0;
+  const perKm = kmSum > 0 ? net/kmSum : 0;
+  return {n:n, grossC:grossC, gross:gross, costC:costC, cost:cost, netC:netC, net:net, byType:byType, kmSum:round1(kmSum), avg:avg, avgKm:avgKm, hourly:hourly, perKm:perKm, online:online};
+}
+
+function costBreak(c){
+  const parts = [];
+  TYPES.forEach(function(t){ if(c.byType[t] > 0) parts.push(t + ' ' + money(c.byType[t]/100)); });
+  return parts.join(' · ');
+}
+
+function render(){
+  const s = state;
+  const c = calc();
+  document.getElementById('todayTag').textContent = TODAY + '（' + wcn(TODAY_DATE) + '）';
+  // KPIs
+  document.getElementById('kvOrders').textContent = c.n + ' 单';
+  document.getElementById('ksOrders').textContent = c.n ? ('平均每单 ' + money(c.avg) + ' · 平均每单 ' + c.avgKm.toFixed(1) + ' km') : '还没有跑单记录，跑完一单就在下面记一笔';
+  document.getElementById('kvGross').textContent = money(c.gross);
+  document.getElementById('ksGross').textContent = c.n ? ('今日流水 · ' + c.n + ' 单合计') : '今日流水合计，跑一单记一笔';
+  document.getElementById('kvCost').textContent = money(c.cost);
+  document.getElementById('ksCost').textContent = c.costC > 0 ? costBreak(c) : '今天还没记支出，加油充电、吃饭都记上才看得清净收入';
+  document.getElementById('kvNet').textContent = money(c.net);
+  document.getElementById('ksNet').textContent = '今日净收入 · 流水 − 支出';
+  document.getElementById('kvHour').textContent = money(c.hourly) + ' / 小时';
+  document.getElementById('ksHour').textContent = '净收入 ÷ 在线 ' + c.online + ' 小时' + (c.kmSum > 0 ? (' · 每公里净收入 ' + money(c.perKm)) : '');
+
+  // orders
+  document.getElementById('orderTag').textContent = c.n + ' 单 · ' + money(c.gross);
+  document.getElementById('orderCnt').textContent = c.n + ' 笔';
+  const ol = document.getElementById('orderList');
+  if(!s.orders.length){
+    ol.innerHTML = '<div class="empty">今天还没有流水记录。送完一单就在上面填金额和里程点「记一单」，单量和每单均价会自动算出来。</div>';
+  }else{
+    let h = '';
+    for(let i=s.orders.length-1; i>=0; i--){
+      const o = s.orders[i];
+      const no = i + 1; // 按记录先后编号，最新一笔在最上面
+      h += '<div class="orow" id="ord_' + o.id + '"><span class="ono">#' + pad2(no) + '</span><span class="oamt">' + money(o.amount) + '</span><span class="okm">' + (Number(o.km)||0).toFixed(1) + ' km</span><span class="onote">' + (o.note ? esc(o.note) : '—') + '</span><button class="xbtn" id="delord_' + o.id + '" onclick="delOrder(\'' + o.id + '\')">删除</button></div>';
+    }
+    ol.innerHTML = h;
+  }
+
+  // expenses
+  document.getElementById('expTag').textContent = s.expenses.length + ' 笔 · ' + money(c.cost);
+  document.getElementById('expCnt').textContent = s.expenses.length + ' 笔';
+  const el = document.getElementById('expList');
+  if(!s.expenses.length){
+    el.innerHTML = '<div class="empty">今天还没有支出记录。充电加油、吃饭、话费、修车、罚款，花出去的钱都记一笔，净收入才准。</div>';
+  }else{
+    let h = '';
+    for(let i=s.expenses.length-1; i>=0; i--){
+      const e = s.expenses[i];
+      h += '<div class="erow" id="exp_' + e.id + '"><span class="etag">' + esc(e.type) + '</span><span class="eamt">' + money(e.amount) + '</span><span class="enote">' + (e.note ? esc(e.note) : '—') + '</span><button class="xbtn" id="delexp_' + e.id + '" onclick="delExpense(\'' + e.id + '\')">删除</button></div>';
+    }
+    el.innerHTML = h;
+  }
+
+  document.getElementById('exportText').value = buildExport(c);
+  save();
+}
+
+function buildExport(c){
+  const s = state;
+  const L = [];
+  L.push('════ 骑手跑单日报 ════');
+  L.push('日期：' + TODAY + '（' + wcn(TODAY_DATE) + '）· 豆有绝活投稿作品');
+  L.push('');
+  L.push('【一、今日概览】');
+  L.push('在线时长：' + c.online + ' 小时');
+  L.push('单量：' + c.n + ' 单 ｜ 平均每单 ' + money(c.avg) + ' ｜ 平均每单 ' + c.avgKm.toFixed(1) + ' km');
+  L.push('流水合计：' + money(c.gross) + ' ｜ 配送里程：' + c.kmSum.toFixed(1) + ' km');
+  L.push('支出合计：' + money(c.cost) + (c.costC > 0 ? '（' + costBreak(c) + '）' : ''));
+  L.push('净收入：' + money(c.net) + '（流水 ' + money(c.gross) + ' − 支出 ' + money(c.cost) + '）');
+  L.push('时薪：' + money(c.hourly) + ' / 小时' + (c.kmSum > 0 ? ' ｜ 每公里净收入：' + money(c.perKm) : ''));
+  L.push('');
+  L.push('【二、今日订单明细】');
+  if(!s.orders.length) L.push('  （今天还没有跑单记录）');
+  s.orders.forEach(function(o, i){
+    L.push('  #' + pad2(i+1) + '　' + money(o.amount) + '　' + (Number(o.km)||0).toFixed(1) + ' km' + (o.note ? '　' + o.note : ''));
+  });
+  if(s.orders.length) L.push('  （共 ' + s.orders.length + ' 笔 · 合计 ' + money(c.gross) + '）');
+  L.push('');
+  L.push('【三、今日支出明细】');
+  if(!s.expenses.length) L.push('  （今天还没有支出记录）');
+  for(let i=s.expenses.length-1; i>=0; i--){
+    const e = s.expenses[i];
+    L.push('  [' + e.type + '] ' + money(e.amount) + (e.note ? '　' + e.note : ''));
+  }
+  if(s.expenses.length) L.push('  （共 ' + s.expenses.length + ' 笔 · 合计 ' + money(c.cost) + '）');
+  L.push('');
+  L.push('【四、本周小结（按日期汇总）】');
+  const days = {};
+  s.orders.forEach(function(o){
+    if(!days[o.date]) days[o.date] = {n:0, grossC:0, costC:0};
+    days[o.date].n++; days[o.date].grossC += cents(o.amount);
+  });
+  s.expenses.forEach(function(e){
+    if(!days[e.date]) days[e.date] = {n:0, grossC:0, costC:0};
+    days[e.date].costC += cents(e.amount);
+  });
+  const keys = Object.keys(days).sort();
+  if(!keys.length){
+    L.push('  本周还没有记录。');
+  }else{
+    keys.forEach(function(k){
+      const d = days[k];
+      L.push('  ' + mmdd(k) + '：' + d.n + ' 单 · 流水 ' + money(d.grossC/100) + ' · 支出 ' + money(d.costC/100) + ' · 净收入 ' + money((d.grossC - d.costC)/100));
+    });
+    L.push('  （共 ' + keys.length + ' 天有记录）');
+  }
+  L.push('');
+  L.push('【五、骑手提醒】');
+  L.push('1. 收车前花两分钟把今天的单和油钱饭钱记上，比月底对账靠谱。');
+  L.push('2. 盯住时薪和每单均价，比只看单量更能看出哪个时段划算。');
+  L.push('3. 雨天、夜宵、远单加价按实际到账记；罚款和修车费摊到每天才是真实成本。');
+  L.push('4. 每跑 2–3 小时歇 10 分钟，算好电动车续航，别卡在半路。');
+  L.push('5. 本日报为个人记账口径，以平台结算单和实际支出为准。');
+  L.push('');
+  L.push('本日报由「豆包工作」制作的豆有绝活投稿作品生成 · 数据仅保存在你的本机浏览器');
+  return L.join('\n');
+}
+
+function addOrder(){
+  const aEl = document.getElementById('oAmount');
+  const kEl = document.getElementById('oKm');
+  const nEl = document.getElementById('oNote');
+  const amount = parseFloat(aEl.value);
+  if(!isFinite(amount) || amount <= 0){
+    toast('请填写本单金额（元）');
+    return;
+  }
+  let km = parseFloat(kEl.value);
+  if(!isFinite(km) || km < 0) km = 0;
+  const amt = round2(Math.min(amount, 100000));
+  const note = String(nEl.value||'').trim().slice(0,20);
+  state.orders.push({id:'o' + (state.seq++), date:TODAY, amount:amt, km:round1(km), note:note});
+  aEl.value = ''; kEl.value = ''; nEl.value = '';
+  render();
+  const c = calc();
+  toast('已记一笔：' + money(amt) + ' · ' + round1(km).toFixed(1) + ' km · 今日共 ' + c.n + ' 单');
+}
+function delOrder(id){
+  const idx = state.orders.findIndex(function(o){ return o.id === id; });
+  if(idx < 0) return;
+  const o = state.orders[idx];
+  state.orders.splice(idx, 1);
+  render();
+  toast('已删除订单：' + money(o.amount));
+}
+function addExpense(){
+  const tEl = document.getElementById('eType');
+  const aEl = document.getElementById('eAmount');
+  const nEl = document.getElementById('eNote');
+  const amount = parseFloat(aEl.value);
+  if(!isFinite(amount) || amount <= 0){
+    toast('请填写支出金额（元）');
+    return;
+  }
+  const type = TYPES.indexOf(tEl.value)>=0 ? tEl.value : '其他';
+  const amt = round2(Math.min(amount, 100000));
+  const note = String(nEl.value||'').trim().slice(0,20);
+  state.expenses.push({id:'e' + (state.seq++), date:TODAY, type:type, amount:amt, note:note});
+  aEl.value = ''; nEl.value = '';
+  render();
+  toast('已登记支出：' + type + ' ' + money(amt));
+}
+function delExpense(id){
+  const idx = state.expenses.findIndex(function(e){ return e.id === id; });
+  if(idx < 0) return;
+  const e = state.expenses[idx];
+  state.expenses.splice(idx, 1);
+  render();
+  toast('已删除支出：' + e.type + ' ' + money(e.amount));
+}
+function hoursEdit(v){
+  const n = parseFloat(v);
+  if(!isFinite(n)) return;
+  let x = Math.round(n * 2) / 2;
+  x = Math.max(0.5, Math.min(24, x));
+  state.online = x;
+  render();
+}
+function syncInputs(){
+  document.getElementById('fOnline').value = state.online;
+}
+function copyPlan(){
+  const t = document.getElementById('exportText');
+  const txt = t.value;
+  const done = function(){ toast('已复制跑单日报，可以直接粘贴发到车友群或存进备忘录'); };
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){
+        try{ t.focus(); t.select(); document.execCommand('copy'); }catch(e){}
+        done();
+      });
+      return;
+    }
+  }catch(e){}
+  try{ t.focus(); t.select(); document.execCommand('copy'); }catch(e){}
+  done();
+}
+function downloadPlan(){
+  const txt = document.getElementById('exportText').value;
+  try{
+    const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '骑手跑单日报_' + TODAY + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 1500);
+    toast('已开始下载 TXT 跑单日报');
+  }catch(e){
+    toast('当前环境不支持自动下载，请手动复制文本框内容');
+  }
+}
+function fillDemo(){
+  const amounts = [6.5, 7.2, 8.0, 9.5, 8.8, 10.2, 7.5, 6.8, 11.0, 9.0, 8.5, 7.8, 12.0, 6.0, 9.2, 10.5, 8.2, 8.1];
+  const kms = [2.1, 2.4, 2.8, 3.5, 3.0, 3.6, 2.6, 2.2, 4.0, 3.1, 2.9, 2.7, 4.2, 1.9, 3.3, 3.8, 2.8, 2.9];
+  const notes = ['', '', '早餐单', '', '', '', '', '', '午高峰', '', '', '', '远单', '', '晚高峰', '', '下雨加价', '夜宵单'];
+  const orders = amounts.map(function(a, i){
+    return {id:'o' + (101 + i), date:TODAY, amount:a, km:kms[i], note:notes[i]};
+  });
+  const expenses = [
+    {id:'e201', date:TODAY, type:'加油/充电', amount:20, note:'中午充电 1 次'},
+    {id:'e202', date:TODAY, type:'餐费', amount:15, note:'午饭 + 矿泉水'},
+    {id:'e203', date:TODAY, type:'其他', amount:3, note:'路边停车费'}
+  ];
+  state = {online:10, orders:orders, expenses:expenses, seq:301};
+  syncInputs();
+  render();
+  const c = calc();
+  toast('已填充示例数据：今日 ' + c.n + ' 单 · 流水 ' + money(c.gross) + ' · 支出 ' + money(c.cost) + ' · 净收入 ' + money(c.net));
+}
+function resetAll(){
+  state = defState();
+  syncInputs();
+  render();
+  toast('已重置：清空今日流水与支出记录，在线时长回到 10 小时');
+}
+function init(){
+  load();
+  syncInputs();
+  render();
+}
+init();
+</script>
+</body>
+</html>
