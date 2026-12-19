@@ -167,7 +167,7 @@ function analyze(){
   var body=document.getElementById("fBody").value.trim();
   var cta=document.getElementById("fCta").value.trim();
   S.last={title:title,cover:cover,hook:hook,body:body,cta:cta};save();
-  var li=[],score=0,tags=[];
+  var li=[],tS=0,hS=0,bS=0,cS=0,tags=[];
   // 标题
   var tl=title.length;
   if(!title){li.push(["r","还没有填标题：标题决定 70% 的点击"]);}
@@ -182,7 +182,7 @@ function analyze(){
     if(emo||q){s+=25;tags.push(emo?"标题有情绪词":"标题是提问句");}else{li.push(["w","标题偏平：加个情绪词（必看/踩坑/原来）或改成提问句"]);}
     if(idn){s+=15;tags.push("标题点名人群");}
     if(cover){s+=10;tags.push("有封面文字");}else{li.push(["w","封面文案空着：封面上压一句 8 字以内的大字"]);}
-    score+=s;
+    tS=s;
     li.unshift([s>=70?"g":"w","标题得分 "+s+"/100："+(s>=70?"结构不错，可以直接用":"按下面建议改一版再发")]);
   }
   // 钩子
@@ -193,8 +193,7 @@ function analyze(){
     else if(/(我|身边|朋友|同事)/.test(hook))ht="第一人称故事式";
     else if(/\d/.test(hook))ht="数字式";
     tags.push("钩子："+ht);
-    score+=12;
-    if(hook.length<=40)score+=4;
+    hS=70+(hook.length<=40?20:0)+(hook.length>=8?10:0);
     li.push(["g","开头钩子类型："+ht+"（"+hook.length+" 字）"+(hook.length>40?"，略长，尽量 2 行内说完":"")]);
   }else{li.push(["r","没填开头钩子：正文第一句要让人愿意继续往下看"]);}
   // 正文
@@ -210,23 +209,24 @@ function analyze(){
     if(emo>=4&&emo<=30){s+=15;tags.push("emoji "+emo+" 个");}else if(emo<4){li.push(["w","emoji 偏少（"+emo+" 个）：小标题/重点加 emoji 提升阅读节奏"]);}
     var hashtags=(body.match(/#[^\s#]+/g)||[]).length;
     if(hashtags>=3){s+=10;tags.push("话题标签 "+hashtags+" 个");}else{li.push(["w","话题标签不足 3 个：结尾补 3–5 个精准话题"]);}
-    score+=s;
+    bS=s;
     li.push([s>=65?"g":"w","正文得分 "+s+"/100："+(s>=65?"结构完整，可发":"按上面建议补一补")]);
   }else{li.push(["r","正文还没填"]);}
   // CTA
   if(cta){
-    score+=10;tags.push("有互动引导");
+    tags.push("有互动引导");
     var good=/(评论|留言|告诉我|你|点赞|收藏|关注|@)/.test(cta);
+    cS=good?100:60;
     li.push([good?"g":"w","互动引导："+(good?"有提问/指令，能带动评论":"可以再具体一点：比如“评论区告诉我你的___，我帮你___”")]);
   }else{li.push(["r","没有互动引导：结尾加一句提问或“收藏备用”"]);}
   // 综合
-  score=Math.max(0,Math.min(100,Math.round(score)));
+  var score=Math.round(tS*0.35+hS*0.15+bS*0.35+cS*0.15);score=Math.max(0,Math.min(100,score));
   document.getElementById("scoreV").textContent=score;
   document.getElementById("scoreL").textContent=score>=80?"可以直接发":(score>=60?"改一改能发":"先大改再发");
   var box=document.getElementById("checks");box.innerHTML="";
   li.forEach(function(x){
     var d=document.createElement("div");d.className="li";
-    d.innerHTML='<span class="dot '+(x[0]==="g"?"g":x[0]==="w"?"w":"r")+'>'+(x[0]==="g"?"✓":x[0]==="w"?"!":"✕")+'</span><span>'+esc(x[1])+'</span>';
+    d.innerHTML='<span class="dot '+(x[0]==="g"?"g":x[0]==="w"?"w":"r")+'">'+(x[0]==="g"?"✓":x[0]==="w"?"!":"✕")+'</span><span>'+esc(x[1])+'</span>';
     box.appendChild(d);
   });
   var tb=document.getElementById("tags");tb.innerHTML="";
