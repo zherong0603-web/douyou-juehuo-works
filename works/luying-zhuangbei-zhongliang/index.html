@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>露营装备清单与重量计算器 · 用豆包工作搭的露营新手工具</title>
+<style>
+:root{--forest:#2f5d3a;--forest2:#4a7c52;--deep:#1d3b26;--khaki:#c9b48b;--khaki2:#8a7a55;--ink:#2b332b;--sub:#7c8477;--line:#e6e1d3;--bg:#f2efe6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.page{max-width:1180px;margin:0 auto;padding:22px 18px 10px}
+.hero{background:linear-gradient(135deg,#18331f 0%,#2f5d3a 55%,#4a7c52 100%);color:#fff;border-radius:22px;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:0 14px 30px rgba(29,59,38,.25)}
+.heroL{display:flex;align-items:center;gap:18px;min-width:260px;flex:1}
+.heroIcon{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);display:grid;place-items:center;font-size:32px;flex:none}
+.hero h1{font-size:26px;margin:0;letter-spacing:.4px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.badge{display:inline-block;background:rgba(255,255,255,.16);padding:3px 11px;border-radius:999px;font-size:12px;font-weight:500}
+.tagline{margin:6px 0 0;font-size:13.5px;color:rgba(255,255,255,.82)}
+.heroBtns{display:flex;gap:10px;flex-wrap:wrap}
+#btnDemo{background:#f3ead2;color:#3d3117;font-weight:800;padding:12px 22px;border-radius:12px;border:none;cursor:pointer;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.18);font-family:inherit}
+#btnDemo:hover{background:#faf3e0}
+.btnGhost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.38);padding:12px 18px;border-radius:12px;cursor:pointer;font-size:14px;font-family:inherit}
+.btnGhost:hover{background:rgba(255,255,255,.2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.kpi{background:#fffdf8;border-radius:16px;padding:15px 18px;box-shadow:0 6px 16px rgba(29,59,38,.07);border-top:3px solid #d9e3d2}
+.kpi .lb{font-size:12.5px;color:var(--sub);font-weight:600;letter-spacing:.3px}
+.kpi .val{font-size:28px;font-weight:800;color:var(--deep);margin-top:4px;line-height:1.2}
+.kpi .val .unit{font-size:13px;font-weight:600;color:var(--sub);margin-left:4px}
+.grid{display:grid;grid-template-columns:1.12fr .88fr;gap:16px;margin-top:16px;align-items:start}
+.card{background:#fffdf8;border-radius:18px;padding:20px 22px;box-shadow:0 6px 18px rgba(29,59,38,.07);border:1px solid #eee9db}
+.cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cardHead h2{font-size:17px;margin:0;color:var(--deep);letter-spacing:.3px}
+.tag{font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:999px;background:#e4eedd;color:var(--forest);letter-spacing:.3px}
+.tag.k{background:#efe6cf;color:var(--khaki2)}
+.grp{margin-top:14px}
+.grpHead{display:flex;align-items:center;gap:8px;padding-bottom:4px;border-bottom:1.5px solid #e9e4d6}
+.grpName{font-weight:800;font-size:14.5px;color:var(--deep)}
+.grpCnt{margin-left:auto;font-size:12px;font-weight:700;color:#8a8f7f;background:#f1eee4;padding:2px 9px;border-radius:999px}
+.eq{display:grid;grid-template-columns:20px 1fr 58px 56px 40px;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;cursor:pointer;margin-top:4px;border:1px solid transparent}
+.eq:hover{background:#f6f8f2;border-color:#dde6d6}
+.eq.on{background:#f1f7ec;border-color:#cfe0c4}
+.cb{width:19px;height:19px;border-radius:6px;border:1.5px solid #a9bfa1;background:#fff;display:grid;place-items:center;color:transparent;font-size:12px;font-weight:800}
+.eq.on .cb{background:var(--forest);border-color:var(--forest);color:#fff}
+.eqName{font-size:13.6px;color:#37422f}
+.eq.on .eqName{font-weight:700;color:var(--deep)}
+.mustTag{font-style:normal;font-size:10.5px;font-weight:800;color:#9a5a1c;background:#fbe9d2;border-radius:6px;padding:1px 6px;margin-left:5px}
+.eqKg{font-size:12.5px;color:#5f6b58;text-align:right;font-weight:700}
+.eqPx{font-size:12.5px;color:#8a7a55;text-align:right}
+.rentTag{font-style:normal;font-size:10.5px;color:#3c6b8a;background:#e2eef6;border-radius:6px;padding:1px 4px;text-align:center;font-weight:700}
+.rentTag.none{background:transparent}
+/* right col */
+.frmRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.frmF label{display:block;font-size:12px;color:var(--sub);font-weight:700;margin-bottom:4px}
+.frmF input,.frmF select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#f8f7f1;font-family:inherit;color:var(--ink);font-weight:700}
+.frmF input:focus,.frmF select:focus{outline:none;border-color:var(--forest2);background:#fff}
+.perBox{margin-top:14px;background:#f3f7ef;border:1px solid #dde8d4;border-radius:16px;padding:14px 16px}
+.perTop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.perBig{font-size:38px;font-weight:800;color:var(--deep);line-height:1.1}
+.perBig small{font-size:14px;font-weight:600;color:var(--sub);margin-left:3px}
+.verdict{display:inline-block;padding:4px 13px;border-radius:999px;font-weight:800;font-size:13px;margin-left:auto}
+.vA{background:#d9efdc;color:#1f6b38}
+.vB{background:#e0eef5;color:#22607f}
+.vC{background:#fcefd2;color:#96660f}
+.vD{background:#fbe0d8;color:#a93f25}
+.perBar{height:10px;background:#e2e9dc;border-radius:999px;overflow:hidden;margin-top:10px}
+.perBar i{display:block;height:100%;background:linear-gradient(90deg,#7fae7f,#2f5d3a);border-radius:999px}
+.perMeta{display:flex;justify-content:space-between;font-size:12px;color:#6b7663;margin-top:5px;font-weight:600}
+.missBox{margin-top:12px;border-radius:12px;padding:10px 13px;font-size:13.5px;line-height:1.7;font-weight:600}
+.missBox.ok{background:#ecf6e8;color:#2c6a3d;border-left:4px solid #4a8f57}
+.missBox.bad{background:#fdf0e6;color:#94511a;border-left:4px solid #d98a3a}
+.budBox{margin-top:12px;background:#faf6ea;border:1px solid #ece2c8;border-radius:14px;padding:12px 14px}
+.budRow{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:13.5px;color:#5c5540;border-top:1px dashed #e6dcc2}
+.budRow:first-child{border-top:none}
+.budRow b{font-size:17px;color:#5e4b1f;font-weight:800}
+.budRow.save b{color:#2f6d3f}
+.budNote{font-size:12px;color:#9a8f72;margin-top:4px;line-height:1.6}
+/* dist */
+.distCard{margin-top:16px}
+.distRow{display:grid;grid-template-columns:118px 1fr 120px;gap:10px;align-items:center;margin-top:8px}
+.distName{font-size:13.5px;font-weight:700;color:var(--deep)}
+.distBar{height:16px;background:#eef0e6;border-radius:999px;overflow:hidden}
+.distBar i{display:block;height:100%;background:linear-gradient(90deg,#8fb27a,#2f5d3a);border-radius:999px}
+.distVal{font-size:12.5px;color:#5f6b58;text-align:right;font-weight:700}
+.distVal em{font-style:normal;color:#93a08c;font-weight:600}
+.tipsCard{margin-top:16px}
+.tipGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+.tip{background:#f6f3e8;border-radius:14px;padding:12px 14px;border:1px solid #eae3cf}
+.tip h3{margin:0 0 4px;font-size:13.5px;color:var(--deep)}
+.tip p{margin:0;font-size:12.5px;color:#737d6c;line-height:1.65}
+.foot{text-align:center;color:#7c8477;font-size:13px;padding:22px 0 10px;line-height:1.9}
+.foot b{color:var(--forest)}
+@media(max-width:920px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+  .tipGrid{grid-template-columns:1fr}
+  .eq{grid-template-columns:20px 1fr 52px 50px 36px;gap:6px}
+  .distRow{grid-template-columns:90px 1fr 100px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="heroL">
+      <div class="heroIcon">🏕️</div>
+      <div>
+        <h1>露营装备清单与重量计算器 <span class="badge">本页由 豆包工作 制作</span></h1>
+        <p class="tagline">带什么、有多重、谁背，算清楚再装车 · 本页由 豆包工作 制作，点开就能用</p>
+      </div>
+    </div>
+    <div class="heroBtns">
+      <button id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btnGhost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="lb">携带装备</div><div class="val" id="kItems">0<span class="unit">件</span></div></div>
+    <div class="kpi"><div class="lb">装备总重量</div><div class="val" id="kWeight">0<span class="unit">kg</span></div></div>
+    <div class="kpi"><div class="lb">人均重量</div><div class="val" id="kPer">0<span class="unit">kg / 人</span></div></div>
+    <div class="kpi"><div class="lb">买新预算估算</div><div class="val" id="kBudget">¥0</div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="cardHead"><h2>装备库勾选 · 点一下加入清单</h2><span class="tag">手上已有的不用勾</span></div>
+      <div id="libWrap"></div>
+    </section>
+
+    <div>
+      <section class="card">
+        <div class="cardHead"><h2>重量与预算速算</h2><span class="tag k">实时更新</span></div>
+        <div class="frmRow">
+          <div class="frmF"><label>出行人数</label><input id="fPeople" type="number" min="1" max="12" inputmode="numeric" oninput="setPeople(this.value)"></div>
+          <div class="frmF"><label>出行方式</label>
+            <select id="fMode" onchange="setMode(this.value)">
+              <option value="car">🚗 车营（后备箱装得下）</option>
+              <option value="hike">🥾 徒步过夜（自己背）</option>
+              <option value="park">🧺 公园野餐（当天来回）</option>
+            </select>
+          </div>
+        </div>
+        <div class="perBox">
+          <div class="perTop">
+            <div class="perBig" id="perBig">0<small>kg / 人</small></div>
+            <span class="verdict vB" id="perVerdict">—</span>
+          </div>
+          <div class="perBar"><i id="perFill" style="width:0%"></i></div>
+          <div class="perMeta"><span id="perLeft">人均建议上限 —</span><span id="perRight">已装 0 kg</span></div>
+        </div>
+        <div id="missBox"></div>
+        <div class="budBox">
+          <div class="budRow"><span>全部买新（参考价）</span><b id="bBuy">¥0</b></div>
+          <div class="budRow save"><span>大件租用方案（帐篷/天幕/睡袋/防潮垫）</span><b id="bRent">¥0</b></div>
+          <div class="budRow"><span>租用比全买省下</span><b id="bSave">¥0</b></div>
+          <div class="budRow"><span>按人数平摊（买新 / 租用）</span><b id="bAvg" style="font-size:14px">¥0 / ¥0</b></div>
+          <div class="budNote">参考价为入门款常见价位，仅用于估算预算；大件租用价按营地租赁常见日租价估算。</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card distCard">
+    <div class="cardHead"><h2>各分组重量分布</h2><span class="tag">哪一类最压秤</span></div>
+    <div id="distWrap"></div>
+  </section>
+
+  <section class="card tipsCard">
+    <div class="cardHead"><h2>新手露营 3 个省力小经验</h2><span class="tag k">少背一点，多玩一点</span></div>
+    <div class="tipGrid">
+      <div class="tip"><h3>🚗 车营先算「装车体积」</h3><p>折叠桌、推车、保温箱最占地方，重量反而不是问题；先想好后备箱怎么摆，再决定带不带。</p></div>
+      <div class="tip"><h3>🥾 徒步先减「三件套」</h3><p>帐篷、睡袋、防潮垫占背包一半重量。徒步过夜人均超过 10 kg 就要重新取舍，能租就不买。</p></div>
+      <div class="tip"><h3>🧺 公园野餐别带炉子</h3><p>当天来回带天幕、野餐垫、折叠椅和保温箱就够了，炊具和照明可以全部留在家里。</p></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div><b>露营装备清单与重量计算器</b> · 勾选与数字只保存在你本机浏览器（localStorage），不会上传</div>
+    <div>本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+  </footer>
+</div>
+
+<script>
+var GROUPS = [
+  {g:'住宿', ico:'⛺', items:[
+    {k:'a1', n:'帐篷（双人速开）', kg:3.2, buy:499, rent:90, must:true},
+    {k:'a2', n:'天幕（遮阳挡雨）', kg:2.5, buy:259, rent:50},
+    {k:'a3', n:'地钉 + 风绳套装', kg:0.4, buy:39, rent:0},
+    {k:'a4', n:'野餐垫 / 防潮地布', kg:0.6, buy:49, rent:0}
+  ]},
+  {g:'睡眠', ico:'🛌', items:[
+    {k:'s1', n:'睡袋（棉 5℃）', kg:1.8, buy:229, rent:45, must:true},
+    {k:'s2', n:'防潮垫（自动充气）', kg:1.1, buy:129, rent:30, must:true},
+    {k:'s3', n:'充气枕头', kg:0.25, buy:39, rent:0},
+    {k:'s4', n:'帐篷灯串 / 小夜灯', kg:0.15, buy:29, rent:0}
+  ]},
+  {g:'炊具', ico:'🍳', items:[
+    {k:'c1', n:'卡式炉 + 气罐', kg:1.6, buy:119, rent:0},
+    {k:'c2', n:'折叠锅具套装', kg:0.9, buy:99, rent:0},
+    {k:'c3', n:'餐具套装（碗筷杯）', kg:0.5, buy:45, rent:0},
+    {k:'c4', n:'水壶（1.5L）', kg:0.3, buy:59, rent:0},
+    {k:'c5', n:'饮用水（2 瓶）', kg:2.0, buy:6, rent:0, must:true},
+    {k:'c6', n:'垃圾袋', kg:0.05, buy:5, rent:0, must:true}
+  ]},
+  {g:'营地家具', ico:'🪑', items:[
+    {k:'f1', n:'折叠桌', kg:4.5, buy:199, rent:0},
+    {k:'f2', n:'克米特椅 / 月亮椅', kg:3.8, buy:159, rent:0},
+    {k:'f3', n:'折叠推车', kg:9.5, buy:299, rent:0},
+    {k:'f4', n:'保温箱 / 冰包', kg:2.2, buy:139, rent:0}
+  ]},
+  {g:'照明电源', ico:'🔦', items:[
+    {k:'l1', n:'头灯', kg:0.1, buy:49, rent:0, must:true},
+    {k:'l2', n:'露营主灯（充电式）', kg:0.5, buy:89, rent:0, must:true},
+    {k:'l3', n:'充电宝 20000mAh', kg:0.4, buy:99, rent:0}
+  ]},
+  {g:'衣物', ico:'🧥', items:[
+    {k:'w1', n:'冲锋衣 / 保暖外套', kg:0.8, buy:359, rent:0},
+    {k:'w2', n:'换洗衣物', kg:0.9, buy:0, rent:0},
+    {k:'w3', n:'拖鞋 + 运动鞋', kg:0.7, buy:0, rent:0}
+  ]},
+  {g:'洗护急救', ico:'🩹', items:[
+    {k:'h1', n:'急救包', kg:0.3, buy:59, rent:0, must:true},
+    {k:'h2', n:'洗漱包（便携）', kg:0.5, buy:39, rent:0},
+    {k:'h3', n:'驱蚊液 + 防晒霜', kg:0.25, buy:49, rent:0}
+  ]},
+  {g:'其他', ico:'🎒', items:[
+    {k:'m1', n:'折叠伞 / 雨衣', kg:0.4, buy:39, rent:0},
+    {k:'m2', n:'湿巾 + 纸巾', kg:0.3, buy:15, rent:0}
+  ]}
+];
+var ALL = [];
+GROUPS.forEach(function(g){ g.items.forEach(function(it){ it.group = g.g; ALL.push(it); }); });
+var EQ = {};
+ALL.forEach(function(it){ EQ[it.k] = it; });
+var MUSTS = ALL.filter(function(it){ return it.must; });
+
+var MODES = {
+  car:{name:'车营', limit:25, note:'后备箱出行，人均 25 kg 以内都算从容'},
+  hike:{name:'徒步过夜', limit:10, note:'自己背包，人均建议不超过 10 kg'},
+  park:{name:'公园野餐', limit:6, note:'当天来回，人均 6 kg 以内就够用'}
+};
+var KEY = 'w084_luying_v1';
+
+function defaultState(){ return {checks:{}, people:2, mode:'car'}; }
+function demoState(){
+  var on = ['a1','a2','a3','a4','s1','s2','s3','c1','c2','c3','c4','c5','c6','f1','f2','f4','l1','l2','l3','w1','w2','h1','h3','m1','m2'];
+  var c = {};
+  on.forEach(function(k){ c[k] = true; });
+  return {checks:c, people:2, mode:'car'};
+}
+var state = load();
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return defaultState();
+    var s = JSON.parse(raw);
+    if(!s || !s.checks) return defaultState();
+    if(!s.people) s.people = 2;
+    if(!s.mode) s.mode = 'car';
+    return s;
+  }catch(e){ return defaultState(); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+function calc(){
+  var items = 0, kg = 0, buy = 0, rentDelta = 0;
+  ALL.forEach(function(it){
+    if(!state.checks[it.k]) return;
+    items++;
+    kg += it.kg;
+    buy += it.buy;
+    if(it.rent > 0) rentDelta += (it.rent - it.buy);
+  });
+  var people = Math.max(1, Number(state.people) || 1);
+  var per = kg / people;
+  var mode = MODES[state.mode] || MODES.car;
+  var ratio = per / mode.limit;
+  var verdict, vCls;
+  if(ratio <= 0.6){ verdict = '轻装上阵'; vCls = 'vA'; }
+  else if(ratio <= 1.0){ verdict = '刚刚好'; vCls = 'vB'; }
+  else if(ratio <= 1.3){ verdict = '偏重'; vCls = 'vC'; }
+  else { verdict = '超重了'; vCls = 'vD'; }
+  var missing = MUSTS.filter(function(it){ return !state.checks[it.k]; });
+  return {items:items, kg:kg, buy:buy, rentTotal:buy + rentDelta, save:buy - (buy + rentDelta), people:people, per:per, mode:mode, ratio:ratio, verdict:verdict, vCls:vCls, missing:missing, rentDelta:rentDelta};
+}
+function r1(n){ return Math.round(n * 10) / 10; }
+function r2(n){ return Math.round(n * 100) / 100; }
+
+function render(){
+  syncForm();
+  renderLib();
+  renderSummary();
+  renderDist();
+}
+function syncForm(){
+  var a = document.getElementById('fPeople'); if(a) a.value = state.people;
+  var b = document.getElementById('fMode'); if(b) b.value = state.mode;
+}
+function renderLib(){
+  var html = '';
+  GROUPS.forEach(function(g){
+    var cnt = 0, gkg = 0, gbuy = 0;
+    g.items.forEach(function(it){ if(state.checks[it.k]){ cnt++; gkg += it.kg; gbuy += it.buy; } });
+    html += '<div class="grp">';
+    html += '<div class="grpHead"><span class="grpName">' + g.ico + ' ' + g.g + '</span><span class="grpCnt">' + (cnt ? cnt + ' 件 · ' + r1(gkg) + ' kg' : '尚未勾选') + '</span></div>';
+    g.items.forEach(function(it){
+      var on = !!state.checks[it.k];
+      html += '<div class="eq' + (on ? ' on' : '') + '" onclick="toggleEq(\'' + it.k + '\')">';
+      html += '<span class="cb">✓</span>';
+      html += '<span class="eqName">' + it.n + (it.must ? '<em class="mustTag">必备</em>' : '') + '</span>';
+      html += '<span class="eqKg">' + it.kg + ' kg</span>';
+      html += '<span class="eqPx">' + (it.buy > 0 ? '¥' + it.buy : '—') + '</span>';
+      html += '<em class="rentTag' + (it.rent > 0 ? '' : ' none') + '">' + (it.rent > 0 ? '可租' : '') + '</em>';
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('libWrap').innerHTML = html;
+}
+function renderSummary(){
+  var r = calc();
+  document.getElementById('kItems').innerHTML = r.items + '<span class="unit">件</span>';
+  document.getElementById('kWeight').innerHTML = r2(r.kg) + '<span class="unit">kg</span>';
+  document.getElementById('kPer').innerHTML = r1(r.per) + '<span class="unit">kg / 人</span>';
+  document.getElementById('kBudget').innerHTML = '¥' + r.buy;
+
+  document.getElementById('perBig').innerHTML = r1(r.per) + '<small>kg / 人</small>';
+  var vd = document.getElementById('perVerdict');
+  vd.className = 'verdict ' + r.vCls;
+  vd.textContent = r.verdict;
+  var pct = Math.max(0, Math.min(100, Math.round(r.ratio * 100)));
+  document.getElementById('perFill').style.width = pct + '%';
+  document.getElementById('perLeft').textContent = r.mode.name + ' · 人均建议上限 ' + r.mode.limit + ' kg（已占 ' + Math.round(r.ratio * 100) + '%）';
+  document.getElementById('perRight').textContent = '已装 ' + r2(r.kg) + ' kg ÷ ' + r.people + ' 人';
+
+  var mb = document.getElementById('missBox');
+  if(r.missing.length === 0){
+    mb.innerHTML = '<div class="missBox ok">✅ 8 项必备装备齐全：帐篷、睡袋、防潮垫、饮用水、垃圾袋、头灯、露营主灯、急救包。可以放心装车了。</div>';
+  } else {
+    var names = r.missing.map(function(it){ return it.n; }).join('、');
+    mb.innerHTML = '<div class="missBox bad">⚠️ 缺项提醒：还差 ' + r.missing.length + ' 项必备装备 —— ' + names + '。漏带这些，到了营地最难受。</div>';
+  }
+
+  document.getElementById('bBuy').textContent = '¥' + r.buy;
+  document.getElementById('bRent').textContent = '¥' + r.rentTotal + (r.rentDelta < 0 ? '（省 ' + (-r.rentDelta) + '）' : '');
+  document.getElementById('bSave').textContent = '¥' + Math.max(0, r.save);
+  document.getElementById('bAvg').textContent = '¥' + Math.round(r.buy / r.people) + ' / ¥' + Math.round(r.rentTotal / r.people);
+}
+function renderDist(){
+  var totals = {};
+  var totalKg = 0;
+  GROUPS.forEach(function(g){
+    var kg = 0, cnt = 0;
+    g.items.forEach(function(it){ if(state.checks[it.k]){ kg += it.kg; cnt++; } });
+    totals[g.g] = {kg:kg, cnt:cnt, ico:g.ico};
+    totalKg += kg;
+  });
+  var maxKg = 0;
+  GROUPS.forEach(function(g){ if(totals[g.g].kg > maxKg) maxKg = totals[g.g].kg; });
+  var html = '';
+  GROUPS.forEach(function(g){
+    var t = totals[g.g];
+    var w = maxKg > 0 ? Math.round(t.kg / maxKg * 100) : 0;
+    var share = totalKg > 0 ? Math.round(t.kg / totalKg * 100) : 0;
+    html += '<div class="distRow"><span class="distName">' + g.ico + ' ' + g.g + '</span><div class="distBar"><i style="width:' + w + '%"></i></div><span class="distVal">' + r1(t.kg) + ' kg · ' + share + '% <em>（' + t.cnt + ' 件）</em></span></div>';
+  });
+  if(totalKg === 0) html += '<div style="font-size:13px;color:#8a937f;margin-top:8px">还没有勾选装备，勾选后这里会显示每个分组各占多少重量。</div>';
+  document.getElementById('distWrap').innerHTML = html;
+}
+
+function toggleEq(k){ state.checks[k] = !state.checks[k]; save(); render(); }
+function setPeople(v){
+  var n = Number(v);
+  if(v === '' || isNaN(n) || n < 1) n = 1;
+  if(n > 12) n = 12;
+  state.people = Math.floor(n);
+  save();
+  renderSummary();
+}
+function setMode(v){ state.mode = v; save(); renderSummary(); }
+function fillDemo(){
+  state = demoState();
+  save();
+  render();
+}
+function resetAll(){
+  state = defaultState();
+  save();
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
