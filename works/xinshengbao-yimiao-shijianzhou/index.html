@@ -439,7 +439,7 @@ function summarize(){
     else state = 'future';
     return {
       month: m, due: due, items: items, done: allDone, state: state, current: current,
-      isNext: !!(nextItem && nextItem.month === m),
+      isNext: !!(birthValid && nextItem && nextItem.month === m),
       doneN: items.filter(function(x){ return x.done; }).length, total: items.length
     };
   });
@@ -754,6 +754,7 @@ function onCheckSite(id, v){
   if(el && el.value !== cut) el.value = cut;
   var st = document.getElementById('st_' + id);
   if(st) st.textContent = '已打卡 · ' + c.date + (c.site ? ' · ' + c.site : '');
+  renderExport();
   if(raw.length > 20) toast('接种点最多 20 个字');
 }
 
