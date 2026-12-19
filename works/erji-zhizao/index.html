@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>播客制作流程台 · 单期进度 + 录制提纲 + shownotes + 多平台清单 · 豆有绝活</title>
+<style>
+:root{--bg:#0c1626;--bg2:#101f35;--card:#13233b;--card2:#172b48;--line:#24395a;--cu:#c98b4b;--cu2:#e6ab6a;--cu3:#3a2a1c;--ink:#eaf1fb;--sub:#8ea3c2;--ok:#3bb98a;--ok2:#123a30;--warn:#e2b24a;--warn2:#3a2f17;--red:#e2685c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1b3357 0%,transparent 60%),var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1260px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--cu);padding-bottom:12px}
+.kick{color:var(--cu2);font-weight:800;letter-spacing:3px;font-size:12px}
+h1{margin:4px 0;font-size:30px;font-weight:800;color:var(--cu2)}
+h1 span{color:var(--ink)}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+button{font:inherit;cursor:pointer;border-radius:9px;padding:6px 12px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
+button.p{background:var(--cu);border-color:var(--cu);color:#1b130a;font-weight:800}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:980px){.cols{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--card),#111f34);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.card h2{margin:0 0 10px;font-size:15px;color:var(--cu2);display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--cu)}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+.ep{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+.fld{flex:1;min-width:130px}
+.fld label{display:block;font-size:11.5px;color:var(--sub);margin-bottom:3px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:inherit;font-size:13.5px;outline:none;background:#0d1a2e;color:var(--ink)}
+.fld input:focus,.fld textarea:focus{border-color:var(--cu)}
+textarea{min-height:120px;line-height:1.7;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0 8px}
+@media(max-width:760px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{border:1px solid var(--line);border-radius:11px;padding:8px 6px;text-align:center;cursor:pointer;background:#0e1c31;position:relative;user-select:none}
+.step .ic{font-size:20px}
+.step .nm{font-size:12.5px;font-weight:700;margin-top:2px}
+.step .sn{font-size:10.5px;color:var(--sub)}
+.step.done{background:linear-gradient(160deg,#2a2213,#1a2338);border-color:var(--cu);box-shadow:0 0 0 1px rgba(201,139,75,.35) inset}
+.step.done .sn{color:var(--cu2)}
+.step.cur{border-color:var(--cu2);border-style:dashed}
+.bar{height:9px;border-radius:9px;background:#0d1a2e;border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cu),var(--cu2));border-radius:9px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+@media(max-width:700px){.kv{grid-template-columns:1fr}}
+.kv .bx{background:#0e1c31;border:1px solid var(--line);border-radius:10px;padding:6px 9px}
+.kv .bx b{display:block;font-size:11px;color:var(--sub);font-weight:500}
+.kv .bx span{font-size:13px;word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+th{color:var(--cu2);font-weight:700;font-size:11.5px}
+td.tm{font-family:ui-monospace,Menlo,monospace;color:var(--cu2);white-space:nowrap;width:92px}
+td.seg{width:92px;font-weight:700}
+.pf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:700px){.pf{grid-template-columns:1fr}}
+.plat{border:1px solid var(--line);border-radius:11px;padding:8px 10px;background:#0e1c31}
+.plat h4{margin:0 0 4px;font-size:13px;display:flex;justify-content:space-between;align-items:center;color:var(--cu2)}
+.plat h4 span{font-size:11px;color:var(--sub);font-weight:400}
+.plat label{display:flex;gap:6px;align-items:flex-start;font-size:12.3px;padding:2px 0;cursor:pointer;color:#cfdcf0}
+.plat label input{margin-top:3px;accent-color:var(--cu)}
+.plat label.done span{color:var(--sub);text-decoration:line-through}
+.plat .mini{font-size:11px;color:var(--sub);margin-top:3px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button.on{background:var(--cu);color:#1b130a;border-color:var(--cu);font-weight:800}
+.hint{font-size:12px;color:var(--sub);line-height:1.7}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--cu);color:#1b130a;font-weight:700;padding:8px 16px;border-radius:9px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+footer{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kick">PODCAST PRODUCTION DESK · 豆有绝活</div>
+      <h1>播客<span>制作流程台</span></h1>
+      <p>选题、提纲、录制、剪辑、shownotes、发布，每期就跟一条流水线走。</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="p" id="btnDemo">填充示例数据</button>
+      <button id="btnReset">开始新一期</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>① 单期进度看板 <small id="epHint"></small></h2>
+    <div class="ep">
+      <div class="fld" style="flex:.4"><label>期数</label><input id="epNo" placeholder="EP.12"></div>
+      <div class="fld" style="flex:1.4"><label>本期标题</label><input id="epTitle" placeholder="如：做了 3 年播客，我才明白的 7 件事"></div>
+      <div class="fld"><label>嘉宾</label><input id="epGuest" placeholder="如：老陈｜独立播客主播"></div>
+      <div class="fld" style="flex:.6"><label>总时长（分钟）</label><input type="number" id="epMin" value="45"></div>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="bar"><i id="stepBar" style="width:0%"></i></div>
+    <div class="kv">
+      <div class="bx"><b>当前阶段</b><span id="curStage">—</span></div>
+      <div class="bx"><b>下一件事</b><span id="nextAct">—</span></div>
+      <div class="bx"><b>预计上线</b><span id="etaTxt">—</span></div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h2>② 录制提纲模板 <small>按总时长自动分配每段</small></h2>
+        <div class="ep">
+          <div class="fld"><label>本期主题</label><input id="topic" placeholder="如：播客做了 3 年，最大的 7 个坑"></div>
+          <div class="fld" style="flex:.7"><label>速问速答题数</label><input type="number" id="quickN" value="5" min="1" max="10"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="p" id="btnRun">生成录制提纲</button><button id="btnCopyRun">复制提纲</button></div>
+        <div id="runWrap" style="margin-top:9px"></div>
+      </div>
+      <div class="card">
+        <h2>③ Shownotes 结构 <small>按提纲时间戳自动生成</small></h2>
+        <div class="fld"><label>本期一句话简介</label><input id="snIntro" placeholder="这期我们聊了……"></div>
+        <div class="fld" style="margin-top:6px"><label>嘉宾信息</label><input id="snGuest" placeholder="姓名｜身份｜一句话经历"></div>
+        <div class="fld" style="margin-top:6px"><label>提及资源 / 链接（一行一条）</label><textarea id="snLinks" style="min-height:56px" placeholder="书：《xxx》&#10;工具：xxx.com&#10;往期：EP.07 xxx"></textarea></div>
+        <div class="fld" style="margin-top:6px"><label>主播联系方式 / 听友群</label><input id="snOutro" placeholder="微信 xxx ｜ 听友群备注「播客」"></div>
+        <div class="btns"><button class="p" id="btnNotes">生成 shownotes</button><button id="btnCopyNotes">复制 shownotes</button></div>
+        <div class="fld" style="margin-top:8px"><label>Shownotes 预览（可编辑）</label><textarea id="notesOut" style="min-height:200px" placeholder="点上面「生成 shownotes」"></textarea></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>④ 多平台发布清单 <small id="pubCnt"></small></h2>
+        <div class="tabs" id="platTabs"></div>
+        <div class="pf" id="plats"></div>
+        <div class="bar" style="margin-top:10px"><i id="pubBar" style="width:0%"></i></div>
+        <div class="hint" id="pubHint" style="margin-top:4px"></div>
+      </div>
+      <div class="card">
+        <h2>剪辑交接备注 <small>自动汇总给剪辑伙伴</small></h2>
+        <div class="fld"><label>口癖词（要剪掉的）</label><input id="cutWords" placeholder="如：然后、就是、对吧"></div>
+        <div class="fld" style="margin-top:6px"><label>保留高光（必留片段）</label><input id="keepWords" placeholder="如：嘉宾说「播客是慢生意」那段"></div>
+        <div class="btns"><button class="p" id="btnClip">生成剪辑备注</button><button id="btnCopyClip">复制</button></div>
+        <div class="fld" style="margin-top:8px"><label>剪辑交接单（可编辑）</label><textarea id="clipOut" style="min-height:120px" placeholder="点上面按钮生成"></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本页由 豆包工作 制作 · 豆有绝活投稿作品</span>
+    <span>所有数据只存在本机浏览器 localStorage；排期与时长分配为通用建议</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY="podcast_flow_v1";
+var STAGES=[
+ {k:"topic",ic:"💡",nm:"选题",sn:"确定角度与标题",next:"把标题改成「具体数字 + 反常识/结果」的结构"},
+ {k:"outline",ic:"📝",nm:"提纲",sn:"分段与问题",next:"用「录制提纲模板」生成分段，再填每段 2–3 个问题"},
+ {k:"record",ic:"🎙️",nm:"录制",sn:"录音 + 备份",next:"录制前检查双轨备份与麦克风增益，录 10 秒试听"},
+ {k:"edit",ic:"✂️",nm:"剪辑",sn:"粗剪 + 降噪",next:"按剪辑交接备注粗剪，去掉口癖，加片头与章节音乐"},
+ {k:"shownotes",ic:"📄",nm:"Shownotes",sn:"简介 + 时间戳",next:"用「Shownotes 结构」一键生成，再核对时间戳"},
+ {k:"publish",ic:"🚀",nm:"发布",sn:"多平台 + 切片",next:"按多平台发布清单逐项勾选，生成 3 条短视频切片"}
+];
+var PLATFORMS=[
+ {id:"xyz",n:"小宇宙",auto:true,tasks:["上传音频（MP3 128kbps 以上）","填标题与 3 个标签","粘贴 shownotes 与时间戳","设封面（3000×3000）","加入「最新单集」专栏","发布后转发到听友群"]},
+ {id:"apple",n:"Apple Podcasts",auto:true,tasks:["确认 RSS 自动同步到该期","检查单集标题与简介","确认分类与语言","查看是否出现在「最新」"]},
+ {id:"spotify",n:"Spotify",auto:true,tasks:["确认 RSS 同步","检查封面与外链","确认分集类型 full/episode"]},
+ {id:"ximalaya",n:"喜马拉雅",auto:false,tasks:["手动上传音频","填写标题与简介","设置时间戳（如有）","选分类与标签","发布后检查审核状态"]},
+ {id:"netease",n:"网易云音乐·播客",auto:false,tasks:["手动上传音频","填写节目介绍","选择标签","提交审核"]},
+ {id:"wechat",n:"公众号图文",auto:false,tasks:["写 300 字摘要 + 音频插入","加入 shownotes 时间戳","文中引导「订阅收听」","底部放听友群入口"]},
+ {id:"xhs",n:"小红书切片",auto:false,tasks:["剪 1 条 60 秒高光","加字幕与封面大字","正文写「完整版在某播客」","带 3 个话题标签"]},
+ {id:"video",n:"视频号 / 抖音切片",auto:false,tasks:["竖版切片导出","添加字幕","标题挂悬念","评论区置顶完整版指引"]}
+];
+var S={meta:{epNo:"",epTitle:"",epGuest:"",epMin:45,topic:"",quickN:5,snIntro:"",snGuest:"",snLinks:"",snOutro:"",cutWords:"",keepWords:""},
+  done:{},pub:{},run:null,notes:"",clip:"",platFilter:"all"};
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r){S=Object.assign(S,r);S.meta=Object.assign({epNo:"",epTitle:"",epGuest:"",epMin:45,topic:"",quickN:5,snIntro:"",snGuest:"",snLinks:"",snOutro:"",cutWords:"",keepWords:""},r.meta||{});S.done=r.done||{};S.pub=r.pub||{};}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("show");},1500);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function pad(x){return x<10?"0"+x:""+x;}
+function mmss(sec){sec=Math.round(sec);return pad(Math.floor(sec/60))+":"+pad(sec%60);}
+function readMeta(){
+ S.meta.epNo=document.getElementById("epNo").value.trim();
+ S.meta.epTitle=document.getElementById("epTitle").value.trim();
+ S.meta.epGuest=document.getElementById("epGuest").value.trim();
+ S.meta.epMin=+document.getElementById("epMin").value||45;
+ S.meta.topic=document.getElementById("topic").value.trim();
+ S.meta.quickN=+document.getElementById("quickN").value||5;
+ S.meta.snIntro=document.getElementById("snIntro").value.trim();
+ S.meta.snGuest=document.getElementById("snGuest").value.trim();
+ S.meta.snLinks=document.getElementById("snLinks").value;
+ S.meta.snOutro=document.getElementById("snOutro").value.trim();
+ S.meta.cutWords=document.getElementById("cutWords").value.trim();
+ S.meta.keepWords=document.getElementById("keepWords").value.trim();
+ save();
+}
+function writeMeta(){
+ document.getElementById("epNo").value=S.meta.epNo||"";
+ document.getElementById("epTitle").value=S.meta.epTitle||"";
+ document.getElementById("epGuest").value=S.meta.epGuest||"";
+ document.getElementById("epMin").value=S.meta.epMin||45;
+ document.getElementById("topic").value=S.meta.topic||(S.meta.epTitle||"");
+ document.getElementById("quickN").value=S.meta.quickN||5;
+ document.getElementById("snIntro").value=S.meta.snIntro||"";
+ document.getElementById("snGuest").value=S.meta.snGuest||"";
+ document.getElementById("snLinks").value=S.meta.snLinks||"";
+ document.getElementById("snOutro").value=S.meta.snOutro||"";
+ document.getElementById("cutWords").value=S.meta.cutWords||"";
+ document.getElementById("keepWords").value=S.meta.keepWords||"";
+}
+function renderSteps(){
+ var box=document.getElementById("steps");box.innerHTML="";
+ var n=0,cur="";
+ STAGES.forEach(function(st,i){
+  var on=!!S.done[st.k];if(on)n++;else if(!cur)cur=st.k;
+  var d=document.createElement("div");d.className="step"+(on?" done":"")+(cur===st.k&&!on?" cur":"");
+  d.innerHTML='<div class="ic">'+st.ic+'</div><div class="nm">'+st.nm+'</div><div class="sn">'+(on?"✓ 已完成":st.sn)+'</div>';
+  d.addEventListener("click",function(){S.done[st.k]=!S.done[st.k];save();renderSteps();});
+  box.appendChild(d);
+ });
+ var pct=Math.round(n/STAGES.length*100);
+ document.getElementById("stepBar").style.width=pct+"%";
+ var curObj=STAGES.filter(function(x){return x.k===cur;})[0];
+ document.getElementById("curStage").textContent=curObj?(curObj.ic+" "+curObj.nm):"全部完成 🎉";
+ document.getElementById("nextAct").textContent=curObj?curObj.next:"发布后 48 小时复盘数据：完播率、订阅增长、评论";
+ var epNo=S.meta.epNo||"下一期";
+ document.getElementById("epHint").textContent=epNo+(S.meta.epTitle?" · "+S.meta.epTitle:"")+"　进度 "+n+"/"+STAGES.length;
+ document.getElementById("etaTxt").textContent=n>=6?"已发布":("约 "+Math.max(1,6-n)+" 个工作日后上线");
+ var now=new Date();
+}
+function buildRun(){
+ readMeta();
+ var total=Math.round(S.meta.epMin*60);
+ var qn=Math.max(1,Math.min(10,S.meta.quickN||5));
+ // 固定段：开场 4%，嘉宾介绍 10%，快问快答 16%，总结与彩蛋 10%；主题段 60% 拆两段
+ var parts=[
+  {seg:"开场",pct:0.04,note:"10 秒钩子（本期最反常识的一句）+ 自我介绍 + 本期预告"},
+  {seg:"嘉宾介绍",pct:0.10,note:"嘉宾一句话背书 + 他是怎么走到今天的 + 为什么请他来"},
+  {seg:"主题上半",pct:0.32,note:"（主题）从「为什么 / 当初怎么开始」问起，2–3 个开放问题，让对方讲故事"},
+  {seg:"主题下半",pct:0.28,note:"（主题）追问细节、踩过的坑、数字与反例；准备 1 个反常识追问"},
+  {seg:"快问快答",pct:0.16,note:qn+" 个短问题，每个 30 秒，最后 1 题留作切片钩子"},
+  {seg:"总结与彩蛋",pct:0.10,note:"嘉宾给听众的 1 条建议 + 下期预告 + 收听/订阅引导"}
+ ];
+ var acc=0;var rows=parts.map(function(p){
+  var dur=Math.round(total*p.pct);var s0=acc;acc+=dur;
+  return {seg:p.seg,start:s0,dur:dur,note:p.note};
+ });
+ rows[rows.length-1].dur+=total-acc;
+ S.run=rows;save();
+ renderRun();
+}
+function renderRun(){
+ var box=document.getElementById("runWrap");
+ if(!S.run){box.innerHTML='<div class="hint">还没生成提纲：填好本期主题和总时长，点「生成录制提纲」，会按分钟给出 6 个分段和每段要问什么。</div>';return;}
+ var h='<table><tr><th>时间</th><th>分段</th><th>时长</th><th>要问什么 / 要讲什么</th></tr>';
+ S.run.forEach(function(r){
+  h+='<tr><td class="tm">'+mmss(r.start)+'</td><td class="seg">'+esc(r.seg)+'</td><td class="tm">'+mmss(r.dur)+'</td><td>'+esc(r.note)+'</td></tr>';
+ });
+ h+='</table>';
+ box.innerHTML=h;
+}
+function runText(){
+ if(!S.run)return "";
+ var out="【录制提纲 · "+(S.meta.epNo||"")+" "+(S.meta.epTitle||"")+"】总时长约 "+(S.meta.epMin||45)+" 分钟\n\n";
+ S.run.forEach(function(r){out+="["+mmss(r.start)+" - "+mmss(r.start+r.dur)+"] "+r.seg+"（"+Math.round(r.dur/60)+"min）\n  · "+r.note+"\n";});
+ out+="\n录音前检查：\n  - 双轨备份（本地 + 云端）\n  - 麦克风增益试录 10 秒\n  - 手机静音、关空调/风扇\n  - 每 15 分钟暂停喝水，记一笔关键时间点";
+ return out;
+}
+function buildNotes(){
+ readMeta();
+ if(!S.run)buildRun();
+ var lines=[];
+ lines.push("🎧 "+(S.meta.epNo?S.meta.epNo+"｜":"")+(S.meta.epTitle||"（本期标题）"));
+ lines.push("");
+ lines.push("本期简介：");
+ lines.push(S.meta.snIntro||"（补一句 60 字以内的本期简介：这期聊了什么、适合谁听）");
+ lines.push("");
+ lines.push("🎙 本期嘉宾："+(S.meta.snGuest||"（嘉宾姓名｜身份｜一句话经历）"));
+ lines.push("");
+ lines.push("⏱ 时间戳：");
+ S.run.forEach(function(r){lines.push(mmss(r.start)+" "+r.seg+"｜"+(r.note.length>26?r.note.slice(0,26)+"…":r.note));});
+ lines.push("");
+ lines.push("🔗 本期提及：");
+ (S.meta.snLinks||"（书 / 工具 / 往期单集，一行一条）").split(/\n+/).forEach(function(x){if(x.trim())lines.push("- "+x.trim());});
+ lines.push("");
+ lines.push("📮 联系与听友群："+(S.meta.snOutro||"（微信 / 听友群入口）"));
+ lines.push("");
+ lines.push("如果这期对你有帮助，欢迎在小宇宙 / Apple Podcasts 订阅「（节目名）」，也把单集转给正在做播客的朋友。");
+ S.notes=lines.join("\n");save();
+ document.getElementById("notesOut").value=S.notes;
+ toast("Shownotes 已生成");
+}
+function buildClip(){
+ readMeta();
+ var ep=(S.meta.epNo||"")+(S.meta.epTitle?"「"+S.meta.epTitle+"」":"");
+ var out="【剪辑交接单 · "+ep+"】\n";
+ out+="1. 总时长目标：约 "+Math.round((S.meta.epMin||45)*0.92)+" 分钟（剪辑后，去掉冷场与重复）\n";
+ out+="2. 要去掉的口癖/空词："+(S.meta.cutWords||"然后、就是、对吧、那个……")+"\n";
+ out+="3. 必须保留的高光："+(S.meta.keepWords||"（写清大概在第几分钟，方便剪辑定位）")+"\n";
+ out+="4. 章节标记（按提纲时间，剪辑后如偏移请对齐）：\n";
+ if(S.run){S.run.forEach(function(r){out+="   - "+mmss(r.start)+" "+r.seg+"\n";});}
+ out+="5. 加工要求：轻度降噪 + 响度统一到 -16 LUFS（人声播客标准）；片头 5 秒音乐、片尾 8 秒淡出；章节处 1 秒转场音。\n";
+ out+="6. 交付：WAV 或 320kbps MP3 母带 + 128kbps MP3 上传版 + 3 条 60 秒竖版切片（带字幕）。\n";
+ out+="7. 交付时间：上线日前 2 天。";
+ S.clip=out;save();
+ document.getElementById("clipOut").value=out;
+ toast("剪辑交接单已生成");
+}
+function pubKey(pid,ti){return pid+"-"+ti;}
+function renderTabs(){
+ var box=document.getElementById("platTabs");box.innerHTML="";
+ var arr=[{id:"all",n:"全部"}].concat(PLATFORMS);
+ arr.forEach(function(p){
+  var b=document.createElement("button");b.textContent=p.n;b.className=(S.platFilter===p.id?"on":"");
+  b.addEventListener("click",function(){S.platFilter=p.id;save();renderTabs();renderPlats();});
+  box.appendChild(b);
+ });
+}
+function renderPlats(){
+ var box=document.getElementById("plats");box.innerHTML="";
+ var total=0,done=0;
+ PLATFORMS.forEach(function(p){
+  p.tasks.forEach(function(_,ti){total++;if(S.pub[pubKey(p.id,ti)])done++;});
+ });
+ PLATFORMS.forEach(function(p){
+  if(S.platFilter!=="all"&&S.platFilter!==p.id)return;
+  var pt=0,dn=0;p.tasks.forEach(function(_,ti){pt++;if(S.pub[pubKey(p.id,ti)])dn++;});
+  var d=document.createElement("div");d.className="plat";
+  var h='<h4>'+p.n+(p.id==="xyz"?' <span>镜像/自动拉取</span>':'')+'<span>'+dn+'/'+pt+'</span></h4>';
+  p.tasks.forEach(function(t,ti){
+   var on=!!S.pub[pubKey(p.id,ti)];
+   h+='<label class="'+(on?"done":"")+'"><input type="checkbox" data-pk="'+pubKey(p.id,ti)+'" '+(on?"checked":"")+'><span>'+esc(t)+'</span></label>';
+  });
+  if(p.id==="xyz")h+='<div class="mini">RSS 平台：发布主站后自动同步，点上清单复查即可。</div>';
+  if(p.id==="xhs")h+='<div class="mini">切片文案公式：一句反常识 + 一句结果 + 评论区引导听完整版。</div>';
+  d.innerHTML=h;
+  box.appendChild(d);
+ });
+ box.onchange=function(e){
+  var k=e.target.getAttribute("data-pk");if(!k)return;
+  S.pub[k]=e.target.checked;save();renderPlats();
+ };
+ var pct=total?Math.round(done/total*100):0;
+ document.getElementById("pubCnt").textContent="全平台 "+done+" / "+total+"（"+pct+"%）";
+ document.getElementById("pubBar").style.width=pct+"%";
+ var miss=[];PLATFORMS.forEach(function(p){p.tasks.forEach(function(t,ti){if(!S.pub[pubKey(p.id,ti)])miss.push(p.n+"·"+t);});});
+ document.getElementById("pubHint").innerHTML=miss.length?("还差 "+miss.length+" 项，例如：<b>"+esc(miss[0])+"</b>"+(miss.length>1?" 等":"")+"；RSS 平台只需复查，手动平台别漏了审核状态。"):"全平台发布完成 ✅ 记得 48 小时后回来看数据。";
+}
+document.getElementById("btnRun").addEventListener("click",function(){buildRun();toast("已重新分配分段");});
+document.getElementById("btnCopyRun").addEventListener("click",function(){copyText(runText(),"提纲已复制");});
+document.getElementById("btnNotes").addEventListener("click",buildNotes);
+document.getElementById("btnCopyNotes").addEventListener("click",function(){if(!S.notes)buildNotes();copyText(document.getElementById("notesOut").value,"Shownotes 已复制");});
+document.getElementById("btnClip").addEventListener("click",buildClip);
+document.getElementById("btnCopyClip").addEventListener("click",function(){if(!document.getElementById("clipOut").value)buildClip();copyText(document.getElementById("clipOut").value,"剪辑交接单已复制");});
+function copyText(t,msg){
+ if(!t){toast("还没内容可复制");return;}
+ function fb(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(msg);}catch(e){toast("复制失败，请手动选择");}document.body.removeChild(ta);}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast(msg);},fb);}else fb();
+}
+["epNo","epTitle","epGuest","epMin","topic","quickN","snIntro","snGuest","snLinks","snOutro","cutWords","keepWords"].forEach(function(id){
+ document.getElementById(id).addEventListener("input",function(){readMeta();renderSteps();});
+});
+document.getElementById("btnReset").addEventListener("click",function(){
+ S.done={};S.pub={};S.run=null;S.notes="";S.clip="";
+ S.meta={epNo:"",epTitle:"",epGuest:"",epMin:45,topic:"",quickN:5,snIntro:"",snGuest:"",snLinks:"",snOutro:"",cutWords:"",keepWords:""};
+ save();writeMeta();renderSteps();renderRun();renderPlats();
+ document.getElementById("notesOut").value="";document.getElementById("clipOut").value="";
+ toast("已清空，开始新一期");
+});
+document.getElementById("btnDemo").addEventListener("click",function(){
+ S.done={topic:true,outline:true,record:true,edit:true};
+ S.pub={};
+ ["xyz-0","xyz-1","xyz-2","xyz-3","xyz-4","apple-0","apple-1","spotify-0","spotify-1","wechat-0"].forEach(function(k){S.pub[k]=true;});
+ S.meta={epNo:"EP.12",epTitle:"做了 3 年播客，我才明白的 7 件事",epGuest:"老陈｜独立播客主播｜3 年 120 期",epMin:45,
+  topic:"播客做了 3 年，最大的 7 个坑",
+  quickN:5,
+  snIntro:"这期请到做了 3 年播客的老陈，聊他从 0 订阅到 2 万订阅的真实踩坑，以及普通人现在开始做播客还晚不晚。",
+  snGuest:"老陈｜独立播客《慢半拍》主播｜3 年更新 120 期，单期最高 8 万播放",
+  snLinks:"书：《小而美》\n工具：Riverside 远程录音\n往期：EP.07 新手怎么做第一播客",
+  snOutro:"微信 laochen-pod ｜ 听友群备注「播客」",
+  cutWords:"然后、就是、对吧、这个怎么说呢",
+  keepWords:"第 18 分钟左右，老陈说「播客是慢生意，但慢就是它的壁垒」那段"};
+ S.platFilter="all";S.run=null;S.notes="";S.clip="";
+ save();writeMeta();renderSteps();buildRun();buildNotes();renderTabs();renderPlats();buildClip();
+ toast("示例：EP.12 进度 4/6，发布清单已勾 10 项");
+});
+load();writeMeta();renderSteps();renderRun();renderTabs();renderPlats();
+if(S.notes)document.getElementById("notesOut").value=S.notes;
+if(S.clip)document.getElementById("clipOut").value=S.clip;
+})();
+</script>
+</body></html>
