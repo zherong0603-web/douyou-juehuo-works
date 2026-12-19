@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>隐形牙套佩戴打卡与复诊时间轴 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sky:#2ea7c9;--sky-d:#14708d;--sky-dd:#0c4a5e;--sky-l:#dff2f8;--sky-ll:#f0f9fc;
+  --tooth:#f6fafb;--paper:#ffffff;--ink:#123a47;--muted:#5e7f8b;--line:#d6e8ee;
+  --ok:#2b9b78;--ok-l:#e0f4ec;--amber:#d98a2b;--amber-l:#fdf0dc;--coral:#d2694a;
+}
+html{scroll-behavior:auto}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--tooth);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;background-image:radial-gradient(circle at 10% 4%, #e3f4fa 0, rgba(227,244,250,0) 42%),radial-gradient(circle at 92% 0, #eef8f5 0, rgba(238,248,245,0) 34%);background-attachment:fixed}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 40px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0c4a5e 0%,#14708d 52%,#3bb4d5 100%);color:#f4fcff;border-radius:26px;padding:34px 36px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:center;box-shadow:0 18px 40px -22px rgba(12,74,94,.6)}
+.hero:before{content:"";position:absolute;right:-90px;top:-120px;width:360px;height:360px;border-radius:50%;background:rgba(255,255,255,.1)}
+.hero:after{content:"";position:absolute;right:130px;bottom:-150px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hleft,.hright{position:relative;z-index:1;min-width:0}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.34);padding:4px 12px;border-radius:999px;font-size:12px;letter-spacing:.5px;margin-bottom:14px}
+.hero h1{font-size:38px;line-height:1.25;font-weight:800;letter-spacing:1px}
+.hero h1 em{font-style:normal;color:#b8f0ff}
+.sub{margin-top:12px;font-size:14.5px;color:#d3eef7;max-width:590px}
+.tip{margin-top:12px;font-size:12px;color:#b9e2ee}
+.hact{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:700;white-space:nowrap}
+.btn.primary{background:#b8f0ff;color:#0b3d4e}
+.btn.primary:hover{background:#d6f6ff}
+.btn.ghost{background:rgba(255,255,255,.12);color:#f4fcff;border:1px solid rgba(255,255,255,.38)}
+.btn.ghost:hover{background:rgba(255,255,255,.22)}
+.btn.soft{background:var(--sky-l);color:var(--sky-d);border:1px solid #b9e0ec}
+.btn.soft:hover{background:#cdebf4}
+.btn.tiny{padding:5px 12px;font-size:12.5px;border-radius:9px;background:var(--sky-l);color:var(--sky-d);border:1px solid #b9e0ec}
+.hright{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:20px 22px}
+.hmini{font-size:12.5px;color:#c6e9f4;letter-spacing:.5px}
+.hset{font-size:34px;font-weight:800;color:#fff;line-height:1.3;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.hpbar{height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:10px}
+.hpbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8f0ff,#6fd6ef)}
+.hrow{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-size:12.5px;color:#d3eef7}
+.hrow span:first-child{font-size:16px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.hnote2{margin-top:10px;font-size:12.5px;color:#c6e9f4;line-height:1.55}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:15px 16px;box-shadow:0 8px 22px -18px rgba(20,112,141,.4);min-width:0}
+.kl{font-size:12.5px;color:var(--muted);font-weight:600}
+.kv{font-size:22px;font-weight:800;color:var(--sky-dd);line-height:1.35;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ks{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* cards */
+.card{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px 24px;box-shadow:0 10px 26px -22px rgba(20,112,141,.45)}
+.chead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.chead h2{font-size:18px;font-weight:800;display:flex;align-items:center;gap:9px}
+.no{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 6px;border-radius:8px;background:var(--sky-d);color:#fff;font-size:12px;font-weight:700;letter-spacing:.5px}
+.hint{font-size:12.5px;color:var(--muted)}
+
+/* fields */
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vadd{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) auto;gap:12px;align-items:end;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted);font-weight:600;min-width:0}
+.fld input{font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;width:100%;min-width:0}
+.fld input:focus{border-color:var(--sky)}
+.qchips{display:flex;gap:6px;flex-wrap:wrap}
+.qbtn{font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;border:1.5px solid #b9e0ec;background:var(--sky-ll);color:var(--sky-d);border-radius:10px;padding:8px 11px;min-width:46px}
+.qbtn:hover{background:var(--sky-l)}
+.ckrow{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:14px}
+.ckrow .fld{flex:1 1 180px;max-width:260px}
+.ckrow .btn.primary{height:44px;padding:0 30px;background:var(--sky-d);color:#fff}
+.ckrow .btn.primary:hover{background:#0f5d76}
+
+/* today box */
+.tbox{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center;background:var(--sky-ll);border:1px solid #c5e4ee;border-radius:18px;padding:18px 20px}
+.tbd{font-size:12.5px;color:var(--muted);font-weight:700}
+.tbh{font-size:26px;font-weight:800;color:var(--sky-dd);line-height:1.35;margin-top:2px;font-variant-numeric:tabular-nums}
+.tbs{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.6}
+.hbar{position:relative;height:16px;border-radius:99px;background:#dcecf1;overflow:visible}
+.hbar i{display:block;height:100%;border-radius:99px;background:#b9cfd7}
+.hbar i.ok{background:linear-gradient(90deg,#6fd6c0,#2b9b78)}
+.hbar i.low{background:linear-gradient(90deg,#f3c27e,#d98a2b)}
+.hbar i.none{background:transparent}
+.hbar s{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--sky-dd);text-decoration:none;border-radius:2px}
+.hscale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:8px;font-weight:600}
+
+/* week bars */
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:6px}
+.bcol{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;min-width:0}
+.bcol.today{border-color:var(--sky);background:var(--sky-ll)}
+.bval{font-size:13px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;height:20px;line-height:20px}
+.bwrap{height:76px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.bwrap i{display:block;width:60%;max-width:34px;border-radius:8px 8px 4px 4px;background:#c9d9df}
+.bcol.ok .bwrap i{background:linear-gradient(180deg,#4cc3a0,#2b9b78)}
+.bcol.low .bwrap i{background:linear-gradient(180deg,#f0b25e,#d98a2b)}
+.bcol.ok .bval{color:var(--ok)}
+.bcol.low .bval{color:var(--amber)}
+.bday{font-size:12px;font-weight:700;color:var(--ink);margin-top:6px;white-space:nowrap}
+.bdate{font-size:11px;color:var(--muted);white-space:nowrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px;align-items:center}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.lg.ok i{background:var(--ok)}
+.lg.low i{background:var(--amber)}
+.lg.none i{background:#c9d9df}
+
+/* log list */
+.logs{margin-top:16px}
+.lrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) auto 34px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:#fff;margin-top:8px}
+.lmain{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.ldate{font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.lwd{font-size:12px;color:var(--muted)}
+.ltag{font-size:11px;font-weight:700;color:var(--sky-d);background:var(--sky-l);border-radius:999px;padding:1px 8px}
+.lhrs{font-size:15px;font-weight:800;color:var(--sky-dd);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lbadge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.lbadge.ok{background:var(--ok-l);color:#1d6c53}
+.lbadge.low{background:var(--amber-l);color:#8a5310}
+.del{width:32px;height:32px;border-radius:9px;border:1px solid #f0d6cc;background:#fdf4ef;color:var(--coral);font-size:17px;font-weight:700;cursor:pointer;line-height:1}
+.del:hover{background:#f9e5db}
+
+/* timeline */
+.vtl{margin-top:14px}
+.vrow{display:grid;grid-template-columns:22px minmax(0,1fr) 34px;gap:10px;align-items:center;padding:8px 4px}
+.vdash{position:relative;display:flex;justify-content:center;align-self:stretch}
+.vdash:before{content:"";position:absolute;top:0;bottom:-20px;left:50%;width:2px;background:var(--line);transform:translateX(-50%)}
+.vrow:last-child .vdash:before{display:none}
+.vdot{position:relative;z-index:1;width:12px;height:12px;border-radius:50%;background:#c9d9df;margin-top:6px;border:2px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.vrow.past .vdot{background:#9db8c2;box-shadow:0 0 0 2px #c9d9df}
+.vrow.next .vdot{background:var(--sky);box-shadow:0 0 0 3px rgba(46,167,201,.25)}
+.vbody{min-width:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.vrow.next .vbody{border-color:#9ad3e4;background:var(--sky-ll)}
+.vrow.past .vbody{background:#f6f9fa}
+.vtop{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.vdate{font-size:14px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.vbadge{font-size:11.5px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--sky-l);color:var(--sky-d);white-space:nowrap}
+.vrow.past .vbadge{background:#e8eef0;color:#7d919b}
+.vrow.next .vbadge{background:var(--sky);color:#fff}
+.vnote{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.55}
+
+/* export */
+.exp{width:100%;font-family:inherit;font-size:13px;line-height:1.75;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;resize:vertical;outline:none}
+.eact{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.empty{font-size:13.5px;color:var(--muted);padding:14px 4px;text-align:center}
+.foot{margin-top:26px;text-align:center;font-size:13px;color:var(--muted);padding:18px 0 6px}
+.foot p:first-child{font-weight:700;color:var(--sky-d);font-size:14px}
+.fnote{margin-top:6px;font-size:12px}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:var(--sky-dd);color:#f4fcff;padding:11px 20px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;z-index:99;box-shadow:0 12px 30px -12px rgba(0,0,0,.45);max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1080px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr);padding:26px 22px}
+  .tbox{grid-template-columns:minmax(0,1fr)}
+  .vadd{grid-template-columns:minmax(0,1fr)}
+  .bars{gap:6px}
+}
+@media(max-width:560px){
+  .hero h1{font-size:29px}
+  .wrap{padding:16px 12px 30px}
+  .card{padding:18px 14px;border-radius:18px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fgrid,.vgrid{grid-template-columns:minmax(0,1fr)}
+  .bcol{padding:8px 2px 6px}
+  .lrow{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) auto 32px;gap:6px;padding:9px 8px}
+  .ldate{font-size:13.5px}
+  .lhrs{font-size:13.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hleft">
+      <div class="badge">豆有绝活 · 打卡 · 正畸人群</div>
+      <h1>隐形牙套佩戴打卡<br><em>与复诊时间轴</em></h1>
+      <p class="sub">隐形牙套每天要戴够 22 小时、每副戴 10 到 14 天、什么时候复诊——每天花 5 秒打个卡，换到第几副、还剩几天换套、离复诊还有多久一目了然。</p>
+      <div class="hact">
+        <button id="btnDemo" class="btn primary" type="button" onclick="fillDemo()">填充示例</button>
+        <button id="btnReset" class="btn ghost" type="button" onclick="resetAll()">重置</button>
+      </div>
+      <p class="tip">本打卡页由 豆包工作 制作，记录只保存在本机浏览器（localStorage），不会上传。</p>
+    </div>
+    <div class="hright">
+      <div class="hmini">当前牙套 · 疗程进度</div>
+      <div class="hset" id="heroSet">第 1 / 40 副</div>
+      <div class="hpbar"><i id="heroBar" style="width:0%"></i></div>
+      <div class="hrow"><span id="heroPct">0%</span><span>疗程进度</span></div>
+      <div class="hnote2" id="heroNote">—</div>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kl">当前牙套</div><div class="kv" id="kvSet">—</div><div class="ks" id="ksSet">—</div></div>
+    <div class="kpi"><div class="kl">换套倒计时</div><div class="kv" id="kvChange">—</div><div class="ks" id="ksChange">—</div></div>
+    <div class="kpi"><div class="kl">今日佩戴</div><div class="kv" id="kvToday">—</div><div class="ks" id="ksToday">—</div></div>
+    <div class="kpi"><div class="kl">近 7 天达标</div><div class="kv" id="kv7">—</div><div class="ks" id="ks7">—</div></div>
+    <div class="kpi"><div class="kl">连续达标</div><div class="kv" id="kvStreak">—</div><div class="ks" id="ksStreak">—</div></div>
+    <div class="kpi"><div class="kl">复诊倒计时</div><div class="kv" id="kvVisit">—</div><div class="ks" id="ksVisit">—</div></div>
+  </section>
+
+  <section class="card" id="secPlan">
+    <div class="chead"><h2><span class="no">01</span>矫治方案设置</h2><span class="hint">按医生给的方案填一次，之后每天只需要打卡</span></div>
+    <div class="fgrid">
+      <label class="fld"><span>第一副开始日（上牙套那天）</span><input id="fStart" type="date" onchange="setStart(this.value)"></label>
+      <label class="fld"><span>每副佩戴天数（7–14）</span><input id="fDays" type="number" min="7" max="14" step="1" inputmode="numeric" onchange="setDays(this.value)"></label>
+      <label class="fld"><span>每日目标小时（18–24）</span><input id="fTarget" type="number" min="18" max="24" step="0.5" inputmode="decimal" onchange="setTarget(this.value)"></label>
+      <label class="fld"><span>计划总副数（5–80）</span><input id="fTotal" type="number" min="5" max="80" step="1" inputmode="numeric" onchange="setTotal(this.value)"></label>
+    </div>
+  </section>
+
+  <section class="card" id="secToday">
+    <div class="chead"><h2><span class="no">02</span>今日佩戴打卡</h2><span class="hint">戴够目标小时数就算达标，漏了也可以补卡</span></div>
+    <div class="tbox" id="todayBox"></div>
+    <div class="ckrow">
+      <label class="fld"><span>打卡日期</span><input id="fLogDate" type="date"></label>
+      <label class="fld"><span>佩戴小时数（0–24）</span><input id="fHours" type="number" min="0" max="24" step="0.5" inputmode="decimal"></label>
+      <div class="fld"><span>常用小时</span>
+        <div class="qchips">
+          <button class="qbtn" type="button" data-h="22" onclick="pickHours('22')">22</button>
+          <button class="qbtn" type="button" data-h="21.5" onclick="pickHours('21.5')">21.5</button>
+          <button class="qbtn" type="button" data-h="21" onclick="pickHours('21')">21</button>
+          <button class="qbtn" type="button" data-h="20" onclick="pickHours('20')">20</button>
+        </div>
+      </div>
+      <button class="btn primary" id="btnCheckin" type="button" onclick="checkin()">打卡</button>
+    </div>
+  </section>
+
+  <section class="card" id="secWeek">
+    <div class="chead"><h2><span class="no">03</span>近 7 天达标统计与打卡记录</h2><span class="hint" id="weekSum">近 7 天达标 0 / 7 天</span></div>
+    <div class="bars" id="weekBars"></div>
+    <div class="legend">
+      <span class="lg ok"><i></i>达标（≥ 目标小时）</span>
+      <span class="lg low"><i></i>未达标</span>
+      <span class="lg none"><i></i>未打卡</span>
+    </div>
+    <div class="logs" id="logList"></div>
+  </section>
+
+  <section class="card" id="secVisit">
+    <div class="chead"><h2><span class="no">04</span>复诊安排与时间轴</h2><span class="hint">默认每 6 副安排一次复诊，可以改下次日期或自己加一次</span></div>
+    <div class="fgrid vgrid">
+      <label class="fld"><span>下次复诊日期（可直接改）</span><input id="fVisit" type="date" onchange="setVisitDate(this.value)"></label>
+      <label class="fld"><span>下次复诊备注</span><input id="fVisitNote" type="text" maxlength="40" onchange="setVisitNote(this.value)"></label>
+    </div>
+    <div class="vadd">
+      <label class="fld"><span>新增复诊日期</span><input id="fNewDate" type="date"></label>
+      <label class="fld"><span>备注（可选）</span><input id="fNewNote" type="text" maxlength="40" placeholder="如：粘附件 / 复查贴合度"></label>
+      <button class="btn soft" id="btnAddVisit" type="button" onclick="addVisit()">+ 添加复诊</button>
+    </div>
+    <div class="vtl" id="visitTl"></div>
+  </section>
+
+  <section class="card" id="secExport">
+    <div class="chead"><h2><span class="no">05</span>导出打卡记录与复诊时间轴</h2><span class="hint">复诊时给医生看一眼，或发给家人提醒换套</span></div>
+    <textarea id="exportBox" class="exp" readonly rows="20"></textarea>
+    <div class="eact">
+      <button class="btn primary" id="btnCopy" type="button" onclick="copyReport()">复制打卡与复诊记录</button>
+      <button class="btn soft" id="btnDownload" type="button" onclick="downloadReport()">下载 TXT 文件</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>本页由 豆包工作 制作 · 豆有绝活投稿作品</p>
+    <p class="fnote">每副佩戴天数、每日佩戴时长与复诊节奏请以正畸医生的医嘱为准；记录保存在本机浏览器（localStorage），换设备需要重新打卡。</p>
+  </footer>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY='w138_yinshixing_yatao_peidai_daka_v1';
+const WD=['周日','周一','周二','周三','周四','周五','周六'];
+
+/* ---------- 日期工具 ---------- */
+function pad2(n){ return n<10?('0'+n):String(n); }
+function fmtYMD(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function todayStr(){ return fmtYMD(new Date()); }
+function parseYMD(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||''))) return null;
+  const p=s.split('-');
+  const y=+p[0],m=+p[1],d=+p[2];
+  if(y<2000||y>2100||m<1||m>12||d<1||d>31) return null;
+  const dt=new Date(y,m-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d) return null;
+  return dt;
+}
+function addDays(s,n){
+  const p=s.split('-');
+  const dt=new Date(+p[0],+p[1]-1,+p[2]);
+  dt.setDate(dt.getDate()+n);
+  return fmtYMD(dt);
+}
+function fmtMD(s){
+  const p=s.split('-');
+  return (+p[1])+'月'+(+p[2])+'日';
+}
+function fmtMD2(s){
+  const p=s.split('-');
+  return pad2(+p[1])+'-'+pad2(+p[2]);
+}
+function wdOf(s){
+  const p=s.split('-');
+  return WD[new Date(+p[0],+p[1]-1,+p[2]).getDay()];
+}
+function diffDays(a,b){
+  const pa=a.split('-'),pb=b.split('-');
+  const ua=Date.UTC(+pa[0],+pa[1]-1,+pa[2]);
+  const ub=Date.UTC(+pb[0],+pb[1]-1,+pb[2]);
+  return Math.round((ub-ua)/86400000);
+}
+function fmtH(h){
+  const v=Math.round(Number(h)*10)/10;
+  return String(v);
+}
+function fmt1(n){
+  const v=Math.round(Number(n)*10)/10;
+  return v.toFixed(1);
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ---------- 状态 ---------- */
+function makeVisits(start,daysPerSet,totalSets){
+  const out=[];
+  const every=6;
+  for(let k=1;k<=14;k++){
+    const setNo=every*k+1;
+    if(setNo>totalSets) break;
+    out.push({date:addDays(start,(setNo-1)*daysPerSet),note:'第 '+k+' 次复诊 · 已戴完 '+(setNo-1)+' 副，检查贴合度与下一阶段方案'});
+  }
+  if(!out.length) out.push({date:addDays(start,daysPerSet*3),note:'第 1 次复诊 · 复查佩戴情况'});
+  return out;
+}
+function defaultState(){
+  const start=addDays(todayStr(),-32);
+  return {start:start,daysPerSet:10,target:22,totalSets:40,logs:{},visits:makeVisits(start,10,40)};
+}
+function demoState(){
+  const today=todayStr();
+  const start=addDays(today,-100);
+  const logs={};
+  const plan=[
+    [9,21.5],[8,22],[7,20],[6,23],[5,20.5],[4,21],[3,22],[2,22.5],[1,22],[0,22]
+  ];
+  plan.forEach(function(p){ logs[addDays(today,-p[0])]=p[1]; });
+  return {start:start,daysPerSet:10,target:22,totalSets:40,logs:logs,visits:makeVisits(start,10,40)};
+}
+function normalizeState(s){
+  const d=defaultState();
+  if(!s||typeof s!=='object') return d;
+  const out={start:d.start,daysPerSet:10,target:22,totalSets:40,logs:{},visits:[]};
+  if(parseYMD(s.start)) out.start=s.start;
+  const dp=Number(s.daysPerSet);
+  if(isFinite(dp)&&dp>=7&&dp<=14&&Math.round(dp)===dp) out.daysPerSet=Math.round(dp);
+  const tg=Number(s.target);
+  if(isFinite(tg)&&tg>=18&&tg<=24) out.target=Math.round(tg*10)/10;
+  const ts=Number(s.totalSets);
+  if(isFinite(ts)&&ts>=5&&ts<=80&&Math.round(ts)===ts) out.totalSets=Math.round(ts);
+  if(s.logs&&typeof s.logs==='object'){
+    Object.keys(s.logs).forEach(function(k){
+      if(!parseYMD(k)) return;
+      const h=Number(s.logs[k]);
+      if(isFinite(h)&&h>=0&&h<=24) out.logs[k]=Math.round(h*10)/10;
+    });
+  }
+  if(Array.isArray(s.visits)&&s.visits.length){
+    s.visits.slice(0,20).forEach(function(v){
+      if(!v||!parseYMD(v.date)) return;
+      const nt=(typeof v.note==='string'&&v.note.trim())?v.note.trim().slice(0,40):'复诊';
+      out.visits.push({date:v.date,note:nt});
+    });
+  }
+  if(!out.visits.length) out.visits=makeVisits(out.start,out.daysPerSet,out.totalSets);
+  return out;
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return defaultState();
+    return normalizeState(JSON.parse(raw));
+  }catch(e){
+    return defaultState();
+  }
+}
+let state=loadState();
+function save(){
+  try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------- 计算 ---------- */
+function planInfo(){
+  const today=todayStr();
+  const dps=state.daysPerSet;
+  const d=diffDays(state.start,today);
+  let setNo=0,dayInSet=0,daysToChange=0,changeDate='';
+  if(d>=0){
+    setNo=Math.floor(d/dps)+1;
+    dayInSet=d-(setNo-1)*dps+1;
+    daysToChange=dps-dayInSet;
+    changeDate=addDays(state.start,setNo*dps);
+  }
+  return {d:d,setNo:setNo,dayInSet:dayInSet,daysToChange:daysToChange,changeDate:changeDate};
+}
+function logStats(){
+  const today=todayStr();
+  const t=state.target;
+  const keys=Object.keys(state.logs);
+  let totalDays=keys.length,totalHours=0,okDays=0;
+  keys.forEach(function(k){
+    const h=state.logs[k];
+    totalHours+=h;
+    if(h>=t) okDays++;
+  });
+  let d7ok=0,d7sum=0,d7cnt=0;
+  for(let i=0;i<7;i++){
+    const ds=addDays(today,-i);
+    if(state.logs[ds]!==undefined){
+      d7cnt++;
+      d7sum+=state.logs[ds];
+      if(state.logs[ds]>=t) d7ok++;
+    }
+  }
+  let streak=0;
+  for(let i=0;i<400;i++){
+    const ds=addDays(today,-i);
+    if(state.logs[ds]!==undefined&&state.logs[ds]>=t) streak++;
+    else break;
+  }
+  return {totalDays:totalDays,totalHours:Math.round(totalHours*10)/10,okDays:okDays,d7ok:d7ok,d7sum:d7sum,d7cnt:d7cnt,streak:streak,todayH:state.logs[today]};
+}
+function visitInfo(){
+  const today=todayStr();
+  const list=state.visits.slice().sort(function(a,b){ return a.date<b.date?-1:(a.date>b.date?1:0); });
+  let next=null;
+  for(let i=0;i<list.length;i++){
+    if(list[i].date>=today){ next=list[i]; break; }
+  }
+  return {list:list,next:next};
+}
+function shortNote(note){ return String(note).split(' · ')[0]; }
+
+/* ---------- 渲染 ---------- */
+function syncLogInputs(){
+  document.getElementById('fLogDate').value=todayStr();
+  document.getElementById('fHours').value='22';
+  document.getElementById('fNewDate').value='';
+  document.getElementById('fNewNote').value='';
+  document.getElementById('fVisit').value='';
+  document.getElementById('fVisitNote').value='';
+}
+function syncSettings(){
+  document.getElementById('fStart').value=state.start;
+  document.getElementById('fDays').value=state.daysPerSet;
+  document.getElementById('fTarget').value=fmtH(state.target);
+  document.getElementById('fTotal').value=state.totalSets;
+  const vi=visitInfo();
+  document.getElementById('fVisit').value=vi.next?vi.next.date:'';
+  document.getElementById('fVisitNote').value=vi.next?vi.next.note:'';
+}
+function renderToday(st){
+  const today=todayStr();
+  const h=st.todayH;
+  const t=state.target;
+  let cls='none',txt='今天还没打卡',sub='目标 '+fmtH(t)+' 小时 · 除了吃饭和刷牙，其余时间都戴着';
+  let barW=0;
+  if(h!==undefined){
+    const ok=h>=t;
+    cls=ok?'ok':'low';
+    txt='今日已打卡 '+fmtH(h)+' 小时';
+    sub=ok?('目标 '+fmtH(t)+' 小时 · 已达标 ✓'+(h>22.5?' · 超过 22.5 小时记得留意牙齿有没有酸痛':'')):('目标 '+fmtH(t)+' 小时 · 还差 '+fmtH(t-h)+' 小时，睡前再戴一会儿');
+    barW=Math.max(2,Math.min(100,Math.round(h/24*100)));
+  }
+  const tMark=Math.round(t/24*1000)/10;
+  document.getElementById('todayBox').innerHTML=
+    '<div class="tbL">'+
+      '<div class="tbd">今天 '+fmtMD(today)+'（'+wdOf(today)+'）</div>'+
+      '<div class="tbh" id="todayBig">'+txt+'</div>'+
+      '<div class="tbs">'+esc(sub)+'</div>'+
+    '</div>'+
+    '<div class="tbR">'+
+      '<div class="hbar"><i class="'+cls+'" id="todayFill" style="width:'+barW+'%"></i><s style="left:'+tMark+'%"></s></div>'+
+      '<div class="hscale"><span>0 小时</span><span>目标线 '+fmtH(t)+' 小时</span><span>24 小时</span></div>'+
+    '</div>';
+}
+function renderWeek(){
+  const today=todayStr();
+  let html='';
+  for(let i=6;i>=0;i--){
+    const ds=addDays(today,-i);
+    const h=state.logs[ds];
+    let cls='none',pct=0,val='—',dah='';
+    if(h!==undefined){
+      dah=String(h);
+      pct=Math.round(h/24*100);
+      if(pct<5) pct=5;
+      cls=h>=state.target?'ok':'low';
+      val=fmtH(h);
+    }
+    html+='<div class="bcol '+cls+(i===0?' today':'')+'" data-date="'+ds+'" data-h="'+dah+'">'+
+      '<div class="bval">'+val+'</div>'+
+      '<div class="bwrap"><i style="height:'+pct+'%"></i></div>'+
+      '<div class="bday">'+(i===0?'今天':wdOf(ds))+'</div>'+
+      '<div class="bdate">'+fmtMD2(ds)+'</div>'+
+    '</div>';
+  }
+  document.getElementById('weekBars').innerHTML=html;
+}
+function renderLogs(){
+  const keys=Object.keys(state.logs).sort().reverse();
+  const box=document.getElementById('logList');
+  if(!keys.length){
+    box.innerHTML='<div class="empty">还没有打卡记录，先在上面完成今天的打卡吧。</div>';
+    return;
+  }
+  const today=todayStr();
+  box.innerHTML=keys.map(function(k){
+    const h=state.logs[k];
+    const ok=h>=state.target;
+    return '<div class="lrow" data-date="'+k+'">'+
+      '<div class="lmain"><span class="ldate">'+fmtMD(k)+'</span><span class="lwd">'+wdOf(k)+'</span>'+(k===today?'<span class="ltag">今天</span>':'')+'</div>'+
+      '<div class="lhrs">'+fmtH(h)+' 小时</div>'+
+      '<span class="lbadge '+(ok?'ok':'low')+'">'+(ok?'达标':'未达标')+'</span>'+
+      '<button class="del" type="button" title="删除这条记录" onclick="delLog(\''+k+'\')">×</button>'+
+    '</div>';
+  }).join('');
+}
+function renderVisits(vi){
+  const today=todayStr();
+  const box=document.getElementById('visitTl');
+  if(!vi.list.length){
+    box.innerHTML='<div class="empty">还没有复诊安排，点上面「添加复诊」加一条。</div>';
+    return;
+  }
+  let marked=false;
+  box.innerHTML=vi.list.map(function(v,idx){
+    const dd=diffDays(today,v.date);
+    let cls,badge;
+    if(v.date<today){ cls='past'; badge='已过'; }
+    else if(!marked){ cls='next'; marked=true; badge=(dd===0?'今天复诊':'还有 '+dd+' 天'); }
+    else { cls='future'; badge='还有 '+dd+' 天'; }
+    return '<div class="vrow '+cls+'" data-idx="'+idx+'" data-date="'+v.date+'">'+
+      '<div class="vdash"><span class="vdot"></span></div>'+
+      '<div class="vbody">'+
+        '<div class="vtop"><span class="vdate">'+v.date+'（'+wdOf(v.date)+'）</span><span class="vbadge">'+badge+'</span></div>'+
+        '<div class="vnote">'+esc(v.note)+'</div>'+
+      '</div>'+
+      '<button class="del" type="button" title="删除这次复诊" onclick="delVisit('+idx+')">×</button>'+
+    '</div>';
+  }).join('');
+}
+function buildExport(){
+  const today=todayStr();
+  const plan=planInfo();
+  const st=logStats();
+  const vi=visitInfo();
+  const L=[];
+  L.push('隐形牙套佩戴打卡与复诊时间轴（豆包工作制作）');
+  L.push('牙套开始日：'+state.start+' · 每副 '+state.daysPerSet+' 天 · 目标每天 '+fmtH(state.target)+' 小时 · 计划 '+state.totalSets+' 副');
+  L.push('今天：'+today+'（'+wdOf(today)+'）');
+  if(plan.setNo>0){
+    L.push('当前进度：第 '+plan.setNo+' 副 · 本副第 '+plan.dayInSet+' 天 · 换套日 '+plan.changeDate+'（还有 '+plan.daysToChange+' 天）');
+  }else{
+    L.push('当前进度：还没开始佩戴（'+(-plan.d)+' 天后开始）');
+  }
+  L.push('今日佩戴：'+(st.todayH!==undefined?(fmtH(st.todayH)+' 小时（'+(st.todayH>=state.target?'已达标':'未达标')+'）'):'未打卡'));
+  L.push('近 7 天达标：'+st.d7ok+' / 7 天 · '+(st.d7cnt>0?('平均 '+ (st.d7sum/st.d7cnt).toFixed(1)+' 小时/天'):'暂无打卡记录'));
+  L.push('连续达标：'+st.streak+' 天 · 累计打卡 '+st.totalDays+' 天 · 累计 '+fmt1(st.totalHours)+' 小时');
+  if(vi.next){
+    const dd=diffDays(today,vi.next.date);
+    L.push('下次复诊：'+vi.next.date+'（'+(dd===0?'今天':'还有 '+dd+' 天')+'）· '+vi.next.note);
+  }else{
+    L.push('下次复诊：未安排');
+  }
+  L.push('========================================');
+  L.push('一、复诊时间轴');
+  let marked=false;
+  vi.list.forEach(function(v){
+    const dd=diffDays(today,v.date);
+    let tag;
+    if(v.date<today){ tag='[已过]'; }
+    else if(!marked){ tag='[下次 · '+(dd===0?'今天':'还有 '+dd+' 天')+']'; marked=true; }
+    else { tag='[还有 '+dd+' 天]'; }
+    L.push('  '+tag+' '+v.date+'（'+wdOf(v.date)+'）· '+v.note);
+  });
+  L.push('----------------------------------------');
+  L.push('二、佩戴打卡记录（共 '+st.totalDays+' 天）');
+  const keys=Object.keys(state.logs).sort().reverse();
+  if(!keys.length) L.push('  （还没有打卡记录）');
+  keys.forEach(function(k){
+    const h=state.logs[k];
+    L.push('  '+k+'（'+wdOf(k)+'） '+fmtH(h)+' 小时 '+(h>=state.target?'达标':'未达标'));
+  });
+  L.push('----------------------------------------');
+  L.push('三、近 7 天佩戴明细');
+  for(let i=6;i>=0;i--){
+    const ds=addDays(today,-i);
+    const h=state.logs[ds];
+    L.push('  '+fmtMD2(ds)+'（'+wdOf(ds)+'）'+(h!==undefined?(' '+fmtH(h)+' 小时 '+(h>=state.target?'达标':'未达标')):' 未打卡'));
+  }
+  L.push('========================================');
+  L.push('生成日期：'+today+' · 本页由 豆包工作 制作 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function recalc(){
+  const plan=planInfo();
+  const st=logStats();
+  const vi=visitInfo();
+  const totalDaysPlan=state.totalSets*state.daysPerSet;
+
+  /* hero */
+  const pct=plan.d>=0?Math.max(0,Math.min(100,Math.round((plan.d+1)*100/totalDaysPlan))):0;
+  document.getElementById('heroSet').textContent=plan.setNo>0?('第 '+plan.setNo+' / '+state.totalSets+' 副'):'还没开始';
+  document.getElementById('heroPct').textContent=pct+'%';
+  document.getElementById('heroBar').style.width=pct+'%';
+  if(plan.setNo>0){
+    document.getElementById('heroNote').textContent='今天：本副第 '+plan.dayInSet+' 天 · 每副 '+state.daysPerSet+' 天 · 换套日 '+fmtMD(plan.changeDate);
+  }else if(plan.d<0){
+    document.getElementById('heroNote').textContent='距上牙套还有 '+(-plan.d)+' 天 · 开始后自动计算换套日';
+  }else{
+    document.getElementById('heroNote').textContent='—';
+  }
+
+  /* kpi */
+  if(plan.setNo>0){
+    document.getElementById('kvSet').textContent='第 '+plan.setNo+' 副';
+    document.getElementById('ksSet').textContent='本副第 '+plan.dayInSet+' 天 · 每副 '+state.daysPerSet+' 天';
+    document.getElementById('kvChange').textContent=plan.daysToChange>0?('还有 '+plan.daysToChange+' 天'):'今天最后一天';
+    document.getElementById('ksChange').textContent='换套日 '+fmtMD(plan.changeDate)+' · 换第 '+(plan.setNo+1)+' 副';
+  }else{
+    document.getElementById('kvSet').textContent='还没开始';
+    document.getElementById('ksSet').textContent=plan.d<0?('距开始还有 '+(-plan.d)+' 天'):'—';
+    document.getElementById('kvChange').textContent='—';
+    document.getElementById('ksChange').textContent='开始佩戴后自动计算';
+  }
+  const todayH=st.todayH;
+  const tgt=state.target;
+  if(todayH!==undefined){
+    const ok=todayH>=tgt;
+    document.getElementById('kvToday').textContent=fmtH(todayH)+' 小时';
+    document.getElementById('ksToday').textContent=ok?('目标 '+fmtH(tgt)+' 小时 · 已达标 ✓'):('目标 '+fmtH(tgt)+' 小时 · 差 '+fmtH(tgt-todayH)+' 小时');
+  }else{
+    document.getElementById('kvToday').textContent='未打卡';
+    document.getElementById('ksToday').textContent='目标 '+fmtH(tgt)+' 小时 · 今天还没打卡';
+  }
+  document.getElementById('kv7').textContent=st.d7ok+' / 7 天';
+  document.getElementById('ks7').textContent=st.d7cnt>0?('平均每天 '+(st.d7sum/st.d7cnt).toFixed(1)+' 小时'):'近 7 天还没有打卡记录';
+  document.getElementById('kvStreak').textContent=st.streak+' 天';
+  document.getElementById('ksStreak').textContent='累计打卡 '+st.totalDays+' 天 · '+fmt1(st.totalHours)+' 小时';
+  if(vi.next){
+    const dd=diffDays(todayStr(),vi.next.date);
+    document.getElementById('kvVisit').textContent=dd===0?'今天复诊':('还有 '+dd+' 天');
+    document.getElementById('ksVisit').textContent='下次复诊 '+fmtMD(vi.next.date)+' · '+shortNote(vi.next.note);
+  }else{
+    document.getElementById('kvVisit').textContent='未安排';
+    document.getElementById('ksVisit').textContent='还没有安排复诊';
+  }
+  document.getElementById('weekSum').textContent='近 7 天达标 '+st.d7ok+' / 7 天 · 已打卡 '+st.d7cnt+' 天';
+
+  /* 区块 */
+  renderToday(st);
+  renderWeek();
+  renderLogs();
+  renderVisits(vi);
+  syncSettings();
+
+  /* 导出 */
+  const box=document.getElementById('exportBox');
+  if(box) box.value=buildExport();
+}
+
+/* ---------- 交互 ---------- */
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  if(!t) return;
+  t.textContent=msg;
+  t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove('show'); },2600);
+}
+function pickHours(v){
+  const el=document.getElementById('fHours');
+  if(el) el.value=String(v);
+}
+function checkin(){
+  const ds=document.getElementById('fLogDate').value;
+  if(!parseYMD(ds)){
+    toast('请选择有效的打卡日期');
+    return;
+  }
+  const hv=parseFloat(document.getElementById('fHours').value);
+  if(!isFinite(hv)||hv<0||hv>24){
+    toast('请输入 0–24 之间的小时数');
+    return;
+  }
+  const h=Math.round(hv*10)/10;
+  state.logs[ds]=h;
+  save();
+  recalc();
+  const ok=h>=state.target;
+  toast('已打卡 '+fmtH(h)+' 小时 · '+(ok?'达标 ✓':('未达标，还差 '+fmtH(state.target-h)+' 小时')));
+}
+function delLog(ds){
+  if(state.logs[ds]===undefined) return;
+  delete state.logs[ds];
+  save();
+  recalc();
+  toast('已删除 '+fmtMD(ds)+' 的打卡记录');
+}
+function setStart(v){
+  const s=String(v==null?'':v).trim();
+  if(!parseYMD(s)){
+    syncSettings();
+    toast('请选择有效的牙套开始日期');
+    return;
+  }
+  state.start=s;
+  save();
+  recalc();
+  toast('已更新开始日期');
+}
+function setDays(v){
+  const n=parseFloat(v);
+  if(!isFinite(n)||n<7||n>14||Math.round(n)!==n){
+    syncSettings();
+    toast('每副佩戴天数需在 7–14 之间');
+    return;
+  }
+  state.daysPerSet=Math.round(n);
+  save();
+  recalc();
+  toast('已更新每副佩戴天数');
+}
+function setTarget(v){
+  const n=parseFloat(v);
+  if(!isFinite(n)||n<18||n>24){
+    syncSettings();
+    toast('每日目标小时需在 18–24 之间');
+    return;
+  }
+  state.target=Math.round(n*10)/10;
+  save();
+  recalc();
+  toast('已更新每日目标小时');
+}
+function setTotal(v){
+  const n=parseFloat(v);
+  if(!isFinite(n)||n<5||n>80||Math.round(n)!==n){
+    syncSettings();
+    toast('计划副数需在 5–80 之间');
+    return;
+  }
+  state.totalSets=Math.round(n);
+  save();
+  recalc();
+  toast('已更新计划副数');
+}
+function setVisitDate(v){
+  const s=String(v==null?'':v).trim();
+  const vi=visitInfo();
+  if(!vi.next){
+    syncSettings();
+    toast('还没有下次复诊，请先添加一条');
+    return;
+  }
+  if(!parseYMD(s)){
+    syncSettings();
+    toast('请选择有效的复诊日期');
+    return;
+  }
+  const idx=state.visits.indexOf(vi.next);
+  if(idx>=0){
+    state.visits[idx].date=s;
+    save();
+    recalc();
+    toast('已更新下次复诊日期');
+  }
+}
+function setVisitNote(v){
+  const vi=visitInfo();
+  if(!vi.next){ syncSettings(); return; }
+  const nt=String(v==null?'':v).trim().slice(0,40)||'复诊';
+  const idx=state.visits.indexOf(vi.next);
+  if(idx>=0){
+    state.visits[idx].note=nt;
+    save();
+    recalc();
+    toast('已更新复诊备注');
+  }
+}
+function addVisit(){
+  const ds=document.getElementById('fNewDate').value;
+  const nt=String(document.getElementById('fNewNote').value||'').trim().slice(0,40);
+  if(!parseYMD(ds)){
+    toast('请选择有效的复诊日期');
+    return;
+  }
+  if(state.visits.length>=20){
+    toast('最多记录 20 次复诊');
+    return;
+  }
+  state.visits.push({date:ds,note:nt||'复诊'});
+  save();
+  document.getElementById('fNewNote').value='';
+  recalc();
+  toast('已添加复诊安排');
+}
+function delVisit(idx){
+  const vi=visitInfo();
+  const target=vi.list[idx];
+  if(!target) return;
+  if(state.visits.length<=1){
+    toast('至少保留 1 次复诊安排');
+    return;
+  }
+  const oi=state.visits.indexOf(target);
+  if(oi>=0){
+    state.visits.splice(oi,1);
+    save();
+    recalc();
+    toast('已删除该复诊安排');
+  }
+}
+function fillDemo(){
+  state=demoState();
+  save();
+  syncLogInputs();
+  recalc();
+  toast('已填充示例数据');
+}
+function resetAll(){
+  state=defaultState();
+  save();
+  syncLogInputs();
+  recalc();
+  toast('已恢复默认数据');
+}
+function copyText(text,okMsg){
+  let settled=false;
+  function fallback(){
+    if(settled) return;
+    settled=true;
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=text;
+      ta.setAttribute('readonly','');
+      ta.style.position='fixed';
+      ta.style.left='-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(ok?okMsg:'复制失败，请手动选择文本复制');
+    }catch(e){
+      toast('复制失败，请手动选择文本复制');
+    }
+  }
+  function done(){
+    if(settled) return;
+    settled=true;
+    toast(okMsg);
+  }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      setTimeout(fallback,600);
+      navigator.clipboard.writeText(text).then(done,fallback);
+    }else{
+      fallback();
+    }
+  }catch(e){
+    fallback();
+  }
+}
+function copyReport(){
+  const box=document.getElementById('exportBox');
+  const text=(box&&box.value)?box.value:buildExport();
+  copyText(text,'已复制打卡与复诊记录');
+}
+function downloadReport(){
+  try{
+    const text=buildExport();
+    const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='隐形牙套佩戴打卡_'+todayStr()+'.txt';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      try{ document.body.removeChild(a); URL.revokeObjectURL(a.href); }catch(e){}
+    },1500);
+    toast('已开始下载打卡记录');
+  }catch(e){
+    toast('下载失败，请复制文本手动保存');
+  }
+}
+function init(){
+  syncLogInputs();
+  recalc();
+}
+init();
+</script>
+</body>
+</html>
