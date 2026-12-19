@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考研倒计时 · 学习看板 — 用豆包工作搭的上岸工作台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #EDF1F6;
+    --card: #FFFFFF;
+    --line: #DCE4EE;
+    --line2: #C9D5E3;
+    --orange: #FF6B1A;
+    --orange-d: #E05300;
+    --orange-l: #FFF0E6;
+    --blue: #2F6BD8;
+    --blue-l: #E8F0FF;
+    --ink: #1C2735;
+    --sub: #6B7A8F;
+    --green: #12A150;
+    --green-l: #E2F6EA;
+    --red: #DC4B4B;
+    --radius: 20px;
+  }
+  html, body { background: var(--bg); color: var(--ink); font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.6; }
+  body { background-image: linear-gradient(rgba(47,107,216,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(47,107,216,.045) 1px, transparent 1px); background-size: 28px 28px; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 22px 20px 44px; }
+
+  /* 顶部 */
+  .hero { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: linear-gradient(135deg, #27364B 0%, #1C2735 60%, #243449 100%); color: #fff; border-radius: 26px; padding: 22px 26px; margin-bottom: 20px; box-shadow: 0 8px 0 #131C28; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -50px; top: -80px; width: 250px; height: 250px; border-radius: 50%; background: radial-gradient(circle, rgba(255,107,26,.28), transparent 65%); }
+  .h-logo { width: 58px; height: 58px; border-radius: 17px; background: var(--orange); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; flex: 0 0 auto; box-shadow: inset 0 -5px 0 rgba(0,0,0,.2); }
+  .h-txt { flex: 1 1 320px; position: relative; z-index: 1; }
+  .h-txt h1 { font-size: 25px; font-weight: 900; letter-spacing: 1px; }
+  .h-txt h1 span { color: var(--orange); }
+  .h-txt p { font-size: 13.5px; color: #A9B8CC; margin-top: 3px; }
+  .h-txt p b { color: #FFB48A; }
+  .h-btns { display: flex; gap: 10px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .btn { border: none; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 800; padding: 10px 17px; border-radius: 13px; transition: transform .08s; }
+  .btn:active { transform: translateY(2px); }
+  .btn-orange { background: var(--orange); color: #fff; box-shadow: 0 4px 0 var(--orange-d); }
+  .btn-dark { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.2); }
+  .btn-dark:hover { background: rgba(255,255,255,.18); }
+  .btn-line { background: #fff; color: var(--blue); border: 2px solid var(--line); }
+  .btn-line:hover { background: var(--blue-l); border-color: #BBD0F5; }
+  .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 10px; }
+  .btn-danger { background: #fff; color: var(--red); border: 2px solid #F4D2D2; }
+
+  /* 倒计时大横幅 */
+  .countdown { display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: center; background: var(--card); border: 2px solid var(--line); border-radius: 26px; padding: 20px 26px; margin-bottom: 20px; box-shadow: 0 5px 0 var(--line); position: relative; overflow: hidden; }
+  .countdown::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--orange); }
+  @media (max-width: 820px) { .countdown { grid-template-columns: 1fr; gap: 12px; } }
+  .cd-main { display: flex; align-items: baseline; gap: 10px; padding-left: 6px; }
+  .cd-main .cd-pre { font-size: 15px; font-weight: 800; color: var(--sub); }
+  .cd-main .cd-num { font-size: 92px; font-weight: 900; color: var(--orange); line-height: .95; letter-spacing: -2px; font-variant-numeric: tabular-nums; text-shadow: 0 4px 0 rgba(255,107,26,.18); }
+  .cd-main .cd-unit { font-size: 22px; font-weight: 900; color: var(--ink); }
+  .cd-meta { min-width: 0; }
+  .cd-meta .cd-name { font-size: 20px; font-weight: 900; }
+  .cd-meta .cd-date { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 13.5px; color: var(--sub); font-weight: 700; }
+  .cd-meta input[type=date] { font-family: inherit; font-size: 14px; font-weight: 800; color: var(--ink); border: 2px solid var(--line); border-radius: 10px; padding: 5px 9px; background: #F8FAFD; outline: none; color-scheme: light; }
+  .cd-meta input[type=date]:focus { border-color: var(--orange); }
+  .cd-side { text-align: right; }
+  @media (max-width: 820px) { .cd-side { text-align: left; } }
+  .cd-side .cs-big { font-size: 16px; font-weight: 900; color: var(--ink); }
+  .cd-side .cs-big span { color: var(--orange); }
+  .cd-side .cs-sub { font-size: 12.5px; color: var(--sub); font-weight: 700; }
+
+  /* KPI */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  @media (max-width: 900px) { .kpi-row { grid-template-columns: 1fr 1fr; } }
+  .kpi { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 13px 16px; box-shadow: 0 4px 0 var(--line); }
+  .kpi .kl { font-size: 12.5px; color: var(--sub); font-weight: 800; }
+  .kpi .kv { font-size: 28px; font-weight: 900; line-height: 1.25; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .kpi .kv small { font-size: 13px; color: var(--sub); font-weight: 700; }
+  .kpi .kn { font-size: 11.5px; color: var(--sub); font-weight: 700; }
+  .kpi.o .kv { color: var(--orange); }
+  .kpi.b .kv { color: var(--blue); }
+  .kpi.g .kv { color: var(--green); }
+
+  .layout { display: grid; grid-template-columns: 1fr 1.02fr; gap: 20px; align-items: start; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+  .col { min-width: 0; }
+
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 18px 18px 18px; margin-bottom: 20px; box-shadow: 0 4px 0 var(--line); }
+  .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .sec-num { width: 34px; height: 34px; border-radius: 11px; background: var(--orange-l); color: var(--orange-d); font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 15px; flex: 0 0 auto; }
+  .sec-head h2 { font-size: 17.5px; font-weight: 900; flex: 1 1 auto; }
+  .sec-tag { background: var(--blue-l); color: var(--blue); font-size: 12px; font-weight: 800; padding: 3px 11px; border-radius: 20px; white-space: nowrap; }
+  .sec-tag.o { background: var(--orange-l); color: var(--orange-d); }
+  .hint { font-size: 12.5px; color: var(--sub); }
+
+  /* 多科倒计时 */
+  .subj { display: grid; grid-template-columns: 78px 1fr 146px 84px; gap: 10px; align-items: center; padding: 10px 12px; border: 2px solid var(--line); border-radius: 15px; margin-bottom: 9px; background: #FAFBFD; }
+  .subj:last-of-type { margin-bottom: 0; }
+  @media (max-width: 640px) { .subj { grid-template-columns: 70px 1fr 84px; } .subj .s-goal { display: none; } .subj .s-date { grid-column: 2 / 3; } .subj .s-days { grid-column: 3 / 4; grid-row: 1; } }
+  .s-name { font-size: 14px; font-weight: 900; color: #fff; text-align: center; padding: 5px 0; border-radius: 10px; }
+  .s-goal input { width: 100%; font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--ink); border: 2px solid transparent; border-radius: 9px; padding: 5px 8px; background: #fff; outline: none; }
+  .s-goal input:hover { border-color: var(--line); }
+  .s-goal input:focus { border-color: var(--orange); }
+  .s-date input { width: 100%; font-family: inherit; font-size: 13px; font-weight: 800; color: var(--ink); border: 2px solid var(--line); border-radius: 9px; padding: 5px 7px; background: #fff; outline: none; }
+  .s-days { text-align: center; font-weight: 900; font-size: 18px; color: var(--orange); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .s-days small { font-size: 11.5px; color: var(--sub); font-weight: 700; }
+  .s-days.soon { color: var(--red); }
+  .s-days.over { color: #9AA7B8; }
+
+  /* 今日任务 */
+  .prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .prog { flex: 1; height: 12px; border-radius: 10px; background: #E8EDF4; overflow: hidden; }
+  .prog i { display: block; height: 100%; border-radius: 10px; background: linear-gradient(90deg, #FF9A57, var(--orange)); }
+  .prog-row b { font-size: 15px; font-weight: 900; color: var(--orange-d); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .task { display: grid; grid-template-columns: 28px 64px 1fr auto; gap: 9px; align-items: center; padding: 9px 11px; border: 2px solid var(--line); border-radius: 13px; margin-bottom: 8px; background: #FAFBFD; cursor: pointer; }
+  .task:last-child { margin-bottom: 0; }
+  .task .tbox { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--line2); background: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; font-size: 14px; }
+  .task.done .tbox { background: var(--orange); border-color: var(--orange); }
+  .task.done .tbox::after { content: "✓"; }
+  .task .ttag { font-size: 11.5px; font-weight: 900; text-align: center; padding: 2px 0; border-radius: 7px; color: #fff; }
+  .task .ttext { font-size: 14px; font-weight: 700; color: var(--ink); word-break: break-word; }
+  .task.done .ttext { color: #9AA7B8; text-decoration: line-through; }
+  .task .tdel { border: none; background: transparent; color: #B8C3D2; font-size: 16px; font-weight: 900; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+  .task .tdel:hover { background: #FDECEC; color: var(--red); }
+  .add-row { display: grid; grid-template-columns: 104px 1fr auto; gap: 8px; margin-top: 12px; }
+  @media (max-width: 520px) { .add-row { grid-template-columns: 1fr; } }
+  .add-row select, .add-row input { font-family: inherit; font-size: 14px; font-weight: 700; color: var(--ink); border: 2px solid var(--line); border-radius: 11px; padding: 9px 10px; background: #fff; outline: none; width: 100%; }
+  .add-row select:focus, .add-row input:focus { border-color: var(--orange); }
+  .task-empty { text-align: center; padding: 18px 10px; border: 2px dashed var(--line2); border-radius: 14px; color: var(--sub); font-size: 13.5px; background: #FAFBFD; }
+  .task-empty b { color: var(--orange-d); }
+
+  /* 番茄钟 */
+  .pomo { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; }
+  @media (max-width: 620px) { .pomo { grid-template-columns: 1fr; justify-items: center; } }
+  .pomo-ring { width: 210px; height: 210px; border-radius: 50%; background: conic-gradient(var(--orange) 0deg, #E6ECF3 0deg); display: flex; align-items: center; justify-content: center; }
+  .pomo-inner { width: 172px; height: 172px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 0 0 2px var(--line); }
+  .pomo-time { font-size: 46px; font-weight: 900; color: var(--ink); line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+  .pomo-state { font-size: 12.5px; font-weight: 800; color: var(--sub); margin-top: 2px; }
+  .pomo-panel .mode-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .mbtn { border: 2px solid var(--line); background: #FAFBFD; color: var(--sub); font-family: inherit; font-size: 13px; font-weight: 800; padding: 7px 13px; border-radius: 20px; cursor: pointer; }
+  .mbtn.on { background: var(--orange); border-color: var(--orange); color: #fff; box-shadow: 0 3px 0 var(--orange-d); }
+  .pomo-info { background: #FAFBFD; border: 2px solid var(--line); border-radius: 14px; padding: 11px 13px; margin-bottom: 12px; }
+  .pi-row { display: flex; justify-content: space-between; font-size: 13.5px; padding: 3px 0; }
+  .pi-row span { color: var(--sub); font-weight: 700; }
+  .pi-row b { color: var(--ink); font-weight: 900; }
+  .pi-row b.o { color: var(--orange-d); }
+  .pomo-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tomato-count { margin-top: 10px; font-size: 18px; letter-spacing: 2px; min-height: 26px; }
+
+  /* 本周柱状图 */
+  .chart { display: flex; align-items: flex-end; gap: 10px; height: 190px; padding: 6px 4px 0; border-bottom: 2px solid var(--line); margin-bottom: 8px; }
+  .barw { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+  .barw .bv { font-size: 12px; font-weight: 900; color: var(--orange-d); margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+  .barw .bar { width: 66%; max-width: 44px; border-radius: 9px 9px 0 0; background: linear-gradient(180deg, #FFB07A, var(--orange)); min-height: 5px; }
+  .barw.zero .bar { background: #E3E9F1; }
+  .barw.zero .bv { color: #A7B3C3; }
+  .barw.now .bar { box-shadow: 0 0 0 3px rgba(255,107,26,.25); }
+  .barw .bl { font-size: 12px; font-weight: 800; color: var(--sub); margin-top: 6px; white-space: nowrap; }
+  .barw.now .bl { color: var(--orange-d); font-weight: 900; }
+  .chart-foot { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--sub); font-weight: 700; margin-bottom: 12px; }
+  .chart-foot b { color: var(--ink); }
+
+  /* 各科 */
+  .substat { display: grid; grid-template-columns: 64px 1fr 86px; gap: 9px; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 800; }
+  .substat .ss-bar { height: 12px; border-radius: 8px; background: #E8EDF4; overflow: hidden; }
+  .substat .ss-bar i { display: block; height: 100%; border-radius: 8px; }
+  .substat .ss-n { text-align: right; color: var(--sub); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .weak { margin-top: 12px; border-radius: 14px; padding: 11px 13px; font-size: 13.5px; font-weight: 700; background: var(--orange-l); border: 1px dashed #FFC39F; color: #7A3400; }
+  .weak b { color: var(--orange-d); font-weight: 900; }
+  .weak.good { background: var(--green-l); border-color: #B7E3C8; color: #0D5F31; }
+  .weak.good b { color: #0A7A3C; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+  footer { text-align: center; color: var(--sub); font-size: 13px; margin-top: 26px; line-height: 1.9; }
+  footer b { color: var(--orange-d); }
+  .toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%) translateY(18px); background: var(--ink); color: #fff; padding: 10px 22px; border-radius: 30px; font-size: 14px; font-weight: 800; opacity: 0; pointer-events: none; transition: all .2s; z-index: 99; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media print { .hero .h-btns, .actions, .add-row, .pomo-btns, .mode-row, .task .tdel, .toast { display: none !important; } .layout { grid-template-columns: 1fr 1fr; } body { background: #fff; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="h-logo">考</div>
+    <div class="h-txt">
+      <h1>考研倒计时 · <span>学习看板</span></h1>
+      <p>今天背了什么、还剩几天、哪科拖后腿，打开就能看清 · <b>本页由 豆包工作 制作</b></p>
+    </div>
+    <div class="h-btns">
+      <button class="btn btn-orange" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-dark" onclick="resetAll()">恢复默认</button>
+      <button class="btn btn-dark" onclick="copyToday()">复制今日打卡</button>
+      <button class="btn btn-dark" onclick="window.print()">打印看板</button>
+    </div>
+  </div>
+
+  <!-- 倒计时大字 -->
+  <div class="countdown">
+    <div class="cd-main">
+      <span class="cd-pre">距<br>考研初试<br>还有</span>
+      <span class="cd-num" id="bigDays">—</span>
+      <span class="cd-unit">天</span>
+    </div>
+    <div class="cd-meta">
+      <div class="cd-name">🎯 目标：考研初试 · 一战上岸</div>
+      <div class="cd-date">
+        <span>考试日期</span>
+        <input type="date" id="examDate" onchange="onExamDate(this.value)">
+        <span id="examWeek">—</span>
+      </div>
+      <div class="hint" id="examTip" style="margin-top:6px;"></div>
+    </div>
+    <div class="cd-side">
+      <div class="cs-big" id="cdToday">今天：—</div>
+      <div class="cs-sub" id="cdMotto">按部就班，就是伟大。</div>
+    </div>
+  </div>
+
+  <div class="kpi-row" id="kpiRow"></div>
+
+  <div class="layout">
+    <!-- 左列 -->
+    <div class="col">
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">1</div><h2>多科倒计时</h2><span class="sec-tag o">每科的阶段目标日</span></div>
+        <div class="hint" style="margin-bottom:10px;">给每一科定一个最近的截止日（一轮结束 / 真题刷完 / 背诵一轮…），改日期和阶段名都会自动重算天数。</div>
+        <div id="subjList"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">2</div><h2>每日任务打卡</h2><span class="sec-tag o" id="todayTag">今日</span></div>
+        <div class="prog-row">
+          <div class="prog"><i id="todayBar" style="width:0%"></i></div>
+          <b id="todayRate">0 / 0 · 0%</b>
+        </div>
+        <div id="todayTasks"></div>
+        <div class="add-row">
+          <select id="taskSub"></select>
+          <input type="text" id="taskText" placeholder="加一条今天要做的任务，如：英语阅读真题 2 篇" maxlength="60" onkeydown="if(event.key==='Enter'){addTask();}">
+          <button class="btn btn-orange" onclick="addTask()">＋ 添加</button>
+        </div>
+        <div class="hint" style="margin-top:8px;">小提示：任务拆小一点（20–40 分钟一条），打勾更有成就感。任务按天保存，明天打开会自动变成新的一天。</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">3</div><h2>番茄钟计时器</h2><span class="sec-tag" id="pomoTag">25 分钟专注</span></div>
+        <div class="pomo">
+          <div class="pomo-ring" id="pomoRing">
+            <div class="pomo-inner">
+              <div class="pomo-time" id="pomoTime">25:00</div>
+              <div class="pomo-state" id="pomoState">准备开始</div>
+            </div>
+          </div>
+          <div class="pomo-panel">
+            <div class="mode-row" id="modeRow">
+              <button class="mbtn on" data-v="focus" onclick="setMode('focus')">专注 25 分钟</button>
+              <button class="mbtn" data-v="short" onclick="setMode('short')">短休 5 分钟</button>
+              <button class="mbtn" data-v="long" onclick="setMode('long')">长休 15 分钟</button>
+            </div>
+            <div class="pomo-info">
+              <div class="pi-row"><span>当前模式</span><b id="piMode">专注</b></div>
+              <div class="pi-row"><span>今日完成番茄</span><b class="o" id="piCount">0 个</b></div>
+              <div class="pi-row"><span>今日专注时长</span><b id="piMin">0 分钟</b></div>
+              <div class="pi-row"><span>累计完成番茄</span><b id="piAll">0 个</b></div>
+            </div>
+            <div class="pomo-btns">
+              <button class="btn btn-orange" id="pomoBtn" onclick="togglePomo()">开始专注</button>
+              <button class="btn btn-line btn-sm" onclick="resetPomo()">重置本个</button>
+            </div>
+            <div class="tomato-count" id="tomatoRow"></div>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:10px;">每完成一个 25 分钟专注，自动加一颗 🍅 并切到 5 分钟短休；休息结束会自动切回专注模式（不会自动开始，等你按按钮）。</div>
+      </div>
+    </div>
+
+    <!-- 右列 -->
+    <div class="col">
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">4</div><h2>本周完成率柱状图</h2><span class="sec-tag" id="weekTag">—</span></div>
+        <div class="chart" id="daysChart"></div>
+        <div class="chart-foot" id="chartFoot"></div>
+        <div class="hint" style="margin-bottom:12px;">柱子高度 = 当天已完成任务 ÷ 当天总任务；虚线柱代表当天还没有布置任务。</div>
+        <div style="font-size:14.5px;font-weight:900;margin-bottom:9px;">各科本周完成率（看哪科拖后腿）</div>
+        <div id="subjStat"></div>
+        <div class="weak" id="weakBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">5</div><h2>近 7 天完成率</h2><span class="sec-tag o">滚动 7 天 · 含今天</span></div>
+        <div class="chart" id="rollChart"></div>
+        <div class="chart-foot" id="rollFoot"></div>
+        <div class="hint">和上面的「本周（周一→周日）」不同，这里只统计最近 7 天，用来观察你这周的节奏有没有掉下来。</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">6</div><h2>今日一句话 &amp; 打卡记录</h2><span class="sec-tag">复制发群里也行</span></div>
+        <div id="todaySummary" style="font-size:14px;line-height:1.9;"></div>
+        <div class="actions" style="margin-top:14px;">
+          <button class="btn btn-orange" onclick="copyToday()">复制今日打卡</button>
+          <button class="btn btn-line" onclick="window.print()">打印看板</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</div>
+    <div>考研学习看板 · 所有数据只保存在你本机浏览器（localStorage），不上传任何服务器 · 按自己的节奏来，稳住就是胜利</div>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'w067_kaoyan_board_v1';
+
+  var SUBJECTS = [
+    { name: '政治', color: '#E8543F' },
+    { name: '英语', color: '#2F6BD8' },
+    { name: '数学', color: '#7A5AF8' },
+    { name: '专业课', color: '#12A150' }
+  ];
+
+  var MODES = { focus: { name: '专注', min: 25 }, short: { name: '短休', min: 5 }, long: { name: '长休', min: 15 } };
+
+  var state = {
+    examDate: '2027-12-25',
+    subs: [
+      { goal: '一轮基础结束', date: '2027-06-30' },
+      { goal: '真题一刷完成', date: '2027-08-31' },
+      { goal: '强化一轮结束', date: '2027-09-30' },
+      { goal: '背诵一轮完成', date: '2027-10-31' }
+    ],
+    days: {},
+    pomo: {},
+    seq: 1
+  };
+
+  // ---------- 工具 ----------
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function toast(m) { var el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('show'); }, 1900); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parseD(s) { var p = String(s).split('-'); return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)); }
+  function todayD() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function todayIso() { return iso(todayD()); }
+  function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+  function diffDays(aIso, bIso) { return Math.round((parseD(aIso) - parseD(bIso)) / 86400000); }
+  function weekStartOf(d) { var w = (d.getDay() + 6) % 7; return addDays(d, -w); }
+  function fmtMD(ds) { var p = String(ds).split('-'); return parseInt(p[1], 10) + '/' + parseInt(p[2], 10); }
+  var WEEK_CN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  function subColor(name) { for (var i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].name === name) return SUBJECTS[i].color; return '#8A97A8'; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && typeof s === 'object') {
+        if (/^\d{4}-\d\d-\d\d$/.test(s.examDate || '')) state.examDate = s.examDate;
+        if (Array.isArray(s.subs) && s.subs.length === 4) {
+          state.subs = s.subs.map(function (x) { return { goal: String(x.goal || '').slice(0, 30), date: /^\d{4}-\d\d-\d\d$/.test(x.date || '') ? x.date : '2027-12-01' }; });
+        }
+        if (s.days && typeof s.days === 'object') state.days = s.days;
+        if (s.pomo && typeof s.pomo === 'object') state.pomo = s.pomo;
+        if (typeof s.seq === 'number') state.seq = s.seq;
+      }
+    } catch (e) {}
+  }
+  function tasksOf(dateKey) {
+    if (!state.days[dateKey]) state.days[dateKey] = [];
+    return state.days[dateKey];
+  }
+  function dayStats(dateKey) {
+    var t = state.days[dateKey] || [];
+    var done = 0;
+    t.forEach(function (x) { if (x.done) done++; });
+    return { total: t.length, done: done, rate: t.length ? Math.round(done / t.length * 100) : 0 };
+  }
+
+  // ---------- 倒计时 ----------
+  function renderCountdown() {
+    var today = todayIso();
+    var d = diffDays(state.examDate, today);
+    var n = Math.max(0, d);
+    $('bigDays').textContent = d < 0 ? '已考完' : d;
+    $('examDate').value = state.examDate;
+    var wd = WEEK_CN[parseD(state.examDate).getDay()];
+    $('examWeek').textContent = '（' + wd + '）';
+    var tip;
+    if (d < 0) tip = '考试日期已经过去了，改一下日期就能重新倒计时。';
+    else if (d === 0) tip = '就是今天！检查准考证和文具，深呼吸，稳稳地考。';
+    else if (d <= 30) tip = '最后冲刺阶段：只做真题和错题回顾，别开新坑，保证睡眠。';
+    else if (d <= 100) tip = '冲刺期：每天固定复盘 20 分钟错题，周末至少一次整套模拟。';
+    else if (d <= 240) tip = '强化期：按「多科倒计时」里的阶段目标往前推，每周日晚上花 10 分钟排下周任务。';
+    else tip = '打基础期：英语单词和数学基础每天不断档，先把地基打牢。';
+    $('examTip').textContent = '▸ ' + tip;
+    var now = todayD();
+    $('cdToday').innerHTML = '今天：' + now.getFullYear() + ' 年 ' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日 · <span>' + WEEK_CN[now.getDay()] + '</span>';
+    $('cdMotto').textContent = d > 0 && d <= 30 ? '行百里者半九十，再坚持一下。' : '按部就班，就是伟大。';
+  }
+  window.onExamDate = function (v) {
+    if (/^\d{4}-\d\d-\d\d$/.test(v)) { state.examDate = v; save(); renderCountdown(); renderKpi(); }
+  };
+
+  function renderSubs() {
+    var today = todayIso();
+    var html = '';
+    SUBJECTS.forEach(function (s, i) {
+      var sub = state.subs[i];
+      var d = diffDays(sub.date, today);
+      var cls = d < 0 ? 's-days over' : (d <= 14 ? 's-days soon' : 's-days');
+      var txt = d < 0 ? '已过' : (d === 0 ? '今天' : d + ' <small>天</small>');
+      html += '<div class="subj">' +
+        '<div class="s-name" style="background:' + s.color + '">' + s.name + '</div>' +
+        '<div class="s-goal"><input type="text" value="' + esc(sub.goal) + '" maxlength="30" onchange="updSubj(' + i + ',\'goal\',this.value)" title="阶段目标名称"></div>' +
+        '<div class="s-date"><input type="date" value="' + sub.date + '" onchange="updSubj(' + i + ',\'date\',this.value)"></div>' +
+        '<div class="' + cls + '">' + txt + '</div>' +
+      '</div>';
+    });
+    $('subjList').innerHTML = html;
+  }
+  window.updSubj = function (i, k, v) {
+    if (k === 'date') { if (!/^\d{4}-\d\d-\d\d$/.test(v)) return; state.subs[i].date = v; }
+    else state.subs[i].goal = String(v || '').slice(0, 30) || '阶段目标';
+    save();
+    renderSubs();
+  };
+
+  // ---------- KPI ----------
+  function weekDays() {
+    var wsD = weekStartOf(todayD());
+    var arr = [];
+    for (var i = 0; i < 7; i++) arr.push(iso(addDays(wsD, i)));
+    return arr;
+  }
+  function weekStats() {
+    var days = weekDays();
+    var total = 0, done = 0;
+    days.forEach(function (dk) { var s = dayStats(dk); total += s.total; done += s.done; });
+    return { total: total, done: done, rate: total ? Math.round(done / total * 100) : 0 };
+  }
+  function renderKpi() {
+    var today = todayIso();
+    var d = diffDays(state.examDate, today);
+    var ts = dayStats(today);
+    var pomoToday = state.pomo[today] || 0;
+    var ws = weekStats();
+    $('kpiRow').innerHTML =
+      '<div class="kpi o"><div class="kl">距考研初试</div><div class="kv">' + (d < 0 ? '—' : d) + '<small> 天</small></div><div class="kn">考试日 ' + esc(state.examDate) + '</div></div>' +
+      '<div class="kpi b"><div class="kl">今日任务进度</div><div class="kv">' + ts.done + '<small> / ' + ts.total + ' 条</small></div><div class="kn">完成率 ' + ts.rate + '%</div></div>' +
+      '<div class="kpi"><div class="kl">今日番茄</div><div class="kv">' + pomoToday + '<small> 个</small></div><div class="kn">专注约 ' + (pomoToday * 25) + ' 分钟</div></div>' +
+      '<div class="kpi g"><div class="kl">本周完成率</div><div class="kv">' + ws.rate + '<small> %</small></div><div class="kn">' + ws.done + ' / ' + ws.total + ' 条 · 周一至周日</div></div>';
+  }
+
+  // ---------- 今日任务 ----------
+  function renderToday() {
+    var today = todayIso();
+    var list = tasksOf(today);
+    var st = dayStats(today);
+    $('todayTag').textContent = '今日 ' + fmtMD(today) + ' · ' + WEEK_CN[todayD().getDay()];
+    $('todayBar').style.width = st.rate + '%';
+    $('todayRate').textContent = st.done + ' / ' + st.total + ' · ' + st.rate + '%';
+    if (!list.length) {
+      $('todayTasks').innerHTML = '<div class="task-empty">今天还没有任务。<br>在下面输入一条，或者点右上角 <b>「填充示例数据」</b> 看看一整天的安排。</div>';
+    } else {
+      var html = '';
+      list.forEach(function (t) {
+        var c = subColor(t.sub);
+        html += '<div class="task' + (t.done ? ' done' : '') + '" onclick="toggleTask(' + t.id + ')">' +
+          '<span class="tbox"></span>' +
+          '<span class="ttag" style="background:' + c + '">' + esc(t.sub) + '</span>' +
+          '<span class="ttext">' + esc(t.text) + '</span>' +
+          '<button class="tdel" title="删除" onclick="event.stopPropagation();delTask(' + t.id + ')">✕</button>' +
+        '</div>';
+      });
+      $('todayTasks').innerHTML = html;
+    }
+  }
+  window.toggleTask = function (id) {
+    var list = tasksOf(todayIso());
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) list[i].done = !list[i].done;
+    save();
+    renderAll();
+  };
+  window.delTask = function (id) {
+    var today = todayIso();
+    state.days[today] = tasksOf(today).filter(function (t) { return t.id !== id; });
+    save();
+    renderAll();
+  };
+  window.addTask = function () {
+    var text = $('taskText').value.trim();
+    if (!text) { toast('先写一条任务内容'); $('taskText').focus(); return; }
+    var sub = $('taskSub').value || SUBJECTS[0].name;
+    tasksOf(todayIso()).push({ id: state.seq++, sub: sub, text: text.slice(0, 60), done: false });
+    $('taskText').value = '';
+    save();
+    renderAll();
+    toast('已加入今日任务：' + sub + ' · ' + text.slice(0, 16));
+  };
+
+  // ---------- 本周柱状图 + 各科 ----------
+  function barsHtml(daysKeys, labelFn) {
+    var stats = daysKeys.map(dayStats);
+    var maxR = 100;
+    var today = todayIso();
+    var html = '';
+    daysKeys.forEach(function (dk, i) {
+      var s = stats[i];
+      var hPct = s.total ? Math.max(6, Math.round(s.rate / maxR * 86)) : 5;
+      var cls = (!s.total ? ' zero' : '') + (dk === today ? ' now' : '');
+      var val = s.total ? s.rate + '%' : '—';
+      html += '<div class="barw' + cls + '">' +
+        '<div class="bv">' + val + '</div>' +
+        '<div class="bar" style="height:' + hPct + '%;' + (dk === today && s.total ? '' : '') + '"></div>' +
+        '<div class="bl">' + labelFn(dk) + '</div>' +
+      '</div>';
+    });
+    return html;
+  }
+  function renderCharts() {
+    var days = weekDays();
+    var ws = weekStats();
+    var lab = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+    var today = todayIso();
+    $('daysChart').innerHTML = barsHtml(days, function (dk, i) { return lab[days.indexOf(dk)] + (dk === today ? '·今' : ''); });
+    var wsD = weekStartOf(todayD());
+    $('weekTag').textContent = fmtMD(iso(wsD)) + ' – ' + fmtMD(iso(addDays(wsD, 6)));
+    $('chartFoot').innerHTML = '<span>本周合计：<b>' + ws.done + ' / ' + ws.total + ' 条</b></span><span>周完成率 <b>' + ws.rate + '%</b> · ' + (ws.rate >= 80 ? '节奏很稳，保持！' : (ws.rate >= 60 ? '还不错，再往上顶一顶' : '有点掉队，今天先补 1 条')) + '</span>';
+
+    // 滚动 7 天
+    var roll = [];
+    for (var i = 6; i >= 0; i--) roll.push(iso(addDays(todayD(), -i)));
+    var rT = 0, rD = 0;
+    roll.forEach(function (dk) { var s = dayStats(dk); rT += s.total; rD += s.done; });
+    $('rollChart').innerHTML = barsHtml(roll, function (dk) { return fmtMD(dk) + (dk === today ? '·今' : ''); });
+    $('rollFoot').innerHTML = '<span>近 7 天合计：<b>' + rD + ' / ' + rT + ' 条</b></span><span>完成率 <b>' + (rT ? Math.round(rD / rT * 100) : 0) + '%</b></span>';
+
+    // 各科
+    var subStat = {};
+    SUBJECTS.forEach(function (s) { subStat[s.name] = { total: 0, done: 0 }; });
+    days.forEach(function (dk) {
+      (state.days[dk] || []).forEach(function (t) {
+        if (!subStat[t.sub]) subStat[t.sub] = { total: 0, done: 0 };
+        subStat[t.sub].total++;
+        if (t.done) subStat[t.sub].done++;
+      });
+    });
+    var names = Object.keys(subStat);
+    var sh = '';
+    var worst = null;
+    names.forEach(function (nm) {
+      var st = subStat[nm];
+      if (!st.total) return;
+      var rate = Math.round(st.done / st.total * 100);
+      if (worst === null || rate < worst.rate) worst = { name: nm, rate: rate, done: st.done, total: st.total };
+      sh += '<div class="substat"><span style="color:' + subColor(nm) + '">' + esc(nm) + '</span>' +
+        '<span class="ss-bar"><i style="width:' + Math.max(3, rate) + '%;background:' + subColor(nm) + '"></i></span>' +
+        '<span class="ss-n">' + rate + '%（' + st.done + '/' + st.total + '）</span></div>';
+    });
+    if (!sh) sh = '<div class="hint">本周还没有任务记录，先布置几条今天的小任务吧。</div>';
+    $('subjStat').innerHTML = sh;
+
+    if (!worst) {
+      $('weakBox').className = 'weak';
+      $('weakBox').innerHTML = '本周还没有任何任务记录。从今天开始，每条任务拆小一点，完成率自然就上来了。';
+    } else if (worst.rate < 60) {
+      $('weakBox').className = 'weak';
+      $('weakBox').innerHTML = '⚠️ <b>拖后腿：' + esc(worst.name) + '（本周完成率 ' + worst.rate + '%，' + worst.done + '/' + worst.total + '）</b>。明天先把 ' + esc(worst.name) + ' 的任务放在第一条，优先吃掉它。';
+    } else if (worst.rate < 80) {
+      $('weakBox').className = 'weak';
+      $('weakBox').innerHTML = '📌 相对薄弱：<b>' + esc(worst.name) + '（本周完成率 ' + worst.rate + '%，' + worst.done + '/' + worst.total + '）</b>。整体还不错，把这一科再往上提 10% 就稳了。';
+    } else {
+      $('weakBox').className = 'weak good';
+      $('weakBox').innerHTML = '✅ <b>各科都很均衡</b>：最低的 ' + esc(worst.name) + ' 也有 ' + worst.rate + '% 完成率，保持这个节奏，稳住就能赢。';
+    }
+  }
+
+  // ---------- 番茄钟 ----------
+  var pomo = { mode: 'focus', left: 25 * 60, total: 25 * 60, running: false, tick: null, last: 0 };
+
+  function fmtMMSS(sec) {
+    sec = Math.max(0, Math.round(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return pad2(m) + ':' + pad2(s);
+  }
+  function renderPomoUI() {
+    var m = MODES[pomo.mode];
+    $('pomoTime').textContent = fmtMMSS(pomo.left);
+    var frac = pomo.total > 0 ? (1 - pomo.left / pomo.total) : 0;
+    var deg = Math.round(frac * 360);
+    var ringColor = pomo.mode === 'focus' ? '#FF6B1A' : (pomo.mode === 'short' ? '#12A150' : '#2F6BD8');
+    $('pomoRing').style.background = 'conic-gradient(' + ringColor + ' ' + deg + 'deg, #E6ECF3 ' + deg + 'deg)';
+    $('pomoState').textContent = pomo.running ? (m.name + '中…') : (pomo.left === pomo.total ? '准备开始' : '已暂停');
+    $('piMode').textContent = m.name + ' ' + m.min + ' 分钟';
+    $('pomoBtn').textContent = pomo.running ? '暂停' : (pomo.left === pomo.total ? (pomo.mode === 'focus' ? '开始专注' : '开始休息') : '继续');
+    $('pomoTag').textContent = m.min + ' 分钟' + m.name;
+    Array.prototype.forEach.call(document.querySelectorAll('#modeRow .mbtn'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-v') === pomo.mode);
+    });
+    var today = todayIso();
+    var cToday = state.pomo[today] || 0;
+    var all = 0;
+    Object.keys(state.pomo).forEach(function (k) { all += state.pomo[k] || 0; });
+    $('piCount').textContent = cToday + ' 个';
+    $('piMin').textContent = (cToday * 25) + ' 分钟';
+    $('piAll').textContent = all + ' 个';
+    var row = '';
+    var show = Math.max(cToday, 1);
+    for (var i = 0; i < show; i++) row += (i < cToday ? '🍅' : '·');
+    if (!cToday) row = '今天还没吃番茄，先来一个吧';
+    $('tomatoRow').textContent = cToday ? row : row;
+  }
+  function pomoTick() {
+    if (!pomo.running) return;
+    var now = Date.now();
+    var dt = (now - pomo.last) / 1000;
+    pomo.last = now;
+    pomo.left -= dt;
+    if (pomo.left <= 0) {
+      pomo.left = 0;
+      pomo.running = false;
+      clearInterval(pomo.tick); pomo.tick = null;
+      var doneMode = pomo.mode;
+      if (doneMode === 'focus') {
+        var today = todayIso();
+        state.pomo[today] = (state.pomo[today] || 0) + 1;
+        save();
+        toast('🍅 完成一个番茄！今日第 ' + state.pomo[today] + ' 个，起来喝口水休息一下');
+        setMode('short', true);
+      } else {
+        toast('休息结束，切回专注模式，准备好了就按「开始专注」');
+        setMode('focus', true);
+      }
+      renderAll();
+      return;
+    }
+    renderPomoUI();
+  }
+  function setMode(mode, keepState) {
+    if (!MODES[mode]) return;
+    pomo.running = false;
+    if (pomo.tick) { clearInterval(pomo.tick); pomo.tick = null; }
+    pomo.mode = mode;
+    pomo.total = MODES[mode].min * 60;
+    pomo.left = pomo.total;
+    renderPomoUI();
+  }
+  window.setMode = function (mode) { setMode(mode); };
+  window.togglePomo = function () {
+    if (pomo.running) {
+      pomo.running = false;
+      clearInterval(pomo.tick); pomo.tick = null;
+      renderPomoUI();
+      return;
+    }
+    pomo.running = true;
+    pomo.last = Date.now();
+    pomo.tick = setInterval(pomoTick, 250);
+    renderPomoUI();
+  };
+  window.resetPomo = function () {
+    pomo.running = false;
+    if (pomo.tick) { clearInterval(pomo.tick); pomo.tick = null; }
+    pomo.left = pomo.total;
+    renderPomoUI();
+  };
+
+  // ---------- 今日小结 ----------
+  function renderSummary() {
+    var today = todayIso();
+    var list = tasksOf(today);
+    var st = dayStats(today);
+    var p = state.pomo[today] || 0;
+    var d = diffDays(state.examDate, today);
+    var html = '<div>📅 ' + esc(today) + ' ' + WEEK_CN[todayD().getDay()] + ' · 距考研初试 <b style="color:var(--orange-d)">' + (d < 0 ? '—' : d) + '</b> 天</div>';
+    if (!list.length) {
+      html += '<div class="hint" style="margin-top:6px;">今天还没有任务记录，点「填充示例数据」或在上方添加一条任务，这里会自动生成你的今日打卡小结。</div>';
+    } else {
+      html += '<div style="margin-top:6px;font-weight:800;">今日完成 ' + st.done + ' / ' + st.total + ' 条（' + st.rate + '%），番茄钟 ' + p + ' 个 🍅</div><ul style="margin:6px 0 0 20px;">';
+      list.forEach(function (t) { html += '<li style="color:' + (t.done ? 'var(--sub)' : 'var(--ink)') + ';">' + (t.done ? '✅' : '⬜') + ' [' + esc(t.sub) + '] ' + esc(t.text) + '</li>'; });
+      html += '</ul>';
+    }
+    $('todaySummary').innerHTML = html;
+  }
+  window.copyToday = function () {
+    var today = todayIso();
+    var list = tasksOf(today);
+    var st = dayStats(today);
+    var p = state.pomo[today] || 0;
+    var d = diffDays(state.examDate, today);
+    var lines = ['【考研打卡】' + today + ' ' + WEEK_CN[todayD().getDay()] + ' · 距初试还有 ' + (d < 0 ? '—' : d) + ' 天'];
+    if (list.length) {
+      list.forEach(function (t) { lines.push((t.done ? '✅' : '⬜') + ' [' + t.sub + '] ' + t.text); });
+      lines.push('今日任务 ' + st.done + '/' + st.total + '（' + st.rate + '%）· 番茄钟 ' + p + ' 个（约 ' + (p * 25) + ' 分钟）');
+    } else {
+      lines.push('今天还没有布置任务，明天继续加油。');
+    }
+    lines.push('—— 本打卡由「考研倒计时学习看板」生成（本页由 豆包工作 制作 · 豆有绝活投稿作品）');
+    var text = lines.join('\n');
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('已复制今日打卡，发到自习群吧'); } catch (e) { toast('复制失败，请手动选择复制'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('已复制今日打卡，发到自习群吧'); }, fallback);
+    } else fallback();
+  };
+
+  // ---------- 示例 / 重置 ----------
+  function buildDemo() {
+    var t = todayD();
+    function dk(off) { return iso(addDays(t, off)); }
+    var days = {};
+    var id = 1;
+    function put(off, arr) {
+      days[dk(off)] = arr.map(function (a) { return { id: id++, sub: a[0], text: a[1], done: !!a[2] }; });
+    }
+    // 本周一(offset -5) → 今天(0) 为示例任务，周日(+1) 留空
+    var wd = t.getDay();
+    // 以周一为起点排任务（相对今天根据星期几自适应：把 7 天铺在 本周一~周日）
+    var ws = weekStartOf(t);
+    function key(i) { return iso(addDays(ws, i)); }
+    days[key(0)] = [
+      { id: id++, sub: '数学', text: '高数极限基础课 1 节 + 课后题 5 道', done: true },
+      { id: id++, sub: '英语', text: '背新单词 50 个（List 12）', done: true },
+      { id: id++, sub: '英语', text: '长难句拆分 3 句', done: true }
+    ];
+    days[key(1)] = [
+      { id: id++, sub: '政治', text: '马原唯物论一节 + 配套选择 15 题', done: true },
+      { id: id++, sub: '政治', text: '错题回看 20 分钟', done: false },
+      { id: id++, sub: '英语', text: '复习昨日单词 50 个', done: true }
+    ];
+    days[key(2)] = [
+      { id: id++, sub: '数学', text: '线代行列式 1 节 + 例题 4 道', done: true },
+      { id: id++, sub: '数学', text: '整理错题本（极限部分）', done: false },
+      { id: id++, sub: '专业课', text: '教材第 2 章精读 + 画框架图', done: true },
+      { id: id++, sub: '专业课', text: '默写本章 5 个核心名词', done: false }
+    ];
+    days[key(3)] = [
+      { id: id++, sub: '英语', text: '阅读真题 2 篇（精读）', done: true },
+      { id: id++, sub: '英语', text: '背新单词 50 个（List 13）', done: true },
+      { id: id++, sub: '政治', text: '史纲时间线梳理 1 页', done: true }
+    ];
+    days[key(4)] = [
+      { id: id++, sub: '数学', text: '高数导数专题 6 道题', done: true },
+      { id: id++, sub: '专业课', text: '第 3 章精读 + 课后思考题', done: true },
+      { id: id++, sub: '数学', text: '错题重做 3 道', done: false },
+      { id: id++, sub: '英语', text: '作文模板背 1 篇', done: false }
+    ];
+    var todayIdx = (t.getDay() + 6) % 7; // 0=周一
+    var todayTasks = [
+      { sub: '政治', text: '时政小测 1 套（20 题）', done: true },
+      { sub: '政治', text: '马原错题回顾 20 分钟', done: false },
+      { sub: '数学', text: '高数极限专题 2 道大题', done: true },
+      { sub: '英语', text: '阅读真题 2 篇（精读）', done: false },
+      { sub: '专业课', text: '名词解释默写 10 个', done: true }
+    ];
+    // 今天一定有任务：若今天恰好是示例中的某天则合并保留
+    if (todayIdx >= 5) { // 周六或周日：今天用 todayTasks
+      days[key(todayIdx)] = todayTasks.map(function (a) { return { id: id++, sub: a.sub, text: a.text, done: !!a.done }; });
+    } else {
+      // 周一到周五：把示例的今天任务合并进去（保留该天原有的，再加今天的）
+      var exist = days[key(todayIdx)] || [];
+      var existText = exist.map(function (x) { return x.text; });
+      todayTasks.forEach(function (a) { if (existText.indexOf(a.text) < 0) exist.push({ id: id++, sub: a.sub, text: a.text, done: !!a.done }); });
+      days[key(todayIdx)] = exist;
+    }
+    // 未来日期不铺任务（留空）
+    for (var k = todayIdx + 1; k < 7; k++) delete days[key(k)];
+    // 番茄钟示例：本周一到今天，每天 3–5 个
+    var pomo = {};
+    var sample = [5, 4, 3, 5, 4, 2, 0];
+    for (var i = 0; i <= todayIdx; i++) pomo[key(i)] = sample[i % 7] || 3;
+    return { days: days, pomo: pomo, seq: id };
+  }
+
+  window.fillDemo = function () {
+    var demo = buildDemo();
+    state.examDate = '2027-12-25';
+    state.subs = [
+      { goal: '一轮基础结束', date: '2027-06-30' },
+      { goal: '真题一刷完成', date: '2027-08-31' },
+      { goal: '强化一轮结束', date: '2027-09-30' },
+      { goal: '背诵一轮完成', date: '2027-10-31' }
+    ];
+    state.days = demo.days;
+    state.pomo = demo.pomo;
+    state.seq = demo.seq;
+    save();
+    setMode('focus');
+    renderAll();
+    toast('已填入示例：4 科阶段倒计时、今日 5 条任务、本周打卡数据与番茄记录');
+  };
+
+  window.resetAll = function () {
+    state.examDate = '2027-12-25';
+    state.subs = [
+      { goal: '一轮基础结束', date: '2027-06-30' },
+      { goal: '真题一刷完成', date: '2027-08-31' },
+      { goal: '强化一轮结束', date: '2027-09-30' },
+      { goal: '背诵一轮完成', date: '2027-10-31' }
+    ];
+    state.days = {};
+    state.pomo = {};
+    state.seq = 1;
+    save();
+    setMode('focus');
+    renderAll();
+    toast('已恢复默认：清空任务与番茄记录');
+  };
+
+  // ---------- 汇总 ----------
+  function renderAll() {
+    renderCountdown();
+    renderSubs();
+    renderKpi();
+    renderToday();
+    renderCharts();
+    renderSummary();
+    renderPomoUI();
+  }
+
+  // ---------- 启动 ----------
+  load();
+  $('taskSub').innerHTML = SUBJECTS.map(function (s) { return '<option value="' + s.name + '">' + s.name + '</option>'; }).join('');
+  renderAll();
+  // 跨天自动刷新：每 60 秒检查一次日期
+  var lastDay = todayIso();
+  setInterval(function () {
+    var n = todayIso();
+    if (n !== lastDay) { lastDay = n; renderAll(); }
+  }, 60000);
+})();
+</script>
+</body>
+</html>
