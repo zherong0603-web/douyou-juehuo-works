@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>志愿冲稳保梯度表 · 高考志愿工作台</title>
+<style>
+:root{--navy:#14336e;--navy2:#0d2450;--blue:#2f6fed;--hl:#ffe14d;--ink:#16243f;--muted:#5d6b85;--bg:#f2f5fb;--line:#d9e1f0;--ok:#0f8a5f;--bad:#c02626}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:46px}
+.hero{background:linear-gradient(135deg,var(--navy2),var(--navy) 55%,#1d4b9c);color:#fff;padding:26px 0 28px;border-bottom:6px solid var(--hl)}
+.wrap{max-width:1380px;margin:0 auto;padding:0 26px}
+.hero .wrap{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap}
+.tag{font-size:12px;letter-spacing:3px;opacity:.78;margin-bottom:6px;font-weight:700}
+h1{font-size:36px;letter-spacing:1px;font-weight:800}
+h1 .mk{background:linear-gradient(transparent 62%,var(--hl) 62%);color:#fff;padding:0 3px}
+.sub{opacity:.86;font-size:14px;margin-top:8px;max-width:740px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn-hl{background:var(--hl);color:var(--navy2)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.38)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-line{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.main{padding-top:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,51,110,.05)}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.card-head h2{font-size:18px;color:var(--navy2);display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--hl);color:var(--navy2);align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.hint{font-size:12.5px;color:var(--muted)}
+.form-row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600}
+.fld input,.fld select{border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--ink);background:#fff;font-family:inherit;font-weight:500}
+.fld input:focus,.fld select:focus{outline:2px solid var(--hl);border-color:var(--navy)}
+.fld input[type=number]{width:120px}
+.cks{display:flex;gap:12px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;flex-wrap:wrap}
+.cks label{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--ink);cursor:pointer;font-weight:500}
+.cks input{width:15px;height:15px;accent-color:var(--navy)}
+.grid{display:grid;grid-template-columns:1.62fr 1fr;gap:16px;align-items:start}
+.add-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#f7f9fe;border:1px dashed #b9c8e6;border-radius:12px;padding:12px;margin-bottom:12px}
+.add-row input,.add-row select{border:1.5px solid var(--line);border-radius:8px;padding:8px 9px;font-size:13.5px;font-family:inherit;color:var(--ink);width:100%;min-width:0;background:#fff}
+.add-row input:focus,.add-row select:focus{outline:2px solid var(--hl);border-color:var(--navy)}
+.add-row .btn{padding:8px 6px;font-size:13.5px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:#eef3fc;color:var(--navy);font-size:12px;padding:8px 6px;text-align:left;border-bottom:2px solid #c9d6ee;white-space:nowrap;font-weight:700}
+td{padding:9px 6px;border-bottom:1px solid #edf1f8;vertical-align:middle}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.idx{color:var(--muted);font-weight:700;width:26px}
+.sname{font-weight:700;color:var(--navy2);font-size:14px}
+.smajor{font-size:11.5px;color:var(--muted);margin-top:1px}
+.sub-num{font-size:11px;margin-top:1px;font-weight:700}
+.pos{color:var(--ok)}
+.neg{color:var(--bad)}
+.req{font-size:12px;background:#eef2f9;border-radius:5px;padding:1px 5px;white-space:nowrap}
+.mini{font-size:11px;font-weight:800;border-radius:5px;padding:1px 5px;white-space:nowrap}
+.mini.ok{background:#dff5e8;color:var(--ok)}
+.mini.bad{background:#ffe3e3;color:var(--bad)}
+.tier{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:800;font-size:12px}
+.t-c{background:#ffe3e3;color:#b91c1c}
+.t-w{background:#e0ecff;color:#1d4ed8}
+.t-b{background:#dff5e8;color:#0f7a4f}
+.t-x{background:#eef0f4;color:#64748b}
+.inv{font-size:11px;color:var(--bad);margin-top:2px;font-weight:700}
+.row-bad{background:#fff6f4}
+.ops{white-space:nowrap}
+.ops button{width:24px;height:24px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-size:12px;margin-right:3px;color:var(--navy)}
+.ops button.del{color:var(--bad)}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:13.5px}
+.tbl-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.tbl-foot .hint{margin-right:auto}
+.score-card{border-top:5px solid var(--hl)}
+.score-top{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.score-big{font-size:52px;font-weight:900;color:var(--navy);line-height:1;font-variant-numeric:tabular-nums}
+.score-big small{font-size:15px;color:var(--muted);font-weight:600;margin-left:3px}
+.verdict{font-size:15px;font-weight:800;color:var(--navy2)}
+.planline{font-size:12.5px;color:var(--muted);margin-top:3px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.kv{background:#f5f8fd;border-radius:9px;padding:8px 6px;text-align:center}
+.kl{font-size:11px;color:var(--muted)}
+.kn{font-size:20px;font-weight:800;color:var(--navy2)}
+.kn.red{color:var(--bad)}.kn.blue{color:var(--blue)}.kn.green{color:var(--ok)}
+.barrow{display:grid;grid-template-columns:82px 1fr 44px;gap:8px;align-items:center;font-size:12.5px;margin-bottom:7px;color:var(--muted)}
+.barrow b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:9px;background:#e9eef7;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#5b8df5);border-radius:6px}
+.bar i.y{background:linear-gradient(90deg,#e0a800,var(--hl))}
+.tip{font-size:13px;padding:9px 11px;border-radius:9px;margin-bottom:8px;border-left:4px solid #c9d6ee;background:#f7f9fd;line-height:1.55}
+.tip:last-child{margin-bottom:0}
+.tip.bad{border-left-color:var(--bad);background:#fff5f3}
+.tip.warn{border-left-color:#e0a800;background:#fffbea}
+.tip.ok{border-left-color:var(--ok);background:#f1fbf6}
+.tip b{color:var(--navy2)}
+.howto{font-size:12.5px;color:var(--muted);line-height:1.9}
+.howto b{color:var(--navy2)}
+footer{max-width:1380px;margin:10px auto 0;padding:16px 26px 0;text-align:center;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line)}
+footer .brand{color:var(--navy);font-weight:800}
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:var(--navy2);color:#fff;padding:11px 20px;border-radius:10px;font-size:14px;border-bottom:3px solid var(--hl);opacity:0;pointer-events:none;z-index:99;max-width:86vw;text-align:center}
+#toast.show{opacity:1}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.add-row{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(3,1fr)}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <div class="tag">GAOKAO APPLICATION DESK · 豆有绝活</div>
+      <h1>志愿<span class="mk">冲稳保</span>梯度表</h1>
+      <div class="sub">用豆包工作搭的志愿梯台账：填位次和选科，自动把院校分成冲 / 稳 / 保三档，顺手检查选科限制、顺序倒挂和保底够不够。数据只存在你自己的浏览器里。</div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-hl" id="btnDemo">填充示例数据</button>
+      <button class="btn btn-ghost" id="btnClear">清空重填</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap main">
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="num">①</span>我的档案</h2>
+      <span class="hint">改任何一项，右边和下面的档位、得分都会自动重算</span>
+    </div>
+    <div class="form-row">
+      <label class="fld">省份<select id="pProvince"></select></label>
+      <label class="fld">首选科目<select id="pFirst"></select></label>
+      <div class="fld">再选科目（最多 2 门）
+        <div class="cks">
+          <label><input type="checkbox" class="sec-ck" value="化学">化学</label>
+          <label><input type="checkbox" class="sec-ck" value="生物">生物</label>
+          <label><input type="checkbox" class="sec-ck" value="政治">政治</label>
+          <label><input type="checkbox" class="sec-ck" value="地理">地理</label>
+        </div>
+      </div>
+      <label class="fld">我的位次（省排名）<input type="number" id="pRank" placeholder="如 28500" min="1"></label>
+      <label class="fld">高考分数（选填）<input type="number" id="pScore" placeholder="如 612" min="0"></label>
+      <label class="fld">批次<select id="pBatch"></select></label>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num">②</span>院校志愿表</h2>
+          <span class="hint" id="tblHint"></span>
+        </div>
+        <div class="add-row">
+          <input id="aName" placeholder="院校名称，如 宁波大学">
+          <input id="aMajor" placeholder="专业组 / 专业（选填）">
+          <select id="aReq" title="该专业组的选科要求"></select>
+          <input id="aRank" type="number" placeholder="去年最低位次" min="1">
+          <input id="aScore" type="number" placeholder="去年最低分（选填）">
+          <input id="aPlan" type="number" placeholder="计划人数（选填）">
+          <input id="aTuition" type="number" placeholder="学费/年（选填）">
+          <button class="btn btn-blue" id="btnAdd">＋ 加入志愿表</button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>院校 / 专业组</th>
+                <th>选科要求</th>
+                <th class="num">去年位次</th>
+                <th>档位</th>
+                <th class="num">把握</th>
+                <th class="num">顺序分</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="tbl-foot">
+          <span class="hint">档位规则：去年位次 ÷ 我的位次 &lt; 0.92 为冲，0.92–1.12 为稳，&gt; 1.12 为保；把握 = 50 + (比值 − 1) × 140 的估算值，仅作参考。</span>
+          <button class="btn btn-line" id="btnCopy">复制文字版</button>
+          <button class="btn btn-blue" id="btnSort">一键按 冲→稳→保 排序</button>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card score-card">
+        <div class="card-head">
+          <h2><span class="num">③</span>梯度体检分</h2>
+          <span class="hint">满分 100 · 实时重算</span>
+        </div>
+        <div class="score-top">
+          <div class="score-big"><span id="scoreNum">0</span><small>/100</small></div>
+          <div>
+            <div class="verdict" id="scoreVerdict"></div>
+            <div class="planline" id="planTxt"></div>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kv"><div class="kl">志愿数</div><div class="kn" id="kTotal">0</div></div>
+          <div class="kv"><div class="kl">冲</div><div class="kn red" id="kC">0</div></div>
+          <div class="kv"><div class="kl">稳</div><div class="kn blue" id="kW">0</div></div>
+          <div class="kv"><div class="kl">保</div><div class="kn green" id="kB">0</div></div>
+          <div class="kv"><div class="kl">选科冲突</div><div class="kn" id="kBad">0</div></div>
+        </div>
+        <div class="barrow"><span>冲稳保结构</span><div class="bar"><i class="y" id="barStruct"></i></div><b id="vStruct">0/30</b></div>
+        <div class="barrow"><span>保底充足度</span><div class="bar"><i id="barSafe"></i></div><b id="vSafe">0/25</b></div>
+        <div class="barrow"><span>顺序合理度</span><div class="bar"><i id="barOrder"></i></div><b id="vOrder">0/25</b></div>
+        <div class="barrow"><span>选科合规</span><div class="bar"><i id="barSub"></i></div><b id="vSub">0/20</b></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num">④</span>选科与专业限制提醒</h2>
+          <span class="hint" id="subjHint"></span>
+        </div>
+        <div id="subjList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num">⑤</span>顺序与梯度提示</h2>
+          <span class="hint">按体检分自动生成</span>
+        </div>
+        <div id="orderList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>三步用法</h2></div>
+        <div class="howto">
+          <b>1.</b> 在「我的档案」填省份、选科、位次。<br>
+          <b>2.</b> 把想报的院校逐个加进志愿表，去年最低位次去各省考试院投档表查。<br>
+          <b>3.</b> 看体检分和右侧提示，点「一键按 冲→稳→保 排序」后再手动微调顺序，最后「复制文字版」存到备忘录。本页由 豆包工作 制作。
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<footer>
+  本页由 <span class="brand">豆包工作</span> 制作 · 豆有绝活投稿作品 · 数据仅保存在本机浏览器，换设备不互通
+</footer>
+
+<div id="toast"></div>
+
+<script>
+var LS='gk_zhiyuan_v1';
+var PROVINCES=['山东','河北','江苏','浙江','广东','河南','四川','湖北','湖南','安徽'];
+var REQS=['不限','物理','化学','物理+化学','物理+生物','物理+政治','物理+化学+生物','历史','历史+政治','历史+地理','政治'];
+function defaultState(){ return {profile:{province:'山东',first:'物理',second:['化学','生物'],rank:'',score:'',batch:'本科批'},rows:[]}; }
+var state=defaultState();
+try{ var raw=localStorage.getItem(LS); if(raw){ var s=JSON.parse(raw); if(s&&s.profile&&Array.isArray(s.rows)){ state=s; if(!Array.isArray(state.profile.second)) state.profile.second=[]; } } }catch(e){}
+function $(id){ return document.getElementById(id); }
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function save(){ try{ localStorage.setItem(LS,JSON.stringify(state)); }catch(e){} }
+var toastTimer=null;
+function toast(msg){ var el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('show'); },2400); }
+function fillSelect(el,opts,val){ el.innerHTML=opts.map(function(o){ return '<option value="'+esc(o)+'"'+(o===val?' selected':'')+'>'+esc(o)+'</option>'; }).join(''); }
+
+function tierRank(t){ return t==='冲'?0 : t==='稳'?1 : t==='保'?2 : 1.5; }
+function tierOf(r){
+  var mr=Number(state.profile.rank)||0, lr=Number(r.lastRank)||0;
+  if(!mr||!lr) return '待补';
+  var q=lr/mr;
+  return q<0.92?'冲':(q<=1.12?'稳':'保');
+}
+function calc(){
+  var p=state.profile;
+  var subjects=[p.first].concat(p.second||[]);
+  var mr=Number(p.rank)||0;
+  var list=state.rows.map(function(r,i){
+    var lr=Number(r.lastRank)||0;
+    var ratio=(mr&&lr)?lr/mr:0;
+    var tier=(mr&&lr)?(ratio<0.92?'冲':(ratio<=1.12?'稳':'保')):'待补';
+    var ok=(!r.req||r.req==='不限')?true:r.req.split('+').every(function(x){ return subjects.indexOf(x)>=0; });
+    var diff=(mr&&lr)?lr-mr:null;
+    var chance=ratio?Math.max(5,Math.min(96,Math.round(50+(ratio-1)*140))):null;
+    return {name:r.name,major:r.major,req:r.req||'不限',lastRank:lr,lastScore:r.lastScore,plan:r.plan,tuition:r.tuition,_i:i,ratio:ratio,tier:tier,ok:ok,diff:diff,chance:chance,inv:false,orderScore:'—'};
+  });
+  var c={'冲':0,'稳':0,'保':0,'待补':0};
+  var maxSeen=-1, invCount=0, valid=0;
+  list.forEach(function(r){
+    c[r.tier]=(c[r.tier]||0)+1;
+    if(r.tier==='待补') return;
+    valid++;
+    var tr=tierRank(r.tier);
+    if(tr<maxSeen){ r.inv=true; r.orderScore=60; invCount++; }
+    else { r.orderScore=100; if(tr>maxSeen) maxSeen=tr; }
+  });
+  var sStruct=0;
+  if(valid>0){ var kinds=['冲','稳','保'].filter(function(k){ return c[k]>0; }).length; sStruct=(kinds===3?30:(kinds===2?18:8)); }
+  var sSafe=0;
+  var baos=list.filter(function(r){ return r.tier==='保'; });
+  if(baos.length>=2){ var mm=Math.max.apply(null,baos.map(function(r){ return (r.lastRank-mr)/mr; })); sSafe=(mm>=0.2?25:20); }
+  else if(baos.length===1){ sSafe=12; }
+  var sOrder=valid?(25-invCount*8):0;
+  if(valid>=4 && c['冲']/valid>0.4) sOrder-=5;
+  if(sOrder<0) sOrder=0;
+  var conflicts=list.filter(function(r){ return !r.ok; });
+  var sSub=Math.max(0,20-conflicts.length*20);
+  var total=sStruct+sSafe+sOrder+sSub;
+  var verdict;
+  if(!list.length) verdict='还没有志愿：先填档案，再添加至少 2 所院校。';
+  else if(total>=85) verdict='梯度健康，可以定稿。';
+  else if(total>=70) verdict='基本可用，按右侧提示微调更稳。';
+  else if(total>=50) verdict='有风险，建议按右侧提示调整后再定稿。';
+  else verdict='梯度失衡，先把冲稳保补齐再定稿。';
+  var n=list.length;
+  var tC=Math.round(n*0.25), tB=n?Math.max(1,Math.round(n*0.25)):0, tW=Math.max(0,n-tC-tB);
+  return {list:list,c:c,valid:valid,sStruct:sStruct,sSafe:sSafe,sOrder:sOrder,sSub:sSub,total:total,verdict:verdict,invCount:invCount,conflicts:conflicts,subjects:subjects,target:{c:tC,w:tW,b:tB}};
+}
+
+function syncProfileUI(){
+  var p=state.profile;
+  if(PROVINCES.indexOf(p.province)<0) PROVINCES.push(p.province);
+  fillSelect($('pProvince'),PROVINCES,p.province);
+  fillSelect($('pFirst'),['物理','历史'],p.first||'物理');
+  document.querySelectorAll('.sec-ck').forEach(function(x){ x.checked=(p.second||[]).indexOf(x.value)>=0; });
+  $('pRank').value=p.rank||'';
+  $('pScore').value=p.score||'';
+  fillSelect($('pBatch'),['本科批','本科提前批','专科批'],p.batch||'本科批');
+}
+function readProfileFromUI(){
+  state.profile.province=$('pProvince').value;
+  state.profile.first=$('pFirst').value;
+  state.profile.second=Array.prototype.slice.call(document.querySelectorAll('.sec-ck:checked')).map(function(x){ return x.value; });
+  state.profile.rank=$('pRank').value.trim();
+  state.profile.score=$('pScore').value.trim();
+  state.profile.batch=$('pBatch').value;
+}
+function onProfileChange(){ readProfileFromUI(); render(); }
+function bindProfile(){
+  ['pProvince','pFirst','pRank','pScore','pBatch'].forEach(function(id){
+    $(id).addEventListener('input',onProfileChange);
+    $(id).addEventListener('change',onProfileChange);
+  });
+  document.querySelectorAll('.sec-ck').forEach(function(x){
+    x.addEventListener('change',function(){
+      if(document.querySelectorAll('.sec-ck:checked').length>2){ x.checked=false; toast('再选科目最多选 2 门（3+1+2 模式）'); }
+      onProfileChange();
+    });
+  });
+}
+
+function renderTable(c){
+  var tb=$('tbody');
+  if(!c.list.length){
+    tb.innerHTML='<tr><td colspan="8" class="empty">还没有志愿。先填好上面的「我的档案」，再在虚线框里添加院校；也可以点右上角「填充示例数据」先看效果。</td></tr>';
+    return;
+  }
+  tb.innerHTML=c.list.map(function(r,i){
+    var tcls=r.tier==='冲'?'t-c':(r.tier==='稳'?'t-w':(r.tier==='保'?'t-b':'t-x'));
+    var diffTxt='—', dcls='';
+    if(r.diff!=null){ diffTxt=(r.diff>0?'+':'')+r.diff.toLocaleString(); dcls=r.diff>=0?'pos':'neg'; }
+    var extra=[r.major||'专业组未填'];
+    extra.push('计划 '+(r.plan||'—')+' 人');
+    extra.push('学费 '+(r.tuition||'—'));
+    return '<tr class="'+(r.ok?'':'row-bad')+'">'
+      +'<td class="idx">'+(i+1)+'</td>'
+      +'<td><div class="sname">'+esc(r.name)+'</div><div class="smajor">'+esc(extra.join(' · '))+'</div></td>'
+      +'<td><span class="req">'+esc(r.req)+'</span> '+(r.ok?'<span class="mini ok">符合</span>':'<span class="mini bad">选科不符</span>')+'</td>'
+      +'<td class="num">'+(r.lastRank?r.lastRank.toLocaleString():'—')+'<div class="sub-num '+dcls+'">差 '+diffTxt+'</div></td>'
+      +'<td><span class="tier '+tcls+'">'+r.tier+'</span>'+(r.inv?'<div class="inv">顺序倒挂</div>':'')+'</td>'
+      +'<td class="num">'+(r.chance==null?'—':r.chance+'%')+'</td>'
+      +'<td class="num '+(r.orderScore===60?'neg':'')+'">'+r.orderScore+'</td>'
+      +'<td class="ops"><button data-act="up" data-i="'+r._i+'" title="上移">↑</button><button data-act="down" data-i="'+r._i+'" title="下移">↓</button><button data-act="del" data-i="'+r._i+'" title="删除" class="del">✕</button></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function renderScore(c){
+  $('scoreNum').textContent=c.total;
+  $('scoreVerdict').textContent=c.verdict;
+  $('kTotal').textContent=c.list.length;
+  $('kC').textContent=c.c['冲'];
+  $('kW').textContent=c.c['稳'];
+  $('kB').textContent=c.c['保'];
+  $('kBad').textContent=c.conflicts.length;
+  $('kBad').className='kn '+(c.conflicts.length?'red':'green');
+  $('barStruct').style.width=(c.sStruct/30*100)+'%';
+  $('barSafe').style.width=(c.sSafe/25*100)+'%';
+  $('barOrder').style.width=(c.sOrder/25*100)+'%';
+  $('barSub').style.width=(c.sSub/20*100)+'%';
+  $('vStruct').textContent=c.sStruct+'/30';
+  $('vSafe').textContent=c.sSafe+'/25';
+  $('vOrder').textContent=c.sOrder+'/25';
+  $('vSub').textContent=c.sSub+'/20';
+  if(c.list.length){
+    $('planTxt').textContent='建议结构：冲 '+c.target.c+' · 稳 '+c.target.w+' · 保 '+c.target.b+'（共 '+c.list.length+' 个）｜ 你现在：冲 '+c.c['冲']+' · 稳 '+c.c['稳']+' · 保 '+c.c['保'];
+  } else {
+    $('planTxt').textContent='建议结构：冲 25% · 稳 50% · 保 25%，例如 8 个志愿按 2:4:2 配。';
+  }
+}
+
+function renderTips(c){
+  var subj=[];
+  var subjTxt=c.subjects.join('+')||'未填';
+  if(!c.list.length){
+    subj.push('<div class="tip">添加志愿后，这里会逐条对照你的选科（当前：<b>'+esc(subjTxt)+'</b>）检查专业组限制。</div>');
+  } else if(!c.conflicts.length){
+    subj.push('<div class="tip ok">✓ 全部符合选科要求：你的选科是 <b>'+esc(subjTxt)+'</b>，'+c.list.length+' 条志愿的专业组要求都满足。</div>');
+  } else {
+    c.conflicts.forEach(function(r){
+      var idx=c.list.indexOf(r)+1;
+      subj.push('<div class="tip bad">⚠ 第 '+idx+' 志愿「<b>'+esc(r.name)+'</b>」要求 <b>'+esc(r.req)+'</b>，你的选科是 <b>'+esc(subjTxt)+'</b>，不满足这条专业组限制——投档后会被退档，建议换同校其他专业组或删掉这条。</div>');
+    });
+    if(c.conflicts.length<c.list.length){
+      subj.push('<div class="tip ok">其余 '+(c.list.length-c.conflicts.length)+' 条志愿的选科要求均符合。</div>');
+    }
+  }
+  $('subjList').innerHTML=subj.join('');
+  $('subjHint').textContent=c.conflicts.length?('发现 '+c.conflicts.length+' 条限制不符'):(c.list.length?'逐条核对完成':'待添加志愿');
+
+  var tips=[];
+  c.list.forEach(function(r,i){
+    if(r.inv) tips.push({cls:'warn',t:'第 '+(i+1)+' 志愿「<b>'+esc(r.name)+'</b>」是 <b>'+r.tier+'</b> 档，却排在更稳的志愿后面：建议把冲的志愿往前放，或直接点「一键按 冲→稳→保 排序」。'});
+  });
+  if(c.list.length){
+    if(c.c['保']===0) tips.push({cls:'bad',t:'<b>没有保底志愿：</b>至少放 2 所去年位次比你低 15% 以上的院校，防止整段滑档。'});
+    else if(c.c['保']===1) tips.push({cls:'warn',t:'<b>保底只有 1 所：</b>建议再加 1 所位次余量 20% 以上的院校，保底更踏实。'});
+    if(c.c['冲']===0 && c.list.length>=4) tips.push({cls:'warn',t:'<b>一个「冲」都没有：</b>可以放 1–2 所位次略高的院校，给分数一点弹性。'});
+    if(c.c['稳']===0 && c.list.length>=4) tips.push({cls:'warn',t:'<b>缺少「稳」档：</b>稳是志愿表的主力，建议占总数 40%–50%。'});
+    if(c.valid>=4 && c.c['冲']/c.valid>0.4) tips.push({cls:'warn',t:'<b>「冲」占比 '+Math.round(c.c['冲']/c.valid*100)+'%：</b>超过 40%，冲太多容易整段滑空，压到 2–3 所更稳。'});
+    if(c.c['待补']>0) tips.push({cls:'warn',t:'有 '+c.c['待补']+' 条缺去年位次，暂按「待补」处理，不参与顺序打分。'});
+    if(!tips.length) tips.push({cls:'ok',t:'✓ 顺序和梯度没发现明显问题：冲在前、稳居中、保在后，冲稳保比例也合理。'});
+  } else {
+    tips.push({cls:'',t:'填完档案并加入志愿后，这里会自动检查顺序倒挂、保底数量、冲稳保比例。'});
+  }
+  $('orderList').innerHTML=tips.map(function(x){ return '<div class="tip '+x.cls+'">'+x.t+'</div>'; }).join('');
+}
+
+function render(){
+  var c=calc();
+  $('tblHint').textContent=c.list.length?('共 '+c.list.length+' 条 · 档位自动判定，顺序可用 ↑ ↓ 手动调'):'还没有志愿，先在下面添加';
+  renderTable(c);
+  renderScore(c);
+  renderTips(c);
+  save();
+}
+
+function addRow(){
+  var name=$('aName').value.trim();
+  var rank=parseInt($('aRank').value,10);
+  if(!name){ toast('先填院校名称'); $('aName').focus(); return; }
+  if(!rank||rank<=0){ toast('先填该校去年最低位次（省排名）'); $('aRank').focus(); return; }
+  state.rows.push({name:name,major:$('aMajor').value.trim(),req:$('aReq').value,lastRank:rank,lastScore:parseInt($('aScore').value,10)||'',plan:parseInt($('aPlan').value,10)||'',tuition:parseInt($('aTuition').value,10)||''});
+  ['aName','aMajor','aRank','aScore','aPlan','aTuition'].forEach(function(id){ $(id).value=''; });
+  render();
+  toast('已添加「'+name+'」，当前共 '+state.rows.length+' 条志愿');
+}
+
+function sortRows(){
+  if(!state.rows.length){ toast('还没有志愿可排'); return; }
+  state.rows.sort(function(a,b){
+    var d=tierRank(tierOf(a))-tierRank(tierOf(b));
+    if(d) return d;
+    return (Number(a.lastRank)||1e12)-(Number(b.lastRank)||1e12);
+  });
+  render();
+  var c=calc();
+  toast('已按 冲 → 稳 → 保 排好：冲 '+c.c['冲']+' · 稳 '+c.c['稳']+' · 保 '+c.c['保']);
+}
+
+function copyText(){
+  var c=calc();
+  var p=state.profile;
+  var lines=['【志愿冲稳保梯度表】'+p.province+' · '+(p.first||'')+'/'+(p.second||[]).join('+')+' · 位次 '+(p.rank||'未填')];
+  if(!c.list.length){ lines.push('（还没有志愿）'); }
+  c.list.forEach(function(r,i){
+    lines.push((i+1)+'. '+r.name+(r.major?' '+r.major:'')+'｜'+r.tier+'｜去年位次 '+(r.lastRank||'—')+'｜选科要求 '+r.req+(r.ok?'':' ⚠选科不符')+(r.chance==null?'':'｜把握约 '+r.chance+'%'));
+  });
+  lines.push('梯度体检分：'+c.total+'/100 —— '+c.verdict);
+  lines.push('（由 豆包工作 制作的志愿梯度表生成）');
+  var txt=lines.join('\n');
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('已复制志愿表文字版，可粘贴到备忘录'); }catch(e){ toast('复制失败，请手动长按选择'); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('已复制志愿表文字版，可粘贴到备忘录'); },fallback);
+  } else { fallback(); }
+}
+
+function loadDemo(){
+  state.profile={province:'山东',first:'物理',second:['化学','生物'],rank:28500,score:612,batch:'本科批'};
+  state.rows=[
+    {name:'上海理工大学',major:'工科试验班（计算机）',req:'物理+化学',lastRank:18200,lastScore:631,plan:12,tuition:6500},
+    {name:'杭州电子科技大学',major:'电子信息类',req:'物理+化学',lastRank:22100,lastScore:625,plan:18,tuition:6000},
+    {name:'中国人民公安大学',major:'侦查学',req:'物理+政治',lastRank:24000,lastScore:620,plan:6,tuition:5000},
+    {name:'南京邮电大学',major:'通信工程',req:'物理+化学',lastRank:26800,lastScore:616,plan:15,tuition:6200},
+    {name:'宁波大学',major:'计算机科学与技术',req:'物理',lastRank:29500,lastScore:610,plan:20,tuition:6900},
+    {name:'合肥工业大学',major:'电气工程及其自动化',req:'物理+化学',lastRank:31200,lastScore:607,plan:22,tuition:5500},
+    {name:'江苏大学',major:'车辆工程',req:'物理+生物',lastRank:34500,lastScore:600,plan:30,tuition:5800},
+    {name:'山东理工大学',major:'机械设计制造及其自动化',req:'物理+化学',lastRank:41200,lastScore:589,plan:40,tuition:5200}
+  ];
+  syncProfileUI();
+  render();
+  var c=calc();
+  toast('已填充示例：山东 · 物理/化学/生物 · 位次 28500，共 '+c.list.length+' 条（冲 '+c.c['冲']+' · 稳 '+c.c['稳']+' · 保 '+c.c['保']+'），其中 '+c.conflicts.length+' 条选科不符');
+}
+
+function clearAll(){
+  state=defaultState();
+  syncProfileUI();
+  render();
+  toast('已清空，重新开始填');
+}
+
+function init(){
+  fillSelect($('aReq'),REQS,'不限');
+  syncProfileUI();
+  bindProfile();
+  $('btnAdd').addEventListener('click',addRow);
+  $('aName').addEventListener('keydown',function(e){ if(e.key==='Enter') addRow(); });
+  $('aRank').addEventListener('keydown',function(e){ if(e.key==='Enter') addRow(); });
+  $('btnSort').addEventListener('click',sortRows);
+  $('btnCopy').addEventListener('click',copyText);
+  $('btnDemo').addEventListener('click',loadDemo);
+  $('btnClear').addEventListener('click',clearAll);
+  $('tbody').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button[data-act]'):null;
+    if(!b) return;
+    var i=Number(b.getAttribute('data-i')), act=b.getAttribute('data-act');
+    if(act==='up'&&i>0){ var t=state.rows[i-1]; state.rows[i-1]=state.rows[i]; state.rows[i]=t; }
+    else if(act==='down'&&i<state.rows.length-1){ var t2=state.rows[i+1]; state.rows[i+1]=state.rows[i]; state.rows[i]=t2; }
+    else if(act==='del'){ state.rows.splice(i,1); }
+    else return;
+    render();
+  });
+  render();
+}
+init();
+</script>
+</body>
+</html>
