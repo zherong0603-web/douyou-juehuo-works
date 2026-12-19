@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>体检指标解读小工具 · 年度体检报告一屏读懂 · 豆包工作</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:linear-gradient(180deg,#F0F9FF 0%,#E0F2FE 45%,#F0F9FF 100%);
+    color:#0F2E3D;
+    font-size:14px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 18px 48px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .logo{width:48px;height:48px;border-radius:15px;background:#0284C7;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 0 #0369A1}
+  .brand h1{margin:0;font-size:22px;letter-spacing:.5px;color:#0C4A6E}
+  .brand .sub{font-size:12px;color:#4B7085;margin-top:2px}
+  .topbtns{display:flex;gap:10px}
+  button{font-family:inherit;cursor:pointer}
+  .btn{border:none;border-radius:14px;padding:10px 18px;font-size:14px;font-weight:700;line-height:1.2}
+  .btn-yellow{background:#FACC15;color:#422006;box-shadow:0 3px 0 #CA8A04}
+  .btn-white{background:#fff;color:#0C4A6E;border:1.5px solid #BAE6FD;box-shadow:0 3px 0 #E0F2FE}
+  .btn-blue{background:#0284C7;color:#fff;box-shadow:0 3px 0 #075985}
+  .btn:active{transform:translateY(2px);box-shadow:none}
+
+  .hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+  .hero-main{background:linear-gradient(135deg,#E0F2FE 0%,#BAE6FD 60%,#7DD3FC 100%);border-radius:24px;padding:22px 24px;border:1.5px solid #7DD3FC}
+  .pill{display:inline-block;background:#fff;color:#0369A1;border:1px solid #7DD3FC;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:700}
+  .hero-big{font-size:46px;font-weight:900;line-height:1.08;color:#0C4A6E;letter-spacing:-1px;margin-top:12px}
+  .hero-big b{font-size:56px}
+  .hero-big small{font-size:17px;font-weight:700;margin-left:3px;color:#0369A1}
+  .hero-sub{font-size:14px;font-weight:700;color:#075985;margin:8px 0 4px}
+  .prog{position:relative;height:14px;background:#fff;border-radius:99px;margin:14px 0 6px;border:1px solid #7DD3FC;overflow:hidden}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,#38BDF8,#0284C7);border-radius:99px;width:0}
+  .prog-meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;color:#0369A1;flex-wrap:wrap}
+  .hero-note{margin-top:12px;background:rgba(255,255,255,.82);border:1px solid #7DD3FC;border-radius:14px;padding:10px 13px;font-size:13px;color:#0C4A6E}
+  .hero-side{background:linear-gradient(150deg,#FB923C 0%,#F97316 55%,#EA580C 100%);color:#fff;border-radius:24px;padding:22px 22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 0 rgba(194,65,12,.35)}
+  .side-lab{font-size:12.5px;font-weight:700;opacity:.93}
+  .side-big{font-size:46px;font-weight:900;line-height:1.1;margin:8px 0 4px;letter-spacing:-1px}
+  .side-name{font-size:13.5px;font-weight:700;opacity:.96}
+  .side-foot{margin-top:14px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.2);border-radius:12px;padding:8px 11px}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+  .kpi{background:#fff;border:1.5px solid #E0F2FE;border-radius:18px;padding:14px 16px}
+  .kpi .k-lab{font-size:12px;font-weight:700;color:#4B7085}
+  .kpi .k-val{font-size:26px;font-weight:900;color:#0C4A6E;line-height:1.25;margin-top:4px}
+  .kpi .k-sub{font-size:12px;color:#6B7280;font-weight:600}
+  .kpi.k-warn{border-color:#FDBA74;background:#FFF7ED}
+  .kpi.k-warn .k-val{color:#C2410C}
+  .kpi.k-red{border-color:#FCA5A5;background:#FEF2F2}
+  .kpi.k-red .k-val{color:#B91C1C}
+
+  .hint{display:flex;gap:8px;align-items:flex-start;border-radius:16px;padding:12px 16px;margin-top:16px;font-size:13.5px;font-weight:600;border:1.5px solid transparent}
+  .hint.info{background:#F0F9FF;border-color:#BAE6FD;color:#075985}
+  .hint.ok{background:#ECFDF5;border-color:#86EFAC;color:#065F46}
+  .hint.warn{background:#FFF7ED;border-color:#FDBA74;color:#9A3412}
+
+  .panel{background:#fff;border:1.5px solid #E0F2FE;border-radius:20px;padding:18px 20px;margin-top:18px}
+  .sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .sec-title{display:flex;align-items:center;gap:9px;font-size:16.5px;font-weight:900;color:#0C4A6E}
+  .sec-title .no{width:26px;height:26px;border-radius:9px;background:#0284C7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:900}
+  .sec-meta{font-size:12px;color:#4B7085;font-weight:600}
+
+  .fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .fbox{border:1.5px solid #E0F2FE;border-radius:14px;padding:10px 12px;background:#F8FCFF}
+  .flab{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#075985}
+  .fin{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .fin input,.fin select{font-family:inherit;width:100%;padding:8px 10px;border:1.5px solid #BAE6FD;border-radius:10px;font-size:15px;font-weight:700;background:#fff;color:#0C4A6E;outline:none}
+  .fin input:focus,.fin select:focus{border-color:#0284C7;box-shadow:0 0 0 3px rgba(2,132,199,.16)}
+  .fin em{font-style:normal;font-size:12px;font-weight:700;color:#4B7085;white-space:nowrap}
+  .frange{font-size:11.5px;color:#6B8CA0;margin-top:5px;font-weight:600}
+  .chip{display:inline-block;font-size:11px;font-weight:800;border-radius:99px;padding:1px 9px;white-space:nowrap}
+  .chip-none{background:#F1F5F9;color:#64748B}
+  .chip-normal{background:#DCFCE7;color:#166534}
+  .chip-border{background:#FFEDD5;color:#9A3412}
+  .chip-high{background:#FEE2E2;color:#991B1B}
+  .chip-low{background:#DBEAFE;color:#1E40AF}
+
+  .res{border:1.5px solid #E0F2FE;border-left-width:5px;border-radius:14px;padding:12px 15px;margin-top:11px;background:#fff}
+  .res-normal{border-left-color:#10B981;background:#F7FEFB}
+  .res-border{border-left-color:#F59E0B;background:#FFFDF5}
+  .res-high{border-left-color:#EF4444;background:#FFF8F8}
+  .res-low{border-left-color:#3B82F6;background:#F8FBFF}
+  .res-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .rname{font-size:14.5px;font-weight:900;color:#0C4A6E}
+  .rval{font-size:19px;font-weight:900;color:#0C4A6E}
+  .rval small{font-size:12px;font-weight:700;color:#4B7085;margin-left:3px}
+  .rbadge{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 10px}
+  .res-normal .rbadge{background:#DCFCE7;color:#166534}
+  .res-border .rbadge{background:#FFEDD5;color:#9A3412}
+  .res-high .rbadge{background:#FEE2E2;color:#991B1B}
+  .res-low .rbadge{background:#DBEAFE;color:#1E40AF}
+  .rref{font-size:12px;color:#4B7085;font-weight:600;margin-top:3px}
+  .radv{margin:8px 0 0;padding-left:18px;font-size:13px;color:#1F3B4D}
+  .radv li{margin-bottom:3px}
+
+  .rchk{display:flex;align-items:center;gap:11px;border:1.5px solid #E0F2FE;border-radius:13px;padding:10px 13px;margin-top:9px;background:#F8FCFF}
+  .rchk.done{background:#F7FEFB;border-color:#BBF7D0}
+  .rchk input{width:19px;height:19px;accent-color:#10B981;flex:0 0 auto;cursor:pointer}
+  .rchk .rc-main{flex:1;min-width:0}
+  .rchk .rc-name{font-size:13.5px;font-weight:800;color:#0C4A6E}
+  .rchk .rc-note{font-size:12px;color:#4B7085;font-weight:600;margin-top:1px}
+  .rchk.done .rc-name{color:#047857;text-decoration:line-through}
+  .rchk .rc-tag{font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 10px;white-space:nowrap}
+  .rc-tag.t-high{background:#FEE2E2;color:#991B1B}
+  .rc-tag.t-border{background:#FFEDD5;color:#9A3412}
+  .rc-tag.t-low{background:#DBEAFE;color:#1E40AF}
+  .rc-tag.t-ok{background:#DCFCE7;color:#166534}
+
+  .empty{padding:22px 10px;text-align:center;color:#4B7085;font-size:13.5px;font-weight:600}
+
+  .exp textarea{width:100%;height:220px;border:1.5px solid #BAE6FD;border-radius:14px;padding:12px 14px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;color:#0C4A6E;background:#F8FCFF;resize:vertical;outline:none}
+  .exp-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .exp-hint{font-size:12px;color:#4B7085;margin-top:8px}
+
+  footer{margin-top:30px;text-align:center;font-size:12.5px;color:#4B7085;line-height:1.9}
+  #toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#0C4A6E;color:#fff;padding:11px 22px;border-radius:99px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;z-index:99;max-width:86vw;text-align:center;box-shadow:0 8px 24px rgba(12,74,110,.3)}
+  #toast.show{opacity:1}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:minmax(0,1fr)}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">🩺</div>
+      <div>
+        <h1>体检指标解读小工具</h1>
+        <div class="sub">BMI · 血压 · 血糖 · 血脂 · 尿酸 · 肝酶 逐项分档解读 · 复查提醒 · 本页由 豆包工作 制作</div>
+      </div>
+    </div>
+    <div class="topbtns">
+      <button class="btn btn-yellow" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-white" id="btnReset" onclick="resetAll()">重置</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-main">
+      <span class="pill">体检报告速读 · 实时分档</span>
+      <div class="hero-big" id="heroBig">待填写</div>
+      <div class="hero-sub" id="heroSub">把体检报告上的数值逐项填进来，自动分档解读</div>
+      <div class="prog"><i id="pFill" style="width:0%"></i></div>
+      <div class="prog-meta"><span id="pMetaL">正常率 0%</span><span id="pMetaR">正常 0 / 已填 0 项</span></div>
+      <div class="hero-note" id="heroNote">还没有填写体检指标：把报告单上的数值逐项填进来，会自动分档解读。</div>
+    </div>
+    <div class="hero-side">
+      <div>
+        <div class="side-lab">正常率 · 实时更新</div>
+        <div class="side-big" id="sideBig">—</div>
+        <div class="side-name" id="sideName">正常率 · 等待填写指标</div>
+      </div>
+      <div class="side-foot" id="sideFoot">填写指标后生成复查清单</div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi" id="kNormalCard"><div class="k-lab">正常项</div><div class="k-val" id="kNormal">0 项</div><div class="k-sub" id="kNormalS">参考范围内</div></div>
+    <div class="kpi" id="kBorderCard"><div class="k-lab">临界项</div><div class="k-val" id="kBorder">0 项</div><div class="k-sub" id="kBorderS">建议生活方式干预</div></div>
+    <div class="kpi" id="kHighCard"><div class="k-lab">偏高 / 偏低</div><div class="k-val" id="kHigh">0 项</div><div class="k-sub" id="kHighS">建议复查或就医</div></div>
+    <div class="kpi" id="kRateCard"><div class="k-lab">正常率</div><div class="k-val" id="kRate">0%</div><div class="k-sub" id="kRateS">已填 0 / 8 项</div></div>
+  </div>
+
+  <div class="hint info" id="hintBox">还没有填写体检指标：把报告单上的数值逐项填进来，会自动分档解读。</div>
+
+  <div class="panel">
+    <div class="sec-head">
+      <div class="sec-title"><span class="no">1</span>填写体检指标</div>
+      <div class="sec-meta">只填报告上有的项即可 · 留空不参与解读 · 尿酸与肝酶参考范围按性别区分</div>
+    </div>
+    <div class="fgrid">
+      <div class="fbox">
+        <div class="flab"><span>性别</span></div>
+        <div class="fin">
+          <select id="fGender" onchange="onGender(this.value)">
+            <option value="f">女</option>
+            <option value="m">男</option>
+          </select>
+        </div>
+        <div class="frange">用于尿酸、谷丙转氨酶参考范围</div>
+      </div>
+      <div class="fbox">
+        <div class="flab"><span>身高</span></div>
+        <div class="fin"><input type="text" id="fHeight" inputmode="decimal" maxlength="5" placeholder="如 172" oninput="onField('height', this.value)"><em>cm</em></div>
+        <div class="frange">100–250</div>
+      </div>
+      <div class="fbox">
+        <div class="flab"><span>体重</span><span class="chip chip-none" id="chip_bmi">待填</span></div>
+        <div class="fin"><input type="text" id="fWeight" inputmode="decimal" maxlength="5" placeholder="如 68.5" oninput="onField('weight', this.value)"><em>kg</em></div>
+        <div class="frange">25–300 · 自动算 BMI</div>
+      </div>
+      <div class="fbox">
+        <div class="flab"><span>收缩压</span><span class="chip chip-none" id="chip_sbp">待填</span></div>
+        <div class="fin"><input type="text" id="fSbp" inputmode="decimal" maxlength="5" placeholder="如 118" oninput="onField('sbp', this.value)"><em>mmHg</em></div>
+        <div class="frange">60–260</div>
+      </div>
+      <div class="fbox">
+        <div class="flab"><span>舒张压</span><span class="chip chip-none" id="chip_dbp">待填</span></div>
+        <div class="fin"><input type="text" id="fDbp" inputmode="decimal" maxlength="5" placeholder="如 76" oninput="onField('dbp', this.value)"><em>mmHg</em></div>
+        <div class="frange">30–160</div>
+      </div>
+      <div class="fbox">
+        <div class="flab"><span>空腹血糖</span><span class="chip chip-none" id="chip_glu">待填</span></div>
+        <div class="fin"><input type="text" id="fGlu" inputmode="decimal" maxlength="5" placeholder="如 5.2" oninput="onField('glu', this.value)"><em>mmol/L</em></div>
+        <div class="frange">1–40</div>
+      </div>
+      <div class="fbox">
+        <div class="flab"><span>总胆固醇</span><span class="chip chip-none" id="chip_tc">待填</span></div>
+        <div class="fin"><input type="text" id="fTc" inputmode="decimal" maxlength="5" placeholder="如 4.6" oninput="onField('tc', this.value)"><em>mmol/L</em></div>
+        <div class="frange">1–20</div>
+      </div>
+      <div class="fbox">
+        <div class="flab"><span>甘油三酯</span><span class="chip chip-none" id="chip_tg">待填</span></div>
+        <div class="fin"><input type="text" id="fTg" inputmode="decimal" maxlength="5" placeholder="如 1.3" oninput="onField('tg', this.value)"><em>mmol/L</em></div>
+        <div class="frange">0.2–30</div>
+      </div>
+      <div class="fbox">
+        <div class="flab"><span>尿酸</span><span class="chip chip-none" id="chip_ua">待填</span></div>
+        <div class="fin"><input type="text" id="fUa" inputmode="decimal" maxlength="5" placeholder="如 360" oninput="onField('ua', this.value)"><em>μmol/L</em></div>
+        <div class="frange">50–1200</div>
+      </div>
+      <div class="fbox">
+        <div class="flab"><span>谷丙转氨酶 ALT</span><span class="chip chip-none" id="chip_alt">待填</span></div>
+        <div class="fin"><input type="text" id="fAlt" inputmode="decimal" maxlength="5" placeholder="如 24" oninput="onField('alt', this.value)"><em>U/L</em></div>
+        <div class="frange">1–2000</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="sec-head">
+      <div class="sec-title"><span class="no">2</span>指标解读</div>
+      <div class="sec-meta">正常 / 临界 / 偏高 / 偏低 四档，每项附饮食运动建议</div>
+    </div>
+    <div id="resList"></div>
+  </div>
+
+  <div class="panel">
+    <div class="sec-head">
+      <div class="sec-title"><span class="no">3</span>复查提醒清单</div>
+      <div class="sec-meta" id="recheckMeta">共 0 项 · 已复查 0 项</div>
+    </div>
+    <div id="recheckList"></div>
+  </div>
+
+  <div class="panel exp">
+    <div class="sec-head">
+      <div class="sec-title"><span class="no">4</span>导出体检解读报告</div>
+      <div class="sec-meta">复制或下载 txt，给家人看或复诊时带给医生</div>
+    </div>
+    <textarea id="exportTxt" readonly></textarea>
+    <div class="exp-btns">
+      <button class="btn btn-blue" id="btnCopy" onclick="copyReport()">复制报告</button>
+      <button class="btn btn-white" id="btnDownload" onclick="downloadReport()">下载 .txt</button>
+    </div>
+    <div class="exp-hint">导出内容随填写与复查勾选实时更新：含基本信息、指标解读、复查提醒清单和健康小提示。</div>
+  </div>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    本页解读基于常见成人参考范围，仅作健康提醒，不能替代医生诊断；数据只保存在当前浏览器本地。
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+var LS_KEY = 'w153_tijian_baogao_xiaogongju_v1';
+
+function pad2(n){ n = Number(n); return (n < 10 ? '0' : '') + n; }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+var TODAY = todayStr();
+
+var FIELD_IDS = {height:'fHeight', weight:'fWeight', sbp:'fSbp', dbp:'fDbp', glu:'fGlu', tc:'fTc', tg:'fTg', ua:'fUa', alt:'fAlt'};
+var FIELD_NAMES = {height:'身高', weight:'体重', sbp:'收缩压', dbp:'舒张压', glu:'空腹血糖', tc:'总胆固醇', tg:'甘油三酯', ua:'尿酸', alt:'谷丙转氨酶'};
+var LIMITS = {height:[100,250], weight:[25,300], sbp:[60,260], dbp:[30,160], glu:[1,40], tc:[1,20], tg:[0.2,30], ua:[50,1200], alt:[1,2000]};
+var V_KEYS = ['height', 'weight', 'sbp', 'dbp', 'glu', 'tc', 'tg', 'ua', 'alt'];
+var IND_KEYS = ['bmi', 'sbp', 'dbp', 'glu', 'tc', 'tg', 'ua', 'alt'];
+var IND_NAMES = {bmi:'体重指数 BMI', sbp:'收缩压', dbp:'舒张压', glu:'空腹血糖', tc:'总胆固醇', tg:'甘油三酯', ua:'尿酸', alt:'谷丙转氨酶'};
+var STATUS_LABEL = {normal:'正常', border:'临界', high:'偏高', low:'偏低'};
+
+function esc(s){
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.className = 'show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = ''; }, 2600);
+}
+function cleanNumStr(v){
+  var s = String(v === null || v === undefined ? '' : v).replace(/[^\d.]/g, '');
+  var i = s.indexOf('.');
+  if(i >= 0){ s = s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, ''); }
+  if(s.length > 5) s = s.slice(0, 5);
+  if(s.charAt(0) === '.') s = '0' + s;
+  return s;
+}
+function round1(n){ return Math.round(n * 10) / 10; }
+function fmtVal(n){
+  var r = Math.round(n * 100) / 100;
+  return String(r);
+}
+
+function defaultState(){
+  return {gender:'f', v:{height:'', weight:'', sbp:'', dbp:'', glu:'', tc:'', tg:'', ua:'', alt:''}, done:{}};
+}
+function normalizeState(raw){
+  var s = defaultState();
+  raw = raw && typeof raw === 'object' ? raw : {};
+  s.gender = (raw.gender === 'm' || raw.gender === 'f') ? raw.gender : 'f';
+  var src = raw.v && typeof raw.v === 'object' ? raw.v : {};
+  V_KEYS.forEach(function(k){
+    var val = src[k];
+    if(typeof val === 'string' || typeof val === 'number') s.v[k] = cleanNumStr(String(val));
+  });
+  var d = raw.done && typeof raw.done === 'object' ? raw.done : {};
+  IND_KEYS.forEach(function(k){ if(d[k]) s.done[k] = true; });
+  return s;
+}
+function load(){
+  try{
+    var t = localStorage.getItem(LS_KEY);
+    return t ? JSON.parse(t) : null;
+  }catch(e){ return null; }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+var ST = defaultState();
+
+// ---- 各项判定 ----
+function classifyBmi(b){
+  if(b < 18.5) return {status:'low', badge:'偏瘦'};
+  if(b < 24) return {status:'normal', badge:'正常'};
+  if(b < 28) return {status:'border', badge:'超重'};
+  return {status:'high', badge:'肥胖'};
+}
+function classifySbp(x){
+  if(x < 90) return {status:'low', badge:'偏低'};
+  if(x < 120) return {status:'normal', badge:'正常'};
+  if(x < 140) return {status:'border', badge:'正常高值'};
+  return {status:'high', badge:'偏高'};
+}
+function classifyDbp(x){
+  if(x < 60) return {status:'low', badge:'偏低'};
+  if(x < 80) return {status:'normal', badge:'正常'};
+  if(x < 90) return {status:'border', badge:'正常高值'};
+  return {status:'high', badge:'偏高'};
+}
+function classifyGlu(x){
+  if(x < 3.9) return {status:'low', badge:'偏低'};
+  if(x < 6.1) return {status:'normal', badge:'正常'};
+  if(x < 7.0) return {status:'border', badge:'临界'};
+  return {status:'high', badge:'偏高'};
+}
+function classifyTc(x){
+  if(x < 5.2) return {status:'normal', badge:'正常'};
+  if(x < 6.2) return {status:'border', badge:'边缘升高'};
+  return {status:'high', badge:'偏高'};
+}
+function classifyTg(x){
+  if(x < 1.7) return {status:'normal', badge:'正常'};
+  if(x < 2.3) return {status:'border', badge:'边缘升高'};
+  return {status:'high', badge:'偏高'};
+}
+function uaRef(g){ return g === 'm' ? {low:208, high:428, ref:'208–428 μmol/L'} : {low:155, high:357, ref:'155–357 μmol/L'}; }
+function classifyUa(x, g){
+  var r = uaRef(g);
+  if(x < r.low) return {status:'low', badge:'偏低'};
+  if(x > r.high) return {status:'high', badge:'偏高'};
+  return {status:'normal', badge:'正常'};
+}
+function altRange(g){ return g === 'm' ? {high:50, ref:'9–50 U/L'} : {high:40, ref:'7–40 U/L'}; }
+function classifyAlt(x, g){
+  var r = altRange(g);
+  if(x > r.high) return {status:'high', badge:'偏高'};
+  return {status:'normal', badge:'正常'};
+}
+
+var ADVICE = {
+  bmi: {
+    low: ['偏瘦：保证三餐规律，适当增加优质蛋白（鸡蛋、牛奶、鱼肉）和主食摄入。', '若长期体重偏低，建议查一下甲状腺功能和消化吸收情况。'],
+    normal: ['体重处在健康区间，继续保持规律饮食与运动。'],
+    border: ['超重：每天减少约 300–500 千卡热量，少吃含糖饮料和油炸食品。', '每周至少 150 分钟中等强度运动（快走、游泳、骑行）。'],
+    high: ['肥胖：建议到营养科或内分泌科评估，制定减重计划。', '先从戒含糖饮料、主食减 1/3、每天快走 30 分钟开始。']
+  },
+  sbp: {
+    low: ['血压偏低：起床、久蹲后起身放慢动作，避免突然站起。', '多喝水、规律作息；如伴头晕乏力建议就医。'],
+    normal: ['收缩压正常，继续保持低盐饮食。'],
+    border: ['正常高值：每日食盐控制在 5 克以内，少熬夜、戒烟限酒。', '建议每周自测血压 2–3 次，记录变化。'],
+    high: ['血压偏高：建议复测并到心内科就诊，明确是否为高血压。', '限盐、减重、规律运动，避免情绪激动和大量饮酒。']
+  },
+  dbp: {
+    low: ['舒张压偏低：起身放慢动作，注意补充水分。', '如经常头晕乏力，建议测量血压并咨询医生。'],
+    normal: ['舒张压正常，继续保持规律作息。'],
+    border: ['正常高值：控制盐分摄入，少熬夜，规律作息。', '建议每周自测血压 2–3 次。'],
+    high: ['舒张压偏高：建议复测并咨询医生是否需要进一步检查。', '限盐、控制体重，避免久坐和熬夜。']
+  },
+  glu: {
+    low: ['空腹血糖偏低：按时吃早餐，避免长时间空腹和过度节食。', '如出现心慌、出汗、手抖，及时补充含糖食物。'],
+    normal: ['空腹血糖正常，继续保持少糖饮食。'],
+    border: ['空腹血糖受损（糖尿病前期）：主食粗细搭配，餐后多走动。', '建议 3–6 个月复查空腹血糖 + 糖化血红蛋白。'],
+    high: ['空腹血糖偏高：建议复查空腹血糖、糖化血红蛋白或糖耐量试验。', '控制精制碳水、增加膳食纤维，遵医嘱随访。']
+  },
+  tc: {
+    normal: ['总胆固醇正常，继续保持均衡饮食。'],
+    border: ['边缘升高：少吃动物内脏、肥肉和黄油，多吃燕麦、豆类和蔬菜。', '每周 3–5 次有氧运动，每次 30 分钟以上。'],
+    high: ['总胆固醇偏高：建议复查血脂四项，必要时遵医嘱用药。', '减少饱和脂肪，每周 2 次深海鱼，坚果每天一小把即可。']
+  },
+  tg: {
+    normal: ['甘油三酯正常，继续保持少油少糖饮食。'],
+    border: ['边缘升高：少吃甜食、精制主食和夜宵，限制饮酒。', '增加有氧运动，控制体重。'],
+    high: ['甘油三酯偏高：严格限酒限糖，规律有氧运动，必要时遵医嘱用药。', '建议 1–3 个月复查血脂。']
+  },
+  ua: {
+    low: ['尿酸偏低：多见于饮水过多或蛋白摄入过少，一般无需特殊处理。'],
+    normal: ['尿酸正常，继续保持每天足量饮水。'],
+    high: ['尿酸偏高：每天饮水 2000 毫升以上，少喝啤酒、浓肉汤和含糖饮料。', '少吃动物内脏和带壳海鲜；如有关节红肿疼痛及时就医。']
+  },
+  alt: {
+    normal: ['谷丙转氨酶正常，继续保持不熬夜、少饮酒。'],
+    high: ['谷丙转氨酶偏高：避免饮酒和熬夜，慎用不明成分的保健品和药物。', '建议 1–3 个月复查肝功能，必要时到消化内科就诊。']
+  }
+};
+
+function evaluate(){
+  var v = ST.v, g = ST.gender;
+  var list = [];
+  function num(k){
+    var s = String(v[k] === null || v[k] === undefined ? '' : v[k]).trim();
+    if(s === '') return null;
+    var n = Number(s);
+    if(!isFinite(n)) return null;
+    var lim = LIMITS[k];
+    if(n < lim[0] || n > lim[1]) return null;
+    return n;
+  }
+  function push(key, value, text, unit, cls, ref){
+    list.push({
+      key: key, name: IND_NAMES[key], value: value, text: text, unit: unit,
+      status: cls.status, badge: cls.badge, ref: ref,
+      advice: ADVICE[key][cls.status] || []
+    });
+  }
+  var h = num('height'), w = num('weight');
+  if(h !== null && w !== null){
+    var bmi = round1(w / ((h / 100) * (h / 100)));
+    push('bmi', bmi, fmtVal(bmi), '', classifyBmi(bmi), '18.5–23.9');
+  }
+  var sbp = num('sbp');
+  if(sbp !== null) push('sbp', sbp, fmtVal(sbp), 'mmHg', classifySbp(sbp), '90–119 mmHg');
+  var dbp = num('dbp');
+  if(dbp !== null) push('dbp', dbp, fmtVal(dbp), 'mmHg', classifyDbp(dbp), '60–79 mmHg');
+  var glu = num('glu');
+  if(glu !== null) push('glu', glu, fmtVal(glu), 'mmol/L', classifyGlu(glu), '3.9–6.1 mmol/L');
+  var tc = num('tc');
+  if(tc !== null) push('tc', tc, fmtVal(tc), 'mmol/L', classifyTc(tc), '＜5.2 mmol/L');
+  var tg = num('tg');
+  if(tg !== null) push('tg', tg, fmtVal(tg), 'mmol/L', classifyTg(tg), '＜1.7 mmol/L');
+  var ua = num('ua');
+  if(ua !== null) push('ua', ua, fmtVal(ua), 'μmol/L', classifyUa(ua, g), uaRef(g).ref);
+  var alt = num('alt');
+  if(alt !== null) push('alt', alt, fmtVal(alt), 'U/L', classifyAlt(alt, g), altRange(g).ref);
+
+  var normalN = 0, borderN = 0, highN = 0, lowN = 0;
+  var recheck = [];
+  list.forEach(function(r){
+    if(r.status === 'normal') normalN++;
+    else if(r.status === 'border') borderN++;
+    else if(r.status === 'high') highN++;
+    else if(r.status === 'low') lowN++;
+    if(r.status !== 'normal') recheck.push(r);
+  });
+  var measured = list.length;
+  var abnN = borderN + highN + lowN;
+  var pct = measured ? Math.round(normalN / measured * 100) : 0;
+  var doneN = 0;
+  recheck.forEach(function(r){ if(ST.done[r.key]) doneN++; });
+  var byKey = {};
+  list.forEach(function(r){ byKey[r.key] = r; });
+  var bmiVal = null;
+  if(h !== null && w !== null) bmiVal = byKey.bmi ? byKey.bmi.value : null;
+  return {
+    list: list, byKey: byKey, measured: measured, total: IND_KEYS.length,
+    normalN: normalN, borderN: borderN, highN: highN, lowN: lowN, abnN: abnN, pct: pct,
+    recheck: recheck, recheckN: recheck.length, recheckDone: doneN,
+    h: h, w: w, bmi: bmiVal, gender: g
+  };
+}
+
+function recheckNote(r){
+  if(r.status === 'high') return '建议 1–3 个月内复查';
+  if(r.status === 'border') return '建议 3–6 个月复查';
+  return '建议复查确认';
+}
+
+function summaryText(s){
+  if(s.measured === 0) return '还没有填写体检指标：把报告单上的数值逐项填进来，会自动分档解读。';
+  if(s.abnN === 0) return '已填 ' + s.measured + ' 项指标全部在参考范围内，继续保持现在的作息和饮食 ✓';
+  var names = s.list.filter(function(r){ return r.status === 'high'; }).map(function(r){ return r.name; });
+  if(s.highN > 0){
+    var t = '有 ' + s.highN + ' 项偏高：' + names.join('、') + '。';
+    if(s.borderN + s.lowN > 0) t += '另有 ' + (s.borderN + s.lowN) + ' 项处于临界或偏低区间，';
+    t += '建议按下方建议调整饮食作息，并遵医嘱复查。';
+    return t;
+  }
+  var ns = s.list.filter(function(r){ return r.status !== 'normal'; }).map(function(r){ return r.name; });
+  return '有 ' + s.abnN + ' 项提醒：' + ns.join('、') + '。属于临界或偏低信号，先从饮食和运动入手调整，按时复查。';
+}
+
+function renderHero(s){
+  var hb = document.getElementById('heroBig');
+  if(s.measured === 0){
+    hb.textContent = '待填写';
+    document.getElementById('heroSub').textContent = '把体检报告上的数值逐项填进来，自动分档解读';
+  }else{
+    hb.innerHTML = '<b>' + s.abnN + '</b><small>项异常</small>';
+    var sub = '已填 ' + s.measured + ' 项指标 · 正常 ' + s.normalN + ' 项';
+    if(s.borderN) sub += ' · 临界 ' + s.borderN + ' 项';
+    if(s.highN) sub += ' · 偏高 ' + s.highN + ' 项';
+    if(s.lowN) sub += ' · 偏低 ' + s.lowN + ' 项';
+    document.getElementById('heroSub').textContent = sub;
+  }
+  document.getElementById('pFill').style.width = s.measured ? s.pct + '%' : '0%';
+  document.getElementById('pMetaL').textContent = '正常率 ' + s.pct + '%';
+  document.getElementById('pMetaR').textContent = '正常 ' + s.normalN + ' / 已填 ' + s.measured + ' 项';
+  var txt = summaryText(s);
+  document.getElementById('heroNote').textContent = txt;
+  document.getElementById('sideBig').textContent = s.measured ? (s.pct + '%') : '—';
+  document.getElementById('sideName').textContent = s.measured ? ('正常率 · 正常 ' + s.normalN + ' 项 / 已填 ' + s.measured + ' 项') : '正常率 · 等待填写指标';
+  document.getElementById('sideFoot').textContent = s.recheckN > 0 ? ('建议复查 ' + s.recheckN + ' 项') : (s.measured ? '没有需要复查的指标 ✓' : '填写指标后生成复查清单');
+}
+
+function renderKpis(s){
+  document.getElementById('kNormal').textContent = s.normalN + ' 项';
+  document.getElementById('kBorder').textContent = s.borderN + ' 项';
+  document.getElementById('kHigh').textContent = (s.highN + s.lowN) + ' 项';
+  document.getElementById('kHighS').textContent = (s.highN > 0 ? ('偏高 ' + s.highN + ' 项') : '暂无偏高') + (s.lowN > 0 ? (' · 偏低 ' + s.lowN + ' 项') : '');
+  document.getElementById('kRate').textContent = s.pct + '%';
+  document.getElementById('kRateS').textContent = '已填 ' + s.measured + ' / ' + s.total + ' 项';
+  document.getElementById('kNormalCard').className = 'kpi';
+  document.getElementById('kBorderCard').className = 'kpi' + (s.borderN > 0 ? ' k-warn' : '');
+  document.getElementById('kHighCard').className = 'kpi' + ((s.highN + s.lowN) > 0 ? ' k-red' : '');
+  document.getElementById('kRateCard').className = 'kpi';
+}
+
+function renderHint(s){
+  var box = document.getElementById('hintBox');
+  var level;
+  if(s.measured === 0) level = 'info';
+  else if(s.abnN === 0) level = 'ok';
+  else if(s.highN > 0) level = 'warn';
+  else level = 'info';
+  box.className = 'hint ' + level;
+  box.textContent = summaryText(s);
+}
+
+function renderChips(s){
+  IND_KEYS.forEach(function(k){
+    var el = document.getElementById('chip_' + k);
+    if(!el) return;
+    var r = s.byKey[k];
+    if(r){
+      el.className = 'chip chip-' + r.status;
+      el.textContent = (k === 'bmi' ? 'BMI ' : '') + r.badge;
+    }else{
+      el.className = 'chip chip-none';
+      el.textContent = '待填';
+    }
+  });
+}
+
+function renderResults(s){
+  var box = document.getElementById('resList');
+  if(!s.list.length){
+    box.innerHTML = '<div class="empty">还没有可解读的指标：在上面填入身高体重或任意一项数值，这里会自动生成解读卡片。</div>';
+    return;
+  }
+  var h = '';
+  s.list.forEach(function(r){
+    h += '<div class="res res-' + r.status + '" id="res_' + r.key + '" data-key="' + r.key + '" data-status="' + r.status + '">';
+    h += '<div class="res-top"><span class="rname">' + esc(r.name) + '</span><b class="rval">' + esc(r.text) + (r.unit ? '<small>' + esc(r.unit) + '</small>' : '') + '</b><span class="rbadge">' + esc(r.badge) + '</span></div>';
+    h += '<div class="rref">参考范围：' + esc(r.ref) + '</div>';
+    h += '<ul class="radv">';
+    r.advice.forEach(function(a){ h += '<li>' + esc(a) + '</li>'; });
+    h += '</ul></div>';
+  });
+  box.innerHTML = h;
+}
+
+function renderRecheck(s){
+  var box = document.getElementById('recheckList');
+  document.getElementById('recheckMeta').textContent = '共 ' + s.recheckN + ' 项 · 已复查 ' + s.recheckDone + ' 项';
+  if(!s.recheckN){
+    box.innerHTML = '<div class="empty">' + (s.measured ? '所有已填指标都在参考范围内，暂时没有需要复查的项目 ✓' : '填写指标后自动生成复查清单') + '</div>';
+    return;
+  }
+  var h = '';
+  s.recheck.forEach(function(r){
+    var done = !!ST.done[r.key];
+    h += '<div class="rchk' + (done ? ' done' : '') + '" id="rchk_' + r.key + '" data-key="' + r.key + '">';
+    h += '<input type="checkbox" id="rc_' + r.key + '"' + (done ? ' checked' : '') + ' onchange="toggleRecheck(\'' + r.key + '\')">';
+    h += '<div class="rc-main"><div class="rc-name">' + esc(r.name) + ' · ' + esc(r.text) + (r.unit ? ' ' + esc(r.unit) : '') + '</div>';
+    h += '<div class="rc-note">' + recheckNote(r) + '</div></div>';
+    h += '<span class="rc-tag t-' + r.status + '">' + esc(r.badge) + '</span>';
+    h += '</div>';
+  });
+  box.innerHTML = h;
+}
+
+function buildReport(){
+  var s = evaluate();
+  var L = [];
+  L.push('🩺 年度体检指标解读报告（豆包工作）');
+  L.push('导出日期：' + TODAY);
+  L.push('');
+  L.push('性别：' + (s.gender === 'm' ? '男' : '女') + ' ｜ 身高 ' + (s.h !== null ? fmtVal(s.h) + ' cm' : '未填写') + ' ｜ 体重 ' + (s.w !== null ? fmtVal(s.w) + ' kg' : '未填写') + ' ｜ BMI ' + (s.bmi !== null ? fmtVal(s.bmi) : '未填写'));
+  L.push('已填 ' + s.measured + ' 项指标：正常 ' + s.normalN + ' 项 ｜ 临界 ' + s.borderN + ' 项 ｜ 偏高 ' + s.highN + ' 项 ｜ 偏低 ' + s.lowN + ' 项 ｜ 正常率 ' + s.pct + '%');
+  L.push('');
+  L.push('【指标解读】');
+  if(!s.list.length){
+    L.push('（暂无指标）');
+  }else{
+    s.list.forEach(function(r, i){
+      L.push((i + 1) + '. ' + r.name + '：' + r.text + (r.unit ? ' ' + r.unit : '') + ' ｜ ' + r.badge + ' ｜ 参考 ' + r.ref);
+      r.advice.forEach(function(a){ L.push('   - ' + a); });
+    });
+  }
+  L.push('');
+  L.push('【复查提醒清单】共 ' + s.recheckN + ' 项，已复查 ' + s.recheckDone + ' 项');
+  if(!s.recheckN){
+    L.push('（暂无复查项）');
+  }else{
+    s.recheck.forEach(function(r){
+      var done = !!ST.done[r.key];
+      L.push('- [' + (done ? '已复查' : '未复查') + '] ' + r.name + '：' + recheckNote(r) + '（' + r.badge + '）');
+    });
+  }
+  L.push('');
+  L.push('【健康小提示】');
+  L.push('1. 本页解读基于常见成人参考范围，仅作健康提醒，不能替代医生诊断；指标异常请携带原始报告就医。');
+  L.push('2. 体检前一天避免熬夜、饮酒和剧烈运动，空腹 8 小时以上抽血结果更准确。');
+  L.push('3. 血压、血糖等指标单次偏高不等于确诊，建议间隔复测并结合医生意见判断。');
+  L.push('');
+  L.push('—— 本页由 豆包工作 制作 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function renderExport(){
+  var el = document.getElementById('exportTxt');
+  if(el) el.value = buildReport();
+}
+
+function renderAll(){
+  var s = evaluate();
+  renderHero(s);
+  renderKpis(s);
+  renderHint(s);
+  renderChips(s);
+  renderResults(s);
+  renderRecheck(s);
+  renderExport();
+}
+
+function syncForm(){
+  V_KEYS.forEach(function(k){
+    var el = document.getElementById(FIELD_IDS[k]);
+    var val = ST.v[k] || '';
+    if(el && el.value !== val) el.value = val;
+  });
+  var fg = document.getElementById('fGender');
+  if(fg && fg.value !== ST.gender) fg.value = ST.gender;
+}
+
+function onField(key, v){
+  if(!FIELD_IDS[key]) return;
+  var raw = String(v === null || v === undefined ? '' : v);
+  var cleaned = cleanNumStr(raw);
+  ST.v[key] = cleaned;
+  var el = document.getElementById(FIELD_IDS[key]);
+  if(el && el.value !== cleaned) el.value = cleaned;
+  save(); renderAll();
+  if(raw !== cleaned){
+    toast(FIELD_NAMES[key] + '只能填数字和小数点');
+    return;
+  }
+  if(cleaned !== ''){
+    var n = parseFloat(cleaned);
+    var lim = LIMITS[key];
+    if(!(n >= lim[0] && n <= lim[1])){
+      toast(FIELD_NAMES[key] + '请填 ' + lim[0] + '–' + lim[1] + ' 之间的数值');
+    }
+  }
+}
+
+function onGender(v){
+  if(v !== 'f' && v !== 'm'){
+    syncForm();
+    toast('请选择性别');
+    return;
+  }
+  if(ST.gender === v){ syncForm(); return; }
+  ST.gender = v;
+  save(); syncForm(); renderAll();
+  toast('已切换性别：' + (v === 'm' ? '男' : '女') + '（尿酸、肝酶参考范围已更新）');
+}
+
+function toggleRecheck(key){
+  if(!IND_NAMES[key]) return;
+  if(ST.done[key]){
+    delete ST.done[key];
+    save(); renderAll();
+    toast('已取消复查标记：' + IND_NAMES[key]);
+    return;
+  }
+  ST.done[key] = true;
+  save(); renderAll();
+  var s = evaluate();
+  if(s.recheckN > 0 && s.recheckDone >= s.recheckN){
+    toast('🎉 全部 ' + s.recheckN + ' 项复查都已完成！');
+  }else{
+    toast('已标记复查：' + IND_NAMES[key] + '（已复查 ' + s.recheckDone + ' / ' + s.recheckN + ' 项）');
+  }
+}
+
+function fillDemo(){
+  ST.gender = 'm';
+  ST.v = {height:'172', weight:'78.5', sbp:'132', dbp:'86', glu:'6.4', tc:'4.8', tg:'1.5', ua:'468', alt:'58'};
+  ST.done = {};
+  save(); syncForm(); renderAll();
+  var s = evaluate();
+  toast('已填充示例数据：8 项指标 · 正常 ' + s.normalN + ' 项 · 临界 ' + s.borderN + ' 项 · 偏高 ' + s.highN + ' 项');
+}
+
+function resetAll(){
+  ST = defaultState();
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  save(); syncForm(); renderAll();
+  toast('已重置为初始状态');
+}
+
+function fallbackCopy(text){
+  try{
+    var ta = document.getElementById('exportTxt');
+    if(!ta) return false;
+    ta.focus(); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    window.getSelection && window.getSelection().removeAllRanges && window.getSelection().removeAllRanges();
+    return ok;
+  }catch(e){ return false; }
+}
+function copyText(text, okMsg){
+  var settled = false;
+  function fin(ok){
+    if(settled) return;
+    settled = true;
+    toast(ok ? okMsg : '复制失败，请手动全选复制');
+  }
+  var fallbackTimer = setTimeout(function(){
+    if(!settled){ fin(fallbackCopy(text)); }
+  }, 600);
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        clearTimeout(fallbackTimer);
+        fin(true);
+      }, function(){
+        clearTimeout(fallbackTimer);
+        fin(fallbackCopy(text));
+      });
+      return;
+    }
+  }catch(e){}
+  clearTimeout(fallbackTimer);
+  fin(fallbackCopy(text));
+}
+function copyReport(){
+  copyText(buildReport(), '已复制体检解读报告 ✓');
+}
+function downloadReport(){
+  try{
+    var text = buildReport();
+    var blob = new Blob([text], {type: 'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '体检指标解读报告_' + TODAY + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+    toast('已开始下载：体检指标解读报告_' + TODAY + '.txt');
+  }catch(e){
+    toast('下载失败，请手动复制报告');
+  }
+}
+
+function init(){
+  ST = normalizeState(load());
+  save();
+  syncForm();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
