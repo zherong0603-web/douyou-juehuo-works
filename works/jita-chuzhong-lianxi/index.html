@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>吉他和弦练习进度表 · 和弦库、每日打卡、节拍器与进度曲线｜豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#f7f1e3 0%,#f3ead9 420px,#f6efe0 100%);color:#3b2a1a;font-size:14px;line-height:1.6;letter-spacing:.2px}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 20px 40px}
+.hero{position:relative;overflow:hidden;border-radius:26px;background:linear-gradient(120deg,#4a2f1a 0%,#6b4224 48%,#8b5a2b 100%);padding:26px 30px 24px;display:flex;justify-content:space-between;gap:20px;align-items:flex-start;box-shadow:0 12px 28px rgba(74,47,26,.25);color:#fdf8ee}
+.hero:before{content:"";position:absolute;right:-50px;top:-80px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero:after{content:"";position:absolute;right:170px;bottom:-110px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.05)}
+.hleft{position:relative;z-index:1;max-width:820px;min-width:0}
+.badge{display:inline-block;background:#f3e2c7;color:#4a2f1a;font-size:12px;padding:4px 12px;border-radius:999px;font-weight:700;letter-spacing:1px}
+.htop{display:flex;align-items:center;gap:14px;margin-top:12px}
+.hico{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+h1{font-family:"Songti SC","STSong",serif;font-size:33px;font-weight:800;color:#fdf8ee;letter-spacing:1px;line-height:1.2}
+.hsub{margin-top:10px;color:#ecd9bd;font-size:14px;max-width:790px}
+.hbtns{position:relative;z-index:1;display:flex;gap:10px;flex-shrink:0}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:11px 20px;letter-spacing:.5px}
+.btn.demo{background:#f3e2c7;color:#4a2f1a;box-shadow:0 4px 0 #b99e78}
+.btn.demo:active{transform:translateY(2px);box-shadow:0 2px 0 #b99e78}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fdf8ee;border:2px solid rgba(255,255,255,.45)}
+.btn.sm{padding:6px 14px;font-size:12px}
+.today .btn.ghost{color:#4a2f1a;border-color:#b98a55;background:#fffdf8}
+.btn.pri{background:linear-gradient(135deg,#b45309,#c2410c);color:#fff8ee;box-shadow:0 3px 0 #7c2d12}
+.btn.pri:active{transform:translateY(2px);box-shadow:0 1px 0 #7c2d12}
+.btn.soft{background:#f7ecd9;color:#6b4224;border:1.5px solid #d2b48c}
+#kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.kpi{background:#fdfaf3;border:1.5px solid #e3d5bd;border-radius:20px;padding:16px 18px;min-width:0;box-shadow:0 4px 14px rgba(120,80,30,.07)}
+.kpi.hi{background:linear-gradient(135deg,#4a2f1a,#7a4a26);border-color:#4a2f1a}
+.kpi .kl{font-size:12.5px;color:#94806a;font-weight:700;letter-spacing:1px}
+.kpi.hi .kl{color:#e7c99c}
+.kpi .kv{font-size:30px;font-weight:800;color:#7a4a26;margin-top:2px;line-height:1.25}
+.kpi.hi .kv{color:#fbe9cf}
+.kpi .ku{font-size:14px;font-weight:700;color:#94806a}
+.kpi.hi .ku{color:#e7c99c}
+.kpi .ks{font-size:12px;color:#94806a;margin-top:4px;word-break:break-word}
+.kpi.hi .ks{color:#ecdcC4}
+.kbar{height:8px;border-radius:99px;background:#eadfca;overflow:hidden;margin-top:8px}
+.kbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8b5a2b,#c2410c)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 404px;gap:16px;margin-top:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:#fdfaf3;border:1.5px solid #e3d5bd;border-radius:20px;padding:18px 20px 20px;min-width:0;box-shadow:0 4px 14px rgba(120,80,30,.07)}
+.ct{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;color:#4a2f1a;letter-spacing:.5px}
+.cn{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#8b5a2b,#c2410c);color:#fff8ee;display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:800;flex-shrink:0}
+.cs{font-size:12.5px;color:#94806a;margin:6px 0 12px}
+.today{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 14px;background:#fbf5e8;border:2px dashed #d2b48c;margin-bottom:14px}
+.today.done{background:#f7ecd9;border:2px solid #b98a55}
+.tdico{font-size:26px;flex-shrink:0}
+.tdmain{flex:1;min-width:0}
+.tdt{font-weight:800;font-size:14.5px;color:#4a2f1a}
+.tds{font-size:12.5px;color:#84694c;margin-top:2px;word-break:break-word}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}
+.fld{min-width:0}
+.fld.w2{grid-column:span 2}
+label.lb{display:block;font-size:12px;font-weight:700;color:#94806a;margin-bottom:4px;letter-spacing:.5px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;font-family:inherit;font-size:13.5px;color:#3b2a1a;background:#fffdf8;border:1.5px solid #e0d0b5;border-radius:12px;padding:8px 11px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#8b5a2b;background:#fff}
+textarea{resize:vertical;min-height:58px;line-height:1.5}
+.act{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bsum{font-size:12px;color:#94806a}
+.chgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.chord{border:1.5px solid #e3d5bd;border-radius:16px;padding:10px 8px 10px;background:#fffdf8;text-align:center;min-width:0}
+.chord.on{border-color:#8b5a2b;background:#fbf3e3;box-shadow:0 0 0 2px #e6cba3 inset}
+.ch-top{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:18px;color:#4a2f1a;line-height:1.2}
+.ch-cur{font-size:10.5px;font-weight:800;background:#c2410c;color:#fff8ee;padding:1px 6px;border-radius:99px;letter-spacing:.5px}
+.ch-dia{margin:4px 0 2px}
+.ch-dia svg{display:block;margin:0 auto}
+.ch-meta{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11.5px;color:#84694c;flex-wrap:wrap;margin-bottom:6px}
+.lvl{font-size:11px;font-weight:700;padding:1px 6px;border-radius:99px}
+.lv-0{background:#e3f1e6;color:#276749}
+.lv-1{background:#fdf0d5;color:#92400e}
+.lv-2{background:#fbe3dd;color:#9a3412}
+.ch-cnt.has{color:#b45309;font-weight:700}
+.chord .btnmini{width:100%;border:1.2px solid #b98a55;background:transparent;color:#7a4a26;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:700;border-radius:99px;padding:4px 6px}
+.chord.on .btnmini{border-color:#c2410c;background:#c2410c;color:#fff8ee}
+.chtip{margin-top:12px;background:#f7ecd9;border:1.5px solid #e6cba3;border-radius:14px;padding:10px 13px;font-size:13px;color:#5c3a21;line-height:1.65}
+.chtip b{color:#b45309}
+.tip{display:flex;gap:8px;font-size:13px;color:#6b5136;padding:5px 0;line-height:1.65}
+.tip b{color:#4a2f1a}
+.tdot{flex-shrink:0;color:#c2410c;font-weight:800}
+.empty{font-size:13px;color:#94806a;background:#fbf5e8;border:1.5px dashed #d2b48c;border-radius:12px;padding:14px;text-align:center}
+.metro{background:#fbf5e8;border:1.5px solid #e6cba3;border-radius:16px;padding:14px 14px 12px}
+.m-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.m-big{display:flex;align-items:baseline;gap:6px}
+.m-big b{font-size:40px;font-weight:800;color:#4a2f1a;line-height:1;letter-spacing:1px}
+.m-big span{font-size:13px;font-weight:700;color:#94806a;letter-spacing:1px}
+.m-dots{display:flex;gap:7px;align-items:center}
+.mdot{display:block;width:15px;height:15px;border-radius:50%;background:#e6d8c0;border:1.5px solid #d2b48c}
+.mdot.acc{border-color:#b98a55}
+.mdot.hit{background:#c2410c;border-color:#c2410c}
+.mdot.acc.hit{background:#4a2f1a;border-color:#4a2f1a}
+input[type=range]{width:100%;accent-color:#8b5a2b;height:22px}
+.m-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btnmini{border:1.2px solid #b98a55;background:#fffdf8;color:#7a4a26;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px}
+.chip{border:1.2px solid #d2b48c;background:#fffdf8;color:#7a4a26;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin-right:3px}
+.m-presets{font-size:12px;color:#94806a;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.curvebox{margin-top:2px}
+.curvenote{font-size:12.5px;color:#84694c;margin-top:6px;line-height:1.6}
+.curvenote b{color:#b45309}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed #e3d5bd;font-size:13px;color:#84694c}
+.srow:last-child{border-bottom:none}
+.srow b{color:#4a2f1a;font-weight:800}
+.rlist{max-height:300px;overflow:auto;margin-top:2px}
+.ritem{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #e3d5bd}
+.ritem:last-child{border-bottom:none}
+.rdate{width:46px;flex-shrink:0;text-align:center;background:#f7ecd9;border-radius:10px;padding:3px 0}
+.rdate b{display:block;font-size:13px;color:#7a4a26;line-height:1.3}
+.rdate span{display:block;font-size:10px;color:#a08a6c;line-height:1.2}
+.rmain{flex:1;min-width:0}
+.rt{font-weight:800;font-size:13.5px;color:#3b2a1a}
+.rt .rbpm{display:inline-block;background:#f7ecd9;color:#c2410c;font-size:11.5px;padding:1px 7px;border-radius:99px;margin-left:4px;font-weight:800}
+.rs{font-size:12px;color:#94806a;word-break:break-word}
+.xdel{border:none;background:none;cursor:pointer;font-family:inherit;font-size:12px;color:#c2ab8e;padding:4px 4px;flex-shrink:0}
+.xdel:hover{color:#c2410c}
+.foot{margin-top:22px;text-align:center;font-size:12.5px;color:#a08a6c;letter-spacing:.5px;line-height:1.9}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#4a2f1a;color:#fbe9cf;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;z-index:99;letter-spacing:.5px;max-width:80%;text-align:center}
+#toast.show{opacity:1}
+@media (max-width:1000px){.cols{grid-template-columns:1fr}#kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.chgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{flex-direction:column}.hbtns{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hleft">
+      <span class="badge">豆有绝活 · 投稿作品 · 练习打卡表</span>
+      <div class="htop"><div class="hico">🎸</div><h1>吉他和弦练习进度表</h1></div>
+      <div class="hsub">豆包工作为吉他初学者准备的和弦练习本：10 个常用和弦带指法图，点一下就能设为今日主练；内置节拍器，从慢速开始一点点提速；每天练完打个卡，稳定速度和练习时长会自动画成进度曲线，进步看得见。</div>
+    </div>
+    <div class="hbtns">
+      <button class="btn demo" id="btnDemo" onclick="demoData()">填充示例数据</button>
+      <button class="btn ghost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div id="kpis"></div>
+
+  <div class="cols">
+    <div class="col">
+      <div class="card">
+        <div class="ct"><span class="cn">1</span>今日练习打卡</div>
+        <div class="cs">练完今天的和弦，选好主练和弦、填上时长和“不卡顿的最高速度”，点“完成打卡”。同一天重复打卡会更新当天记录。</div>
+        <div id="todayBox"></div>
+        <div class="fgrid">
+          <div class="fld"><label class="lb">日期</label><input type="date" id="cDate"></div>
+          <div class="fld"><label class="lb">主练和弦</label><select id="cChord"></select></div>
+          <div class="fld"><label class="lb">练习时长（分钟）</label><input type="number" id="cMin" value="25" min="1" max="300"></div>
+          <div class="fld"><label class="lb">最高稳定速度（BPM）</label><input type="number" id="cBpm" value="80" min="30" max="200"></div>
+          <div class="fld" style="grid-column:span 4"><label class="lb">练习记录（选填）</label><input type="text" id="cNote" maxlength="50" placeholder="如：C-G-Am-F 循环 90 BPM 完整跟下来，换 F 时还有点慢"></div>
+        </div>
+        <div class="act"><button class="btn pri" onclick="onCheckin()">完成打卡</button><span class="bsum">速度以“能稳稳跟完整段”的最高 BPM 为准，不用硬冲</span></div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="cn">2</span>和弦库</div>
+        <div class="cs">10 个初学者常用和弦的指法图（左到右：6 弦到 1 弦；× 不弹，○ 空弦，● 按弦）。“已练次数”会随打卡自动累计，练满 3 次算掌握。</div>
+        <div id="chordGrid" class="chgrid"></div>
+        <div id="chordTip" class="chtip"></div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="cn">3</span>给初学者的 5 条练习建议</div>
+        <div class="cs">豆包工作整理的小经验，不必全做，挑一两条先坚持。</div>
+        <div class="tip"><span class="tdot">1.</span><span><b>先热身 5 分钟</b>：爬格子或单弦拨奏，再开始按和弦，手指不容易酸。</span></div>
+        <div class="tip"><span class="tdot">2.</span><span><b>用节拍器从慢开始</b>：60 BPM 能跟稳再加 4–5 BPM，速度是“稳”出来的，不是冲出来的。</span></div>
+        <div class="tip"><span class="tdot">3.</span><span><b>换和弦找“不动的手指”</b>：比如 C 换 Am，食指和中指的位置几乎不变，只动无名指就快多了。</span></div>
+        <div class="tip"><span class="tdot">4.</span><span><b>每天 20–30 分钟胜过周末两小时</b>：手指的肌肉记忆靠高频重复，打卡连续天数比单次时长更重要。</span></div>
+        <div class="tip"><span class="tdot">5.</span><span><b>先练 C–G–Am–F 循环</b>：这四个和弦能弹大量流行歌，每次打卡记下循环时的最高速度，就是最直观的进步。</span></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="ct"><span class="cn">A</span>节拍器</div>
+        <div class="cs">4/4 拍，第一拍重音。拖动或用按钮调速度，点“开始节拍”跟着练换和弦。</div>
+        <div class="metro">
+          <div class="m-top">
+            <div class="m-big"><b id="mVal">80</b><span>BPM</span></div>
+            <div class="m-dots" id="mDots"></div>
+          </div>
+          <input type="range" id="mRange" min="40" max="180" step="1" value="80" oninput="onBpm(this.value)" aria-label="节拍器速度">
+          <div class="m-row">
+            <button class="btnmini" onclick="bumpBpm(-5)">− 5</button>
+            <button class="btnmini" onclick="bumpBpm(5)">＋ 5</button>
+            <span class="m-presets">常用：<button class="chip" onclick="setBpm(60)">60</button><button class="chip" onclick="setBpm(72)">72</button><button class="chip" onclick="setBpm(80)">80</button><button class="chip" onclick="setBpm(90)">90</button><button class="chip" onclick="setBpm(100)">100</button><button class="chip" onclick="setBpm(120)">120</button></span>
+          </div>
+          <div class="m-row">
+            <button class="btn pri" id="mBtn" onclick="toggleMetro()">开始节拍</button>
+            <span class="bsum">点一下开始，再点一下停止；需要浏览器允许播放声音</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="cn">B</span>进度曲线</div>
+        <div class="cs">近 14 天每次打卡的“最高稳定速度（BPM）”，线越高说明换和弦越稳。</div>
+        <div id="curveBox" class="curvebox"></div>
+        <div id="curveNote" class="curvenote"></div>
+        <div id="progStats" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="cn">C</span>练习记录</div>
+        <div class="cs" id="recSum"></div>
+        <div class="rlist" id="recList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">本页由 豆包工作 制作 · 豆有绝活投稿作品<br>吉他和弦练习进度表 · 数据保存在你的浏览器本地（localStorage），换设备或清缓存不会同步。</div>
+</div>
+<div id="toast"></div>
+
+<script>
+var STORE = 'w102_jita_hezi_lianxi_v1';
+var CHORDS = [
+  {name:'Em', full:'E 小调', level:0, frets:[0, 2, 2, 0, 0, 0], tip:'两根手指按住 5、4 弦二品，初学最友好的和弦，先把它按响、按干净。'},
+  {name:'Am', full:'A 小调', level:0, frets:[-1, 0, 2, 2, 1, 0], tip:'食指按 2 弦一品，中指按 4 弦二品，无名指按 3 弦二品，6 弦不弹。'},
+  {name:'C', full:'C 大调', level:0, frets:[-1, 3, 2, 0, 1, 0], tip:'无名指按 5 弦三品、中指按 4 弦二品、食指按 2 弦一品；指尖立起来别碰 1 弦，6 弦不弹。'},
+  {name:'G', full:'G 大调', level:0, frets:[3, 2, 0, 0, 0, 3], tip:'中指按 6 弦三品、食指按 5 弦二品、无名指按 1 弦三品，手腕放松别塌下来。'},
+  {name:'D', full:'D 大调', level:0, frets:[-1, -1, 0, 2, 3, 2], tip:'食指按 3 弦二品、无名指按 2 弦三品、中指按 1 弦二品，只弹下面四根弦。'},
+  {name:'Dm', full:'D 小调', level:0, frets:[-1, -1, 0, 2, 3, 1], tip:'和 D 和弦比，把 1 弦换成用食指按一品，其余手指不动就换过来了。'},
+  {name:'A', full:'A 大调', level:1, frets:[-1, 0, 2, 2, 2, 0], tip:'三根手指并排按 4、3、2 弦二品，挤一点但别碰到 1 弦，否则 1 弦就不响了。'},
+  {name:'E', full:'E 大调', level:1, frets:[0, 2, 2, 1, 0, 0], tip:'中指按 5 弦二品、无名指按 4 弦二品、食指按 3 弦一品，六根弦都可以弹。'},
+  {name:'F', full:'F 大调', level:2, frets:[1, 3, 3, 2, 1, 1], tip:'横按是难点：先练简化版（只按 1 弦一品 + 3 弦二品 + 2 弦三品），手指有力了再练全横按。'},
+  {name:'B7', full:'B 属七', level:2, frets:[-1, 2, 1, 2, 0, 2], tip:'食指按 4 弦一品，中指按 5 弦二品，无名指按 3 弦二品，小指按 1 弦二品。'}
+];
+var LEVELS = ['入门', '常用', '进阶'];
+var state = {activeChord:'', checkins:[], seq:100, bpm:80};
+var metro = {timer:null, ctx:null, on:false, beat:0, bpm:80, beats:4};
+
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function today(){ return ymd(new Date()); }
+function parseYmd(s){ var p = String(s).split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12, 0, 0); }
+function addDays(s, n){ var d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); }
+function dayDiff(a, b){ return Math.round((parseYmd(b) - parseYmd(a)) / 86400000); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function rfix(n, m){
+  var k = Math.pow(10, m || 0);
+  return Math.round((Number(n) || 0) * k + 1e-7) / k;
+}
+function pct1(x){ return rfix(x * 100, 1).toFixed(1); }
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+function load(){
+  try {
+    var raw = localStorage.getItem(STORE);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (!o || typeof o !== 'object') return;
+    state.activeChord = o.activeChord || '';
+    state.checkins = o.checkins || [];
+    state.seq = Number(o.seq) || 100;
+    state.bpm = (o.bpm && Number(o.bpm) >= 40 && Number(o.bpm) <= 180) ? Math.round(Number(o.bpm)) : 80;
+  } catch (e) {}
+}
+var tmo = null;
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show';
+  if (tmo) clearTimeout(tmo);
+  tmo = setTimeout(function(){ el.className = ''; }, 1900);
+}
+function chordByName(n){
+  for (var i = 0; i < CHORDS.length; i++){ if (CHORDS[i].name === n) return CHORDS[i]; }
+  return null;
+}
+function clampBpm(n){
+  n = Math.round(Number(n) || 0);
+  if (n < 40) n = 40;
+  if (n > 180) n = 180;
+  return n;
+}
+function streakInfo(){
+  var set = {};
+  for (var i = 0; i < state.checkins.length; i++){ set[state.checkins[i].date] = 1; }
+  var t = today();
+  var cur = set[t] ? t : addDays(t, -1);
+  var s = 0;
+  while (set[cur]){ s++; cur = addDays(cur, -1); }
+  var arr = Object.keys(set).sort();
+  var mx = 0, run = 0, prev = '';
+  for (var j = 0; j < arr.length; j++){
+    if (prev && dayDiff(prev, arr[j]) === 1){ run++; } else { run = 1; }
+    if (run > mx) mx = run;
+    prev = arr[j];
+  }
+  return {cur:s, max:mx, today:!!set[t]};
+}
+function compute(){
+  var t = today();
+  var mon = t.slice(0, 7);
+  var st = streakInfo();
+  var byDate = {}, chordCnt = {};
+  var totalCnt = 0, totalMin = 0, monthCnt = 0, monthMin = 0, maxSingle = 0;
+  var sorted = state.checkins.slice().sort(function(a, b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+  var firstBpm = null, lastBpm = null;
+  for (var i = 0; i < sorted.length; i++){
+    var c = sorted[i];
+    var mins = Number(c.minutes) || 0;
+    var bp = Number(c.bpm) || 0;
+    byDate[c.date] = c;
+    totalCnt++; totalMin += mins;
+    if (mins > maxSingle) maxSingle = mins;
+    if (String(c.date).slice(0, 7) === mon){ monthCnt++; monthMin += mins; }
+    if (c.chord){ chordCnt[c.chord] = (chordCnt[c.chord] || 0) + 1; }
+    if (bp > 0){
+      if (firstBpm === null) firstBpm = bp;
+      lastBpm = bp;
+    }
+  }
+  var last14 = [];
+  var n14 = 0, mn14 = 0, mx14 = 0;
+  for (i = 13; i >= 0; i--){
+    var d = addDays(t, -i);
+    var ck = byDate[d];
+    var b = ck ? (Number(ck.bpm) || 0) : 0;
+    last14.push({date:d, bpm: ck ? b : null, mk: i === 0});
+    if (ck && b > 0){
+      n14++;
+      if (mn14 === 0 || b < mn14) mn14 = b;
+      if (b > mx14) mx14 = b;
+    }
+  }
+  var practiced = 0, mastered = 0;
+  for (i = 0; i < CHORDS.length; i++){
+    var cnt = chordCnt[CHORDS[i].name] || 0;
+    if (cnt >= 1) practiced++;
+    if (cnt >= 3) mastered++;
+  }
+  return {
+    t:t, mon:mon, st:st, byDate:byDate, chordCnt:chordCnt,
+    totalCnt:totalCnt, totalMin:totalMin, monthCnt:monthCnt, monthMin:monthMin,
+    maxSingle:maxSingle, avg: totalCnt ? totalMin / totalCnt : 0,
+    firstBpm:firstBpm, lastBpm:lastBpm,
+    delta: (firstBpm !== null && lastBpm !== null) ? (lastBpm - firstBpm) : 0,
+    last14:last14, n14:n14, mn14:mn14, mx14:mx14,
+    practiced:practiced, mastered:mastered, chordTotal:CHORDS.length
+  };
+}
+function chordSVG(frets){
+  var W = 92, H = 104, left = 14, top = 20, right = 8, bottom = 8;
+  var gap = (W - left - right) / 5;
+  var fretH = (H - top - bottom) / 4;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="92" height="104" xmlns="http://www.w3.org/2000/svg" role="img">';
+  s += '<line x1="' + left + '" y1="' + top + '" x2="' + (W - right) + '" y2="' + top + '" stroke="#3f2d1e" stroke-width="4" stroke-linecap="round"/>';
+  var k, i, y, x;
+  for (k = 1; k <= 4; k++){
+    y = top + k * fretH;
+    s += '<line x1="' + left + '" y1="' + y + '" x2="' + (W - right) + '" y2="' + y + '" stroke="#c9b89c" stroke-width="1"/>';
+  }
+  for (i = 0; i < 6; i++){
+    x = left + i * gap;
+    s += '<line x1="' + x.toFixed(1) + '" y1="' + top + '" x2="' + x.toFixed(1) + '" y2="' + (H - bottom) + '" stroke="#7a6248" stroke-width="1.2"/>';
+  }
+  for (i = 0; i < 6; i++){
+    var f = frets[i];
+    x = left + i * gap;
+    if (f === -1 || f === 'x'){
+      s += '<line x1="' + (x - 3.2).toFixed(1) + '" y1="' + (top - 10) + '" x2="' + (x + 3.2).toFixed(1) + '" y2="' + (top - 3.6) + '" stroke="#9a8a75" stroke-width="1.6"/>';
+      s += '<line x1="' + (x + 3.2).toFixed(1) + '" y1="' + (top - 10) + '" x2="' + (x - 3.2).toFixed(1) + '" y2="' + (top - 3.6) + '" stroke="#9a8a75" stroke-width="1.6"/>';
+    } else if (f === 0){
+      s += '<circle cx="' + x.toFixed(1) + '" cy="' + (top - 7) + '" r="3.2" fill="none" stroke="#9a8a75" stroke-width="1.4"/>';
+    } else {
+      var cy = top + (f - 0.5) * fretH;
+      s += '<circle cx="' + x.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5.2" fill="#3f2d1e"/>';
+    }
+  }
+  s += '</svg>';
+  return s;
+}
+function renderKPIs(c){
+  var h = '';
+  h += '<div class="kpi hi"><div class="kl">连续练习</div><div class="kv">' + c.st.cur + '<span class="ku"> 天</span></div><div class="ks">最长连续 ' + c.st.max + ' 天 · ' + (c.st.today ? '今天已打卡，继续保持' : '今天还没打卡，练完来盖章') + '</div></div>';
+  h += '<div class="kpi"><div class="kl">当前稳定速度</div>';
+  if (c.lastBpm !== null){
+    h += '<div class="kv">' + c.lastBpm + '<span class="ku"> BPM</span></div><div class="ks">首次记录 ' + c.firstBpm + ' BPM · ' + (c.totalCnt <= 1 || c.firstBpm === c.lastBpm ? '保持稳定，继续积累' : (c.delta > 0 ? '提升 +' + c.delta + ' BPM' : '比首次低 ' + Math.abs(c.delta) + ' BPM，别着急')) + '</div>';
+  } else {
+    h += '<div class="kv">—<span class="ku"> BPM</span></div><div class="ks">完成第一次练习打卡后，记录你的稳定速度</div>';
+  }
+  h += '</div>';
+  h += '<div class="kpi"><div class="kl">和弦掌握</div><div class="kv">' + c.mastered + '<span class="ku"> / ' + c.chordTotal + ' 个</span></div><div class="kbar"><i style="width:' + rfix(c.mastered / c.chordTotal * 100, 1) + '%"></i></div><div class="ks">已练过 ' + c.practiced + ' 个 · 练满 3 次算掌握</div></div>';
+  h += '<div class="kpi"><div class="kl">本月练习</div><div class="kv">' + c.monthMin + '<span class="ku"> 分钟</span></div><div class="ks">本月打卡 ' + c.monthCnt + ' 次 · 累计 ' + c.totalMin + ' 分钟（' + rfix(c.totalMin / 60, 1).toFixed(1) + ' 小时）</div></div>';
+  document.getElementById('kpis').innerHTML = h;
+}
+function renderToday(c){
+  var box = document.getElementById('todayBox');
+  var t = c.t;
+  var cur = c.byDate[t];
+  var h = '';
+  if (cur){
+    h += '<div class="today done"><div class="tdico">🎸</div><div class="tdmain"><div class="tdt">今天（' + t.slice(5) + '）已打卡</div><div class="tds">主练 ' + esc(cur.chord || '和弦') + ' 和弦 · ' + (Number(cur.minutes) || 0) + ' 分钟 · 稳定 ' + (Number(cur.bpm) || 0) + ' BPM' + (cur.note ? ' · ' + esc(cur.note) : '') + '</div></div><button class="btn ghost sm" onclick="removeCheckin(\'' + t + '\')">取消今日打卡</button></div>';
+  } else {
+    h += '<div class="today"><div class="tdico">🎸</div><div class="tdmain"><div class="tdt">今天（' + t.slice(5) + '）还没有练习打卡</div><div class="tds">练完今天的和弦，在下面选好主练和弦、填上时长和速度，点“完成打卡”。</div></div></div>';
+  }
+  box.innerHTML = h;
+}
+function renderChords(c){
+  var h = '';
+  var act = chordByName(state.activeChord);
+  for (var i = 0; i < CHORDS.length; i++){
+    var ch = CHORDS[i];
+    var cnt = c.chordCnt[ch.name] || 0;
+    var on = ch.name === state.activeChord;
+    h += '<div class="chord' + (on ? ' on' : '') + '">';
+    h += '<div class="ch-top"><span>' + ch.name + '</span>' + (on ? '<span class="ch-cur">主练</span>' : '') + '</div>';
+    h += '<div class="ch-dia">' + chordSVG(ch.frets) + '</div>';
+    h += '<div class="ch-meta"><span class="lvl lv-' + ch.level + '">' + LEVELS[ch.level] + '</span><span class="ch-cnt' + (cnt >= 3 ? ' has' : '') + '">已练 ' + cnt + ' 次' + (cnt >= 3 ? ' · 已掌握' : '') + '</span></div>';
+    h += '<button class="btnmini" onclick="setChord(\'' + ch.name + '\')">' + (on ? '✓ 今日主练中' : '设为今日主练') + '</button>';
+    h += '</div>';
+  }
+  document.getElementById('chordGrid').innerHTML = h;
+  var tip = document.getElementById('chordTip');
+  if (act){
+    tip.innerHTML = '<b>今日主练 ' + act.name + '（' + act.full + '）</b>：' + esc(act.tip);
+  } else {
+    tip.innerHTML = '还没有选主练和弦。点任意和弦卡片上的“设为今日主练”，这里会显示它的按法和要点。';
+  }
+}
+function setChord(name){
+  var ch = chordByName(name);
+  if (!ch) return;
+  state.activeChord = name;
+  save();
+  render();
+  var sel = document.getElementById('cChord');
+  if (sel) sel.value = name;
+  toast('今日主练和弦设为 ' + name + '（' + ch.full + '）');
+}
+function renderCurve(c){
+  var box = document.getElementById('curveBox');
+  var noteEl = document.getElementById('curveNote');
+  var pts = c.last14;
+  var data = [];
+  for (var i = 0; i < pts.length; i++){ if (pts[i].bpm != null) data.push({i:i, bpm:pts[i].bpm, date:pts[i].date, mk:pts[i].mk}); }
+  if (!data.length){
+    box.innerHTML = '<div class="empty">最近 14 天还没有练习记录，打卡后这里会画出你的速度曲线。</div>';
+    noteEl.textContent = '';
+    return;
+  }
+  var W = 360, H = 186, L = 32, R = 12, T = 14, B = 26;
+  var mn = data[0].bpm, mx = data[0].bpm;
+  for (i = 1; i < data.length; i++){ if (data[i].bpm < mn) mn = data[i].bpm; if (data[i].bpm > mx) mx = data[i].bpm; }
+  var yMin = Math.floor((mn - 5) / 10) * 10;
+  var yMax = Math.ceil((mx + 5) / 10) * 10;
+  if (yMin < 0) yMin = 0;
+  if (yMax <= yMin) yMax = yMin + 10;
+  function X(idx){ return L + idx * (W - L - R) / 13; }
+  function Y(v){ return T + (1 - (v - yMin) / (yMax - yMin)) * (H - T - B); }
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" role="img">';
+  var ticks = [yMax, (yMin + yMax) / 2, yMin];
+  for (i = 0; i < ticks.length; i++){
+    var ty = Y(ticks[i]);
+    s += '<line x1="' + L + '" y1="' + ty.toFixed(1) + '" x2="' + (W - R) + '" y2="' + ty.toFixed(1) + '" stroke="#e3d5bd" stroke-width="1" stroke-dasharray="3 4"/>';
+    s += '<text x="' + (L - 5) + '" y="' + (ty + 3.5).toFixed(1) + '" font-size="10" fill="#94806a" text-anchor="end">' + Math.round(ticks[i]) + '</text>';
+  }
+  var xi = [0, 4, 8, 13];
+  for (i = 0; i < xi.length; i++){
+    s += '<text x="' + X(xi[i]).toFixed(1) + '" y="' + (H - 8) + '" font-size="10" fill="#94806a" text-anchor="middle">' + pts[xi[i]].date.slice(5) + '</text>';
+  }
+  if (data.length > 1){
+    var pl = '';
+    for (i = 0; i < data.length; i++){ pl += (i ? ' ' : '') + X(data[i].i).toFixed(1) + ',' + Y(data[i].bpm).toFixed(1); }
+    s += '<polyline points="' + pl + '" fill="none" stroke="#8b5a2b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  for (i = 0; i < data.length; i++){
+    var d = data[i];
+    var cx = X(d.i).toFixed(1), cy = Y(d.bpm).toFixed(1);
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (d.mk ? 4.6 : 3.4) + '" fill="' + (d.mk ? '#c2410c' : '#8b5a2b') + '" stroke="#fdfaf3" stroke-width="1.4"/>';
+    if (d.mk) s += '<text x="' + cx + '" y="' + (Y(d.bpm) - 9).toFixed(1) + '" font-size="11" font-weight="700" fill="#c2410c" text-anchor="end">' + d.bpm + '</text>';
+  }
+  s += '</svg>';
+  box.innerHTML = s;
+  var first = data[0].bpm, last = data[data.length - 1].bpm;
+  var note = '近 14 天有 ' + data.length + ' 次练习：' + first + ' → ' + last + ' BPM';
+  if (last !== first) note += '（' + (last > first ? '+' : '') + (last - first) + '）';
+  note += '，最高 ' + mx + ' BPM。';
+  noteEl.textContent = note;
+}
+function renderProgStats(c){
+  var h = '';
+  h += '<div class="srow"><span>累计打卡</span><b>' + c.totalCnt + ' 次</b></div>';
+  h += '<div class="srow"><span>累计练习时长</span><b>' + c.totalMin + ' 分钟</b></div>';
+  h += '<div class="srow"><span>平均每次</span><b>' + rfix(c.avg, 1).toFixed(1) + ' 分钟 · 单次最长 ' + c.maxSingle + ' 分钟</b></div>';
+  document.getElementById('progStats').innerHTML = h;
+}
+function renderRecords(c){
+  var arr = state.checkins.slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; });
+  var h = '';
+  if (!arr.length){ h = '<div class="empty">还没有练习记录。</div>'; }
+  for (var i = 0; i < arr.length; i++){
+    var ck = arr[i];
+    h += '<div class="ritem"><div class="rdate"><b>' + ck.date.slice(5) + '</b><span>' + ck.date.slice(0, 4) + '</span></div><div class="rmain"><div class="rt">' + esc(ck.chord || '和弦') + ' 和弦<span class="rbpm">' + (Number(ck.bpm) || 0) + ' BPM</span></div><div class="rs">' + (Number(ck.minutes) || 0) + ' 分钟' + (ck.note ? ' · ' + esc(ck.note) : '') + '</div></div><button class="xdel" onclick="removeCheckin(\'' + ck.date + '\')">删除</button></div>';
+  }
+  document.getElementById('recList').innerHTML = h;
+  document.getElementById('recSum').textContent = '累计 ' + c.totalCnt + ' 次练习 · 累计 ' + c.totalMin + ' 分钟';
+}
+function render(){
+  var sel = document.getElementById('cChord');
+  if (sel){
+    var cv = sel.value;
+    var oh = '<option value="">自由练习</option>';
+    for (var i = 0; i < CHORDS.length; i++){ oh += '<option value="' + CHORDS[i].name + '">' + CHORDS[i].name + ' 和弦（' + CHORDS[i].full + '）</option>'; }
+    sel.innerHTML = oh;
+    sel.value = cv;
+    if (sel.selectedIndex < 0) sel.value = '';
+  }
+  var c = compute();
+  renderKPIs(c);
+  renderToday(c);
+  renderChords(c);
+  renderCurve(c);
+  renderProgStats(c);
+  renderRecords(c);
+}
+function onCheckin(){
+  var date = document.getElementById('cDate').value;
+  if (!date){ toast('请选择日期'); return; }
+  var chord = document.getElementById('cChord').value;
+  if (!chordByName(chord)) chord = '';
+  var mins = Number(document.getElementById('cMin').value);
+  var bpm = Number(document.getElementById('cBpm').value);
+  if (!(mins > 0)){ toast('请填写练习时长（分钟）'); return; }
+  if (mins > 300) mins = 300;
+  mins = Math.round(mins);
+  if (!(bpm > 0)){ toast('请填写最高稳定速度（BPM）'); return; }
+  bpm = Math.round(bpm);
+  if (bpm < 30) bpm = 30;
+  if (bpm > 200) bpm = 200;
+  var note = document.getElementById('cNote').value.trim();
+  var rep = false;
+  for (var i = 0; i < state.checkins.length; i++){
+    if (state.checkins[i].date === date){
+      state.checkins[i].chord = chord;
+      state.checkins[i].minutes = mins;
+      state.checkins[i].bpm = bpm;
+      state.checkins[i].note = note;
+      rep = true;
+      break;
+    }
+  }
+  if (!rep) state.checkins.push({date:date, chord:chord, minutes:mins, bpm:bpm, note:note});
+  save();
+  document.getElementById('cNote').value = '';
+  render();
+  toast(rep ? ('已更新 ' + date.slice(5) + ' 的练习打卡') : '打卡成功，今天的和弦没有白练');
+}
+function removeCheckin(date){
+  var arr = [];
+  for (var i = 0; i < state.checkins.length; i++){ if (state.checkins[i].date !== date) arr.push(state.checkins[i]); }
+  state.checkins = arr;
+  save();
+  render();
+  toast('已取消 ' + String(date).slice(5) + ' 的打卡');
+}
+/* ---------- 节拍器 ---------- */
+function metroClick(accent){
+  if (!metro.ctx) return;
+  try {
+    var ctx = metro.ctx;
+    var o = ctx.createOscillator();
+    var g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = accent ? 1320 : 880;
+    var now = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(accent ? 0.38 : 0.24, now + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(now);
+    o.stop(now + 0.08);
+  } catch (e) {}
+}
+function metroPaint(){
+  var box = document.getElementById('mDots');
+  if (!box) return;
+  var h = '';
+  for (var i = 0; i < metro.beats; i++){
+    h += '<span class="mdot' + (i === 0 ? ' acc' : '') + (metro.on && metro.beat === i ? ' hit' : '') + '"></span>';
+  }
+  box.innerHTML = h;
+  var b = document.getElementById('mBtn');
+  if (b) b.textContent = metro.on ? '停止节拍' : '开始节拍';
+  var v = document.getElementById('mVal');
+  if (v) v.textContent = metro.bpm;
+  var r = document.getElementById('mRange');
+  if (r && Number(r.value) !== metro.bpm) r.value = metro.bpm;
+}
+function scheduleMetro(){
+  if (metro.timer) clearInterval(metro.timer);
+  var ms = Math.round(60000 / metro.bpm);
+  metro.timer = setInterval(function(){
+    metro.beat = (metro.beat + 1) % metro.beats;
+    metroClick(metro.beat === 0);
+    metroPaint();
+  }, ms);
+}
+function startMetro(){
+  try {
+    if (!metro.ctx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) metro.ctx = new AC();
+    }
+    if (metro.ctx && metro.ctx.state === 'suspended' && metro.ctx.resume) metro.ctx.resume();
+  } catch (e) {}
+  metro.on = true;
+  metro.beat = 0;
+  metroClick(true);
+  metroPaint();
+  scheduleMetro();
+}
+function stopMetro(){
+  if (metro.timer){ clearInterval(metro.timer); metro.timer = null; }
+  metro.on = false;
+  metro.beat = 0;
+  metroPaint();
+}
+function toggleMetro(){
+  if (metro.on){ stopMetro(); toast('节拍器已停止'); }
+  else { startMetro(); toast('节拍器开始：' + metro.bpm + ' BPM，4/4 拍'); }
+}
+function setBpm(val){
+  var n = clampBpm(val);
+  metro.bpm = n;
+  state.bpm = n;
+  save();
+  metroPaint();
+  if (metro.on) scheduleMetro();
+}
+function onBpm(val){ setBpm(val); }
+function bumpBpm(d){ setBpm(metro.bpm + d); }
+function demoData(){
+  var t = today();
+  state.activeChord = 'C';
+  state.bpm = 80;
+  var plan = [
+    [-19, 'Em', 20, 56, '第一次摸弦，按得手有点疼'],
+    [-17, 'Am', 22, 60, ''],
+    [-16, 'Am', 20, 60, ''],
+    [-15, 'C', 25, 62, 'C 和弦三根手指的位置找到了'],
+    [-14, 'C', 25, 64, ''],
+    [-12, 'G', 25, 66, 'G 和弦换指还慢'],
+    [-11, 'G', 22, 68, ''],
+    [-10, 'C', 28, 70, 'C 和 G 之间换 20 次不断'],
+    [-9, 'Em', 20, 72, ''],
+    [-8, 'Am', 22, 74, ''],
+    [-7, 'D', 25, 76, ''],
+    [-6, 'Dm', 22, 72, 'Dm 小横按有点闷'],
+    [-5, 'C', 30, 78, ''],
+    [-4, 'G', 30, 80, 'G 换 C 基本不卡了'],
+    [-3, 'Am', 25, 82, ''],
+    [-2, 'F', 25, 74, 'F 先用简化版，慢慢加力'],
+    [-1, 'G', 30, 86, '跟着节拍器 86 BPM 换和弦'],
+    [0, 'C', 30, 90, 'C-G-Am-F 循环 90 BPM 完整跟下来']
+  ];
+  state.checkins = [];
+  for (var i = 0; i < plan.length; i++){
+    state.checkins.push({date:addDays(t, plan[i][0]), chord:plan[i][1], minutes:plan[i][2], bpm:plan[i][3], note:plan[i][4]});
+  }
+  state.seq = 100;
+  stopMetro();
+  metro.bpm = 80;
+  document.getElementById('cDate').value = t;
+  document.getElementById('cMin').value = 25;
+  document.getElementById('cBpm').value = 80;
+  document.getElementById('cNote').value = '';
+  save();
+  render();
+  document.getElementById('cChord').value = 'C';
+  metroPaint();
+  toast('已填充示例数据，可直接体验全部功能');
+}
+function resetAll(){
+  stopMetro();
+  state = {activeChord:'', checkins:[], seq:100, bpm:80};
+  metro.bpm = 80;
+  var t = today();
+  document.getElementById('cDate').value = t;
+  document.getElementById('cMin').value = 25;
+  document.getElementById('cBpm').value = 80;
+  document.getElementById('cNote').value = '';
+  save();
+  render();
+  document.getElementById('cChord').value = '';
+  metroPaint();
+  toast('已恢复默认，记录已清空');
+}
+function init(){
+  load();
+  metro.bpm = clampBpm(state.bpm || 80);
+  document.getElementById('cDate').value = today();
+  render();
+  metroPaint();
+}
+init();
+</script>
+</body>
+</html>
