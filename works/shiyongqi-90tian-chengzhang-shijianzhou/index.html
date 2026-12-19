@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>试用期 90 天成长时间轴 · 30/60/90 天目标拆解与转正答辩清单</title>
+<style>
+  :root{
+    --wine:#7a1f2b;
+    --wine-deep:#55131d;
+    --wine-soft:#a34752;
+    --wine-tint:#f3e4e4;
+    --beige:#f4f0e9;
+    --beige-2:#ece5d9;
+    --card:#fffdf9;
+    --line:#e2d8cb;
+    --ink:#2a2320;
+    --ink-2:#6b6058;
+    --ink-3:#93877c;
+    --ok:#3d7a52;
+    --ok-soft:#e3f0e7;
+    --warn:#b0691b;
+    --gold:#b98a3e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--beige);
+    color:var(--ink);
+    line-height:1.6;
+    font-size:15px;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:inherit;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 40px}
+
+  /* Hero */
+  .hero{
+    background:linear-gradient(135deg,#55131d 0%,#7a1f2b 55%,#8f2c39 100%);
+    color:#f7ecdf;
+    padding:34px 0 30px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute;right:-80px;top:-80px;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,224,190,.16),rgba(255,224,190,0) 70%);
+  }
+  .hero-in{max-width:1180px;margin:0 auto;padding:0 18px;position:relative;z-index:1}
+  .brand{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.12em;color:#e9c9a0;border:1px solid rgba(233,201,160,.45);padding:3px 10px;border-radius:999px;margin-bottom:14px}
+  .hero h1{font-family:"Songti SC","Noto Serif SC","STSong",serif;font-size:31px;line-height:1.28;font-weight:700;letter-spacing:.01em}
+  .hero p.sub{margin-top:10px;max-width:720px;color:#f0dcc8;font-size:14.5px}
+  .hero-acts{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px}
+  .btn{border-radius:8px;padding:9px 18px;font-weight:600;font-size:14px;line-height:1.2}
+  .btn-gold{background:#e8c58d;color:#4a1118}
+  .btn-gold:hover{background:#f0d2a1}
+  .btn-ghost{background:rgba(255,255,255,.1);color:#f7ecdf;border:1px solid rgba(247,236,223,.35)}
+  .btn-ghost:hover{background:rgba(255,255,255,.18)}
+  .btn-wine{background:var(--wine);color:#fff}
+  .btn-wine:hover{background:var(--wine-deep)}
+  .btn-outline{border:1px solid var(--line);background:#fff;color:var(--wine);font-weight:600}
+  .btn-outline:hover{background:var(--wine-tint)}
+
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);
+    background:#2a2320;color:#fbf5ea;padding:11px 20px;border-radius:10px;font-size:14px;
+    box-shadow:0 8px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;z-index:99;
+    max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:-16px;position:relative;z-index:2}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 4px 14px rgba(85,19,29,.06);min-width:0}
+  .kpi .k-lbl{font-size:12.5px;color:var(--ink-2);letter-spacing:.04em}
+  .kpi .k-val{font-size:26px;font-weight:800;color:var(--wine);line-height:1.3;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .k-sub{font-size:12px;color:var(--ink-3);margin-top:4px;line-height:1.45}
+  .kpi.warm{background:#fbf3e8;border-color:#ecd9bd}
+  .kpi.warm .k-val{color:#8a5a1c}
+
+  /* Progress */
+  .progcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:14px}
+  .prog-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .prog-top b{font-size:14.5px;color:var(--wine)}
+  .prog-top span{font-size:13px;color:var(--ink-2)}
+  .bar{height:10px;background:var(--beige-2);border-radius:6px;overflow:hidden;margin-top:10px}
+  .bar .fill{display:block;height:100%;width:0%;background:linear-gradient(90deg,#7a1f2b,#b4525e);border-radius:6px}
+  .dayzone{margin-top:16px}
+  .dz-lbl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-2);margin-bottom:12px;gap:8px;flex-wrap:wrap}
+  .daybar{position:relative;height:14px;border-radius:7px;display:flex;overflow:hidden;background:var(--beige-2)}
+  .daybar .seg{height:100%}
+  .daybar .seg30{flex:1;background:#e3b9be}
+  .daybar .seg60{flex:1;background:#c97c87}
+  .daybar .seg90{flex:1;background:#8f2c39}
+  #dayMark{position:absolute;top:-6px;width:3px;height:26px;background:#2a2320;border-radius:2px;left:0%;display:none}
+  #dayTag{position:absolute;top:22px;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--wine);white-space:nowrap;display:none;left:0%}
+  .dz-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:24px}
+  .dz-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .lg30{background:#e3b9be}.lg60{background:#c97c87}.lg90{background:#8f2c39}
+
+  /* Layout */
+  .grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+  @media (max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+  .card + .card{margin-top:16px}
+  .card-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:var(--wine);color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+  .card-h h2{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+  .card-h .tag{margin-left:auto;font-size:12px;color:var(--ink-2);background:var(--beige);border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .card-sub{font-size:13px;color:var(--ink-2);margin-bottom:12px}
+
+  /* Info form */
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field label{font-size:12px;color:var(--ink-2)}
+  .field input,.field select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%;min-width:0}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #e3b9be;outline-offset:0;border-color:var(--wine-soft)}
+
+  /* Timeline */
+  #timeline{position:relative;padding-left:6px}
+  #timeline::before{content:"";position:absolute;left:23px;top:16px;bottom:16px;width:2px;background:linear-gradient(180deg,#e3b9be,#c97c87,#7a1f2b)}
+  .pcard{position:relative;margin-left:40px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;min-width:0}
+  .pcard:last-child{margin-bottom:0}
+  .pcard::before{content:"";position:absolute;left:-29px;top:20px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #c97c87}
+  .pcard.cur{border-color:var(--wine);box-shadow:0 6px 18px rgba(122,31,43,.12);background:#fffaf6}
+  .pcard.cur::before{background:var(--wine);border-color:#f3d3b0;box-shadow:0 0 0 4px rgba(122,31,43,.14)}
+  .ph-head{display:flex;align-items:flex-start;gap:10px}
+  .ph-badge{font-size:12px;font-weight:700;color:#fff;background:var(--wine-soft);border-radius:6px;padding:3px 8px;white-space:nowrap;margin-top:2px}
+  .pcard.cur .ph-badge{background:var(--wine)}
+  .ph-mid{flex:1 1 auto;min-width:0}
+  .ph-title{font-size:15.5px;font-weight:700;color:var(--ink)}
+  .ph-desc{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+  .ph-stat{flex-shrink:0;font-size:13px;font-weight:700;color:var(--wine);background:var(--wine-tint);border-radius:8px;padding:3px 9px;white-space:nowrap}
+  .ph-bar{margin-top:10px}
+  .ph-bar .bar{height:7px;margin-top:0}
+  .ph-bar .fill{background:linear-gradient(90deg,#a34752,#d08a6c)}
+  .glist{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .grow{display:flex;align-items:flex-start;gap:10px;padding:7px 9px;border-radius:8px;border:1px solid transparent;min-width:0}
+  .grow:hover{background:#faf5ee}
+  .grow.done .gtxt{color:var(--ink-3);text-decoration:line-through}
+  .gchk{flex-shrink:0;width:22px;height:22px;border-radius:6px;border:2px solid #c9b8a6;background:#fff;color:#fff;font-size:13px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+  .grow.done .gchk,.drow.done .gchk{background:var(--ok);border-color:var(--ok)}
+  .gtxt{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.55;word-break:break-word}
+  .curflag{font-size:11px;font-weight:700;color:var(--wine);background:#fbe3c9;border-radius:999px;padding:1px 8px;white-space:nowrap;align-self:center}
+
+  /* Tasks */
+  .add-form{display:grid;grid-template-columns:minmax(0,1fr) 110px 150px;gap:8px;align-items:end;margin-bottom:12px}
+  .add-form .wide{grid-column:1 / -1}
+  @media (max-width:560px){.add-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add-form .wide{grid-column:1 / -1}}
+  .task-sum{font-size:12.5px;color:var(--ink-2);margin-bottom:8px}
+  #taskList{display:flex;flex-direction:column;gap:8px}
+  .trow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 11px;min-width:0}
+  .trow.done{background:#f7f4ef}
+  .trow.done .ttitle{color:var(--ink-3);text-decoration:line-through}
+  .tbtn{flex-shrink:0;font-size:12.5px;font-weight:700;border-radius:7px;padding:5px 10px;border:1px solid #c9b8a6;color:var(--wine);background:#fff;white-space:nowrap}
+  .trow.done .tbtn{background:var(--ok);border-color:var(--ok);color:#fff}
+  .tmain{flex:1 1 auto;min-width:0}
+  .ttitle{font-size:14px;font-weight:600;line-height:1.45;word-break:break-word}
+  .tsub{font-size:12px;color:var(--ink-3);margin-top:1px}
+  .del{flex-shrink:0;font-size:12px;color:var(--ink-3);padding:4px 6px;border-radius:6px;white-space:nowrap}
+  .del:hover{background:#f6e3e3;color:var(--wine)}
+  .empty{font-size:13px;color:var(--ink-3);padding:14px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+
+  /* Defs */
+  #defList{display:flex;flex-direction:column;gap:4px}
+  .drow{display:flex;align-items:flex-start;gap:10px;padding:7px 8px;border-radius:8px;min-width:0}
+  .drow:hover{background:#faf5ee}
+  .drow.done .gtxt{color:var(--ink-2)}
+  .def-stat{font-size:13px;font-weight:700;color:var(--wine);margin-bottom:8px}
+
+  /* Export */
+  #exportText{width:100%;min-height:190px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbf8f3;font-size:12.5px;line-height:1.65;color:var(--ink);resize:vertical;white-space:pre;overflow:auto;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace}
+  .export-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+  /* Tips */
+  .tips{display:flex;flex-direction:column;gap:8px}
+  .tip{display:flex;gap:9px;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+  .tip b{color:var(--wine);flex-shrink:0}
+  .tip-i{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--wine-tint);color:var(--wine);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-top:2px}
+
+  footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--ink-3);line-height:1.9}
+  footer b{color:var(--wine)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="brand">豆有绝活 · 职场新人 · 时间轴</div>
+    <h1>试用期 90 天成长时间轴</h1>
+    <p class="sub">用 豆包工作 把试用期拆成 30 / 60 / 90 天三个阶段：每个阶段要达成什么、每周做成的事有没有打卡、转正答辩还差哪些材料，一张时间轴全看清。试用期不是熬过去，而是做出看得见的成绩。</p>
+    <div class="hero-acts">
+      <button class="btn btn-gold" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-ghost" id="btnReset" onclick="resetAll()">清空重填</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="k-lbl">当前进度</div>
+      <div class="k-val" id="kvDay">—</div>
+      <div class="k-sub" id="ksDay">填写入职日期后自动计算</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">阶段目标达成</div>
+      <div class="k-val" id="kvGoal">0/15</div>
+      <div class="k-sub" id="ksGoal">达成 0%</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">关键任务打卡</div>
+      <div class="k-val" id="kvTask">0/0</div>
+      <div class="k-sub" id="ksTask">还没有打卡任务</div>
+    </div>
+    <div class="kpi warm">
+      <div class="k-lbl">转正答辩材料</div>
+      <div class="k-val" id="kvDef">0/8</div>
+      <div class="k-sub" id="ksDef">还差 8 项</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">总体完成率</div>
+      <div class="k-val" id="kvRate">0%</div>
+      <div class="k-sub" id="ksRate">目标 · 打卡 · 答辩材料合计</div>
+    </div>
+  </section>
+
+  <section class="progcard">
+    <div class="prog-top">
+      <b>整体推进</b>
+      <span id="progLbl">总进度 0%</span>
+    </div>
+    <div class="bar"><span class="fill" id="progFill"></span></div>
+    <div class="dayzone">
+      <div class="dz-lbl"><span>90 天刻度 · 每个色块 30 天</span><span id="dayHint">未填写入职日期</span></div>
+      <div class="daybar" id="dayBar">
+        <span class="seg seg30"></span><span class="seg seg60"></span><span class="seg seg90"></span>
+        <span id="dayMark"></span>
+        <span id="dayTag"></span>
+      </div>
+      <div class="dz-legend">
+        <span><i class="lg30"></i>第 1–30 天 · 融入期</span>
+        <span><i class="lg60"></i>第 31–60 天 · 上手期</span>
+        <span><i class="lg90"></i>第 61–90 天 · 冲刺期</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <div class="card-h"><span class="num">0</span><h2>我的试用期档案</h2><span class="tag">入职日期决定当前所处阶段</span></div>
+    <div class="info-grid">
+      <div class="field"><label for="fName">姓名</label><input id="fName" type="text" placeholder="如：林小满" onchange="infoEdit('name', this.value)"></div>
+      <div class="field"><label for="fRole">岗位</label><input id="fRole" type="text" placeholder="如：新媒体运营" onchange="infoEdit('role', this.value)"></div>
+      <div class="field"><label for="fDept">部门</label><input id="fDept" type="text" placeholder="如：增长运营部" onchange="infoEdit('dept', this.value)"></div>
+      <div class="field"><label for="fStart">入职日期</label><input id="fStart" type="date" onchange="infoEdit('start', this.value)"></div>
+      <div class="field"><label for="fMentor">直属导师</label><input id="fMentor" type="text" placeholder="如：陈姐" onchange="infoEdit('mentor', this.value)"></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <div class="card-h"><span class="num">1</span><h2>30 / 60 / 90 天目标拆解</h2><span class="tag" id="curPhaseTag">三阶段 · 15 个目标</span></div>
+        <p class="card-sub">每个阶段 5 个可验证的目标，做到就点一下方框。当前阶段会高亮显示，进度按阶段自动统计。</p>
+        <div id="timeline"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="num">2</span><h2>关键任务打卡</h2><span class="tag" id="taskTag">做成的事记一笔</span></div>
+        <p class="card-sub">别只写「学习了」，写下你独立做成的一件具体事：上线了什么、交付了什么、拿到了什么反馈。答辩时这些就是你的素材。</p>
+        <div class="add-form">
+          <div class="field wide"><label for="tTitle">任务名称</label><input id="tTitle" type="text" placeholder="如：独立完成第一次月度数据复盘" onkeydown="if(event.key==='Enter'){addTask();}"></div>
+          <div class="field"><label for="tPhase">所属阶段</label>
+            <select id="tPhase"><option value="30">第 1–30 天 · 融入期</option><option value="60" selected>第 31–60 天 · 上手期</option><option value="90">第 61–90 天 · 冲刺期</option></select>
+          </div>
+          <div class="field"><label for="tDate">打卡日期</label><input id="tDate" type="date"></div>
+          <button class="btn btn-wine" id="btnAddTask" onclick="addTask()" style="grid-column:1 / -1;justify-self:start;padding:8px 22px">＋ 添加打卡任务</button>
+        </div>
+        <div class="task-sum" id="taskSummary"></div>
+        <div id="taskList"></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <div class="card-h"><span class="num">3</span><h2>转正答辩材料清单</h2><span class="tag" id="defTag">备齐再约导师</span></div>
+        <p class="card-sub">8 项材料提前 2 周准备，答辩时照着讲就行。</p>
+        <div class="def-stat" id="defStat">已备齐 0/8</div>
+        <div id="defList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="num">4</span><h2>成长记录导出</h2></div>
+        <p class="card-sub">一键生成文字版成长记录，可以直接粘进周报、发给导师，或作为转正总结的底稿。</p>
+        <textarea id="exportText" readonly></textarea>
+        <div class="export-acts">
+          <button class="btn btn-wine" id="btnCopy" onclick="copyExport()">复制记录</button>
+          <button class="btn btn-outline" id="btnDownload" onclick="downloadExport()">下载 TXT</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="num">5</span><h2>试用期避坑 4 条</h2></div>
+        <div class="tips">
+          <div class="tip"><span class="tip-i">1</span><div>每周五给导师发一条 <b>3 行周报</b>：本周完成、遇到卡点、下周计划，让上级随时知道你在推进什么。</div></div>
+          <div class="tip"><span class="tip-i">2</span><div>接任务先确认三件事：<b>交付标准、截止时间、向谁汇报</b>，避免闷头做完却不对路。</div></div>
+          <div class="tip"><span class="tip-i">3</span><div>每做成一件事就记下 <b>数字</b>：做了几条、省了多少时间、涨了多少数据，答辩时用数字说话。</div></div>
+          <div class="tip"><span class="tip-i">4</span><div>转正前 2 周主动约导师确认 <b>答辩形式与材料清单</b>，别等到最后一周才手忙脚乱。</div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <div>数据只保存在本机浏览器里，刷新不丢 · 不需要登录，不上传任何信息</div>
+    <div><b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b></div>
+  </footer>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY = 'w121_shiyongqi_90tian_chengzhang_shijianzhou_v1';
+
+const PHASES = [
+  { key: 30, lo: 1, hi: 30, name: '融入期', desc: '熟悉业务、融入团队，把基本功打扎实' },
+  { key: 60, lo: 31, hi: 60, name: '上手期', desc: '独立扛事、主动要反馈，做出可量化的小成绩' },
+  { key: 90, lo: 61, hi: 90, name: '冲刺期', desc: '沉淀成果、准备答辩，对齐转正后的计划' }
+];
+
+const GOALS_DEFAULT = [
+  { id: 'g1', phase: 30, text: '通读团队业务资料与产品文档，整理一页业务地图' },
+  { id: 'g2', phase: 30, text: '与直属导师完成第一次 1 对 1，明确试用期考核标准' },
+  { id: 'g3', phase: 30, text: '认识跨部门 10 位关键协作同事，记录各自负责的模块' },
+  { id: 'g4', phase: 30, text: '独立完成 1 项小而完整的日常任务并按时交付' },
+  { id: 'g5', phase: 30, text: '每周写一篇周报，沉淀学到的方法和遇到的问题' },
+  { id: 'g6', phase: 60, text: '独立负责 1 个完整小项目，从需求到交付闭环' },
+  { id: 'g7', phase: 60, text: '在部门例会上主讲一次复盘或分享，拿到一次公开反馈' },
+  { id: 'g8', phase: 60, text: '把一项重复性工作沉淀成可复用的模板或 SOP' },
+  { id: 'g9', phase: 60, text: '主动向导师要一次中期反馈，列出 2 条改进项并落实' },
+  { id: 'g10', phase: 60, text: '找到 1 个可量化的改进点，用数据证明效果' },
+  { id: 'g11', phase: 90, text: '整理试用期业绩数据与 3 个代表案例' },
+  { id: 'g12', phase: 90, text: '完成转正答辩 PPT，并找导师完整演练 1 次' },
+  { id: 'g13', phase: 90, text: '制定转正后 90 天工作计划，和上级当面对齐' },
+  { id: 'g14', phase: 90, text: '收集 2–3 位协作同事的评价素材' },
+  { id: 'g15', phase: 90, text: '提交转正申请，完成转正答辩并拿到结果' }
+];
+
+const DEF_DEFAULT = [
+  { id: 'd1', text: '转正申请书（含岗位职责与入职日期）' },
+  { id: 'd2', text: '试用期工作总结（目标完成情况逐条对照）' },
+  { id: 'd3', text: '代表性成果与数据佐证（截图、报表、链接）' },
+  { id: 'd4', text: '导师或直属上级的书面评价' },
+  { id: 'd5', text: '协作同事反馈 2–3 条' },
+  { id: 'd6', text: '自我评估：优势与待改进项' },
+  { id: 'd7', text: '转正后 90 天工作计划' },
+  { id: 'd8', text: '答辩 PPT 与 5 分钟讲解稿' }
+];
+
+function blankState() {
+  return {
+    info: { name: '', role: '', dept: '', start: '', mentor: '' },
+    goals: GOALS_DEFAULT.map(function (g) { return { id: g.id, phase: g.phase, text: g.text, done: false }; }),
+    tasks: [],
+    defs: DEF_DEFAULT.map(function (d) { return { id: d.id, text: d.text, done: false }; }),
+    seq: 100
+  };
+}
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    var d = JSON.parse(raw);
+    if (!d || typeof d !== 'object' || !d.info || !Array.isArray(d.goals) || d.goals.length !== GOALS_DEFAULT.length) return null;
+    if (!Array.isArray(d.tasks)) d.tasks = [];
+    if (!Array.isArray(d.defs) || d.defs.length !== DEF_DEFAULT.length) d.defs = DEF_DEFAULT.map(function (x) { return { id: x.id, text: x.text, done: false }; });
+    if (typeof d.seq !== 'number') d.seq = 100;
+    ['name', 'role', 'dept', 'start', 'mentor'].forEach(function (k) { if (typeof d.info[k] !== 'string') d.info[k] = ''; });
+    return d;
+  } catch (e) { return null; }
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+let state = loadState() || blankState();
+
+/* ---------- 基础工具 ---------- */
+function tx(id) { return document.getElementById(id).textContent; }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function fmtDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayStr() { return fmtDate(new Date()); }
+function addDays(n) { var t = new Date(); return fmtDate(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n)); }
+function parseDate(s) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  if (!m) return null;
+  var d = new Date(+m[1], +m[2] - 1, +m[3]);
+  if (d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) return null;
+  return d;
+}
+function dayDiff(a, b) {
+  var da = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+  var db = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+  return Math.round((db - da) / 86400000);
+}
+function phaseByKey(k) {
+  for (var i = 0; i < PHASES.length; i++) if (PHASES[i].key === k) return PHASES[i];
+  return PHASES[1];
+}
+function phaseLabel(k) { var p = phaseByKey(k); return p.name + '（第 ' + p.lo + '–' + p.hi + ' 天）'; }
+
+function dayInfo() {
+  var sd = parseDate(state.info.start);
+  if (!sd) return null;
+  var raw = dayDiff(sd, new Date()) + 1;
+  var day = Math.min(90, Math.max(1, raw));
+  var ph = day <= 30 ? 30 : (day <= 60 ? 60 : 90);
+  return { raw: raw, day: day, ph: ph, started: raw >= 1, over: raw > 90 };
+}
+
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { el.classList.remove('show'); }, 2600);
+}
+
+/* ---------- 统计 ---------- */
+function stats() {
+  var dg = 0, dt = 0, dd = 0;
+  state.goals.forEach(function (g) { if (g.done) dg++; });
+  state.tasks.forEach(function (t) { if (t.done) dt++; });
+  state.defs.forEach(function (d) { if (d.done) dd++; });
+  var denom = state.goals.length + state.tasks.length + state.defs.length;
+  var numer = dg + dt + dd;
+  var pct = denom > 0 ? Math.round(numer / denom * 100) : 0;
+  return { dg: dg, dt: dt, dd: dd, goals: state.goals.length, tasks: state.tasks.length, defs: state.defs.length, pct: pct };
+}
+
+/* ---------- 渲染 ---------- */
+function renderKpi() {
+  var s = stats();
+  var di = dayInfo();
+  if (!di) {
+    tx('kvDay'); document.getElementById('kvDay').textContent = '—';
+    document.getElementById('ksDay').textContent = '填写入职日期后自动计算';
+  } else if (!di.started) {
+    document.getElementById('kvDay').textContent = '未开始';
+    document.getElementById('ksDay').textContent = '距离入职还有 ' + (1 - di.raw) + ' 天';
+  } else if (di.over) {
+    document.getElementById('kvDay').textContent = '已满 90 天';
+    document.getElementById('ksDay').textContent = '试用期已满 ' + (di.raw - 90) + ' 天 · 冲刺答辩';
+  } else {
+    document.getElementById('kvDay').textContent = '第 ' + di.day + ' 天';
+    document.getElementById('ksDay').textContent = phaseByKey(di.ph).name + ' · 第 ' + phaseByKey(di.ph).lo + '–' + phaseByKey(di.ph).hi + ' 天';
+  }
+
+  document.getElementById('kvGoal').textContent = s.dg + '/' + s.goals;
+  document.getElementById('ksGoal').textContent = '达成 ' + Math.round(s.dg / s.goals * 100) + '%';
+
+  document.getElementById('kvTask').textContent = s.dt + '/' + s.tasks;
+  document.getElementById('ksTask').textContent = s.tasks > 0 ? ('已打卡 ' + s.dt + ' 项 · 待完成 ' + (s.tasks - s.dt) + ' 项') : '还没有打卡任务，先加一条';
+
+  document.getElementById('kvDef').textContent = s.dd + '/' + s.defs;
+  document.getElementById('ksDef').textContent = (s.dd >= s.defs) ? '答辩材料已备齐，可以约导师演练' : ('还差 ' + (s.defs - s.dd) + ' 项');
+
+  document.getElementById('kvRate').textContent = s.pct + '%';
+  document.getElementById('progFill').style.width = s.pct + '%';
+  document.getElementById('progLbl').textContent = '总进度 ' + s.pct + '%';
+
+  var mark = document.getElementById('dayMark');
+  var tag = document.getElementById('dayTag');
+  var hint = document.getElementById('dayHint');
+  if (di && di.started) {
+    var pctLeft = Math.round((di.day - 1) / 90 * 1000) / 10;
+    mark.style.display = 'block';
+    tag.style.display = 'block';
+    mark.style.left = pctLeft + '%';
+    tag.style.left = pctLeft + '%';
+    tag.textContent = '第 ' + di.day + ' 天';
+    hint.textContent = '已走过 ' + di.day + ' / 90 天 · ' + phaseByKey(di.ph).name;
+  } else {
+    mark.style.display = 'none';
+    tag.style.display = 'none';
+    hint.textContent = di ? '还没到入职日期' : '未填写入职日期';
+  }
+
+  var di2 = dayInfo();
+  var curTag = document.getElementById('curPhaseTag');
+  if (di2 && di2.started) curTag.textContent = '当前：' + phaseByKey(di2.ph).name + (di2.over ? '（已满 90 天）' : '');
+  else curTag.textContent = '三阶段 · 15 个目标';
+}
+
+function renderTimeline() {
+  var di = dayInfo();
+  var cur = (di && di.started) ? di.ph : 0;
+  var html = '';
+  PHASES.forEach(function (p) {
+    var list = state.goals.filter(function (g) { return g.phase === p.key; });
+    var done = 0;
+    list.forEach(function (g) { if (g.done) done++; });
+    var pct = list.length ? Math.round(done / list.length * 100) : 0;
+    html += '<div class="pcard' + (cur === p.key ? ' cur' : '') + '" id="phase_' + p.key + '">';
+    html += '<div class="ph-head">';
+    html += '<span class="ph-badge">DAY ' + p.lo + '–' + p.hi + '</span>';
+    html += '<div class="ph-mid"><div class="ph-title">' + p.name + ' · 第 ' + p.lo + '–' + p.hi + ' 天</div><div class="ph-desc">' + p.desc + '</div></div>';
+    if (cur === p.key) html += '<span class="curflag">当前阶段</span>';
+    html += '<span class="ph-stat" id="phStat_' + p.key + '">' + done + '/' + list.length + '</span>';
+    html += '</div>';
+    html += '<div class="ph-bar"><div class="bar"><span class="fill" id="phFill_' + p.key + '"></span></div></div>';
+    html += '<div class="glist">';
+    list.forEach(function (g) {
+      html += '<div class="grow' + (g.done ? ' done' : '') + '" id="goal_' + g.id + '">';
+      html += '<button class="gchk" id="gdone_' + g.id + '" onclick="toggleGoal(\'' + g.id + '\')" aria-label="切换目标完成状态">' + (g.done ? '✓' : '') + '</button>';
+      html += '<div class="gtxt">' + esc(g.text) + '</div>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+  });
+  document.getElementById('timeline').innerHTML = html;
+  PHASES.forEach(function (p) {
+    var list = state.goals.filter(function (g) { return g.phase === p.key; });
+    var done = 0;
+    list.forEach(function (g) { if (g.done) done++; });
+    var pct = list.length ? Math.round(done / list.length * 100) : 0;
+    var f = document.getElementById('phFill_' + p.key);
+    if (f) f.style.width = pct + '%';
+    var st = document.getElementById('phStat_' + p.key);
+    if (st) st.textContent = done + '/' + list.length;
+  });
+}
+
+function sortedTasks() {
+  return state.tasks.slice().sort(function (a, b) {
+    if (a.date < b.date) return 1;
+    if (a.date > b.date) return -1;
+    return a.id < b.id ? 1 : (a.id > b.id ? -1 : 0);
+  });
+}
+
+function renderTasks() {
+  var s = stats();
+  var sum = document.getElementById('taskSummary');
+  if (state.tasks.length === 0) sum.textContent = '还没有打卡任务。做成一件事就来记一笔，答辩素材就是这么攒出来的。';
+  else sum.textContent = '共 ' + s.tasks + ' 条 · 已打卡 ' + s.dt + ' 条 · 待完成 ' + (s.tasks - s.dt) + ' 条';
+  document.getElementById('taskTag').textContent = s.tasks > 0 ? ('已打卡 ' + s.dt + '/' + s.tasks) : '做成的事记一笔';
+  var list = sortedTasks();
+  var html = '';
+  if (list.length === 0) {
+    html = '<div class="empty">还没有打卡任务。比如：独立上线 1 条小红书笔记</div>';
+  } else {
+    list.forEach(function (t) {
+      var p = phaseByKey(t.phase);
+      html += '<div class="trow' + (t.done ? ' done' : '') + '" id="task_' + t.id + '">';
+      html += '<button class="tbtn" id="tchk_' + t.id + '" onclick="toggleTask(\'' + t.id + '\')">' + (t.done ? '✓ 已打卡' : '打卡') + '</button>';
+      html += '<div class="tmain"><div class="ttitle">' + esc(t.title) + '</div><div class="tsub">' + esc(t.date) + ' · ' + p.name + '</div></div>';
+      html += '<button class="del" id="tdel_' + t.id + '" onclick="delTask(\'' + t.id + '\')">删除</button>';
+      html += '</div>';
+    });
+  }
+  document.getElementById('taskList').innerHTML = html;
+}
+
+function renderDefs() {
+  var s = stats();
+  document.getElementById('defStat').textContent = '已备齐 ' + s.dd + '/' + s.defs + (s.dd >= s.defs ? ' · 全部备齐 ✓' : ' · 还差 ' + (s.defs - s.dd) + ' 项');
+  document.getElementById('defTag').textContent = s.dd >= s.defs ? '全部备齐' : '已备齐 ' + s.dd + '/' + s.defs;
+  var html = '';
+  state.defs.forEach(function (d) {
+    html += '<div class="drow' + (d.done ? ' done' : '') + '" id="def_' + d.id + '">';
+    html += '<button class="gchk" id="dchk_' + d.id + '" onclick="toggleDef(\'' + d.id + '\')" aria-label="切换材料备齐状态">' + (d.done ? '✓' : '') + '</button>';
+    html += '<div class="gtxt">' + esc(d.text) + '</div>';
+    html += '</div>';
+  });
+  document.getElementById('defList').innerHTML = html;
+}
+
+function buildExport() {
+  var s = stats();
+  var di = dayInfo();
+  var L = [];
+  L.push('════ 试用期 90 天成长记录 ════');
+  L.push('姓名：' + (state.info.name || '（未填写）'));
+  L.push('岗位：' + (state.info.role || '（未填写）') + '　部门：' + (state.info.dept || '（未填写）'));
+  L.push('入职日期：' + (state.info.start || '（未填写）') + '　直属导师：' + (state.info.mentor || '（未填写）'));
+  if (di && di.started) {
+    var p = phaseByKey(di.ph);
+    L.push('当前进度：' + (di.over ? ('试用期已满 ' + (di.raw - 90) + ' 天 · 冲刺答辩') : ('第 ' + di.day + ' 天 · ' + p.name + '（第 ' + p.lo + '–' + p.hi + ' 天）')));
+  } else {
+    L.push('当前进度：' + (di ? '未到入职日期' : '未填写入职日期'));
+  }
+  L.push('总体完成率：' + s.pct + '%（目标 ' + s.dg + '/' + s.goals + ' · 打卡 ' + s.dt + '/' + s.tasks + ' · 答辩材料 ' + s.dd + '/' + s.defs + '）');
+  L.push('');
+  L.push('【一、30/60/90 天目标达成】');
+  PHASES.forEach(function (p) {
+    var list = state.goals.filter(function (g) { return g.phase === p.key; });
+    var done = 0;
+    list.forEach(function (g) { if (g.done) done++; });
+    L.push('▍第 ' + p.lo + '–' + p.hi + ' 天 · ' + p.name + '（' + done + '/' + list.length + '）');
+    list.forEach(function (g) { L.push('  ' + (g.done ? '✓' : '○') + ' ' + g.text); });
+  });
+  L.push('');
+  L.push('【二、关键任务打卡】（' + s.dt + '/' + s.tasks + '）');
+  if (state.tasks.length === 0) {
+    L.push('  （还没有打卡记录）');
+  } else {
+    sortedTasks().forEach(function (t) {
+      L.push('  ' + (t.done ? '✓' : '○') + ' ' + t.date + '　' + t.title + ' · ' + phaseByKey(t.phase).name);
+    });
+  }
+  L.push('');
+  L.push('【三、转正答辩材料清单】（' + s.dd + '/' + s.defs + '）');
+  state.defs.forEach(function (d) { L.push('  ' + (d.done ? '✓' : '○') + ' ' + d.text); });
+  L.push('');
+  L.push('【四、下一步】');
+  var nextGoal = null;
+  for (var i = 0; i < state.goals.length; i++) { if (!state.goals[i].done) { nextGoal = state.goals[i]; break; } }
+  if (!nextGoal) L.push('  · 30/60/90 天目标全部达成，继续保持节奏，把成果讲成故事。');
+  else L.push('  · 下一个要啃的目标：' + nextGoal.text + '（' + phaseByKey(nextGoal.phase).name + '）');
+  var nextDef = null;
+  for (var j = 0; j < state.defs.length; j++) { if (!state.defs[j].done) { nextDef = state.defs[j]; break; } }
+  if (!nextDef) L.push('  · 答辩材料已全部备齐，尽快约导师完整演练一次。');
+  else L.push('  · 答辩材料还差 ' + (s.defs - s.dd) + ' 项，先从「' + nextDef.text + '」开始。');
+  var pendingTask = 0;
+  state.tasks.forEach(function (t) { if (!t.done) pendingTask++; });
+  if (pendingTask > 0) L.push('  · 还有 ' + pendingTask + ' 条任务待打卡，做成后记得回来点「打卡」。');
+  L.push('');
+  L.push('生成日期：' + todayStr() + ' · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function renderExport() {
+  document.getElementById('exportText').value = buildExport();
+}
+
+function syncInputs() {
+  document.getElementById('fName').value = state.info.name || '';
+  document.getElementById('fRole').value = state.info.role || '';
+  document.getElementById('fDept').value = state.info.dept || '';
+  document.getElementById('fStart').value = state.info.start || '';
+  document.getElementById('fMentor').value = state.info.mentor || '';
+  if (!document.getElementById('tDate').value) document.getElementById('tDate').value = todayStr();
+}
+
+function render() {
+  renderKpi();
+  renderTimeline();
+  renderTasks();
+  renderDefs();
+  renderExport();
+  save();
+}
+
+/* ---------- 交互 ---------- */
+function infoEdit(k, v) {
+  state.info[k] = String(v == null ? '' : v).trim();
+  render();
+}
+
+function toggleGoal(id) {
+  for (var i = 0; i < state.goals.length; i++) {
+    if (state.goals[i].id === id) {
+      state.goals[i].done = !state.goals[i].done;
+      toast(state.goals[i].done ? ('已完成：' + state.goals[i].text) : ('已取消完成：' + state.goals[i].text));
+      render();
+      return;
+    }
+  }
+}
+
+function addTask() {
+  var title = document.getElementById('tTitle').value.trim();
+  var date = document.getElementById('tDate').value;
+  var phase = parseInt(document.getElementById('tPhase').value, 10) || 60;
+  if (!title) { toast('请填写任务名称'); return; }
+  if (!parseDate(date)) { toast('请选择打卡日期'); return; }
+  var t = { id: 't' + (state.seq++), title: title, date: date, phase: phase, done: false };
+  state.tasks.push(t);
+  document.getElementById('tTitle').value = '';
+  toast('已添加关键任务：' + title);
+  render();
+}
+
+function toggleTask(id) {
+  for (var i = 0; i < state.tasks.length; i++) {
+    if (state.tasks[i].id === id) {
+      state.tasks[i].done = !state.tasks[i].done;
+      toast(state.tasks[i].done ? ('已打卡：' + state.tasks[i].title) : ('已取消打卡：' + state.tasks[i].title));
+      render();
+      return;
+    }
+  }
+}
+
+function delTask(id) {
+  for (var i = 0; i < state.tasks.length; i++) {
+    if (state.tasks[i].id === id) {
+      var name = state.tasks[i].title;
+      state.tasks.splice(i, 1);
+      toast('已删除打卡任务：' + name);
+      render();
+      return;
+    }
+  }
+}
+
+function toggleDef(id) {
+  for (var i = 0; i < state.defs.length; i++) {
+    if (state.defs[i].id === id) {
+      state.defs[i].done = !state.defs[i].done;
+      toast(state.defs[i].done ? ('已备齐：' + state.defs[i].text) : ('已取消：' + state.defs[i].text));
+      render();
+      return;
+    }
+  }
+}
+
+function copyText(text, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, function () { fallbackCopy(text, okMsg); });
+  } else {
+    fallbackCopy(text, okMsg);
+  }
+}
+function fallbackCopy(text, okMsg) {
+  var ta = document.getElementById('exportText');
+  ta.focus(); ta.select();
+  try { document.execCommand('copy'); toast(okMsg); } catch (e) { toast('复制失败，请手动全选文本框内容复制'); }
+}
+function copyExport() {
+  copyText(buildExport(), '已复制成长记录，可以直接粘贴发给导师或写进周报');
+}
+
+function downloadExport() {
+  var text = buildExport();
+  var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '试用期90天成长记录_' + todayStr() + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  toast('已开始下载 TXT 成长记录');
+}
+
+function fillDemo() {
+  var s = blankState();
+  s.info = { name: '林小满', role: '新媒体运营', dept: '增长运营部', start: addDays(-40), mentor: '陈姐' };
+  var doneIds = { g1: 1, g2: 1, g3: 1, g4: 1, g5: 1, g6: 1, g7: 1, g9: 1 };
+  s.goals.forEach(function (g) { if (doneIds[g.id]) g.done = true; });
+  s.tasks = [
+    { id: 't101', title: '完成账号周报并同步到部门群', date: addDays(-31), phase: 30, done: true },
+    { id: 't102', title: '参加部门周会并输出会议纪要', date: addDays(-26), phase: 30, done: true },
+    { id: 't103', title: '独立上线 1 条小红书笔记', date: addDays(-13), phase: 60, done: true },
+    { id: 't104', title: '整理投放复盘模板并给导师过目', date: addDays(-8), phase: 60, done: true },
+    { id: 't105', title: '在组内做一次竞品拆解分享', date: addDays(-3), phase: 60, done: true },
+    { id: 't106', title: '完成第一次月度数据复盘', date: addDays(0), phase: 60, done: false }
+  ];
+  s.seq = 107;
+  var dDone = { d1: 1, d2: 1, d3: 1, d5: 1 };
+  s.defs.forEach(function (d) { if (dDone[d.id]) d.done = true; });
+  state = s;
+  document.getElementById('tDate').value = todayStr();
+  syncInputs();
+  render();
+  toast('已填充示例数据：目标 8/15 · 已打卡 5 项 · 答辩材料 4/8');
+}
+
+function resetAll() {
+  state = blankState();
+  document.getElementById('tTitle').value = '';
+  document.getElementById('tPhase').value = '60';
+  document.getElementById('tDate').value = todayStr();
+  syncInputs();
+  render();
+  toast('已清空全部成长记录');
+}
+
+function init() {
+  syncInputs();
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
