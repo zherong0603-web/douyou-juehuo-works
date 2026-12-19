@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1 对 1 沟通工作台 · 新晋管理者的团队沟通议程与行动项看板</title>
+<style>
+  :root{
+    --lake:#1a7f92;
+    --lake-deep:#0f5f6e;
+    --lake-soft:#4ea3b3;
+    --lake-tint:#e0f1f4;
+    --apricot:#f7c48e;
+    --apricot-deep:#c47a2b;
+    --apricot-soft:#fdf0de;
+    --bg:#faf4eb;
+    --card:#fffdfa;
+    --line:#e8dccb;
+    --ink:#22343b;
+    --ink-2:#5b6d73;
+    --ink-3:#8d9ba0;
+    --ok:#2f855a;
+    --ok-soft:#e2f1e8;
+    --bad:#b23b3b;
+    --bad-soft:#f8e3e0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:inherit;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 18px 40px}
+
+  .hero{background:linear-gradient(130deg,#0f5f6e 0%,#1a7f92 52%,#2c95a5 100%);color:#f3fbfc;padding:34px 0 32px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-70px;top:-90px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(247,196,142,.30),rgba(247,196,142,0) 70%)}
+  .hero-in{max-width:1200px;margin:0 auto;padding:0 18px;position:relative;z-index:1}
+  .brand{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.12em;color:#fbe0bd;border:1px solid rgba(251,224,189,.5);padding:3px 10px;border-radius:999px;margin-bottom:14px}
+  .hero h1{font-size:31px;line-height:1.28;font-weight:800;letter-spacing:.01em}
+  .hero p.sub{margin-top:10px;max-width:740px;color:#d9eef1;font-size:14.5px}
+  .hero-acts{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px}
+  .btn{border-radius:8px;padding:9px 18px;font-weight:700;font-size:14px;line-height:1.2}
+  .btn-apricot{background:var(--apricot);color:#5a3410}
+  .btn-apricot:hover{background:#f9d2a5}
+  .btn-ghost{background:rgba(255,255,255,.1);color:#f3fbfc;border:1px solid rgba(243,251,252,.4)}
+  .btn-ghost:hover{background:rgba(255,255,255,.2)}
+  .btn-lake{background:var(--lake);color:#fff}
+  .btn-lake:hover{background:var(--lake-deep)}
+  .btn-outline{border:1px solid var(--line);background:#fff;color:var(--lake);font-weight:700}
+  .btn-outline:hover{background:var(--lake-tint)}
+  .btn-sm{padding:6px 12px;font-size:12.5px;border-radius:7px}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#1d2e34;color:#f6fbfc;padding:11px 20px;border-radius:10px;font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;z-index:99;max-width:88vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:-16px;position:relative;z-index:2}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 4px 14px rgba(15,95,110,.07);min-width:0}
+  .kpi .k-lbl{font-size:12.5px;color:var(--ink-2);letter-spacing:.04em}
+  .kpi .k-val{font-size:25px;font-weight:800;color:var(--lake-deep);line-height:1.3;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .k-sub{font-size:12px;color:var(--ink-3);margin-top:4px;line-height:1.45}
+  .kpi.warm{background:var(--apricot-soft);border-color:#f2d6b3}
+  .kpi.warm .k-val{color:var(--apricot-deep)}
+  .kpi.bad{background:var(--bad-soft);border-color:#ecc6c1}
+  .kpi.bad .k-val{color:var(--bad)}
+
+  .progcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-top:14px}
+  .prog-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .prog-top b{font-size:14.5px;color:var(--lake-deep)}
+  .prog-top span{font-size:13px;color:var(--ink-2)}
+  .bar{height:10px;background:#ece2d3;border-radius:6px;overflow:hidden;margin-top:9px}
+  .bar .fill{display:block;height:100%;width:0%;background:linear-gradient(90deg,#1a7f92,#f0a85a);border-radius:6px}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+  @media (max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+  .card + .card{margin-top:16px}
+  .card-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:var(--lake);color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+  .card-h h2{font-size:17px;font-weight:800;color:var(--ink)}
+  .card-h .tag{margin-left:auto;font-size:12px;color:var(--lake-deep);background:var(--lake-tint);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .card-sub{font-size:13px;color:var(--ink-2);margin-bottom:12px}
+
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field label{font-size:12px;color:var(--ink-2)}
+  .field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%;min-width:0}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #bfe1e8;border-color:var(--lake-soft)}
+  .add-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:end;margin-bottom:12px}
+  .add-grid .full{grid-column:1 / -1}
+  .add-grid.three{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 140px}
+
+  #memList{display:flex;flex-direction:column;gap:10px}
+  .mcard{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;min-width:0}
+  .mcard.on{border-color:var(--lake);background:#f3fafb;box-shadow:0 5px 16px rgba(26,127,146,.13)}
+  .m-top{display:flex;align-items:center;gap:10px;min-width:0}
+  .m-ava{flex-shrink:0;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#1a7f92,#4ea3b3);color:#fff;font-weight:800;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
+  .mcard.on .m-ava{background:linear-gradient(135deg,#0f5f6e,#1a7f92)}
+  .m-name{font-size:15px;font-weight:800;color:var(--ink)}
+  .m-role{font-size:12.5px;color:var(--ink-2)}
+  .m-mid{flex:1 1 auto;min-width:0}
+  .m-badges{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+  .bdg{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;background:var(--lake-tint);color:var(--lake-deep)}
+  .bdg.ok{background:var(--ok-soft);color:var(--ok)}
+  .bdg.warn{background:var(--apricot-soft);color:var(--apricot-deep)}
+  .bdg.cur{background:var(--apricot);color:#5a3410}
+  .m-meta{margin-top:8px;font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:2px}
+  .m-meta b{color:var(--ink)}
+  .m-note{margin-top:6px;font-size:13px;line-height:1.55;background:#fbf6ee;border-left:3px solid var(--apricot);border-radius:0 6px 6px 0;padding:5px 9px;color:var(--ink-2)}
+  .m-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .empty{font-size:13px;color:var(--ink-3);padding:14px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+
+  .ag-for{font-size:13px;color:var(--lake-deep);font-weight:700;margin-bottom:10px;background:var(--lake-tint);border-radius:8px;padding:7px 11px}
+  #agendaList{display:flex;flex-direction:column;gap:6px}
+  .agrow{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:9px;border:1px solid transparent;min-width:0}
+  .agrow:hover{background:#f6f1e8}
+  .agrow.on{background:#eef8f9;border-color:#c4e3e9}
+  .agrow.on .ag-lbl{color:var(--lake-deep)}
+  .chk{flex-shrink:0;width:22px;height:22px;border-radius:6px;border:2px solid #b9c6c9;background:#fff;color:#fff;font-size:13px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+  .agrow.on .chk{background:var(--lake);border-color:var(--lake)}
+  .ag-lbl{font-weight:700;color:var(--ink);flex-shrink:0}
+  .ag-q{font-size:13.5px;color:var(--ink-2);word-break:break-word}
+  .ag-mid{flex:1 1 auto;min-width:0}
+  .ag-stat{font-size:13px;font-weight:700;color:var(--lake-deep);margin-bottom:8px}
+  .note-area{margin-top:12px}
+  .note-area textarea{min-height:86px;resize:vertical;line-height:1.6}
+  .sess-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+  #sessList{display:flex;flex-direction:column;gap:8px}
+  .serow{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;min-width:0}
+  .se-top{display:flex;align-items:center;gap:8px;min-width:0}
+  .se-date{font-weight:800;color:var(--lake-deep);font-size:13.5px;white-space:nowrap}
+  .se-who{font-size:13px;color:var(--ink-2);flex:1 1 auto;min-width:0}
+  .se-note{font-size:13px;color:var(--ink-2);margin-top:4px;line-height:1.55;word-break:break-word}
+  .se-pts{font-size:12px;color:var(--ink-3);margin-top:4px}
+
+  .kb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  @media (max-width:640px){.kb{grid-template-columns:minmax(0,1fr)}}
+  .kcol{background:#f6f1e8;border-radius:10px;padding:10px;min-width:0}
+  .kcol-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:var(--ink);margin-bottom:8px}
+  .kcol-h span{font-size:12px;font-weight:700;background:#fff;border-radius:999px;padding:1px 8px;color:var(--ink-2)}
+  .kcol.over{background:var(--bad-soft)}
+  .kcol.over .kcol-h span{color:var(--bad)}
+  .kcol.done{background:var(--ok-soft)}
+  .kcol.done .kcol-h span{color:var(--ok)}
+  .kcol-list{display:flex;flex-direction:column;gap:8px}
+  .acard{background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-width:0}
+  .acard.done .a-title{color:var(--ink-3);text-decoration:line-through}
+  .a-title{font-size:13.5px;font-weight:600;line-height:1.5;word-break:break-word}
+  .a-meta{font-size:12px;color:var(--ink-3);margin-top:4px;line-height:1.5}
+  .a-meta .od{color:var(--bad);font-weight:700}
+  .a-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .k-empty{font-size:12px;color:var(--ink-3);text-align:center;padding:10px 4px}
+  .act-for{font-size:12.5px;color:var(--lake-deep);font-weight:700;margin-bottom:8px}
+
+  #exportText{width:100%;min-height:190px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbf8f2;font-size:12.5px;line-height:1.65;color:var(--ink);resize:vertical;white-space:pre;overflow:auto;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace}
+  .export-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+  .tips{display:flex;flex-direction:column;gap:8px}
+  .tip{display:flex;gap:9px;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+  .tip-i{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--lake-tint);color:var(--lake-deep);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-top:2px}
+  .tip b{color:var(--lake-deep)}
+
+  footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--ink-3);line-height:1.9}
+  footer b{color:var(--lake-deep)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="brand">豆有绝活 · 新晋管理者 · 工作台</div>
+    <h1>1 对 1 沟通工作台</h1>
+    <p class="sub">第一次带团队，1 对 1 聊什么、怎么跟进、怎么留记录，一个工作台管住。用 豆包工作 给每位成员建一份档案，按固定议程聊完就勾选，聊完的要点和行动项自动进看板，下次开口前先看这里。</p>
+    <div class="hero-acts">
+      <button class="btn btn-apricot" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-ghost" id="btnReset" onclick="resetAll()">清空重填</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="k-lbl">团队成员</div>
+      <div class="k-val" id="kvTeam">0 人</div>
+      <div class="k-sub" id="ksTeam">还没有团队成员，先添加一位</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">本月 1 对 1 覆盖率</div>
+      <div class="k-val" id="kvRate">0%</div>
+      <div class="k-sub" id="ksRate">本月已沟通 0 / 0 人</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">待跟进行动项</div>
+      <div class="k-val" id="kvAct">0 项</div>
+      <div class="k-sub" id="ksAct">待跟进 · 已完成 0 项</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">逾期行动项</div>
+      <div class="k-val" id="kvOver">0 项</div>
+      <div class="k-sub" id="ksOver">没有逾期行动项</div>
+    </div>
+    <div class="kpi warm">
+      <div class="k-lbl">已存沟通纪要</div>
+      <div class="k-val" id="kvSess">0 条</div>
+      <div class="k-sub" id="ksSess">还没有保存过纪要</div>
+    </div>
+  </section>
+
+  <section class="progcard">
+    <div class="prog-top">
+      <b>本月沟通进度</b>
+      <span id="progLbl">本月 1 对 1 覆盖率 0%（0/0 人）</span>
+    </div>
+    <div class="bar"><span class="fill" id="progFill"></span></div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <div class="card-h"><span class="num">1</span><h2>团队成员档案</h2><span class="tag" id="memTag">0 位成员</span></div>
+        <p class="card-sub">每位成员记下姓名、岗位、沟通节奏、上次与下次 1 对 1 日期，以及最近在关注什么。选中谁，右边的议程就为谁准备。</p>
+        <div class="add-grid">
+          <div class="field"><label for="mName">姓名</label><input id="mName" type="text" placeholder="如：张若彤"></div>
+          <div class="field"><label for="mRole">岗位</label><input id="mRole" type="text" placeholder="如：投放运营"></div>
+          <div class="field"><label for="mCycle">沟通节奏</label>
+            <select id="mCycle"><option value="每周">每周</option><option value="每两周">每两周</option><option value="每月">每月</option></select>
+          </div>
+          <div class="field"><label for="mNext">下次 1 对 1 日期</label><input id="mNext" type="date"></div>
+          <div class="field full"><label for="mNote">关注点 / 备注</label><input id="mNote" type="text" placeholder="如：想往策略方向走，需要更多数据复盘机会"></div>
+          <button class="btn btn-lake full" id="btnAddMember" onclick="addMember()" style="justify-self:start;padding:8px 22px">＋ 添加到团队</button>
+        </div>
+        <div id="memList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="num">3</span><h2>行动项跟进看板</h2><span class="tag" id="actTag">0 项行动项</span></div>
+        <p class="card-sub">每次 1 对 1 说好的事都落到这里：待跟进、逾期、已完成一目了然，下次开口先回顾未完成项。</p>
+        <div class="act-for" id="actFor">添加行动项：请先在左边选择一位成员</div>
+        <div class="add-grid three">
+          <div class="field"><label for="aTitle">行动项内容</label><input id="aTitle" type="text" placeholder="如：整理一份竞品投放复盘" onkeydown="if(event.key==='Enter'){addAction();}"></div>
+          <div class="field"><label for="aOwner">负责人</label><input id="aOwner" type="text" placeholder="留空默认填成员名"></div>
+          <div class="field"><label for="aDue">截止日期</label><input id="aDue" type="date"></div>
+          <button class="btn btn-lake full" id="btnAddAction" onclick="addAction()" style="justify-self:start;padding:8px 22px">＋ 添加行动项</button>
+        </div>
+        <div class="kb">
+          <div class="kcol" id="kcolTodo">
+            <div class="kcol-h">待跟进 <span id="cntTodo">0</span></div>
+            <div class="kcol-list" id="colTodo"></div>
+          </div>
+          <div class="kcol over" id="kcolOver">
+            <div class="kcol-h">已逾期 <span id="cntOver">0</span></div>
+            <div class="kcol-list" id="colOver"></div>
+          </div>
+          <div class="kcol done" id="kcolDone">
+            <div class="kcol-h">已完成 <span id="cntDone">0</span></div>
+            <div class="kcol-list" id="colDone"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <div class="card-h"><span class="num">2</span><h2>1 对 1 沟通议程</h2><span class="tag" id="agendaTag">已聊 0/8</span></div>
+        <p class="card-sub">8 个固定议题照着聊，不会冷场也不漏事。聊到哪一项就点一下，聊完写下要点保存成纪要。</p>
+        <div class="ag-for" id="agFor">沟通对象：还没有选择成员</div>
+        <div class="ag-stat" id="agendaStat">已聊 0/8 个议题</div>
+        <div id="agendaList"></div>
+        <div class="field note-area">
+          <label for="sessionNote">本次沟通要点记录</label>
+          <textarea id="sessionNote" placeholder="写下对方的状态、你给的反馈、达成的共识……保存后会进入沟通纪要。" oninput="noteInput(this.value)"></textarea>
+        </div>
+        <div class="sess-acts">
+          <button class="btn btn-lake" id="btnSaveSession" onclick="saveSession()">保存本次 1 对 1 纪要</button>
+          <button class="btn btn-outline" id="btnResetAgenda" onclick="resetAgenda()">重置议程</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="num">4</span><h2>沟通纪要导出</h2><span class="tag" id="sessTag">0 条纪要</span></div>
+        <p class="card-sub">成员档案、历史纪要、行动项和下次沟通提醒一键导出，发给上级或自己存档都行。</p>
+        <textarea id="exportText" readonly></textarea>
+        <div class="export-acts">
+          <button class="btn btn-lake" id="btnCopy" onclick="copyExport()">复制纪要</button>
+          <button class="btn btn-outline" id="btnDownload" onclick="downloadExport()">下载 TXT</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="num">5</span><h2>历史纪要</h2></div>
+        <div id="sessList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="num">6</span><h2>新晋管理者开好 1 对 1 的 4 个提醒</h2></div>
+        <div class="tips">
+          <div class="tip"><span class="tip-i">1</span><div>时间固定下来：<b>每周或每两周同一时段</b>，不要等出问题了才聊，否则 1 对 1 就变成了问责会。</div></div>
+          <div class="tip"><span class="tip-i">2</span><div>对方说 7 成、你说 3 成：多问<b>「你觉得呢」「需要我做什么」</b>，少讲大道理。</div></div>
+          <div class="tip"><span class="tip-i">3</span><div>每次只留 <b>2–3 条行动项</b>，写清负责人和截止日期，下次 1 对 1 第一件事就是回顾它们。</div></div>
+          <div class="tip"><span class="tip-i">4</span><div>聊完发一条<b>简短纪要</b>给对方确认，既避免「说过但没说过」，也是保护双方的记录。</div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <div>数据只保存在本机浏览器里，刷新不丢 · 不需要登录，不上传任何信息</div>
+    <div><b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b></div>
+  </footer>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY = 'w122_xinjin_guanlizhe_1dui1_goutong_gongzuotai_v1';
+const CYCLE_STEP = { '每周': 7, '每两周': 14, '每月': 30 };
+const AGENDA_DEFAULT = [
+  { id: 'a1', label: '最近状态', q: '这周最累和最有成就感的一件事分别是什么？' },
+  { id: 'a2', label: '进展回顾', q: '上次的行动项推进得怎么样，有没有卡住？' },
+  { id: 'a3', label: '卡点与支持', q: '现在最需要我帮你协调或解决什么？' },
+  { id: 'a4', label: '正向反馈', q: '具体说一件这周做得好的事，讲清好在哪里' },
+  { id: 'a5', label: '改进建议', q: '一件可以做得更好的事，一起想下次怎么做' },
+  { id: 'a6', label: '成长发展', q: '最近想学什么、想尝试什么方向？' },
+  { id: 'a7', label: '下阶段目标', q: '接下来 1–2 周最重要的一件事是什么？' },
+  { id: 'a8', label: '收尾确认', q: '复述行动项、负责人和截止时间，确认对方认可' }
+];
+
+function blankState() {
+  return {
+    members: [],
+    activeId: '',
+    agenda: AGENDA_DEFAULT.map(function (a) { return { id: a.id, on: false }; }),
+    sessionNote: '',
+    actions: [],
+    sessions: [],
+    seq: 100
+  };
+}
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    var d = JSON.parse(raw);
+    if (!d || typeof d !== 'object' || !Array.isArray(d.members) || !Array.isArray(d.actions) || !Array.isArray(d.sessions)) return null;
+    if (!Array.isArray(d.agenda) || d.agenda.length !== AGENDA_DEFAULT.length) d.agenda = AGENDA_DEFAULT.map(function (a) { return { id: a.id, on: false }; });
+    if (typeof d.activeId !== 'string') d.activeId = '';
+    if (typeof d.sessionNote !== 'string') d.sessionNote = '';
+    if (typeof d.seq !== 'number') d.seq = 100;
+    return d;
+  } catch (e) { return null; }
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+let state = loadState() || blankState();
+
+/* ---------- 工具 ---------- */
+function el(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function fmtDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayStr() { return fmtDate(new Date()); }
+function addDays(n) { var t = new Date(); return fmtDate(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n)); }
+function parseDate(s) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  if (!m) return null;
+  var d = new Date(+m[1], +m[2] - 1, +m[3]);
+  if (d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) return null;
+  return d;
+}
+function dayDiff(a, b) {
+  var da = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+  var db = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+  return Math.round((db - da) / 86400000);
+}
+function diffFromToday(dateStr) {
+  var d = parseDate(dateStr);
+  if (!d) return null;
+  return dayDiff(new Date(), d);
+}
+function relText(dateStr) {
+  var n = diffFromToday(dateStr);
+  if (n === null) return '';
+  if (n > 0) return '还有 ' + n + ' 天';
+  if (n === 0) return '就是今天';
+  return '已过期 ' + (-n) + ' 天';
+}
+function overdueText(dateStr) {
+  var n = diffFromToday(dateStr);
+  if (n === null) return '';
+  if (n > 0) return '还有 ' + n + ' 天';
+  if (n === 0) return '就是今天';
+  return '已逾期 ' + (-n) + ' 天';
+}
+function memberById(id) {
+  for (var i = 0; i < state.members.length; i++) if (state.members[i].id === id) return state.members[i];
+  return null;
+}
+function memberName(id) { var m = memberById(id); return m ? m.name : '已移除成员'; }
+function activeMember() { return memberById(state.activeId); }
+function agendaMeta(id) {
+  for (var i = 0; i < AGENDA_DEFAULT.length; i++) if (AGENDA_DEFAULT[i].id === id) return AGENDA_DEFAULT[i];
+  return null;
+}
+function agendaById(id) {
+  for (var i = 0; i < state.agenda.length; i++) if (state.agenda[i].id === id) return state.agenda[i];
+  return null;
+}
+function toast(msg) {
+  var t = el('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+
+/* ---------- 统计 ---------- */
+function stats() {
+  var ym = todayStr().slice(0, 7);
+  var n = state.members.length;
+  var talked = 0;
+  state.members.forEach(function (m) { if (m.last && m.last.slice(0, 7) === ym) talked++; });
+  var open = 0, done = 0, over = 0;
+  state.actions.forEach(function (a) {
+    if (a.status === 'done') done++;
+    else { open++; if (diffFromToday(a.due) < 0) over++; }
+  });
+  var pct = n > 0 ? Math.round(talked / n * 100) : 0;
+  return { n: n, talked: talked, pct: pct, open: open, done: done, over: over, total: state.actions.length, sess: state.sessions.length };
+}
+
+/* ---------- 渲染 ---------- */
+function renderKpi() {
+  var s = stats();
+  el('kvTeam').textContent = s.n + ' 人';
+  el('ksTeam').textContent = s.n > 0 ? ('本月已沟通 ' + s.talked + ' 人 · 还有 ' + (s.n - s.talked) + ' 人待聊') : '还没有团队成员，先添加一位';
+  el('kvRate').textContent = s.pct + '%';
+  el('ksRate').textContent = '本月已沟通 ' + s.talked + ' / ' + s.n + ' 人';
+  el('kvAct').textContent = s.open + ' 项';
+  el('ksAct').textContent = '待跟进 · 已完成 ' + s.done + ' 项';
+  el('kvOver').textContent = s.over + ' 项';
+  el('ksOver').textContent = s.over > 0 ? '已逾期，尽快和成员对齐' : '没有逾期行动项';
+  el('kvOver').parentNode.classList.toggle('bad', s.over > 0);
+  el('kvSess').textContent = s.sess + ' 条';
+  if (s.sess > 0) {
+    var last = sortedSessions()[0];
+    el('ksSess').textContent = '最近：' + last.date + ' · ' + memberName(last.memberId);
+  } else {
+    el('ksSess').textContent = '还没有保存过纪要';
+  }
+  el('progFill').style.width = s.pct + '%';
+  el('progLbl').textContent = '本月 1 对 1 覆盖率 ' + s.pct + '%（' + s.talked + '/' + s.n + ' 人）';
+}
+
+function renderMembers() {
+  var list = state.members;
+  el('memTag').textContent = list.length + ' 位成员';
+  var ym = todayStr().slice(0, 7);
+  var html = '';
+  if (list.length === 0) {
+    html = '<div class="empty">还没有成员。先在上面的表单里添加一位，或点「填充示例数据」看看效果。</div>';
+  } else {
+    list.forEach(function (m) {
+      var on = m.id === state.activeId;
+      var talkedThisMonth = m.last && m.last.slice(0, 7) === ym;
+      var dueDiff = m.next ? diffFromToday(m.next) : null;
+      html += '<div class="mcard' + (on ? ' on' : '') + '" id="mem_' + m.id + '">';
+      html += '<div class="m-top">';
+      html += '<span class="m-ava">' + esc(m.name.slice(0, 1)) + '</span>';
+      html += '<div class="m-mid"><div class="m-name">' + esc(m.name) + '</div><div class="m-role">' + esc(m.role) + ' · ' + esc(m.cycle) + ' 1 对 1</div></div>';
+      html += '<div class="m-badges">';
+      if (on) html += '<span class="bdg cur">当前沟通对象</span>';
+      if (talkedThisMonth) html += '<span class="bdg ok">本月已聊 ✓</span>';
+      else html += '<span class="bdg warn">本月待聊</span>';
+      html += '</div></div>';
+      html += '<div class="m-meta">';
+      html += '<div>上次沟通：<b>' + (m.last || '还没聊过') + '</b></div>';
+      html += '<div>下次 1 对 1：<b>' + esc(m.next) + '</b>（' + relText(m.next) + '）</div>';
+      html += '</div>';
+      if (m.note) html += '<div class="m-note">关注点：' + esc(m.note) + '</div>';
+      html += '<div class="m-acts">';
+      html += '<button class="btn btn-lake btn-sm" id="mpick_' + m.id + '" onclick="pickMember(\'' + m.id + '\')">' + (on ? '正在沟通' : '与 TA 开始 1 对 1') + '</button>';
+      html += '<button class="btn btn-outline btn-sm" id="mdel_' + m.id + '" onclick="delMember(\'' + m.id + '\')">移除</button>';
+      html += '</div></div>';
+    });
+  }
+  el('memList').innerHTML = html;
+}
+
+function renderAgenda() {
+  var am = activeMember();
+  el('agFor').textContent = am ? ('沟通对象：' + am.name + '（' + am.role + '）' + (am.last ? ' · 上次沟通 ' + am.last : ' · 还没聊过')) : '沟通对象：还没有选择成员（请先在左边点一位成员的「与 TA 开始 1 对 1」）';
+  var onCount = 0;
+  state.agenda.forEach(function (a) { if (a.on) onCount++; });
+  el('agendaStat').textContent = '已聊 ' + onCount + '/' + state.agenda.length + ' 个议题';
+  el('agendaTag').textContent = '已聊 ' + onCount + '/' + state.agenda.length;
+  var html = '';
+  state.agenda.forEach(function (a) {
+    var meta = agendaMeta(a.id);
+    if (!meta) return;
+    html += '<div class="agrow' + (a.on ? ' on' : '') + '" id="ag_' + a.id + '">';
+    html += '<button class="chk" id="agchk_' + a.id + '" onclick="toggleAgenda(\'' + a.id + '\')" aria-label="切换议题状态">' + (a.on ? '✓' : '') + '</button>';
+    html += '<div class="ag-mid"><span class="ag-lbl">' + esc(meta.label) + '：</span><span class="ag-q">' + esc(meta.q) + '</span></div>';
+    html += '</div>';
+  });
+  el('agendaList').innerHTML = html;
+}
+
+function sortedActions(arr) { return arr.slice().sort(function (a, b) { return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0); }); }
+
+function renderActions() {
+  var s = stats();
+  var am = activeMember();
+  el('actFor').textContent = am ? ('新行动项将添加到：' + am.name + ' 名下') : '添加行动项：请先在左边选择一位成员';
+  el('actTag').textContent = s.total + ' 项行动项';
+  var todo = [], over = [], done = [];
+  state.actions.forEach(function (a) {
+    if (a.status === 'done') done.push(a);
+    else if (diffFromToday(a.due) < 0) over.push(a);
+    else todo.push(a);
+  });
+  todo = sortedActions(todo);
+  over = sortedActions(over);
+  done = sortedActions(done).reverse();
+  el('cntTodo').textContent = todo.length;
+  el('cntOver').textContent = over.length;
+  el('cntDone').textContent = done.length;
+  function card(a) {
+    var isDone = a.status === 'done';
+    var h = '<div class="acard' + (isDone ? ' done' : '') + '" id="act_' + a.id + '">';
+    h += '<div class="a-title">' + esc(a.title) + '</div>';
+    h += '<div class="a-meta">' + esc(memberName(a.memberId)) + ' · 负责人：' + esc(a.owner) + '<br>截止 ' + esc(a.due) + '（' + (isDone ? '已完成' : '<span class="od">' + overdueText(a.due) + '</span>') + '）</div>';
+    h += '<div class="a-acts">';
+    h += '<button class="btn btn-outline btn-sm" id="adone_' + a.id + '" onclick="toggleAction(\'' + a.id + '\')">' + (isDone ? '重新打开' : '标记完成') + '</button>';
+    h += '<button class="btn btn-outline btn-sm" id="adel_' + a.id + '" onclick="delAction(\'' + a.id + '\')">删除</button>';
+    h += '</div></div>';
+    return h;
+  }
+  el('colTodo').innerHTML = todo.length ? todo.map(card).join('') : '<div class="k-empty">暂无待跟进事项</div>';
+  el('colOver').innerHTML = over.length ? over.map(card).join('') : '<div class="k-empty">没有逾期事项</div>';
+  el('colDone').innerHTML = done.length ? done.map(card).join('') : '<div class="k-empty">还没有完成的事项</div>';
+}
+
+function sortedSessions() {
+  return state.sessions.slice().sort(function (a, b) {
+    if (a.date < b.date) return 1;
+    if (a.date > b.date) return -1;
+    return a.id < b.id ? 1 : (a.id > b.id ? -1 : 0);
+  });
+}
+
+function renderSessions() {
+  var list = sortedSessions();
+  el('sessTag').textContent = list.length + ' 条纪要';
+  var html = '';
+  if (list.length === 0) {
+    html = '<div class="empty">还没有保存过纪要。勾选已聊议题、写下要点后点「保存本次 1 对 1 纪要」。</div>';
+  } else {
+    list.forEach(function (s) {
+      html += '<div class="serow" id="ses_' + s.id + '">';
+      html += '<div class="se-top"><span class="se-date">' + esc(s.date) + '</span><span class="se-who">与 ' + esc(memberName(s.memberId)) + ' 的 1 对 1</span>';
+      html += '<button class="btn btn-outline btn-sm" id="sdel_' + s.id + '" onclick="delSession(\'' + s.id + '\')">删除</button></div>';
+      html += '<div class="se-note">' + esc(s.note) + '</div>';
+      html += '<div class="se-pts">已聊议题：' + esc((s.points && s.points.length) ? s.points.join('、') : '未勾选议题') + '</div>';
+      html += '</div>';
+    });
+  }
+  el('sessList').innerHTML = html;
+}
+
+function buildExport() {
+  var s = stats();
+  var L = [];
+  L.push('════ 1 对 1 沟通工作台 · 沟通纪要 ════');
+  L.push('导出日期：' + todayStr() + '　团队成员：' + s.n + ' 人　本月已沟通：' + s.talked + '/' + s.n + '（' + s.pct + '%）');
+  L.push('行动项：待跟进 ' + s.open + ' 项 · 已完成 ' + s.done + ' 项 · 逾期 ' + s.over + ' 项');
+  L.push('');
+  L.push('【一、团队成员档案】');
+  if (state.members.length === 0) {
+    L.push('  （还没有成员）');
+  } else {
+    state.members.forEach(function (m) {
+      L.push('▍' + m.name + '｜' + m.role + '｜' + m.cycle + ' 1 对 1');
+      L.push('   上次沟通：' + (m.last || '还没聊过') + '　下次沟通：' + m.next + '（' + relText(m.next) + '）');
+      L.push('   关注点：' + (m.note || '（未填写）'));
+    });
+  }
+  L.push('');
+  L.push('【二、沟通纪要】（' + state.sessions.length + ' 条）');
+  if (state.sessions.length === 0) {
+    L.push('  （还没有保存过纪要）');
+  } else {
+    sortedSessions().forEach(function (ss) {
+      L.push('▍' + ss.date + ' · ' + memberName(ss.memberId));
+      L.push('   已聊议题：' + ((ss.points && ss.points.length) ? ss.points.join('、') : '未勾选议题'));
+      L.push('   记录：' + ss.note);
+    });
+  }
+  L.push('');
+  L.push('【三、行动项跟进】（' + s.total + ' 项 · 待跟进 ' + s.open + ' · 已完成 ' + s.done + ' · 逾期 ' + s.over + '）');
+  if (state.actions.length === 0) {
+    L.push('  （还没有行动项）');
+  } else {
+    var all = state.actions.slice().sort(function (a, b) {
+      function rank(x) { if (x.status === 'done') return 2; return diffFromToday(x.due) < 0 ? 0 : 1; }
+      var ra = rank(a), rb = rank(b);
+      if (ra !== rb) return ra - rb;
+      if (ra === 2) return a.due < b.due ? 1 : (a.due > b.due ? -1 : 0);
+      return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0);
+    });
+    all.forEach(function (a) {
+      var tag = a.status === 'done' ? '[已完成]' : (diffFromToday(a.due) < 0 ? '[逾期]' : '[待跟进]');
+      var mark = a.status === 'done' ? '✓' : '○';
+      var suffix = a.status === 'done' ? '已完成' : overdueText(a.due);
+      L.push('  ' + mark + ' ' + tag + ' ' + a.title + ' · 负责人：' + a.owner + ' · 成员：' + memberName(a.memberId) + ' · 截止 ' + a.due + '（' + suffix + '）');
+    });
+  }
+  L.push('');
+  L.push('【四、下次 1 对 1 提醒】');
+  if (state.members.length === 0) {
+    L.push('  （还没有成员）');
+  } else {
+    var ms = state.members.slice().sort(function (a, b) { return a.next < b.next ? -1 : (a.next > b.next ? 1 : 0); });
+    ms.forEach(function (m) {
+      var openCnt = 0;
+      state.actions.forEach(function (a) { if (a.memberId === m.id && a.status !== 'done') openCnt++; });
+      L.push('  · ' + m.name + '：下次 ' + m.next + '（' + relText(m.next) + '）· 待回顾行动项 ' + openCnt + ' 条');
+    });
+  }
+  L.push('');
+  L.push('生成日期：' + todayStr() + ' · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function renderExport() { el('exportText').value = buildExport(); }
+
+function syncInputs() {
+  el('mName').value = '';
+  el('mRole').value = '';
+  el('mCycle').value = '每周';
+  el('mNext').value = todayStr();
+  el('mNote').value = '';
+  el('aTitle').value = '';
+  el('aOwner').value = '';
+  el('aDue').value = addDays(7);
+  el('sessionNote').value = state.sessionNote || '';
+}
+
+function render() {
+  renderKpi();
+  renderMembers();
+  renderAgenda();
+  renderActions();
+  renderSessions();
+  renderExport();
+  save();
+}
+
+/* ---------- 交互 ---------- */
+function pickMember(id) {
+  var m = memberById(id);
+  if (!m) return;
+  state.activeId = id;
+  toast('已选择沟通对象：' + m.name);
+  render();
+}
+
+function addMember() {
+  var name = el('mName').value.trim();
+  var role = el('mRole').value.trim() || '团队成员';
+  var cycle = el('mCycle').value;
+  if (!CYCLE_STEP[cycle]) cycle = '每周';
+  var next = el('mNext').value;
+  var note = el('mNote').value.trim();
+  if (!name) { toast('请填写成员姓名'); return; }
+  if (!parseDate(next)) { toast('请选择下次 1 对 1 日期'); return; }
+  var m = { id: 'm' + (state.seq++), name: name, role: role, cycle: cycle, last: '', next: next, note: note };
+  state.members.push(m);
+  state.activeId = m.id;
+  el('mName').value = '';
+  el('mRole').value = '';
+  el('mNote').value = '';
+  el('mNext').value = todayStr();
+  toast('已添加成员：' + name + '，并设为当前沟通对象');
+  render();
+}
+
+function delMember(id) {
+  var m = memberById(id);
+  if (!m) return;
+  state.members = state.members.filter(function (x) { return x.id !== id; });
+  if (state.activeId === id) state.activeId = state.members.length ? state.members[0].id : '';
+  toast('已移除成员：' + m.name);
+  render();
+}
+
+function toggleAgenda(id) {
+  var a = agendaById(id);
+  var meta = agendaMeta(id);
+  if (!a || !meta) return;
+  a.on = !a.on;
+  toast(a.on ? ('已标记议题：' + meta.label) : ('已取消议题：' + meta.label));
+  render();
+}
+
+function noteInput(v) {
+  state.sessionNote = v;
+  save();
+  renderExport();
+}
+
+function resetAgenda() {
+  state.agenda.forEach(function (a) { a.on = false; });
+  state.sessionNote = '';
+  el('sessionNote').value = '';
+  toast('已重置议程');
+  render();
+}
+
+function saveSession() {
+  var m = activeMember();
+  if (!m) { toast('请先选择一位沟通对象'); return; }
+  var note = (state.sessionNote || '').trim();
+  if (!note) { toast('请先写下本次沟通要点再保存'); return; }
+  var points = [];
+  state.agenda.forEach(function (a) { if (a.on) { var meta = agendaMeta(a.id); if (meta) points.push(meta.label); } });
+  if (points.length === 0) { toast('请至少勾选 1 个已聊议题'); return; }
+  var sess = { id: 's' + (state.seq++), memberId: m.id, date: todayStr(), points: points, note: note };
+  state.sessions.push(sess);
+  m.last = sess.date;
+  var step = CYCLE_STEP[m.cycle] || 7;
+  m.next = addDays(step);
+  state.agenda.forEach(function (a) { a.on = false; });
+  state.sessionNote = '';
+  el('sessionNote').value = '';
+  toast('已保存与 ' + m.name + ' 的 1 对 1 纪要 · 下次沟通定在 ' + m.next);
+  render();
+}
+
+function delSession(id) {
+  var s = null;
+  for (var i = 0; i < state.sessions.length; i++) if (state.sessions[i].id === id) s = state.sessions[i];
+  if (!s) return;
+  state.sessions = state.sessions.filter(function (x) { return x.id !== id; });
+  toast('已删除这条沟通纪要');
+  render();
+}
+
+function addAction() {
+  var m = activeMember();
+  if (!m) { toast('请先选择一位沟通对象'); return; }
+  var title = el('aTitle').value.trim();
+  var due = el('aDue').value;
+  if (!title) { toast('请填写行动项内容'); return; }
+  if (!parseDate(due)) { toast('请选择截止日期'); return; }
+  var owner = el('aOwner').value.trim() || m.name;
+  var a = { id: 'ac' + (state.seq++), memberId: m.id, title: title, owner: owner, due: due, status: 'open' };
+  state.actions.push(a);
+  el('aTitle').value = '';
+  el('aOwner').value = '';
+  toast('已添加行动项：' + title);
+  render();
+}
+
+function toggleAction(id) {
+  for (var i = 0; i < state.actions.length; i++) {
+    if (state.actions[i].id === id) {
+      var a = state.actions[i];
+      a.status = a.status === 'done' ? 'open' : 'done';
+      toast(a.status === 'done' ? ('行动项已完成：' + a.title) : ('已重新打开行动项：' + a.title));
+      render();
+      return;
+    }
+  }
+}
+
+function delAction(id) {
+  for (var i = 0; i < state.actions.length; i++) {
+    if (state.actions[i].id === id) {
+      var name = state.actions[i].title;
+      state.actions.splice(i, 1);
+      toast('已删除行动项：' + name);
+      render();
+      return;
+    }
+  }
+}
+
+function copyText(text, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, function () { fallbackCopy(text, okMsg); });
+  } else {
+    fallbackCopy(text, okMsg);
+  }
+}
+function fallbackCopy(text, okMsg) {
+  var ta = el('exportText');
+  ta.focus(); ta.select();
+  try { document.execCommand('copy'); toast(okMsg); } catch (e) { toast('复制失败，请手动全选文本框内容复制'); }
+}
+function copyExport() {
+  copyText(buildExport(), '已复制沟通纪要，可以直接粘贴发给成员或上级');
+}
+
+function downloadExport() {
+  var text = buildExport();
+  var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '1对1沟通纪要_' + todayStr() + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  toast('已开始下载 TXT 沟通纪要');
+}
+
+function fillDemo() {
+  var s = blankState();
+  s.members = [
+    { id: 'm1', name: '张若彤', role: '投放运营', cycle: '每周', last: addDays(-2), next: addDays(5), note: '想往策略方向走，需要更多数据复盘机会' },
+    { id: 'm2', name: '李浩然', role: '短视频编导', cycle: '每两周', last: addDays(-9), next: addDays(5), note: '最近交付节奏偏慢，聊过排期方法后状态回升' },
+    { id: 'm3', name: '陈一诺', role: '用户运营', cycle: '每月', last: addDays(-40), next: addDays(1), note: '入职 3 个月，需要更多独立负责项目的机会' }
+  ];
+  s.activeId = 'm1';
+  s.agenda = AGENDA_DEFAULT.map(function (a) { return { id: a.id, on: (a.id === 'a1' || a.id === 'a2' || a.id === 'a3') }; });
+  s.sessionNote = '本次先回顾上次行动项，再聊转正答辩的准备节奏。';
+  s.actions = [
+    { id: 'ac1', memberId: 'm1', title: '整理一份竞品投放复盘，列出 3 条可复用打法', owner: '张若彤', due: addDays(4), status: 'open' },
+    { id: 'ac2', memberId: 'm1', title: '尝试把日报改成看板，减少重复汇报', owner: '张若彤', due: addDays(-2), status: 'open' },
+    { id: 'ac3', memberId: 'm2', title: '重新排一次下周拍摄计划，和剪辑对齐节奏', owner: '李浩然', due: addDays(2), status: 'open' },
+    { id: 'ac4', memberId: 'm2', title: '把上个月爆款视频拆成 5 条可复用脚本模板', owner: '李浩然', due: addDays(-5), status: 'done' },
+    { id: 'ac5', memberId: 'm3', title: '独立负责一次用户召回活动策划', owner: '陈一诺', due: addDays(6), status: 'open' },
+    { id: 'ac6', memberId: 'm1', title: '准备转正答辩材料初稿', owner: '我', due: addDays(-10), status: 'done' }
+  ];
+  s.sessions = [
+    { id: 's1', memberId: 'm1', date: addDays(-2), points: ['最近状态', '进展回顾', '卡点与支持', '收尾确认'], note: '本周投放 ROI 回升，下周重点做竞品复盘。' },
+    { id: 's2', memberId: 'm2', date: addDays(-9), points: ['进展回顾', '正向反馈', '下阶段目标'], note: '拍摄排期已调整，先试跑两周。' }
+  ];
+  s.seq = 100;
+  state = s;
+  syncInputs();
+  render();
+  toast('已填充示例数据：3 位成员 · 本月已聊 2 人 · 4 项待跟进 · 1 项逾期');
+}
+
+function resetAll() {
+  state = blankState();
+  syncInputs();
+  render();
+  toast('已清空全部沟通记录');
+}
+
+function init() {
+  syncInputs();
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
