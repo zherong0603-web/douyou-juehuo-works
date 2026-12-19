@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>晨跑 5 公里计划台 · 8 周从走跑交替到 5K | 豆包工作</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#2a2440; --ink2:#544c72; --muted:#8d86a6; --line:#f0e6dc;
+    --card:#ffffff; --dawn:#ff7a3d; --dawn2:#ffb347; --dawn3:#ffd98a; --indigo:#2e2757; --indigo2:#4a3d85;
+    --good:#0f9d76; --warn:#d97a00; --bad:#d14343; --radius:16px;
+  }
+  html,body{min-height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink); line-height:1.55;
+    background:
+      radial-gradient(900px 380px at 6% -6%, rgba(255,179,71,.30), transparent 62%),
+      radial-gradient(800px 360px at 100% 8%, rgba(255,122,61,.18), transparent 60%),
+      linear-gradient(180deg,#fff8f0 0%,#fff3e8 45%,#fdf1ea 100%);
+    background-attachment:fixed;
+    padding:20px 20px 34px;
+  }
+  .wrap{max-width:1400px;margin:0 auto}
+  /* ── 顶栏：黎明天空 + 跑道线 ── */
+  .hero{
+    position:relative;border-radius:22px;padding:24px 26px 30px;color:#fff;overflow:hidden;
+    background:linear-gradient(180deg,#241e4a 0%,#3c2c6e 30%,#7c3f7e 56%,#e0664f 80%,#ffb347 100%);
+    box-shadow:0 18px 40px rgba(46,39,87,.32);
+    display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  }
+  .hero::before{
+    content:"";position:absolute;right:130px;top:56px;width:96px;height:96px;border-radius:50%;
+    background:radial-gradient(circle at 40% 40%,#fff4c9,#ffd066 50%,#ff8a3d 100%);
+    box-shadow:0 0 60px 20px rgba(255,180,80,.45); pointer-events:none;
+  }
+  .hero::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:16px;
+    background:repeating-linear-gradient(90deg,#fff 0 34px,transparent 34px 68px);
+    opacity:.7;
+  }
+  .lane-badge{
+    width:70px;height:70px;border-radius:18px;flex:none;position:relative;z-index:1;
+    background:linear-gradient(160deg,#ffd98a,#ffb347 55%,#ff7a3d);
+    display:flex;align-items:center;justify-content:center;font-size:36px;
+    box-shadow:0 6px 0 #b04a17, 0 12px 22px rgba(0,0,0,.25);
+  }
+  .hero-txt{flex:1;min-width:260px;position:relative;z-index:1}
+  .hero h1{font-size:29px;font-weight:900;letter-spacing:.5px}
+  .hero h1 em{font-style:normal;color:#ffd98a}
+  .hero p{font-size:13.5px;opacity:.88;margin-top:3px}
+  .hero-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+  .hero-tags span{font-size:12px;padding:4px 11px;border-radius:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26)}
+  .btn-demo{
+    position:relative;z-index:1;flex:none;cursor:pointer;border:none;border-radius:13px;padding:13px 22px;font-size:15px;font-weight:900;color:#3a1a00;
+    background:linear-gradient(180deg,#ffe4a3,#ffbe55);box-shadow:0 6px 0 #b04a17, 0 12px 22px rgba(0,0,0,.22);
+    transition:transform .12s, box-shadow .12s;font-family:inherit;
+  }
+  .btn-demo:hover{transform:translateY(-1px)}
+  .btn-demo:active{transform:translateY(3px);box-shadow:0 2px 0 #b04a17}
+  /* ── 布局 ── */
+  .grid{display:grid;grid-template-columns:376px 1fr;gap:16px;margin-top:16px;align-items:start}
+  @media(max-width:1040px){ .grid{grid-template-columns:1fr} }
+  .card{background:var(--card);border-radius:var(--radius);padding:18px 20px;border:1px solid var(--line);box-shadow:0 8px 24px rgba(120,70,20,.07)}
+  .card + .card{margin-top:14px}
+  .ct{display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:900;margin-bottom:3px}
+  .ct .no{width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,var(--dawn),var(--dawn2));color:#fff;font-size:13px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 0 #c2521c}
+  .cs{font-size:12px;color:var(--muted);margin-bottom:12px}
+  .right-col{min-width:0}
+  /* ── KPI ── */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:1200px){ .kpis{grid-template-columns:repeat(2,1fr)} }
+  .kpi{background:#fff;border-radius:16px;padding:14px 16px 13px;border:1px solid #f3e7da;box-shadow:0 6px 18px rgba(120,70,20,.06);position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--kc,#ff7a3d)}
+  .kpi .k-t{font-size:12px;color:var(--muted);font-weight:700}
+  .kpi .k-v{font-size:25px;font-weight:900;margin:2px 0 1px;letter-spacing:-.3px}
+  .kpi .k-v small{font-size:13px;font-weight:700;color:var(--ink2);margin-left:2px}
+  .kpi .k-s{font-size:11.5px;color:var(--ink2)}
+  .kpi .k-bar{height:6px;border-radius:999px;background:#f6ece0;margin-top:7px;overflow:hidden}
+  .kpi .k-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--dawn2),var(--dawn))}
+  /* ── 下一课 ── */
+  .next{
+    border-radius:18px;padding:18px 20px;color:#fff;position:relative;overflow:hidden;
+    background:linear-gradient(115deg,#2e2757 0%,#5b3a86 48%,#e0664f 100%);
+    box-shadow:0 14px 32px rgba(46,39,87,.26);
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  }
+  .next::after{content:"";position:absolute;right:-60px;top:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,110,.5),transparent 68%);pointer-events:none}
+  .next-l{flex:1;min-width:240px;position:relative;z-index:1}
+  .next-l .n-k{font-size:12px;font-weight:800;letter-spacing:1px;color:#ffd98a}
+  .next-l .n-t{font-size:20px;font-weight:900;margin:3px 0 4px}
+  .next-l .n-d{font-size:13px;opacity:.92}
+  .next-l .n-m{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+  .next-l .n-m span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24)}
+  .next-btn{
+    position:relative;z-index:1;flex:none;cursor:pointer;border:none;border-radius:14px;padding:15px 24px;font-size:16px;font-weight:900;color:#3a1a00;
+    background:linear-gradient(180deg,#ffe4a3,#ffbe55);box-shadow:0 6px 0 #b04a17, 0 10px 20px rgba(0,0,0,.2);font-family:inherit;
+  }
+  .next-btn:hover{filter:brightness(1.04)}
+  .next-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b04a17}
+  .next-btn.done{background:linear-gradient(180deg,#d7f5e7,#9fe0c4);color:#0b5c44;box-shadow:0 6px 0 #2f8f6f;cursor:default}
+  /* ── 周标签 ── */
+  .week-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .week-tabs button{
+    cursor:pointer;border:1.5px solid #f0e2d2;background:#fffaf4;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800;color:var(--ink2);font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;line-height:1.25;min-width:54px;
+  }
+  .week-tabs button small{font-size:10px;font-weight:700;color:var(--muted)}
+  .week-tabs button.on{background:var(--indigo);border-color:var(--indigo);color:#ffd98a}
+  .week-tabs button.on small{color:#e4d8ff}
+  .week-tabs button.fin{border-color:#bfe8d0;background:#f1fbf6}
+  .week-tabs button.on.fin{background:var(--indigo);border-color:var(--indigo)}
+  /* ── 每日列表 ── */
+  .day-row{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;border:1.5px solid #f3e8dc;background:#fffdf9;margin-bottom:7px}
+  .day-row.rest{background:#faf8f5;border-color:#f0ebe3}
+  .day-row.done{background:#f2fbf6;border-color:#c4ebd6}
+  .day-row.today{border-color:var(--dawn);box-shadow:0 0 0 3px rgba(255,122,61,.14)}
+  .day-row .dow{flex:none;width:40px;font-size:12.5px;font-weight:900;color:var(--ink2);text-align:center}
+  .day-row .ico{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;background:#fff1e2}
+  .day-row.rest .ico{background:#f1ede7}
+  .day-row.done .ico{background:#d9f4e6}
+  .day-row .mid{flex:1;min-width:0}
+  .day-row .d-t{font-size:13.5px;font-weight:800;color:var(--ink)}
+  .day-row.done .d-t{color:#0f6e55}
+  .day-row .d-d{font-size:12px;color:var(--ink2);line-height:1.5}
+  .day-row .d-m{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+  .day-row .d-m span{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:#fff3e4;color:#9a4a12}
+  .day-row .d-m span.hr{background:#f1ecfb;color:#4e3a8f}
+  .day-row.rest .d-m span{background:#f0ece6;color:#7d766a}
+  .day-row .go{
+    flex:none;cursor:pointer;border:none;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:900;font-family:inherit;
+    background:linear-gradient(135deg,var(--dawn),var(--dawn2));color:#fff;box-shadow:0 3px 0 #c2521c;min-width:70px;
+  }
+  .day-row .go:hover{filter:brightness(1.05)}
+  .day-row .go.on{background:#d9f4e6;color:#0b6e54;box-shadow:0 3px 0 #8bc9aa}
+  .day-row.rest .go{background:#fff;color:var(--ink2);border:1.5px solid #e5dccd;box-shadow:none}
+  .day-row.rest .go.on{background:#d9f4e6;color:#0b6e54;border-color:#a9dcc0}
+  /* ── 打卡日历 ── */
+  .cal-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--ink2)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+  .cal-row{display:grid;grid-template-columns:44px repeat(7,1fr);gap:6px;margin-bottom:6px;align-items:center}
+  .cal-dow{font-size:11px;font-weight:800;color:var(--muted);text-align:center}
+  .cal-w{font-size:11.5px;font-weight:900;color:var(--ink2);text-align:center;line-height:1.15}
+  .cal-w small{display:block;font-size:10px;color:var(--muted);font-weight:700}
+  .cell{
+    position:relative;height:46px;border-radius:11px;border:1.5px solid transparent;background:#fff4e8;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#9a4a12;
+    transition:transform .1s, box-shadow .1s; user-select:none;
+  }
+  .cell:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(120,70,20,.14)}
+  .cell .c-d{font-size:10px;font-weight:700;opacity:.85}
+  .cell.rest{background:#faf7f2;color:#a39a8b}
+  .cell.long{background:#ffe1c4;color:#8f3d08}
+  .cell.stretch{background:#f3f0fa;color:#6b5aa0}
+  .cell.done{background:linear-gradient(160deg,#2e9d7a,#0f7a5c);color:#fff;border-color:#0b664c}
+  .cell.done .c-d{opacity:.9}
+  .cell.nextday{box-shadow:0 0 0 3px rgba(255,122,61,.55)}
+  .cell.done.nextday{box-shadow:0 0 0 3px rgba(255,122,61,.8)}
+  .cell .ck{position:absolute;top:3px;right:5px;font-size:11px;font-weight:900}
+  /* ── 每周跑量 ── */
+  .km-bars{display:flex;gap:10px;align-items:flex-end;height:112px;margin-top:14px;padding:0 4px}
+  .km-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+  .km-col .bar-wrap{width:100%;max-width:44px;height:78px;display:flex;align-items:flex-end;gap:3px;justify-content:center}
+  .km-col .b-plan{width:42%;height:0;border-radius:5px 5px 0 0;background:#f3e2cf}
+  .km-col .b-done{width:42%;height:0;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#ffb347,#ff7a3d)}
+  .km-col .km-l{font-size:10.5px;font-weight:800;color:var(--muted)}
+  .km-col .km-v{font-size:10px;font-weight:800;color:#a4540d;height:13px}
+  /* ── 区间 ── */
+  .zone-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:900px){ .zone-grid{grid-template-columns:1fr} }
+  .z-row{display:grid;grid-template-columns:30px 60px 1fr 78px;gap:8px;align-items:center;margin-bottom:7px}
+  .z-row .z-n{font-size:12px;font-weight:900;color:var(--ink2)}
+  .z-row .z-name{font-size:11.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
+  .z-row .z-track{height:20px;border-radius:6px;background:#f5eee6;overflow:hidden;position:relative}
+  .z-row .z-track i{display:block;height:100%;border-radius:6px}
+  .z-row .z-bpm{font-size:12px;font-weight:800;color:var(--ink);text-align:right}
+  .z-row .z-bpm small{display:block;font-size:10px;color:var(--muted);font-weight:600}
+  .pace-tb{width:100%;border-collapse:collapse;font-size:12.5px}
+  .pace-tb th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:800;padding:4px 6px;border-bottom:1.5px solid #f0e6dc}
+  .pace-tb td{padding:8px 6px;border-bottom:1px solid #f7efe6;vertical-align:middle}
+  .pace-tb td b{font-size:14px;color:#c2410c}
+  .pace-tb .sw{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+  .hint-box{margin-top:10px;background:#fbf7ff;border:1px dashed #ddd0f4;border-radius:11px;padding:9px 12px;font-size:12px;color:#544c72;line-height:1.65}
+  .hint-box b{color:#4e3a8f}
+  /* ── 表单 ── */
+  .field{margin-bottom:13px}
+  .ft{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+  .ft label{font-size:13px;font-weight:800;color:var(--ink2)}
+  .ft .hint{font-size:11px;color:var(--muted)}
+  .inp-row{display:flex;align-items:center;gap:8px}
+  .inp-row input[type=number],.inp-row input[type=text]{
+    flex:1;min-width:0;width:100%;font-family:inherit;font-size:19px;font-weight:900;color:var(--ink);padding:9px 12px;border-radius:11px;border:1.5px solid #ecdfd1;background:#fffaf5;outline:none;
+  }
+  .inp-row input[type=text]{font-size:15px;font-weight:800}
+  .inp-row input:focus{border-color:var(--dawn2);box-shadow:0 0 0 3px rgba(255,179,71,.2);background:#fff}
+  .unit{font-size:13px;color:var(--muted);flex:none;min-width:26px}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{cursor:pointer;border:1.5px solid #ecdfd1;background:#fffaf5;border-radius:10px;padding:6px 11px;font-size:12.5px;font-weight:800;color:var(--ink2);font-family:inherit}
+  .seg button:hover{border-color:var(--dawn2);background:#fff4e6}
+  .seg button.on{background:var(--indigo);color:#ffd98a;border-color:var(--indigo)}
+  /* ── 跑鞋 ── */
+  .shoe{border:1.5px solid #f0e5d8;border-radius:13px;padding:11px 12px;background:#fffdf9;margin-bottom:8px}
+  .shoe.main{border-color:#ffc58a;background:linear-gradient(180deg,#fffaf2,#fff3e3)}
+  .shoe-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .shoe-top .s-n{font-size:13.5px;font-weight:900;color:var(--ink)}
+  .shoe-top .s-badge{font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:6px;background:var(--dawn);color:#fff}
+  .shoe-top .s-st{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px}
+  .st-ok{background:#dff5ec;color:#0d7a5c}
+  .st-mid{background:#fff0d6;color:#a0550a}
+  .st-old{background:#ffe1e1;color:#b02a2a}
+  .shoe-top .s-del{margin-left:auto;cursor:pointer;border:none;background:transparent;color:#b9a898;font-size:15px;font-weight:900;padding:2px 5px;border-radius:6px;font-family:inherit}
+  .shoe-top .s-del:hover{background:#ffe9e2;color:#c2410c}
+  .shoe .s-km{font-size:20px;font-weight:900;color:var(--ink);margin-top:4px}
+  .shoe .s-km small{font-size:12px;color:var(--muted);font-weight:700}
+  .shoe .s-bar{height:8px;border-radius:999px;background:#f3e9dc;overflow:hidden;margin-top:6px}
+  .shoe .s-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb347,#ff7a3d)}
+  .shoe .s-bar.warn i{background:linear-gradient(90deg,#ffd166,#e08a00)}
+  .shoe .s-bar.old i{background:linear-gradient(90deg,#ff9f9f,#d14343)}
+  .shoe .s-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11.5px;color:var(--ink2)}
+  .shoe .s-main{cursor:pointer;border:1.5px solid #ecdfd1;background:#fff;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:800;color:var(--ink2);font-family:inherit}
+  .shoe .s-main:hover{border-color:var(--dawn2)}
+  .shoe-add{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .shoe-add input{font-family:inherit;font-size:13px;font-weight:700;padding:8px 10px;border-radius:10px;border:1.5px solid #ecdfd1;background:#fffaf5;outline:none;min-width:0}
+  .shoe-add input.sn{flex:2;min-width:110px}
+  .shoe-add input.sk{flex:1;min-width:70px;width:80px}
+  .btn-sm{cursor:pointer;border:none;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:900;font-family:inherit;background:var(--indigo);color:#ffd98a}
+  .btn-sm:hover{filter:brightness(1.15)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn-line{cursor:pointer;border:1.5px solid #e8dbcb;background:#fff;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:800;color:var(--ink2);font-family:inherit}
+  .btn-line:hover{background:#fff7ee;border-color:#f0c493}
+  .tip-list{padding-left:17px;font-size:12.5px;color:var(--ink2);line-height:1.95}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--indigo);color:#ffd98a;font-size:13px;font-weight:800;padding:10px 18px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.28);transition:all .2s;z-index:99}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;font-size:12.5px;color:#8f7f6f;margin-top:24px;padding:14px 0 4px}
+  footer b{color:#b3531e}
+  .foot-fine{font-size:11.5px;color:#a99a8a;margin-top:3px}
+  @media print{
+    body{background:#fff;padding:0}
+    .btn-demo,.go,.next-btn,.actions,.btn-sm,.shoe-add,.week-tabs{display:none!important}
+    .card,.hero,.next{box-shadow:none}
+    .grid{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 顶栏 -->
+  <header class="hero">
+    <div class="lane-badge">🏃</div>
+    <div class="hero-txt">
+      <h1>晨跑 <em>5 公里</em> 计划台</h1>
+      <p>8 周从走跑交替到连续跑完 5 公里：今天跑多久、心率带在哪、什么时候打卡，一张表全说清。</p>
+      <div class="hero-tags">
+        <span>📅 8 周训练计划</span>
+        <span>❤️ 配速与心率区间</span>
+        <span>✅ 打卡日历自动打钩</span>
+        <span>👟 跑鞋里程记录</span>
+        <span>🔒 进度存在本机</span>
+      </div>
+    </div>
+    <button id="btnDemo" class="btn-demo" onclick="fillDemo()">填充示例数据</button>
+  </header>
+
+  <main class="grid">
+    <!-- 左栏 -->
+    <section>
+      <div class="card">
+        <div class="ct"><span class="no">1</span>你的跑步档案</div>
+        <div class="cs">年龄段决定心率区间，5 公里目标决定配速区间</div>
+
+        <div class="field">
+          <div class="ft"><label for="inAge">年龄</label><span class="hint">用 208 − 0.7×年龄 估算最大心率</span></div>
+          <div class="inp-row"><input id="inAge" type="number" min="14" max="75" step="1" value="30"><span class="unit">岁</span></div>
+        </div>
+
+        <div class="field" style="margin-bottom:6px">
+          <div class="ft"><label>5 公里目标完赛时间</label><span class="hint">按最近一次跑步能力选</span></div>
+          <div class="seg" id="goalSeg"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="no">2</span>跑鞋里程记录</div>
+        <div class="cs">打卡跑步会自动把当天公里数加进「主跑鞋」，到 600 公里提醒换鞋</div>
+        <div id="shoeList"></div>
+        <div style="font-size:11.5px;color:var(--muted);font-weight:800;margin:10px 0 5px">＋ 添加一双跑鞋</div>
+        <div class="shoe-add">
+          <input id="shoeName" class="sn" type="text" maxlength="20" placeholder="跑鞋名字，如：赤兔 6 Pro">
+          <input id="shoeKm" class="sk" type="number" min="0" max="2000" step="1" placeholder="已跑 km" value="0">
+          <button class="btn-sm" onclick="addShoe()">添加</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span class="no">?</span>晨跑新手 4 条提醒</div>
+        <div class="cs">比计划更重要的是别受伤</div>
+        <ol class="tip-list">
+          <li>跑前 3 分钟动态热身：踝关节绕环、高抬腿走、小幅开合跳各 30 秒。</li>
+          <li>全程能说出完整句子的强度就是对的；喘到说不出话，说明跑太快了。</li>
+          <li>跑完别立刻坐下，慢走 3 分钟再拉伸小腿和大腿前侧各 30 秒。</li>
+          <li>早起静息心率比平时高 8 次以上、或者嗓子发紧，就把当天课改成轻松走 20 分钟。</li>
+        </ol>
+        <div class="actions">
+          <button class="btn-line" onclick="copyWeek()">📋 复制本周计划</button>
+          <button class="btn-line" onclick="window.print()">🖨 打印计划表</button>
+          <button class="btn-line" onclick="resetAll()">↺ 清空打卡与跑鞋</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右栏 -->
+    <section class="right-col">
+      <!-- KPI -->
+      <div class="kpis">
+        <div class="kpi" style="--kc:#ff7a3d">
+          <div class="k-t">训练进度</div>
+          <div class="k-v" id="kDone">0<small>/ 24 次</small></div>
+          <div class="k-s" id="kDoneSub">每次跑步打卡算 1 次</div>
+          <div class="k-bar"><i id="kDoneBar" style="width:0"></i></div>
+        </div>
+        <div class="kpi" style="--kc:#4a3d85">
+          <div class="k-t">连续打卡</div>
+          <div class="k-v" id="kStreak">0<small>天</small></div>
+          <div class="k-s" id="kStreakSub">休息日打卡也算不断档</div>
+        </div>
+        <div class="kpi" style="--kc:#0f9d76">
+          <div class="k-t">累计跑量</div>
+          <div class="k-v" id="kKm">0<small>km</small></div>
+          <div class="k-s" id="kKmSub">含走跑交替的跑段估算</div>
+        </div>
+        <div class="kpi" style="--kc:#e0664f">
+          <div class="k-t">本周完成</div>
+          <div class="k-v" id="kWeek">0<small>/ 3 次</small></div>
+          <div class="k-s" id="kWeekSub">第 1 周 · 找节奏</div>
+        </div>
+      </div>
+
+      <!-- 下一课 -->
+      <div class="next" style="margin-top:14px">
+        <div class="next-l">
+          <div class="n-k">下一课 · NEXT SESSION</div>
+          <div class="n-t" id="nextTitle">—</div>
+          <div class="n-d" id="nextDetail">—</div>
+          <div class="n-m" id="nextMeta"></div>
+        </div>
+        <button class="next-btn" id="nextBtn" onclick="doNext()">✓ 完成这次打卡</button>
+      </div>
+
+      <!-- 本周训练 -->
+      <div class="card" style="margin-top:14px">
+        <div class="ct"><span class="no">3</span>8 周训练计划</div>
+        <div class="cs">每周一 / 周三 / 周六为跑步课，周日拉伸放松，其余日子休息散步；点周标签切换，橙色描边的是下一课</div>
+        <div class="week-tabs" id="weekTabs"></div>
+        <div id="dayList"></div>
+      </div>
+
+      <!-- 打卡日历 -->
+      <div class="card">
+        <div class="ct"><span class="no">4</span>打卡日历</div>
+        <div class="cs">点任意格子即可打钩或取消；跑完自动计入累计跑量和主跑鞋里程</div>
+        <div class="cal-head">
+          <div class="legend">
+            <span><i style="background:#fff4e8;border:1px solid #f0d9c0"></i>跑步课</span>
+            <span><i style="background:#ffe1c4"></i>长距离</span>
+            <span><i style="background:#f3f0fa"></i>拉伸</span>
+            <span><i style="background:#faf7f2;border:1px solid #e8e0d4"></i>休息</span>
+            <span><i style="background:#0f7a5c"></i>已打卡</span>
+          </div>
+          <span style="font-size:11.5px;font-weight:800;color:var(--ink2)" id="calSum">已完成 0 / 56 天</span>
+        </div>
+        <div id="calGrid"></div>
+        <div class="km-bars" id="kmBars"></div>
+        <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:4px">每周跑量：浅色 = 计划公里 · 橙色 = 已完成公里</div>
+      </div>
+
+      <!-- 配速与心率 -->
+      <div class="card">
+        <div class="ct"><span class="no">5</span>配速与心率区间</div>
+        <div class="cs">最大心率按 208 − 0.7×年龄 估算；具体到个人会有差异，以「能说完整句子」的体感校准</div>
+        <div class="zone-grid">
+          <div>
+            <div style="font-size:12.5px;font-weight:900;color:var(--ink2);margin-bottom:8px">心率区间（次/分）</div>
+            <div id="zoneHr"></div>
+          </div>
+          <div>
+            <div style="font-size:12.5px;font-weight:900;color:var(--ink2);margin-bottom:8px">配速区间（每公里用时）</div>
+            <table class="pace-tb" id="paceTb"></table>
+            <div class="hint-box" id="paceHint">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b>
+    <div class="foot-fine">晨跑 5 公里计划台 · 8 周渐进计划（走跑交替 → 连续跑 → 5K 挑战）· 如有心血管基础疾病，请先咨询医生再开始训练</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast">已保存</div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "w062_chenpao_plan_v1";
+  var DAY_NAMES = ["周一","周二","周三","周四","周五","周六","周日"];
+  var GOALS = [
+    {key:"g45", label:"45 分钟", sec:45*60},
+    {key:"g40", label:"40 分钟", sec:40*60},
+    {key:"g35", label:"35 分钟", sec:35*60},
+    {key:"g30", label:"30 分钟", sec:30*60}
+  ];
+
+  // 每周：主题 + 周一/周三/周六 三节跑步课
+  // 课：[标题, 详情, km, 分钟, 心率区, 配速类型, 类型]
+  var PLAN = [
+    {theme:"找节奏 · 走跑交替", runs:[
+      ["跑 1 分钟 + 走 2 分钟，循环 7 组","前 5 分钟快走热身，跑段放轻，走段把呼吸缓过来",1.9,21,"Z2","free","run"],
+      ["跑 1 分钟 + 走 2 分钟，循环 7 组","和周一同样的节奏，重点感受落地轻、步子小",1.9,21,"Z2","free","run"],
+      ["跑 1 分钟 + 走 1 分钟，循环 10 组","周末时间宽裕，跑段可以稍微多坚持 10 秒",2.1,20,"Z2","free","run"]
+    ]},
+    {theme:"拉长跑段", runs:[
+      ["跑 2 分钟 + 走 1 分钟，循环 6 组","跑段放慢到能说完整句子，别追配速",2.0,18,"Z2","free","run"],
+      ["跑 2 分钟 + 走 1 分钟，循环 6 组","今天的走段缩短到 45 秒试试，还喘就回 1 分钟",2.0,18,"Z2","free","run"],
+      ["跑 2 分钟 + 走 1 分钟，循环 8 组","本周最长的一次，出门前记得喝水",2.6,24,"Z2","free","run"]
+    ]},
+    {theme:"第一次连续跑 10 分钟", runs:[
+      ["跑 3 分钟 + 走 1 分钟，循环 5 组","跑段继续放慢，心率压在 Z2 中段",2.2,20,"Z2","free","run"],
+      ["连续跑 10 分钟 × 2 组，组间走 3 分钟","第一次连续跑 10 分钟，配速比走跑交替再慢一点",2.2,23,"Z2-3","easy","run"],
+      ["跑 3 分钟 + 走 1 分钟，循环 7 组","周六多两组，保持轻松，跑完还有力气说话就对了",3.1,28,"Z2-3","free","run"]
+    ]},
+    {theme:"连续跑 15 分钟", runs:[
+      ["连续跑 10 分钟 × 2 组，组间走 3 分钟","把跑姿放松：肩膀下沉、手肘向后摆",2.7,23,"Z2-3","easy","run"],
+      ["连续跑 10 分钟 × 2 组，组间走 2 分钟","组间休息缩短 1 分钟，其他不变",2.7,22,"Z2-3","easy","run"],
+      ["连续跑 15 分钟 × 2 组，组间走 3 分钟","本周重头戏，前 5 分钟刻意压慢，后半程更轻松",3.9,33,"Z2-3","long","run"]
+    ]},
+    {theme:"单次 20 分钟不停", runs:[
+      ["连续跑 12 分钟 × 2 组，组间走 3 分钟","呼吸节奏试试「两步一吸、两步一呼」",3.2,27,"Z2-3","easy","run"],
+      ["连续跑 12 分钟 × 2 组，组间走 2 分钟","把注意力放在脚掌滚动落地，别跺脚",3.2,26,"Z2-3","easy","run"],
+      ["连续跑 20 分钟 + 走 3 分钟 + 跑 8 分钟","完成 20 分钟连续跑就赢了一大半，后面 8 分钟随意",3.7,31,"Z2-3","long","run"]
+    ]},
+    {theme:"连续跑 25 分钟", runs:[
+      ["连续跑 15 分钟 × 2 组，组间走 3 分钟","配速稳定在长距离区间，不追不赶",3.9,33,"Z2-3","long","run"],
+      ["连续跑 15 分钟 × 2 组，组间走 2 分钟","留意心率：超过 Z3 上沿就走 30 秒再跑",3.9,32,"Z2-3","long","run"],
+      ["连续跑 25 分钟","中途实在喘可以走 1 分钟，尽量只走一次",3.1,25,"Z2-3","long","run"]
+    ]},
+    {theme:"连续跑 30 分钟", runs:[
+      ["连续跑 18 分钟 × 2 组，组间走 2 分钟","最后一次分组跑，配速保持长距离区间",4.2,38,"Z2-3","long","run"],
+      ["连续跑 15 分钟 × 2 组，组间走 2 分钟","下周六要连续跑 30 分钟，这周留点余力",3.6,32,"Z2-3","easy","run"],
+      ["连续跑 30 分钟","不看配速只看时间，跑完就是 5 公里挑战的底气",3.8,30,"Z2-3","long","run"]
+    ]},
+    {theme:"减量 & 5 公里挑战", runs:[
+      ["轻松跑 20 分钟","挑战周减量，跑得轻快一点，别加量",2.4,20,"Z2","easy","run"],
+      ["轻松跑 15 分钟 + 3 次 60 米轻松加速","加速跑不是冲刺，只是把步频提一点",2.0,18,"Z2","easy","run"],
+      ["🎉 5 公里挑战：连续跑完 5 公里","前 2 公里刻意慢 20 秒，第 4 公里开始匀速，最后 500 米有劲就提一点",5.0,42,"Z3","goal","long"]
+    ]}
+  ];
+
+  // 生成 8 周 × 7 天完整计划
+  function buildCalendar(){
+    var weeks = [];
+    for(var w = 0; w < 8; w++){
+      var days = [];
+      for(var d = 0; d < 7; d++){
+        if(d === 0 || d === 2 || d === 5){
+          var rIdx = d === 0 ? 0 : (d === 2 ? 1 : 2);
+          var r = PLAN[w].runs[rIdx];
+          days.push({dow:DAY_NAMES[d], type:r[6], title:r[0], detail:r[1], km:r[2], min:r[3], zone:r[4], pace:r[5], rest:false});
+        }else if(d === 6){
+          days.push({dow:DAY_NAMES[d], type:"stretch", title:"拉伸放松 15 分钟", detail:"泡沫轴滚小腿 2 分钟 + 大腿前侧、后侧各拉伸 30 秒 × 2 轮，今天不跑", km:0, min:15, zone:"—", pace:"—", rest:true});
+        }else{
+          days.push({dow:DAY_NAMES[d], type:"rest", title:"休息 · 日常散步", detail:"正常走路 6000 步左右即可，不用跑，让肌肉恢复", km:0, min:0, zone:"—", pace:"—", rest:true});
+        }
+      }
+      weeks.push({theme:PLAN[w].theme, days:days});
+    }
+    return weeks;
+  }
+  var CAL = buildCalendar();
+
+  var DEFAULTS = {age:30, goal:"g40", shoes:[{name:"赤兔 6 Pro", km:186, main:true}], done:[]};
+  var DEMO = {
+    age:30, goal:"g40",
+    shoes:[{name:"赤兔 6 Pro", km:186, main:true}],
+    // 第 1 周 7 天全勤 + 第 2 周周一到周三
+    done:[0,1,2,3,4,5,6, 7,8,9]
+  };
+
+  var st = {age:30, goal:"g40", shoes:[], done:{}, selWeek:0};
+  var toastTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+  function num(v,d){ v = parseFloat(v); return isFinite(v) ? v : d; }
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  function idx(w,d){ return w*7 + d; }
+  function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+  function paceStr(sec){
+    sec = Math.round(sec);
+    return Math.floor(sec/60) + "'" + pad2(sec%60) + "\"";
+  }
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+  }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  /* ── 心率 / 配速 ── */
+  function hrZones(age){
+    var max = Math.round(208 - 0.7 * age);
+    var defs = [
+      {k:"Z1", name:"热身恢复", lo:50, hi:60, color:"#9fb7c9"},
+      {k:"Z2", name:"轻松燃脂", lo:60, hi:70, color:"#3ea67a"},
+      {k:"Z3", name:"有氧耐力", lo:70, hi:80, color:"#f0a020"},
+      {k:"Z4", name:"乳酸阈值", lo:80, hi:90, color:"#e0664f"},
+      {k:"Z5", name:"极限冲刺", lo:90, hi:100, color:"#c0392b"}
+    ];
+    return defs.map(function(z){
+      return {k:z.k, name:z.name, lo:Math.round(max*z.lo/100), hi:Math.round(max*z.hi/100), loP:z.lo, hiP:z.hi, color:z.color};
+    });
+  }
+  function zoneRange(age, zoneKey){
+    var zs = hrZones(age);
+    function get(k){ for(var i=0;i<zs.length;i++) if(zs[i].k===k) return zs[i]; return zs[1]; }
+    if(zoneKey === "Z2-3"){ var a = get("Z2"), b = get("Z3"); return {lo:a.lo, hi:b.hi, txt:"Z2–Z3"}; }
+    var z = get(zoneKey) || get("Z2");
+    return {lo:z.lo, hi:z.hi, txt:z.k};
+  }
+  function paceZones(goal){
+    var g = goal.sec / 5;   // 目标配速（秒/公里）
+    return {
+      goal: g,
+      easy: [g + 45, g + 75],       // 轻松跑
+      long: [g + 15, g + 30],       // 长距离
+      race: [g - 5, g],             // 目标比赛配速
+      stride: [g - 75, g - 45]      // 短距离加速
+    };
+  }
+
+  /* ── 统计 ── */
+  function stats(){
+    var runTotal = 0, doneRun = 0, km = 0, doneAny = 0;
+    for(var w=0; w<8; w++) for(var d=0; d<7; d++){
+      var c = CAL[w].days[d];
+      if(!c.rest) runTotal++;
+      if(st.done[idx(w,d)]){
+        doneAny++;
+        if(!c.rest){ doneRun++; km += c.km; }
+      }
+    }
+    // 连续打卡：从最后一个已打卡日往前数
+    var streak = 0, last = -1;
+    for(var i=55; i>=0; i--){ if(st.done[i]){ last = i; break; } }
+    if(last >= 0){ for(var j=last; j>=0; j--){ if(st.done[j]) streak++; else break; } }
+
+    // 下一课：第一节未完成的跑步课
+    var next = null, nextIdx = -1;
+    for(var w2=0; w2<8 && !next; w2++) for(var d2=0; d2<7; d2++){
+      var cc = CAL[w2].days[d2];
+      if(!cc.rest && !st.done[idx(w2,d2)]){ next = {w:w2, d:d2, c:cc}; nextIdx = idx(w2,d2); break; }
+    }
+    // 当前周：下一课所在周；全部完成则第 8 周
+    var curWeek = next ? next.w : 7;
+    var weekDone = 0;
+    for(var d3=0; d3<7; d3++){ var c3 = CAL[curWeek].days[d3]; if(!c3.rest && st.done[idx(curWeek,d3)]) weekDone++; }
+
+    return {runTotal:runTotal, doneRun:doneRun, km:km, doneAny:doneAny, streak:streak, next:next, nextIdx:nextIdx, curWeek:curWeek, weekDone:weekDone, lastDone:last};
+  }
+
+  /* ── 渲染 ── */
+  function render(){
+    var age = clamp(Math.round(num($("inAge").value, 30)), 14, 75);
+    st.age = age;
+    var goal = null;
+    for(var i=0;i<GOALS.length;i++) if(GOALS[i].key === st.goal) goal = GOALS[i];
+    if(!goal) goal = GOALS[1];
+
+    var zs = hrZones(age);
+    var pz = paceZones(goal);
+    var stt = stats();
+
+    // KPI
+    $("kDone").innerHTML = stt.doneRun + '<small>/ ' + stt.runTotal + ' 次</small>';
+    $("kDoneSub").textContent = "已完成 " + Math.round(stt.doneRun / stt.runTotal * 100) + "% 的跑步课";
+    $("kDoneBar").style.width = (stt.doneRun / stt.runTotal * 100).toFixed(1) + "%";
+    $("kStreak").innerHTML = stt.streak + '<small>天</small>';
+    $("kStreakSub").textContent = stt.streak === 0 ? "完成第一次打卡就有连续天数啦" : (stt.streak >= 7 ? "已经连成一整周，保持住！" : "休息日打卡也算不断档");
+    $("kKm").innerHTML = (Math.round(stt.km * 10) / 10) + '<small>km</small>';
+    $("kKmSub").textContent = "走跑交替按跑段估算，约 " + (Math.round(stt.km / 5 * 10) / 10) + " 个 5 公里";
+    $("kWeek").innerHTML = stt.weekDone + '<small>/ 3 次</small>';
+    $("kWeekSub").textContent = "第 " + (stt.curWeek + 1) + " 周 · " + CAL[stt.curWeek].theme;
+
+    // 下一课
+    if(stt.next){
+      var nw = stt.next.w, nd = stt.next.d, nc = stt.next.c;
+      var zr = zoneRange(age, nc.zone);
+      var paceTxt = nc.pace === "free" ? "配速：以心率为准" : "配速：" + paceTxtOf(pz, nc.pace);
+      $("nextTitle").textContent = "第 " + (nw + 1) + " 周 · " + nc.dow + " · " + nc.title;
+      $("nextDetail").textContent = nc.detail;
+      $("nextMeta").innerHTML = '<span>📍 第 ' + (nw + 1) + ' 周 / 共 8 周</span><span>🏃 ' + nc.km + ' km</span><span>⏱ 约 ' + nc.min + ' 分钟</span>' +
+        '<span>❤️ ' + zr.txt + ' · ' + zr.lo + '–' + zr.hi + ' bpm</span><span>' + paceTxt + '</span>';
+      $("nextBtn").textContent = "✓ 完成这次打卡";
+      $("nextBtn").className = "next-btn";
+      $("nextBtn").disabled = false;
+    }else{
+      $("nextTitle").textContent = "🎉 8 周计划全部完成，5 公里挑战达成！";
+      $("nextDetail").textContent = "全部 24 节跑步课和休息拉伸都已打卡。保持每周 2–3 次轻松跑，把这份习惯留住。";
+      $("nextMeta").innerHTML = '<span>累计跑量 ' + (Math.round(stt.km*10)/10) + ' km</span><span>完成 ' + stt.doneRun + ' / ' + stt.runTotal + ' 次</span>';
+      $("nextBtn").textContent = "✓ 全部完成";
+      $("nextBtn").className = "next-btn done";
+      $("nextBtn").disabled = true;
+    }
+
+    // 周标签
+    var tabs = [];
+    for(var w=0; w<8; w++){
+      var wDone = 0;
+      for(var d=0; d<7; d++){ if(!CAL[w].days[d].rest && st.done[idx(w,d)]) wDone++; }
+      var cls = (st.selWeek === w ? "on " : "") + (wDone === 3 ? "fin" : "");
+      tabs.push('<button class="' + cls + '" onclick="pickWeek(' + w + ')">第 ' + (w+1) + ' 周<small>' + wDone + '/3' + (st.next && st.next.w === w ? ' · 进行中' : '') + '</small></button>');
+    }
+    $("weekTabs").innerHTML = tabs.join("");
+
+    // 每日列表（选中周）
+    var sw = st.selWeek;
+    var rows = [];
+    for(var dd=0; dd<7; dd++){
+      var c = CAL[sw].days[dd];
+      var gi = idx(sw, dd);
+      var isDone = !!st.done[gi];
+      var isNext = stt.next && stt.next.w === sw && stt.next.d === dd;
+      var rowCls = "day-row" + (c.rest ? " rest" : "") + (isDone ? " done" : "") + (isNext ? " today" : "");
+      var ico = c.type === "run" ? "🏃" : c.type === "long" ? "🌅" : c.type === "stretch" ? "🧘" : "☕";
+      var meta = "";
+      if(!c.rest){
+        var zr2 = zoneRange(age, c.zone);
+        meta = '<div class="d-m"><span>' + c.km + ' km</span><span>约 ' + c.min + ' 分钟</span><span class="hr">' + zr2.txt + ' · ' + zr2.lo + '–' + zr2.hi + ' bpm</span>' +
+          (c.pace === "free" ? '<span>跑段以心率为准</span>' : '<span>配速 ' + paceTxtOf(pz, c.pace) + '</span>') + '</div>';
+      }else if(c.type === "stretch"){
+        meta = '<div class="d-m"><span>约 15 分钟</span></div>';
+      }
+      rows.push('<div class="' + rowCls + '"><div class="dow">' + c.dow + '</div><div class="ico">' + ico + '</div>' +
+        '<div class="mid"><div class="d-t">' + (isNext ? '▶ 下一课 · ' : '') + esc(c.title) + '</div><div class="d-d">' + esc(c.detail) + '</div>' + meta + '</div>' +
+        '<button class="go' + (isDone ? ' on' : '') + '" onclick="toggleDay(' + gi + ')">' + (isDone ? '✓ 已打卡' : (c.rest ? '打卡' : '打卡')) + '</button></div>');
+    }
+    $("dayList").innerHTML = rows.join("");
+
+    // 打卡日历
+    var cal = [];
+    cal.push('<div class="cal-row"><div class="cal-w"></div>' + DAY_NAMES.map(function(n){ return '<div class="cal-dow">' + n + '</div>'; }).join("") + '</div>');
+    for(var cw=0; cw<8; cw++){
+      var line = ['<div class="cal-w">W' + (cw+1) + '<small>' + CAL[cw].theme.slice(0, 5) + '</small></div>'];
+      for(var cd=0; cd<7; cd++){
+        var cc = CAL[cw].days[cd];
+        var ci = idx(cw, cd);
+        var cn = "cell" + (cc.rest ? (cc.type === "stretch" ? " stretch" : " rest") : (cc.type === "long" ? " long" : "")) + (st.done[ci] ? " done" : "") + (stt.nextIdx === ci ? " nextday" : "");
+        var label = cc.rest ? (cc.type === "stretch" ? "拉伸" : "休") : (cc.km + "k");
+        line.push('<div class="' + cn + '" title="' + esc(cc.dow + " · " + cc.title) + '" onclick="toggleDay(' + ci + ')"><span class="c-d">' + (cw+1) + '-' + (cd+1) + '</span><span>' + label + '</span>' + (st.done[ci] ? '<span class="ck">✓</span>' : '') + '</div>');
+      }
+      cal.push('<div class="cal-row">' + line.join("") + '</div>');
+    }
+    $("calGrid").innerHTML = cal.join("");
+    $("calSum").textContent = "已完成 " + stt.doneAny + " / 56 天打卡";
+
+    // 每周跑量柱
+    var maxPlanned = 0;
+    var wkPlan = [], wkDone = [];
+    for(var bw=0; bw<8; bw++){
+      var pl = 0, dn = 0;
+      for(var bd=0; bd<7; bd++){ var bc = CAL[bw].days[bd]; if(!bc.rest){ pl += bc.km; if(st.done[idx(bw,bd)]) dn += bc.km; } }
+      wkPlan.push(pl); wkDone.push(dn);
+      if(pl > maxPlanned) maxPlanned = pl;
+    }
+    var bars = [];
+    for(var bi=0; bi<8; bi++){
+      var hp = Math.round(wkPlan[bi] / maxPlanned * 100);
+      var hd = Math.round(wkDone[bi] / maxPlanned * 100);
+      bars.push('<div class="km-col"><div class="km-v">' + (wkDone[bi] ? wkDone[bi].toFixed(1) : '') + '</div>' +
+        '<div class="bar-wrap"><div class="b-plan" style="height:' + hp + '%"></div><div class="b-done" style="height:' + hd + '%"></div></div>' +
+        '<div class="km-l">W' + (bi + 1) + '</div></div>');
+    }
+    $("kmBars").innerHTML = bars.join("");
+
+    // 心率区间
+    var hrHtml = zs.map(function(z){
+      var wPct = z.hiP - z.loP;   // 10 or 20
+      var left = z.loP - 50;      // 0 .. 50
+      return '<div class="z-row"><div class="z-n">' + z.k + '</div><div class="z-name">' + z.name + '</div><div class="z-track" title="' + z.loP + '–' + z.hiP + '%"><i style="width:' + wPct + '%;margin-left:' + left + '%;background:' + z.color + '"></i></div><div class="z-bpm">' + z.lo + '–' + z.hi + '</div></div>';
+    }).join("");
+    $("zoneHr").innerHTML = hrHtml;
+
+    // 配速表
+    var rowsP = [
+      {c:"#3ea67a", n:"轻松跑 E", v:paceStr(pz.easy[0]) + " – " + paceStr(pz.easy[1]), note:"能说完整句子"},
+      {c:"#f0a020", n:"长距离 L", v:paceStr(pz.long[0]) + " – " + paceStr(pz.long[1]), note:"比轻松跑略快"},
+      {c:"#e0664f", n:"目标配速", v:paceStr(pz.race[0]) + " – " + paceStr(pz.race[1]), note:goal.label + "完赛 5 公里"},
+      {c:"#4a3d85", n:"加速跑 Strides", v:paceStr(pz.stride[0]) + " – " + paceStr(pz.stride[1]), note:"仅 60 米，不是冲刺"}
+    ];
+    $("paceTb").innerHTML = '<thead><tr><th>跑法</th><th>每公里用时</th><th>说明</th></tr></thead><tbody>' +
+      rowsP.map(function(r){ return '<tr><td><span class="sw" style="background:' + r.c + '"></span><b style="font-weight:800">' + r.n + '</b></td><td><b>' + r.v + '</b></td><td style="color:var(--ink2);font-size:11.5px">' + r.note + '</td></tr>'; }).join("") + '</tbody>';
+    $("paceHint").innerHTML = "💡 <b>走跑交替怎么跑：</b>跑段按轻松跑配速上限（" + paceStr(pz.easy[1]) + "/km 左右），走段随意；全程心率压在 <b>Z2 轻松有氧（" + zs[1].lo + "–" + zs[1].hi + " bpm）</b>。跑完觉得还能再跑一组，就说明强度刚刚好。";
+
+    renderShoes();
+    saveState();
+  }
+
+  function paceTxtOf(pz, key){
+    if(key === "easy") return paceStr(pz.easy[0]) + "–" + paceStr(pz.easy[1]);
+    if(key === "long") return paceStr(pz.long[0]) + "–" + paceStr(pz.long[1]);
+    if(key === "goal") return paceStr(pz.race[0]) + "–" + paceStr(pz.race[1]);
+    return "以心率为准";
+  }
+
+  function renderShoes(){
+    var box = $("shoeList");
+    if(!st.shoes.length){
+      box.innerHTML = '<div style="font-size:12.5px;color:var(--muted);padding:10px 4px">还没有跑鞋记录，先在下面添加一双，打卡时会自动累计里程。</div>';
+      return;
+    }
+    box.innerHTML = st.shoes.map(function(s, i){
+      var pct = clamp(s.km / 600 * 100, 0, 100);
+      var stCls = "st-ok", stTxt = "状态良好";
+      var barCls = "";
+      if(s.km >= 650){ stCls = "st-old"; stTxt = "建议更换"; barCls = "old"; }
+      else if(s.km >= 500){ stCls = "st-mid"; stTxt = "准备新鞋"; barCls = "warn"; }
+      else if(s.km >= 300){ stCls = "st-mid"; stTxt = "中底开始衰减"; barCls = "warn"; }
+      var left = Math.max(600 - s.km, 0);
+      return '<div class="shoe' + (s.main ? ' main' : '') + '">' +
+        '<div class="shoe-top"><span class="s-n">👟 ' + esc(s.name) + '</span>' + (s.main ? '<span class="s-badge">主跑鞋</span>' : '') +
+        '<span class="s-st ' + stCls + '">' + stTxt + '</span><button class="s-del" title="删除" onclick="delShoe(' + i + ')">✕</button></div>' +
+        '<div class="s-km">' + (Math.round(s.km * 10) / 10).toLocaleString("zh-CN") + ' <small>km / 建议 600 km</small></div>' +
+        '<div class="s-bar ' + barCls + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+        '<div class="s-foot"><span>' + (s.km >= 650 ? '已超建议里程，尽快换新鞋保护膝盖' : '距 600 km 还有 ' + Math.round(left) + ' km') + '</span>' +
+        (s.main ? '' : '<button class="s-main" onclick="setMainShoe(' + i + ')">设为主跑鞋</button>') + '</div></div>';
+    }).join("");
+  }
+
+  /* ── 交互 ── */
+  function mainShoeIdx(){
+    for(var i=0;i<st.shoes.length;i++) if(st.shoes[i].main) return i;
+    return st.shoes.length ? 0 : -1;
+  }
+
+  window.pickWeek = function(w){ st.selWeek = w; render(); };
+
+  window.toggleDay = function(gi){
+    var w = Math.floor(gi / 7), d = gi % 7;
+    var c = CAL[w].days[d];
+    var on = !st.done[gi];
+    if(on) st.done[gi] = true; else delete st.done[gi];
+    if(!c.rest && c.km > 0){
+      var mi = mainShoeIdx();
+      if(mi >= 0){
+        st.shoes[mi].km = Math.max(0, Math.round((st.shoes[mi].km + (on ? c.km : -c.km)) * 10) / 10);
+      }
+    }
+    st.selWeek = w;
+    render();
+    if(on) toast("✓ 打卡成功" + (c.rest ? "" : "：" + c.km + " km 已计入主跑鞋里程"));
+  };
+
+  window.doNext = function(){
+    var stt = stats();
+    if(!stt.next) return;
+    toggleDay(stt.nextIdx);
+  };
+
+  window.pickGoal = function(k){
+    st.goal = k;
+    buildGoalSeg();
+    render();
+  };
+
+  window.setMainShoe = function(i){
+    for(var j=0;j<st.shoes.length;j++) st.shoes[j].main = (j === i);
+    render();
+    toast("已设为主跑鞋：" + st.shoes[i].name);
+  };
+
+  window.addShoe = function(){
+    var nm = $("shoeName").value.trim();
+    if(!nm){ toast("先给跑鞋起个名字吧"); return; }
+    var km = Math.max(0, Math.round(num($("shoeKm").value, 0)));
+    var isFirst = st.shoes.length === 0;
+    st.shoes.push({name:nm, km:km, main:isFirst});
+    $("shoeName").value = ""; $("shoeKm").value = 0;
+    render();
+    toast("已添加跑鞋：" + nm + (isFirst ? "（自动设为主跑鞋）" : ""));
+  };
+
+  window.delShoe = function(i){
+    var wasMain = st.shoes[i].main;
+    var nm = st.shoes[i].name;
+    st.shoes.splice(i, 1);
+    if(wasMain && st.shoes.length) st.shoes[0].main = true;
+    render();
+    toast("已删除跑鞋：" + nm);
+  };
+
+  window.copyWeek = function(){
+    var w = st.selWeek;
+    var lines = ["【晨跑 5 公里计划 · 第 " + (w + 1) + " 周：" + CAL[w].theme + "】"];
+    for(var d=0; d<7; d++){
+      var c = CAL[w].days[d];
+      var mark = st.done[idx(w,d)] ? "✓ " : "□ ";
+      lines.push(mark + c.dow + "：" + c.title + (c.rest ? "" : "（" + c.km + "km · 约" + c.min + "分钟）") + (st.done[idx(w,d)] ? "" : ""));
+    }
+    lines.push("—— 由豆包工作·晨跑 5 公里计划台生成");
+    copyText(lines.join("\n"), "第 " + (w + 1) + " 周计划已复制");
+  };
+
+  window.fillDemo = function(){
+    $("inAge").value = DEMO.age;
+    st.goal = DEMO.goal;
+    st.shoes = [{name:DEMO.shoes[0].name, km:DEMO.shoes[0].km, main:true}];
+    st.done = {};
+    DEMO.done.forEach(function(i){ st.done[i] = true; });
+    // 示例数据把已完成的 5 节跑步课加进跑鞋里程：W1 三节 + W2 周一、周三
+    var addKm = 0, demoKm = [1.9, 1.9, 2.1, 2.0, 2.0];
+    demoKm.forEach(function(k){ addKm += k; });
+    st.shoes[0].km = Math.round((DEMO.shoes[0].km + addKm) * 10) / 10;
+    st.selWeek = 1;
+    buildGoalSeg();
+    render();
+    toast("已填充示例数据：30 岁 · 第 2 周进行中 · 连续打卡 10 天");
+  };
+
+  window.resetAll = function(){
+    $("inAge").value = DEFAULTS.age;
+    st.goal = DEFAULTS.goal;
+    st.shoes = [{name:DEFAULTS.shoes[0].name, km:DEFAULTS.shoes[0].km, main:true}];
+    st.done = {};
+    st.selWeek = 0;
+    buildGoalSeg();
+    render();
+    toast("已清空打卡记录，回到第 1 周");
+  };
+
+  function copyText(text, msg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); }catch(e){}
+      document.body.removeChild(ta);
+      toast(msg || "已复制");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(msg || "已复制"); }, fallback);
+    }else{ fallback(); }
+  }
+
+  function buildGoalSeg(){
+    $("goalSeg").innerHTML = GOALS.map(function(g){
+      return '<button class="' + (st.goal === g.key ? 'on' : '') + '" onclick="pickGoal(\'' + g.key + '\')">' + g.label + '</button>';
+    }).join("");
+  }
+
+  /* ── 存储 ── */
+  function saveState(){
+    try{
+      var arr = [];
+      for(var i=0;i<56;i++) if(st.done[i]) arr.push(i);
+      localStorage.setItem(LS_KEY, JSON.stringify({age:st.age, goal:st.goal, shoes:st.shoes, done:arr, selWeek:st.selWeek}));
+    }catch(e){}
+  }
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(!raw) return null;
+      var o = JSON.parse(raw);
+      if(!o || typeof o !== "object") return null;
+      return o;
+    }catch(e){ return null; }
+  }
+
+  function init(){
+    var saved = loadState();
+    if(saved){
+      $("inAge").value = clamp(Math.round(num(saved.age, 30)), 14, 75);
+      st.goal = saved.goal || DEFAULTS.goal;
+      st.shoes = (saved.shoes && saved.shoes.length) ? saved.shoes.map(function(s){ return {name:String(s.name || "跑鞋"), km:Math.max(0, num(s.km, 0)), main:!!s.main}; }) : [{name:DEFAULTS.shoes[0].name, km:DEFAULTS.shoes[0].km, main:true}];
+      if(st.shoes.length && !st.shoes.some(function(s){ return s.main; })) st.shoes[0].main = true;
+      st.done = {};
+      (saved.done || []).forEach(function(i){ if(i >= 0 && i < 56) st.done[i] = true; });
+      st.selWeek = (typeof saved.selWeek === "number" && saved.selWeek >= 0 && saved.selWeek < 8) ? saved.selWeek : 0;
+    }else{
+      $("inAge").value = DEFAULTS.age;
+      st.goal = DEFAULTS.goal;
+      st.shoes = [{name:DEFAULTS.shoes[0].name, km:DEFAULTS.shoes[0].km, main:true}];
+      st.selWeek = 0;
+    }
+    buildGoalSeg();
+    var ageEl = $("inAge");
+    ageEl.addEventListener("input", render);
+    ageEl.addEventListener("blur", function(){
+      ageEl.value = clamp(Math.round(num(ageEl.value, 30)), 14, 75);
+      render();
+    });
+    render();
+  }
+
+  if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", init); }
+  else{ init(); }
+})();
+</script>
+</body>
+</html>
