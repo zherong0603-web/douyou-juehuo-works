@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>面包配方百分比与模具换算计算器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:#3B2412;background:#FFFBEB;line-height:1.6;min-height:100vh;background-image:radial-gradient(circle at 8% -4%,#FEF3C7 0,rgba(254,243,199,0) 44%),radial-gradient(circle at 96% 2%,#FDE68A 0,rgba(253,230,138,0) 30%);background-repeat:no-repeat}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit;font-size:14px;color:#3B2412}
+.num{font-variant-numeric:tabular-nums}
+.page{max-width:1360px;margin:0 auto;padding:20px 22px 56px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;letter-spacing:.5px}
+.brand .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#B45309,#92400E);color:#FFF7E6;display:inline-flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 6px 14px rgba(146,64,14,.28)}
+.brand small{display:block;font-weight:500;font-size:12px;color:#7C5A3A;letter-spacing:0;line-height:1.3}
+.top-note{font-size:12px;color:#7C5A3A;background:#fff;border:1px solid #F1DFB8;border-radius:999px;padding:5px 12px}
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-bottom:16px}
+.hero-main{background:linear-gradient(135deg,#FEF3C7 0%,#FFF9E8 55%,#FFFFFF 100%);border:1px solid #F1DFB8;border-radius:22px;padding:26px 28px 24px;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(146,64,14,.1)}
+.hero-main::before{content:"";position:absolute;right:-60px;top:-70px;width:230px;height:230px;border-radius:50%;background:rgba(253,230,138,.45)}
+.hero-main>*{position:relative}
+.htab{position:absolute;right:24px;top:0;background:#92400E;color:#FFF7E6;font-size:12px;font-weight:800;padding:5px 16px 6px;border-radius:0 0 11px 11px;letter-spacing:3px;box-shadow:0 4px 10px rgba(146,64,14,.25)}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#92400E;background:#FDE68A;border-radius:999px;padding:3px 12px;margin-bottom:10px}
+.hero-main h1{font-size:27px;line-height:1.3;letter-spacing:.3px;margin-bottom:8px;color:#3B2412}
+.hero-lead{font-size:14px;color:#6B4A2C;max-width:640px;margin-bottom:16px}
+.hero-big{font-size:48px;font-weight:900;color:#92400E;letter-spacing:-1px;line-height:1.1;font-variant-numeric:tabular-nums}
+.hero-sub{font-size:13.5px;color:#6B4A2C;margin:4px 0 10px;font-weight:600}
+.bar{position:relative;height:14px;border-radius:999px;background:#F5E6C4;overflow:hidden;max-width:560px;margin-bottom:18px;border:1px solid #EBD3A2}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FDE68A,#F59E0B,#B45309);border-radius:999px}
+.hero-btns{display:flex;flex-wrap:wrap;gap:10px}
+.hero-btns button{font-size:13px;font-weight:700;border-radius:10px;padding:9px 16px;background:#92400E;color:#FFF7E6;box-shadow:0 4px 12px rgba(146,64,14,.24)}
+.hero-btns button.ghost{background:#fff;color:#92400E;border:1.5px solid #E4C58A;box-shadow:none}
+.hero-btns button.ghost:hover{background:#FFF7E0}
+.hero-btns #btnDemo{background:#D97706;box-shadow:0 4px 12px rgba(217,119,6,.28)}
+.side{background:linear-gradient(160deg,#A24D0F 0%,#92400E 50%,#78350F 100%);color:#FFF7E6;border-radius:22px;padding:24px 24px 20px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;box-shadow:0 14px 30px rgba(120,53,15,.26)}
+.side::before{content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.09)}
+.side::after{content:"";position:absolute;left:-30px;bottom:-60px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.06)}
+.side>*{position:relative}
+.side-title{font-size:12px;letter-spacing:2px;opacity:.92;font-weight:800;margin-bottom:8px}
+.side-big{font-size:42px;font-weight:900;line-height:1.15;letter-spacing:-.5px}
+.side-sub{font-size:13px;opacity:.95;margin-top:6px}
+.side-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.side-tags .tag{font-size:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 10px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid #F1DFB8;border-radius:16px;padding:13px 16px;box-shadow:0 6px 16px rgba(146,64,14,.06);border-top:4px solid #F59E0B;min-width:0}
+.kpi:nth-child(2){border-top-color:#B45309}
+.kpi:nth-child(3){border-top-color:#92400E}
+.kpi:nth-child(4){border-top-color:#D97706}
+.kpi-l{font-size:12px;color:#7C5A3A;font-weight:700}
+.kpi-v{font-size:28px;font-weight:900;color:#92400E;line-height:1.3;font-variant-numeric:tabular-nums}
+.kpi-s{font-size:12px;color:#7C5A3A;margin-top:2px;overflow-wrap:anywhere}
+.main{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:#fff;border:1px solid #F1DFB8;border-radius:18px;padding:18px 20px 20px 24px;box-shadow:0 8px 22px rgba(146,64,14,.07);position:relative;min-width:0}
+.card::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;border-radius:0 4px 4px 0;background:#F5D48A}
+.card.cocoa::before{background:#B45309}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.tab{font-size:13px;font-weight:800;color:#FFF7E6;background:#92400E;border-radius:8px 8px 8px 2px;padding:4px 12px;letter-spacing:.5px}
+.tab.amber{background:#D97706}
+.sec-note{font-size:12px;color:#7C5A3A}
+.flour-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#FFFBEB;border:1.5px solid #F1DFB8;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.flour-bar label{font-size:13px;font-weight:800;color:#3B2412}
+.flour-bar .unit-wrap{position:relative;display:inline-flex;align-items:center}
+.flour-bar input{width:120px;border:1.5px solid #DDB878;background:#fff;border-radius:10px;padding:8px 40px 8px 12px;font-size:17px;font-weight:800;color:#92400E;font-variant-numeric:tabular-nums}
+.flour-bar input:focus{outline:2px solid #F5C26B;border-color:#D97706}
+.flour-bar .unit-wrap em{position:absolute;right:12px;font-style:normal;font-size:13px;font-weight:700;color:#7C5A3A;pointer-events:none}
+.flour-bar .flour-hint{font-size:12px;color:#7C5A3A;flex:1;min-width:200px}
+.tbl{border:1px solid #F1DFB8;border-radius:14px;overflow:hidden}
+.trow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,150px) minmax(0,110px);align-items:center;gap:8px;padding:7px 14px;border-top:1px dashed #F1E4C6;font-size:14px}
+.trow:first-child{border-top:none}
+.trow.thead{background:#FEF3C7;border-top:none;font-size:12px;font-weight:800;color:#92400E;padding:8px 14px;letter-spacing:.5px}
+.trow.thead span:nth-child(2),.trow.thead span:nth-child(3){text-align:right}
+.trow.zero .ing-name,.trow.zero .ing-g{color:#B9A488}
+.trow.tfoot{background:#FFF7E0;border-top:1.5px solid #EBD3A2;font-weight:900;color:#92400E}
+.ing-name{font-weight:700;overflow-wrap:anywhere}
+.ing-name small{font-size:11px;font-weight:600;color:#A08258;margin-left:4px}
+.ing-pct{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.ing-pct input{width:78px;border:1px solid #E2C48E;background:#FFFDF5;border-radius:8px;padding:5px 8px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.ing-pct input:focus{outline:2px solid #F5C26B;border-color:#D97706;background:#fff}
+.ing-pct em{font-style:normal;font-size:12px;color:#7C5A3A;width:14px;text-align:left}
+.ing-pct.locked{font-weight:900;color:#92400E;font-size:14px}
+.ing-g{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:#3B2412}
+.formula-line{font-size:12.5px;color:#6B4A2C;background:#FFFBEB;border:1px dashed #E4C58A;border-radius:10px;padding:8px 12px;margin-top:12px;line-height:1.6}
+/* 模具 */
+.f-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.f-grid + .f-grid{margin-top:10px}
+.f-item{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f-item>span{font-size:12px;font-weight:700;color:#7C5A3A}
+.f-item input,.f-item select{border:1px solid #E2C48E;background:#FFFDF5;border-radius:10px;padding:9px 11px;width:100%;min-width:0;font-weight:700}
+.f-item input:focus,.f-item select:focus{outline:2px solid #F5C26B;border-color:#D97706;background:#fff}
+.unit-wrap{position:relative;display:block}
+.unit-wrap input{padding-right:42px}
+.unit-wrap em{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:#7C5A3A;pointer-events:none}
+.mold-out{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.mbox{background:#FFFBEB;border:1px solid #F1DFB8;border-radius:12px;padding:10px 12px;min-width:0}
+.mbox b{display:block;font-size:11.5px;font-weight:700;color:#7C5A3A}
+.mbox span{display:block;font-size:20px;font-weight:900;color:#92400E;font-variant-numeric:tabular-nums;line-height:1.35;overflow-wrap:anywhere}
+.mold-need{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#FEF3C7;border:1.5px solid #F5D48A;border-radius:12px;padding:10px 14px;margin-top:10px}
+.mold-need .mn-txt{font-size:13px;font-weight:700;color:#3B2412}
+.mold-need .mn-txt b{font-size:20px;font-weight:900;color:#92400E;font-variant-numeric:tabular-nums;margin:0 3px}
+.btn-use{background:#92400E;color:#FFF7E6;font-weight:800;font-size:13px;border-radius:10px;padding:9px 14px;box-shadow:0 4px 10px rgba(146,64,14,.22);white-space:nowrap}
+.btn-use:hover{background:#78350F}
+.mold-hint{font-size:12.5px;color:#6B4A2C;margin-top:10px;line-height:1.65;overflow-wrap:anywhere}
+/* 含水量卡 */
+.hy-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.hy-name{font-size:26px;font-weight:900;color:#92400E;line-height:1.25}
+.hy-sub{font-size:13px;color:#6B4A2C;font-weight:600}
+.hy-gauge{position:relative;height:22px;border-radius:999px;margin:12px 0 4px;display:flex;overflow:visible}
+.hy-seg{height:100%;border-right:2px solid #fff}
+.hy-seg:first-child{border-radius:999px 0 0 999px}
+.hy-seg:last-child{border-radius:0 999px 999px 0;border-right:none}
+.hy-pin{position:absolute;top:-7px;width:4px;height:36px;background:#3B2412;border-radius:3px;margin-left:-2px;box-shadow:0 0 0 2px #fff}
+.hy-pin::after{content:"";position:absolute;left:-4px;top:-7px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #3B2412}
+.hy-scale{display:flex;justify-content:space-between;font-size:11px;color:#8A6A48;font-variant-numeric:tabular-nums;margin-bottom:10px}
+.hy-tip{font-size:13px;color:#3B2412;background:#FFFBEB;border:1px dashed #E4C58A;border-radius:10px;padding:10px 12px;line-height:1.65}
+.flavor-line{font-size:12.5px;color:#6B4A2C;margin-top:10px}
+.flavor-line b{color:#92400E;font-size:13px}
+.range-list{margin-top:14px;border-top:1px dashed #F1E4C6;padding-top:12px}
+.range-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;font-size:13px;border:1px solid transparent}
+.range-row + .range-row{margin-top:4px}
+.range-row .rdot{flex:0 0 10px;width:10px;height:10px;border-radius:50%}
+.range-row .rname{font-weight:800;width:86px;flex:0 0 auto}
+.range-row .rsub{color:#7C5A3A;font-size:12.5px;flex:1;min-width:0}
+.range-row .rpct{font-size:12px;font-weight:800;color:#6B4A2C;font-variant-numeric:tabular-nums;white-space:nowrap}
+.range-row.on{background:#FEF3C7;border-color:#F5D48A}
+.range-row.on .rname{color:#92400E}
+.tips-list{list-style:none}
+.tips-list li{font-size:13px;color:#3B2412;padding:7px 0 7px 18px;position:relative;border-top:1px dashed #F1E4C6;line-height:1.6}
+.tips-list li:first-child{border-top:none;padding-top:0}
+.tips-list li::before{content:"●";position:absolute;left:2px;top:7px;font-size:8px;color:#D97706}
+.tips-list li:first-child::before{top:0}
+.foot{text-align:center;font-size:12px;color:#7C5A3A;margin-top:26px;line-height:1.9;border-top:1px dashed #EBD3A2;padding-top:16px}
+.foot b{color:#92400E}
+#toastBox{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#3B2412;color:#FFF7E6;font-size:13.5px;font-weight:600;padding:11px 20px;border-radius:12px;box-shadow:0 12px 30px rgba(59,36,18,.35);max-width:min(760px,92vw);opacity:0;pointer-events:none;z-index:99;text-align:center}
+#toastBox.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1080px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .main{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .page{padding:14px 12px 44px}
+  .hero-main{padding:20px 16px}
+  .hero-main h1{font-size:22px}
+  .hero-big{font-size:38px}
+  .mold-out{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .f-grid.three{grid-template-columns:minmax(0,1fr)}
+  .htab{display:none}
+  .trow{grid-template-columns:minmax(0,1fr) 104px 76px;padding:7px 10px}
+  .ing-pct input{width:62px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <div class="brand">
+      <span class="logo">🍞</span>
+      <span>烘焙配方卡 · 面包计算器<small>烘焙百分比 × 面粉总量 × 模具换算，一页算清</small></span>
+    </div>
+    <div class="top-note">💾 数据只保存在本机浏览器 · 不上传服务器</div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-main">
+      <span class="htab">配 方</span>
+      <div class="hero-tag">🥖 豆包工作 · 面包配方百分比与模具换算计算器</div>
+      <h1>配方写着 500 克面粉，模具却只有一半大？</h1>
+      <p class="hero-lead">按烘焙百分比录入配方，输入想用的面粉总量，每种原料的克数自动换算；再填一下模具尺寸，就能算出每个模具该放多少面团、反推需要多少面粉，含水量和口感区间也一起标出来。</p>
+      <div class="hero-big" id="heroBig">68%</div>
+      <div class="hero-sub" id="heroSub">含水量 · 位于「软欧包」区间（62%–70%）：软欧 / 餐包 / 小圆包</div>
+      <div class="bar"><i id="heroFill"></i></div>
+      <div class="hero-btns">
+        <button type="button" id="btnDemo" onclick="fillDemo()">✨ 填充示例</button>
+        <button type="button" class="ghost" onclick="resetAll()">恢复默认配方</button>
+        <button type="button" class="ghost" onclick="copyReport()">复制配方卡</button>
+        <button type="button" class="ghost" onclick="downloadReport()">导出配方卡 txt</button>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="side-title">这 一 炉 面 团</div>
+      <div class="side-big" id="sideBig">894 g</div>
+      <div class="side-sub" id="sideSub">面团总重 · 面粉 500 g + 其他 394 g</div>
+      <div class="side-tags" id="sideTags"></div>
+    </aside>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kpi-l">含水量</div><div class="kpi-v" id="kHydra">68%</div><div class="kpi-s" id="kHydraS">含水量 · 软欧包区间</div></div>
+    <div class="kpi"><div class="kpi-l">面团总重</div><div class="kpi-v" id="kDough">894 g</div><div class="kpi-s" id="kDoughS">面粉 500 g + 其他 394 g</div></div>
+    <div class="kpi"><div class="kpi-l">每个模具建议面团</div><div class="kpi-v" id="kMold">574 g</div><div class="kpi-s" id="kMoldS">方形 19.7 × 10.6 × 11 cm × 1 个</div></div>
+    <div class="kpi"><div class="kpi-l">当前面团可做</div><div class="kpi-v" id="kFit">1.56 个</div><div class="kpi-s" id="kFitS">当前面团 894 g ÷ 每个 574 g</div></div>
+  </section>
+
+  <section class="main">
+    <div class="col">
+
+      <div class="card">
+        <div class="sec-head"><span class="tab">01 配方百分比与克数</span><span class="sec-note">烘焙百分比：面粉固定 100%，其余原料按占面粉的比例填写</span></div>
+        <div class="flour-bar">
+          <label for="fFlourTotal">想做多少面粉？</label>
+          <span class="unit-wrap"><input id="fFlourTotal" type="number" min="50" max="5000" step="10" value="500" onchange="onFlourTotal(this)"><em>克</em></span>
+          <span class="flour-hint">改面粉总量，下面每种原料的克数立刻跟着换算（可用范围 50–5000 克）</span>
+        </div>
+        <div class="tbl">
+          <div class="trow thead"><span>原料</span><span>烘焙百分比</span><span>换算克数</span></div>
+          <div class="trow" id="row_flour"><span class="ing-name">🌾 高筋面粉 <small>基准 100%</small></span><span class="ing-pct locked" id="pct_flour">100%</span><span class="ing-g" id="gram_flour">500 g</span></div>
+          <div class="trow" id="row_water"><span class="ing-name">💧 水</span><span class="ing-pct"><input id="pct_water" type="number" min="0" max="150" step="0.1" inputmode="decimal" onchange="onPct('water',this)"><em>%</em></span><span class="ing-g" id="gram_water">340 g</span></div>
+          <div class="trow" id="row_salt"><span class="ing-name">🧂 盐</span><span class="ing-pct"><input id="pct_salt" type="number" min="0" max="10" step="0.1" inputmode="decimal" onchange="onPct('salt',this)"><em>%</em></span><span class="ing-g" id="gram_salt">9 g</span></div>
+          <div class="trow" id="row_yeast"><span class="ing-name">🫧 干酵母</span><span class="ing-pct"><input id="pct_yeast" type="number" min="0" max="10" step="0.1" inputmode="decimal" onchange="onPct('yeast',this)"><em>%</em></span><span class="ing-g" id="gram_yeast">5 g</span></div>
+          <div class="trow" id="row_sugar"><span class="ing-name">🍬 细砂糖</span><span class="ing-pct"><input id="pct_sugar" type="number" min="0" max="40" step="0.1" inputmode="decimal" onchange="onPct('sugar',this)"><em>%</em></span><span class="ing-g" id="gram_sugar">20 g</span></div>
+          <div class="trow" id="row_butter"><span class="ing-name">🧈 黄油</span><span class="ing-pct"><input id="pct_butter" type="number" min="0" max="60" step="0.1" inputmode="decimal" onchange="onPct('butter',this)"><em>%</em></span><span class="ing-g" id="gram_butter">20 g</span></div>
+          <div class="trow" id="row_milk"><span class="ing-name">🥛 奶粉</span><span class="ing-pct"><input id="pct_milk" type="number" min="0" max="30" step="0.1" inputmode="decimal" onchange="onPct('milk',this)"><em>%</em></span><span class="ing-g" id="gram_milk">0 g</span></div>
+          <div class="trow" id="row_egg"><span class="ing-name">🥚 全蛋液</span><span class="ing-pct"><input id="pct_egg" type="number" min="0" max="50" step="0.1" inputmode="decimal" onchange="onPct('egg',this)"><em>%</em></span><span class="ing-g" id="gram_egg">0 g</span></div>
+          <div class="trow" id="row_honey"><span class="ing-name">🍯 蜂蜜</span><span class="ing-pct"><input id="pct_honey" type="number" min="0" max="30" step="0.1" inputmode="decimal" onchange="onPct('honey',this)"><em>%</em></span><span class="ing-g" id="gram_honey">0 g</span></div>
+          <div class="trow tfoot"><span>合计</span><span class="num" id="sumPct" style="text-align:right">178.8%</span><span class="ing-g num" id="sumGram">894 g</span></div>
+        </div>
+        <div class="formula-line" id="formulaLine">烘焙百分比以面粉为 100%：水 68% × 面粉 500 g = 水 340 g。改面粉总量或任一百分比，全表自动重算。</div>
+      </div>
+
+      <div class="card cocoa">
+        <div class="sec-head"><span class="tab">02 模具换算</span><span class="sec-note" id="mShapeLine">方形 19.7 × 10.6 × 11 cm × 1 个</span></div>
+        <div class="f-grid">
+          <label class="f-item"><span>模具形状</span>
+            <select id="mShape" onchange="onShape(this)">
+              <option value="方形">方形（吐司盒 / 长方模）</option>
+              <option value="圆形">圆形（圆模 / 铸铁锅）</option>
+            </select>
+          </label>
+          <label class="f-item"><span>模具数量</span><span class="unit-wrap"><input id="mQty" type="number" min="1" max="12" step="1" onchange="onMoldNum('qty',this,1,12,'模具数量','个',true)"><em>个</em></span></label>
+        </div>
+        <div class="f-grid three" id="rowSquare">
+          <label class="f-item"><span>长</span><span class="unit-wrap"><input id="mLen" type="number" min="5" max="60" step="0.1" onchange="onMoldNum('len',this,5,60,'模具长','cm')"><em>cm</em></span></label>
+          <label class="f-item"><span>宽</span><span class="unit-wrap"><input id="mWid" type="number" min="5" max="60" step="0.1" onchange="onMoldNum('wid',this,5,60,'模具宽','cm')"><em>cm</em></span></label>
+          <label class="f-item"><span>高</span><span class="unit-wrap"><input id="mHei" type="number" min="3" max="30" step="0.1" onchange="onMoldNum('hei',this,3,30,'模具高','cm')"><em>cm</em></span></label>
+        </div>
+        <div class="f-grid" id="rowRound" style="display:none">
+          <label class="f-item"><span>直径</span><span class="unit-wrap"><input id="mDia" type="number" min="5" max="50" step="0.1" onchange="onMoldNum('dia',this,5,50,'模具直径','cm')"><em>cm</em></span></label>
+          <label class="f-item"><span>高</span><span class="unit-wrap"><input id="mHeight" type="number" min="3" max="30" step="0.1" onchange="onMoldNum('height',this,3,30,'模具高','cm')"><em>cm</em></span></label>
+        </div>
+        <div class="mold-out">
+          <div class="mbox"><b>单个模具容积</b><span id="rVol">2,297 mL</span></div>
+          <div class="mbox"><b>每个模具建议面团</b><span id="rDough1">574 g</span></div>
+          <div class="mbox"><b>全部模具共需面团</b><span id="rDoughAll">574 g</span></div>
+          <div class="mbox"><b>当前面团可做</b><span id="rFit">1.56 个</span></div>
+        </div>
+        <div class="mold-need">
+          <div class="mn-txt">按当前配方反推，这批模具需要面粉约<b id="rFlour">321 g</b></div>
+          <button type="button" class="btn-use" id="btnUseMold" onclick="useMold()">用模具反推面粉量（321 g）</button>
+        </div>
+        <div class="mold-hint" id="moldHint"></div>
+      </div>
+
+    </div>
+    <div class="col">
+
+      <div class="card">
+        <div class="sec-head"><span class="tab amber">03 含水量与口感区间</span><span class="sec-note">含水量 = 水量 ÷ 面粉量 × 100%</span></div>
+        <div class="hy-top">
+          <div><div class="hy-name" id="hyName">软欧包区间</div><div class="hy-sub" id="hySub">62%–70% · 软欧 / 餐包 / 小圆包</div></div>
+        </div>
+        <div class="hy-gauge" id="hyGauge">
+          <div class="hy-seg" style="width:14.29%;background:#D6B48A"></div>
+          <div class="hy-seg" style="width:20%;background:#E8C27A"></div>
+          <div class="hy-seg" style="width:22.86%;background:#F3B562"></div>
+          <div class="hy-seg" style="width:28.57%;background:#E08E45"></div>
+          <div class="hy-seg" style="width:14.28%;background:#B45309"></div>
+          <div class="hy-pin" id="hyPin" style="left:51%"></div>
+        </div>
+        <div class="hy-scale"><span>50%</span><span>55%</span><span>62%</span><span>70%</span><span>80%</span><span>85%</span></div>
+        <div class="hy-tip" id="hyTip">62%–70% 柔软又好整形，是新手最稳的区间。</div>
+        <div class="flavor-line" id="flavorLine">糖 4% · 黄油 4% · 全蛋液 0% · 奶粉 0% · 蜂蜜 0% → <b>清淡主食向</b></div>
+        <div class="range-list" id="rangeList">
+          <div class="range-row" id="range_dry" data-on="0"><span class="rdot" style="background:#D6B48A"></span><span class="rname">偏干硬面团</span><span class="rsub">贝果 / 碱水 / 意式硬面包</span><span class="rpct">&lt;55%</span></div>
+          <div class="range-row" id="range_hard" data-on="0"><span class="rdot" style="background:#E8C27A"></span><span class="rname">硬欧包</span><span class="rsub">法棍 / 乡村欧包</span><span class="rpct">55%–62%</span></div>
+          <div class="range-row on" id="range_soft" data-on="1"><span class="rdot" style="background:#F3B562"></span><span class="rname">软欧包</span><span class="rsub">软欧 / 餐包 / 小圆包</span><span class="rpct">62%–70%</span></div>
+          <div class="range-row" id="range_toast" data-on="0"><span class="rdot" style="background:#E08E45"></span><span class="rname">吐司</span><span class="rsub">高水量吐司 / 生吐司</span><span class="rpct">70%–80%</span></div>
+          <div class="range-row" id="range_ciabatta" data-on="0"><span class="rdot" style="background:#B45309"></span><span class="rname">超高水量</span><span class="rsub">恰巴塔 / 佛卡夏</span><span class="rpct">≥80%</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><span class="tab amber">04 烘焙小贴士</span><span class="sec-note">按当前配方自动提醒</span></div>
+        <ul class="tips-list" id="tipsList"></ul>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="foot">
+    本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+    配方与模具尺寸只保存在当前浏览器（localStorage），不同面粉吸水率不同，请以面团实际状态为准
+  </footer>
+</div>
+
+<div id="toastBox" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+var LS_KEY = 'w162_mianbao_peifang_moju_huansuan_jisuanqi_v1';
+var DOUGH_RATE = 0.25; // g/mL，约七八分满
+
+var INGS = [
+  { key: 'flour', name: '高筋面粉', icon: '🌾', max: 100, fixed: true },
+  { key: 'water', name: '水', icon: '💧', max: 150, def: 68 },
+  { key: 'salt', name: '盐', icon: '🧂', max: 10, def: 1.8 },
+  { key: 'yeast', name: '干酵母', icon: '🫧', max: 10, def: 1 },
+  { key: 'sugar', name: '细砂糖', icon: '🍬', max: 40, def: 4 },
+  { key: 'butter', name: '黄油', icon: '🧈', max: 60, def: 4 },
+  { key: 'milk', name: '奶粉', icon: '🥛', max: 30, def: 0 },
+  { key: 'egg', name: '全蛋液', icon: '🥚', max: 50, def: 0 },
+  { key: 'honey', name: '蜂蜜', icon: '🍯', max: 30, def: 0 }
+];
+var EDIT_KEYS = ['water', 'salt', 'yeast', 'sugar', 'butter', 'milk', 'egg', 'honey'];
+var MOLD_LIM = { dia: [5, 50, '模具直径', 'cm'], height: [3, 30, '模具高', 'cm'], len: [5, 60, '模具长', 'cm'], wid: [5, 60, '模具宽', 'cm'], hei: [3, 30, '模具高', 'cm'], qty: [1, 12, '模具数量', '个'] };
+var MOLD_DEF = { shape: '方形', dia: '20', height: '8', len: '19.7', wid: '10.6', hei: '11', qty: '1' };
+var SHAPES = ['方形', '圆形'];
+
+var RANGES = [
+  { key: 'dry', name: '偏干硬面团', sub: '贝果 / 碱水 / 意式硬面包', range: '低于 55%', color: '#D6B48A', tip: '水量低于 55%，面团紧实有嚼劲，整形时偏硬，新手注意充分揉面、别烤太干。' },
+  { key: 'hard', name: '硬欧包', sub: '法棍 / 乡村欧包', range: '55%–62%', color: '#E8C27A', tip: '55%–62% 是经典硬欧区间，麦香足、外壳脆，割包要利落，蒸汽要足。' },
+  { key: 'soft', name: '软欧包', sub: '软欧 / 餐包 / 小圆包', range: '62%–70%', color: '#F3B562', tip: '62%–70% 柔软又好整形，是新手最稳的区间。' },
+  { key: 'toast', name: '吐司', sub: '高水量吐司 / 生吐司', range: '70%–80%', color: '#E08E45', tip: '70%–80% 面团偏软黏，建议厨师机揉面或多次折叠，成品绵软拉丝。' },
+  { key: 'ciabatta', name: '超高水量', sub: '恰巴塔 / 佛卡夏', range: '80% 及以上', color: '#B45309', tip: '80% 以上很黏手，用刮刀折叠代替揉面，靠时间建立面筋，别硬加干粉。' }
+];
+var WEEK_CN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+var ST = null;
+var toastTimer = null;
+var copyBusy = false;
+
+/* ---------- 基础工具 ---------- */
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function dateISO(s) {
+  var p = s.split('-');
+  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  return s + ' ' + WEEK_CN[d.getDay()];
+}
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function ingOf(key) {
+  for (var i = 0; i < INGS.length; i++) { if (INGS[i].key === key) return INGS[i]; }
+  return null;
+}
+function numStr(v, min, max) {
+  var s = String(v == null ? '' : v).trim();
+  if (s === '') return null;
+  if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+  var n = Number(s);
+  if (!isFinite(n) || n < min || n > max) return null;
+  return String(n);
+}
+function fmtPct(n) { n = Math.round(Number(n) * 10) / 10; return String(n); }
+function fmtG(n) {
+  n = Math.round(Number(n) * 10) / 10;
+  if (Math.abs(n - Math.round(n)) < 0.05) return String(Math.round(n));
+  return n.toFixed(1);
+}
+function fmt2(n) { return (Math.round(Number(n) * 100) / 100).toFixed(2); }
+function fmtNum(n) {
+  var s = String(Math.round(Number(n)));
+  return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function rangeOf(h) {
+  h = Number(h);
+  if (h < 55) return RANGES[0];
+  if (h < 62) return RANGES[1];
+  if (h < 70) return RANGES[2];
+  if (h < 80) return RANGES[3];
+  return RANGES[4];
+}
+function toast(msg) {
+  var el = document.getElementById('toastBox');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    el.classList.remove('show');
+    toastTimer = null;
+  }, 2600);
+}
+
+/* ---------- 状态 ---------- */
+function defaultState() {
+  var pct = {};
+  INGS.forEach(function (g) { if (!g.fixed) pct[g.key] = g.def; });
+  return {
+    v: 1,
+    flourTotal: 500,
+    pct: pct,
+    mold: { shape: MOLD_DEF.shape, dia: MOLD_DEF.dia, height: MOLD_DEF.height, len: MOLD_DEF.len, wid: MOLD_DEF.wid, hei: MOLD_DEF.hei, qty: MOLD_DEF.qty }
+  };
+}
+function loadState() {
+  try { var raw = localStorage.getItem(LS_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+  return null;
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+
+function normalize() {
+  var s = (ST && typeof ST === 'object') ? ST : {};
+  if (s.v !== 1) s = defaultState();
+  var out = defaultState();
+  var ft = numStr(s.flourTotal, 50, 5000);
+  out.flourTotal = ft === null ? 500 : Number(ft);
+  if (s.pct && typeof s.pct === 'object') {
+    EDIT_KEYS.forEach(function (k) {
+      var g = ingOf(k);
+      if (s.pct[k] === undefined || s.pct[k] === null) return;
+      var n = numStr(s.pct[k], 0, g.max);
+      if (n !== null) out.pct[k] = Number(n);
+    });
+  }
+  if (s.mold && typeof s.mold === 'object') {
+    if (SHAPES.indexOf(s.mold.shape) >= 0) out.mold.shape = s.mold.shape;
+    Object.keys(MOLD_LIM).forEach(function (k) {
+      var lim = MOLD_LIM[k];
+      var n = numStr(s.mold[k], lim[0], lim[1]);
+      if (n === null) return;
+      var num = Number(n);
+      if (k === 'qty' && Math.abs(num - Math.round(num)) > 1e-9) return;
+      out.mold[k] = String(num);
+    });
+  }
+  ST = out;
+}
+
+/* ---------- 计算 ---------- */
+function compute() {
+  var flour = ST.flourTotal;
+  var grams = { flour: flour };
+  var others = 0, sumPct = 100;
+  EDIT_KEYS.forEach(function (k) {
+    var g = Math.round(flour * ST.pct[k] / 100 * 10) / 10;
+    grams[k] = g;
+    others += g;
+    sumPct += ST.pct[k];
+  });
+  others = Math.round(others * 10) / 10;
+  sumPct = Math.round(sumPct * 10) / 10;
+  var totalDough = Math.round((flour + others) * 10) / 10;
+  var mult = sumPct / 100;
+
+  var hydra = ST.pct.water;
+  var range = rangeOf(hydra);
+  var pinRaw = (hydra - 50) / 35 * 100;
+  var pin = Math.max(0, Math.min(100, Math.round(pinRaw)));
+
+  // 风味
+  var tags = [];
+  if (ST.pct.sugar >= 6) tags.push('偏甜');
+  if (ST.pct.butter >= 8) tags.push('重油');
+  if (ST.pct.egg >= 8) tags.push('含蛋');
+  if (ST.pct.milk >= 5) tags.push('奶香');
+  if (ST.pct.honey >= 5) tags.push('蜂蜜');
+  if (!tags.length) tags.push('清淡主食向');
+  var flavorTag = tags.join(' · ');
+  var flavorLine = '糖 ' + fmtPct(ST.pct.sugar) + '% · 黄油 ' + fmtPct(ST.pct.butter) + '% · 全蛋液 ' + fmtPct(ST.pct.egg) + '% · 奶粉 ' + fmtPct(ST.pct.milk) + '% · 蜂蜜 ' + fmtPct(ST.pct.honey) + '% → ' + flavorTag;
+
+  // 模具
+  var m = ST.mold;
+  var vol, shapeLine;
+  if (m.shape === '圆形') {
+    var dia = Number(m.dia), hh = Number(m.height);
+    vol = Math.PI * Math.pow(dia / 2, 2) * hh;
+    shapeLine = '圆形 Ø' + m.dia + ' × 高 ' + m.height + ' cm × ' + m.qty + ' 个';
+  } else {
+    vol = Number(m.len) * Number(m.wid) * Number(m.hei);
+    shapeLine = '方形 ' + m.len + ' × ' + m.wid + ' × ' + m.hei + ' cm × ' + m.qty + ' 个';
+  }
+  var qty = Math.max(1, Math.round(Number(m.qty) || 1));
+  var perDough = vol * DOUGH_RATE;
+  var allDough = perDough * qty;
+  var flourNeed = mult > 0 ? Math.round(allDough / mult) : 0;
+  var fit = perDough > 0 ? totalDough / perDough : 0;
+
+  // 贴士
+  var tips = [];
+  if (hydra >= 80) tips.push('⚠ 水量 ' + fmtPct(hydra) + '% 偏高：新手建议先从 70% 练起，高水量用刮刀折叠代替揉面。');
+  if (ST.pct.salt > 2.5) tips.push('⚠ 盐 ' + fmtPct(ST.pct.salt) + '% 偏高：超过 2.5% 会明显抑制酵母发酵，建议降到 2% 左右。');
+  if (ST.pct.yeast === 0) tips.push('⚠ 干酵母为 0%：这是不发酵的死面配方（饼干 / 意面 / 饺子皮），不会膨胀。');
+  if (ST.pct.yeast > 3) tips.push('⚠ 干酵母 ' + fmtPct(ST.pct.yeast) + '% 偏高：发酵会很快，注意观察别发过头。');
+  if (ST.pct.butter >= 10) tips.push('黄油 ' + fmtPct(ST.pct.butter) + '% 偏多：建议后油法，揉出粗膜后再加黄油，揉面时间要延长。');
+  tips.push('干酵母常规用量约 1%（冬天可加到 1.2%–1.5%；鲜酵母用量约为干酵母的 3 倍）。');
+  tips.push('盐常规 1.8%–2%，不要超过 2.5%，否则会抑制发酵、延长发酵时间。');
+  tips.push('模具按 0.25 g/mL（约七八分满）估算面团重；山形吐司可减到 0.22，平顶吐司可加到 0.27。');
+
+  return {
+    flour: flour, grams: grams, others: others, sumPct: sumPct, totalDough: totalDough, mult: mult,
+    hydra: hydra, range: range, pin: pin,
+    flavorTag: flavorTag, flavorLine: flavorLine,
+    vol: vol, shapeLine: shapeLine, qty: qty, perDough: perDough, allDough: allDough, flourNeed: flourNeed, fit: fit,
+    tips: tips
+  };
+}
+
+/* ---------- 渲染 ---------- */
+function renderHero(c) {
+  document.getElementById('heroBig').textContent = fmtPct(c.hydra) + '%';
+  document.getElementById('heroSub').textContent = '含水量 · 位于「' + c.range.name + '」区间（' + c.range.range + '）：' + c.range.sub;
+  document.getElementById('heroFill').style.width = c.pin + '%';
+
+  document.getElementById('sideBig').textContent = fmtG(c.totalDough) + ' g';
+  document.getElementById('sideSub').textContent = '面团总重 · 面粉 ' + fmtG(c.flour) + ' g + 其他 ' + fmtG(c.others) + ' g';
+  var tags = [];
+  EDIT_KEYS.forEach(function (k) {
+    if (c.grams[k] > 0) tags.push(ingOf(k).icon + ' ' + ingOf(k).name + ' ' + fmtG(c.grams[k]) + ' g');
+  });
+  tags.push('🍞 合计 ' + c.sumPct + '%');
+  document.getElementById('sideTags').innerHTML = tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
+}
+
+function renderKpis(c) {
+  document.getElementById('kHydra').textContent = fmtPct(c.hydra) + '%';
+  document.getElementById('kHydraS').textContent = '含水量 · ' + c.range.name + '区间（水 ' + fmtG(c.grams.water) + ' g）';
+  document.getElementById('kDough').textContent = fmtG(c.totalDough) + ' g';
+  document.getElementById('kDoughS').textContent = '面团总重 · 面粉 ' + fmtG(c.flour) + ' g + 其他 ' + fmtG(c.others) + ' g';
+  document.getElementById('kMold').textContent = fmtNum(Math.round(c.perDough)) + ' g';
+  document.getElementById('kMoldS').textContent = '每个模具建议面团 · ' + c.shapeLine;
+  document.getElementById('kFit').textContent = fmt2(c.fit) + ' 个';
+  document.getElementById('kFitS').textContent = '当前面团 ' + fmtG(c.totalDough) + ' g ÷ 每个 ' + fmtNum(Math.round(c.perDough)) + ' g';
+}
+
+function updateTable(c) {
+  document.getElementById('pct_flour').textContent = '100%';
+  document.getElementById('gram_flour').textContent = fmtG(c.flour) + ' g';
+  EDIT_KEYS.forEach(function (k) {
+    var inp = document.getElementById('pct_' + k);
+    if (inp && document.activeElement !== inp) inp.value = String(ST.pct[k]);
+    var gEl = document.getElementById('gram_' + k);
+    if (gEl) gEl.textContent = fmtG(c.grams[k]) + ' g';
+    var row = document.getElementById('row_' + k);
+    if (row) {
+      if (c.grams[k] <= 0) row.classList.add('zero'); else row.classList.remove('zero');
+    }
+  });
+  document.getElementById('sumPct').textContent = c.sumPct + '%';
+  document.getElementById('sumGram').textContent = fmtG(c.totalDough) + ' g';
+  document.getElementById('formulaLine').textContent = '烘焙百分比以面粉为 100%：水 ' + fmtPct(c.hydra) + '% × 面粉 ' + fmtG(c.flour) + ' g = 水 ' + fmtG(c.grams.water) + ' g。改面粉总量或任一百分比，全表自动重算。';
+}
+
+function renderMold(c) {
+  var isRound = ST.mold.shape === '圆形';
+  document.getElementById('rowRound').style.display = isRound ? 'grid' : 'none';
+  document.getElementById('rowSquare').style.display = isRound ? 'none' : 'grid';
+  document.getElementById('mShapeLine').textContent = c.shapeLine;
+  document.getElementById('rVol').textContent = fmtNum(Math.round(c.vol)) + ' mL';
+  document.getElementById('rDough1').textContent = fmtNum(Math.round(c.perDough)) + ' g';
+  document.getElementById('rDoughAll').textContent = fmtNum(Math.round(c.allDough)) + ' g';
+  document.getElementById('rFit').textContent = fmt2(c.fit) + ' 个';
+  document.getElementById('rFlour').textContent = c.flourNeed + ' g';
+  document.getElementById('btnUseMold').textContent = '用模具反推面粉量（' + c.flourNeed + ' g）';
+  document.getElementById('moldHint').textContent = '每个模具容积约 ' + fmtNum(Math.round(c.vol)) + ' mL（按 0.25 g/mL 约七八分满估算）→ 建议面团 ' + fmtNum(Math.round(c.perDough)) + ' g；' + c.qty + ' 个共需 ' + fmtNum(Math.round(c.allDough)) + ' g，当前面团可做 ' + fmt2(c.fit) + ' 个；按模具反推需要面粉约 ' + c.flourNeed + ' g。';
+}
+
+function renderRange(c) {
+  document.getElementById('hyName').textContent = c.range.name + '区间';
+  document.getElementById('hySub').textContent = c.range.range + ' · ' + c.range.sub;
+  document.getElementById('hyPin').style.left = c.pin + '%';
+  document.getElementById('hyTip').textContent = c.range.tip;
+  var fl = esc(c.flavorLine), et = esc(c.flavorTag);
+  if (fl.length > et.length && fl.slice(fl.length - et.length) === et) {
+    fl = fl.slice(0, fl.length - et.length) + '<b>' + et + '</b>';
+  }
+  document.getElementById('flavorLine').innerHTML = fl;
+  RANGES.forEach(function (r) {
+    var el = document.getElementById('range_' + r.key);
+    if (!el) return;
+    var on = r.key === c.range.key;
+    el.setAttribute('data-on', on ? '1' : '0');
+    if (on) el.classList.add('on'); else el.classList.remove('on');
+  });
+}
+
+function renderTips(c) {
+  document.getElementById('tipsList').innerHTML = c.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+}
+
+function renderAllFrom(c) {
+  renderHero(c);
+  renderKpis(c);
+  updateTable(c);
+  renderMold(c);
+  renderRange(c);
+  renderTips(c);
+}
+function renderAll() { renderAllFrom(compute()); }
+
+function setVal(id, v) { var el = document.getElementById(id); if (el) el.value = (v == null ? '' : v); }
+
+function syncForm() {
+  setVal('fFlourTotal', String(ST.flourTotal));
+  EDIT_KEYS.forEach(function (k) { setVal('pct_' + k, String(ST.pct[k])); });
+  var sh = document.getElementById('mShape');
+  if (sh) sh.value = ST.mold.shape;
+  Object.keys(MOLD_LIM).forEach(function (k) { setVal('m' + k.charAt(0).toUpperCase() + k.slice(1), ST.mold[k]); });
+}
+
+/* ---------- 交互：面粉总量 ---------- */
+function onFlourTotal(el) {
+  var raw = String(el.value == null ? '' : el.value).trim();
+  var ok = numStr(raw, 50, 5000);
+  if (ok === null) {
+    el.value = String(ST.flourTotal);
+    toast('面粉总量请填 50–5000 之间的数字（克）');
+    return;
+  }
+  ST.flourTotal = Number(ok);
+  el.value = ok;
+  save();
+  var c = compute();
+  renderAllFrom(c);
+  toast('面粉总量已设为 ' + ok + ' g，全部原料已按烘焙百分比换算（面团约 ' + fmtG(c.totalDough) + ' g）');
+}
+
+/* ---------- 交互：烘焙百分比 ---------- */
+function onPct(key, el) {
+  var g = ingOf(key);
+  if (!g || g.fixed) return;
+  var raw = String(el.value == null ? '' : el.value).trim();
+  if (raw === '') {
+    ST.pct[key] = 0;
+    el.value = '0';
+    save();
+    renderAllFrom(compute());
+    toast('「' + g.name + '」已清空，按 0% 计算');
+    return;
+  }
+  var ok = numStr(raw, 0, g.max);
+  if (ok === null) {
+    el.value = String(ST.pct[key]);
+    toast('「' + g.name + '」请填 0–' + g.max + ' 之间的数字');
+    return;
+  }
+  ST.pct[key] = Number(ok);
+  el.value = ok;
+  save();
+  var c = compute();
+  renderAllFrom(c);
+  if (key === 'water') toast('「水」已设为 ' + ok + '% · 含水量 ' + ok + '%（' + c.range.name + '区间）');
+  else toast('「' + g.name + '」已设为 ' + ok + '% · 换算 ' + fmtG(c.grams[key]) + ' g');
+}
+
+/* ---------- 交互：模具换算 ---------- */
+function onShape(el) {
+  var v = el.value;
+  if (SHAPES.indexOf(v) < 0) {
+    el.value = ST.mold.shape;
+    toast('请选择圆形或方形模具');
+    return;
+  }
+  ST.mold.shape = v;
+  save();
+  renderAllFrom(compute());
+  toast('模具形状已设为：' + v + '（两种形状的尺寸都会保留）');
+}
+
+function onMoldNum(key, el, min, max, label, unit, integer) {
+  if (!(key in ST.mold)) return;
+  var raw = String(el.value == null ? '' : el.value).trim();
+  var ok = numStr(raw, min, max);
+  if (ok !== null && integer && Math.abs(Number(ok) - Math.round(Number(ok))) > 1e-9) ok = null;
+  if (ok === null) {
+    el.value = ST.mold[key];
+    if (integer) toast(label + '请填 ' + min + '–' + max + ' 之间的整数（单位：' + unit + '）');
+    else toast(label + '请填 ' + min + '–' + max + ' 之间的数字（单位：' + unit + '）');
+    return;
+  }
+  ST.mold[key] = ok;
+  el.value = ok;
+  save();
+  var c = compute();
+  renderAllFrom(c);
+  toast(label + '已设为 ' + ok + ' ' + unit + ' · 每个模具建议面团 ' + fmtNum(Math.round(c.perDough)) + ' g');
+}
+
+function useMold() {
+  var c = compute();
+  if (c.flourNeed < 50 || c.flourNeed > 5000) {
+    toast('模具对应的面粉量约 ' + c.flourNeed + ' g，超出 50–5000 g 范围，请检查模具尺寸或数量');
+    return;
+  }
+  ST.flourTotal = c.flourNeed;
+  save();
+  setVal('fFlourTotal', String(ST.flourTotal));
+  renderAllFrom(compute());
+  toast('已把面粉总量设为 ' + c.flourNeed + ' g（对应 ' + c.shapeLine + ' · 面团约 ' + fmtNum(Math.round(c.allDough)) + ' g）');
+}
+
+/* ---------- 复制与导出 ---------- */
+function copyText(text, okMsg, failMsg) {
+  if (copyBusy) return;
+  copyBusy = true;
+  var settled = false;
+  function done(ok) {
+    if (settled) return;
+    settled = true;
+    copyBusy = false;
+    toast(ok ? okMsg : failMsg);
+  }
+  function fallback() {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    done(ok);
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      var timer = setTimeout(function () { if (!settled) fallback(); }, 600);
+      navigator.clipboard.writeText(text).then(function () {
+        clearTimeout(timer);
+        done(true);
+      }, function () {
+        clearTimeout(timer);
+        fallback();
+      });
+    } else {
+      fallback();
+    }
+  } catch (e) {
+    fallback();
+  }
+}
+
+function buildReport() {
+  var c = compute();
+  var L = [];
+  L.push('🍞 面包配方卡 · 烘焙百分比换算（豆包工作）');
+  L.push('生成日期：' + dateISO(todayStr()));
+  L.push('');
+  L.push('■ 一、配方（面粉 100% = ' + fmtG(c.flour) + ' g）');
+  INGS.forEach(function (g) {
+    if (g.fixed) {
+      L.push(g.icon + ' ' + g.name + '（100%）：' + fmtG(c.flour) + ' g');
+    } else {
+      L.push(g.icon + ' ' + g.name + '（' + fmtPct(ST.pct[g.key]) + '%）：' + fmtG(c.grams[g.key]) + ' g');
+    }
+  });
+  L.push('—— 合计：' + c.sumPct + '% · 面团总重 ' + fmtG(c.totalDough) + ' g（面粉 ' + fmtG(c.flour) + ' g + 其他 ' + fmtG(c.others) + ' g）');
+  L.push('');
+  L.push('■ 二、水量与口感区间');
+  L.push('含水量：' + fmtPct(c.hydra) + '%（水 ' + fmtG(c.grams.water) + ' g ÷ 面粉 ' + fmtG(c.flour) + ' g）');
+  L.push('口感区间：' + c.range.name + ' —— ' + c.range.sub + '（含水量 ' + c.range.range + '）');
+  L.push('区间说明：' + c.range.tip);
+  L.push('风味标签：' + c.flavorTag + '（糖 ' + fmtPct(ST.pct.sugar) + '% · 黄油 ' + fmtPct(ST.pct.butter) + '% · 全蛋液 ' + fmtPct(ST.pct.egg) + '% · 奶粉 ' + fmtPct(ST.pct.milk) + '% · 蜂蜜 ' + fmtPct(ST.pct.honey) + '%）');
+  L.push('');
+  L.push('■ 三、模具换算（' + c.shapeLine + '）');
+  L.push('单个模具容积：约 ' + fmtNum(Math.round(c.vol)) + ' mL（按 ' + DOUGH_RATE + ' g/mL 约七八分满估算）');
+  L.push('建议面团：每个 ' + fmtNum(Math.round(c.perDough)) + ' g · ' + c.qty + ' 个共 ' + fmtNum(Math.round(c.allDough)) + ' g');
+  L.push('当前面团：' + fmtG(c.totalDough) + ' g ÷ 每个 ' + fmtNum(Math.round(c.perDough)) + ' g ≈ 可做 ' + fmt2(c.fit) + ' 个');
+  L.push('反推面粉：这批模具需要面粉约 ' + c.flourNeed + ' g');
+  L.push('');
+  L.push('■ 四、烘焙小贴士');
+  c.tips.forEach(function (t) { L.push('· ' + t); });
+  L.push('');
+  L.push('———');
+  L.push('本配方卡由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function copyReport() {
+  copyText(buildReport(), '配方卡已复制，可以粘贴到备忘录或发给一起做面包的朋友', '复制失败，请改用「导出配方卡 txt」');
+}
+
+function downloadTxt(filename, text) {
+  try {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { document.body.removeChild(a); } catch (e) {}
+      try { URL.revokeObjectURL(url); } catch (e) {}
+    }, 400);
+  } catch (e) {
+    toast('导出失败，请改用「复制配方卡」再粘贴到备忘录');
+  }
+}
+
+function downloadReport() {
+  downloadTxt('面包配方卡_' + todayStr() + '.txt', buildReport());
+  toast('已导出面包配方卡 txt，可打印出来贴在厨房里照着称料');
+}
+
+/* ---------- 示例与重置 ---------- */
+function fillDemo() {
+  ST = defaultState();
+  ST.flourTotal = 500;
+  ST.pct = { water: 72, salt: 1.8, yeast: 1, sugar: 6, butter: 6, milk: 4, egg: 0, honey: 0 };
+  ST.mold = { shape: '方形', dia: '20', height: '8', len: '19.7', wid: '10.6', hei: '11', qty: '1' };
+  save();
+  syncForm();
+  renderAll();
+  toast('已填充示例配方：日式软吐司 · 面粉 500 g · 水 360 g · 含水量 72%（吐司区间）');
+}
+
+function resetAll() {
+  ST = defaultState();
+  save();
+  syncForm();
+  renderAll();
+  toast('已恢复默认配方：面粉 500 g · 含水量 68%（软欧包区间）');
+}
+
+/* ---------- 启动 ---------- */
+function init() {
+  ST = loadState();
+  normalize();
+  save();
+  syncForm();
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
