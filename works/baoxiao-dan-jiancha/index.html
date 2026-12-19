@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>报销单检查单 · 职场新人 · 豆有绝活</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6fc;color:#1b2a4a;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.wrap{max-width:1290px;margin:0 auto;padding:22px 20px 40px}
+.hero{position:relative;background:#fff;border:1px solid #dbe5f5;border-radius:20px;padding:24px 28px;box-shadow:0 10px 28px rgba(29,78,216,.08);overflow:hidden}
+.hero:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#2563eb,#60a5fa)}
+.hero:after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(37,99,235,.06)}
+.heroTop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hIcon{width:56px;height:56px;border-radius:14px;background:#e8f0ff;border:1px solid #c9dbfb;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:#e8f0ff;color:#1d4ed8;border:1px solid #c5d9fb;letter-spacing:1px;font-weight:700}
+.hero h1{margin:8px 0 4px;font-size:30px;line-height:1.25;color:#12275a;font-weight:800;letter-spacing:.5px}
+.hero p{margin:0;color:#51648a;font-size:14.5px;max-width:780px}
+.heroBtns{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:10px;padding:9px 16px}
+.btnPri{background:#2563eb;color:#fff;box-shadow:0 2px 0 #1a48b3}
+.btnPri:hover{background:#1f57d6}
+.btnGhost{background:#fff;color:#1d4ed8;border:1px solid #c5d9fb}
+.btnGhost:hover{background:#f2f6ff}
+.btnSm{padding:5px 11px;font-size:12.5px;border-radius:8px}
+.btnLight{background:#eef3fb;color:#2b4478}
+.btnLight:hover{background:#e2ebf8}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.kpi{background:#fff;border-radius:14px;padding:14px 16px 12px;border:1px solid #dde6f5;box-shadow:0 2px 8px rgba(29,78,216,.04);min-width:0}
+.kpi .kl{font-size:12.5px;color:#62769c;letter-spacing:.5px}
+.kpi .kv{font-size:29px;font-weight:800;color:#1d4ed8;line-height:1.28;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .kv small{font-size:14px;font-weight:700;color:#62769c;margin-left:3px}
+.kpi .ks{font-size:12px;color:#7283a3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:#fff;border-radius:16px;border:1px solid #dde6f5;box-shadow:0 2px 10px rgba(29,78,216,.04);padding:18px 20px;min-width:0}
+.card h2{margin:0 0 4px;font-size:17px;color:#12275a;display:flex;align-items:center;gap:8px;font-weight:800}
+.card h2 .n{width:22px;height:22px;border-radius:6px;background:#2563eb;color:#fff;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.card .desc{font-size:12.5px;color:#7283a3;margin:0 0 12px}
+.progWrap{display:flex;align-items:center;gap:12px;margin:4px 0 6px}
+.progBar{flex:1;height:10px;background:#e9eff9;border-radius:6px;overflow:hidden}
+.progFill{height:100%;background:linear-gradient(90deg,#2563eb,#60a5fa);border-radius:6px}
+.progTxt{font-size:12.5px;font-weight:700;color:#1d4ed8;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chkHint{font-size:12.5px;color:#5b6f95;margin:2px 0 10px}
+.chkHint.done{color:#0f8a5f;font-weight:700}
+.grp{margin-top:10px;border:1px solid #e3eafa;border-radius:12px;overflow:hidden}
+.grpHead{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#f4f8ff;font-size:13px;font-weight:800;color:#1d4ed8}
+.grpHead .gc{margin-left:auto;font-size:12px;font-weight:700;color:#5b78b5;font-variant-numeric:tabular-nums}
+.citem{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-top:1px dashed #e6ecf7;font-size:13.5px}
+.citem label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;flex:1;min-width:0;color:#24365c}
+.citem input[type=checkbox]{width:17px;height:17px;margin:2px 0 0;accent-color:#2563eb;flex:none;cursor:pointer}
+.citem.on span{color:#7b8cab;text-decoration:line-through}
+.citem .cnum{color:#93a4c4;font-weight:700;font-size:12px;flex:none;width:18px;margin-top:2px;font-variant-numeric:tabular-nums}
+.citem .cdel{border:0;background:transparent;color:#b6c3da;cursor:pointer;font-weight:800;font-size:14px;padding:0 2px}
+.citem .cdel:hover{color:#c0392b}
+.chkTools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.chkTools input[type=text]{border:1px solid #cfdbf0;background:#fbfcff;border-radius:9px;padding:7px 10px;font:inherit;color:#1b2a4a;outline:none;flex:1;min-width:140px}
+.chkTools input[type=text]:focus{border-color:#2563eb;background:#fff}
+.msg{font-size:12.5px;color:#1d4ed8;margin-top:8px;min-height:18px}
+.msg.err{color:#c0392b}
+.sumBox{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.sumCell{background:#f5f8ff;border:1px solid #e0e9fa;border-radius:11px;padding:8px 12px;min-width:0}
+.sumCell .sl{font-size:11.5px;color:#62769c;white-space:nowrap}
+.sumCell .sv{font-size:19px;font-weight:800;color:#12275a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sumCell .sv small{font-size:12px;color:#7283a3;font-weight:700;margin-left:3px}
+.sumCell.ok .sv{color:#0f8a5f}
+.erow{display:grid;grid-template-columns:86px minmax(0,1fr) 78px 58px 26px;gap:7px;align-items:center;padding:5px 0;border-bottom:1px dashed #e6ecf7}
+.erow select,.erow input{border:1px solid transparent;background:transparent;border-radius:7px;padding:5px 6px;font:inherit;color:#1b2a4a;outline:none;min-width:0;width:100%}
+.erow select{font-weight:700;color:#1d4ed8;cursor:pointer}
+.erow input[type=number]{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.erow input:hover,.erow select:hover{border-color:#dbe5f5;background:#fbfcff}
+.erow input:focus,.erow select:focus{border-color:#2563eb;background:#fff}
+.tkBtn{border:1px solid #bfe3d2;background:#eaf7f0;color:#0f8a5f;border-radius:999px;font-size:11.5px;font-weight:700;padding:2px 0;cursor:pointer;white-space:nowrap;width:100%}
+.tkBtn.no{border-color:#f0d9a8;background:#fdf5e3;color:#a16207}
+.delBtn{border:0;background:#f4e7e3;color:#b33b2b;border-radius:7px;width:26px;height:26px;cursor:pointer;font-weight:800;line-height:1;padding:0}
+.delBtn:hover{background:#ecd5cf}
+.addBox{border:1px dashed #c5d6f2;border-radius:12px;padding:10px 12px;margin-top:10px;background:#fafcff}
+.addExp{display:grid;grid-template-columns:86px minmax(0,1fr) 82px;gap:8px;align-items:center}
+.addExp .fld{min-width:0}
+.addBox label.lb{display:block;font-size:11.5px;color:#62769c;margin-bottom:2px}
+.addBox select,.addBox input[type=text],.addBox input[type=number],.addBox input[type=date]{width:100%;border:1px solid #cfdbf0;background:#fff;border-radius:8px;padding:6px 8px;font:inherit;color:#1b2a4a;outline:none;min-width:0}
+.addBox select:focus,.addBox input:focus{border-color:#2563eb}
+.addRow2{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.tkChk{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:#3b517c;white-space:nowrap}
+.tkChk input{width:15px;height:15px;accent-color:#2563eb}
+.catBox{margin-top:12px;padding-top:10px;border-top:1px dashed #e0e8f5}
+.catTitle{font-size:12.5px;font-weight:800;color:#3b517c;margin-bottom:6px}
+.catRow{display:grid;grid-template-columns:64px minmax(0,1fr) 92px;gap:8px;align-items:center;padding:3px 0;font-size:12.5px}
+.catName{color:#3b517c;font-weight:700;white-space:nowrap}
+.catBarWrap{height:10px;background:#eef3fb;border-radius:5px;overflow:hidden}
+.catBar{height:100%;border-radius:5px}
+.catVal{text-align:right;font-variant-numeric:tabular-nums;color:#51648a;white-space:nowrap}
+.recSum{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.recSum span{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.recList{display:flex;flex-direction:column;gap:8px}
+.rec{display:grid;grid-template-columns:26px minmax(0,1fr) auto 30px;gap:9px;align-items:center;border:1px solid #e3eafa;border-radius:12px;padding:8px 10px;background:#fbfcff}
+.recdot{width:12px;height:12px;border-radius:50%;margin:0 auto}
+.rectitle{font-weight:800;color:#16294f;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recsub{font-size:12px;color:#7283a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.recRight{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.recAmt{font-weight:800;color:#12275a;font-variant-numeric:tabular-nums;font-size:13.5px;white-space:nowrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;border:1px solid transparent;white-space:nowrap}
+.st0{background:#eef1f6;color:#51607c;border-color:#dbe1ec}
+.st1{background:#fdf3df;color:#a16207;border-color:#f1dca9}
+.st2{background:#e5efff;color:#1d4ed8;border-color:#c3d8fc}
+.st3{background:#e2f5f1;color:#0f766e;border-color:#b9e5db}
+.st4{background:#e3f6ea;color:#0f8a5f;border-color:#b9e3c8}
+.st5{background:#fde8e4;color:#b33b2b;border-color:#f2c6bd}
+.recStatusSel{border:1px solid #cfdbf0;background:#fff;border-radius:8px;padding:3px 6px;font:inherit;font-size:12px;font-weight:700;color:#1b2a4a;outline:none;cursor:pointer;min-width:76px}
+.recStatusSel:focus{border-color:#2563eb}
+.recTools{display:grid;grid-template-columns:118px minmax(0,1fr) 78px 92px;gap:7px;margin-top:10px;align-items:center}
+.reasons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.reason{border:1px solid #e3eafa;border-radius:12px;padding:10px 12px;background:#fbfcff;display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px}
+.rno{width:24px;height:24px;border-radius:7px;background:#e8f0ff;color:#1d4ed8;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;flex:none}
+.rt{font-weight:800;color:#16294f;font-size:13.5px;margin-bottom:2px}
+.rd{font-size:12.5px;color:#5b6f95;line-height:1.55}
+.rd b{color:#1d4ed8}
+.tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.tips li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;font-size:13px;color:#3b517c}
+.tips .tn{width:22px;height:22px;border-radius:50%;background:#e8f0ff;color:#1d4ed8;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.tips b{color:#12275a}
+footer{text-align:center;color:#7b8cab;font-size:12.5px;margin-top:24px;line-height:1.9}
+footer b{color:#1d4ed8}
+@media (max-width:1060px){.grid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.reasons{grid-template-columns:minmax(0,1fr)}.recTools{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="heroTop">
+      <div class="hIcon">🧾</div>
+      <div><span class="badge">豆有绝活 · 投稿作品</span></div>
+      <div class="heroBtns">
+        <button class="btn btnPri" id="btnDemo" onclick="fillDemo()">✨ 填充示例数据</button>
+        <button class="btn btnGhost" onclick="resetAll()">恢复默认</button>
+      </div>
+    </div>
+    <h1>报销单检查单</h1>
+    <p>发票、抬头、税号、行程单，提交前逐项自查不退回。豆包工作为职场新人准备的报销自查工作台：勾选清单、汇总金额、记录审批状态，数据保存在本机浏览器里。</p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kl">清单完成度</div><div class="kv" id="kChk">—</div><div class="ks" id="kChkSub">—</div></div>
+    <div class="kpi"><div class="kl">本次报销合计</div><div class="kv" id="kSum">—</div><div class="ks" id="kSumSub">—</div></div>
+    <div class="kpi"><div class="kl">票据齐全</div><div class="kv" id="kTk">—</div><div class="ks" id="kTkSub">—</div></div>
+    <div class="kpi"><div class="kl">在途报销</div><div class="kv" id="kRec">—</div><div class="ks" id="kRecSub">—</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="card">
+        <h2><span class="n">1</span>报销前检查清单</h2>
+        <p class="desc">逐项打勾确认，全部完成再点提交。也可以在最下方补充自己的检查项。</p>
+        <div class="progWrap"><div class="progBar"><div class="progFill" id="chkFill" style="width:0%"></div></div><div class="progTxt" id="chkTxt">0 / 0</div></div>
+        <div class="chkHint" id="chkHint"></div>
+        <div id="chkWrap"></div>
+        <div class="chkTools">
+          <input type="text" id="cText" placeholder="补充一条自己的检查项，如：超出标准的餐费已单独说明">
+          <button class="btn btnPri btnSm" onclick="addCheck()">＋ 添加检查项</button>
+          <button class="btn btnLight btnSm" onclick="setAllChecks(true)">全部勾选</button>
+          <button class="btn btnLight btnSm" onclick="setAllChecks(false)">清空勾选</button>
+        </div>
+        <div class="msg" id="chkMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">3</span>常见退回原因 · 提前避开</h2>
+        <p class="desc">财务最常打回的 9 种情况，提交前对照看一眼，能省掉一轮来回沟通。</p>
+        <div class="reasons">
+          <div class="reason"><div class="rno">1</div><div><div class="rt">抬头写错</div><div class="rd">写成「个人」或公司简称。开票前把<b>公司全称 + 税号</b>存成开票模板，直接发给商家。</div></div></div>
+          <div class="reason"><div class="rno">2</div><div><div class="rt">只交截图没有原件</div><div class="rd">电子发票要下载 <b>PDF / OFD 原件</b>，截图无法查验真伪，通常会被退回重传。</div></div></div>
+          <div class="reason"><div class="rno">3</div><div><div class="rt">发票和行程单金额对不上</div><div class="rd">打车发票可能含附加费、路桥费。提交前把<b>行程单总额</b>与发票逐笔对上。</div></div></div>
+          <div class="reason"><div class="rno">4</div><div><div class="rt">连号发票没说明</div><div class="rd">同一商家连续开出的多张发票，附一句<b>消费明细说明</b>，说明是分次消费还是拆单。</div></div></div>
+          <div class="reason"><div class="rno">5</div><div><div class="rt">发票过期</div><div class="rd">多数公司要求开票日期在 <b>3–6 个月内</b>（以贵司财务制度为准），跨年发票尤其要尽早报。</div></div></div>
+          <div class="reason"><div class="rno">6</div><div><div class="rt">事由写得太简单</div><div class="rd">只写「交通费」「餐费」会被问用途。用<b>客户 / 项目 + 事项 + 日期</b>的格式写清楚。</div></div></div>
+          <div class="reason"><div class="rno">7</div><div><div class="rt">餐费没写人数</div><div class="rd">注明<b>事由与人数</b>，人均标准超出制度的部分需要自己承担并写明。</div></div></div>
+          <div class="reason"><div class="rno">8</div><div><div class="rt">大额支出没有事前审批</div><div class="rd">超过公司规定金额的支出先<b>走事前审批再花钱</b>，补审批往往比申请麻烦得多。</div></div></div>
+          <div class="reason"><div class="rno">9</div><div><div class="rt">收款账号不对</div><div class="rd">首次报销或换卡后，核对<b>开户行与卡号</b>；账号错误会拖到下一批打款。</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <h2><span class="n">2</span>金额汇总</h2>
+        <p class="desc">把这次要报的票据逐笔录进来，合计、有票 / 无票金额和按类别占比自动算好。</p>
+        <div class="sumBox">
+          <div class="sumCell"><div class="sl">报销合计</div><div class="sv" id="sumTotal">¥0.00</div></div>
+          <div class="sumCell ok"><div class="sl">有票金额</div><div class="sv" id="sumTk">¥0.00</div></div>
+          <div class="sumCell"><div class="sl">无票金额</div><div class="sv" id="sumNo">¥0.00</div></div>
+        </div>
+        <div id="expList"></div>
+        <div class="addBox">
+          <div class="addExp">
+            <div class="fld"><label class="lb">类别</label><select id="aCat"><option>交通费</option><option>住宿费</option><option>餐饮费</option><option>办公用品</option><option>快递费</option><option>其他</option></select></div>
+            <div class="fld"><label class="lb">说明（写清事由与日期）</label><input type="text" id="aDesc" placeholder="如：客户拜访打车 12-17"></div>
+            <div class="fld"><label class="lb">金额（元）</label><input type="number" id="aAmount" min="0" step="0.01" placeholder="0.00"></div>
+          </div>
+          <div class="addRow2">
+            <label class="tkChk"><input type="checkbox" id="aTicket" checked>已有发票 / 票据</label>
+            <span style="flex:1"></span>
+            <button class="btn btnPri btnSm" onclick="addExpense()">＋ 添加费用</button>
+          </div>
+        </div>
+        <div class="msg" id="expMsg"></div>
+        <div class="catBox">
+          <div class="catTitle">按类别占比</div>
+          <div id="catWrap"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">4</span>审批状态记录</h2>
+        <p class="desc">每次提交后记一笔，下拉可改状态，钱到哪一步一目了然。</p>
+        <div class="recSum" id="recSum"></div>
+        <div class="recList" id="recList"></div>
+        <div class="addBox">
+          <div class="recTools">
+            <input type="date" id="rDate" title="提交日期">
+            <input type="text" id="rTitle" placeholder="报销事由，如：11 月客户拜访差旅">
+            <input type="number" id="rAmt" min="0" step="0.01" placeholder="金额">
+            <select id="rStatus"><option value="0">待提交</option><option value="1">待审批</option><option value="2">审批中</option><option value="3">已通过</option><option value="4">已打款</option><option value="5">被退回</option></select>
+          </div>
+          <div class="addRow2">
+            <span style="font-size:12px;color:#7283a3">状态：待提交 → 待审批 → 审批中 → 已通过 → 已打款</span>
+            <span style="flex:1"></span>
+            <button class="btn btnPri btnSm" onclick="addRecord()">＋ 添加记录</button>
+          </div>
+        </div>
+        <div class="msg" id="recMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">i</span>新人报销 3 个小提醒</h2>
+        <ul class="tips">
+          <li><span class="tn">1</span><div><b>先看制度再花钱。</b>入职第一周把公司的差旅标准、餐费人均上限、事前审批门槛抄在备忘录里，超标部分基本只能自己承担。</div></li>
+          <li><span class="tn">2</span><div><b>发票随花随存。</b>每次消费完立刻下载电子发票，按「月份 + 类别」建文件夹；隔两周再补，很多平台的下载入口已经找不到了。</div></li>
+          <li><span class="tn">3</span><div><b>被退回不丢人，改完再交。</b>把退回原因记在「常见退回原因」里对照一次，同一个坑基本不会踩第二次。</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</div>
+    <div>数据只保存在当前浏览器（localStorage），不会上传到任何服务器 · 报销单检查单</div>
+  </footer>
+</div>
+
+<script>
+var STORE = 'w095_zhichang_baoxiao_v1';
+
+var SEED_CHECKS = [
+  ['发票四要素','发票是增值税发票原件（PDF / OFD 电子发票或纸质原件），不是截图'],
+  ['发票四要素','发票抬头是公司全称，没有写成「个人」或简称'],
+  ['发票四要素','纳税人识别号（税号）与公司开票信息逐位一致'],
+  ['发票四要素','发票金额与付款记录、消费小票完全一致，无涂改'],
+  ['票据与附件','差旅已附高铁票 / 机票行程单 / 酒店水单'],
+  ['票据与附件','打车已附行程单，起终点、时间与发票金额能对上'],
+  ['票据与附件','餐费已注明事由与人数，人均标准在制度以内'],
+  ['票据与附件','同一商家连号发票已附消费明细说明'],
+  ['填写与流程','报销单事由写清「谁、何时、为何、做了什么」'],
+  ['填写与流程','报销总金额与票据合计逐笔核对无误'],
+  ['填写与流程','已关联对应的项目代码 / 成本中心'],
+  ['填写与流程','单笔超过 500 元（或公司规定金额）的支出已附事前审批'],
+  ['提交前最后一眼','所有附件已上传到报销系统附件栏，命名清楚'],
+  ['提交前最后一眼','收款银行账号已核对（首次报销尤其要确认）'],
+  ['提交前最后一眼','自己另存了一份完整报销包（汇总表 + 票据 PDF）']
+];
+var DEMO_DONE = [true,true,true,true, true,true,true,true, true,true,true,false, true,false,false];
+var GROUPS = ['发票四要素','票据与附件','填写与流程','提交前最后一眼','自定义补充'];
+
+var CATS = ['交通费','住宿费','餐饮费','办公用品','快递费','其他'];
+var CAT_COLOR = {'交通费':'#2563eb','住宿费':'#0ea5e9','餐饮费':'#f59e0b','办公用品':'#6366f1','快递费':'#10b981','其他':'#64748b'};
+var STATUS = ['待提交','待审批','审批中','已通过','已打款','被退回'];
+var STATUS_COLOR = ['#94a3b8','#d99a1a','#2563eb','#0f766e','#0f8a5f','#d9533a'];
+
+var DEMO_EXPENSES = [
+  {cat:'交通费', desc:'沪杭高铁二等座往返（12-15 至 12-16）', amt:274.00, ticket:true},
+  {cat:'住宿费', desc:'出差住宿 1 晚（标准内）', amt:520.00, ticket:true},
+  {cat:'交通费', desc:'客户拜访打车 2 笔（12-15、12-16）', amt:86.50, ticket:true},
+  {cat:'餐饮费', desc:'客户工作餐 3 人（12-16 午）', amt:238.00, ticket:true},
+  {cat:'办公用品', desc:'打印装订与文具（12-18）', amt:89.00, ticket:true},
+  {cat:'快递费', desc:'寄送合同专递（12-18）', amt:23.00, ticket:true}
+];
+var DEMO_RECORDS = [
+  {date:'2026-12-08', title:'华东区客户拜访差旅（高铁 + 住宿）', amt:1286.00, st:4},
+  {date:'2026-12-12', title:'客户拜访市内交通与工作餐', amt:326.50, st:3},
+  {date:'2026-12-16', title:'部门月度办公用品补货垫付', amt:356.00, st:2},
+  {date:'2026-12-18', title:'打印装订与快递费（合同寄送）', amt:112.00, st:1}
+];
+
+var state = null;
+
+function seedChecks(demo){
+  var arr = [];
+  for(var i=0;i<SEED_CHECKS.length;i++){
+    arr.push({id:'c'+(i+1), g:SEED_CHECKS[i][0], t:SEED_CHECKS[i][1], done: demo ? !!DEMO_DONE[i] : false, custom:false});
+  }
+  return arr;
+}
+
+function defaultState(){
+  return {
+    checks: seedChecks(false),
+    expenses: [],
+    records: [],
+    seq: 100,
+    rseq: 100
+  };
+}
+
+function demoState(){
+  var st = defaultState();
+  st.checks = seedChecks(true);
+  st.seq = 100;
+  for(var i=0;i<DEMO_EXPENSES.length;i++){
+    st.expenses.push({id:'e'+(st.seq++), cat:DEMO_EXPENSES[i].cat, desc:DEMO_EXPENSES[i].desc, amt:DEMO_EXPENSES[i].amt, ticket:DEMO_EXPENSES[i].ticket});
+  }
+  st.rseq = 100;
+  for(var j=0;j<DEMO_RECORDS.length;j++){
+    st.records.push({id:'r'+(st.rseq++), date:DEMO_RECORDS[j].date, title:DEMO_RECORDS[j].title, amt:DEMO_RECORDS[j].amt, st:DEMO_RECORDS[j].st});
+  }
+  return st;
+}
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORE);
+    if(raw){
+      var s = JSON.parse(raw);
+      if(s && s.checks && s.expenses && s.records){
+        return {
+          checks: s.checks,
+          expenses: s.expenses,
+          records: s.records,
+          seq: Number(s.seq) || 100,
+          rseq: Number(s.rseq) || 100
+        };
+      }
+    }
+  }catch(e){}
+  return demoState();
+}
+
+function saveState(){
+  try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
+}
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function money(n){
+  var v = Math.round((Number(n) || 0) * 100) / 100;
+  var neg = v < 0;
+  v = Math.abs(v);
+  var s = v.toFixed(2);
+  var parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-¥' : '¥') + parts.join('.');
+}
+
+function pct1(n, d){
+  if(!d) return '0%';
+  var v = Math.round(n / d * 1000) / 10;
+  return (v % 1 === 0 ? v : v.toFixed(1)) + '%';
+}
+
+function todayStr(){
+  var d = new Date();
+  var m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+}
+
+function computeStats(){
+  var st = {total:0, tkTotal:0, noTotal:0, noCnt:0, tkCnt:0, expCnt:0, chkDone:0, chkTotal:0, cats:{}, recBySt:[0,0,0,0,0,0], recAmtBySt:[0,0,0,0,0,0], transit:0, transitCnt:0};
+  for(var i=0;i<state.checks.length;i++){
+    st.chkTotal++;
+    if(state.checks[i].done) st.chkDone++;
+  }
+  for(var k=0;k<state.expenses.length;k++){
+    var e = state.expenses[k];
+    var amt = Number(e.amt) || 0;
+    st.expCnt++;
+    st.total += amt;
+    if(e.ticket){ st.tkTotal += amt; st.tkCnt++; } else { st.noTotal += amt; st.noCnt++; }
+    if(!st.cats[e.cat]) st.cats[e.cat] = 0;
+    st.cats[e.cat] += amt;
+  }
+  for(var m=0;m<state.records.length;m++){
+    var r = state.records[m];
+    var si = Number(r.st);
+    if(!(si >= 0 && si < 6)) si = 0;
+    st.recBySt[si]++;
+    st.recAmtBySt[si] += (Number(r.amt) || 0);
+    if(si === 1 || si === 2){ st.transit += (Number(r.amt) || 0); st.transitCnt++; }
+  }
+  return st;
+}
+
+function renderKpis(st){
+  document.getElementById('kChk').innerHTML = st.chkTotal ? pct1(st.chkDone, st.chkTotal) : '0%';
+  document.getElementById('kChkSub').textContent = '已确认 ' + st.chkDone + ' / ' + st.chkTotal + ' 项';
+  document.getElementById('kSum').textContent = money(st.total);
+  document.getElementById('kSumSub').textContent = '共 ' + st.expCnt + ' 笔费用 · 无票 ' + st.noCnt + ' 笔';
+  document.getElementById('kTk').innerHTML = st.expCnt ? (st.tkCnt + '<small>/ ' + st.expCnt + ' 张</small>') : '0<small>/ 0 张</small>';
+  document.getElementById('kTkSub').textContent = st.expCnt ? ('有票金额 ' + money(st.tkTotal)) : '还没有录入票据';
+  document.getElementById('kRec').textContent = money(st.transit);
+  document.getElementById('kRecSub').textContent = '在途 ' + st.transitCnt + ' 笔 · 已到账 ' + money(st.recAmtBySt[4]);
+}
+
+function renderChecklist(st){
+  var fill = document.getElementById('chkFill');
+  var p = st.chkTotal ? Math.round(st.chkDone / st.chkTotal * 100) : 0;
+  fill.style.width = p + '%';
+  document.getElementById('chkTxt').textContent = st.chkDone + ' / ' + st.chkTotal + ' 项 · ' + pct1(st.chkDone, st.chkTotal);
+  var hint = document.getElementById('chkHint');
+  var left = st.chkTotal - st.chkDone;
+  if(!st.chkTotal){
+    hint.textContent = '清单为空，点击下方「恢复默认」可载入默认检查项。';
+    hint.className = 'chkHint';
+  }else if(left > 0){
+    hint.textContent = '还有 ' + left + ' 项没确认，全部打勾后再提交更稳妥。';
+    hint.className = 'chkHint';
+  }else{
+    hint.textContent = '全部 ' + st.chkTotal + ' 项已确认，可以放心提交财务。';
+    hint.className = 'chkHint done';
+  }
+  var html = '';
+  var num = 0;
+  for(var g=0;g<GROUPS.length;g++){
+    var gName = GROUPS[g];
+    var items = [];
+    for(var i=0;i<state.checks.length;i++){
+      if(state.checks[i].g === gName) items.push(state.checks[i]);
+    }
+    if(!items.length) continue;
+    var doneCnt = 0;
+    for(var d=0;d<items.length;d++){ if(items[d].done) doneCnt++; }
+    html += '<div class="grp"><div class="grpHead">' + esc(gName) + '<span class="gc">' + doneCnt + ' / ' + items.length + '</span></div>';
+    for(var j=0;j<items.length;j++){
+      var it = items[j];
+      num++;
+      html += '<div class="citem' + (it.done ? ' on' : '') + '">'
+           + '<label><input type="checkbox"' + (it.done ? ' checked' : '') + ' onchange="toggleCheck(\'' + it.id + '\')"><span class="cnum">' + num + '</span><span>' + esc(it.t) + '</span></label>'
+           + (it.custom ? '<button class="cdel" title="删除自定义项" onclick="delCheck(\'' + it.id + '\')">✕</button>' : '')
+           + '</div>';
+    }
+    html += '</div>';
+  }
+  if(!html) html = '<div class="msg err" style="margin-top:0">暂无检查项。</div>';
+  document.getElementById('chkWrap').innerHTML = html;
+}
+
+function renderExpenses(st){
+  document.getElementById('sumTotal').textContent = money(st.total);
+  document.getElementById('sumTk').textContent = money(st.tkTotal);
+  document.getElementById('sumNo').textContent = money(st.noTotal);
+  var box = document.getElementById('expList');
+  if(!state.expenses.length){
+    box.innerHTML = '<div class="chkHint">还没有费用明细，在下面添加第一笔，或点「填充示例数据」看看效果。</div>';
+  }else{
+    var html = '';
+    for(var i=0;i<state.expenses.length;i++){
+      var e = state.expenses[i];
+      var opts = '';
+      for(var c=0;c<CATS.length;c++){
+        opts += '<option' + (CATS[c] === e.cat ? ' selected' : '') + '>' + CATS[c] + '</option>';
+      }
+      html += '<div class="erow">'
+           + '<select onchange="setExp(\'' + e.id + '\',\'cat\',this.value)" title="类别">' + opts + '</select>'
+           + '<input type="text" value="' + esc(e.desc) + '" onchange="setExp(\'' + e.id + '\',\'desc\',this.value)" title="说明">'
+           + '<input type="number" value="' + Number(e.amt).toFixed(2) + '" min="0" step="0.01" onchange="setExp(\'' + e.id + '\',\'amt\',this.value)" title="金额（元）">'
+           + '<button class="tkBtn' + (e.ticket ? '' : ' no') + '" title="点击切换是否有票" onclick="setExp(\'' + e.id + '\',\'ticket\',' + (e.ticket ? 'false' : 'true') + ')">' + (e.ticket ? '已附票' : '缺票据') + '</button>'
+           + '<button class="delBtn" title="删除" onclick="delExp(\'' + e.id + '\')">✕</button>'
+           + '</div>';
+    }
+    box.innerHTML = html;
+  }
+  var cats = [];
+  for(var k=0;k<CATS.length;k++){
+    if(st.cats[CATS[k]] > 0) cats.push([CATS[k], st.cats[CATS[k]]]);
+  }
+  var cw = document.getElementById('catWrap');
+  if(!cats.length){
+    cw.innerHTML = '<div class="chkHint" style="margin:0">暂无类别数据。</div>';
+    return;
+  }
+  var maxV = 1;
+  for(var m=0;m<cats.length;m++){ if(cats[m][1] > maxV) maxV = cats[m][1]; }
+  var ch = '';
+  for(var n=0;n<cats.length;n++){
+    var w = Math.max(3, Math.round(cats[n][1] / maxV * 100));
+    ch += '<div class="catRow">'
+        + '<div class="catName">' + cats[n][0] + '</div>'
+        + '<div class="catBarWrap"><div class="catBar" style="width:' + w + '%;background:' + CAT_COLOR[cats[n][0]] + '"></div></div>'
+        + '<div class="catVal">' + money(cats[n][1]) + ' · ' + pct1(cats[n][1], st.total) + '</div>'
+        + '</div>';
+  }
+  cw.innerHTML = ch;
+}
+
+function renderRecords(st){
+  var sumBox = document.getElementById('recSum');
+  var sh = '';
+  for(var i=0;i<6;i++){
+    if(st.recBySt[i] > 0){
+      sh += '<span class="pill st' + i + '">' + STATUS[i] + ' ' + money(st.recAmtBySt[i]) + ' · ' + st.recBySt[i] + ' 笔</span>';
+    }
+  }
+  sumBox.innerHTML = sh || '<span class="pill st0">还没有审批记录</span>';
+  var box = document.getElementById('recList');
+  if(!state.records.length){
+    box.innerHTML = '<div class="chkHint" style="margin:0">还没有记录，提交报销后在下方登记一笔，之后随时改状态。</div>';
+    return;
+  }
+  var arr = state.records.slice().sort(function(a,b){ return (a.date < b.date) ? 1 : ((a.date > b.date) ? -1 : 0); });
+  var html = '';
+  for(var a=0;a<arr.length;a++){
+    var q = arr[a];
+    var qi = Number(q.st);
+    if(!(qi >= 0 && qi < 6)) qi = 0;
+    var qopts = '';
+    for(var t=0;t<6;t++){
+      qopts += '<option value="' + t + '"' + (t === qi ? ' selected' : '') + '>' + STATUS[t] + '</option>';
+    }
+    html += '<div class="rec">'
+         + '<div class="recdot" style="background:' + STATUS_COLOR[qi] + '"></div>'
+         + '<div style="min-width:0"><div class="rectitle">' + esc(q.title) + '</div><div class="recsub">' + esc(q.date) + ' · <span class="pill st' + qi + '">' + STATUS[qi] + '</span></div></div>'
+         + '<div class="recRight"><div class="recAmt">' + money(q.amt) + '</div><select class="recStatusSel" onchange="setRecStatus(\'' + q.id + '\',this.value)" title="修改状态">' + qopts + '</select></div>'
+         + '<button class="delBtn" title="删除" onclick="delRec(\'' + q.id + '\')">✕</button>'
+         + '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function renderAll(){
+  var st = computeStats();
+  renderKpis(st);
+  renderChecklist(st);
+  renderExpenses(st);
+  renderRecords(st);
+}
+
+function toggleCheck(id){
+  for(var i=0;i<state.checks.length;i++){
+    if(state.checks[i].id === id){ state.checks[i].done = !state.checks[i].done; break; }
+  }
+  saveState();
+  renderAll();
+  setMsg('chkMsg', '', false);
+}
+
+function setAllChecks(on){
+  for(var i=0;i<state.checks.length;i++) state.checks[i].done = !!on;
+  saveState();
+  renderAll();
+  setMsg('chkMsg', on ? '已把全部检查项勾选为已确认，请逐条核对是否属实。' : '已清空全部勾选。', false);
+}
+
+function addCheck(){
+  var el = document.getElementById('cText');
+  var text = String(el.value || '').trim();
+  if(!text){
+    setMsg('chkMsg', '请先填写要补充的检查项内容。', true);
+    return;
+  }
+  state.checks.push({id:'c'+(state.seq++), g:'自定义补充', t:text, done:false, custom:true});
+  el.value = '';
+  saveState();
+  renderAll();
+  setMsg('chkMsg', '已添加自定义检查项：「' + text + '」。', false);
+}
+
+function delCheck(id){
+  var name = '';
+  for(var i=0;i<state.checks.length;i++){
+    if(state.checks[i].id === id){ name = state.checks[i].t; break; }
+  }
+  state.checks = state.checks.filter(function(c){ return c.id !== id; });
+  saveState();
+  renderAll();
+  setMsg('chkMsg', '已删除自定义检查项：「' + (name || '') + '」。', false);
+}
+
+function setExp(id, field, val){
+  for(var i=0;i<state.expenses.length;i++){
+    if(state.expenses[i].id === id){
+      var e = state.expenses[i];
+      if(field === 'cat'){
+        if(CATS.indexOf(val) >= 0) e.cat = val;
+      }else if(field === 'desc'){
+        e.desc = String(val || '').trim() || '未填写说明';
+      }else if(field === 'amt'){
+        var v = Number(val);
+        if(!isFinite(v) || v < 0) v = 0;
+        e.amt = Math.round(v * 100) / 100;
+      }else if(field === 'ticket'){
+        e.ticket = !!val;
+      }
+      break;
+    }
+  }
+  saveState();
+  renderAll();
+}
+
+function delExp(id){
+  var t = '';
+  for(var i=0;i<state.expenses.length;i++){
+    if(state.expenses[i].id === id){ t = state.expenses[i].desc; break; }
+  }
+  state.expenses = state.expenses.filter(function(e){ return e.id !== id; });
+  saveState();
+  renderAll();
+  setMsg('expMsg', '已删除费用「' + (t || '') + '」。', false);
+}
+
+function addExpense(){
+  var catEl = document.getElementById('aCat');
+  var descEl = document.getElementById('aDesc');
+  var amtEl = document.getElementById('aAmount');
+  var tkEl = document.getElementById('aTicket');
+  var desc = String(descEl.value || '').trim();
+  var raw = String(amtEl.value || '').trim();
+  if(!desc){
+    setMsg('expMsg', '请先填写费用说明：谁、什么时候、因为什么事花的。', true);
+    return;
+  }
+  var amt = Number(raw);
+  if(raw === '' || !isFinite(amt) || amt <= 0){
+    setMsg('expMsg', '请填写大于 0 的金额（元）。', true);
+    return;
+  }
+  if(amt > 1000000){
+    setMsg('expMsg', '单笔金额看起来太大了，请确认是否多输了 0。', true);
+    return;
+  }
+  amt = Math.round(amt * 100) / 100;
+  state.expenses.push({id:'e'+(state.seq++), cat:catEl.value, desc:desc, amt:amt, ticket:!!tkEl.checked});
+  descEl.value = '';
+  amtEl.value = '';
+  saveState();
+  renderAll();
+  var st = computeStats();
+  setMsg('expMsg', '已添加「' + desc + '」' + money(amt) + '（' + catEl.value + '），本次报销合计 ' + money(st.total) + '。', false);
+}
+
+function addRecord(){
+  var dEl = document.getElementById('rDate');
+  var tEl = document.getElementById('rTitle');
+  var aEl = document.getElementById('rAmt');
+  var sEl = document.getElementById('rStatus');
+  var date = String(dEl.value || '').trim();
+  var title = String(tEl.value || '').trim();
+  var raw = String(aEl.value || '').trim();
+  if(!date){
+    setMsg('recMsg', '请选择提交日期。', true);
+    return;
+  }
+  if(!title){
+    setMsg('recMsg', '请填写报销事由，例如「11 月客户拜访差旅」。', true);
+    return;
+  }
+  var amt = Number(raw);
+  if(raw === '' || !isFinite(amt) || amt <= 0){
+    setMsg('recMsg', '请填写大于 0 的报销金额。', true);
+    return;
+  }
+  amt = Math.round(amt * 100) / 100;
+  var si = Number(sEl.value);
+  if(!(si >= 0 && si < 6)) si = 0;
+  state.records.push({id:'r'+(state.rseq++), date:date, title:title, amt:amt, st:si});
+  tEl.value = '';
+  aEl.value = '';
+  saveState();
+  renderAll();
+  setMsg('recMsg', '已记录「' + title + '」' + money(amt) + '，当前状态：' + STATUS[si] + '。', false);
+}
+
+function setRecStatus(id, val){
+  var si = Number(val);
+  if(!(si >= 0 && si < 6)) si = 0;
+  var title = '';
+  for(var i=0;i<state.records.length;i++){
+    if(state.records[i].id === id){ state.records[i].st = si; title = state.records[i].title; break; }
+  }
+  saveState();
+  renderAll();
+  setMsg('recMsg', '「' + title + '」状态已改为：' + STATUS[si] + '。', false);
+}
+
+function delRec(id){
+  var title = '';
+  for(var i=0;i<state.records.length;i++){
+    if(state.records[i].id === id){ title = state.records[i].title; break; }
+  }
+  state.records = state.records.filter(function(r){ return r.id !== id; });
+  saveState();
+  renderAll();
+  setMsg('recMsg', '已删除记录「' + (title || '') + '」。', false);
+}
+
+function setMsg(id, text, isErr){
+  var el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = text || '';
+  el.className = 'msg' + (isErr ? ' err' : '');
+}
+
+function fillDemo(){
+  state = demoState();
+  saveState();
+  document.getElementById('rDate').value = todayStr();
+  document.getElementById('aTicket').checked = true;
+  renderAll();
+  setMsg('chkMsg', '已填充示例：出差报销 6 笔费用、4 条审批记录，以及 15 项检查清单（已确认 12 项）。', false);
+  setMsg('expMsg', '', false);
+  setMsg('recMsg', '', false);
+}
+
+function resetAll(){
+  state = defaultState();
+  saveState();
+  document.getElementById('rDate').value = todayStr();
+  document.getElementById('aTicket').checked = true;
+  renderAll();
+  setMsg('chkMsg', '已恢复空白状态：15 项默认检查项全部未勾选，费用与审批记录已清空。', false);
+  setMsg('expMsg', '', false);
+  setMsg('recMsg', '', false);
+}
+
+document.getElementById('rDate').value = todayStr();
+state = loadState();
+renderAll();
+</script>
+</body>
+</html>
