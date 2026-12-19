@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>需求优先级 RICE 评分器 · 豆包工作</title>
+<style>
+:root{
+  --bg:#f3f4fb;
+  --card:#ffffff;
+  --soft:#f6f7fd;
+  --line:#e3e6f3;
+  --txt:#1e2340;
+  --muted:#6b7291;
+  --ind:#4f46e5;
+  --ind2:#6366f1;
+  --blue:#3b82f6;
+  --grn:#10b981;
+  --org:#f59e0b;
+  --red:#ef4444;
+  --s:#4f46e5;
+  --a:#2563eb;
+  --b:#0d9488;
+  --c:#94a3b8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:#f3f4fb;
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;
+  padding:22px 16px 40px;
+  background-image:radial-gradient(circle at 10% -8%,rgba(99,102,241,.16),transparent 40%),radial-gradient(circle at 96% 0%,rgba(59,130,246,.10),transparent 34%);
+  background-attachment:fixed;
+}
+.wrap{max-width:1340px;margin:0 auto}
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#4338ca 0%,#5b54e8 45%,#3b82f6 100%);
+  border-radius:22px;padding:26px 28px;color:#fff;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  box-shadow:0 12px 30px rgba(79,70,229,.28);
+}
+.hero:after{
+  content:"";position:absolute;right:-50px;top:-70px;width:240px;height:240px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+}
+.hero:before{
+  content:"";position:absolute;left:-30px;bottom:-80px;width:180px;height:180px;border-radius:50%;
+  background:rgba(255,255,255,.07);
+}
+.icon{
+  width:62px;height:62px;border-radius:18px;flex:none;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  display:flex;align-items:center;justify-content:center;font-size:32px;position:relative;z-index:1;
+}
+.htxt{flex:1;min-width:280px;position:relative;z-index:1}
+.htxt h1{font-size:26px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.htxt p{color:rgba(255,255,255,.86);margin-top:6px;font-size:13.5px}
+.hact{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+button{font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--txt);padding:9px 15px;font-weight:600;line-height:1.4}
+button:hover{border-color:#c3c8e2}
+.btnW{background:#fff;color:#3b30c9;border-color:#fff;font-weight:800}
+.btnW:hover{border-color:#e6e6ff}
+.btnO{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.btnO:hover{border-color:#fff}
+.btnPri{background:linear-gradient(180deg,#5b54e8,#4a41db);color:#fff;border-color:#4a41db;font-weight:800}
+.btnPri:hover{border-color:#3730b8}
+.btnSm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.btnDanger{color:var(--red);border-color:#f6c9c9;background:#fff5f5}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0;box-shadow:0 4px 14px rgba(40,50,120,.05)}
+.kpi .lb{font-size:12.5px;color:var(--muted)}
+.kpi .val{font-size:26px;font-weight:800;margin-top:4px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2a2f8f}
+.kpi .val small{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:16px;margin-top:16px;align-items:start}
+.main > *{min-width:0}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;min-width:0;box-shadow:0 4px 16px rgba(40,50,120,.05)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ch h2{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.ch h2:before{content:"";width:4px;height:16px;border-radius:2px;background:linear-gradient(180deg,var(--ind),var(--blue));display:inline-block}
+.ch .hint{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;font-size:11.5px;padding:1px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--soft);white-space:nowrap}
+.pillS{color:#4338ca;background:#eef0ff;border-color:#d5d9ff;font-weight:700}
+.pillA{color:#1d4ed8;background:#eff6ff;border-color:#cbdcfd;font-weight:700}
+.pillB{color:#0f766e;background:#effcf9;border-color:#bfeae2;font-weight:700}
+.pillC{color:#64748b;background:#f1f5f9;border-color:#dbe3ec;font-weight:700}
+
+.inp,.sel{background:#fff;border:1px solid #d3d8ec;color:var(--txt);border-radius:9px;padding:8px 10px;font-size:13.5px;font-family:inherit;outline:none;min-width:0;width:100%}
+.inp:focus,.sel:focus{border-color:var(--ind);box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld label{font-size:11.5px;color:var(--muted);font-weight:700}
+
+/* list */
+.req{display:grid;grid-template-columns:44px minmax(0,1fr) 104px 30px;gap:10px;align-items:center;padding:12px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:9px;cursor:pointer}
+.req:hover{border-color:#c6cbee;background:#fafbff}
+.req.on{border-color:var(--ind);background:#f5f6ff;box-shadow:0 0 0 2px rgba(99,102,241,.16)}
+.rank{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;flex:none;background:var(--c)}
+.rank.tS{background:linear-gradient(160deg,#6366f1,#4338ca)}
+.rank.tA{background:linear-gradient(160deg,#3b82f6,#2563eb)}
+.rank.tB{background:linear-gradient(160deg,#14b8a6,#0d9488)}
+.rank.tC{background:#a8b3c5}
+.rmid{min-width:0}
+.rname{font-size:14.5px;font-weight:800;line-height:1.4;word-break:break-word;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rnote{font-size:12px;color:var(--muted);margin-top:2px;word-break:break-word}
+.rchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.mchip{font-size:11.5px;padding:1px 8px;border-radius:6px;background:var(--soft);border:1px solid var(--line);color:#4a5178;font-weight:600;white-space:nowrap}
+.mchip b{color:var(--ind);font-weight:800}
+.rscore{text-align:right;flex:none}
+.rscore .sc{font-size:23px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.rscore .sc small{font-size:11px;font-weight:700;color:var(--muted);margin-left:2px}
+.rscore .tl{font-size:11px;font-weight:700;margin-top:1px}
+.cS{color:var(--s)} .cA{color:var(--a)} .cB{color:var(--b)} .cC{color:#7b8799}
+.rdel{padding:0;width:28px;height:28px;border-radius:8px;font-size:13px;line-height:1;border:1px solid transparent;background:transparent;color:#b3bad0;font-weight:700}
+.rdel:hover{color:var(--red);border-color:#f6c9c9;background:#fff5f5}
+.empty{font-size:13px;color:var(--muted);padding:18px;text-align:center;border:1px dashed #cfd4ea;border-radius:12px}
+
+.addBox{margin-top:14px;padding:14px;border:1px dashed #cfd4ea;border-radius:14px;background:var(--soft)}
+.addGrid{display:grid;grid-template-columns:minmax(0,1.4fr) 86px 96px 90px 82px 124px;gap:8px;align-items:end}
+.addGrid .btnPri{white-space:nowrap}
+.add2{margin-top:8px}
+.msg{font-size:12.5px;margin-top:8px;min-height:18px;color:var(--ind);font-weight:600}
+.msg.err{color:var(--red)}
+.msg.ok{color:#0d9488}
+
+/* score panel */
+.pickRow{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.pickRow .fld{flex:1}
+.dims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dim{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-width:0}
+.dim .dl{font-size:11.5px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
+.dim .dl b{color:var(--ind);font-weight:800}
+.dim .ds{font-size:11px;color:#9399b5;margin-top:4px;line-height:1.5}
+.scoreBox{margin-top:14px;border-radius:16px;padding:16px;background:linear-gradient(150deg,#eef0ff 0%,#f3f7ff 60%,#f7fbff 100%);border:1px solid #d9ddfb}
+.scoreTop{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.scoreBig{font-size:46px;font-weight:800;line-height:1.05;color:var(--ind);font-variant-numeric:tabular-nums}
+.scoreBig small{font-size:14px;font-weight:700;color:var(--muted);margin-left:4px}
+.tierBadge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
+.formula{margin-top:10px;font-size:13px;color:#3d446b;background:#fff;border:1px solid #dfe2f6;border-radius:10px;padding:8px 11px;font-variant-numeric:tabular-nums;word-break:break-word}
+.formula b{color:var(--ind)}
+.advice{margin-top:10px;font-size:13px;line-height:1.7;color:#353b63}
+.advice b{color:#1e2340}
+.tierLegend{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.tierLegend span{font-size:11.5px;padding:2px 8px;border-radius:6px;font-weight:700}
+
+.exportOut{margin-top:10px;display:none}
+.exportOut textarea{width:100%;height:230px;background:#f8f9ff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:12.5px;line-height:1.7;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;color:#2a2f52;resize:vertical;outline:none}
+.expBtns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.expBtns button{flex:1;white-space:nowrap}
+
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tip{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:13px 15px;font-size:12.5px;color:#454c75;line-height:1.75}
+.tip b{display:block;color:var(--ind);font-size:13px;margin-bottom:4px}
+footer{text-align:center;color:#9198b8;font-size:12.5px;margin-top:24px;padding-top:16px;border-top:1px solid #e0e3f0}
+@media (max-width:1040px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tips{grid-template-columns:minmax(0,1fr)}
+  .addGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="icon">🎯</div>
+    <div class="htxt">
+      <h1>需求优先级 RICE 评分器 <span class="badge">本页由 豆包工作 制作</span></h1>
+      <p>每个需求打四项分，自动排序先做哪个 —— 豆包工作 制作，打开就能用</p>
+    </div>
+    <div class="hact">
+      <button id="btnDemo" class="btnW" onclick="loadDemo()">填充示例数据</button>
+      <button class="btnO" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lb">需求总数</div><div class="val" id="kCount">—</div><div class="sub" id="kCountSub">—</div></div>
+    <div class="kpi"><div class="lb">最高 RICE 分</div><div class="val" id="kTop">—</div><div class="sub" id="kTopSub">—</div></div>
+    <div class="kpi"><div class="lb">总工时估算</div><div class="val" id="kEffort">—</div><div class="sub" id="kEffortSub">—</div></div>
+    <div class="kpi"><div class="lb">平均分</div><div class="val" id="kAvg">—</div><div class="sub" id="kAvgSub">—</div></div>
+  </div>
+
+  <div class="main">
+    <div class="col">
+      <div class="card">
+        <div class="ch">
+          <h2>需求列表（按 RICE 分自动排序）</h2>
+          <span class="hint">点任意一条，在右侧打分台调整它的四项分数；分数变了排名立即跟着变</span>
+        </div>
+        <div id="listWrap"></div>
+        <div class="addBox">
+          <div class="addGrid">
+            <div class="fld"><label>需求名称</label><input class="inp" id="aName" placeholder="例如：导出对账单 Excel"></div>
+            <div class="fld"><label>Reach 影响人数</label><input class="inp" id="aReach" type="number" min="1" step="1" value="500"></div>
+            <div class="fld"><label>Impact 影响程度</label>
+              <select class="sel" id="aImpact">
+                <option value="3">3 巨大</option>
+                <option value="2" selected>2 高</option>
+                <option value="1">1 中等</option>
+                <option value="0.5">0.5 低</option>
+                <option value="0.25">0.25 极小</option>
+              </select>
+            </div>
+            <div class="fld"><label>Conf 信心</label>
+              <select class="sel" id="aConf">
+                <option value="100">100% 高</option>
+                <option value="80" selected>80% 中</option>
+                <option value="50">50% 低</option>
+              </select>
+            </div>
+            <div class="fld"><label>Effort 人周</label><input class="inp" id="aEffort" type="number" min="0.5" step="0.5" value="2"></div>
+            <div class="fld"><label>&nbsp;</label><button class="btnPri" onclick="addReq()">＋ 添加并评分</button></div>
+          </div>
+          <div class="add2"><input class="inp" id="aNote" placeholder="备注（可选）：需求来自谁、解决什么问题，例如「财务每月对账要手工抄两小时」"></div>
+          <div class="msg" id="addMsg"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><h2>RICE 怎么算，3 个小提示</h2><span class="hint">打分口径统一，排序才服人</span></div>
+        <div class="tips">
+          <div class="tip"><b>① Reach 用「一个季度会影响多少人」</b>数人头，不是次数：一次活动触达 500 人、每人用 3 次，Reach 记 500，不是 1500。拿不准就按最近三个月同类功能的实际人数估。</div>
+          <div class="tip"><b>② Impact 只选档位，不凭感觉打分</b>3 巨大 / 2 高 / 1 中等 / 0.5 低 / 0.25 极小。判断标准是「对使用者的核心任务影响有多大」：直接帮用户完成任务选 3，体验改善选 1，锦上添花选 0.25。</div>
+          <div class="tip"><b>③ Effort 用「人周」且宁多勿少，Confidence 用三档</b>设计 + 开发 + 联调 + 测试都算进去，只算开发工时会让分数虚高；信心值用 100% / 80% / 50% 三档，没做过用户验证的需求别打 100%。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="ch"><h2>RICE 打分台</h2><span class="hint">改完即时重算重排</span></div>
+        <div class="pickRow">
+          <div class="fld"><label>正在评的需求</label><select class="sel" id="selReq" onchange="selectReq(this.value)"></select></div>
+        </div>
+        <div class="dims">
+          <div class="dim">
+            <div class="dl"><span>Reach · 影响人数</span><b id="fReachLb">—</b></div>
+            <input class="inp" id="iReach" type="number" min="1" step="1" onchange="setField('reach',this.value)">
+            <div class="ds">一个季度内会被影响的人数</div>
+          </div>
+          <div class="dim">
+            <div class="dl"><span>Effort · 人周</span><b id="fEffortLb">—</b></div>
+            <input class="inp" id="iEffort" type="number" min="0.5" step="0.5" onchange="setField('effort',this.value)">
+            <div class="ds">设计 + 开发 + 联调 + 测试的总人周</div>
+          </div>
+          <div class="dim">
+            <div class="dl"><span>Impact · 程度</span><b id="fImpactLb">—</b></div>
+            <select class="sel" id="iImpact" onchange="setField('impact',this.value)">
+              <option value="3">3 · 巨大：直接影响核心任务</option>
+              <option value="2">2 · 高：明显提升效率</option>
+              <option value="1">1 · 中等：体验改善</option>
+              <option value="0.5">0.5 · 低：小幅优化</option>
+              <option value="0.25">0.25 · 极小：锦上添花</option>
+            </select>
+            <div class="ds">只选档位，不凭感觉打分</div>
+          </div>
+          <div class="dim">
+            <div class="dl"><span>Confidence · 信心</span><b id="fConfLb">—</b></div>
+            <select class="sel" id="iConf" onchange="setField('conf',this.value)">
+              <option value="100">100% · 高：有数据或验证</option>
+              <option value="80">80% · 中：有用户反馈</option>
+              <option value="50">50% · 低：主要靠判断</option>
+            </select>
+            <div class="ds">对预估有多有把握</div>
+          </div>
+        </div>
+        <div id="scoreBox"></div>
+        <div class="tierLegend">
+          <span class="pillS">S · ≥ 600 优先做</span>
+          <span class="pillA">A · 400–599 重点候选</span>
+          <span class="pillB">B · 200–399 排进候选</span>
+          <span class="pillC">C · &lt; 200 可暂缓</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><h2>导出结论</h2><span class="hint">按当前排序生成一段可直接发到群里的文字</span></div>
+        <div class="expBtns">
+          <button class="btnPri" onclick="buildExport()">生成排序结论</button>
+          <button class="btnGhost" onclick="copyExport()">复制文字</button>
+          <button class="btnGhost" onclick="downloadExport()">下载 .txt</button>
+        </div>
+        <div class="msg" id="expMsg"></div>
+        <div class="exportOut" id="exportOut">
+          <textarea id="expText" readonly></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+
+<script>
+var LS_KEY = 'w092_chanpin_rice_v1';
+var TIERS = [
+  {key:'S', min:600, name:'S 级 · 优先做', color:'#4f46e5', advice:'分数很高，建议放进本周期第一批推进；先确认负责人和验收标准。'},
+  {key:'A', min:400, name:'A 级 · 重点候选', color:'#2563eb', advice:'分数不错，排进候选池第二梯队，等 S 级做完或有人手空出来就接上。'},
+  {key:'B', min:200, name:'B 级 · 排进候选', color:'#0d9488', advice:'价值中等或投入偏大，先放进候选列表，攒够同类需求可以合并成一个专题做。'},
+  {key:'C', min:-1, name:'C 级 · 可暂缓', color:'#8a97ab', advice:'当前性价比偏低，建议暂缓；如果它卡住了某个大目标，再单独拿出来评估。'}
+];
+var IMPACT_NAME = {'3':'巨大','2':'高','1':'中等','0.5':'低','0.25':'极小'};
+var DEMO_REQS = [
+  {id:'r1', name:'订单列表支持按客户筛选', reach:1200, impact:2, conf:80, effort:3, note:'客服每次查客户历史订单都要翻好几页'},
+  {id:'r2', name:'导出对账单 Excel', reach:800, impact:2, conf:100, effort:2, note:'财务反复提需求，每月对账要手工抄两小时'},
+  {id:'r3', name:'新人引导任务清单', reach:1500, impact:1, conf:80, effort:4, note:'新注册用户前 7 天留存偏低'},
+  {id:'r4', name:'一键续费提醒', reach:600, impact:3, conf:80, effort:2, note:'到期前 7 天自动提醒，减少漏续费'},
+  {id:'r5', name:'移动端适配改版', reach:2000, impact:1, conf:50, effort:8, note:'移动端访问占比在涨，但改造成本高'},
+  {id:'r6', name:'批量导入客户资料', reach:400, impact:2, conf:100, effort:1.5, note:'销售团队迁数据时一填就是一下午'},
+  {id:'r7', name:'仪表盘自定义卡片', reach:700, impact:0.5, conf:50, effort:3, note:'少数重度用户想要，需求还不明确'},
+  {id:'r8', name:'工单超时自动升级', reach:300, impact:2, conf:80, effort:1, note:'超时工单自动转给值班主管'}
+];
+var state = {reqs:[], sel:'', seq:3000, exp:''};
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function cloneDemo(){
+  var out = [];
+  for(var i=0;i<DEMO_REQS.length;i++){
+    var r = DEMO_REQS[i];
+    out.push({id:r.id, name:r.name, reach:r.reach, impact:r.impact, conf:r.conf, effort:r.effort, note:r.note});
+  }
+  return out;
+}
+function defaultState(){
+  return {reqs:cloneDemo(), sel:'r2', seq:3000, exp:''};
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    var o = JSON.parse(raw);
+    if(!o || !o.reqs || !o.reqs.length) return defaultState();
+    if(!o.seq) o.seq = 3000;
+    o.exp = o.exp || '';
+    var found = false;
+    for(var i=0;i<o.reqs.length;i++) if(o.reqs[i].id === o.sel) found = true;
+    if(!found) o.sel = o.reqs[0].id;
+    return o;
+  }catch(e){ return defaultState(); }
+}
+
+function scoreOf(r){
+  var reach = Number(r.reach) || 0;
+  var impact = Number(r.impact) || 0;
+  var conf = Number(r.conf) || 0;
+  var effort = Number(r.effort) || 0;
+  if(effort <= 0) return 0;
+  return reach * impact * (conf / 100) / effort;
+}
+function fmtNum(n){
+  var v = Math.round(n * 10) / 10;
+  if(Math.abs(v - Math.round(v)) < 0.05) return String(Math.round(v));
+  return v.toFixed(1);
+}
+function fmtEffort(n){
+  var v = Math.round(n * 100) / 100;
+  return String(v);
+}
+function tierOf(score){
+  for(var i=0;i<TIERS.length;i++) if(score >= TIERS[i].min) return TIERS[i];
+  return TIERS[TIERS.length-1];
+}
+function rankTierClass(t){ return 't' + t.key; }
+function pillClass(t){ return 'pill' + t.key; }
+function colorOf(t){ return 'c' + t.key; }
+
+function sortedReqs(){
+  var arr = state.reqs.slice();
+  arr.sort(function(a,b){
+    var d = scoreOf(b) - scoreOf(a);
+    if(Math.abs(d) > 1e-9) return d;
+    return String(a.id) < String(b.id) ? -1 : 1;
+  });
+  return arr;
+}
+function getReq(id){
+  for(var i=0;i<state.reqs.length;i++) if(state.reqs[i].id === id) return state.reqs[i];
+  return null;
+}
+
+/* ---------- 操作 ---------- */
+function selectReq(id){
+  state.sel = id;
+  save();
+  syncPanel();
+  renderScore();
+  renderList();
+}
+function setField(field, v){
+  var r = getReq(state.sel);
+  if(!r) return;
+  if(field === 'reach'){
+    var n = Math.round(Number(v));
+    if(!n || n < 1) n = 1;
+    if(n > 10000000) n = 10000000;
+    r.reach = n;
+  } else if(field === 'effort'){
+    var e = Number(v);
+    if(isNaN(e) || e < 0.5) e = 0.5;
+    if(e > 500) e = 500;
+    e = Math.round(e * 2) / 2;
+    r.effort = e;
+  } else if(field === 'impact'){
+    var im = Number(v);
+    if(isNaN(im) || im <= 0) im = 1;
+    r.impact = im;
+  } else if(field === 'conf'){
+    var c = Number(v);
+    if(c !== 100 && c !== 80 && c !== 50) c = 80;
+    r.conf = c;
+  }
+  save();
+  renderAll();
+}
+function setAddMsg(t, cls){
+  var el = document.getElementById('addMsg');
+  if(!el) return;
+  el.textContent = t || '';
+  el.className = 'msg' + (cls ? ' ' + cls : '');
+}
+function addReq(){
+  var name = document.getElementById('aName').value.trim();
+  var reach = Math.round(Number(document.getElementById('aReach').value));
+  var impact = Number(document.getElementById('aImpact').value);
+  var conf = Number(document.getElementById('aConf').value);
+  var effort = Number(document.getElementById('aEffort').value);
+  var note = document.getElementById('aNote').value.trim();
+  if(!name){ setAddMsg('请先填写需求名称，一句话说清做什么。', 'err'); return; }
+  if(!reach || reach < 1){ setAddMsg('Reach 影响人数请填 1 以上的整数。', 'err'); return; }
+  if(isNaN(effort) || effort < 0.5){ setAddMsg('Effort 工作量请填 0.5 人周以上。', 'err'); return; }
+  if(effort > 500) effort = 500;
+  if(isNaN(impact) || impact <= 0) impact = 2;
+  if(conf !== 100 && conf !== 80 && conf !== 50) conf = 80;
+  effort = Math.round(effort * 2) / 2;
+
+  state.seq++;
+  var r = {id:'q' + state.seq, name:name, reach:reach, impact:impact, conf:conf, effort:effort, note:note};
+  state.reqs.push(r);
+  state.sel = r.id;
+  document.getElementById('aName').value = '';
+  document.getElementById('aNote').value = '';
+  document.getElementById('aReach').value = '500';
+  document.getElementById('aImpact').value = '2';
+  document.getElementById('aConf').value = '80';
+  document.getElementById('aEffort').value = '2';
+  save();
+  renderAll();
+  var s = scoreOf(r), t = tierOf(s);
+  var rank = 1;
+  var sr = sortedReqs();
+  for(var i=0;i<sr.length;i++) if(sr[i].id === r.id) rank = i + 1;
+  setAddMsg('已添加「' + name + '」：RICE ' + fmtNum(s) + ' 分（' + t.name + '），当前排第 ' + rank + ' 位。', 'ok');
+}
+function delReq(id){
+  var r = getReq(id);
+  if(!r) return;
+  if(state.reqs.length <= 1){ setAddMsg('至少保留一个需求，可以直接改它的名称和分数。', 'err'); return; }
+  var nm = r.name;
+  for(var i=0;i<state.reqs.length;i++){
+    if(state.reqs[i].id === id){ state.reqs.splice(i,1); break; }
+  }
+  if(state.sel === id){
+    var sr = sortedReqs();
+    state.sel = sr.length ? sr[0].id : '';
+  }
+  save();
+  renderAll();
+  setAddMsg('已删除「' + nm + '」。', 'ok');
+}
+
+/* ---------- 渲染 ---------- */
+function renderAll(){
+  if(!getReq(state.sel)){
+    var sr0 = sortedReqs();
+    state.sel = sr0.length ? sr0[0].id : '';
+  }
+  syncPanel();
+  renderKpi();
+  renderList();
+  renderScore();
+}
+function syncPanel(){
+  var sr = sortedReqs();
+  var sel = document.getElementById('selReq');
+  var h = '';
+  for(var i=0;i<sr.length;i++){
+    var r = sr[i];
+    h += '<option value="' + r.id + '">#' + (i+1) + ' ' + esc(r.name) + '（' + fmtNum(scoreOf(r)) + ' 分）</option>';
+  }
+  sel.innerHTML = h;
+  sel.value = state.sel;
+  var cur = getReq(state.sel);
+  if(!cur) return;
+  var setV = function(id, val){ var el = document.getElementById(id); if(el && document.activeElement !== el) el.value = val; };
+  setV('iReach', cur.reach);
+  setV('iEffort', cur.effort);
+  setV('iImpact', String(cur.impact));
+  setV('iConf', String(cur.conf));
+  document.getElementById('fReachLb').textContent = fmtNum(cur.reach) + ' 人';
+  document.getElementById('fEffortLb').textContent = fmtEffort(cur.effort) + ' 人周';
+  document.getElementById('fImpactLb').textContent = cur.impact + ' · ' + (IMPACT_NAME[String(cur.impact)] || '');
+  document.getElementById('fConfLb').textContent = cur.conf + '%';
+}
+
+function renderKpi(){
+  var arr = state.reqs;
+  var n = arr.length;
+  var tot = 0, sum = 0, best = null;
+  var tc = {S:0, A:0, B:0, C:0};
+  for(var i=0;i<n;i++){
+    var s = scoreOf(arr[i]);
+    tot += Number(arr[i].effort) || 0;
+    sum += s;
+    if(!best || s > best.s) best = {r:arr[i], s:s};
+    tc[tierOf(s).key]++;
+  }
+  var avg = n ? sum / n : 0;
+  document.getElementById('kCount').innerHTML = n + '<small>个</small>';
+  document.getElementById('kCountSub').textContent = 'S ' + tc.S + ' · A ' + tc.A + ' · B ' + tc.B + ' · C ' + tc.C;
+  if(best){
+    document.getElementById('kTop').innerHTML = fmtNum(best.s) + '<small>分</small>';
+    document.getElementById('kTopSub').textContent = best.r.name;
+  } else {
+    document.getElementById('kTop').textContent = '—';
+    document.getElementById('kTopSub').textContent = '还没有需求';
+  }
+  document.getElementById('kEffort').innerHTML = fmtEffort(tot) + '<small>人周</small>';
+  document.getElementById('kEffortSub').textContent = '全部做完约 ' + fmtEffort(tot) + ' 人周（1 人做约 ' + fmtNum(tot) + ' 周）';
+  document.getElementById('kAvg').innerHTML = fmtNum(avg) + '<small>分</small>';
+  document.getElementById('kAvgSub').textContent = '总分 ' + fmtNum(sum) + ' · 取平均看整体性价比';
+}
+
+function renderList(){
+  var sr = sortedReqs();
+  var box = document.getElementById('listWrap');
+  if(!sr.length){
+    box.innerHTML = '<div class="empty">还没有需求，点下方「添加并评分」录入第一条。</div>';
+    return;
+  }
+  var h = '';
+  for(var i=0;i<sr.length;i++){
+    var r = sr[i];
+    var s = scoreOf(r);
+    var t = tierOf(s);
+    var on = r.id === state.sel;
+    h += '<div class="req' + (on ? ' on' : '') + '" onclick="selectReq(\'' + r.id + '\')">';
+    h += '<div class="rank ' + rankTierClass(t) + '">' + (i+1) + '</div>';
+    h += '<div class="rmid">';
+    h += '<div class="rname">' + esc(r.name) + '<span class="pill ' + pillClass(t) + '">' + t.name.split(' · ')[0] + '</span>' + (on ? '<span class="pill" style="color:#4f46e5;border-color:#cfd3ff">正在评</span>' : '') + '</div>';
+    if(r.note) h += '<div class="rnote">' + esc(r.note) + '</div>';
+    h += '<div class="rchips">';
+    h += '<span class="mchip">R <b>' + fmtNum(r.reach) + '</b></span>';
+    h += '<span class="mchip">I <b>' + r.impact + '</b>（' + (IMPACT_NAME[String(r.impact)] || '') + '）</span>';
+    h += '<span class="mchip">C <b>' + r.conf + '%</b></span>';
+    h += '<span class="mchip">E <b>' + fmtEffort(r.effort) + '</b> 人周</span>';
+    h += '</div></div>';
+    h += '<div class="rscore"><div class="sc ' + colorOf(t) + '">' + fmtNum(s) + '<small>分</small></div><div class="tl ' + colorOf(t) + '">' + t.name + '</div></div>';
+    h += '<button class="rdel" title="删除" onclick="event.stopPropagation();delReq(\'' + r.id + '\')">✕</button>';
+    h += '</div>';
+  }
+  box.innerHTML = h;
+}
+
+function renderScore(){
+  var box = document.getElementById('scoreBox');
+  var r = getReq(state.sel);
+  if(!r){
+    box.innerHTML = '<div class="empty" style="margin-top:12px">先添加一个需求，再在这里看它的 RICE 分。</div>';
+    return;
+  }
+  var s = scoreOf(r);
+  var t = tierOf(s);
+  var sr = sortedReqs();
+  var rank = 1, total = sr.length;
+  for(var i=0;i<sr.length;i++) if(sr[i].id === r.id) rank = i + 1;
+  var cRate = r.conf / 100;
+  var h = '';
+  h += '<div class="scoreTop">';
+  h += '<div><div style="font-size:12px;color:#6b7291;font-weight:700">RICE 得分</div><div class="scoreBig">' + fmtNum(s) + '<small>分</small></div></div>';
+  h += '<div style="text-align:right"><div class="tierBadge" style="background:' + t.color + '">' + esc(t.name) + '</div><div style="font-size:12px;color:#6b7291;margin-top:6px">当前排名 <b style="color:#1e2340">第 ' + rank + ' / ' + total + '</b></div></div>';
+  h += '</div>';
+  h += '<div class="formula"><b>' + fmtNum(r.reach) + '</b>（Reach）× <b>' + r.impact + '</b>（Impact）× <b>' + r.conf + '%</b>（Confidence）÷ <b>' + fmtEffort(r.effort) + '</b>（Effort 人周）= <b>' + fmtNum(s) + ' 分</b></div>';
+  h += '<div class="advice"><b>' + esc(r.name) + '</b>：' + t.advice + '</div>';
+  box.innerHTML = h;
+}
+
+/* ---------- 导出 ---------- */
+function todayStr(){
+  var d = new Date();
+  var m = d.getMonth() + 1, dd = d.getDate();
+  return d.getFullYear() + '-' + (m<10?'0':'') + m + '-' + (dd<10?'0':'') + dd;
+}
+function setExpMsg(t, cls){
+  var el = document.getElementById('expMsg');
+  el.textContent = t || '';
+  el.className = 'msg' + (cls ? ' ' + cls : '');
+}
+function buildExportText(){
+  var sr = sortedReqs();
+  if(!sr.length) return '';
+  var lines = [];
+  var totEff = 0, sum = 0, sEff = 0, sCnt = 0;
+  for(var i=0;i<sr.length;i++){
+    var e = Number(sr[i].effort) || 0;
+    totEff += e;
+    sum += scoreOf(sr[i]);
+    if(tierOf(scoreOf(sr[i])).key === 'S'){ sEff += e; sCnt++; }
+  }
+  lines.push('【需求优先级排序 · RICE 评分】');
+  lines.push('生成日期：' + todayStr() + '　需求 ' + sr.length + ' 个 · 总工时 ' + fmtEffort(totEff) + ' 人周 · 平均 ' + fmtNum(sum / sr.length) + ' 分');
+  lines.push('');
+  for(var j=0;j<sr.length;j++){
+    var r = sr[j];
+    var t = tierOf(scoreOf(r));
+    lines.push((j+1) + '. ' + r.name + ' —— ' + fmtNum(scoreOf(r)) + ' 分（' + t.name + '）');
+    lines.push('   R ' + fmtNum(r.reach) + ' × I ' + r.impact + ' × C ' + r.conf + '% ÷ E ' + fmtEffort(r.effort) + ' 人周' + (r.note ? '　｜ ' + r.note : ''));
+  }
+  lines.push('');
+  if(sCnt > 0){
+    lines.push('结论：建议本周期先推进前 ' + sCnt + ' 项 S 级需求，合计约 ' + fmtEffort(sEff) + ' 人周；A 级需求排进下一梯队，B / C 级先放进候选池。');
+  } else {
+    lines.push('结论：当前没有 S 级需求，建议从排名第 1 的「' + sr[0].name + '」开始推进。');
+  }
+  lines.push('口径：RICE = Reach × Impact × Confidence ÷ Effort；Impact 取 3 / 2 / 1 / 0.5 / 0.25，Confidence 取 100% / 80% / 50%，Effort 单位为人周。');
+  return lines.join('\n');
+}
+function buildExport(){
+  var txt = buildExportText();
+  if(!txt){ setExpMsg('还没有需求可以导出。', 'err'); return; }
+  state.exp = txt;
+  save();
+  var box = document.getElementById('exportOut');
+  box.style.display = 'block';
+  document.getElementById('expText').value = txt;
+  setExpMsg('已按当前排序生成结论，共 ' + state.reqs.length + ' 条需求，可直接复制发到群里。', 'ok');
+}
+function copyExport(){
+  var ta = document.getElementById('expText');
+  if(!ta.value || !state.exp) buildExport();
+  var txt = document.getElementById('expText').value;
+  if(!txt) return;
+  var done = function(){ setExpMsg('已复制到剪贴板（' + txt.length + ' 字）。', 'ok'); };
+  var fail = function(){
+    try{
+      var t2 = document.getElementById('expText');
+      t2.focus(); t2.select();
+      document.execCommand('copy');
+      done();
+    }catch(e){ setExpMsg('复制没成功，请在文本框里手动全选复制。', 'err'); }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(fail);
+  } else { fail(); }
+}
+function downloadExport(){
+  if(!state.exp) buildExport();
+  var txt = document.getElementById('expText').value;
+  if(!txt) return;
+  try{
+    var blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '需求优先级_RICE结论_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    setExpMsg('已生成下载文件：需求优先级_RICE结论_' + todayStr() + '.txt', 'ok');
+  }catch(e){
+    setExpMsg('下载没成功，可以直接复制文本框里的内容。', 'err');
+  }
+}
+
+/* ---------- 示例 / 重置 ---------- */
+function loadDemo(){
+  state = defaultState();
+  save();
+  var box = document.getElementById('exportOut');
+  if(box) box.style.display = 'none';
+  setExpMsg('', '');
+  renderAll();
+  setAddMsg('已填入示例数据：8 个需求，按 RICE 分从高到低排好序，右侧显示第 1 名「导出对账单 Excel」的打分明细。', 'ok');
+}
+function resetAll(){
+  state = defaultState();
+  state.exp = '';
+  save();
+  var box = document.getElementById('exportOut');
+  if(box) box.style.display = 'none';
+  setExpMsg('', '');
+  renderAll();
+  setAddMsg('已恢复默认示例数据。', 'ok');
+}
+
+state = load();
+if(state.exp){
+  var sbox = document.getElementById('exportOut');
+  if(sbox){ sbox.style.display = 'block'; document.getElementById('expText').value = state.exp; }
+}
+renderAll();
+</script>
+</body>
+</html>
