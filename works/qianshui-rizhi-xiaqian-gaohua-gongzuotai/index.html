@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>潜水日志与下潜计划工作台 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:#0B2533;background:#F0F9FF;line-height:1.6;min-height:100vh;background-image:radial-gradient(circle at 6% -6%,#BAE6FD 0,rgba(186,230,253,0) 42%),radial-gradient(circle at 97% 2%,#FFEDD5 0,rgba(255,237,213,0) 30%);background-repeat:no-repeat}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14px;color:#0B2533}
+.mono{font-variant-numeric:tabular-nums}
+.page{max-width:1360px;margin:0 auto;padding:20px 22px 56px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;letter-spacing:.5px}
+.brand .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#0EA5E9,#0369A1);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 6px 14px rgba(14,165,233,.3)}
+.brand small{display:block;font-weight:500;font-size:12px;color:#4B6B7E;letter-spacing:0;line-height:1.3}
+.top-note{font-size:12px;color:#4B6B7E;background:#fff;border:1px solid #D6E9F5;border-radius:999px;padding:5px 12px}
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-bottom:16px}
+.hero-main{background:linear-gradient(140deg,#0C4A6E 0%,#0369A1 52%,#0EA5E9 100%);color:#E0F2FE;border-radius:22px;padding:26px 28px 24px;position:relative;overflow:hidden;box-shadow:0 16px 36px rgba(3,105,161,.28)}
+.hero-main::before{content:"";position:absolute;right:-70px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(125,211,252,.14)}
+.hero-main::after{content:"";position:absolute;right:150px;bottom:-90px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero-main>*{position:relative}
+.htab{position:absolute;right:24px;top:0;background:#F97316;color:#fff;font-size:12px;font-weight:800;padding:5px 16px 6px;border-radius:0 0 11px 11px;letter-spacing:3px;box-shadow:0 4px 10px rgba(249,115,22,.35)}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#BAE6FD;background:rgba(8,47,73,.5);border:1px solid rgba(125,211,252,.35);border-radius:999px;padding:3px 12px;margin-bottom:10px}
+.hero-main h1{font-size:27px;line-height:1.3;letter-spacing:.3px;margin-bottom:8px;color:#fff}
+.hero-lead{font-size:14px;color:#CBEBFB;max-width:640px;margin-bottom:16px}
+.hero-big{font-size:46px;font-weight:900;color:#fff;letter-spacing:-1px;line-height:1.1;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(8,47,73,.4)}
+.hero-sub{font-size:13px;color:#D6F0FD;margin:5px 0 10px}
+.bar{height:12px;border-radius:999px;background:rgba(8,47,73,.55);overflow:hidden;max-width:560px;margin-bottom:18px;border:1px solid rgba(125,211,252,.25)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38BDF8,#4ADE80);border-radius:999px}
+.hero-btns{display:flex;flex-wrap:wrap;gap:10px}
+.hero-btns button{font-size:13px;font-weight:700;border-radius:10px;padding:9px 16px;background:#F97316;color:#fff;box-shadow:0 4px 12px rgba(249,115,22,.35)}
+.hero-btns button.ghost{background:rgba(255,255,255,.12);color:#E0F2FE;border:1.5px solid rgba(186,230,253,.5);box-shadow:none}
+.hero-btns button.ghost:hover{background:rgba(255,255,255,.2)}
+.side{background:linear-gradient(160deg,#FB923C 0%,#EA580C 55%,#C2410C 100%);color:#FFF7ED;border-radius:22px;padding:24px 24px 20px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;box-shadow:0 16px 32px rgba(234,88,12,.25)}
+.side::before{content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12)}
+.side::after{content:"";position:absolute;left:-30px;bottom:-60px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08)}
+.side>*{position:relative}
+.side-title{font-size:12px;letter-spacing:2px;opacity:.95;font-weight:800;margin-bottom:8px}
+.side-big{font-size:40px;font-weight:900;line-height:1.15;letter-spacing:-.5px}
+.side-sub{font-size:13px;opacity:.96;margin-top:6px}
+.side-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.side-tags .tag{font-size:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:3px 10px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:linear-gradient(160deg,#0C4A6E 0%,#082F49 100%);border:1px solid #1E5F86;border-radius:16px;padding:13px 16px;box-shadow:0 8px 18px rgba(8,47,73,.22);border-top:4px solid #38BDF8;min-width:0;color:#E0F2FE}
+.kpi:nth-child(2){border-top-color:#F97316}
+.kpi:nth-child(3){border-top-color:#4ADE80}
+.kpi:nth-child(4){border-top-color:#FACC15}
+.kpi-l{font-size:12px;color:#7DD3FC;font-weight:700;letter-spacing:.5px}
+.kpi-v{font-size:28px;font-weight:900;color:#fff;line-height:1.3;font-variant-numeric:tabular-nums}
+.kpi-v.mid{font-size:21px;padding-top:6px;padding-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-s{font-size:12px;color:#A5D8F3;margin-top:2px;overflow-wrap:anywhere}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,470px);gap:18px;align-items:start;margin-bottom:18px}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:#fff;border:1px solid #D6E9F5;border-radius:18px;padding:18px 20px 20px 24px;box-shadow:0 8px 22px rgba(14,165,233,.08);position:relative;min-width:0}
+.card::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;border-radius:0 4px 4px 0;background:#7DD3FC}
+.card.orange::before{background:#FDBA74}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.tab{font-size:13px;font-weight:800;color:#fff;background:#0369A1;border-radius:8px 8px 8px 2px;padding:4px 12px;letter-spacing:.5px}
+.tab.orange{background:#EA580C}
+.sec-note{font-size:12px;color:#4B6B7E}
+.f-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f-item{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f-item.full{grid-column:1 / -1}
+.f-item>span{font-size:12px;font-weight:700;color:#3D6379}
+.f-item input,.f-item select,.f-item textarea{border:1px solid #C7E1F0;background:#F7FCFF;border-radius:10px;padding:9px 11px;width:100%;min-width:0}
+.f-item input:focus,.f-item select:focus{outline:2px solid #93D5F5;border-color:#0EA5E9;background:#fff}
+.f-item input::placeholder{color:#8FB1C4}
+.unit-wrap{position:relative}
+.unit-wrap input{padding-right:44px}
+.unit-wrap em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:#6B8DA0;pointer-events:none}
+.plan-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.pchip{font-size:12.5px;font-weight:700;color:#0C4A6E;background:#E0F2FE;border:1px solid #B3DFF7;border-radius:999px;padding:4px 11px}
+.pnone{font-size:12.5px;color:#6B8DA0}
+.plan-air{margin-top:10px;font-size:13px;line-height:1.6;border-radius:12px;padding:10px 12px;background:#F1F9FE;border:1px dashed #A9D7EF;color:#28546C}
+.plan-air.ok{background:#ECFDF5;border-color:#86EFAC;color:#065F46;border-style:solid}
+.plan-air.warn{background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412}
+.plan-air.bad{background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B}
+/* BWRAF 电脑表 */
+.dc-screen{background:#062033;border-radius:16px;padding:16px 18px;color:#E0F2FE;margin-bottom:14px;border:2px solid #164E6E;position:relative;overflow:hidden}
+.dc-screen::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(56,189,248,.1)}
+.dc-screen.wait{background:#1C1917;border-color:#7C2D12}
+.dc-screen.ok{background:#052E16;border-color:#166534}
+.bw-big{font-size:30px;font-weight:900;letter-spacing:1px;line-height:1.2;color:#FCD34D;font-variant-numeric:tabular-nums}
+.dc-screen.ok .bw-big{color:#4ADE80}
+.dc-screen.wait .bw-big{color:#FDBA74}
+.bw-sub{font-size:13px;margin-top:4px;color:#BAE6FD;overflow-wrap:anywhere}
+.dc-screen.wait .bw-sub{color:#FED7AA}
+.dc-screen.ok .bw-sub{color:#BBF7D0}
+.bw-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:11px;border:1px solid #E2F1FA;background:#FAFDFF;margin-bottom:7px}
+.bw-item:hover{background:#EFF8FE}
+.bw-item .box{flex:0 0 22px;width:22px;height:22px;border-radius:7px;border:2px solid #93D5F5;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:transparent;background:#fff}
+.bw-item.on{border-color:#86EFAC;background:#F0FDF4}
+.bw-item.on .box{background:#22C55E;border-color:#22C55E;color:#fff}
+.bw-code{flex:0 0 40px;font-size:13px;font-weight:900;color:#fff;background:#0369A1;border-radius:7px;text-align:center;padding:3px 0;letter-spacing:.5px}
+.bw-item.on .bw-code{background:#16A34A}
+.bw-code.wide{flex-basis:46px}
+.bw-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.bw-txt b{font-size:14px;font-weight:800;color:#0B2533}
+.bw-txt small{font-size:12px;color:#5B7D91;line-height:1.45}
+.bw-item.on .bw-txt b{color:#166534}
+/* 日志表单 */
+.f-grid.log{gap:10px}
+.feel-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+.btn-primary{background:#0369A1;color:#fff;font-weight:800;font-size:13.5px;border-radius:10px;padding:10px 18px;box-shadow:0 4px 12px rgba(3,105,161,.28)}
+.btn-primary:hover{background:#075985}
+.btn-orange{background:#EA580C;box-shadow:0 4px 12px rgba(234,88,12,.28)}
+.btn-orange:hover{background:#C2410C}
+.log-hint{font-size:12px;color:#5B7D91;margin-top:8px;line-height:1.6}
+/* 日志列表 + 深度图 */
+.stat-line{font-size:12.5px;color:#28546C;background:#F1F9FE;border:1px solid #D6E9F5;border-radius:10px;padding:8px 12px;margin-bottom:14px;overflow-wrap:anywhere}
+.logs-grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}
+.chart-box{background:#062033;border-radius:16px;padding:14px 14px 10px;border:2px solid #164E6E}
+.chart-title{font-size:11px;font-weight:800;color:#7DD3FC;letter-spacing:2px;margin-bottom:6px}
+.depth-chart{display:flex;align-items:flex-end;gap:10px;height:170px;padding:4px 4px 0}
+.dc-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.dc-val{font-size:11px;font-weight:800;color:#E0F2FE;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.dc-bar{width:70%;max-width:34px;background:linear-gradient(180deg,#38BDF8,#0284C7);border-radius:6px 6px 3px 3px;border:1px solid #7DD3FC}
+.dc-lbl{font-size:10.5px;color:#93C5DB;margin-top:4px;white-space:nowrap}
+.dc-empty{font-size:12.5px;color:#BAE6FD;padding:22px 6px;text-align:center}
+.chart-foot{font-size:11px;color:#7FB3CC;margin-top:6px;padding-top:6px;border-top:1px solid #164E6E;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.log-empty{font-size:13px;color:#5B7D91;background:#F5FBFE;border:1px dashed #B9DDF0;border-radius:12px;padding:18px;text-align:center}
+.log-item{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #E2F1FA;border-radius:14px;background:#FBFDFF;margin-bottom:10px}
+.log-item:last-child{margin-bottom:0}
+.log-date{flex:0 0 70px;text-align:center;background:#E0F2FE;border-radius:10px;padding:6px 4px;border:1px solid #B3DFF7}
+.log-date b{display:block;font-size:13px;font-weight:900;color:#0C4A6E;line-height:1.3;font-variant-numeric:tabular-nums}
+.log-date span{font-size:11px;color:#3D6379}
+.log-main{flex:1;min-width:0}
+.log-spot{font-size:14.5px;font-weight:800;color:#0B2533;overflow-wrap:anywhere}
+.log-bw{font-size:11px;font-weight:800;color:#166534;background:#DCFCE7;border-radius:6px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.log-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lchip{font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:#EFF8FE;color:#0C4A6E;border:1px solid #D6E9F5;white-space:nowrap}
+.lchip.d{background:#FFF7ED;color:#9A3412;border-color:#FED7AA}
+.lchip.t{background:#E0F2FE;color:#075985;border-color:#B3DFF7}
+.lchip.a{background:#ECFDF5;color:#065F46;border-color:#A7F3D0}
+.lchip.f{background:#F5F3FF;color:#5B21B6;border-color:#DDD6FE}
+.mini-del{flex:0 0 auto;font-size:12px;font-weight:700;border-radius:8px;padding:4px 10px;background:#fff;color:#B91C1C;border:1px solid #FECACA;white-space:nowrap}
+.foot{text-align:center;font-size:12px;color:#5B7D91;margin-top:26px;line-height:1.9;border-top:1px dashed #B9DDF0;padding-top:16px}
+.foot b{color:#0369A1}
+#toastBox{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#082F49;color:#E0F2FE;font-size:13.5px;font-weight:600;padding:11px 20px;border-radius:12px;box-shadow:0 12px 30px rgba(8,47,73,.4);max-width:min(780px,92vw);opacity:0;pointer-events:none;z-index:99;text-align:center}
+#toastBox.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1080px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .main{grid-template-columns:minmax(0,1fr)}
+  .logs-grid{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .page{padding:14px 12px 44px}
+  .hero-main{padding:20px 16px}
+  .hero-main h1{font-size:22px}
+  .hero-big{font-size:36px}
+  .f-grid{grid-template-columns:minmax(0,1fr)}
+  .htab{display:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <div class="brand">
+      <span class="logo">🤿</span>
+      <span>潜水电脑表 · 日志工作台<small>下水前做一遍 BWRAF，上岸后 30 秒记好一潜</small></span>
+    </div>
+    <div class="top-note">💾 数据只保存在本机浏览器 · 不上传服务器</div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-main">
+      <span class="htab">潜 水</span>
+      <div class="hero-tag">🫧 豆包工作 · 潜水日志与下潜计划工作台</div>
+      <h1>潜了多少瓶、最深下到多少，一眼看清</h1>
+      <p class="hero-lead">下潜前把潜点、深度、时长、气瓶和配重填成一张计划卡，照着 BWRAF 逐条互检；上岸回来登记实际深度、气压和体感，累计次数、最深纪录和最常去的潜点自动算好。</p>
+      <div class="hero-big" id="heroBig">0 次下潜</div>
+      <div class="hero-sub" id="heroSub">还没有潜水记录：先做好下潜计划，回来点「保存这次潜水日志」</div>
+      <div class="bar"><i id="heroFill"></i></div>
+      <div class="hero-btns">
+        <button type="button" id="btnDemo" onclick="fillDemo()">✨ 填充示例</button>
+        <button type="button" class="ghost" onclick="resetAll()">清空重来</button>
+        <button type="button" class="ghost" onclick="copyReport()">复制日志</button>
+        <button type="button" class="ghost" onclick="downloadReport()">导出潜水日志 txt</button>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="side-title">下 一 潜 · 准 备 状 态</div>
+      <div class="side-big" id="sideBig">还不能下水</div>
+      <div class="side-sub" id="sideSub">下潜前请逐项完成 BWRAF 检查（0 / 6），全部打勾才会放行</div>
+      <div class="side-tags" id="sideTags"></div>
+    </aside>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kpi-l">累计潜水次数</div><div class="kpi-v" id="kDives">0 次</div><div class="kpi-s" id="kDivesS">累计下潜次数</div></div>
+    <div class="kpi"><div class="kpi-l">最深深度</div><div class="kpi-v" id="kDeepest">—</div><div class="kpi-s" id="kDeepestS">还没有记录</div></div>
+    <div class="kpi"><div class="kpi-l">总水下时长</div><div class="kpi-v" id="kTime">—</div><div class="kpi-s" id="kTimeS">总水下时长</div></div>
+    <div class="kpi"><div class="kpi-l">最常去的潜点</div><div class="kpi-v mid" id="kTop">—</div><div class="kpi-s" id="kTopS">最常去的潜点</div></div>
+  </section>
+
+  <section class="main">
+    <div class="col">
+
+      <div class="card">
+        <div class="sec-head"><span class="tab">01 下潜计划</span><span class="sec-note">出发前把这一潜定下来</span></div>
+        <div class="f-grid">
+          <label class="f-item full"><span>潜点</span><input id="pSpot" maxlength="30" placeholder="如：三亚蜈支洲岛 · 后海沉船点" oninput="onPlanText('spot',this)"></label>
+          <label class="f-item"><span>下潜日期</span><input id="pDate" type="date" onchange="onPlanDate(this)"></label>
+          <label class="f-item"><span>计划深度</span><span class="unit-wrap"><input id="pDepth" type="number" min="0.5" max="60" step="0.1" placeholder="如：18" onchange="onPlanNum('depth',this,0.5,60,'计划深度','米')"><em>米</em></span></label>
+          <label class="f-item"><span>计划时长</span><span class="unit-wrap"><input id="pTime" type="number" min="5" max="120" step="1" placeholder="如：45" onchange="onPlanNum('time',this,5,120,'计划时长','分钟')"><em>分钟</em></span></label>
+          <label class="f-item"><span>气瓶</span>
+            <select id="pTank" onchange="onPlanTank(this)">
+              <option value="">请选择气瓶</option>
+              <option value="11L铝瓶">11L 铝瓶</option>
+              <option value="12L钢瓶">12L 钢瓶</option>
+              <option value="15L钢瓶">15L 钢瓶</option>
+              <option value="2×12L双瓶">2×12L 双瓶</option>
+            </select>
+          </label>
+          <label class="f-item"><span>配重</span><span class="unit-wrap"><input id="pWeight" type="number" min="0" max="20" step="0.5" placeholder="如：4" onchange="onPlanNum('weight',this,0,20,'配重','kg')"><em>kg</em></span></label>
+          <label class="f-item full"><span>潜伴</span><input id="pBuddy" maxlength="20" placeholder="如：阿杰（AOW · 60 潜）" oninput="onPlanText('buddy',this)"></label>
+        </div>
+        <div class="plan-chips" id="planSummary"></div>
+        <div class="plan-air" id="planAir">填好计划深度和时长后，这里会估算这次下潜大概要耗多少气</div>
+      </div>
+
+      <div class="card orange">
+        <div class="sec-head"><span class="tab orange">02 下潜前 BWRAF 检查</span><span class="sec-note" id="bwStat">已确认 0 / 6</span></div>
+        <div class="dc-screen wait" id="bwBanner">
+          <div class="bw-big" id="bwBig">还不能下水</div>
+          <div class="bw-sub" id="bwSub">下潜前请逐项完成 BWRAF 检查（0 / 6），全部打勾才会放行</div>
+        </div>
+        <div id="bwList"></div>
+        <div class="log-hint">BWRAF 记忆法：BCD 浮力背心 → Weights 配重 → Releases 扣具 → Air 气瓶与呼吸 → Final OK 潜伴互检与手势约定。逐项和潜伴互相比一次，6 项全部通过才显示「可以下水」。</div>
+      </div>
+
+    </div>
+    <div class="col">
+
+      <div class="card">
+        <div class="sec-head"><span class="tab">03 潜水日志登记</span><span class="sec-note">上岸后 30 秒记好这一潜</span></div>
+        <div class="f-grid log">
+          <label class="f-item"><span>潜点（留空则用计划潜点）</span><input id="gSpot" maxlength="30" placeholder="如：三亚蜈支洲岛 · 后海沉船点" oninput="onLogText('spot',this)"></label>
+          <label class="f-item"><span>下潜日期（留空则用计划日期）</span><input id="gDate" type="date" onchange="onLogDate(this)"></label>
+          <label class="f-item"><span>实际最大深度</span><span class="unit-wrap"><input id="gDepth" type="number" min="0.5" max="80" step="0.1" placeholder="如：18.6" onchange="onLogNum('depth',this,0.5,80,'实际深度','米')"><em>米</em></span></label>
+          <label class="f-item"><span>水下时间</span><span class="unit-wrap"><input id="gTime" type="number" min="1" max="300" step="1" placeholder="如：46" onchange="onLogNum('time',this,1,300,'水下时间','分钟')"><em>分钟</em></span></label>
+          <label class="f-item"><span>入水气压</span><span class="unit-wrap"><input id="gBarIn" type="number" min="30" max="300" step="1" placeholder="如：200" onchange="onLogNum('barIn',this,30,300,'入水气压','bar')"><em>bar</em></span></label>
+          <label class="f-item"><span>出水气压</span><span class="unit-wrap"><input id="gBarOut" type="number" min="10" max="300" step="1" placeholder="如：70" onchange="onLogNum('barOut',this,10,300,'出水气压','bar')"><em>bar</em></span></label>
+          <label class="f-item"><span>能见度</span><span class="unit-wrap"><input id="gVis" type="number" min="0" max="60" step="0.5" placeholder="如：15" onchange="onLogNum('vis',this,0,60,'能见度','米')"><em>米</em></span></label>
+          <label class="f-item"><span>水温</span><span class="unit-wrap"><input id="gTemp" type="number" min="-2" max="40" step="1" placeholder="如：26" onchange="onLogNum('temp',this,-2,40,'水温','℃')"><em>℃</em></span></label>
+          <label class="f-item full"><span>体感评分</span>
+            <select id="gFeel" onchange="onFeel(this)">
+              <option value="">请选择体感</option>
+              <option value="5">🤩 完美（5 / 5）</option>
+              <option value="4">😎 很好（4 / 5）</option>
+              <option value="3">🙂 舒适（3 / 5）</option>
+              <option value="2">😬 一般（2 / 5）</option>
+              <option value="1">🥶 偏差（1 / 5）</option>
+            </select>
+          </label>
+        </div>
+        <div class="feel-row">
+          <button type="button" class="btn-primary btn-orange" id="btnSaveLog" onclick="saveLog()">＋ 保存这次潜水日志</button>
+          <span class="sec-note" id="saveHint">保存后自动清空数值并重置 BWRAF，方便记录下一潜</span>
+        </div>
+        <div class="log-hint">入水气压与出水气压用来算这一潜的耗气速度（bar / 分钟）；BWRAF 全通过时记下的日志会自动带「BWRAF ✓」标记。</div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="tab">04 潜水日志与统计</span><span class="sec-note" id="logStat">还没有潜水日志</span></div>
+    <div class="stat-line" id="statLine">记满 1 潜后，这里会显示平均能见度、水温、体感与耗气</div>
+    <div class="logs-grid">
+      <div class="chart-box">
+        <div class="chart-title">DEPTH LOG · 最近 8 潜深度（米）</div>
+        <div class="depth-chart" id="depthChart"></div>
+        <div class="chart-foot"><span id="chartFootL">最深 —</span><span id="chartFootR">平均 —</span></div>
+      </div>
+      <div id="logList"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+    潜水日志与计划只保存在当前浏览器（localStorage），请始终以你和潜伴的潜水电脑表与安全停留规则为准
+  </footer>
+</div>
+
+<div id="toastBox" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+var LS_KEY = 'w161_qianshui_rizhi_xiaqian_gaohua_gongzuotai_v1';
+var SAC = 20; // 估算用：水面耗气率 L/min
+var SAFE_BAR = 50;
+
+var TANKS = [
+  { key: '11L铝瓶', label: '11L 铝瓶', cap: 2200 },
+  { key: '12L钢瓶', label: '12L 钢瓶', cap: 2400 },
+  { key: '15L钢瓶', label: '15L 钢瓶', cap: 3000 },
+  { key: '2×12L双瓶', label: '2×12L 双瓶', cap: 4800 }
+];
+
+var BW_ITEMS = [
+  { id: 'b', code: 'B', name: 'BCD 浮力背心', tip: '按充气阀能充气、排气顺畅，肩带与口袋完好' },
+  { id: 'w', code: 'W', name: '配重', tip: '配重带快卸扣能单手打开，配重块数量与位置正确' },
+  { id: 'r', code: 'R', name: '扣具与管线', tip: '所有快卸扣扣好，管线理顺不缠绕、不拖地' },
+  { id: 'a', code: 'A', name: '气瓶与呼吸', tip: '气瓶阀全开、二级头吸两口出气正常、备用二级头在位' },
+  { id: 'f', code: 'F', name: '潜伴互检', tip: '面镜、呼吸管、脚蹼齐全，电脑表电量与设置已确认' },
+  { id: 'ok', code: 'OK', name: '入水与手势约定', tip: '和潜伴确认 OK / 上升 / 没气 / 耳压手势与失散汇合方式' }
+];
+var BW_IDS = BW_ITEMS.map(function (x) { return x.id; });
+
+var PLIM = { spot: 30, buddy: 20 };
+var LLIM = { spot: 30 };
+var FEELS = {
+  '5': { emoji: '🤩', label: '完美' },
+  '4': { emoji: '😎', label: '很好' },
+  '3': { emoji: '🙂', label: '舒适' },
+  '2': { emoji: '😬', label: '一般' },
+  '1': { emoji: '🥶', label: '偏差' }
+};
+var WEEK_CN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+var ST = null;
+var toastTimer = null;
+var copyBusy = false;
+
+/* ---------- 基础工具 ---------- */
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+function isValidDate(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  var p = s.split('-');
+  var y = Number(p[0]), m = Number(p[1]), dd = Number(p[2]);
+  if (y < 1900 || y > 2200) return false;
+  var d = new Date(y, m - 1, dd);
+  return d.getFullYear() === y && d.getMonth() === m - 1 && d.getDate() === dd;
+}
+function dateFromStr(s) { var p = s.split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+function daysBetween(a, b) { return Math.round((dateFromStr(b) - dateFromStr(a)) / 86400000); }
+function addDays(baseStr, n) { var d = dateFromStr(baseStr); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function dateCN(s) { var d = dateFromStr(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WEEK_CN[d.getDay()]; }
+function dateShort(s) { var d = dateFromStr(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+function dateISO(s) { var d = dateFromStr(s); return s + ' ' + WEEK_CN[d.getDay()]; }
+function relDay(s) {
+  var n = daysBetween(todayStr(), s);
+  if (n === 0) return { text: '今天', cls: 'today' };
+  if (n === 1) return { text: '明天', cls: 'soon' };
+  if (n === -1) return { text: '昨天', cls: 'past' };
+  if (n > 1) return { text: '还有 ' + n + ' 天', cls: 'soon' };
+  return { text: '已过 ' + (-n) + ' 天', cls: 'past' };
+}
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function fmt1(n) { return (Math.round(Number(n) * 10) / 10).toFixed(1); }
+function fmt2(n) { return (Math.round(Number(n) * 100) / 100).toFixed(2); }
+function fmtDur(min) {
+  min = Math.round(Number(min) || 0);
+  if (min < 60) return min + ' 分钟';
+  var h = Math.floor(min / 60), m = min % 60;
+  return m ? (h + ' 小时 ' + m + ' 分') : (h + ' 小时');
+}
+function tankOf(key) {
+  for (var i = 0; i < TANKS.length; i++) { if (TANKS[i].key === key) return TANKS[i]; }
+  return null;
+}
+function tankLabel(key) { var t = tankOf(key); return t ? t.label : ''; }
+function shortSpot(s) {
+  s = String(s || '');
+  if (s.indexOf('·') >= 0) {
+    var parts = s.split('·');
+    var last = parts[parts.length - 1].trim();
+    if (last) return last;
+  }
+  return s.trim();
+}
+function numStr(v, min, max) {
+  var s = String(v == null ? '' : v).trim();
+  if (s === '') return '';
+  if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+  var n = Number(s);
+  if (!isFinite(n) || n < min || n > max) return null;
+  return String(n);
+}
+function toast(msg) {
+  var el = document.getElementById('toastBox');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    el.classList.remove('show');
+    toastTimer = null;
+  }, 2600);
+}
+
+/* ---------- 状态 ---------- */
+function defaultState() {
+  return {
+    v: 1,
+    plan: { spot: '', date: '', depth: '', time: '', tank: '', weight: '', buddy: '' },
+    bw: {},
+    logForm: { spot: '', date: '', depth: '', time: '', barIn: '', barOut: '', vis: '', temp: '', feel: '' },
+    logSeq: 0,
+    logs: []
+  };
+}
+function loadState() {
+  try { var raw = localStorage.getItem(LS_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+  return null;
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+
+function normalize() {
+  var s = (ST && typeof ST === 'object') ? ST : {};
+  if (s.v !== 1) s = defaultState();
+  var out = defaultState();
+  if (s.plan && typeof s.plan === 'object') {
+    out.plan.spot = String(s.plan.spot == null ? '' : s.plan.spot).slice(0, PLIM.spot);
+    out.plan.buddy = String(s.plan.buddy == null ? '' : s.plan.buddy).slice(0, PLIM.buddy);
+    out.plan.date = isValidDate(s.plan.date) ? s.plan.date : '';
+    out.plan.depth = numStr(s.plan.depth, 0.5, 60) || '';
+    out.plan.time = numStr(s.plan.time, 5, 120) || '';
+    out.plan.weight = numStr(s.plan.weight, 0, 20) || '';
+    out.plan.tank = tankOf(s.plan.tank) ? s.plan.tank : '';
+  }
+  if (s.bw && typeof s.bw === 'object') {
+    BW_IDS.forEach(function (k) { if (s.bw[k] === true) out.bw[k] = true; });
+  }
+  if (s.logForm && typeof s.logForm === 'object') {
+    var f = s.logForm;
+    out.logForm.spot = String(f.spot == null ? '' : f.spot).slice(0, LLIM.spot);
+    out.logForm.date = isValidDate(f.date) ? f.date : '';
+    out.logForm.depth = numStr(f.depth, 0.5, 80) || '';
+    out.logForm.time = numStr(f.time, 1, 300) || '';
+    out.logForm.barIn = numStr(f.barIn, 30, 300) || '';
+    out.logForm.barOut = numStr(f.barOut, 10, 300) || '';
+    out.logForm.vis = numStr(f.vis, 0, 60) || '';
+    out.logForm.temp = numStr(f.temp, -2, 40) || '';
+    out.logForm.feel = FEELS[String(f.feel)] ? String(f.feel) : '';
+  }
+  var seq = 0;
+  if (Array.isArray(s.logs)) {
+    s.logs.forEach(function (it) {
+      if (!it || typeof it !== 'object') return;
+      var spot = String(it.spot == null ? '' : it.spot).trim().slice(0, 30);
+      if (!spot) return;
+      if (!isValidDate(it.date)) return;
+      var md = Number(it.maxDepth), du = Number(it.duration), bi = Number(it.barIn), bo = Number(it.barOut), vi = Number(it.vis), te = Number(it.temp), fe = Math.round(Number(it.feel));
+      if (!isFinite(md) || md < 0.5 || md > 80) return;
+      if (!isFinite(du) || du < 1 || du > 300) return;
+      if (!isFinite(bi) || bi < 30 || bi > 300) bi = 200;
+      if (!isFinite(bo) || bo < 0 || bo > bi) bo = Math.min(Math.max(10, bi - 50), bi);
+      if (bo > bi) bo = bi;
+      if (!isFinite(vi) || vi < 0 || vi > 60) vi = 0;
+      if (!isFinite(te) || te < -2 || te > 40) te = 0;
+      if (!isFinite(fe) || fe < 1 || fe > 5) fe = 3;
+      seq += 1;
+      out.logs.push({
+        id: 'L' + seq, spot: spot, date: it.date,
+        maxDepth: Math.round(md * 10) / 10, duration: Math.round(du),
+        barIn: Math.round(bi), barOut: Math.round(bo),
+        vis: Math.round(vi * 10) / 10, temp: Math.round(te), feel: fe,
+        bwraf: it.bwraf === true
+      });
+    });
+  }
+  out.logSeq = seq;
+  ST = out;
+}
+
+/* ---------- 计算 ---------- */
+function compute() {
+  var today = todayStr();
+  var logs = ST.logs;
+  var count = logs.length;
+  var deepest = null, totalMin = 0, sumVis = 0, sumTemp = 0, sumFeel = 0, sumDrop = 0;
+  var spotCount = {}, spotOrder = [];
+  logs.forEach(function (l) {
+    if (!deepest || l.maxDepth > deepest.maxDepth) deepest = l;
+    totalMin += l.duration;
+    sumVis += l.vis;
+    sumTemp += l.temp;
+    sumFeel += l.feel;
+    sumDrop += (l.barIn - l.barOut);
+    if (!Object.prototype.hasOwnProperty.call(spotCount, l.spot)) { spotCount[l.spot] = 0; spotOrder.push(l.spot); }
+    spotCount[l.spot] += 1;
+  });
+  var topSpot = '', topN = 0;
+  spotOrder.forEach(function (s) { if (spotCount[s] > topN) { topSpot = s; topN = spotCount[s]; } });
+
+  var avgVis = count ? sumVis / count : null;
+  var avgTemp = count ? sumTemp / count : null;
+  var avgFeel = count ? sumFeel / count : null;
+  var avgRate = totalMin ? sumDrop / totalMin : null;
+  var avgDur = count ? Math.round(totalMin / count) : 0;
+  var lastLog = count ? logs[count - 1] : null;
+
+  var bwDone = 0, bwMissing = [];
+  BW_ITEMS.forEach(function (it) {
+    if (ST.bw[it.id]) bwDone += 1; else bwMissing.push(it);
+  });
+  var bwAll = bwDone === BW_ITEMS.length;
+
+  // 气量估算
+  var p = ST.plan;
+  var airText = '', airCls = '', airNeed = null, airMarginPct = null;
+  var hasD = p.depth !== '', hasT = p.time !== '';
+  if (!hasD && !hasT) {
+    airText = '填好计划深度和时长后，这里会估算这次下潜大概要耗多少气';
+  } else if (!hasD) {
+    airText = '还差计划深度，补上就能估算参考气量';
+  } else if (!hasT) {
+    airText = '还差计划时长，补上就能估算参考气量';
+  } else {
+    var depth = Number(p.depth), time = Number(p.time);
+    var avgDepth = depth * 2 / 3;
+    var ata = avgDepth / 10 + 1;
+    airNeed = Math.round(SAC * ata * time);
+    var tank = tankOf(p.tank);
+    if (!tank) {
+      airText = '参考气量：按 20 L/分钟耗气估算，约需 ' + airNeed + ' L（平均深度按最大深度的 2/3 估算）· 还没选气瓶类型';
+      airCls = 'info';
+    } else {
+      var margin = tank.cap - airNeed;
+      airMarginPct = Math.round(margin / tank.cap * 100);
+      if (margin < 0) {
+        airCls = 'bad';
+        airText = '⚠ 气量不够！按 20 L/分钟估算约需 ' + airNeed + ' L，超过 ' + tank.label + ' 的 ' + tank.cap + ' L，建议缩短计划时长或换更大容量的气瓶';
+      } else if (airMarginPct < 15) {
+        airCls = 'warn';
+        airText = '⚠ 气量偏紧：约需 ' + airNeed + ' L，' + tank.label + '（200 bar 约 ' + tank.cap + ' L）余量约 ' + airMarginPct + '%，建议缩短时长或留足 50 bar 安全气';
+      } else {
+        airCls = 'ok';
+        airText = '✓ 参考气量：约需 ' + airNeed + ' L；' + tank.label + '（200 bar 约 ' + tank.cap + ' L）余量约 ' + airMarginPct + '%，记得留 50 bar 安全气';
+      }
+    }
+  }
+
+  return {
+    today: today, count: count, deepest: deepest, totalMin: totalMin, topSpot: topSpot, topN: topN,
+    avgVis: avgVis, avgTemp: avgTemp, avgFeel: avgFeel, avgRate: avgRate, avgDur: avgDur, lastLog: lastLog,
+    bwDone: bwDone, bwMissing: bwMissing, bwAll: bwAll,
+    airText: airText, airCls: airCls, airNeed: airNeed, airMarginPct: airMarginPct
+  };
+}
+
+/* ---------- 渲染 ---------- */
+function renderHero(c) {
+  document.getElementById('heroBig').textContent = c.count + ' 次下潜';
+  var sub;
+  if (!c.count) sub = '还没有潜水记录：先做好下潜计划，回来点「保存这次潜水日志」';
+  else sub = '最深 ' + fmt1(c.deepest.maxDepth) + ' m · 总水下 ' + fmtDur(c.totalMin) + ' · 上次：' + c.lastLog.spot + '（' + dateShort(c.lastLog.date) + '）';
+  document.getElementById('heroSub').textContent = sub;
+  document.getElementById('heroFill').style.width = Math.round(c.bwDone / BW_ITEMS.length * 100) + '%';
+
+  var sb = document.getElementById('sideBig');
+  var ss = document.getElementById('sideSub');
+  if (c.bwAll) {
+    sb.textContent = '可以下水';
+    ss.textContent = 'BWRAF 6 / 6 全部通过 · 入水前和潜伴互比一次 OK 手势';
+  } else {
+    sb.textContent = '还不能下水';
+    if (c.bwDone === 0) ss.textContent = '下潜前请逐项完成 BWRAF 检查（0 / 6），全部打勾才会放行';
+    else {
+      ss.textContent = 'BWRAF 已确认 ' + c.bwDone + ' / 6 · 还差：' + c.bwMissing.map(function (m) { return m.code + ' ' + m.name; }).join('、');
+    }
+  }
+
+  var p = ST.plan;
+  var tags = [];
+  if (p.spot) tags.push('📍 ' + p.spot);
+  if (p.date) tags.push('📅 ' + dateShort(p.date) + ' ' + WEEK_CN[dateFromStr(p.date).getDay()] + '（' + relDay(p.date).text + '）');
+  if (p.depth) tags.push('🌊 计划 ' + p.depth + ' m');
+  if (p.time) tags.push('⏱ ' + p.time + ' 分钟');
+  if (p.tank) tags.push('🛢 ' + tankLabel(p.tank));
+  if (p.weight !== '') tags.push('🏋 ' + p.weight + ' kg 配重');
+  if (p.buddy) tags.push('👥 潜伴 ' + p.buddy);
+  if (!tags.length) tags.push('填好下潜计划后，这里会显示潜点、深度与潜伴');
+  document.getElementById('sideTags').innerHTML = tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
+}
+
+function renderKpis(c) {
+  document.getElementById('kDives').textContent = c.count + ' 次';
+  document.getElementById('kDivesS').textContent = c.count ? ('累计下潜次数 · 平均 ' + fmtDur(c.avgDur) + '/潜') : '累计下潜次数';
+
+  document.getElementById('kDeepest').textContent = c.deepest ? (fmt1(c.deepest.maxDepth) + ' m') : '—';
+  document.getElementById('kDeepestS').textContent = c.deepest ? (c.deepest.spot + ' · ' + dateShort(c.deepest.date)) : '还没有记录';
+
+  document.getElementById('kTime').textContent = c.totalMin ? fmtDur(c.totalMin) : '—';
+  document.getElementById('kTimeS').textContent = c.totalMin ? ('总水下时长 · 共 ' + c.totalMin + ' 分钟') : '总水下时长';
+
+  var topEl = document.getElementById('kTop');
+  topEl.textContent = c.topSpot ? shortSpot(c.topSpot) : '—';
+  topEl.title = c.topSpot || '';
+  document.getElementById('kTopS').textContent = c.topSpot ? (c.topSpot + ' · ' + c.topN + ' 次') : '最常去的潜点';
+
+  document.getElementById('statLine').textContent = c.count
+    ? ('平均能见度 ' + fmt1(c.avgVis) + ' 米 · 平均水温 ' + fmt1(c.avgTemp) + ' ℃ · 平均体感 ' + fmt1(c.avgFeel) + ' / 5 · 平均耗气 ' + fmt2(c.avgRate) + ' bar/分钟')
+    : '记满 1 潜后，这里会显示平均能见度、水温、体感与耗气';
+}
+
+function renderPlan(c) {
+  var p = ST.plan;
+  var chips = [];
+  if (p.spot) chips.push('📍 ' + p.spot);
+  if (p.date) chips.push('📅 ' + dateCN(p.date) + '（' + relDay(p.date).text + '）');
+  if (p.depth) chips.push('🌊 计划 ' + p.depth + ' m');
+  if (p.time) chips.push('⏱ ' + p.time + ' 分钟');
+  if (p.tank) chips.push('🛢 ' + tankLabel(p.tank));
+  if (p.weight !== '') chips.push('🏋 配重 ' + p.weight + ' kg');
+  if (p.buddy) chips.push('👥 潜伴 ' + p.buddy);
+  document.getElementById('planSummary').innerHTML = chips.length
+    ? chips.map(function (t) { return '<span class="pchip">' + esc(t) + '</span>'; }).join('')
+    : '<span class="pnone">还没有填写计划：选好潜点和日期，填上深度、时长、气瓶、配重与潜伴，出发前照着核对。</span>';
+  var air = document.getElementById('planAir');
+  air.textContent = c.airText;
+  air.className = 'plan-air' + (c.airCls ? (' ' + c.airCls) : '');
+}
+
+function renderBw(c) {
+  document.getElementById('bwStat').textContent = '已确认 ' + c.bwDone + ' / ' + BW_ITEMS.length;
+  var banner = document.getElementById('bwBanner');
+  if (c.bwAll) {
+    banner.className = 'dc-screen ok';
+    document.getElementById('bwBig').textContent = '可以下水 ✓';
+    document.getElementById('bwSub').textContent = 'BWRAF 全部通过（6 / 6）· 入水前和潜伴互比一次 OK 手势，确认入水方式';
+  } else {
+    banner.className = 'dc-screen wait';
+    document.getElementById('bwBig').textContent = '还不能下水';
+    if (c.bwDone === 0) document.getElementById('bwSub').textContent = '下潜前请逐项完成 BWRAF 检查（0 / 6），全部打勾才会放行';
+    else document.getElementById('bwSub').textContent = '还差 ' + c.bwMissing.length + ' 项：' + c.bwMissing.map(function (m) { return m.code + ' ' + m.name; }).join('、');
+  }
+  var html = '';
+  BW_ITEMS.forEach(function (it) {
+    var on = !!ST.bw[it.id];
+    html += '<button type="button" class="bw-item' + (on ? ' on' : '') + '" id="bw_' + it.id + '" data-on="' + (on ? '1' : '0') + '" onclick="toggleBw(\'' + it.id + '\')">';
+    html += '<span class="box">' + (on ? '✓' : '') + '</span>';
+    html += '<span class="bw-code' + (it.code.length > 1 ? ' wide' : '') + '">' + it.code + '</span>';
+    html += '<span class="bw-txt"><b>' + esc(it.name) + '</b><small>' + esc(it.tip) + '</small></span>';
+    html += '</button>';
+  });
+  document.getElementById('bwList').innerHTML = html;
+}
+
+function feelText(feel) {
+  var f = FEELS[String(feel)];
+  return f ? (f.emoji + ' ' + f.label) : '';
+}
+
+function renderLogs(c) {
+  var statEl = document.getElementById('logStat');
+  var list = document.getElementById('logList');
+  var chart = document.getElementById('depthChart');
+  var footL = document.getElementById('chartFootL');
+  var footR = document.getElementById('chartFootR');
+
+  if (!c.count) {
+    statEl.textContent = '还没有潜水日志';
+    list.innerHTML = '<div class="log-empty" id="logEmpty">🤿 还没有记录：完成一次下潜后，在上面登记实际深度、水下时间和气压，这里会生成你的潜水日志。</div>';
+    chart.innerHTML = '<div class="dc-empty">记录 1 潜后，这里会出现深度柱状图</div>';
+    footL.textContent = '最深 —';
+    footR.textContent = '平均 —';
+    return;
+  }
+  statEl.textContent = '共 ' + c.count + ' 潜 · 最深 ' + fmt1(c.deepest.maxDepth) + ' m · 最近一次 ' + dateShort(c.lastLog.date);
+
+  // 深度柱状图（最近 8 潜，按时间从旧到新）
+  var recent = ST.logs.slice(-8);
+  var maxD = 1, sumD = 0;
+  recent.forEach(function (l) { if (l.maxDepth > maxD) maxD = l.maxDepth; sumD += l.maxDepth; });
+  var ch = '';
+  recent.forEach(function (l) {
+    var h = Math.max(8, Math.round(l.maxDepth / maxD * 100));
+    ch += '<div class="dc-col" title="' + esc(dateISO(l.date) + ' · ' + shortSpot(l.spot) + ' · ' + fmt1(l.maxDepth) + ' m') + '">';
+    ch += '<div class="dc-val">' + fmt1(l.maxDepth) + '</div>';
+    ch += '<div class="dc-bar" style="height:' + h + '%"></div>';
+    ch += '<div class="dc-lbl">' + pad(dateFromStr(l.date).getMonth() + 1) + '-' + pad(dateFromStr(l.date).getDate()) + '</div>';
+    ch += '</div>';
+  });
+  chart.innerHTML = ch;
+  footL.textContent = '最近 ' + recent.length + ' 潜最深 ' + fmt1(c.deepest.maxDepth) + ' m';
+  footR.textContent = '平均 ' + fmt1(sumD / recent.length) + ' m';
+
+  // 日志列表（最新在前）
+  var arr = ST.logs.map(function (l, i) { return { l: l, i: i }; });
+  arr.sort(function (a, b) {
+    if (a.l.date !== b.l.date) return a.l.date < b.l.date ? 1 : -1;
+    return b.i - a.i;
+  });
+  var html = '';
+  arr.forEach(function (o) {
+    var l = o.l;
+    var rate = (l.barIn - l.barOut) / l.duration;
+    var d = dateFromStr(l.date);
+    html += '<div class="log-item" id="log_' + l.id + '" data-id="' + l.id + '">';
+    html += '<div class="log-date"><b>' + (d.getMonth() + 1) + '月' + d.getDate() + '日</b><span>' + WEEK_CN[d.getDay()] + '</span></div>';
+    html += '<div class="log-main">';
+    html += '<div class="log-spot">' + esc(l.spot) + (l.bwraf ? '<span class="log-bw">BWRAF ✓</span>' : '') + '</div>';
+    html += '<div class="log-chips">';
+    html += '<span class="lchip d">🌊 ' + fmt1(l.maxDepth) + ' m</span>';
+    html += '<span class="lchip t">⏱ ' + l.duration + ' 分钟</span>';
+    html += '<span class="lchip a">🛢 ' + l.barIn + ' → ' + l.barOut + ' bar · ' + fmt2(rate) + ' bar/分</span>';
+    html += '<span class="lchip">👁 能见度 ' + fmt1(l.vis) + ' 米</span>';
+    html += '<span class="lchip">🌡 ' + l.temp + ' ℃</span>';
+    html += '<span class="lchip f">' + feelText(l.feel) + '（' + l.feel + '/5）</span>';
+    html += '</div></div>';
+    html += '<button type="button" class="mini-del" id="delLog_' + l.id + '" onclick="delLog(\'' + l.id + '\')">删除</button>';
+    html += '</div>';
+  });
+  list.innerHTML = html;
+}
+
+function renderAllFrom(c) {
+  renderHero(c);
+  renderKpis(c);
+  renderPlan(c);
+  renderBw(c);
+  renderLogs(c);
+}
+function renderAll() { renderAllFrom(compute()); }
+
+function setVal(id, v) { var el = document.getElementById(id); if (el) el.value = (v == null ? '' : v); }
+
+function syncPlanForm() {
+  var p = ST.plan;
+  setVal('pSpot', p.spot);
+  setVal('pDate', p.date);
+  setVal('pDepth', p.depth);
+  setVal('pTime', p.time);
+  var tk = document.getElementById('pTank');
+  if (tk) tk.value = tankOf(p.tank) ? p.tank : '';
+  setVal('pWeight', p.weight);
+  setVal('pBuddy', p.buddy);
+}
+function syncLogForm() {
+  var f = ST.logForm;
+  setVal('gSpot', f.spot);
+  setVal('gDate', f.date);
+  setVal('gDepth', f.depth);
+  setVal('gTime', f.time);
+  setVal('gBarIn', f.barIn);
+  setVal('gBarOut', f.barOut);
+  setVal('gVis', f.vis);
+  setVal('gTemp', f.temp);
+  var fe = document.getElementById('gFeel');
+  if (fe) fe.value = FEELS[String(f.feel)] ? String(f.feel) : '';
+}
+
+/* ---------- 交互：BWRAF ---------- */
+function toggleBw(id) {
+  var item = null;
+  BW_ITEMS.forEach(function (x) { if (x.id === id) item = x; });
+  if (!item) return;
+  var on = !ST.bw[id];
+  if (on) ST.bw[id] = true; else delete ST.bw[id];
+  save();
+  var c = compute();
+  renderAllFrom(c);
+  if (on) {
+    if (c.bwAll) toast('🎉 BWRAF 全部通过（6 / 6），可以下水！记得和潜伴互比 OK 手势');
+    else toast('✓ 已确认 ' + item.code + ' · ' + item.name + '（' + c.bwDone + ' / 6，还差 ' + c.bwMissing.length + ' 项）');
+  } else {
+    if (c.bwAll) toast('已取消 ' + item.code + ' · ' + item.name + '（6 / 6）');
+    else toast('已取消 ' + item.code + ' · ' + item.name + '（' + c.bwDone + ' / 6）· 还有检查没确认，先别下水');
+  }
+}
+
+/* ---------- 交互：下潜计划 ---------- */
+function onPlanText(key, el) {
+  if (!(key in ST.plan)) return;
+  var v = String(el.value == null ? '' : el.value);
+  if (v.length > PLIM[key]) { v = v.slice(0, PLIM[key]); el.value = v; toast((key === 'spot' ? '潜点' : '潜伴') + '最多 ' + PLIM[key] + ' 个字，已截断'); }
+  ST.plan[key] = v;
+  save();
+  renderAllFrom(compute());
+}
+function onPlanDate(el) {
+  var v = String(el.value == null ? '' : el.value).trim();
+  if (!v) {
+    ST.plan.date = ''; el.value = ''; save(); renderAllFrom(compute());
+    toast('已清空下潜日期');
+    return;
+  }
+  if (!isValidDate(v)) {
+    el.value = ST.plan.date || '';
+    toast('请选择有效的下潜日期');
+    return;
+  }
+  ST.plan.date = v;
+  save();
+  renderAllFrom(compute());
+  toast('已设置下潜日期：' + dateCN(v) + '（' + relDay(v).text + '）');
+}
+function onPlanNum(key, el, min, max, label, unit) {
+  if (!(key in ST.plan)) return;
+  var raw = String(el.value == null ? '' : el.value).trim();
+  if (raw === '') {
+    ST.plan[key] = ''; el.value = ''; save(); renderAllFrom(compute());
+    toast('已清空' + label);
+    return;
+  }
+  var ok = numStr(raw, min, max);
+  if (ok === null) {
+    el.value = ST.plan[key] || '';
+    toast(label + '请填 ' + min + '–' + max + ' 之间的数字（单位：' + unit + '）');
+    return;
+  }
+  ST.plan[key] = ok;
+  el.value = ok;
+  save();
+  renderAllFrom(compute());
+  toast('已设置' + label + '：' + ok + ' ' + unit);
+}
+function onPlanTank(el) {
+  var v = el.value;
+  if (v && !tankOf(v)) { el.value = ST.plan.tank || ''; toast('请从列表里选择气瓶类型'); return; }
+  ST.plan.tank = v;
+  save();
+  renderAllFrom(compute());
+  var t = tankOf(v);
+  toast(v ? ('已选择气瓶：' + t.label + '（200 bar 约 ' + t.cap + ' L）') : '已清空气瓶');
+}
+
+/* ---------- 交互：日志表单 ---------- */
+function onLogText(key, el) {
+  if (!(key in ST.logForm)) return;
+  var v = String(el.value == null ? '' : el.value);
+  if (v.length > LLIM[key]) { v = v.slice(0, LLIM[key]); el.value = v; toast('潜点最多 ' + LLIM[key] + ' 个字，已截断'); }
+  ST.logForm[key] = v;
+  save();
+}
+function onLogDate(el) {
+  var v = String(el.value == null ? '' : el.value).trim();
+  if (!v) { ST.logForm.date = ''; el.value = ''; save(); toast('已清空这次下潜的日期（保存时可用计划日期）'); return; }
+  if (!isValidDate(v)) { el.value = ST.logForm.date || ''; toast('请选择有效的下潜日期'); return; }
+  ST.logForm.date = v;
+  save();
+  toast('已设置下潜日期：' + dateCN(v) + '（' + relDay(v).text + '）');
+}
+function onLogNum(key, el, min, max, label, unit) {
+  if (!(key in ST.logForm)) return;
+  var raw = String(el.value == null ? '' : el.value).trim();
+  if (raw === '') { ST.logForm[key] = ''; el.value = ''; save(); toast('已清空' + label); return; }
+  var ok = numStr(raw, min, max);
+  if (ok === null) {
+    el.value = ST.logForm[key] || '';
+    toast(label + '请填 ' + min + '–' + max + ' 之间的数字（单位：' + unit + '）');
+    return;
+  }
+  ST.logForm[key] = ok;
+  el.value = ok;
+  if (key === 'barIn' && ST.logForm.barOut !== '' && Number(ST.logForm.barOut) > Number(ok)) {
+    ST.logForm.barOut = '';
+    setVal('gBarOut', '');
+    save();
+    toast('入水气压低于出水气压，已清空出水气压，请重新填写');
+    return;
+  }
+  save();
+  toast('已设置' + label + '：' + ok + ' ' + unit);
+}
+function onFeel(el) {
+  var v = el.value;
+  if (v && !FEELS[v]) { el.value = ST.logForm.feel || ''; toast('请从列表里选择体感评分'); return; }
+  ST.logForm.feel = v;
+  save();
+  toast(v ? ('体感评分已记为 ' + FEELS[v].emoji + ' ' + FEELS[v].label + '（' + v + ' / 5）') : '已清空体感评分');
+}
+
+/* ---------- 交互：保存 / 删除日志 ---------- */
+function saveLog() {
+  var f = ST.logForm;
+  var spot = String(f.spot || '').trim() || String(ST.plan.spot || '').trim();
+  if (!spot) { toast('请先填写这次下潜的潜点'); var a = document.getElementById('gSpot'); if (a) a.focus(); return; }
+  if (spot.length > 30) { toast('潜点最多 30 个字'); return; }
+  var date = f.date || ST.plan.date;
+  if (!isValidDate(date)) { toast('请选择这次下潜的日期'); var b = document.getElementById('gDate'); if (b) b.focus(); return; }
+  if (f.depth === '') { toast('请填写实际最大深度（米）'); var e1 = document.getElementById('gDepth'); if (e1) e1.focus(); return; }
+  if (f.time === '') { toast('请填写水下时间（分钟）'); var e2 = document.getElementById('gTime'); if (e2) e2.focus(); return; }
+  if (f.barIn === '') { toast('请填写入水气压（bar）'); var e3 = document.getElementById('gBarIn'); if (e3) e3.focus(); return; }
+  if (f.barOut === '') { toast('请填写出水气压（bar）'); var e4 = document.getElementById('gBarOut'); if (e4) e4.focus(); return; }
+  if (Number(f.barOut) > Number(f.barIn)) {
+    f.barOut = ''; setVal('gBarOut', ''); save();
+    toast('出水气压不能高于入水气压，已清空出水气压，请重新填写');
+    return;
+  }
+  if (f.vis === '') { toast('请填写水下能见度（米）'); var e5 = document.getElementById('gVis'); if (e5) e5.focus(); return; }
+  if (f.temp === '') { toast('请填写水温（℃）'); var e6 = document.getElementById('gTemp'); if (e6) e6.focus(); return; }
+  if (f.feel === '' || !FEELS[String(f.feel)]) { toast('请选择体感评分（1–5 档）'); var e7 = document.getElementById('gFeel'); if (e7) e7.focus(); return; }
+  if (ST.logs.length >= 300) { toast('日志最多保存 300 潜，可以先删掉不需要的记录'); return; }
+
+  var wasBw = compute().bwAll;
+  ST.logSeq += 1;
+  ST.logs.push({
+    id: 'L' + ST.logSeq, spot: spot, date: date,
+    maxDepth: Number(f.depth), duration: Number(f.time),
+    barIn: Number(f.barIn), barOut: Number(f.barOut),
+    vis: Number(f.vis), temp: Number(f.temp), feel: Number(f.feel),
+    bwraf: wasBw
+  });
+  // 保留潜点与日期，清空数值，重置 BWRAF
+  ST.logForm.spot = spot;
+  ST.logForm.date = date;
+  ST.logForm.depth = '';
+  ST.logForm.time = '';
+  ST.logForm.barIn = '';
+  ST.logForm.barOut = '';
+  ST.logForm.vis = '';
+  ST.logForm.temp = '';
+  ST.logForm.feel = '';
+  ST.bw = {};
+  save();
+  syncLogForm();
+  var c = compute();
+  renderAllFrom(c);
+  toast('已记入潜水日志：' + spot + ' · ' + fmt1(c.lastLog.maxDepth) + ' m / ' + c.lastLog.duration + ' 分钟 · 累计 ' + c.count + ' 潜 · 已重置 BWRAF，准备下一潜');
+}
+
+function delLog(id) {
+  var it = null;
+  ST.logs.forEach(function (l) { if (l.id === id) it = l; });
+  if (!it) { toast('这条潜水日志已经不存在了'); return; }
+  ST.logs = ST.logs.filter(function (l) { return l.id !== id; });
+  save();
+  var c = compute();
+  renderAllFrom(c);
+  toast('已删除 ' + dateShort(it.date) + ' ' + shortSpot(it.spot) + ' 的潜水日志 · 还剩 ' + c.count + ' 潜');
+}
+
+/* ---------- 复制与导出 ---------- */
+function copyText(text, okMsg, failMsg) {
+  if (copyBusy) return;
+  copyBusy = true;
+  var settled = false;
+  function done(ok) {
+    if (settled) return;
+    settled = true;
+    copyBusy = false;
+    toast(ok ? okMsg : failMsg);
+  }
+  function fallback() {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    done(ok);
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      var timer = setTimeout(function () { if (!settled) fallback(); }, 600);
+      navigator.clipboard.writeText(text).then(function () {
+        clearTimeout(timer);
+        done(true);
+      }, function () {
+        clearTimeout(timer);
+        fallback();
+      });
+    } else {
+      fallback();
+    }
+  } catch (e) {
+    fallback();
+  }
+}
+
+function hasAnyData() {
+  var n = 0;
+  Object.keys(ST.plan).forEach(function (k) { if (ST.plan[k] !== '') n += 1; });
+  BW_IDS.forEach(function (k) { if (ST.bw[k]) n += 1; });
+  n += ST.logs.length;
+  return n > 0;
+}
+
+function sortedLogs() {
+  var arr = ST.logs.map(function (l, i) { return { l: l, i: i }; });
+  arr.sort(function (a, b) {
+    if (a.l.date !== b.l.date) return a.l.date < b.l.date ? 1 : -1;
+    return b.i - a.i;
+  });
+  return arr.map(function (o) { return o.l; });
+}
+
+function buildReport() {
+  var c = compute();
+  var p = ST.plan;
+  var L = [];
+  L.push('🤿 潜水日志与下潜计划（豆包工作）');
+  L.push('生成日期：' + dateISO(c.today));
+  L.push('');
+  L.push('■ 一、下潜计划');
+  L.push('潜点：' + (p.spot || '（未填）'));
+  L.push('下潜日期：' + (p.date ? (dateISO(p.date) + '（' + relDay(p.date).text + '）') : '（未填）'));
+  L.push('计划深度：' + (p.depth ? (p.depth + ' 米') : '（未填）') + '｜计划时长：' + (p.time ? (p.time + ' 分钟') : '（未填）'));
+  var tk = tankOf(p.tank);
+  L.push('气瓶：' + (tk ? (tk.label + '（200 bar 约 ' + tk.cap + ' L）') : '（未选）') + '｜配重：' + (p.weight !== '' ? (p.weight + ' kg') : '（未填）'));
+  L.push('潜伴：' + (p.buddy || '（未填）'));
+  L.push('气量估算：' + c.airText);
+  L.push('');
+  L.push('■ 二、下潜前 BWRAF 检查（' + c.bwDone + ' / 6 · ' + (c.bwAll ? '可以下水 ✓' : '还不能下水') + '）');
+  BW_ITEMS.forEach(function (it) {
+    L.push('  ' + (ST.bw[it.id] ? '✓' : '○') + ' ' + it.code + ' · ' + it.name + ' — ' + it.tip);
+  });
+  L.push('');
+  L.push('■ 三、统计看板');
+  if (c.count) {
+    L.push('累计潜水：' + c.count + ' 潜｜最深：' + fmt1(c.deepest.maxDepth) + ' m（' + c.deepest.spot + ' · ' + dateShort(c.deepest.date) + '）｜总水下时长：' + fmtDur(c.totalMin) + '（' + c.totalMin + ' 分钟）');
+    L.push('最常去的潜点：' + c.topSpot + '（' + c.topN + ' 次）');
+    L.push('平均能见度 ' + fmt1(c.avgVis) + ' 米 · 平均水温 ' + fmt1(c.avgTemp) + ' ℃ · 平均体感 ' + fmt1(c.avgFeel) + ' / 5 · 平均耗气 ' + fmt2(c.avgRate) + ' bar/分钟');
+  } else {
+    L.push('（还没有潜水日志）');
+  }
+  L.push('');
+  L.push('■ 四、潜水日志（' + c.count + ' 潜，最新在前）');
+  if (c.count) {
+    sortedLogs().forEach(function (l) {
+      var rate = (l.barIn - l.barOut) / l.duration;
+      var d = dateFromStr(l.date);
+      var line = '  ' + l.id + '｜' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + WEEK_CN[d.getDay()] + '｜' + l.spot + '｜' +
+        fmt1(l.maxDepth) + ' m / ' + l.duration + ' 分钟｜气压 ' + l.barIn + '→' + l.barOut + ' bar（' + fmt2(rate) + ' bar/分）｜能见度 ' + fmt1(l.vis) + ' 米｜水温 ' + l.temp + ' ℃｜体感 ' + feelText(l.feel) + '（' + l.feel + '/5）' + (l.bwraf ? '｜BWRAF✓' : '');
+      L.push(line);
+    });
+  } else {
+    L.push('  （还没有记录）');
+  }
+  L.push('');
+  L.push('———');
+  L.push('本日志由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function copyReport() {
+  if (!hasAnyData()) { toast('现在还是空白，先填下潜计划或记一潜再复制'); return; }
+  copyText(buildReport(), '潜水日志已复制，可以发给潜伴或粘贴到备忘录', '复制失败，请改用「导出潜水日志 txt」');
+}
+
+function downloadTxt(filename, text) {
+  try {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { document.body.removeChild(a); } catch (e) {}
+      try { URL.revokeObjectURL(url); } catch (e) {}
+    }, 400);
+  } catch (e) {
+    toast('导出失败，请改用「复制日志」再粘贴到备忘录');
+  }
+}
+
+function downloadReport() {
+  if (!hasAnyData()) { toast('现在还是空白，先填下潜计划或记一潜再导出'); return; }
+  downloadTxt('潜水日志_' + todayStr() + '.txt', buildReport());
+  toast('已导出潜水日志 txt，可发给潜伴或存进云盘留档');
+}
+
+/* ---------- 示例与重置 ---------- */
+function fillDemo() {
+  var t = todayStr();
+  ST = defaultState();
+  ST.plan = {
+    spot: '三亚蜈支洲岛 · 后海沉船点',
+    date: addDays(t, 1),
+    depth: '18',
+    time: '45',
+    tank: '12L钢瓶',
+    weight: '4',
+    buddy: '阿杰（AOW · 60 潜）'
+  };
+  BW_IDS.forEach(function (k) { ST.bw[k] = true; });
+  ST.logs = [
+    { id: 'L1', spot: '三亚蜈支洲岛 · 后海沉船点', date: addDays(t, -36), maxDepth: 18.6, duration: 46, barIn: 200, barOut: 70, vis: 15, temp: 26, feel: 5, bwraf: true },
+    { id: 'L2', spot: '三亚蜈支洲岛 · 后海沉船点', date: addDays(t, -35), maxDepth: 21.4, duration: 44, barIn: 200, barOut: 60, vis: 18, temp: 26, feel: 5, bwraf: true },
+    { id: 'L3', spot: '三亚蜈支洲岛 · 情人桥珊瑚区', date: addDays(t, -34), maxDepth: 12.8, duration: 52, barIn: 200, barOut: 85, vis: 12, temp: 27, feel: 4, bwraf: true },
+    { id: 'L4', spot: '千岛湖 · 水下古城', date: addDays(t, -12), maxDepth: 24.0, duration: 38, barIn: 210, barOut: 65, vis: 6, temp: 15, feel: 2, bwraf: true },
+    { id: 'L5', spot: '三亚蜈支洲岛 · 后海沉船点', date: addDays(t, -11), maxDepth: 19.2, duration: 41, barIn: 200, barOut: 75, vis: 14, temp: 26, feel: 4, bwraf: true }
+  ];
+  ST.logSeq = 5;
+  ST.logForm = { spot: '', date: '', depth: '', time: '', barIn: '', barOut: '', vis: '', temp: '', feel: '' };
+  save();
+  syncPlanForm();
+  syncLogForm();
+  renderAll();
+  toast('已填充示例数据：5 潜 · 最深 24.0 m · 总水下 3 小时 41 分 · BWRAF 可以下水');
+}
+
+function resetAll() {
+  ST = defaultState();
+  save();
+  syncPlanForm();
+  syncLogForm();
+  renderAll();
+  toast('已清空，开始记录你的下一潜');
+}
+
+/* ---------- 启动 ---------- */
+function init() {
+  ST = loadState();
+  normalize();
+  save();
+  syncPlanForm();
+  syncLogForm();
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
