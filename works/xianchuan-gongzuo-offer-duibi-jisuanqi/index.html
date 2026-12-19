@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第一份工作 Offer 对比计算器 · 豆有绝活投稿作品</title>
+<style>
+:root{
+  --teal:#0f8a7e; --teal-d:#0a5c55; --teal-l:#d9f2ec; --teal-bg:#eef8f5;
+  --amber:#d97706; --amber-l:#fdf0d8;
+  --cream:#fbf7ee; --card:#fffdf7; --ink:#1b2c2a; --muted:#647a78; --line:#e4e2d6;
+  --good:#0b7a5e; --bad:#b91c1c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+.hero{background:linear-gradient(135deg,#0a5c55 0%,#0f8a7e 58%,#2bb3a3 100%);color:#fff;border-radius:22px;padding:30px 30px 26px;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(10,92,85,.22)}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero::before{content:"";position:absolute;right:90px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;position:relative;z-index:1}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:12.5px;padding:4px 12px;border-radius:999px;letter-spacing:.3px}
+.badge.ghost{background:transparent}
+.hero h1{margin:0 0 8px;font-size:32px;line-height:1.25;letter-spacing:.5px;position:relative;z-index:1}
+.hero .sub{margin:0 0 18px;font-size:15px;opacity:.94;max-width:720px;position:relative;z-index:1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{border:none;border-radius:999px;padding:10px 22px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1.3}
+.btn-amber{background:#ffd166;color:#4a3200;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.btn-amber:hover{background:#ffdc85}
+.btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.btn-ghost:hover{background:rgba(255,255,255,.24)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover{background:var(--teal-d)}
+.btn-outline{background:#fff;color:var(--teal-d);border:1px solid var(--teal)}
+.btn-sm{padding:6px 16px;font-size:13px}
+.hero .tip{margin:14px 0 0;font-size:12.5px;opacity:.8;position:relative;z-index:1}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0;box-shadow:0 2px 8px rgba(20,40,38,.04)}
+.kpi .k{font-size:12.5px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-size:25px;font-weight:700;line-height:1.25;color:var(--teal-d);word-break:break-all}
+.kpi .v.sm{font-size:17px;padding-top:5px;padding-bottom:3px}
+.kpi .v.bad{color:var(--amber)}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.kpi.win{background:linear-gradient(160deg,#0f8a7e,#0b6f65);border-color:#0b6f65;color:#fff}
+.kpi.win .k,.kpi.win .s{color:rgba(255,255,255,.86)}
+.kpi.win .v{color:#fff}
+.kpi.win .v.bad{color:#ffe1a6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px 22px;margin-bottom:16px;box-shadow:0 3px 12px rgba(20,40,38,.04);min-width:0}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head h2{margin:0;font-size:18px;color:var(--teal-d);letter-spacing:.3px}
+.tag{display:inline-block;font-size:12px;background:var(--teal-l);color:var(--teal-d);padding:3px 11px;border-radius:999px;white-space:nowrap}
+.tag.amber{background:var(--amber-l);color:#92400e}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.offer{border:1.5px solid var(--line);border-radius:16px;padding:16px 16px 14px;min-width:0;background:#fff}
+.offer.offer-a{border-top:5px solid var(--teal)}
+.offer.offer-b{border-top:5px solid var(--amber)}
+.off-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.off-title{font-size:16px;font-weight:700;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:12px;font-weight:700;padding:3px 11px;border-radius:999px;white-space:nowrap;flex:none}
+.pill.a{background:var(--teal-l);color:var(--teal-d)}
+.pill.b{background:var(--amber-l);color:#92400e}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.full{grid-column:1 / -1}
+.field label{font-size:12.5px;color:var(--muted)}
+.field input{width:100%;border:1px solid #d5d9cf;border-radius:9px;padding:8px 10px;font-size:14.5px;font-family:inherit;background:#fffef9;color:var(--ink);min-width:0}
+.field input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,138,126,.14)}
+.field .unit{display:flex;align-items:center;gap:0}
+.field .unit input{border-radius:9px 0 0 9px;flex:1}
+.field .unit span{flex:none;background:#f1f1e6;border:1px solid #d5d9cf;border-left:none;border-radius:0 9px 9px 0;padding:8px 9px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.bar-block{margin-bottom:14px}
+.bar-block:last-child{margin-bottom:0}
+.bar-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13.5px;margin-bottom:6px}
+.bar-head b{font-size:14px}
+.bar-head .bt{color:var(--muted);font-size:12.5px}
+.bar{display:flex;height:20px;border-radius:10px;overflow:hidden;background:#ecebe0}
+.bar span{display:block;height:100%}
+.seg-net{background:#0f8a7e}
+.seg-soc{background:#f2b560}
+.seg-tax{background:#e0603a}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid #efeee4}
+th{background:#f2f6f1;color:var(--teal-d);font-weight:700;font-size:13px;white-space:nowrap}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.num{text-align:right}
+tbody tr:nth-child(even) td{background:#fcfbf5}
+tbody tr:last-child td{border-bottom:none}
+td.label{color:#2a3b39;white-space:nowrap}
+tr.strong td{font-weight:700;color:var(--ink)}
+tr.strong td.label{color:var(--teal-d)}
+tr.sub td.label{padding-left:24px;color:var(--muted);font-size:13px}
+td.best{background:#dff3ee !important;color:var(--teal-d);font-weight:700}
+td.diff{font-size:12.5px;color:var(--muted);white-space:nowrap;text-align:right}
+td.diff.up{color:var(--teal-d)}
+td.diff.down{color:#92400e}
+.verdict-head{background:linear-gradient(135deg,#0f8a7e,#128f80);color:#fff;border-radius:12px;padding:12px 16px;font-size:15.5px;font-weight:600;line-height:1.55;margin-bottom:12px}
+.vl{margin:0;padding:0;list-style:none}
+.vl li{padding:8px 0 8px 22px;position:relative;border-bottom:1px dashed #e7e5d8;font-size:14px;color:#2a3b39}
+.vl li:last-child{border-bottom:none}
+.vl li::before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.vl li.warn::before{background:var(--amber)}
+.vl li b{color:var(--teal-d)}
+.exp-actions{display:flex;gap:10px;flex-wrap:wrap}
+#exportText{width:100%;min-height:190px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;color:#283836;background:#fbfaf3;resize:vertical;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:18px 0 6px;line-height:1.9}
+footer b{color:var(--teal-d)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#12332f;color:#fff;padding:10px 20px;border-radius:999px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.24);z-index:99;max-width:88vw;text-align:center;opacity:0;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .hero h1{font-size:25px}
+}
+@media (max-width:520px){
+  .fgrid{grid-template-columns:minmax(0,1fr)}
+  .wrap{padding:12px 10px 40px}
+  .card{padding:16px 13px 16px}
+  .hero{padding:22px 18px 20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badges"><span class="badge">豆有绝活 · 应届生求职</span><span class="badge ghost">计算器</span><span class="badge ghost">豆包工作 出品</span></div>
+    <h1>第一份工作 Offer 对比计算器</h1>
+    <p class="sub">两份 Offer 到底选哪个？把税前税后、五险一金、房租通勤和生活成本放到一张表里，谁更划算一目了然。</p>
+    <div class="actions">
+      <button id="btnDemo" class="btn btn-amber" onclick="fillDemo()">填充示例数据</button>
+      <button id="btnReset" class="btn btn-ghost" onclick="resetAll()">清空重置</button>
+    </div>
+    <p class="tip">每一笔都只保存在你自己的浏览器里 · 本页由 豆包工作 制作</p>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi win" id="kpiWinner"><div class="k">一年下来谁更划算</div><div class="v" id="kvWinner">—</div><div class="s" id="ksWinner">填写两份 Offer 后自动比较</div></div>
+    <div class="kpi"><div class="k">Offer A 月到手</div><div class="v" id="kvA">—</div><div class="s" id="ksA">—</div></div>
+    <div class="kpi"><div class="k">Offer B 月到手</div><div class="v" id="kvB">—</div><div class="s" id="ksB">—</div></div>
+    <div class="kpi"><div class="k">年现金结余（A / B）</div><div class="v sm" id="kvSurplus">—</div><div class="s" id="ksSurplus">扣掉房租通勤等开销后</div></div>
+    <div class="kpi"><div class="k">年总包差（B − A）</div><div class="v" id="kvGap">—</div><div class="s" id="ksGap">税前含年终奖与补贴</div></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>① 填写两份 Offer</h2><span class="tag">月薪填税前 · 税后与五险一金自动测算</span></div>
+    <div class="grid2">
+      <div class="offer offer-a">
+        <div class="off-head"><div class="off-title" id="aTitle">Offer A</div><span class="pill a">Offer A</span></div>
+        <div class="fgrid">
+          <div class="field full"><label for="aName">公司名称</label><input id="aName" type="text" placeholder="例如：晨光科技" oninput="nameEdit('A','name',this.value)"></div>
+          <div class="field full"><label for="aPost">岗位</label><input id="aPost" type="text" placeholder="例如：产品运营" oninput="nameEdit('A','post',this.value)"></div>
+          <div class="field"><label for="aBase">月薪（税前）</label><div class="unit"><input id="aBase" type="number" min="0" step="100" oninput="numEdit('A','base',this.value)"><span>元/月</span></div></div>
+          <div class="field"><label for="aBonus">年终奖相当于几个月</label><div class="unit"><input id="aBonus" type="number" min="0" max="60" step="1" oninput="numEdit('A','bonus',this.value)"><span>个月</span></div></div>
+          <div class="field"><label for="aAllow">每月补贴（餐补/交通补等）</label><div class="unit"><input id="aAllow" type="number" min="0" step="100" oninput="numEdit('A','allow',this.value)"><span>元/月</span></div></div>
+          <div class="field"><label for="aSpecial">专项附加扣除（租房等）</label><div class="unit"><input id="aSpecial" type="number" min="0" step="100" oninput="numEdit('A','special',this.value)"><span>元/月</span></div></div>
+          <div class="field"><label for="aHouse">住房公积金（个人比例）</label><div class="unit"><input id="aHouse" type="number" min="0" max="50" step="1" oninput="numEdit('A','house',this.value)"><span>%</span></div></div>
+          <div class="field"><label for="aRent">房租或住宿</label><div class="unit"><input id="aRent" type="number" min="0" step="100" oninput="numEdit('A','rent',this.value)"><span>元/月</span></div></div>
+          <div class="field"><label for="aCommute">通勤（地铁/打车/油费）</label><div class="unit"><input id="aCommute" type="number" min="0" step="50" oninput="numEdit('A','commute',this.value)"><span>元/月</span></div></div>
+          <div class="field"><label for="aOther">餐饮日用等其他固定开销</label><div class="unit"><input id="aOther" type="number" min="0" step="100" oninput="numEdit('A','other',this.value)"><span>元/月</span></div></div>
+        </div>
+      </div>
+      <div class="offer offer-b">
+        <div class="off-head"><div class="off-title" id="bTitle">Offer B</div><span class="pill b">Offer B</span></div>
+        <div class="fgrid">
+          <div class="field full"><label for="bName">公司名称</label><input id="bName" type="text" placeholder="例如：远帆互动" oninput="nameEdit('B','name',this.value)"></div>
+          <div class="field full"><label for="bPost">岗位</label><input id="bPost" type="text" placeholder="例如：新媒体运营" oninput="nameEdit('B','post',this.value)"></div>
+          <div class="field"><label for="bBase">月薪（税前）</label><div class="unit"><input id="bBase" type="number" min="0" step="100" oninput="numEdit('B','base',this.value)"><span>元/月</span></div></div>
+          <div class="field"><label for="bBonus">年终奖相当于几个月</label><div class="unit"><input id="bBonus" type="number" min="0" max="60" step="1" oninput="numEdit('B','bonus',this.value)"><span>个月</span></div></div>
+          <div class="field"><label for="bAllow">每月补贴（餐补/交通补等）</label><div class="unit"><input id="bAllow" type="number" min="0" step="100" oninput="numEdit('B','allow',this.value)"><span>元/月</span></div></div>
+          <div class="field"><label for="bSpecial">专项附加扣除（租房等）</label><div class="unit"><input id="bSpecial" type="number" min="0" step="100" oninput="numEdit('B','special',this.value)"><span>元/月</span></div></div>
+          <div class="field"><label for="bHouse">住房公积金（个人比例）</label><div class="unit"><input id="bHouse" type="number" min="0" max="50" step="1" oninput="numEdit('B','house',this.value)"><span>%</span></div></div>
+          <div class="field"><label for="bRent">房租或住宿</label><div class="unit"><input id="bRent" type="number" min="0" step="100" oninput="numEdit('B','rent',this.value)"><span>元/月</span></div></div>
+          <div class="field"><label for="bCommute">通勤（地铁/打车/油费）</label><div class="unit"><input id="bCommute" type="number" min="0" step="50" oninput="numEdit('B','commute',this.value)"><span>元/月</span></div></div>
+          <div class="field"><label for="bOther">餐饮日用等其他固定开销</label><div class="unit"><input id="bOther" type="number" min="0" step="100" oninput="numEdit('B','other',this.value)"><span>元/月</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>② 每一块钱都去哪了</h2><span class="tag">年总包构成</span></div>
+    <div class="bar-block">
+      <div class="bar-head"><b id="barATitle">Offer A</b><span class="bt" id="barATxt">—</span></div>
+      <div class="bar"><span class="seg-net" id="segNetA"></span><span class="seg-soc" id="segSocA"></span><span class="seg-tax" id="segTaxA"></span></div>
+    </div>
+    <div class="bar-block">
+      <div class="bar-head"><b id="barBTitle">Offer B</b><span class="bt" id="barBTxt">—</span></div>
+      <div class="bar"><span class="seg-net" id="segNetB"></span><span class="seg-soc" id="segSocB"></span><span class="seg-tax" id="segTaxB"></span></div>
+    </div>
+    <div class="legend"><span><i style="background:#0f8a7e"></i>到手（现金）</span><span><i style="background:#f2b560"></i>五险一金个人部分</span><span><i style="background:#e0603a"></i>个人所得税</span></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>③ 两份 Offer 并排对比</h2><span class="tag" id="cmpTag">21 项对比</span></div>
+    <div class="tbl-wrap">
+      <table id="cmpTable">
+        <thead><tr><th>项目</th><th class="num">Offer A</th><th class="num">Offer B</th><th class="num">差值</th></tr></thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>④ 结论与解读</h2><span class="tag amber">一年能攒下多少才是真差距</span></div>
+    <div id="verdictHead" class="verdict-head"></div>
+    <ul id="verdictList" class="vl"></ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>⑤ 导出对比结果</h2>
+      <div class="exp-actions">
+        <button id="btnCopy" class="btn btn-teal btn-sm" onclick="copyExport()">复制结果</button>
+        <button id="btnDownload" class="btn btn-outline btn-sm" onclick="downloadExport()">下载 TXT</button>
+      </div>
+    </div>
+    <textarea id="exportText" readonly></textarea>
+  </section>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>计算结果为简化估算，仅供求职决策参考，实际以公司 Offer 与当地社保、公积金政策为准</footer>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+var KEY = 'w124_xianchuan_gongzuo_offer_duibi_jisuanqi_v1';
+var FIELDS = ['base','bonus','allow','house','rent','commute','other','special'];
+var BRACKETS = [[36000,0.03,0],[144000,0.10,2520],[300000,0.20,16920],[420000,0.25,31920],[660000,0.30,52920],[960000,0.35,85920],[Infinity,0.45,181920]];
+
+function defOffer(){
+  return {name:'', post:'', base:8000, bonus:1, allow:0, house:7, rent:2500, commute:300, other:2000, special:1500};
+}
+let state = {A: defOffer(), B: defOffer()};
+
+function money(n){
+  if(typeof n !== 'number' || !isFinite(n)) n = 0;
+  var neg = n < 0 ? -1 : 1;
+  var a = Math.abs(n);
+  var r = Math.round(a * 100) / 100;
+  var s = r.toFixed(Math.abs(r - Math.round(r)) < 0.005 ? 0 : 2);
+  var parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg < 0 ? '-¥' : '¥') + parts.join('.');
+}
+function calcTax(t){
+  if (t <= 0) return 0;
+  for (var i = 0; i < BRACKETS.length; i++){
+    if (t <= BRACKETS[i][0]) return Math.max(0, t * BRACKETS[i][1] - BRACKETS[i][2]);
+  }
+  return 0;
+}
+function calc(o){
+  var base = +o.base || 0, bonusM = +o.bonus || 0, allow = +o.allow || 0, house = +o.house || 0, sp = +o.special || 0;
+  var grossAnnual = base * 12 + base * bonusM + allow * 12;
+  var pen = base * 0.08, med = base * 0.02, une = base * 0.005, hf = base * house / 100;
+  var socialM = pen + med + une + hf;
+  var socialAnnual = socialM * 12;
+  var specialAnnual = sp * 12;
+  var taxable = Math.max(0, grossAnnual - 50000 - socialAnnual - specialAnnual);
+  var tax = calcTax(taxable);
+  var netAnnual = grossAnnual - socialAnnual - tax;
+  var netMonthly = netAnnual / 12;
+  var fundAnnual = hf * 2 * 12;
+  var costMonthly = (+o.rent || 0) + (+o.commute || 0) + (+o.other || 0);
+  var costAnnual = costMonthly * 12;
+  var surplusAnnual = netAnnual - costAnnual;
+  var totalSaveAnnual = surplusAnnual + fundAnnual;
+  return {base:base, bonusM:bonusM, allow:allow, house:house, special:sp,
+    bonusAnnual: base * bonusM, allowAnnual: allow * 12, grossAnnual: grossAnnual,
+    pen:pen, med:med, une:une, hf:hf, socialM:socialM, socialAnnual:socialAnnual,
+    specialAnnual:specialAnnual, taxable:taxable, tax:tax, netAnnual:netAnnual, netMonthly:netMonthly,
+    fundAnnual:fundAnnual, costMonthly:costMonthly, costAnnual:costAnnual,
+    surplusAnnual:surplusAnnual, surplusMonthly:surplusAnnual / 12, totalSaveAnnual:totalSaveAnnual};
+}
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    ['A','B'].forEach(function(k){
+      if (o && o[k]){
+        var d = defOffer();
+        for (var i = 0; i < FIELDS.length; i++){
+          var f = FIELDS[i];
+          if (typeof o[k][f] === 'number' && isFinite(o[k][f])) d[f] = o[k][f];
+        }
+        if (typeof o[k].name === 'string') d.name = o[k].name;
+        if (typeof o[k].post === 'string') d.post = o[k].post;
+        state[k] = d;
+      }
+    });
+  } catch(e){}
+}
+function clampNum(v, min, max){
+  v = parseFloat(v);
+  if (isNaN(v)) v = 0;
+  if (v < min) v = min;
+  if (v > max) v = max;
+  return v;
+}
+function numEdit(k, f, v){
+  var lim = {base:[0,10000000], bonus:[0,60], allow:[0,1000000], house:[0,50], rent:[0,10000000], commute:[0,10000000], other:[0,10000000], special:[0,1000000]}[f] || [0,10000000];
+  state[k][f] = clampNum(v, lim[0], lim[1]);
+  save(); render();
+}
+function nameEdit(k, f, v){
+  state[k][f] = String(v || '').slice(0, 40);
+  save(); render();
+}
+function syncInputs(){
+  var map = [['A','a','aName','aPost'],['B','b','bName','bPost']];
+  map.forEach(function(m){
+    var k = m[0], p = m[1], o = state[k];
+    document.getElementById(m[2]).value = o.name || '';
+    document.getElementById(m[3]).value = o.post || '';
+    var el;
+    el = document.getElementById(p + 'Base'); if (el) el.value = o.base;
+    el = document.getElementById(p + 'Bonus'); if (el) el.value = o.bonus;
+    el = document.getElementById(p + 'Allow'); if (el) el.value = o.allow;
+    el = document.getElementById(p + 'Special'); if (el) el.value = o.special;
+    el = document.getElementById(p + 'House'); if (el) el.value = o.house;
+    el = document.getElementById(p + 'Rent'); if (el) el.value = o.rent;
+    el = document.getElementById(p + 'Commute'); if (el) el.value = o.commute;
+    el = document.getElementById(p + 'Other'); if (el) el.value = o.other;
+  });
+}
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast on';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = 'toast'; }, 2600);
+}
+function offerLabel(k){
+  var o = state[k];
+  var label = o.name ? o.name : ('Offer ' + k);
+  if (o.post) label += ' · ' + o.post;
+  return label;
+}
+function diffCell(d){
+  if (d === null || typeof d === 'undefined') return '<td class="diff">—</td>';
+  var r = Math.round(d * 100) / 100;
+  if (Math.abs(r) < 0.005) return '<td class="diff">持平</td>';
+  if (r > 0) return '<td class="diff up">A 多 ' + money(r) + '</td>';
+  return '<td class="diff down">B 多 ' + money(-r) + '</td>';
+}
+function rowHtml(label, va, vb, diff, opt){
+  opt = opt || {};
+  var cls = opt.cls ? ' class="' + opt.cls + '"' : '';
+  var ca = 'num', cb = 'num';
+  if (opt.best){
+    if (opt.best === 'A') ca += ' best';
+    if (opt.best === 'B') cb += ' best';
+  }
+  return '<tr' + cls + '><td class="label">' + label + '</td><td class="' + ca + '">' + va + '</td><td class="' + cb + '">' + vb + '</td>' + diffCell(diff) + '</tr>';
+}
+function render(){
+  var a = calc(state.A), b = calc(state.B);
+  document.getElementById('aTitle').textContent = offerLabel('A');
+  document.getElementById('bTitle').textContent = offerLabel('B');
+  document.getElementById('barATitle').textContent = offerLabel('A');
+  document.getElementById('barBTitle').textContent = offerLabel('B');
+
+  // KPI
+  var dTotal = a.totalSaveAnnual - b.totalSaveAnnual;
+  var kvW = document.getElementById('kvWinner'), ksW = document.getElementById('ksWinner');
+  if (Math.abs(dTotal) < 0.5){
+    kvW.textContent = '两份打平';
+    ksW.textContent = '年总结余都是 ' + money(a.totalSaveAnnual);
+  } else if (dTotal > 0){
+    kvW.textContent = 'Offer A 更划算';
+    ksW.textContent = '年总结余比 B 多 ' + money(dTotal);
+  } else {
+    kvW.textContent = 'Offer B 更划算';
+    ksW.textContent = '年总结余比 A 多 ' + money(-dTotal);
+  }
+  document.getElementById('kvA').textContent = money(a.netMonthly) + '/月';
+  document.getElementById('ksA').textContent = '年到手 ' + money(a.netAnnual) + ' · 年总包 ' + money(a.grossAnnual);
+  document.getElementById('kvB').textContent = money(b.netMonthly) + '/月';
+  document.getElementById('ksB').textContent = '年到手 ' + money(b.netAnnual) + ' · 年总包 ' + money(b.grossAnnual);
+  document.getElementById('kvSurplus').textContent = money(a.surplusAnnual) + ' / ' + money(b.surplusAnnual);
+  document.getElementById('ksSurplus').textContent = '年现金结余（Offer A / Offer B）· 已扣五险一金、个税与生活成本';
+  var dGrossBA = b.grossAnnual - a.grossAnnual;
+  var kvG = document.getElementById('kvGap');
+  kvG.textContent = (dGrossBA > 0.005 ? '+' : '') + money(dGrossBA);
+  kvG.className = 'v' + (dGrossBA < -0.005 ? ' bad' : '');
+  document.getElementById('ksGap').textContent = '年总包差（B − A）· 含年终奖与补贴';
+
+  // bars
+  function setBar(p, c){
+    var g = c.grossAnnual;
+    var pn = g > 0 ? Math.round(c.netAnnual / g * 100) : 0;
+    var ps = g > 0 ? Math.round(c.socialAnnual / g * 100) : 0;
+    var pt = g > 0 ? Math.round(c.tax / g * 100) : 0;
+    document.getElementById('segNet' + p).style.width = pn + '%';
+    document.getElementById('segSoc' + p).style.width = ps + '%';
+    document.getElementById('segTax' + p).style.width = pt + '%';
+    document.getElementById('bar' + p + 'Txt').textContent = '到手 ' + pn + '% · 五险一金 ' + ps + '% · 个税 ' + pt + '%　｜　年总包 ' + money(g);
+  }
+  setBar('A', a); setBar('B', b);
+
+  // table
+  var bestTotal = dTotal > 0.5 ? 'A' : (dTotal < -0.5 ? 'B' : '');
+  var bestSurplus = (a.surplusAnnual - b.surplusAnnual) > 0.5 ? 'A' : ((a.surplusAnnual - b.surplusAnnual) < -0.5 ? 'B' : '');
+  var bestNetM = (a.netMonthly - b.netMonthly) > 0.005 ? 'A' : ((a.netMonthly - b.netMonthly) < -0.005 ? 'B' : '');
+  var rows = '';
+  rows += rowHtml('税前月薪', money(a.base) + '/月', money(b.base) + '/月', a.base - b.base);
+  rows += rowHtml('年终奖', a.bonusM + ' 个月 · ' + money(a.bonusAnnual), b.bonusM + ' 个月 · ' + money(b.bonusAnnual), a.bonusAnnual - b.bonusAnnual);
+  rows += rowHtml('补贴（年）', money(a.allowAnnual), money(b.allowAnnual), a.allowAnnual - b.allowAnnual);
+  rows += rowHtml('年总包（税前）', money(a.grossAnnual), money(b.grossAnnual), a.grossAnnual - b.grossAnnual, {cls:'strong'});
+  rows += rowHtml('养老保险（8%）', money(a.pen * 12) + '/年', money(b.pen * 12) + '/年', null, {cls:'sub'});
+  rows += rowHtml('医疗保险（2%）', money(a.med * 12) + '/年', money(b.med * 12) + '/年', null, {cls:'sub'});
+  rows += rowHtml('失业保险（0.5%）', money(a.une * 12) + '/年', money(b.une * 12) + '/年', null, {cls:'sub'});
+  rows += rowHtml('住房公积金（个人 ' + a.house + '% / ' + b.house + '%）', money(a.hf * 12) + '/年', money(b.hf * 12) + '/年', null, {cls:'sub'});
+  rows += rowHtml('五险一金个人合计', money(a.socialAnnual) + '/年', money(b.socialAnnual) + '/年', a.socialAnnual - b.socialAnnual);
+  rows += rowHtml('专项附加扣除', money(a.specialAnnual) + '/年', money(b.specialAnnual) + '/年', null);
+  rows += rowHtml('应纳税所得额', money(a.taxable), money(b.taxable), null);
+  rows += rowHtml('个人所得税', money(a.tax) + '/年', money(b.tax) + '/年', a.tax - b.tax);
+  rows += rowHtml('年到手', money(a.netAnnual), money(b.netAnnual), a.netAnnual - b.netAnnual, {cls:'strong'});
+  rows += rowHtml('月到手', money(a.netMonthly) + '/月', money(b.netMonthly) + '/月', a.netMonthly - b.netMonthly, {best: bestNetM});
+  rows += rowHtml('公积金账户（个人+单位）', money(a.fundAnnual) + '/年', money(b.fundAnnual) + '/年', a.fundAnnual - b.fundAnnual);
+  rows += rowHtml('房租', money((+state.A.rent || 0) * 12) + '/年', money((+state.B.rent || 0) * 12) + '/年', null);
+  rows += rowHtml('通勤', money((+state.A.commute || 0) * 12) + '/年', money((+state.B.commute || 0) * 12) + '/年', null);
+  rows += rowHtml('其他固定开销', money((+state.A.other || 0) * 12) + '/年', money((+state.B.other || 0) * 12) + '/年', null);
+  rows += rowHtml('生活成本合计', money(a.costAnnual) + '/年', money(b.costAnnual) + '/年', a.costAnnual - b.costAnnual);
+  rows += rowHtml('年现金结余', money(a.surplusAnnual), money(b.surplusAnnual), a.surplusAnnual - b.surplusAnnual, {cls:'strong', best: bestSurplus});
+  rows += rowHtml('年总结余（含公积金）', money(a.totalSaveAnnual), money(b.totalSaveAnnual), a.totalSaveAnnual - b.totalSaveAnnual, {cls:'strong', best: bestTotal});
+  document.getElementById('cmpBody').innerHTML = rows;
+
+  // verdict
+  var vh = '';
+  if (Math.abs(dTotal) < 0.5){
+    vh = '结论：两份打平 —— 年总结余都是 ' + money(a.totalSaveAnnual) + '，差额不足 1 元';
+  } else if (dTotal > 0){
+    vh = '结论：Offer A 更划算 —— 年总结余 ' + money(a.totalSaveAnnual) + '，比 Offer B 多 ' + money(dTotal) + '（平均每月 ' + money(dTotal / 12) + '）';
+  } else {
+    vh = '结论：Offer B 更划算 —— 年总结余 ' + money(b.totalSaveAnnual) + '，比 Offer A 多 ' + money(-dTotal) + '（平均每月 ' + money(-dTotal / 12) + '）';
+  }
+  document.getElementById('verdictHead').textContent = vh;
+
+  var ul = document.getElementById('verdictList');
+  ul.innerHTML = '';
+  function li(text, warn){
+    var el = document.createElement('li');
+    if (warn) el.className = 'warn';
+    el.textContent = text;
+    ul.appendChild(el);
+  }
+  var dG = a.grossAnnual - b.grossAnnual;
+  var gText = Math.abs(dG) < 0.005 ? '两份持平' : (dG > 0 ? 'A 比 B 多 ' + money(dG) : 'B 比 A 多 ' + money(-dG));
+  li('税前总包：Offer A ' + money(a.grossAnnual) + '（月薪 ' + money(a.base) + ' × 12 + 年终奖 ' + a.bonusM + ' 个月 ' + money(a.bonusAnnual) + ' + 补贴 ' + money(a.allowAnnual) + '）；Offer B ' + money(b.grossAnnual) + '；' + gText + '。');
+  var dN = a.netMonthly - b.netMonthly;
+  var nText = Math.abs(dN) < 0.005 ? '每月到手持平' : (dN > 0 ? 'A 每月多到手 ' + money(dN) : 'B 每月多到手 ' + money(-dN));
+  li('税后到手：扣掉五险一金和个人所得税后，Offer A 月到手 ' + money(a.netMonthly) + '（年 ' + money(a.netAnnual) + '，个税 ' + money(a.tax) + '），Offer B 月到手 ' + money(b.netMonthly) + '（年 ' + money(b.netAnnual) + '，个税 ' + money(b.tax) + '）；' + nText + '。');
+  li('五险一金：Offer A 个人年缴 ' + money(a.socialAnnual) + '（月均 ' + money(a.socialM) + '），Offer B 个人年缴 ' + money(b.socialAnnual) + '（月均 ' + money(b.socialM) + '）；公积金账户每年分别进账 ' + money(a.fundAnnual) + ' 与 ' + money(b.fundAnnual) + '（个人+单位合计，算隐形存款）。');
+  var dC = a.costMonthly - b.costMonthly;
+  var cText = Math.abs(dC) < 0.005 ? '两边持平' : (dC > 0 ? 'A 每月多花 ' + money(dC) : 'B 每月多花 ' + money(-dC));
+  li('生活成本：Offer A 每月 ' + money(a.costMonthly) + '（房租 ' + money(+state.A.rent || 0) + ' + 通勤 ' + money(+state.A.commute || 0) + ' + 其他 ' + money(+state.A.other || 0) + '，年 ' + money(a.costAnnual) + '）；Offer B 每月 ' + money(b.costMonthly) + '（房租 ' + money(+state.B.rent || 0) + ' + 通勤 ' + money(+state.B.commute || 0) + ' + 其他 ' + money(+state.B.other || 0) + '，年 ' + money(b.costAnnual) + '）；' + cText + '。');
+  if (Math.abs(dTotal) < 0.5){
+    li('一年下来（含公积金），两份 Offer 能攒下的钱基本一样，差距仅 ' + money(Math.abs(dTotal)) + '；这种情况下优先看岗位成长、团队氛围和通勤时长。');
+  } else {
+    var wName = dTotal > 0 ? 'Offer A' : 'Offer B';
+    li('综合来看：把公积金账户也算作存款，一年下来 ' + wName + ' 能多攒 ' + money(Math.abs(dTotal)) + '，相当于每月多 ' + money(Math.abs(dTotal) / 12) + '；如果两份工作强度差不多，' + wName + ' 的钱袋子更实在。');
+  }
+  li('别忘了确认：试用期工资是否打折、年终奖发放条件、补贴是否写进合同、公积金缴存基数是否按实际工资；户口、行业前景与成长空间这些算不进表格的因素，也要一起考虑。', true);
+
+  // export
+  document.getElementById('exportText').value = buildExport();
+  document.getElementById('cmpTag').textContent = '21 项对比';
+}
+function buildExport(){
+  var a = calc(state.A), b = calc(state.B);
+  var today = todayStr();
+  var dTotal = a.totalSaveAnnual - b.totalSaveAnnual;
+  var L = [];
+  L.push('════ 第一份工作 Offer 对比计算器 · 对比结果 ════');
+  L.push('导出日期：' + today);
+  L.push('');
+  L.push('【一、结论】');
+  if (Math.abs(dTotal) < 0.5){
+    L.push('  两份打平：年总结余都是 ' + money(a.totalSaveAnnual));
+  } else if (dTotal > 0){
+    L.push('  更划算：Offer A（' + offerLabel('A') + '）　年总结余比 B 多 ' + money(dTotal) + '，平均每月多 ' + money(dTotal / 12));
+  } else {
+    L.push('  更划算：Offer B（' + offerLabel('B') + '）　年总结余比 A 多 ' + money(-dTotal) + '，平均每月多 ' + money(-dTotal / 12));
+  }
+  L.push('  月到手：A ' + money(a.netMonthly) + '　B ' + money(b.netMonthly));
+  L.push('  年现金结余：A ' + money(a.surplusAnnual) + '　B ' + money(b.surplusAnnual));
+  L.push('  年总结余（含公积金）：A ' + money(a.totalSaveAnnual) + '　B ' + money(b.totalSaveAnnual));
+  L.push('');
+  L.push('【二、两份 Offer 并排对比】');
+  L.push('  项目　｜　Offer A（' + offerLabel('A') + '）　｜　Offer B（' + offerLabel('B') + '）');
+  var lines = [
+    ['税前月薪', money(a.base) + '/月', money(b.base) + '/月'],
+    ['年终奖', a.bonusM + ' 个月 ' + money(a.bonusAnnual), b.bonusM + ' 个月 ' + money(b.bonusAnnual)],
+    ['补贴', money(a.allowAnnual) + '/年', money(b.allowAnnual) + '/年'],
+    ['年总包（税前）', money(a.grossAnnual), money(b.grossAnnual)],
+    ['五险一金个人合计', money(a.socialAnnual) + '/年', money(b.socialAnnual) + '/年'],
+    ['专项附加扣除', money(a.specialAnnual) + '/年', money(b.specialAnnual) + '/年'],
+    ['应纳税所得额', money(a.taxable) + '/年', money(b.taxable) + '/年'],
+    ['个人所得税', money(a.tax) + '/年', money(b.tax) + '/年'],
+    ['年到手', money(a.netAnnual), money(b.netAnnual)],
+    ['月到手', money(a.netMonthly) + '/月', money(b.netMonthly) + '/月'],
+    ['公积金账户（个人+单位）', money(a.fundAnnual) + '/年', money(b.fundAnnual) + '/年'],
+    ['生活成本合计', money(a.costAnnual) + '/年', money(b.costAnnual) + '/年'],
+    ['年现金结余', money(a.surplusAnnual), money(b.surplusAnnual)],
+    ['年总结余（含公积金）', money(a.totalSaveAnnual), money(b.totalSaveAnnual)]
+  ];
+  for (var i = 0; i < lines.length; i++){
+    L.push('  ' + lines[i][0] + '　｜　' + lines[i][1] + '　｜　' + lines[i][2]);
+  }
+  L.push('');
+  L.push('【三、五险一金拆解（每月 · 个人部分）】');
+  L.push('  ▍Offer A（' + offerLabel('A') + '）');
+  L.push('    养老 8%：' + money(a.pen) + '　医疗 2%：' + money(a.med) + '　失业 0.5%：' + money(a.une) + '　公积金 ' + a.house + '%：' + money(a.hf));
+  L.push('    合计：' + money(a.socialM) + '/月（' + money(a.socialAnnual) + '/年）　公积金账户入账（个人+单位）：' + money(a.fundAnnual) + '/年');
+  L.push('  ▍Offer B（' + offerLabel('B') + '）');
+  L.push('    养老 8%：' + money(b.pen) + '　医疗 2%：' + money(b.med) + '　失业 0.5%：' + money(b.une) + '　公积金 ' + b.house + '%：' + money(b.hf));
+  L.push('    合计：' + money(b.socialM) + '/月（' + money(b.socialAnnual) + '/年）　公积金账户入账（个人+单位）：' + money(b.fundAnnual) + '/年');
+  L.push('');
+  L.push('【四、生活成本折算（每月）】');
+  L.push('  ▍Offer A：房租 ' + money(+state.A.rent || 0) + ' + 通勤 ' + money(+state.A.commute || 0) + ' + 其他 ' + money(+state.A.other || 0) + ' = ' + money(a.costMonthly) + '/月（' + money(a.costAnnual) + '/年）');
+  L.push('  ▍Offer B：房租 ' + money(+state.B.rent || 0) + ' + 通勤 ' + money(+state.B.commute || 0) + ' + 其他 ' + money(+state.B.other || 0) + ' = ' + money(b.costMonthly) + '/月（' + money(b.costAnnual) + '/年）');
+  L.push('');
+  L.push('【五、提醒】');
+  L.push('  · 个税按全年综合所得简化估算（起征点 6 万/年），未考虑年终奖单独计税等特殊情形。');
+  L.push('  · 五险一金按月薪为基数、养老 8% / 医疗 2% / 失业 0.5% 估算，公积金按个人与单位同比例缴存，实际以当地政策与公司规定为准。');
+  L.push('  · 试用期工资折扣、补贴发放条件、户口、行业前景与成长空间未计入，请结合自身情况判断。');
+  L.push('');
+  L.push('生成日期：' + today + ' · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function copyExport(){
+  var text = document.getElementById('exportText').value;
+  function done(){ toast('已复制对比结果，可以直接粘贴发给家人朋友或存档'); }
+  function fallback(){
+    try {
+      var ta = document.getElementById('exportText');
+      ta.focus(); ta.select();
+      document.execCommand('copy');
+      done();
+    } catch(e){ toast('复制失败，请手动全选文本框内容复制'); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else { fallback(); }
+}
+function downloadExport(){
+  var text = document.getElementById('exportText').value;
+  try {
+    var blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'Offer对比结果_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+  } catch(e){}
+  toast('已开始下载 TXT 对比结果');
+}
+function fillDemo(){
+  state.A = {name:'晨光科技', post:'产品运营', base:11000, bonus:1, allow:600, house:7, rent:2800, commute:300, other:2200, special:1500};
+  state.B = {name:'远帆互动', post:'新媒体运营', base:13000, bonus:2, allow:300, house:8, rent:3200, commute:700, other:2200, special:1500};
+  save(); syncInputs(); render();
+  var a = calc(state.A), b = calc(state.B);
+  var d = Math.abs(b.totalSaveAnnual - a.totalSaveAnnual);
+  var who = b.totalSaveAnnual >= a.totalSaveAnnual ? 'B 比 A 多 ' : 'A 比 B 多 ';
+  toast('已填充示例数据：2 份 Offer 已填入 · 年总结余 ' + who + money(d));
+}
+function resetAll(){
+  state = {A: defOffer(), B: defOffer()};
+  save(); syncInputs(); render();
+  toast('已重置为默认参数');
+}
+function init(){
+  load();
+  syncInputs();
+  render();
+}
+init();
+</script>
+</body>
+</html>
