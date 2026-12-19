@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>帮爸妈设置手机防骗检查单 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c:#0E7490; --c2:#155E75; --c3:#CFFAFE; --c4:#ECFEFF; --ink:#10262E; --muted:#56707A;
+  --line:#BFE4EA; --bg:#ECFEFF; --card:#FFFFFF; --amber:#D97706; --amberBg:#FEF3C7;
+  --red:#DC2626; --redBg:#FEE2E2; --green:#059669; --greenBg:#D1FAE5; --violet:#7C3AED; --violetBg:#EDE9FE;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--ink);line-height:1.6;padding:22px 14px 60px;background:linear-gradient(180deg,#E0F7FB 0%,#F3FDFF 42%,var(--bg) 100%);min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--c);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.pill{font-size:12px;color:var(--c2);background:#CFFAFE;border:1px solid var(--line);padding:5px 12px;border-radius:999px;font-weight:600}
+
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px}
+.heroL{background:var(--card);border-radius:20px;padding:24px 24px 20px;border:1px solid var(--line);box-shadow:0 6px 22px rgba(14,116,144,.09);position:relative;overflow:hidden}
+.heroL:after{content:"🛡️";position:absolute;right:20px;top:16px;font-size:64px;opacity:.09;transform:rotate(8deg)}
+.tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:12px;font-weight:700;background:var(--c);color:#fff;padding:3px 10px;border-radius:999px}
+.tag.t2{background:var(--c3);color:var(--c2)}
+h1{font-size:27px;line-height:1.25;letter-spacing:.3px;margin-bottom:8px}
+.lead{font-size:14px;color:var(--muted);max-width:580px}
+.bigrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:14px 0 6px}
+.heroBig{font-size:46px;font-weight:900;color:var(--c);letter-spacing:.5px;line-height:1.1}
+.heroSub{font-size:13px;color:var(--muted)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{font-family:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:11px;cursor:pointer;line-height:1.2}
+.btn:hover{background:#F0FBFD}
+.btn.primary{background:var(--c);border-color:var(--c);color:#fff}
+.btn.primary:hover{background:var(--c2)}
+.heroR{background:linear-gradient(160deg,#0E7490 0%,#155E75 55%,#164E63 100%);color:#fff;border-radius:20px;padding:22px 22px 18px;box-shadow:0 8px 24px rgba(21,94,117,.24)}
+.heroR h3{font-size:16px;margin-bottom:10px}
+.heroR ol{padding-left:20px;font-size:13px;line-height:1.7;color:#CFFAFE}
+.heroR ol li{margin-bottom:7px}
+.heroR ol b{color:#FDE68A}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.chips span{font-size:11.5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:4px 9px;border-radius:999px;color:#ecfeff}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;border-top:4px solid var(--c)}
+.kpi:nth-child(2){border-top-color:#DC2626}
+.kpi:nth-child(3){border-top-color:#F59E0B}
+.kpi:nth-child(4){border-top-color:#8B5CF6}
+.kl{font-size:12px;color:var(--muted);font-weight:700}
+.kv{font-size:24px;font-weight:900;letter-spacing:.2px;margin:2px 0}
+.ks{font-size:11.5px;color:var(--muted);line-height:1.45}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-bottom:16px;box-shadow:0 4px 16px rgba(14,116,144,.06)}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.chead>div:first-child{display:flex;align-items:center;gap:10px}
+.num{width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.chead h2{font-size:17px}
+.hint{font-size:12px;color:var(--muted);font-weight:600}
+
+.prog{background:var(--c4);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.pbar{height:14px;border-radius:999px;background:#D5F1F6;overflow:hidden}
+.pbar span{display:block;height:100%;background:linear-gradient(90deg,#22D3EE,#0E7490);border-radius:999px}
+.pinfo{font-size:12.5px;font-weight:700;color:var(--c2);margin-top:6px}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.filters button{font-family:inherit;font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.filters button.on{background:var(--c);border-color:var(--c);color:#fff}
+
+.grp{margin-bottom:18px}
+.grp:last-child{margin-bottom:0}
+.ghead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,#0E7490,#0C97B4)}
+.ghead .gi{font-size:18px}
+.ghead .gt{font-weight:800;color:#fff;font-size:15px}
+.ghead .gs{font-size:12px;color:#CFFAFE;flex:1;min-width:140px}
+.ghead .gcnt{font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:2px 10px;border-radius:999px;white-space:nowrap}
+.ghead .gcnt.full{background:#059669;border-color:#059669}
+
+.item{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;background:#FBFEFF}
+.item.on{background:#F0FDF9;border-color:#86EFAC}
+.ibox{width:26px;height:26px;border-radius:8px;border:2px solid #94A3B8;background:#fff;flex:0 0 auto;margin-top:2px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;font-family:inherit;padding:0}
+.item.on .ibox{background:var(--green);border-color:var(--green)}
+.imain{flex:1;min-width:0}
+.ititle{font-size:14.5px;font-weight:800;line-height:1.45;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.inum{font-size:12px;font-weight:800;color:var(--c2);background:var(--c3);border-radius:6px;padding:0 6px}
+.item.on .ititle{color:#047857}
+.risk{font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
+.risk.hi{background:var(--redBg);color:#B91C1C}
+.risk.mid{background:var(--amberBg);color:#92400E}
+.iw{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.55}
+.ih{font-size:12.5px;color:var(--ink);margin-top:4px;line-height:1.55;background:#F1F9FB;border-radius:8px;padding:6px 9px}
+.iw b,.ih b{color:var(--c2)}
+.item .mark{flex:0 0 auto;align-self:center}
+.markbtn{font-family:inherit;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:9px;border:1.5px solid var(--c);background:#fff;color:var(--c2);cursor:pointer;white-space:nowrap}
+.item.on .markbtn{background:var(--green);border-color:var(--green);color:#fff}
+.empty{font-size:13px;color:var(--muted);padding:16px;text-align:center;border:1px dashed var(--line);border-radius:12px;background:#FBFEFF}
+
+.scams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scam{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#FBFEFF}
+.sc-top{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800}
+.sc-ic{font-size:17px}
+.sc-line{font-size:12.5px;color:#B91C1C;background:#FEF2F2;border-radius:8px;padding:6px 9px;margin:7px 0 5px;line-height:1.5}
+.sc-key{font-size:12.5px;color:var(--ink);line-height:1.55}
+.sc-key b{color:var(--c2)}
+.sc-act{font-size:12.5px;color:#047857;font-weight:700;margin-top:4px;line-height:1.5}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#FBFEFF}
+.box h3{font-size:14.5px;color:var(--c2);margin-bottom:8px}
+.box.emerg{background:#FEF2F2;border-color:#FECACA}
+.box.emerg h3{color:#991B1B}
+.box ol{padding-left:20px;font-size:13px;line-height:1.75}
+.box ol li{margin-bottom:4px}
+.phoneline{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.phoneline:last-child{border-bottom:none}
+.phoneline b{font-size:17px;color:var(--c);min-width:110px}
+.rulebox{margin-top:10px;background:var(--c);color:#fff;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.55}
+
+.report{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;font-size:12.5px;line-height:1.75;background:#0B2229;color:#CFFAFE;border-radius:14px;padding:16px 18px;white-space:pre-wrap;word-break:break-word;max-height:560px;overflow:auto}
+
+.foot{text-align:center;font-size:12.5px;color:var(--muted);padding:18px 0 6px;border-top:1px solid var(--line);margin-top:8px}
+.foot>div:first-child{font-weight:700;color:var(--c2);font-size:13px;margin-bottom:3px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#0B2229;color:#fff;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;max-width:92vw;text-align:center;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .scams{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  h1{font-size:23px}
+  .heroBig{font-size:38px}
+}
+@media (max-width:560px){
+  body{padding:14px 10px 50px}
+  .card{padding:16px 14px}
+  .item{padding:11px 10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="logo">🛡️</span> 豆包工作 · 家庭防骗小助手</div>
+    <div class="pill">数据只保存在本机浏览器 · 不上传服务器</div>
+  </header>
+
+  <section class="hero">
+    <div class="heroL">
+      <div class="tagrow"><span class="tag">豆包工作 · 防骗检查单</span><span class="tag t2">18 项设置 · 6 种骗局 · 回家 20 分钟</span></div>
+      <h1>爸妈手机里的骗局，<br>先帮他们把开关关掉</h1>
+      <p class="lead">不是爸妈笨，是没人帮他们把该关的开关一个个关好。18 项设置分成 3 组：<b>先装官方防护 → 再管住支付和权限 → 最后补上家庭约定</b>。照着清单勾，弄完一项打一个勾。</p>
+      <div class="bigrow"><div class="heroBig" id="heroBig">0 / 18 项</div><div class="heroSub" id="heroSub">—</div></div>
+      <div class="btns">
+        <button id="btnDemo" class="btn primary" onclick="fillDemo()">✨ 填充示例</button>
+        <button id="btnReset" class="btn" onclick="resetAll()">↺ 恢复默认</button>
+        <button id="btnCopy" class="btn" onclick="copyPlan()">⧉ 复制清单发家庭群</button>
+        <button id="btnExport" class="btn" onclick="exportTxt()">⇩ 导出检查单 txt</button>
+      </div>
+    </div>
+    <div class="heroR">
+      <h3>回家前先记住 3 句话</h3>
+      <ol>
+        <li><b>先装再关</b>：先把反诈 App 装上、预警打开，再去关免密支付。</li>
+        <li><b>只关不删</b>：爸妈常用的功能尽量只关权限，别乱删 App，免得他们用不惯还吵架。</li>
+        <li><b>多打一个电话</b>：转账前打视频，比装十个软件都管用。</li>
+      </ol>
+      <div class="chips"><span>📱 18 项设置逐条教</span><span>🎭 6 种骗局速认</span><span>☎️ 96110 等 3 个电话</span></div>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kl">检查进度</div><div class="kv" id="kDone">—</div><div class="ks" id="kDoneS"></div></div>
+    <div class="kpi"><div class="kl">必做项</div><div class="kv" id="kHi">—</div><div class="ks" id="kHiS"></div></div>
+    <div class="kpi"><div class="kl">建议项</div><div class="kv" id="kMid">—</div><div class="ks" id="kMidS"></div></div>
+    <div class="kpi"><div class="kl">预计剩余</div><div class="kv" id="kLeft">—</div><div class="ks" id="kLeftS"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="chead"><div><span class="num">01</span><h2>18 项设置检查（照着手机点）</h2></div><div class="hint">弄完一项点一下「打勾」，进度自动保存</div></div>
+    <div class="prog">
+      <div class="pbar"><span id="tlFill" style="width:0%"></span></div>
+      <div class="pinfo" id="tlInfo">—</div>
+    </div>
+    <div class="filters" id="seg-filter">
+      <button type="button" data-val="all" onclick="setFilter('all')">全部 18 项</button>
+      <button type="button" data-val="todo" onclick="setFilter('todo')">只看未完成</button>
+      <button type="button" data-val="done" onclick="setFilter('done')">只看已完成</button>
+    </div>
+    <div id="listBox"></div>
+  </section>
+
+  <section class="card">
+    <div class="chead"><div><span class="num">02</span><h2>6 种常见骗局速认</h2></div><div class="hint">把「骗子话术 → 一眼识破 → 怎么办」念给爸妈听一遍</div></div>
+    <div class="scams" id="scamBox"></div>
+  </section>
+
+  <section class="card">
+    <div class="chead"><div><span class="num">03</span><h2>三个电话 + 一条家规 + 真被骗了怎么办</h2></div><div class="hint">截图保存，或抄在纸上贴电话旁边</div></div>
+    <div class="two">
+      <div class="box">
+        <h3>☎️ 三个电话，存进通讯录并置顶</h3>
+        <div id="phoneBox"></div>
+        <div class="rulebox" id="ruleBox">家规：转账超过 2000 元，先打视频电话给子女确认。</div>
+      </div>
+      <div class="box emerg">
+        <h3>🚨 已经转了钱 / 点了链接怎么办</h3>
+        <ol id="emergBox"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="chead"><div><span class="num">04</span><h2>防骗检查单（可复制 / 导出）</h2></div><div class="hint">发给家庭群，或打印出来和爸妈一起勾</div></div>
+    <pre id="reportPre" class="report"></pre>
+  </section>
+
+  <footer class="foot">
+    <div>本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+    <div>豆包工作 · 帮爸妈设置手机防骗检查单 · 各品牌手机菜单名称略有差别，以实际机型为准</div>
+  </footer>
+</div>
+<div id="toastBox" class="toast"></div>
+
+<script>
+'use strict';
+var LS_KEY = 'w176_bang_bama_shezhi_shouji_fangpian_jianchadan_v1';
+
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+var TODAY = todayStr();
+
+var GROUPS = [
+  { id: 'g1', icon: '🛡️', name: '先装好官方防护', sub: '回家第一件事，先把手机武装起来' },
+  { id: 'g2', icon: '🔒', name: '再管住支付和权限', sub: '骗子要的是钱，支付开关全部收紧' },
+  { id: 'g3', icon: '🏠', name: '最后补上家庭约定', sub: '软件装完，再和爸妈约好三件事' }
+];
+
+var ITEMS = [
+  { id: 'i1', g: 'g1', risk: 'hi', short: '装国家反诈中心 App', title: '装上「国家反诈中心」App 并开启来电预警',
+    why: '官方反诈 App，能识别诈骗电话和短信、给可疑 App 做自检，还能一键举报。',
+    how: '应用商店搜「国家反诈中心」（公安部刑事侦查局开发）→ 注册 → 首页打开「来电预警」「短信预警」。' },
+  { id: 'i2', g: 'g1', risk: 'hi', short: '打开手机骚扰拦截', title: '打开手机自带的「骚扰拦截 / 诈骗电话识别」',
+    why: '很多骚扰电话和境外诈骗电话，系统其实能提前拦掉一大半。',
+    how: '安卓：电话 → 设置 → 骚扰拦截，打开「拦截骚扰电话」「识别陌生号码」；iPhone：设置 → 电话 → 静音未知来电（按需开）。' },
+  { id: 'i3', g: 'g1', risk: 'mid', short: '关掉未知来源安装', title: '关闭「允许安装未知来源应用」',
+    why: '骗子常发短信链接让人装假 App；关掉这个开关，乱七八糟的安装包就装不上。',
+    how: '安卓：设置 → 应用 → 特殊权限 → 安装未知应用，逐个关掉；iPhone 不要点「信任企业级应用」。' },
+  { id: 'i4', g: 'g1', risk: 'hi', short: '关免密支付与自动续费', title: '关闭微信 / 支付宝的「免密支付」和「自动续费」',
+    why: '一次误点开通，以后月月自动扣钱，爸妈常常几个月后才发现。',
+    how: '微信：我 → 服务 → 钱包 → 支付设置 → 免密支付 / 自动续费，逐项关闭；支付宝：我的 → 设置 → 支付设置 → 免密支付 / 自动扣款。' },
+  { id: 'i5', g: 'g1', risk: 'hi', short: '微信转账设 2 小时到账', title: '微信转账到账时间改成「2 小时到账」',
+    why: '万一转错或被骗，2 小时内还有机会联系客服止付。',
+    how: '微信：我 → 服务 → 右上角「…」→ 转账到账时间 → 选「2 小时到账」。' },
+  { id: 'i6', g: 'g1', risk: 'mid', short: '支付宝设延时到账', title: '支付宝打开「延时到账」并检查小额免密',
+    why: '同样是给转账留一个反悔窗口，转出去的钱不至于一秒到对方账上。',
+    how: '支付宝：我的 → 设置 → 支付设置 → 延时到账选「2 小时到账」；顺便检查「免密支付 / 自动扣款」清单。' },
+
+  { id: 'i7', g: 'g2', risk: 'hi', short: '设单日转账限额', title: '给银行卡 / 微信 / 支付宝设「单日转账限额」',
+    why: '就算手机被骗走，损失也有上限，不会一次被转空。',
+    how: '银行 App 搜「限额管理」或打客服，把单日转账限额调到 5000 元以内；微信支付 → 帮助中心 → 账户限额查询。' },
+  { id: 'i8', g: 'g2', risk: 'hi', short: '关掉屏幕共享和远程协助', title: '卸载不用的「屏幕共享 / 远程协助」类 App',
+    why: '骗子会诱导爸妈开屏幕共享，然后偷看验证码和密码。',
+    how: '设置 → 应用管理，检查有没有「腾讯会议 / 向日葵 / ToDesk / 钉钉」等，平时不用的先卸载；安卓再到「权限管理」关掉陌生 App 的「悬浮窗」。' },
+  { id: 'i9', g: 'g2', risk: 'mid', short: '收紧短信与剪贴板权限', title: '收紧「读取短信 / 剪贴板」权限',
+    why: '验证码短信和刚复制的卡号，都可能被有坏心思的 App 读走。',
+    how: '设置 → 应用权限 → 短信，只保留系统短信 App；输入法里关掉「读取剪贴板」。' },
+  { id: 'i10', g: 'g2', risk: 'hi', short: '给付款码上锁', title: '给微信 / 支付宝「付款码」上锁',
+    why: '付款码一旦被截屏或偷拍，别人就能直接刷走钱。',
+    how: '微信：我 → 服务 → 收付款 → 右上角「…」→ 暂停使用；支付宝：收付款 → 右上角「…」→ 开启付款码密码。' },
+  { id: 'i11', g: 'g2', risk: 'mid', short: '关掉多余的生物支付', title: '关掉不常用的「面容 / 指纹支付」',
+    why: '睡着时或被引导对着镜头时，刷脸就可能把钱付出去。',
+    how: '微信：支付设置 → 面容 / 指纹支付按需关闭；支付宝：设置 → 生物识别 → 关闭不常用的项目。' },
+  { id: 'i12', g: 'g2', risk: 'mid', short: '关掉陌生人查看和手机号添加', title: '关闭「通过手机号加我」和「陌生人看十条朋友圈」',
+    why: '少暴露手机号、家庭住址和日常行踪，骗子就少了搭话的由头。',
+    how: '微信：我 → 设置 → 朋友权限 → 关闭「陌生人查看十条朋友圈」；「添加我的方式」里关掉手机号和群聊。' },
+
+  { id: 'i13', g: 'g3', risk: 'hi', short: '立下转账前先打视频的家规', title: '和爸妈约定：转账超过 2000 元，先打视频电话给子女',
+    why: '只要多打这一个电话，冒充公检法、冒充熟人这类骗局基本就断了。',
+    how: '当面说好，并写在纸上贴在电话机或冰箱旁边；视频时让爸妈说一件只有家里人才知道的小事。' },
+  { id: 'i14', g: 'g3', risk: 'mid', short: '设好亲情号与紧急联系人', title: '把子女设为「紧急联系人 + 亲情号」',
+    why: '手机锁了、找不到人时，医护人员或民警能第一时间联系到家里人。',
+    how: '手机「紧急呼叫」里添加子女为紧急联系人；微信「我 → 收藏」置顶一张写着子女电话的便签。' },
+  { id: 'i15', g: 'g3', risk: 'hi', short: '存好 96110 等三个号码', title: '存好 96110、110 和银行客服三个电话',
+    why: '96110 是反诈专线，打来一定要接；被骗后的每一分钟都很关键。',
+    how: '把「96110 反诈专线」「110」「银行客服」（卡背面）存进通讯录并置顶；教爸妈：拿不准就打 96110 问。' },
+  { id: 'i16', g: 'g3', risk: 'mid', short: '开亲情卡并限额', title: '微信「亲属卡」替爸妈付小额、设好上限',
+    why: '比直接绑大额银行卡安全，每月花多少一眼看得到。',
+    how: '微信：我 → 服务 → 钱包 → 亲属卡 → 赠送，设定每月额度（如 500 元），爸妈付款时从你这里扣。' },
+  { id: 'i17', g: 'g3', risk: 'mid', short: '换掉生日和 123456 锁屏密码', title: '锁屏密码别用生日、123456，关掉「锁屏显示短信内容」',
+    why: '手机丢了，锁屏等于钱包；通知栏里的短信验证码也别让人直接看到。',
+    how: '设置 → 锁屏 / 安全 → 改成 6 位以上数字或图案；通知设置里关闭「锁屏显示短信内容」。' },
+  { id: 'i18', g: 'g3', risk: 'hi', short: '记住「三不」：验证码短信人脸不给', title: '告诉爸妈：验证码、短信、人脸，一律不给任何人',
+    why: '不管对方自称客服、警察还是银行，要验证码的就是骗子。',
+    how: '写在纸上贴家里：不给验证码、不点短信链接、不扫陌生二维码；不确定就挂电话，打给子女或 96110。' }
+];
+
+var SCAMS = [
+  { id: 's1', icon: '🚔', name: '冒充公检法', line: '「你的银行卡涉嫌洗钱，请把钱转到『安全账户』配合调查」', key: '公检法不会电话办案，更没有什么「安全账户」。', act: '直接挂断，打 96110 或 110 核实。' },
+  { id: 's2', icon: '💊', name: '保健品免费体检', line: '「免费领鸡蛋、免费体检，专家说你这个病不治就晚了」', key: '先给甜头再吓唬人，最后一定让你掏钱买「神药」。', act: '任何要花钱的讲座都别去，身体不舒服去正规医院。' },
+  { id: 's3', icon: '📱', name: '刷单返利', line: '「动动手指点赞，一单返 10 元，垫付越多返得越多」', key: '前几单真返钱，就是为了让你后面垫大单。', act: '凡是让你先垫钱的兼职，一律退出、拉黑。' },
+  { id: 's4', icon: '🎭', name: 'AI 换脸换声', line: '视频里是「儿女」的脸和声音：「我出事急用钱，快转过来」', key: '画面和声音都能伪造，挂了用自己存的号码打回去。', act: '挂掉重拨，问一个只有家人知道的问题。' },
+  { id: 's5', icon: '📦', name: '快递理赔退款', line: '「你的快递丢了 / 商品有质量问题，点链接填卡号就能赔付」', key: '正规退款只走购物 App 原路，不会让你点短信链接填卡号。', act: '不点链接，自己去购物 App 里找官方客服。' },
+  { id: 's6', icon: '📈', name: '养老投资', line: '「养老公寓 / 理财项目年化 15%，保本保息，还能以房养老」', key: '承诺保本高收益的，都是盯着你的本金。', act: '任何签字付款先放一晚，和子女商量后再决定。' }
+];
+
+var PHONES = [
+  ['96110', '反诈专线（打来一定要接）'],
+  ['110', '报警 / 紧急止付'],
+  ['银行客服', '卡背面号码，挂失冻结']
+];
+var RULE = '家规：转账超过 2000 元，先打视频电话给子女确认。';
+var EMERGENCY = [
+  '先打 110 或 96110，说清「被骗了、刚转账」，申请紧急止付。',
+  '打银行客服或在 App 里冻结银行卡，微信 / 支付宝立刻改密码。',
+  '截图保存聊天记录、转账凭证、对方账号，别删聊天。',
+  '带手机和身份证去就近派出所报案，拿报案回执。'
+];
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function defaultState() { return { v: 1, done: [], filter: 'all' }; }
+
+function loadRaw() {
+  try { var t = localStorage.getItem(LS_KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; }
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+
+function normalize(raw) {
+  var o = (raw && typeof raw === 'object') ? raw : {};
+  var s = defaultState();
+  var arr = Array.isArray(o.done) ? o.done : [];
+  var valid = {}, seen = {}, i;
+  for (i = 0; i < ITEMS.length; i++) valid[ITEMS[i].id] = true;
+  for (i = 0; i < arr.length; i++) {
+    var id = arr[i];
+    if (typeof id === 'string' && valid[id] && !seen[id]) { seen[id] = true; s.done.push(id); }
+  }
+  if (o.filter === 'todo' || o.filter === 'done' || o.filter === 'all') s.filter = o.filter;
+  return s;
+}
+
+var ST = defaultState();
+
+var toastTimer = null;
+function toast(msg) {
+  var b = document.getElementById('toastBox');
+  if (!b) return;
+  b.textContent = msg;
+  b.className = 'toast show';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { b.className = 'toast'; }, 2600);
+}
+
+function isDone(id) { return ST.done.indexOf(id) >= 0; }
+
+function stats() {
+  var done = 0, hiDone = 0, midDone = 0, hiTotal = 0, midTotal = 0, i, it;
+  for (i = 0; i < ITEMS.length; i++) {
+    it = ITEMS[i];
+    var d = isDone(it.id);
+    if (it.risk === 'hi') { hiTotal++; if (d) hiDone++; } else { midTotal++; if (d) midDone++; }
+    if (d) done++;
+  }
+  return { total: ITEMS.length, done: done, left: ITEMS.length - done, hiTotal: hiTotal, hiDone: hiDone, midTotal: midTotal, midDone: midDone, pct: Math.round(done / ITEMS.length * 100) };
+}
+
+function grpStats(gid) {
+  var t = 0, d = 0;
+  for (var i = 0; i < ITEMS.length; i++) {
+    if (ITEMS[i].g !== gid) continue;
+    t++;
+    if (isDone(ITEMS[i].id)) d++;
+  }
+  return { t: t, d: d };
+}
+
+function renderHero() {
+  var s = stats();
+  var b = document.getElementById('heroBig'), sub = document.getElementById('heroSub');
+  if (!b || !sub) return;
+  b.textContent = s.done + ' / ' + s.total + ' 项';
+  sub.textContent = '必做 ' + s.hiDone + ' / ' + s.hiTotal + ' 条 · 建议 ' + s.midDone + ' / ' + s.midTotal + ' 条 · 还剩 ' + s.left + ' 项';
+}
+
+function renderKPI() {
+  var s = stats();
+  document.getElementById('kDone').textContent = s.done + ' / ' + s.total + ' 项';
+  document.getElementById('kDoneS').textContent = '已完成 ' + s.pct + '%';
+  document.getElementById('kHi').textContent = s.hiDone + ' / ' + s.hiTotal + ' 条';
+  document.getElementById('kHiS').textContent = (s.hiDone >= s.hiTotal) ? '必做项已全部完成 🎉' : ('必做项还剩 ' + (s.hiTotal - s.hiDone) + ' 条，先做这些');
+  document.getElementById('kMid').textContent = s.midDone + ' / ' + s.midTotal + ' 条';
+  document.getElementById('kMidS').textContent = (s.midDone >= s.midTotal) ? '建议项也全部勾完了 🎉' : '有空再补，不着急';
+  document.getElementById('kLeft').textContent = s.left + ' 项';
+  document.getElementById('kLeftS').textContent = s.left > 0 ? ('每项约 1 分钟，大概还要 ' + s.left + ' 分钟') : '全部完成，可以放心了 🎉';
+  document.getElementById('tlFill').style.width = s.pct + '%';
+  document.getElementById('tlInfo').textContent = '已完成 ' + s.done + ' / ' + s.total + ' 项（' + s.pct + '%）';
+}
+
+function renderFilter() {
+  var box = document.getElementById('seg-filter');
+  if (!box) return;
+  var btns = box.querySelectorAll('button');
+  for (var i = 0; i < btns.length; i++) btns[i].className = (btns[i].getAttribute('data-val') === ST.filter) ? 'on' : '';
+}
+
+function renderList() {
+  var box = document.getElementById('listBox');
+  if (!box) return;
+  var html = '', shown = 0, g, i, it;
+  for (g = 0; g < GROUPS.length; g++) {
+    var G = GROUPS[g], gs = grpStats(G.id), inner = '';
+    for (i = 0; i < ITEMS.length; i++) {
+      it = ITEMS[i];
+      if (it.g !== G.id) continue;
+      var d = isDone(it.id);
+      if (ST.filter === 'todo' && d) continue;
+      if (ST.filter === 'done' && !d) continue;
+      var n = i + 1;
+      inner += '<div class="item' + (d ? ' on' : '') + '" id="item_' + it.id + '">'
+        + '<button type="button" class="ibox" id="ibox_' + it.id + '" onclick="toggleItem(\'' + it.id + '\')" aria-label="打勾">' + (d ? '✓' : '') + '</button>'
+        + '<div class="imain">'
+        + '<div class="ititle"><span class="inum">' + n + '</span>' + esc(it.title) + '<span class="risk ' + it.risk + '">' + (it.risk === 'hi' ? '必做' : '建议') + '</span></div>'
+        + '<div class="iw"><b>为什么：</b>' + esc(it.why) + '</div>'
+        + '<div class="ih"><b>怎么弄：</b>' + esc(it.how) + '</div>'
+        + '</div>'
+        + '<div class="mark"><button type="button" class="markbtn" id="btnItem_' + it.id + '" onclick="toggleItem(\'' + it.id + '\')">' + (d ? '已完成 ✓' : '打勾') + '</button></div>'
+        + '</div>';
+      shown++;
+    }
+    if (!inner) continue;
+    html += '<div class="grp" id="grp_' + G.id + '">'
+      + '<div class="ghead"><span class="gi">' + G.icon + '</span><span class="gt">' + esc(G.name) + '</span><span class="gs">' + esc(G.sub) + '</span>'
+      + '<span class="gcnt' + (gs.d >= gs.t ? ' full' : '') + '">已勾 ' + gs.d + ' / ' + gs.t + '</span></div>'
+      + inner + '</div>';
+  }
+  if (!shown) html = '<div class="empty">' + (ST.filter === 'done' ? '还没有勾选任何一项，切回「全部」开始吧。' : '全部 18 项都已勾完，可以放心了 🎉') + '</div>';
+  box.innerHTML = html;
+}
+
+function renderScams() {
+  var box = document.getElementById('scamBox');
+  if (!box) return;
+  var h = '';
+  for (var i = 0; i < SCAMS.length; i++) {
+    var s = SCAMS[i];
+    h += '<div class="scam"><div class="sc-top"><span class="sc-ic">' + s.icon + '</span>' + esc(s.name) + '</div>'
+       + '<div class="sc-line">' + esc(s.line) + '</div>'
+       + '<div class="sc-key"><b>一眼识破：</b>' + esc(s.key) + '</div>'
+       + '<div class="sc-act">怎么办：' + esc(s.act) + '</div></div>';
+  }
+  box.innerHTML = h;
+}
+
+function renderStatic() {
+  renderScams();
+  var pb = document.getElementById('phoneBox');
+  if (pb) {
+    var ph = '';
+    for (var i = 0; i < PHONES.length; i++) ph += '<div class="phoneline"><b>' + esc(PHONES[i][0]) + '</b><span>' + esc(PHONES[i][1]) + '</span></div>';
+    pb.innerHTML = ph;
+  }
+  var rb = document.getElementById('ruleBox');
+  if (rb) rb.textContent = RULE;
+  var eb = document.getElementById('emergBox');
+  if (eb) {
+    var eh = '';
+    for (var j = 0; j < EMERGENCY.length; j++) eh += '<li>' + esc(EMERGENCY[j]) + '</li>';
+    eb.innerHTML = eh;
+  }
+}
+
+function renderReport() {
+  var pre = document.getElementById('reportPre');
+  if (pre) pre.textContent = buildReport();
+}
+
+function renderAll() {
+  renderHero();
+  renderKPI();
+  renderFilter();
+  renderList();
+  renderReport();
+}
+
+function init() {
+  ST = normalize(loadRaw());
+  save();
+  renderStatic();
+  renderAll();
+}
+
+function toggleItem(id) {
+  var idx = -1;
+  for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) { idx = i; break; }
+  if (idx < 0) return;
+  var it = ITEMS[idx], n = idx + 1;
+  var at = ST.done.indexOf(id);
+  if (at >= 0) {
+    ST.done.splice(at, 1);
+    save();
+    renderAll();
+    toast('已取消第 ' + n + ' 项的勾选');
+  } else {
+    ST.done.push(id);
+    save();
+    renderAll();
+    toast('第 ' + n + ' 项已完成：' + it.short + ' ✓');
+  }
+}
+
+function setFilter(f) {
+  ST.filter = (f === 'todo' || f === 'done') ? f : 'all';
+  save();
+  renderFilter();
+  renderList();
+}
+
+function fillDemo() {
+  ST.done = [];
+  for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].risk === 'hi') ST.done.push(ITEMS[i].id);
+  ST.filter = 'all';
+  save();
+  renderAll();
+  var s = stats();
+  toast('已填充示例：已勾 ' + s.done + ' / ' + s.total + ' 项 · 必做 ' + s.hiDone + ' / ' + s.hiTotal + ' · 还剩 ' + s.left + ' 项');
+}
+
+function resetAll() {
+  ST = defaultState();
+  save();
+  renderAll();
+  var s = stats();
+  toast('已恢复默认：已勾 0 / ' + s.total + ' 项 · 必做 0 / ' + s.hiTotal + ' · 还剩 ' + s.left + ' 项');
+}
+
+function buildReport() {
+  var s = stats();
+  var L = [], i, g;
+  L.push('🛡️ 帮爸妈设置手机防骗检查单（豆包工作）');
+  L.push('生成日期：' + TODAY);
+  L.push('');
+  L.push('一、检查进度');
+  L.push('· 已完成 ' + s.done + ' / ' + s.total + ' 项（' + s.pct + '%）');
+  L.push('· 必做 ' + s.hiDone + ' / ' + s.hiTotal + ' 条 · 建议 ' + s.midDone + ' / ' + s.midTotal + ' 条 · 还剩 ' + s.left + ' 项');
+  for (g = 0; g < GROUPS.length; g++) {
+    var gs = grpStats(GROUPS[g].id);
+    L.push('· 第 ' + (g + 1) + ' 组 ' + GROUPS[g].name + '：' + gs.d + ' / ' + gs.t);
+  }
+  L.push('');
+  L.push('二、18 项设置检查（未完成 ' + s.left + ' 项）');
+  for (g = 0; g < GROUPS.length; g++) {
+    var G = GROUPS[g], gs2 = grpStats(G.id);
+    L.push('【第 ' + (g + 1) + ' 组 · ' + G.name + '】已勾 ' + gs2.d + ' / ' + gs2.t);
+    for (i = 0; i < ITEMS.length; i++) {
+      var it = ITEMS[i];
+      if (it.g !== G.id) continue;
+      var d = isDone(it.id);
+      L.push('· [' + (d ? '✓' : ' ') + '] ' + (i + 1) + '. ' + it.title + '（' + (it.risk === 'hi' ? '必做' : '建议') + '）');
+      L.push('    → 为什么：' + it.why);
+      L.push('    → 怎么弄：' + it.how);
+    }
+  }
+  L.push('');
+  L.push('三、6 种常见骗局速认');
+  for (i = 0; i < SCAMS.length; i++) {
+    var sc = SCAMS[i];
+    L.push('· ' + sc.icon + ' ' + sc.name);
+    L.push('    → 骗子话术：' + sc.line);
+    L.push('    → 一眼识破：' + sc.key);
+    L.push('    → 怎么办：' + sc.act);
+  }
+  L.push('');
+  L.push('四、还没弄完的 ' + s.left + ' 项（按顺序来）');
+  if (s.left === 0) L.push('· 无，18 项全部完成 🎉');
+  else {
+    for (i = 0; i < ITEMS.length; i++) {
+      var it2 = ITEMS[i];
+      if (isDone(it2.id)) continue;
+      L.push('· ' + (i + 1) + '. ' + it2.title + '（' + (it2.risk === 'hi' ? '必做' : '建议') + '）');
+    }
+  }
+  L.push('');
+  L.push('五、三个电话 + 一条家规');
+  for (i = 0; i < PHONES.length; i++) L.push('· ' + PHONES[i][0] + '：' + PHONES[i][1]);
+  L.push('· ' + RULE);
+  L.push('');
+  L.push('六、已经转了钱 / 点了链接怎么办');
+  for (i = 0; i < EMERGENCY.length; i++) L.push('· ' + (i + 1) + '. ' + EMERGENCY[i]);
+  L.push('');
+  L.push('本检查单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function downloadText(name, text) {
+  try {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {}
+    }, 800);
+  } catch (e) {
+    toast('导出失败，请改用「复制清单」');
+  }
+}
+
+function exportTxt() {
+  var s = stats();
+  downloadText('手机防骗设置检查单_' + TODAY + '.txt', buildReport());
+  toast('已导出检查单 txt（已完成 ' + s.done + ' / ' + s.total + ' 项 · 必做 ' + s.hiDone + ' / ' + s.hiTotal + '）');
+}
+
+var copySettled = false;
+function legacyCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.top = '0';
+  ta.style.left = '0';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+function copyText(text, cb) {
+  copySettled = false;
+  function settle(ok) {
+    if (copySettled) return;
+    copySettled = true;
+    cb(ok);
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { settle(true); }, function () { settle(legacyCopy(text)); });
+    } else {
+      settle(legacyCopy(text));
+    }
+  } catch (e) {
+    settle(legacyCopy(text));
+  }
+  setTimeout(function () {
+    if (!copySettled) { copySettled = true; cb(legacyCopy(text)); }
+  }, 1200);
+}
+
+function copyPlan() {
+  copyText(buildReport(), function (ok) {
+    toast(ok ? '检查单已复制 ✓ 可直接粘贴到家庭群，让爸妈照着核对' : '复制失败，请改用「导出检查单 txt」');
+  });
+}
+
+init();
+</script>
+</body>
+</html>
