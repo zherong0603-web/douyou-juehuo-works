@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跳槽 Offer 对比打分表 · 豆包工作</title>
+<style>
+:root{
+  --navy:#1E3A8A; --navyD:#172554; --navyM:#2743A6; --amber:#F59E0B; --amberD:#B45309; --amberL:#FEF3C7;
+  --bg:#F3F5FB; --card:#FFFFFF; --ink:#111A33; --sub:#5A6685; --line:#E2E8F3; --soft:#F7F9FE;
+  --ok:#0F9D76; --okL:#E3F7F0; --bad:#D93636; --badL:#FDEBEB; --warn:#B45309; --warnL:#FEF3C7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{padding:22px 16px 40px}
+.wrap{max-width:1320px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--navy),var(--navyM));display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 16px rgba(30,58,138,.28)}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:.3px}
+.brand p{font-size:12px;color:var(--sub)}
+.local{font-size:12px;color:var(--navy);background:#E4EAFB;border:1px solid #C7D4F7;border-radius:999px;padding:6px 14px;font-weight:600}
+
+.hero{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+.hero-main{background:linear-gradient(160deg,#FFFFFF 0%,#EEF2FD 100%);border:1px solid #D5DEF7;border-radius:22px;padding:22px 24px;position:relative;overflow:hidden}
+.hero-main::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.22),rgba(245,158,11,0) 70%)}
+.kicker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.kbadge{font-size:12px;font-weight:700;color:var(--navy);background:#FFFFFF;border:1px solid #CBD7F5;border-radius:999px;padding:4px 12px}
+.ktag{font-size:12px;font-weight:700;color:#7A2E0E;background:var(--amberL);border:1px solid #FCD34D;border-radius:999px;padding:4px 12px}
+.hero-main h2{font-size:26px;font-weight:900;letter-spacing:.5px;margin-bottom:8px;color:var(--navyD)}
+.lead{font-size:13.5px;color:var(--sub);max-width:640px;margin-bottom:14px}
+.bigrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.hero-big{font-size:46px;font-weight:900;color:var(--navy);line-height:1.1;letter-spacing:-.5px}
+.hero-sub{font-size:14px;font-weight:700;color:var(--amberD)}
+.fillbar{height:8px;border-radius:99px;background:#DCE4F7;overflow:hidden;margin-bottom:16px;max-width:520px}
+.fillbar i{display:block;height:100%;width:74%;border-radius:99px;background:linear-gradient(90deg,var(--navy),var(--amber))}
+.btns{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid #CBD5EB;background:#FFFFFF;color:var(--ink);border-radius:11px;padding:9px 15px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:hover{background:#F1F5FE}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#FFFFFF;box-shadow:0 5px 14px rgba(30,58,138,.28)}
+.btn.primary:hover{background:var(--navyM)}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#3B1E02;box-shadow:0 5px 14px rgba(245,158,11,.3)}
+.btn.amber:hover{background:#FBB432}
+.btn.small{padding:6px 12px;font-size:12px;border-radius:9px}
+.btn.danger{color:var(--bad);border-color:#F6C6C6;background:#FFF7F7}
+.btn.danger:hover{background:var(--badL)}
+
+.side{background:linear-gradient(150deg,var(--navy) 0%,var(--navyD) 62%,#3B2A07 100%);border-radius:22px;padding:22px 24px;color:#FFFFFF;display:flex;flex-direction:column;justify-content:center;box-shadow:0 10px 26px rgba(23,37,84,.3);position:relative;overflow:hidden}
+.side::after{content:"";position:absolute;right:-46px;bottom:-46px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.42),rgba(245,158,11,0) 70%)}
+.side-h{font-size:12px;letter-spacing:2px;color:#FCD88A;font-weight:700;margin-bottom:6px}
+.side-big{font-size:32px;font-weight:900;line-height:1.2;margin-bottom:4px;position:relative;z-index:1;word-break:break-all}
+.side-sub{font-size:13px;color:#C7D2FE;margin-bottom:14px;position:relative;z-index:1}
+.side-tags{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.side-tags .tag{font-size:12px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;color:#FFFBEB}
+.side-tags .tag.hot{background:var(--amber);color:#3B1E02;border-color:var(--amber)}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi .kl{font-size:12px;color:var(--sub);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.kpi .kv{font-size:24px;font-weight:900;color:var(--ink);line-height:1.25}
+.kpi .ks{font-size:12px;color:var(--sub);margin-top:3px}
+.kpi.k1{border-top:3px solid var(--navy)}
+.kpi.k2{border-top:3px solid var(--amber)}
+.kpi.k3{border-top:3px solid #0D9488}
+.kpi.k4{border-top:3px solid #7C3AED}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px 20px;margin-bottom:16px;box-shadow:0 3px 10px rgba(17,26,51,.04)}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card-h .num{width:28px;height:28px;border-radius:9px;background:var(--navy);color:#FFFFFF;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.card-h h3{font-size:16px;font-weight:800;flex:1;min-width:160px}
+.card-h .hint{font-size:12px;color:var(--sub)}
+
+.weights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 18px}
+.wrow{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.wrow label{flex:1;font-size:13px;font-weight:700;white-space:nowrap}
+.wrow input{width:70px;border:1px solid #CBD5EB;border-radius:9px;padding:6px 8px;font-size:14px;font-weight:800;text-align:center;font-family:inherit;color:var(--navy)}
+.wrow input:focus{outline:2px solid #B6C5F3;border-color:var(--navy)}
+.wrow .wp{width:44px;text-align:right;font-size:12px;font-weight:800;color:var(--amberD)}
+
+.offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.offer{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#FFFFFF;display:flex;flex-direction:column}
+.offer.win{box-shadow:0 0 0 2px var(--amber),0 8px 20px rgba(245,158,11,.18)}
+.o-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
+.o-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.o-tag{font-size:12px;font-weight:800;color:#FFFFFF;border-radius:8px;padding:4px 10px;letter-spacing:.5px}
+.o-rank{font-size:12px;font-weight:800;color:var(--sub);background:#EEF2FA;border-radius:999px;padding:4px 10px}
+.o-rank.top{background:var(--amber);color:#3B1E02}
+.o-score{text-align:right;line-height:1.1}
+.o-score b{font-size:26px;font-weight:900;color:var(--navy)}
+.o-score span{display:block;font-size:11px;color:var(--sub)}
+.o-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld span{font-size:12px;color:var(--sub);font-weight:600}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid #CBD5EB;border-radius:10px;padding:7px 10px;font-size:13.5px;font-family:inherit;color:var(--ink);background:#FFFFFF}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid #B6C5F3;border-color:var(--navy)}
+.fld textarea{resize:vertical;min-height:46px;line-height:1.45}
+.fld2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.o-calc{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.o-calc div{display:flex;flex-direction:column}
+.o-calc span{font-size:11px;color:var(--sub)}
+.o-calc b{font-size:15px;font-weight:800;color:var(--navyD)}
+.o-dims{display:flex;flex-direction:column;gap:6px}
+.dim-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.dim-name{width:64px;color:var(--sub);font-weight:600;flex:none}
+.dim-track{flex:1;height:8px;border-radius:99px;background:#E8EDF8;overflow:hidden}
+.dim-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--navy),var(--amber))}
+.dim-row b{width:30px;text-align:right;font-weight:800;color:var(--ink)}
+.offer .btn.danger{margin-top:2px}
+
+.tbl-wrap{overflow-x:auto}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:center;white-space:nowrap}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;font-weight:700;color:var(--sub)}
+table.cmp thead th{background:var(--soft);font-weight:800;color:var(--ink);font-size:12.5px}
+table.cmp thead th .th-tag{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+table.cmp td.dim-t{font-weight:700;color:var(--ink)}
+table.cmp td.best{font-weight:900;color:var(--amberD);background:var(--amberL)}
+table.cmp tr.total-row td{font-weight:900;color:var(--navy);font-size:14.5px;background:#F1F5FE}
+table.cmp tr.total-row td:first-child{color:var(--navy)}
+
+.grid2{display:grid;grid-template-columns:1fr 1.05fr;gap:18px;align-items:start}
+.concl{list-style:none;display:flex;flex-direction:column;gap:8px}
+.concl li{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.6}
+.concl li:first-child{border-left-color:var(--navy);font-weight:700;background:#EEF3FE}
+.preview{width:100%;min-height:330px;border:1px solid #CBD5EB;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.65;font-family:inherit;color:var(--ink);background:#FBFCFF;resize:vertical;white-space:pre-wrap}
+
+.foot{text-align:center;padding:18px 10px 6px;color:var(--sub);font-size:12.5px}
+.foot-brand{font-weight:800;color:var(--navy);font-size:13px;margin-bottom:6px}
+.foot-sub{max-width:820px;margin:0 auto;line-height:1.6}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--navyD);color:#FFFFFF;padding:11px 20px;border-radius:12px;font-size:13.5px;font-weight:600;box-shadow:0 10px 26px rgba(23,37,84,.35);opacity:0;pointer-events:none;max-width:92vw;text-align:center;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .weights{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .offers{grid-template-columns:1fr !important}
+  .weights{grid-template-columns:1fr}
+  .hero-big{font-size:38px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .fld3{grid-template-columns:1fr 1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">⚖️</div>
+      <div>
+        <h1>跳槽 Offer 对比打分表</h1>
+        <p>不止比月薪 · 把通勤、成长、老板、强度全算进去</p>
+      </div>
+    </div>
+    <span class="local">🔒 数据只保存在本机浏览器 · 不上传服务器</span>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <div class="kicker"><span class="kbadge">豆包工作 · 跳槽 Offer 对比打分表</span><span class="ktag">OFFER · 打分决策</span></div>
+      <h2>两份 Offer 到底选哪个？</h2>
+      <p class="lead">把每份 Offer 的月薪、年终、通勤、五险一金基数、加班情况填进来，再按你心里的重视程度调权重，自动换算税前年薪、预计到手和时薪，30 秒看出哪份更值。</p>
+      <div class="bigrow">
+        <div class="hero-big" id="heroBig">7.4 分</div>
+        <div class="hero-sub" id="heroSub">推荐 · 新机会 · 增长运营（百分制 74 分）</div>
+      </div>
+      <div class="fillbar"><i id="heroFill"></i></div>
+      <div class="btns">
+        <button class="btn primary" id="btnDemo" onclick="fillDemo()">✨ 填充示例</button>
+        <button class="btn" id="btnReset" onclick="resetAll()">↺ 恢复默认</button>
+        <button class="btn" id="btnCopy" onclick="copyReport()">📋 复制结论</button>
+        <button class="btn amber" id="btnExport" onclick="downloadReport()">⬇ 导出对比结论 txt</button>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="side-h">当前综合第一</div>
+      <div class="side-big" id="sideBig">新机会</div>
+      <div class="side-sub" id="sideSub">综合得分最高 · 7.4 分</div>
+      <div class="side-tags" id="sideTags"></div>
+    </aside>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi k1"><div class="kl">📋 对比份数</div><div class="kv" id="kCount">2 份</div><div class="ks" id="kCountS">并排对比中（2–4 份）</div></div>
+    <div class="kpi k2"><div class="kl">🏆 最高加权分</div><div class="kv" id="kBest">7.4 分</div><div class="ks" id="kBestS">加权最高 · 新机会</div></div>
+    <div class="kpi k3"><div class="kl">💰 年薪最大差距</div><div class="kv" id="kGap">¥68,000</div><div class="ks" id="kGapS">税前年薪最大差距</div></div>
+    <div class="kpi k4"><div class="kl">⏱️ 时薪最高</div><div class="kv" id="kHourly">¥82.84</div><div class="ks" id="kHourlyS">时薪最高 · 新机会</div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="num">01</span><h3>你有多在意？6 个维度权重</h3><span class="hint" id="wSum">权重合计 100</span></div>
+    <div class="weights">
+      <div class="wrow"><label>💰 薪资回报</label><input type="number" id="wSalary" min="0" max="100" step="1" oninput="onWeight('salary',this)"><span class="wp" id="wPct_salary">30%</span></div>
+      <div class="wrow"><label>🚇 通勤成本</label><input type="number" id="wCommute" min="0" max="100" step="1" oninput="onWeight('commute',this)"><span class="wp" id="wPct_commute">15%</span></div>
+      <div class="wrow"><label>📈 成长空间</label><input type="number" id="wGrowth" min="0" max="100" step="1" oninput="onWeight('growth',this)"><span class="wp" id="wPct_growth">20%</span></div>
+      <div class="wrow"><label>🧑‍💼 老板靠谱</label><input type="number" id="wBoss" min="0" max="100" step="1" oninput="onWeight('boss',this)"><span class="wp" id="wPct_boss">10%</span></div>
+      <div class="wrow"><label>🛡️ 公司稳定</label><input type="number" id="wStability" min="0" max="100" step="1" oninput="onWeight('stability',this)"><span class="wp" id="wPct_stability">10%</span></div>
+      <div class="wrow"><label>🔥 工作强度</label><input type="number" id="wIntensity" min="0" max="100" step="1" oninput="onWeight('intensity',this)"><span class="wp" id="wPct_intensity">15%</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="num">02</span><h3>Offer 并排对比</h3><button class="btn small" id="btnAddOffer" onclick="addOffer()">＋ 添加一份 Offer</button></div>
+    <div class="offers" id="offersBox"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="num">03</span><h3>六维度得分对比表</h3><span class="hint">满分 10 分 · 高亮为该维度最高</span></div>
+    <div class="tbl-wrap">
+      <table class="cmp">
+        <thead id="cmpHead"></thead>
+        <tbody id="cmpTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card grid2">
+    <div>
+      <div class="card-h"><span class="num">04</span><h3>决策结论</h3></div>
+      <ul class="concl" id="conclList"></ul>
+    </div>
+    <div>
+      <div class="card-h"><span class="num">05</span><h3>导出文案预览</h3><button class="btn small" onclick="copyReport()">复制</button></div>
+      <textarea id="textBox" class="preview" readonly></textarea>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-brand">本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+    <div class="foot-sub">豆包工作 · 跳槽 Offer 对比打分表 —— 到手与个税为简化估算（五险一金个人约 10.5% + 公积金 7%，起征点 5000，年终奖单独计税），仅供参考，以实际 Offer 与当地政策为准</div>
+  </footer>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY = 'w166_tiaocao_offer_duibi_dafenbiao_v1';
+var DAY_MS = 86400000;
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+var TODAY = todayStr();
+
+var DIMS = [
+  { key: 'salary', name: '薪资回报', icon: '💰' },
+  { key: 'commute', name: '通勤成本', icon: '🚇' },
+  { key: 'growth', name: '成长空间', icon: '📈' },
+  { key: 'boss', name: '老板靠谱', icon: '🧑‍💼' },
+  { key: 'stability', name: '公司稳定', icon: '🛡️' },
+  { key: 'intensity', name: '工作强度', icon: '🔥' }
+];
+var DIM_NAME = { salary: '薪资回报', commute: '通勤成本', growth: '成长空间', boss: '老板靠谱', stability: '公司稳定', intensity: '工作强度' };
+var DEFAULT_W = { salary: 30, commute: 15, growth: 20, boss: 10, stability: 10, intensity: 15 };
+
+var OVERTIME = {
+  none:     { label: '双休基本不加班', score: 10, hours: 40 },
+  occasional:{ label: '偶尔加班', score: 8, hours: 44 },
+  bigsmall: { label: '大小周', score: 5, hours: 48 },
+  often:    { label: '经常加班', score: 4, hours: 52 },
+  hard996:  { label: '996', score: 1, hours: 66 }
+};
+var OT_ORDER = ['none', 'occasional', 'bigsmall', 'often', 'hard996'];
+var PAL = [
+  { tag: 'A', color: '#1E3A8A' },
+  { tag: 'B', color: '#F59E0B' },
+  { tag: 'C', color: '#0D9488' },
+  { tag: 'D', color: '#7C3AED' }
+];
+
+var ST = null;
+
+function esc(s){
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function clamp(n, lo, hi){ return Math.min(hi, Math.max(lo, n)); }
+function round1(n){ return Math.round((Number(n) + Number.EPSILON) * 10) / 10; }
+function round2(n){ return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+function fmt1(n){ return (Math.round((Number(n) + Number.EPSILON) * 10) / 10).toFixed(1); }
+function fmtMoney(n){
+  var neg = n < 0;
+  n = Math.abs(round2(n));
+  var s = n.toFixed(2).replace(/\.?0+$/, '');
+  var p = s.split('.');
+  p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + p.join('.');
+}
+function money(n){ return '¥' + fmtMoney(n); }
+
+/* ---------- 默认数据 ---------- */
+function defaultOffers(){
+  return [
+    { id: 'o1', company: '当前公司', role: '运营专员', salary: 12000, months: 1, commute: 35, base: 12000,
+      overtime: 'occasional', growth: 6, boss: 7, stability: 8, pros: '业务熟悉、通勤尚可', cons: '涨薪慢、天花板明显' },
+    { id: 'o2', company: '新机会', role: '增长运营', salary: 16000, months: 2, commute: 50, base: 16000,
+      overtime: 'often', growth: 8.5, boss: 6, stability: 7, pros: '薪资高、成长快', cons: '加班多、通勤远' }
+  ];
+}
+function defaultState(){
+  var w = {};
+  DIMS.forEach(function(d){ w[d.key] = DEFAULT_W[d.key]; });
+  return { v: 1, weights: w, offers: defaultOffers(), seq: 2 };
+}
+
+/* ---------- 持久化 & 规范化 ---------- */
+function save(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+function cleanOffer(o, i){
+  function num(v, lo, hi, dv, dec){
+    if (v === '' || v === null || v === undefined) return dv;
+    var n = Number(v);
+    if (!isFinite(n) || n < lo || n > hi) return dv;
+    var k = Math.pow(10, dec || 0);
+    return Math.round((n + Number.EPSILON) * k) / k;
+  }
+  function str(v, max){ return String(v === null || v === undefined ? '' : v).trim().slice(0, max); }
+  return {
+    id: 'o' + (i + 1),
+    company: str(o.company, 16),
+    role: str(o.role, 16),
+    salary: num(o.salary, 0, 999999, 0, 0),
+    months: num(o.months, 0, 24, 1, 1),
+    commute: num(o.commute, 0, 300, 30, 0),
+    base: num(o.base, 0, 999999, 0, 0),
+    overtime: OVERTIME[o.overtime] ? o.overtime : 'occasional',
+    growth: num(o.growth, 0, 10, 5, 1),
+    boss: num(o.boss, 0, 10, 5, 1),
+    stability: num(o.stability, 0, 10, 5, 1),
+    pros: str(o.pros, 60),
+    cons: str(o.cons, 60)
+  };
+}
+function normalize(){
+  var def = defaultState();
+  var s = (ST && typeof ST === 'object' && ST.v === 1) ? ST : null;
+  if (!s) { ST = def; return; }
+  var w = {};
+  DIMS.forEach(function(d){
+    var raw = s.weights && typeof s.weights === 'object' ? s.weights[d.key] : undefined;
+    var v = (raw === '' || raw === null || raw === undefined) ? NaN : Number(raw);
+    if (!isFinite(v) || v < 0 || v > 100) v = DEFAULT_W[d.key];
+    w[d.key] = Math.round(v);
+  });
+  var arr = Array.isArray(s.offers) ? s.offers : [];
+  var clean = [];
+  arr.forEach(function(o){
+    if (!o || typeof o !== 'object') return;
+    if (clean.length >= 4) return;
+    clean.push(cleanOffer(o, clean.length));
+  });
+  if (clean.length < 2) { ST = def; return; }
+  ST = { v: 1, weights: w, offers: clean, seq: clean.length };
+}
+
+/* ---------- 计算 ---------- */
+function bracketMonthly(x){
+  if (x <= 0) return 0;
+  var rate, quick;
+  if (x <= 3000) { rate = 0.03; quick = 0; }
+  else if (x <= 12000) { rate = 0.10; quick = 210; }
+  else if (x <= 25000) { rate = 0.20; quick = 1410; }
+  else if (x <= 35000) { rate = 0.25; quick = 2660; }
+  else if (x <= 55000) { rate = 0.30; quick = 4410; }
+  else if (x <= 80000) { rate = 0.35; quick = 7160; }
+  else { rate = 0.45; quick = 15160; }
+  return round2(x * rate - quick);
+}
+function netMonthly(gross, base){
+  if (gross <= 0) return 0;
+  var b = base > 0 ? base : 0;
+  var si = round2(b * 0.105);
+  var hf = round2(b * 0.07);
+  var taxable = Math.max(0, gross - si - hf - 5000);
+  var tax = bracketMonthly(taxable);
+  return round2(gross - si - hf - tax);
+}
+function bonusTax(bonus){
+  if (bonus <= 0) return 0;
+  var m = bonus / 12, rate, quick;
+  if (m <= 3000) { rate = 0.03; quick = 0; }
+  else if (m <= 12000) { rate = 0.10; quick = 210; }
+  else if (m <= 25000) { rate = 0.20; quick = 1410; }
+  else if (m <= 35000) { rate = 0.25; quick = 2660; }
+  else if (m <= 55000) { rate = 0.30; quick = 4410; }
+  else if (m <= 80000) { rate = 0.35; quick = 7160; }
+  else { rate = 0.45; quick = 15160; }
+  return round2(Math.max(0, bonus * rate - quick));
+}
+function calcOffer(o, maxAnnual){
+  var annual = round2(o.salary * (12 + o.months));
+  var bonus = round2(o.salary * o.months);
+  var nm = netMonthly(o.salary, o.base);
+  var bt = bonusTax(bonus);
+  var annualNet = round2(nm * 12 + bonus - bt);
+  var ot = OVERTIME[o.overtime] || OVERTIME.occasional;
+  var hourly = annual > 0 ? round2(annual / (52 * ot.hours)) : 0;
+  var chours = round1(o.commute * 2 * 250 / 60);
+  var sSalary = maxAnnual > 0 ? round1(clamp(annual / maxAnnual * 10, 0, 10)) : 0;
+  var sCommute = round1(clamp(10 - Math.max(0, o.commute - 15) * 10 / 75, 0, 10));
+  var scores = {
+    salary: sSalary,
+    commute: sCommute,
+    growth: round1(o.growth),
+    boss: round1(o.boss),
+    stability: round1(o.stability),
+    intensity: ot.score
+  };
+  return { o: o, annual: annual, bonus: bonus, netMonthlyV: nm, bonusTaxV: bt, annualNet: annualNet, hourly: hourly, commuteHrs: chours, scores: scores };
+}
+function computeAll(){
+  var maxAnnual = 0;
+  ST.offers.forEach(function(o){ var a = o.salary * (12 + o.months); if (a > maxAnnual) maxAnnual = a; });
+  var list = ST.offers.map(function(o){ return calcOffer(o, maxAnnual); });
+  var sumW = 0;
+  DIMS.forEach(function(d){ sumW += ST.weights[d.key]; });
+  list.forEach(function(x, i){
+    x.idx = i;
+    x.tag = PAL[i].tag;
+    x.color = PAL[i].color;
+    var s = 0;
+    DIMS.forEach(function(d){ s += x.scores[d.key] * ST.weights[d.key]; });
+    x.total = sumW > 0 ? round1(s / sumW) : 0;
+    x.pct = sumW > 0 ? Math.round(x.total * 10) : 0;
+  });
+  var ranked = list.slice().sort(function(a, b){ return (b.total - a.total) || (a.idx - b.idx); });
+  ranked.forEach(function(x, i){ x.rank = i + 1; });
+  return { list: list, ranked: ranked, sumW: sumW, maxAnnual: maxAnnual };
+}
+function dispName(o){ var s = String(o.company || '').trim(); return s || '未命名公司'; }
+function dispRole(o){ var s = String(o.role || '').trim(); return s || '未写岗位'; }
+function dimScoreText(x, key){ return fmt1(x.scores[key]); }
+
+/* ---------- 渲染：Offer 卡片 ---------- */
+function offerCardHTML(o, i){
+  var p = PAL[i], id = o.id;
+  var opts = OT_ORDER.map(function(k){
+    return '<option value="' + k + '"' + (o.overtime === k ? ' selected' : '') + '>' + esc(OVERTIME[k].label) + '</option>';
+  }).join('');
+  return '<div class="offer" id="offer_' + id + '">' +
+    '<div class="o-head"><div class="o-top"><span class="o-tag" style="background:' + p.color + '">Offer ' + p.tag + '</span><span class="o-rank" id="oRank_' + id + '">—</span></div>' +
+    '<div class="o-score"><b id="oScore_' + id + '">0.0</b><span>加权得分</span></div></div>' +
+    '<div class="o-body">' +
+      '<div class="fld2">' +
+        '<label class="fld"><span>公司</span><input type="text" id="company_' + id + '" maxlength="16" oninput="onOffer(\'' + id + '\',\'company\',this)"></label>' +
+        '<label class="fld"><span>岗位</span><input type="text" id="role_' + id + '" maxlength="16" oninput="onOffer(\'' + id + '\',\'role\',this)"></label>' +
+      '</div>' +
+      '<div class="fld2">' +
+        '<label class="fld"><span>月薪（元）</span><input type="number" id="salary_' + id + '" min="0" max="999999" step="500" oninput="onOffer(\'' + id + '\',\'salary\',this)"></label>' +
+        '<label class="fld"><span>年终（个月）</span><input type="number" id="months_' + id + '" min="0" max="24" step="0.5" oninput="onOffer(\'' + id + '\',\'months\',this)"></label>' +
+      '</div>' +
+      '<div class="fld2">' +
+        '<label class="fld"><span>单程通勤（分钟）</span><input type="number" id="commute_' + id + '" min="0" max="300" step="5" oninput="onOffer(\'' + id + '\',\'commute\',this)"></label>' +
+        '<label class="fld"><span>五险一金基数（元/月）</span><input type="number" id="base_' + id + '" min="0" max="999999" step="500" oninput="onOffer(\'' + id + '\',\'base\',this)"></label>' +
+      '</div>' +
+      '<label class="fld"><span>加班情况</span><select id="overtime_' + id + '" onchange="onOffer(\'' + id + '\',\'overtime\',this)">' + opts + '</select></label>' +
+      '<div class="fld3">' +
+        '<label class="fld"><span>成长 0–10</span><input type="number" id="growth_' + id + '" min="0" max="10" step="0.5" oninput="onOffer(\'' + id + '\',\'growth\',this)"></label>' +
+        '<label class="fld"><span>老板 0–10</span><input type="number" id="boss_' + id + '" min="0" max="10" step="0.5" oninput="onOffer(\'' + id + '\',\'boss\',this)"></label>' +
+        '<label class="fld"><span>稳定 0–10</span><input type="number" id="stability_' + id + '" min="0" max="10" step="0.5" oninput="onOffer(\'' + id + '\',\'stability\',this)"></label>' +
+      '</div>' +
+      '<label class="fld"><span>加分项（最多 60 字）</span><textarea id="pros_' + id + '" rows="2" maxlength="60" oninput="onOffer(\'' + id + '\',\'pros\',this)"></textarea></label>' +
+      '<label class="fld"><span>风险点（最多 60 字）</span><textarea id="cons_' + id + '" rows="2" maxlength="60" oninput="onOffer(\'' + id + '\',\'cons\',this)"></textarea></label>' +
+      '<div class="o-calc">' +
+        '<div><span>税前年薪</span><b id="annual_' + id + '">¥0</b></div>' +
+        '<div><span>预计到手/年</span><b id="net_' + id + '">¥0</b></div>' +
+        '<div><span>时薪</span><b id="hourly_' + id + '">¥0</b></div>' +
+        '<div><span>每年通勤</span><b id="chours_' + id + '">0 小时</b></div>' +
+      '</div>' +
+      '<div class="o-dims" id="dims_' + id + '"></div>' +
+      '<button class="btn danger small" id="btnDel_' + id + '" onclick="delOffer(\'' + id + '\')">删除这份 Offer</button>' +
+    '</div></div>';
+}
+function renderOffers(){
+  var box = document.getElementById('offersBox');
+  var html = '';
+  ST.offers.forEach(function(o, i){ html += offerCardHTML(o, i); });
+  box.innerHTML = html;
+  var n = ST.offers.length;
+  if (window.innerWidth > 640) box.style.gridTemplateColumns = 'repeat(' + n + ',minmax(0,1fr))';
+  else box.style.gridTemplateColumns = '1fr';
+  var addBtn = document.getElementById('btnAddOffer');
+  if (addBtn) addBtn.textContent = n >= 4 ? '已满 4 份（最多 4 份）' : '＋ 添加一份 Offer';
+}
+function syncForm(){
+  DIMS.forEach(function(d){
+    var el = document.getElementById('w' + d.key.charAt(0).toUpperCase() + d.key.slice(1));
+    if (el) el.value = ST.weights[d.key];
+  });
+  ST.offers.forEach(function(o){
+    var id = o.id;
+    var map = { company: o.company, role: o.role, salary: o.salary, months: o.months, commute: o.commute, base: o.base,
+      overtime: o.overtime, growth: o.growth, boss: o.boss, stability: o.stability, pros: o.pros, cons: o.cons };
+    Object.keys(map).forEach(function(k){
+      var el = document.getElementById(k + '_' + id);
+      if (el) el.value = map[k];
+    });
+  });
+}
+
+/* ---------- 渲染：派生结果 ---------- */
+function topWeightDim(){
+  var best = DIMS[0];
+  DIMS.forEach(function(d){ if (ST.weights[d.key] > ST.weights[best.key]) best = d; });
+  return best;
+}
+function conclusions(c){
+  var out = [];
+  if (c.sumW <= 0){
+    return ['6 个权重目前全是 0，先把上面的权重至少调一项大于 0，才能算出综合得分。'];
+  }
+  var top = c.ranked[0], sec = c.ranked[1];
+  var diff = round1(top.total - sec.total);
+  out.push('综合加权得分第一：' + dispName(top.o) + ' · ' + dispRole(top.o) + '，' + fmt1(top.total) + ' 分（百分制 ' + top.pct + ' 分）。');
+  if (diff <= 0){
+    out.push('前两名同分：在你设定的权重下它们几乎一样好，回到你最在意的那一项「' + topWeightDim().name + '」再做一次取舍。');
+  } else {
+    out.push('比第二名「' + dispName(sec.o) + ' · ' + dispRole(sec.o) + '」高 ' + fmt1(diff) + ' 分。');
+  }
+  var maxItem = c.list[0];
+  c.list.forEach(function(x){ if (x.annual > maxItem.annual) maxItem = x; });
+  if (maxItem.o.id !== top.o.id){
+    out.push('它不是税前年薪最高的：' + dispName(maxItem.o) + ' 年薪 ' + money(maxItem.annual) + '，比它多 ' + money(maxItem.annual - top.annual) + '；先想清楚这部分差价换来的通勤和强度值不值。');
+  } else {
+    out.push('税前年薪也是全部 Offer 里最高的：' + money(top.annual) + '（时薪约 ' + money(top.hourly) + '）。');
+  }
+  out.push('通勤对比：' + c.list.map(function(x){ return dispName(x.o) + ' 单程 ' + x.o.commute + ' 分钟（每年约 ' + fmt1(x.commuteHrs) + ' 小时）'; }).join('；') + '。');
+  out.push('强度对比：' + c.list.map(function(x){ var ot = OVERTIME[x.o.overtime]; return dispName(x.o) + ' ' + ot.label + '（约 ' + ot.hours + ' 小时/周）'; }).join('；') + '。');
+  var weakest = DIMS[0];
+  DIMS.forEach(function(d){ if (top.scores[d.key] < top.scores[weakest.key]) weakest = d; });
+  out.push('推荐选项的短板是「' + weakest.name + '」（' + fmt1(top.scores[weakest.key]) + ' 分），签约前面谈时重点问清这一项。');
+  var risks = c.list.filter(function(x){ return (x.o.cons || '').trim(); }).map(function(x){ return dispName(x.o) + '：' + x.o.cons.trim(); });
+  if (risks.length) out.push('各家的风险点别忽略——' + risks.join('；') + '。');
+  return out;
+}
+function renderDerived(){
+  var c = computeAll();
+  var sumW = c.sumW;
+
+  DIMS.forEach(function(d){
+    var pct = sumW > 0 ? Math.round(ST.weights[d.key] / sumW * 100) : 0;
+    var pe = document.getElementById('wPct_' + d.key);
+    if (pe) pe.textContent = pct + '%';
+  });
+  var ws = document.getElementById('wSum');
+  if (ws) ws.textContent = '权重合计 ' + sumW;
+
+  c.list.forEach(function(x){
+    var id = x.o.id;
+    var card = document.getElementById('offer_' + id);
+    if (card) card.className = 'offer c' + x.idx + (x.rank === 1 && sumW > 0 ? ' win' : '');
+    var rk = document.getElementById('oRank_' + id);
+    if (rk){
+      if (sumW <= 0){ rk.textContent = '—'; rk.className = 'o-rank'; }
+      else if (x.rank === 1){ rk.textContent = '🏆 推荐第 1'; rk.className = 'o-rank top'; }
+      else { rk.textContent = '第 ' + x.rank + ' 名'; rk.className = 'o-rank'; }
+    }
+    var sc = document.getElementById('oScore_' + id);
+    if (sc) sc.textContent = sumW > 0 ? fmt1(x.total) : '—';
+    var an = document.getElementById('annual_' + id); if (an) an.textContent = money(x.annual);
+    var nt = document.getElementById('net_' + id); if (nt) nt.textContent = money(x.annualNet);
+    var hr = document.getElementById('hourly_' + id); if (hr) hr.textContent = money(x.hourly);
+    var ch = document.getElementById('chours_' + id); if (ch) ch.textContent = fmt1(x.commuteHrs) + ' 小时/年';
+    var dm = document.getElementById('dims_' + id);
+    if (dm){
+      dm.innerHTML = DIMS.map(function(d){
+        var s = clamp(x.scores[d.key], 0, 10);
+        return '<div class="dim-row"><span class="dim-name">' + d.icon + ' ' + d.name + '</span><span class="dim-track"><i style="width:' + (Math.round(s * 10)) + '%"></i></span><b>' + fmt1(s) + '</b></div>';
+      }).join('');
+    }
+  });
+
+  var hb = document.getElementById('heroBig'), hs = document.getElementById('heroSub'), hf = document.getElementById('heroFill');
+  var sb = document.getElementById('sideBig'), ss = document.getElementById('sideSub'), stg = document.getElementById('sideTags');
+  var top = c.ranked[0], sec = c.ranked[1];
+  if (sumW <= 0){
+    hb.textContent = '—'; hs.textContent = '6 个权重目前全是 0，先至少调一项大于 0'; hf.style.width = '0%';
+    sb.textContent = '—'; ss.textContent = '等待权重设置'; stg.innerHTML = '';
+  } else {
+    var diff = round1(top.total - sec.total);
+    hb.textContent = fmt1(top.total) + ' 分';
+    hs.textContent = '推荐 · ' + dispName(top.o) + ' · ' + dispRole(top.o) + '（百分制 ' + top.pct + ' 分）';
+    hf.style.width = Math.round(clamp(top.total * 10, 0, 100)) + '%';
+    sb.textContent = dispName(top.o);
+    ss.textContent = '综合得分最高 · ' + fmt1(top.total) + ' 分';
+    stg.innerHTML =
+      '<span class="tag hot">' + (diff > 0 ? '🥇 领先第 2 名 +' + fmt1(diff) + ' 分' : '⚖️ 与第 2 名同分') + '</span>' +
+      '<span class="tag">💰 税前年薪 ' + esc(money(top.annual)) + '</span>' +
+      '<span class="tag">⏱️ 时薪 ' + esc(money(top.hourly)) + '</span>';
+  }
+
+  var minAnnual = c.list[0].annual, maxAnnual = c.list[0].annual, maxHourlyItem = c.list[0];
+  c.list.forEach(function(x){
+    if (x.annual < minAnnual) minAnnual = x.annual;
+    if (x.annual > maxAnnual) maxAnnual = x.annual;
+    if (x.hourly > maxHourlyItem.hourly) maxHourlyItem = x;
+  });
+  document.getElementById('kCount').textContent = ST.offers.length + ' 份';
+  document.getElementById('kCountS').textContent = '并排对比中（2–4 份）';
+  if (sumW <= 0){
+    document.getElementById('kBest').textContent = '—';
+    document.getElementById('kBestS').textContent = '先把权重调到大于 0';
+  } else {
+    document.getElementById('kBest').textContent = fmt1(top.total) + ' 分';
+    document.getElementById('kBestS').textContent = '加权最高 · ' + dispName(top.o);
+  }
+  document.getElementById('kGap').textContent = money(maxAnnual - minAnnual);
+  document.getElementById('kGapS').textContent = '税前年薪最大差距';
+  document.getElementById('kHourly').textContent = money(maxHourlyItem.hourly);
+  document.getElementById('kHourlyS').textContent = '时薪最高 · ' + dispName(maxHourlyItem.o);
+
+  // 对比表
+  var head = '<tr><th>维度 / 指标</th>' + c.list.map(function(x){
+    return '<th><span class="th-tag" style="background:' + PAL[x.idx].color + '"></span>' + esc(dispName(x.o)) + '</th>';
+  }).join('') + '</tr>';
+  document.getElementById('cmpHead').innerHTML = head;
+  var rows = '';
+  DIMS.forEach(function(d){
+    var vals = c.list.map(function(x){ return x.scores[d.key]; });
+    var mx = Math.max.apply(null, vals);
+    rows += '<tr><td class="dim-t">' + d.icon + ' ' + d.name + '</td>' + c.list.map(function(x){
+      var v = x.scores[d.key];
+      return '<td class="' + (sumW > 0 && v === mx && c.list.length > 1 ? 'best' : '') + '">' + fmt1(v) + '</td>';
+    }).join('') + '</tr>';
+  });
+  rows += '<tr class="total-row"><td>🏆 加权总分（10 分制）</td>' + c.list.map(function(x){
+    return '<td>' + (sumW > 0 ? fmt1(x.total) + '（第 ' + x.rank + ' 名）' : '—') + '</td>';
+  }).join('') + '</tr>';
+  rows += '<tr><td>💵 税前年薪</td>' + c.list.map(function(x){ return '<td>' + esc(money(x.annual)) + '</td>'; }).join('') + '</tr>';
+  rows += '<tr><td>🧾 预计到手/年</td>' + c.list.map(function(x){ return '<td>' + esc(money(x.annualNet)) + '</td>'; }).join('') + '</tr>';
+  rows += '<tr><td>⏱️ 时薪</td>' + c.list.map(function(x){ return '<td>' + esc(money(x.hourly)) + '</td>'; }).join('') + '</tr>';
+  rows += '<tr><td>🚇 每年通勤</td>' + c.list.map(function(x){ return '<td>' + fmt1(x.commuteHrs) + ' 小时</td>'; }).join('') + '</tr>';
+  document.getElementById('cmpTable').innerHTML = rows;
+
+  // 结论与文案
+  var cl = conclusions(c);
+  document.getElementById('conclList').innerHTML = cl.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('');
+  document.getElementById('textBox').value = buildReport(c);
+}
+
+function renderAll(){
+  renderOffers();
+  syncForm();
+  renderDerived();
+}
+
+/* ---------- 交互 ---------- */
+function toast(msg){
+  var t = document.getElementById('toastBox');
+  t.textContent = msg;
+  t.className = 'toast show';
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(function(){ t.className = 'toast'; }, 2600);
+}
+function onWeight(key, el){
+  var raw = String(el.value).trim();
+  var n = Number(raw);
+  if (raw === '' || !isFinite(n) || n < 0 || n > 100 || Math.abs(n - Math.round(n)) > 1e-9){
+    toast(DIM_NAME[key] + '权重请填 0–100 之间的整数');
+    el.value = ST.weights[key];
+    return;
+  }
+  ST.weights[key] = Math.round(n);
+  save();
+  renderDerived();
+}
+function onOffer(id, key, el){
+  var o = null;
+  ST.offers.forEach(function(x){ if (x.id === id) o = x; });
+  if (!o) return;
+  var v = el.value;
+  if (key === 'company' || key === 'role'){
+    o[key] = String(v).slice(0, 16);
+    if (o[key] !== v) el.value = o[key];
+  } else if (key === 'pros' || key === 'cons'){
+    o[key] = String(v).slice(0, 60);
+    if (o[key] !== v) el.value = o[key];
+  } else if (key === 'overtime'){
+    if (!OVERTIME[v]){ toast('请选择有效的加班情况'); el.value = o.overtime; return; }
+    o.overtime = v;
+  } else if (key === 'salary' || key === 'base'){
+    var raw = String(v).trim();
+    if (raw === ''){
+      o[key] = 0;
+    } else {
+      var n = Number(raw);
+      if (!isFinite(n) || n < 0 || n > 999999){
+        toast(key === 'salary' ? '月薪请填 0–999999 之间的数字（元）' : '五险一金基数请填 0–999999 之间的数字（元）');
+        el.value = o[key];
+        return;
+      }
+      o[key] = Math.round(n);
+    }
+  } else if (key === 'months'){
+    var raw2 = String(v).trim();
+    var n2 = Number(raw2);
+    if (raw2 === '' || !isFinite(n2) || n2 < 0 || n2 > 24){
+      toast('年终月数请填 0–24 之间的数字');
+      el.value = o.months;
+      return;
+    }
+    o.months = round1(n2);
+  } else if (key === 'commute'){
+    var raw3 = String(v).trim();
+    if (raw3 === ''){
+      o.commute = 0;
+    } else {
+      var n3 = Number(raw3);
+      if (!isFinite(n3) || n3 < 0 || n3 > 300 || Math.abs(n3 - Math.round(n3)) > 1e-9){
+        toast('单程通勤请填 0–300 之间的整数（分钟）');
+        el.value = o.commute;
+        return;
+      }
+      o.commute = Math.round(n3);
+    }
+  } else if (key === 'growth' || key === 'boss' || key === 'stability'){
+    var raw4 = String(v).trim();
+    var n4 = Number(raw4);
+    if (raw4 === '' || !isFinite(n4) || n4 < 0 || n4 > 10){
+      toast(DIM_NAME[key] + '请填 0–10 之间的分数');
+      el.value = o[key];
+      return;
+    }
+    o[key] = round1(n4);
+  }
+  save();
+  renderDerived();
+}
+function addOffer(){
+  if (ST.offers.length >= 4){ toast('最多对比 4 份 Offer，先删掉一份再加'); return; }
+  ST.seq = Math.max(ST.seq || 0, ST.offers.length) + 1;
+  ST.offers.push({ id: 'o' + ST.seq, company: '新 Offer', role: '待填岗位', salary: 0, months: 1, commute: 30, base: 0,
+    overtime: 'occasional', growth: 5, boss: 5, stability: 5, pros: '', cons: '' });
+  save();
+  renderAll();
+  toast('已添加第 ' + ST.offers.length + ' 份 Offer · 记得填月薪和通勤');
+}
+function delOffer(id){
+  if (ST.offers.length <= 2){ toast('至少保留 2 份 Offer 才能对比'); return; }
+  var idx = -1;
+  ST.offers.forEach(function(x, i){ if (x.id === id) idx = i; });
+  if (idx < 0){ toast('没找到这份 Offer'); return; }
+  var nm = dispName(ST.offers[idx]);
+  ST.offers.splice(idx, 1);
+  ST.offers.forEach(function(x, i){ x.id = 'o' + (i + 1); });
+  ST.seq = ST.offers.length;
+  save();
+  renderAll();
+  toast('已删除「' + nm + '」');
+}
+function fillDemo(){
+  ST = {
+    v: 1,
+    weights: { salary: 30, commute: 20, growth: 20, boss: 10, stability: 10, intensity: 10 },
+    offers: [
+      { id: 'o1', company: '星禾电商', role: '运营专员', salary: 12000, months: 1, commute: 35, base: 12000,
+        overtime: 'occasional', growth: 6, boss: 7, stability: 8, pros: '业务熟练、团队稳定、基本不加班', cons: '涨薪慢，两年只调过一次' },
+      { id: 'o2', company: '青柠科技', role: '增长运营', salary: 16000, months: 2, commute: 50, base: 16000,
+        overtime: 'often', growth: 8.5, boss: 6, stability: 7, pros: '薪资高 33%，独立负责项目，简历加分', cons: '经常加班，通勤单程 50 分钟' },
+      { id: 'o3', company: '云杉出行', role: '用户增长', salary: 14000, months: 3, commute: 25, base: 14000,
+        overtime: 'none', growth: 7.5, boss: 8, stability: 9, pros: '双休不加班，通勤近，年终 3 个月', cons: '业务偏平稳，突破空间一般' }
+    ],
+    seq: 3
+  };
+  save();
+  renderAll();
+  var c = computeAll();
+  var t = c.ranked[0];
+  toast('已填充示例：3 份 Offer · 推荐「' + dispName(t.o) + ' · ' + dispRole(t.o) + '」' + fmt1(t.total) + ' 分');
+}
+function resetAll(){
+  ST = defaultState();
+  save();
+  renderAll();
+  var c = computeAll();
+  var t = c.ranked[0];
+  toast('已恢复默认对比：2 份 Offer · 推荐「' + dispName(t.o) + ' · ' + dispRole(t.o) + '」' + fmt1(t.total) + ' 分');
+}
+
+/* ---------- 导出文案 ---------- */
+function buildReport(c){
+  c = c || computeAll();
+  var L = [];
+  L.push('📋 跳槽 Offer 对比结论（豆包工作）');
+  L.push('生成日期：' + TODAY);
+  L.push('');
+  var wTxt = DIMS.map(function(d){
+    var pct = c.sumW > 0 ? Math.round(ST.weights[d.key] / c.sumW * 100) : 0;
+    return d.name + ' ' + pct + '%';
+  }).join(' · ');
+  L.push('我的权重：' + wTxt);
+  L.push('');
+  L.push('■ 一、综合排名（满分 10 分）');
+  c.ranked.forEach(function(x, i){
+    L.push((i + 1) + '. ' + dispName(x.o) + ' · ' + dispRole(x.o) + ' —— ' + fmt1(x.total) + ' 分（百分制 ' + x.pct + '）' + (x.rank === 1 && c.sumW > 0 ? '  🏆 推荐' : ''));
+    L.push('   税前年薪 ' + money(x.annual) + ' · 预计到手约 ' + money(x.annualNet) + ' · 时薪 ' + money(x.hourly) + ' · 每年通勤约 ' + fmt1(x.commuteHrs) + ' 小时');
+  });
+  L.push('');
+  L.push('■ 二、六维度得分对比');
+  DIMS.forEach(function(d){
+    var pct = c.sumW > 0 ? Math.round(ST.weights[d.key] / c.sumW * 100) : 0;
+    L.push('· ' + d.name + '（权重 ' + pct + '%）：' + c.list.map(function(x){ return dispName(x.o) + ' ' + fmt1(x.scores[d.key]); }).join(' ｜ '));
+  });
+  L.push('');
+  L.push('■ 三、分项明细');
+  c.list.forEach(function(x, i){
+    var o = x.o, ot = OVERTIME[o.overtime];
+    L.push('【' + PAL[i].tag + '】' + dispName(o) + ' · ' + dispRole(o));
+    L.push('· 月薪 ' + money(o.salary) + ' × 12 个月 + 年终 ' + fmt1(o.months) + ' 个月（约 ' + money(x.bonus) + '）');
+    L.push('· 五险一金基数 ' + money(o.base) + '/月 · 加班：' + ot.label + '（约 ' + ot.hours + ' 小时/周）');
+    L.push('· 单程通勤 ' + o.commute + ' 分钟（每年约 ' + fmt1(x.commuteHrs) + ' 小时）');
+    L.push('· 加分项：' + ((o.pros || '').trim() || '—'));
+    L.push('· 风险点：' + ((o.cons || '').trim() || '—'));
+  });
+  L.push('');
+  L.push('■ 四、决策建议');
+  conclusions(c).forEach(function(t){ L.push('· ' + t); });
+  L.push('');
+  L.push('■ 五、签约前必问 4 件事');
+  L.push('· 年终奖发几个月、什么条件发、过去两年有没有足额兑现');
+  L.push('· 五险一金按什么基数交、公积金比例多少');
+  L.push('· 试用期多久、试用期薪资打几折、转正条件是什么');
+  L.push('· 加班有没有调休或加班费，团队最近半年离职了几个人');
+  L.push('');
+  L.push('本对比结论由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function copyText(text, okMsg, failMsg){
+  function fallback(){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : failMsg);
+    } catch (e) { toast(failMsg); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    var settled = false;
+    var guard = setTimeout(function(){ if (!settled){ settled = true; fallback(); } }, 600);
+    navigator.clipboard.writeText(text).then(function(){
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
+      toast(okMsg);
+    }).catch(function(){
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
+      fallback();
+    });
+  } else {
+    fallback();
+  }
+}
+function copyReport(){
+  var text = document.getElementById('textBox').value || buildReport();
+  copyText(text, '对比结论已复制 ✓ 可直接粘贴到微信或备忘录', '复制失败，请改用「导出对比结论 txt」');
+}
+function downloadReport(){
+  var c = computeAll();
+  var top = c.ranked[0];
+  var text = buildReport(c);
+  var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'Offer对比结论_' + TODAY + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  toast('已导出对比结论 txt（推荐 ' + dispName(top.o) + '）');
+}
+
+/* ---------- 启动 ---------- */
+function init(){
+  var raw = null;
+  try { raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { raw = null; }
+  ST = raw;
+  normalize();
+  save();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
