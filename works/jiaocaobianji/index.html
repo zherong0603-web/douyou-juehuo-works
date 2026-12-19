@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>少儿编程·教案生成台 — 用豆包工作搭的备课工作台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --yellow: #FFC800;
+    --yellow-d: #F2A900;
+    --yellow-l: #FFF3C2;
+    --blue: #0B5FFF;
+    --blue-d: #0843B8;
+    --blue-l: #E3EDFF;
+    --ink: #17223B;
+    --ink-2: #4A5670;
+    --bg: #FFF9E8;
+    --card: #FFFFFF;
+    --line: #E4D9B0;
+    --red: #E5484D;
+    --green: #12A150;
+    --radius: 16px;
+  }
+  html, body { background: var(--bg); color: var(--ink); font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.6; }
+  body { background-image: radial-gradient(circle at 12px 12px, rgba(11,95,255,.07) 4px, transparent 5px), radial-gradient(circle at 36px 12px, rgba(255,200,0,.16) 4px, transparent 5px); background-size: 48px 24px; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 20px 20px 40px; }
+
+  /* ---------- 顶部 ---------- */
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; background: var(--blue); color: #fff; border-radius: 22px; padding: 20px 24px 18px; position: relative; box-shadow: 0 8px 0 var(--blue-d); margin-bottom: 26px; }
+  .topbar::before { content: ""; position: absolute; top: -9px; left: 26px; width: 150px; height: 18px; background-image: radial-gradient(circle at 9px 9px, var(--blue) 8px, transparent 9px), radial-gradient(circle at 39px 9px, var(--blue) 8px, transparent 9px), radial-gradient(circle at 69px 9px, var(--blue) 8px, transparent 9px), radial-gradient(circle at 99px 9px, var(--blue) 8px, transparent 9px), radial-gradient(circle at 129px 9px, var(--blue) 8px, transparent 9px); background-size: 30px 18px; }
+  .logo { width: 52px; height: 52px; border-radius: 12px; background: var(--yellow); color: var(--blue-d); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; flex: 0 0 auto; box-shadow: inset 0 -4px 0 rgba(0,0,0,.12); }
+  .brand { flex: 1 1 300px; }
+  .brand h1 { font-size: 23px; letter-spacing: 1px; font-weight: 900; }
+  .brand p { font-size: 13px; opacity: .88; margin-top: 2px; }
+  .brand p b { color: var(--yellow); }
+  .topbtns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { border: none; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 700; padding: 10px 16px; border-radius: 12px; transition: transform .08s; }
+  .btn:active { transform: translateY(2px); }
+  .btn-demo { background: var(--yellow); color: var(--blue-d); box-shadow: 0 4px 0 var(--yellow-d); }
+  .btn-ghost { background: rgba(255,255,255,.16); color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+  .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 4px 0 var(--blue-d); }
+  .btn-line { background: #fff; color: var(--blue-d); border: 2px solid var(--blue-l); }
+  .btn-line:hover { background: var(--blue-l); }
+
+  /* ---------- 布局 ---------- */
+  .layout { display: grid; grid-template-columns: 372px 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+  .card { background: var(--card); border-radius: var(--radius); border: 2px solid var(--line); box-shadow: 0 4px 0 rgba(23,34,59,.06); padding: 18px 18px 18px; margin-bottom: 20px; position: relative; }
+  .sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .sec-num { width: 30px; height: 30px; border-radius: 9px; background: var(--blue); color: var(--yellow); font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 15px; flex: 0 0 auto; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+  .sec-head h2 { font-size: 17px; font-weight: 900; color: var(--ink); flex: 1; }
+  .sec-tag { background: var(--yellow-l); color: #8a5d00; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 20px; border: 1px solid #F1D98A; white-space: nowrap; }
+  .sec-tag.blue { background: var(--blue-l); color: var(--blue-d); border-color: #BBD2FF; }
+  .hint { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; }
+
+  /* ---------- 左栏表单 ---------- */
+  .left { position: sticky; top: 12px; }
+  @media (max-width: 980px) { .left { position: static; } }
+  .tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 16px; }
+  .tpl { border: 2px solid #E2E8F5; border-radius: 12px; padding: 9px 10px 8px; cursor: pointer; background: #FAFBFE; text-align: left; font-family: inherit; transition: all .1s; position: relative; }
+  .tpl:hover { border-color: var(--blue); }
+  .tpl.on { border-color: var(--blue); background: var(--blue-l); box-shadow: 0 3px 0 #BBD2FF; }
+  .tpl .tt { font-size: 13.5px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 5px; }
+  .tpl .ts { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; }
+  .tpl .tick { position: absolute; right: 7px; top: 7px; width: 16px; height: 16px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 11px; display: none; align-items: center; justify-content: center; font-weight: 900; }
+  .tpl.on .tick { display: flex; }
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 13px; font-weight: 800; color: var(--ink-2); margin-bottom: 6px; }
+  .field label span { float: right; font-weight: 700; color: var(--blue-d); }
+  select, input[type=number] { width: 100%; font-family: inherit; font-size: 14.5px; font-weight: 700; color: var(--ink); padding: 9px 10px; border-radius: 10px; border: 2px solid #DCE3F2; background: #fff; outline: none; }
+  select:focus, input:focus { border-color: var(--blue); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 2px solid #DCE3F2; background: #fff; border-radius: 20px; padding: 6px 13px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); cursor: pointer; font-family: inherit; }
+  .chip.on { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 3px 0 var(--blue-d); }
+  .chip.ch-y.on { background: var(--yellow); border-color: var(--yellow-d); color: #6b4700; box-shadow: 0 3px 0 var(--yellow-d); }
+  .left-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .left-actions .btn { padding: 11px 8px; }
+  .left-actions .full { grid-column: 1 / -1; }
+
+  /* ---------- 右栏输出 ---------- */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: var(--card); border-radius: 14px; border: 2px solid var(--line); padding: 12px 14px 11px; position: relative; overflow: hidden; }
+  .kpi::after { content: ""; position: absolute; right: -14px; top: -14px; width: 46px; height: 46px; border-radius: 50%; background: var(--yellow-l); }
+  .kpi.b::after { background: var(--blue-l); }
+  .kpi .k { font-size: 12px; color: var(--ink-2); font-weight: 700; position: relative; z-index: 1; }
+  .kpi .v { font-size: 25px; font-weight: 900; color: var(--blue-d); line-height: 1.25; position: relative; z-index: 1; }
+  .kpi .v small { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-left: 2px; }
+  .kpi .n { font-size: 11.5px; color: var(--ink-2); position: relative; z-index: 1; }
+
+  .plan-title-bar { background: linear-gradient(135deg, #FFD83D 0%, #FFC800 55%, #FFB300 100%); border-radius: 16px; padding: 15px 18px; margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border: 2px solid #EBA800; box-shadow: 0 5px 0 #D99800; }
+  .plan-title-bar h2 { font-size: 19px; font-weight: 900; color: #3A2A00; flex: 1 1 260px; }
+  .pill { background: rgba(255,255,255,.72); color: #5a3d00; font-size: 12.5px; font-weight: 800; padding: 4px 11px; border-radius: 20px; white-space: nowrap; }
+  .pill.b { background: var(--blue); color: #fff; }
+
+  .goal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 1180px) { .goal-grid { grid-template-columns: 1fr; } }
+  .goal { border: 2px solid #E2E8F5; border-radius: 12px; padding: 11px 13px; background: #FAFBFE; }
+  .goal h4 { font-size: 13.5px; font-weight: 900; color: var(--blue-d); margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+  .goal h4 i { font-style: normal; width: 22px; height: 22px; border-radius: 6px; background: var(--blue); color: var(--yellow); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+  .goal p { font-size: 13.5px; color: var(--ink); }
+
+  /* 时间轴 */
+  .lesson { border: 2px solid var(--line); border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
+  .lesson:last-child { margin-bottom: 0; }
+  .lesson-head { background: var(--blue-l); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-bottom: 2px solid #CFDDF8; }
+  .lesson-head .ln { background: var(--blue); color: #fff; font-size: 12.5px; font-weight: 900; padding: 3px 10px; border-radius: 8px; }
+  .lesson-head .lt { font-size: 15px; font-weight: 900; color: var(--ink); flex: 1; }
+  .lesson-head .lm { font-size: 12px; color: var(--blue-d); font-weight: 700; }
+  .seg { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 11px 14px; border-bottom: 1px dashed #E4E9F4; }
+  .seg:last-child { border-bottom: none; }
+  .seg-t { text-align: center; }
+  .seg-t .mins { display: inline-block; background: var(--yellow); color: #5a3d00; font-weight: 900; font-size: 14px; padding: 4px 10px; border-radius: 9px; box-shadow: 0 3px 0 var(--yellow-d); min-width: 62px; }
+  .seg-t .sname { display: block; font-size: 12.5px; font-weight: 800; color: var(--ink); margin-top: 7px; }
+  .seg-b { font-size: 13.5px; }
+  .seg-b .tl { display: flex; gap: 6px; margin-bottom: 4px; }
+  .seg-b .tag { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; padding: 1px 7px; border-radius: 6px; height: fit-content; margin-top: 2px; }
+  .tag.t-tea { background: var(--blue); color: #fff; }
+  .tag.t-stu { background: #FFE9A8; color: #7a5600; }
+  .seg-b b { font-weight: 800; color: var(--ink); }
+  .seg-b .sub { color: var(--ink-2); font-size: 13px; margin-top: 3px; }
+
+  /* Demo */
+  .demo-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .demo-name { font-size: 17px; font-weight: 900; color: var(--blue-d); }
+  .effect { background: var(--yellow-l); border-left: 5px solid var(--yellow-d); border-radius: 0 10px 10px 0; padding: 10px 13px; font-size: 13.5px; margin-bottom: 14px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; margin-bottom: 12px; position: relative; }
+  .step .sn { width: 30px; height: 30px; border-radius: 9px; background: var(--blue); color: var(--yellow); font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
+  .step .st { font-size: 14.5px; font-weight: 900; margin-bottom: 2px; }
+  .step .sd { font-size: 13.5px; color: var(--ink-2); margin-bottom: 6px; }
+  pre.code { background: #10203F; color: #FFE27A; border-radius: 10px; padding: 10px 13px; font-family: "SF Mono", Menlo, Consolas, "PingFang SC", monospace; font-size: 12.8px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; overflow-x: auto; }
+  .concept-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 14px; }
+  .cchip { background: var(--blue-l); color: var(--blue-d); font-size: 12.5px; font-weight: 800; padding: 4px 11px; border-radius: 20px; border: 1px solid #BBD2FF; }
+  .cchip.y { background: var(--yellow-l); color: #8a5d00; border-color: #F1D98A; }
+  .pit { border: 2px solid #FFE1E1; background: #FFF6F6; border-radius: 11px; padding: 9px 12px; margin-bottom: 8px; font-size: 13.5px; }
+  .pit:last-child { margin-bottom: 0; }
+  .pit b { color: #B42528; }
+  .pit span { color: var(--ink-2); }
+
+  /* 作业 */
+  .hw-group { margin-bottom: 13px; }
+  .hw-group:last-child { margin-bottom: 0; }
+  .hw-gt { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .lvl { font-size: 12px; font-weight: 900; padding: 3px 10px; border-radius: 8px; }
+  .lvl-1 { background: #DCF5E6; color: #0B6B36; }
+  .lvl-2 { background: var(--blue-l); color: var(--blue-d); }
+  .lvl-3 { background: var(--yellow); color: #5a3d00; }
+  .hw-gt small { color: var(--ink-2); font-size: 12px; }
+  .hw-item { display: flex; gap: 9px; align-items: flex-start; padding: 8px 11px; border-radius: 10px; background: #FAFBFE; border: 1px solid #E2E8F5; margin-bottom: 6px; font-size: 13.5px; cursor: pointer; }
+  .hw-item input { margin-top: 4px; accent-color: var(--blue); width: 15px; height: 15px; flex: 0 0 auto; }
+  .hw-item.done span { text-decoration: line-through; color: #98a1b5; }
+  .hw-item .qno { font-weight: 900; color: var(--blue-d); flex: 0 0 auto; }
+
+  /* 提问 & 家长 */
+  .ask-list { list-style: none; }
+  .ask-list li { display: flex; gap: 9px; padding: 8px 0; border-bottom: 1px dashed #E4E9F4; font-size: 13.5px; }
+  .ask-list li:last-child { border-bottom: none; }
+  .ask-list li i { font-style: normal; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 7px; background: var(--yellow); color: #5a3d00; font-weight: 900; font-size: 12.5px; display: flex; align-items: center; justify-content: center; }
+  .parent-box { background: var(--blue-l); border-radius: 12px; padding: 11px 13px; font-size: 13.5px; color: var(--ink); border: 1px dashed #9FBEFF; }
+
+  .out-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+
+  footer { text-align: center; color: var(--ink-2); font-size: 13px; margin-top: 26px; line-height: 1.9; }
+  footer b { color: var(--blue-d); }
+  .toast { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 30px; font-size: 14px; font-weight: 700; opacity: 0; pointer-events: none; transition: all .2s; z-index: 99; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media print { .topbar .topbtns, .left, .out-actions, .toast { display: none !important; } .layout { grid-template-columns: 1fr; } .card { break-inside: avoid; } body { background: #fff; } }
+  @media (max-width: 640px) { .kpi-row { grid-template-columns: 1fr 1fr; } .seg { grid-template-columns: 84px 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo">教</div>
+    <div class="brand">
+      <h1>少儿编程 · 教案生成台</h1>
+      <p>选模板 → 定年龄 → 定课时，自动排出教学目标、环节时间轴、作品 Demo 和课后练习 · <b>本页由 豆包工作 制作</b></p>
+    </div>
+    <div class="topbtns">
+      <button class="btn btn-demo" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-ghost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- ============ 左栏 ============ -->
+    <div class="left">
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">1</div><h2>课程模板选择</h2><span class="sec-tag" id="tplCount">6 套模板</span></div>
+        <div class="hint" style="margin-bottom:10px;">点一张积木卡切换主题，右侧教案会立刻重新生成。</div>
+        <div class="tpl-grid" id="themeGrid"></div>
+
+        <div class="field">
+          <label>年龄段</label>
+          <select id="ageSel" onchange="onCtrlChange()">
+            <option value="6-8">6–8 岁 · 启蒙班</option>
+            <option value="8-10" selected>8–10 岁 · 初级班</option>
+            <option value="10-12">10–12 岁 · 中级班</option>
+            <option value="12-15">12–15 岁 · 进阶班</option>
+          </select>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label>单课时长</label>
+            <select id="durSel" onchange="onCtrlChange()">
+              <option value="45">45 分钟</option>
+              <option value="60" selected>60 分钟</option>
+              <option value="90">90 分钟</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>课时数</label>
+            <select id="numSel" onchange="onCtrlChange()">
+              <option value="1">1 课时</option>
+              <option value="2" selected>2 课时</option>
+              <option value="3">3 课时</option>
+              <option value="4">4 课时</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>课程难度</label>
+          <div class="chips" id="diffChips">
+            <button type="button" class="chip" data-v="入门" onclick="pickChip('diff','入门')">入门</button>
+            <button type="button" class="chip" data-v="进阶" onclick="pickChip('diff','进阶')">进阶</button>
+            <button type="button" class="chip" data-v="挑战" onclick="pickChip('diff','挑战')">挑战</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>学员基础</label>
+          <div class="chips" id="baseChips">
+            <button type="button" class="chip ch-y" data-v="零基础" onclick="pickBase('零基础')">零基础</button>
+            <button type="button" class="chip ch-y" data-v="学过一点点" onclick="pickBase('学过一点点')">学过一点点</button>
+            <button type="button" class="chip ch-y" data-v="有基础" onclick="pickBase('有基础')">有基础</button>
+          </div>
+        </div>
+
+        <div class="left-actions">
+          <button class="btn btn-blue full" onclick="copyPlan()">复制整份教案</button>
+          <button class="btn btn-line" onclick="copyHw()">复制作业</button>
+          <button class="btn btn-line" onclick="window.print()">打印教案</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 右栏 ============ -->
+    <div class="right">
+      <div class="kpi-row" id="kpiRow"></div>
+      <div class="plan-title-bar">
+        <h2 id="planTitle">《猫捉老鼠》Scratch 3.0 游戏创作课</h2>
+        <span class="pill b" id="pillTool">Scratch 3.0</span>
+        <span class="pill" id="pillAge">8–10 岁 · 初级班</span>
+        <span class="pill" id="pillDiff">进阶</span>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">2</div><h2>教学目标</h2><span class="sec-tag blue">四维目标</span></div>
+        <div class="goal-grid" id="goalList"></div>
+        <div class="hint" id="goalTip" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">3</div><h2>环节拆分 · 时间轴</h2><span class="sec-tag blue" id="segCount">每课 6 个环节</span></div>
+        <div class="hint" style="margin-bottom:12px;">每个环节都写了「老师做什么 / 学生做什么」，分钟数已按课时长和学员基础自动配平，合计刚好等于单课时长。</div>
+        <div id="timelineList"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">4</div><h2>作品 Demo 描述</h2><span class="sec-tag blue">老师先做一遍</span></div>
+        <div id="demoBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">5</div><h2>课后练习</h2><span class="sec-tag" id="hwCount">4 题</span></div>
+        <div class="hint" style="margin-bottom:10px;">点一下题目可打勾标记「已布置」，状态会记在本机浏览器里。</div>
+        <div id="hwBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-num">6</div><h2>课堂提问 &amp; 家长反馈</h2><span class="sec-tag">拿来就用</span></div>
+        <ul class="ask-list" id="qList"></ul>
+        <div class="parent-box" id="parentLine" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="out-actions">
+        <button class="btn btn-blue" onclick="copyPlan()">复制整份教案</button>
+        <button class="btn btn-line" onclick="copyHw()">复制作业</button>
+        <button class="btn btn-line" onclick="window.print()">打印 / 存 PDF</button>
+        <button class="btn btn-line" onclick="resetAll()">恢复默认</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</div>
+    <div>少儿编程老师备课小工具 · 数据只保存在你本机浏览器（localStorage），不上传任何服务器</div>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'w064_jiaocao_v1';
+
+  var AGES = {
+    '6-8':  { label: '6–8 岁 · 启蒙班', verb: '认识并模仿', tip: '以兴趣和体验为主，老师多演示、多鼓励，不强调术语。' },
+    '8-10': { label: '8–10 岁 · 初级班', verb: '认识并学会使用', tip: '能跟着步骤独立操作，适合加入"改一改"的小挑战。' },
+    '10-12':{ label: '10–12 岁 · 中级班', verb: '理解并灵活运用', tip: '鼓励先猜结果再验证，引导学生自己说出程序为什么这样跑。' },
+    '12-15':{ label: '12–15 岁 · 进阶班', verb: '分析原理并迁移应用', tip: '强调拆解与调试方法，可让学生上台讲思路并互评。' }
+  };
+
+  var THEMES = [
+    {
+      id: 'mouse', name: '猫捉老鼠', icon: '🐱', tool: 'Scratch 3.0', rec: '推荐 8–10 岁', kind: '游戏创作',
+      bigIdea: '用「重复执行 + 随机数 + 碰到侦测」做一个追得到的小游戏',
+      concepts: ['事件与绿旗启动', '重复执行', '随机数', '碰到侦测', '变量计分'],
+      demoTitle: '会逃跑的小老鼠',
+      effect: '点击绿旗后，小猫跟着鼠标指针在舞台上跑；小老鼠每隔 0.6 秒随机换一个位置；小猫碰到老鼠时「得分 +1」并播放喵声；30 秒倒计时结束后，小猫说出最终得分。',
+      steps: [
+        { t: '准备舞台与角色', d: '选择一个室内背景，加入「猫」和「老鼠」两个角色；小猫大小设为 60，老鼠设为 40，并把它们拖到舞台两侧。', code: '当绿旗被点击\n移到 x: -150 y: 0\n大小设为 60' },
+        { t: '让小猫跟着鼠标', d: '给小猫加上「重复执行 → 移到 鼠标指针」，运行后小猫就会一直追着鼠标跑。', code: '当绿旗被点击\n重复执行\n  移到 鼠标指针' },
+        { t: '让老鼠随机出现', d: '给老鼠加上「重复执行」，里面放「移到随机位置」和「等待 0.6 秒」，老鼠就会不停换地方。', code: '当绿旗被点击\n重复执行\n  移到 x: 在 -190 到 190 间取随机数 y: 在 -130 到 130 间取随机数\n  等待 0.6 秒' },
+        { t: '碰到就得分', d: '新建变量「得分」，在小猫的「重复执行」里加入「如果 碰到 老鼠 那么」，得分加 1 并播放声音。', code: '重复执行\n  移到 鼠标指针\n  如果 碰到 老鼠？ 那么\n    将 得分 增加 1\n    播放声音 喵' },
+        { t: '倒计时与结算', d: '新建变量「时间」设为 30，重复执行直到 时间 = 0：等待 1 秒、时间减 1；结束后说「我的得分是 …」。', code: '将 得分 设为 0\n将 时间 设为 30\n重复执行直到 时间 = 0\n  等待 1 秒\n  将 时间 增加 -1\n说 我的得分是 得分' }
+      ],
+      pitfalls: [
+        { q: '小猫追着鼠标跑，但永远碰不到老鼠', a: '先确认老鼠的「移到随机位置」放在重复执行里，并且等待时间不超过 1 秒。' },
+        { q: '碰一次得分一下涨了好几分', a: '在得分后加一句「等待 0.3 秒」，或让老鼠被碰到后立刻换位置。' },
+        { q: '倒计时结束游戏还在继续', a: '倒计时脚本单独放在舞台或小猫里，循环结束后加「停止 全部脚本」。' }
+      ],
+      ex: {
+        b: ['给游戏加「空格键开始」：按下空格后，小猫和老鼠才出发。', '把倒计时改成 45 秒，运行并观察是否准时结算。', '让老鼠每换一次位置播放一次「吱」声。'],
+        p: ['复制一只老鼠当第 2 只，两只老鼠同时随机出现。', '加一个「炸弹」角色，小猫碰到炸弹扣 2 分。', '回合结束后按 A 键重新开始，并把得分清零。'],
+        c: ['把主角换成你喜欢的角色，改成一个「抓小偷」或「收集星星」的新玩法。', '加一个小道具：吃到后 10 秒内老鼠移动变慢。', '给游戏录一句你自己的开场台词放进去。']
+      },
+      ask: ['老鼠为什么每次都出现在不一样的地方？是哪个积木在起作用？', '如果去掉「重复执行」，小猫还会跟着鼠标跑吗？猜一猜再验证。', '怎样让游戏更难？说说你的加难思路。'],
+      parent: '今天孩子完成了《会逃跑的小老鼠》小游戏，能说出「重复执行」和「随机数」的作用，并自己调试让小猫成功抓到老鼠。'
+    },
+    {
+      id: 'mole', name: '打地鼠', icon: '🔨', tool: 'Scratch 3.0', rec: '推荐 8–10 岁', kind: '游戏创作',
+      bigIdea: '用「克隆体 + 计时器 + 造型切换」做一个反应力小游戏',
+      concepts: ['克隆体', '计时器', '造型切换', '随机数', '变量计分'],
+      demoTitle: '敲个不停的小地鼠',
+      effect: '绿旗点击后，地鼠每隔 0.8 秒在舞台的 9 个洞里随机冒出一只，1.2 秒后自动缩回去；鼠标点到地鼠得 1 分，地鼠同时切换成「被敲扁」造型；30 秒后报出总分。',
+      steps: [
+        { t: '画好地洞和地鼠造型', d: '准备 9 个洞的位置坐标，给地鼠角色准备两个造型：「探出头」和「被敲扁」。', code: '地洞坐标示例（9 个）\n(-150,-90) (0,-90) (150,-90)\n(-150,0)   (0,0)   (150,0)\n(-150,90)  (0,90)  (150,90)' },
+        { t: '让地鼠随机冒头', d: '用随机数在 9 个洞中挑一个位置，显示 1.2 秒后隐藏，并等待 0.8 秒再冒下一只。', code: '当绿旗被点击\n重复执行\n  移到 x: 在 -150 到 150 间取随机数 y: 在 -90 到 90 间取随机数\n  显示\n  等待 1.2 秒\n  隐藏\n  等待 0.8 秒' },
+        { t: '点到就得分', d: '给地鼠加「当角色被点击」：得分加 1，切换成被敲扁造型，播放「敲击」声。', code: '当角色被点击\n将 得分 增加 1\n换成 被敲扁 造型\n播放声音 敲击\n等待 0.2 秒\n换成 探出头 造型' },
+        { t: '加倒计时', d: '新建变量「时间」设为 30，每等 1 秒减 1，到 0 时广播「游戏结束」并停止。', code: '将 时间 设为 30\n重复执行直到 时间 = 0\n  等待 1 秒\n  将 时间 增加 -1\n广播 游戏结束' },
+        { t: '升级成克隆体（选做）', d: '如果想让多只地鼠同时出现，可以用「克隆自己」：本体隐藏，克隆体负责显示、被点和消失。', code: '当作为克隆体启动时\n显示\n等待 1.2 秒\n删除此克隆体' }
+      ],
+      pitfalls: [
+        { q: '地鼠被点一次后就不再出现', a: '检查「当角色被点击」里是否把隐藏写成了永久，用等待后再显示。' },
+        { q: '倒计时和地鼠冒头互相卡住', a: '倒计时单独建一个角色来跑，别塞进地鼠的重复执行里。' },
+        { q: '克隆体越来越多、满屏都是', a: '每个克隆体在结束时一定要「删除此克隆体」，本体保持隐藏。' }
+      ],
+      ex: {
+        b: ['把地鼠冒头停留时间从 1.2 秒改成 0.8 秒，感受难度变化。', '把 9 个洞的位置改成 4 个，画面更清爽。', '给地鼠加一句被敲时的台词。'],
+        p: ['加入「炸弹地鼠」：点到炸弹扣 2 分。', '让地鼠冒头速度随得分变快。', '用克隆体实现同时冒出 3 只地鼠。'],
+        c: ['把地鼠换成你喜欢的形象，改成打气球、抓小鱼等新主题。', '加一个「连击」变量：连续点中 3 次额外加 5 分。', '设计一个双人轮流模式，比一比谁分高。']
+      },
+      ask: ['地鼠为什么不会每次都出现在同一个洞里？', '「当角色被点击」和「重复执行」有什么区别？', '怎样判断你的游戏对新手来说会不会太难？'],
+      parent: '今天孩子做了《敲个不停的小地鼠》反应力小游戏，理解了随机数和造型切换，还自己调了难度。'
+    },
+    {
+      id: 'space', name: '太空射击', icon: '🚀', tool: 'Scratch 3.0', rec: '推荐 10–12 岁', kind: '游戏创作',
+      bigIdea: '用「克隆体 + 广播 + 碰撞检测」做一个有生命值和分数的游戏',
+      concepts: ['克隆体', '广播消息', '碰撞检测', '变量计分', '生命值'],
+      demoTitle: '星际小卫士',
+      effect: '飞船跟着鼠标左右移动，按空格发射子弹；陨石从屏幕上方随机落下，子弹打中陨石得 10 分；飞船碰到陨石生命值减 1，生命值为 0 时广播「游戏结束」并显示总分。',
+      steps: [
+        { t: '搭好太空舞台', d: '选择星空背景，加入「飞船」「子弹」「陨石」三个角色，新建变量「得分」「生命」。', code: '将 得分 设为 0\n将 生命 设为 3' },
+        { t: '让飞船左右移动', d: '飞船的 X 坐标跟随鼠标，Y 坐标固定不动，这样手感更稳。', code: '当绿旗被点击\n重复执行\n  将 x 坐标设为 鼠标的 x 坐标\n  将 y 坐标设为 -130' },
+        { t: '空格发射子弹', d: '子弹本体隐藏，按下空格时克隆自己；克隆体向上移动，碰到边缘就删除。', code: '当按下 空格 键\n克隆 自己\n\n当作为克隆体启动时\n显示\n重复执行 15 次\n  将 y 坐标增加 12\n删除此克隆体' },
+        { t: '陨石随机下落', d: '陨石每隔 1 秒克隆自己，克隆体从顶部随机 x 位置往下落，落到底部就删除。', code: '当作为克隆体启动时\n移到 x: 在 -200 到 200 间取随机数 y: 180\n显示\n重复执行直到 y 坐标 < -170\n  将 y 坐标增加 -6\n删除此克隆体' },
+        { t: '碰撞与扣血', d: '子弹克隆体碰到陨石：得分加 10，双方都删除；飞船碰到陨石：生命减 1，陨石删除。', code: '如果 碰到 陨石？ 那么\n  将 得分 增加 10\n  删除此克隆体\n\n如果 碰到 陨石？ 那么\n  将 生命 增加 -1\n  等待 1 秒' },
+        { t: '游戏结束结算', d: '生命 = 0 时广播「游戏结束」，陨石停止生成，舞台显示最终得分。', code: '如果 生命 = 0 那么\n  广播 游戏结束\n\n当接收到 游戏结束\n说 最终得分 得分\n停止 全部脚本' }
+      ],
+      pitfalls: [
+        { q: '子弹打中陨石但陨石还在', a: '碰撞检测要写在子弹的克隆体脚本里，判定后「删除此克隆体」并让陨石也删除。' },
+        { q: '按一下空格射出好多子弹', a: '用「当按下空格键」触发克隆即可，不要放进重复执行里。' },
+        { q: '飞船碰到陨石后生命一次掉好几格', a: '扣血后加「等待 1 秒」，或者给飞船加一个短暂的无敌状态。' }
+      ],
+      ex: {
+        b: ['把子弹速度从 12 改成 18，看看手感有什么不同。', '把生命值改成 5，并测试结算是否正常。', '给陨石下落速度调一个你能接受的数值。'],
+        p: ['陨石下落速度随得分逐渐变快。', '加一个「能量球」角色，吃到后 5 秒内子弹一次发两颗。', '加一个开始界面：点击绿旗先显示「按空格开始」。'],
+        c: ['设计一个 Boss：分数达到 100 后出现一只大陨石，需要打 10 下。', '加一个血量条造型或进度条显示生命值。', '给你的游戏写一份 3 句话的玩法说明卡片。']
+      },
+      ask: ['陨石为什么要用克隆体，而不是复制 20 个角色？', '广播和「重复执行」有什么不同，什么时候用广播更合适？', '如果子弹的速度改成 50，游戏会变得更容易还是更难？'],
+      parent: '今天孩子完成了《星际小卫士》射击游戏，掌握了克隆体、广播和碰撞检测，并做了难度调优。'
+    },
+    {
+      id: 'turtle', name: '海龟画图', icon: '🐢', tool: 'Python Turtle', rec: '推荐 10–12 岁', kind: '图形与循环',
+      bigIdea: '用「for 循环 + 角度」让海龟画出规则图形',
+      concepts: ['for 循环', '海龟转角', '变量', '颜色设置', '函数'],
+      demoTitle: '会变色的花朵',
+      effect: '运行后，海龟先画一个红色正方形，再画一个蓝色三角形，最后用循环画出一朵由 12 片花瓣组成的彩色花朵，整个过程不到 3 秒，海龟停在花朵中心。',
+      steps: [
+        { t: '请出海龟', d: '导入 turtle 模块，设置画笔速度、粗细和初始位置。', code: 'import turtle\nt = turtle.Turtle()\nt.speed(8)\nt.pensize(3)' },
+        { t: '画一个正方形', d: '用 for 循环重复 4 次：前进 100，右转 90 度。', code: 'for i in range(4):\n    t.forward(100)\n    t.right(90)' },
+        { t: '换颜色画三角形', d: '抬笔移到新位置，设置蓝色，重复 3 次：前进 100，左转 120 度。', code: 't.penup()\nt.goto(-150, 0)\nt.pendown()\nt.color("blue")\nfor i in range(3):\n    t.forward(100)\n    t.left(120)' },
+        { t: '画一片花瓣', d: '把「画花瓣」写成函数：半圆前进 + 右转 60 度 + 半圆返回。', code: 'def petal():\n    for i in range(20):\n        t.forward(5)\n        t.right(9)\n    t.right(60)\n    for i in range(20):\n        t.forward(5)\n        t.right(9)\n    t.right(120)' },
+        { t: '循环画出一朵花', d: '用颜色列表，每次换一种颜色，重复 6 次画花瓣并转 60 度。', code: 'colors = ["red", "orange", "green", "purple", "pink", "blue"]\nfor i in range(6):\n    t.color(colors[i])\n    petal()\n    t.right(60)\nt.hideturtle()\nturtle.done()' }
+      ],
+      pitfalls: [
+        { q: '图形画偏了，越画越歪', a: '检查每次循环后的角度：正方形是 90 度，三角形是 120 度，画完记得回到原点。' },
+        { q: '颜色设置没生效', a: '确认 color 写在画图形之前，并且颜色名拼写正确、带英文引号。' },
+        { q: '画到一半窗口闪退', a: '最后一行要加 turtle.done()，否则运行完窗口会自动关闭。' }
+      ],
+      ex: {
+        b: ['把正方形的边长改成 150，并把颜色改成橙色。', '用 for 循环画一个正六边形，并说出每次转多少度。', '把花瓣循环次数从 6 改成 8，观察图形变化。'],
+        p: ['新写一个函数 triangle(size)，用它画出大小不同的三角形。', '让花瓣颜色随机变化（提示：random.choice）。', '画出 3 朵大小不同的花，分别放在屏幕左中右。'],
+        c: ['设计一个对称图案（如星星、彩虹），并说明用到了哪些循环。', '把画图过程写成函数，参数控制花瓣数量和颜色。', '给你的画加上你的名字或一句标语。']
+      },
+      ask: ['画正多边形时，每次转的角度和边数有什么关系？', '如果不写 for 循环，正方形的代码要写几遍 forward 和 right？', '函数 petal() 的好处是什么？如果不写函数会怎样？'],
+      parent: '今天孩子用 Python 海龟画出了《会变色的花朵》，理解了 for 循环和角度规律，还自己封装了画花瓣的函数。'
+    },
+    {
+      id: 'guess', name: '猜数字', icon: '🎲', tool: 'Python', rec: '推荐 10–12 岁', kind: '文本小游戏',
+      bigIdea: '用「random + while + 条件判断」写一个能交互的命令行小游戏',
+      concepts: ['random 模块', 'while 循环', '条件判断', 'input 输入', '计数变量'],
+      demoTitle: '猜数字大挑战',
+      effect: '程序随机生成一个 1–100 的整数，玩家每次输入一个猜测，程序提示「太大了」或「太小了」；猜中时显示用了多少次，并询问是否再玩一局。',
+      steps: [
+        { t: '生成谜底', d: '导入 random 模块，用 randint 生成 1 到 100 之间的随机整数，存进变量 answer。', code: 'import random\nanswer = random.randint(1, 100)' },
+        { t: '记录猜测次数', d: '把次数 count 初始化为 0，每猜一次加 1。', code: 'count = 0' },
+        { t: '写主循环', d: '用 while True 不断接收输入，直到猜中才 break 跳出循环。', code: 'while True:\n    guess = int(input("请输入 1-100 的整数："))\n    count = count + 1' },
+        { t: '判断大小', d: '用 if-elif-else 给出三种提示：太大、太小、猜对了。', code: '    if guess > answer:\n        print("太大了")\n    elif guess < answer:\n        print("太小了")\n    else:\n        print("猜对了！你用了", count, "次")\n        break' },
+        { t: '再来一局', d: '外层再包一个 while 循环，用 input 询问是否继续，输入 n 就结束游戏。', code: 'while True:\n    play()\n    again = input("再来一局？(y/n)")\n    if again == "n":\n        print("谢谢游玩")\n        break' }
+      ],
+      pitfalls: [
+        { q: '报错 ValueError: invalid literal', a: '玩家输入了文字或空格，先用 isdigit() 判断，再转成 int。' },
+        { q: '一直在提示「太大了」，停不下来', a: '检查 else 分支里有没有 break，以及缩进是否正确。' },
+        { q: '每次猜的数字都一样', a: '随机数生成要写对，randint 的两个参数是 1 和 100。' }
+      ],
+      ex: {
+        b: ['把范围改成 1–50，并把提示文字改成更友好的说法。', '在游戏开始时打印一行欢迎语。', '猜中后根据次数给出评价：≤5 次「神算子」，≤8 次「不错」，否则「继续加油」。'],
+        p: ['限制最多猜 8 次，超过就提示「机会用完」并公布答案。', '输入非法内容时，提示「请输入数字」且不计次数。', '把每次的猜测记录进列表，结束后一次性打印出来。'],
+        c: ['改成双人对战：一人出题（秘密输入），一人猜。', '加入「热 / 冷」提示：猜的数离答案很近就提示「很接近」。', '把游戏成绩记录到文件里，下次运行能看到历史最佳纪录。']
+      },
+      ask: ['为什么用 while True 加 break，而不是写一个固定次数的循环？', 'input 得到的内容是什么类型？为什么要用 int 转换？', '怎样才能保证程序不会因为玩家乱输入而崩溃？'],
+      parent: '今天孩子用 Python 完成了《猜数字大挑战》，理解了 random、while 循环和条件判断，还做了输入校验。'
+    },
+    {
+      id: 'chat', name: '智能问答小助手', icon: '🤖', tool: 'Python', rec: '推荐 12–15 岁', kind: 'AI 与逻辑',
+      bigIdea: '用「字典 + if-elif + 函数」做一个关键词触发的对话小助手',
+      concepts: ['字典存储', '字符串处理', '条件分支', '函数封装', '循环交互'],
+      demoTitle: '校园小助手',
+      effect: '运行后，小助手先自我介绍；用户输入包含「作业」「课程表」「天气」等关键词的问题，小助手从知识库里匹配并回答；输入「再见」时结束对话，并统计本次对话轮数。',
+      steps: [
+        { t: '建一个问答知识库', d: '用字典把关键词和答复对应起来，一个问题可以准备多条答案随机选。', code: 'kb = {\n    "作业": "今天的作业是完成课堂练习第 1-3 题。",\n    "课程表": "今天上午有数学、英语、编程，下午有体育。",\n    "天气": "出门前记得看一下天气，带好雨伞或外套。",\n    "借书": "图书馆每周一、三、五中午开放借书。",\n}' },
+        { t: '写回答函数', d: '定义 reply(text)：遍历知识库，只要问题里包含关键词就返回对应答复；都不匹配时返回兜底回复。', code: 'def reply(text):\n    for key in kb:\n        if key in text:\n            return kb[key]\n    return "这个问题我还没学会，你可以换个说法问问。"' },
+        { t: '处理特殊指令', d: '先处理「帮助」「谢谢」「再见」等固定指令，再走关键词匹配。', code: 'if "帮助" in text:\n    ans = "你可以问我：作业、课程表、天气、借书。"\nelif "谢谢" in text:\n    ans = "不客气，随时找我。"\nelif "再见" in text:\n    break\nelse:\n    ans = reply(text)' },
+        { t: '主循环 + 计数', d: '用 while True 不断读入问题，记录对话轮数，输入「再见」时退出并打印轮数。', code: 'rounds = 0\nprint("你好，我是校园小助手，输入「帮助」看看我能做什么。")\nwhile True:\n    text = input("你：")\n    rounds = rounds + 1\n    ...\nprint("本次共聊了", rounds, "轮，再见！")' },
+        { t: '加分项：多关键词', d: '如果一句话里有多个关键词，可以把所有命中的答复都拼接返回，用列表收集结果。', code: 'hits = []\nfor key in kb:\n    if key in text:\n        hits.append(kb[key])\nif hits:\n    return "\\n".join(hits)\nreturn "这个问题我还没学会。"' }
+      ],
+      pitfalls: [
+        { q: '小助手永远回答「没学会」', a: '检查用户输入和知识库关键词是否有多余空格，中文字符串可以直接用 in 判断包含。' },
+        { q: '输入「再见」后还在继续问', a: 'break 要写在主循环那一层，注意缩进对齐。' },
+        { q: '返回了多条答案却没有换行', a: '拼接时用 "\\n".join(列表) 或者逐行 print。' }
+      ],
+      ex: {
+        b: ['给知识库新增 2 条问答：「社团」和「食堂」。', '把兜底回复改成 3 种不同说法，随机选一条。', '运行后测试：输入「你好，今天作业是什么」看能否命中。'],
+        p: ['支持模糊匹配：关键词有部分相同也能回答。', '记录本次对话的所有问题，结束时打印出来。', '给每条答复加上前缀「小助手：」，让对话更清晰。'],
+        c: ['让知识库从 txt 文件读取，老师改文件就不用改代码。', '加一个「猜谜语」小游戏当副技能。', '写一份 5 行说明文档，教同学怎么给助手扩充知识库。']
+      },
+      ask: ['为什么用字典存知识库，而不是写 10 个 if？', '用户输入「今天有什么作业」为什么也能匹配「作业」？', '如果知识库有 100 条，目前这种逐个比较的方式会变慢吗？可以怎么优化？'],
+      parent: '今天孩子用 Python 写了《校园小助手》问答程序，理解了字典、函数封装和关键词匹配，还做了多关键词的优化。'
+    }
+  ];
+
+  // 课时安排的阶段名称
+  var STAGES = {
+    1: ['完整作品 · 一次成型'],
+    2: ['搭好舞台与主角', '加入规则与挑战'],
+    3: ['认识工具与舞台', '搭建核心玩法', '升级挑战与展示'],
+    4: ['认识工具与舞台', '搭出角色与场景', '实现核心玩法', '升级挑战与展示']
+  };
+
+  var BASE_WEIGHT = {
+    '零基础':   [0.13, 0.25, 0.27, 0.20, 0.10, 0.05],
+    '学过一点点': [0.10, 0.20, 0.25, 0.28, 0.12, 0.05],
+    '有基础':   [0.08, 0.15, 0.20, 0.37, 0.15, 0.05]
+  };
+  var SEG_NAMES = ['开场热身', '新知拆解', '跟做示范', '自主创作', '展示点评', '总结与作业'];
+
+  var state = { theme: 'mouse', age: '8-10', dur: '60', num: '2', diff: '进阶', base: '学过一点点' };
+  var hwDone = {}; // 作业打勾状态
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (s && s.state) {
+        state = Object.assign(state, s.state);
+        hwDone = s.hwDone || {};
+      }
+    } catch (e) {}
+    // 清理非法值
+    if (!THEMES.some(function (t) { return t.id === state.theme; })) state.theme = 'mouse';
+    if (!AGES[state.age]) state.age = '8-10';
+    if (['45', '60', '90'].indexOf(String(state.dur)) < 0) state.dur = '60';
+    if (['1', '2', '3', '4'].indexOf(String(state.num)) < 0) state.num = '2';
+    if (['入门', '进阶', '挑战'].indexOf(state.diff) < 0) state.diff = '进阶';
+    if (!BASE_WEIGHT[state.base]) state.base = '学过一点点';
+    state.dur = String(state.dur); state.num = String(state.num);
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ state: state, hwDone: hwDone })); } catch (e) {}
+  }
+  function theme() { return THEMES.filter(function (t) { return t.id === state.theme; })[0] || THEMES[0]; }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove('show'); }, 1800);
+  }
+
+  // ---------- 计算 ----------
+  function splitMinutes(dur, base) {
+    var w = BASE_WEIGHT[base];
+    var raws = w.map(function (x) { return x * dur; });
+    var mins = raws.map(function (x) { return Math.max(5, Math.round(x / 5) * 5); });
+    var sum = mins.reduce(function (a, b) { return a + b; }, 0);
+    var diff = dur - sum;
+    var target = 3; // 优先调整「自主创作」
+    if (mins[target] + diff < 5) target = 2;
+    if (mins[target] + diff < 5) target = 1;
+    mins[target] += diff;
+    return mins;
+  }
+  function chunkSteps(total, n, idx) {
+    var a = Math.floor(idx * total / n);
+    var b = Math.floor((idx + 1) * total / n);
+    return [a, b]; // [a, b) 0-based
+  }
+  function hwPlan(diff) {
+    if (diff === '入门') return { b: 2, p: 1, c: 1, extra: '课后只需完成「基础巩固」全部题目 + 选做 1 道进阶题。' };
+    if (diff === '挑战') return { b: 3, p: 3, c: 2, extra: '完成基础 + 进阶全部题目，并挑 1 道创意题做成小作品，下节课上台展示。' };
+    return { b: 2, p: 2, c: 1, extra: '完成「基础巩固」和「进阶挑战」，创意题选做。' };
+  }
+  function exercisesOf(t) {
+    var p = hwPlan(state.diff);
+    var out = [];
+    t.ex.b.slice(0, p.b).forEach(function (x) { out.push({ lvl: '基础巩固', lv: 1, text: x }); });
+    t.ex.p.slice(0, p.p).forEach(function (x) { out.push({ lvl: '进阶挑战', lv: 2, text: x }); });
+    t.ex.c.slice(0, p.c).forEach(function (x) { out.push({ lvl: '创意拓展', lv: 3, text: x }); });
+    return out;
+  }
+
+  // ---------- 渲染 ----------
+  function renderThemeGrid() {
+    var g = document.getElementById('themeGrid');
+    g.innerHTML = THEMES.map(function (t) {
+      return '<button type="button" class="tpl' + (t.id === state.theme ? ' on' : '') + '" onclick="pickTheme(\'' + t.id + '\')">' +
+        '<span class="tick">✓</span>' +
+        '<div class="tt"><span>' + t.icon + '</span>' + esc(t.name) + '</div>' +
+        '<div class="ts">' + esc(t.tool) + ' · ' + esc(t.rec) + '</div>' +
+        '</button>';
+    }).join('');
+    document.getElementById('tplCount').textContent = THEMES.length + ' 套模板';
+  }
+
+  function syncControls() {
+    document.getElementById('ageSel').value = state.age;
+    document.getElementById('durSel').value = state.dur;
+    document.getElementById('numSel').value = state.num;
+    Array.prototype.forEach.call(document.querySelectorAll('#diffChips .chip'), function (c) {
+      c.classList.toggle('on', c.getAttribute('data-v') === state.diff);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#baseChips .chip'), function (c) {
+      c.classList.toggle('on', c.getAttribute('data-v') === state.base);
+    });
+  }
+
+  function renderKpi(t, exs, n, dur) {
+    var minutes = splitMinutes(dur, state.base);
+    document.getElementById('kpiRow').innerHTML =
+      '<div class="kpi"><div class="k">课时数</div><div class="v">' + n + '<small>课时</small></div><div class="n">每课 ' + dur + ' 分钟</div></div>' +
+      '<div class="kpi b"><div class="k">课程总时长</div><div class="v">' + (n * dur) + '<small>分钟</small></div><div class="n">' + (n * dur / 60).toFixed(1).replace(/\.0$/, '') + ' 小时</div></div>' +
+      '<div class="kpi"><div class="k">教学环节</div><div class="v">' + (n * 6) + '<small>个</small></div><div class="n">每课 ' + minutes.join('+') + ' 分钟</div></div>' +
+      '<div class="kpi b"><div class="k">课后练习</div><div class="v">' + exs.length + '<small>题</small></div><div class="n">' + (function () { var m = {}; exs.forEach(function (e) { m[e.lvl] = (m[e.lvl] || 0) + 1; }); return Object.keys(m).map(function (k) { return k.replace('巩固', '').replace('挑战', '').replace('拓展', '') + ' ' + m[k]; }).join(' · '); })() + '</div></div>';
+  }
+
+  function renderGoals(t) {
+    var ag = AGES[state.age];
+    var c = t.concepts;
+    var g1, g2, g3, g4;
+    if (state.age === '6-8') {
+      g1 = '认识 ' + c[0] + ' 和 ' + c[1] + '，能跟着老师的示范完成《' + t.demoTitle + '》的 ' + t.steps.length + ' 步搭建。';
+      g2 = '经历「玩一玩 → 拆一拆 → 做一做 → 改一改」，知道大作品可以拆成 ' + t.steps.length + ' 个小步骤。';
+      g3 = '在「为什么没反应」「为什么乱动」的尝试里，初步感受 ' + (c[2] || c[1]) + ' 带来的变化，敢自己点一点、试一试。';
+      g4 = '做出一个能运行的小作品，愿意给同伴看一看、说一说。';
+    } else if (state.age === '8-10') {
+      g1 = ag.verb + ' ' + c[0] + '、' + c[1] + '，能独立完成《' + t.demoTitle + '》的全部 ' + t.steps.length + ' 个搭建步骤。';
+      g2 = '经历「看效果 → 拆步骤 → 跟做 → 改一改」，学会把《' + t.demoTitle + '》拆成 ' + t.steps.length + ' 个小任务逐个完成。';
+      g3 = '在调试「为什么没反应」「为什么乱跳」的过程中，练习和 ' + (c[2] || c[1]) + ' 相关的逻辑思维，养成出错先找原因的习惯。';
+      g4 = '完成一个能运行、能展示的小作品，并愿意在课后继续「改一改」。';
+    } else if (state.age === '10-12') {
+      g1 = ag.verb + ' ' + c[0] + '、' + c[1] + ' 和 ' + (c[3] || c[2]) + '，能独立完成《' + t.demoTitle + '》并解释每一步的作用。';
+      g2 = '通过「先预测 → 再验证 → 后总结」的方式拆解作品结构，把 ' + t.steps.length + ' 个步骤按「搭场景 → 定规则 → 加挑战」归类。';
+      g3 = '能读懂报错或异常现象，用二分法定位问题，初步形成「分解—验证—优化」的计算思维。';
+      g4 = '体会从「能跑」到「好玩」的优化过程，敢于展示作品并接受同伴建议。';
+    } else {
+      g1 = ag.verb + '：理解 ' + c[0] + '、' + c[1] + ' 和 ' + (c[2] || c[1]) + ' 的原理，能独立完成《' + t.demoTitle + '》并为他人讲解设计思路。';
+      g2 = '能够把《' + t.demoTitle + '》拆解为 ' + t.steps.length + ' 个模块，分析各模块之间的依赖关系，并迁移到新题目中。';
+      g3 = '建立系统化调试意识：复现问题 → 缩小范围 → 提出假设 → 验证修复，能说清自己是怎么找到 Bug 的。';
+      g4 = '在作品迭代与互评中体验工程思维，形成「先完成再优化」的做事节奏。';
+    }
+    var items = [
+      ['知', '知识与技能', g1],
+      ['法', '过程与方法', g2],
+      ['思', '思维与素养', g3],
+      ['情', '情感与态度', g4]
+    ];
+    document.getElementById('goalList').innerHTML = items.map(function (it) {
+      return '<div class="goal"><h4><i>' + it[0] + '</i>' + it[1] + '</h4><p>' + esc(it[2]) + '</p></div>';
+    }).join('');
+    var diffTip = state.diff === '入门'
+      ? '难度定位：入门 —— 保证核心功能人人能跑通，不要求拓展。'
+      : (state.diff === '挑战' ? '难度定位：挑战 —— 核心功能全部完成，并至少完成 2 个升级挑战。' : '难度定位：进阶 —— 核心功能全部完成，并至少完成 1 个进阶挑战。');
+    document.getElementById('goalTip').textContent = '▸ ' + ag.tip + ' ' + diffTip + ' 建议班额 8–14 人，每人一台电脑。';
+  }
+
+  function renderTimeline(t) {
+    var dur = parseInt(state.dur, 10);
+    var n = parseInt(state.num, 10);
+    var mins = splitMinutes(dur, state.base);
+    var totalSteps = t.steps.length;
+    var stageNames = STAGES[n] || [];
+    var html = '';
+    for (var li = 0; li < n; li++) {
+      var ch = chunkSteps(totalSteps, n, li);
+      var a = ch[0], b = ch[1];
+      var stepRange = (b > a) ? ('步骤 ' + (a + 1) + (b - a > 1 ? '–' + b : '') + '：' + t.steps.slice(a, b).map(function (s) { return s.t; }).join('、')) : '完善作品 + 升级挑战任务';
+      var focus = stageNames[li] || ('第 ' + (li + 1) + ' 阶段 · 推进作品');
+      var isFirst = (li === 0), isLast = (li === n - 1);
+      var conceptsThis = [];
+      if (isFirst) conceptsThis = t.concepts.slice(0, 2);
+      else if (isLast) conceptsThis = t.concepts.slice(2);
+      else conceptsThis = t.concepts.slice(Math.min(li, t.concepts.length - 1), Math.min(li + 2, t.concepts.length));
+      if (!conceptsThis.length) conceptsThis = t.concepts.slice(-1);
+
+      var segs = [
+        {
+          tea: isFirst
+            ? '用「' + t.bigIdea + '」开场，先让学生玩 30 秒成品，问一句：' + t.ask[0]
+            : '回顾上节课的进度，展示本节要完成的成品效果（' + focus + '），点明今天要解决的小任务。',
+          stu: isFirst ? '体验成品，抢答「它为什么会这样动」，说出自己最想做的部分。' : '说出上节课遇到的问题，明确本节要完成的部分。'
+        },
+        {
+          tea: '讲清本课关键概念：<b>' + conceptsThis.join(' / ') + '</b>，用生活例子类比，只讲 2–3 分钟，边讲边演示最小例子。',
+          stu: '跟着老师的提问，用自己的话说一说概念的含义，并在素材上找到对应的位置。'
+        },
+        {
+          tea: '带着全班按顺序完成本课任务 —— <b>' + esc(stepRange) + '</b>；每完成一小步就停下来等全班，投屏展示正确效果。',
+          stu: '跟着步骤操作；先照着做通，再想「这一步为什么要这样设置」。'
+        },
+        {
+          tea: state.diff === '入门'
+            ? '巡视指导，鼓励学生先让作品跑通；完成后尝试给作品改一个颜色或声音。'
+            : (state.diff === '挑战'
+              ? '布置挑战任务：完成本课步骤后，尝试 1 个课后「进阶挑战」；提示学生先自己查，再和同桌讨论。'
+              : '布置「改一改」小挑战：完成本课步骤后，从课后练习里挑 1 道进阶题动手试试；巡视时挑 2 个典型问题集中讲评。'),
+          stu: '独立完成本课步骤；完成后的同学尝试改一改，遇到卡点先自己找原因，再看提示。'
+        },
+        {
+          tea: isLast ? '邀请 2–3 位同学上台展示完整作品，指导全班用「一个亮点 + 一个建议」互评，并给改进快的同学加分。' : '请 1–2 位同学展示本课成果，全班用「一个亮点 + 一个建议」点评。',
+          stu: '上台演示或认真观看，给同伴说出一个亮点和一条建议；记下可以改进的点。'
+        },
+        {
+          tea: '带学生回顾本课关键概念，按难度布置课后练习：' + hwPlan(state.diff).extra + ' 预告下节课内容。',
+          stu: '复述本课学到的 1–2 个关键词，记录作业与下节课要带的东西。'
+        }
+      ];
+
+      html += '<div class="lesson">';
+      html += '<div class="lesson-head"><span class="ln">第 ' + (li + 1) + ' 课</span><span class="lt">' + esc(focus) + '</span><span class="lm">共 ' + dur + ' 分钟 · 本课搭建：' + esc(stepRange) + '</span></div>';
+      for (var s = 0; s < 6; s++) {
+        html += '<div class="seg">' +
+          '<div class="seg-t"><span class="mins">' + mins[s] + ' 分钟</span><span class="sname">' + SEG_NAMES[s] + '</span></div>' +
+          '<div class="seg-b">' +
+          '<div class="tl"><span class="tag t-tea">师</span><div>' + segs[s].tea + '</div></div>' +
+          '<div class="tl"><span class="tag t-stu">生</span><div class="sub">' + segs[s].stu + '</div></div>' +
+          '</div></div>';
+      }
+      html += '</div>';
+    }
+    document.getElementById('timelineList').innerHTML = html;
+    document.getElementById('segCount').textContent = '每课 6 个环节 · 共 ' + n + ' 课';
+  }
+
+  function renderDemo(t) {
+    var n = parseInt(state.num, 10);
+    var totalSteps = t.steps.length;
+    var toolHint = t.tool.indexOf('Scratch') >= 0 ? '照着积木顺序拼好，每拼完一步就点绿旗验证一次。' : '照着代码逐行敲完，每写完一段就运行一次看结果。';
+    var html = '<div class="demo-top"><span class="demo-name">《' + esc(t.demoTitle) + '》</span>' +
+      '<span class="cchip y">' + esc(t.tool) + '</span><span class="cchip">' + totalSteps + ' 步搭建</span><span class="cchip">' + esc(t.kind) + '</span></div>';
+    html += '<div class="effect"><b>做完的样子：</b>' + esc(t.effect) + '</div>';
+    html += '<div class="hint" style="margin-bottom:8px;">老师课前先按下面步骤做一遍（约 10 分钟），课上示范会更有底。' + toolHint + '</div>';
+    html += '<div class="concept-chips">' + t.concepts.map(function (c) { return '<span class="cchip">' + esc(c) + '</span>'; }).join('') + '</div>';
+
+    for (var i = 0; i < totalSteps; i++) {
+      var st = t.steps[i];
+      var lessonNo = 0;
+      for (var li = 0; li < n; li++) {
+        var ch = chunkSteps(totalSteps, n, li);
+        if (i >= ch[0] && i < ch[1]) lessonNo = li + 1;
+      }
+      html += '<div class="step"><div class="sn">' + (i + 1) + '</div><div>' +
+        '<div class="st">' + esc(st.t) + (lessonNo ? ' <span class="cchip y" style="font-size:11px;padding:1px 8px;vertical-align:2px;">第 ' + lessonNo + ' 课</span>' : '') + '</div>' +
+        '<div class="sd">' + esc(st.d) + '</div>' +
+        '<pre class="code">' + esc(st.code) + '</pre>' +
+        '</div></div>';
+    }
+    html += '<div style="margin-top:14px;"><div class="st" style="font-size:14.5px;font-weight:900;margin-bottom:6px;">⚠️ 学生最容易卡住的地方</div>';
+    t.pitfalls.forEach(function (p) {
+      html += '<div class="pit"><b>' + esc(p.q) + '</b> → <span>' + esc(p.a) + '</span></div>';
+    });
+    html += '</div>';
+    document.getElementById('demoBox').innerHTML = html;
+  }
+
+  function renderHw(t) {
+    var exs = exercisesOf(t);
+    var groups = ['基础巩固', '进阶挑战', '创意拓展'];
+    var levelDesc = { '基础巩固': '人人必做', '进阶挑战': '完成后选做', '创意拓展': '学有余力再挑战' };
+    var html = '';
+    groups.forEach(function (g) {
+      var list = exs.filter(function (e) { return e.lvl === g; });
+      if (!list.length) return;
+      html += '<div class="hw-group"><div class="hw-gt"><span class="lvl lvl-' + list[0].lv + '">' + g + '</span><small>' + levelDesc[g] + ' · ' + list.length + ' 题</small></div>';
+      var k = 0;
+      exs.forEach(function (e, idx) {
+        if (e.lvl !== g) return;
+        k++;
+        var key = t.id + '_' + state.diff + '_' + idx;
+        var done = !!hwDone[key];
+        html += '<label class="hw-item' + (done ? ' done' : '') + '"><input type="checkbox" ' + (done ? 'checked' : '') + ' onchange="toggleHw(\'' + key + '\')"><span class="qno">' + k + '.</span><span>' + esc(e.text) + '</span></label>';
+      });
+      html += '</div>';
+    });
+    html += '<div class="hint" style="margin-top:10px;">布置建议：' + esc(hwPlan(state.diff).extra) + '</div>';
+    document.getElementById('hwBox').innerHTML = html;
+    document.getElementById('hwCount').textContent = exs.length + ' 题';
+  }
+
+  function renderAsk(t) {
+    document.getElementById('qList').innerHTML = t.ask.map(function (q, i) {
+      return '<li><i>' + (i + 1) + '</i><span>' + esc(q) + '</span></li>';
+    }).join('');
+    var ag = AGES[state.age];
+    document.getElementById('parentLine').innerHTML = '<b>给家长的一句话反馈：</b>' + esc(t.parent) + '（' + esc(ag.label.split(' · ')[0]) + '，' + esc(state.diff) + '难度，建议课后完成 ' + exercisesOf(t).length + ' 道练习中的必做题。）';
+  }
+
+  function render() {
+    var t = theme();
+    var n = parseInt(state.num, 10);
+    var dur = parseInt(state.dur, 10);
+    var exs = exercisesOf(t);
+    renderThemeGrid();
+    syncControls();
+    document.getElementById('planTitle').textContent = '《' + t.name + '》· ' + t.tool + ' · ' + t.kind;
+    document.getElementById('pillTool').textContent = t.tool;
+    document.getElementById('pillAge').textContent = AGES[state.age].label;
+    document.getElementById('pillDiff').textContent = state.diff + ' · ' + state.base;
+    renderKpi(t, exs, n, dur);
+    renderGoals(t);
+    renderTimeline(t);
+    renderDemo(t);
+    renderHw(t);
+    renderAsk(t);
+    save();
+  }
+
+  // ---------- 交互 ----------
+  window.render = render;
+  window.onCtrlChange = function () {
+    state.age = document.getElementById('ageSel').value;
+    state.dur = document.getElementById('durSel').value;
+    state.num = document.getElementById('numSel').value;
+    render();
+  };
+  window.pickTheme = function (id) {
+    state.theme = id;
+    // 若年龄段与主题推荐差距过大，只提示不改动，交给老师决定
+    render();
+  };
+  window.pickChip = function (key, v) { state.diff = v; render(); };
+  window.pickBase = function (v) { state.base = v; render(); };
+  window.toggleHw = function (key) { hwDone[key] = !hwDone[key]; render(); };
+
+  window.fillDemo = function () {
+    state = { theme: 'mouse', age: '8-10', dur: '60', num: '2', diff: '进阶', base: '学过一点点' };
+    hwDone = { mouse_进阶_0: true };
+    render();
+    toast('已填入示例：猫捉老鼠 · 8–10 岁 · 2 课时 · 进阶');
+  };
+
+  window.resetAll = function () {
+    state = { theme: 'mouse', age: '8-10', dur: '60', num: '2', diff: '进阶', base: '学过一点点' };
+    hwDone = {};
+    render();
+    toast('已恢复默认设置');
+  };
+
+  function copyText(text, okMsg) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast(okMsg); } catch (e) { toast('复制失败，请手动全选复制'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
+    } else { fallback(); }
+  }
+
+  function buildPlanText() {
+    var t = theme();
+    var ag = AGES[state.age];
+    var n = parseInt(state.num, 10);
+    var dur = parseInt(state.dur, 10);
+    var mins = splitMinutes(dur, state.base);
+    var exs = exercisesOf(t);
+    var lines = [];
+    lines.push('【教案】《' + t.name + '》· ' + t.tool + ' · ' + t.kind);
+    lines.push('适用年龄：' + ag.label + ' ｜ 难度：' + state.diff + ' ｜ 学员基础：' + state.base);
+    lines.push('课时安排：' + n + ' 课时 × ' + dur + ' 分钟，共 ' + (n * dur) + ' 分钟');
+    lines.push('');
+    lines.push('一、教学目标');
+    var goals = document.querySelectorAll('#goalList .goal');
+    Array.prototype.forEach.call(goals, function (g) {
+      lines.push('- ' + g.querySelector('h4').textContent.trim() + '：' + g.querySelector('p').textContent.trim());
+    });
+    lines.push('');
+    lines.push('二、环节时间轴');
+    var lessons = document.querySelectorAll('#timelineList .lesson');
+    Array.prototype.forEach.call(lessons, function (l, li) {
+      lines.push('▶ ' + l.querySelector('.lesson-head').textContent.trim());
+      Array.prototype.forEach.call(l.querySelectorAll('.seg'), function (s, si) {
+        var tls = s.querySelectorAll('.tl');
+        lines.push('  ' + (si + 1) + '. ' + SEG_NAMES[si] + '（' + mins[si] + ' 分钟）');
+        lines.push('     师：' + tls[0].textContent.replace(/^师/, '').trim());
+        lines.push('     生：' + tls[1].textContent.replace(/^生/, '').trim());
+      });
+    });
+    lines.push('');
+    lines.push('三、作品 Demo：《' + t.demoTitle + '》');
+    lines.push('效果：' + t.effect);
+    lines.push('关键概念：' + t.concepts.join('、'));
+    t.steps.forEach(function (s, i) { lines.push((i + 1) + '. ' + s.t + ' —— ' + s.d); });
+    lines.push('常见卡点：');
+    t.pitfalls.forEach(function (p) { lines.push('- ' + p.q + ' → ' + p.a); });
+    lines.push('');
+    lines.push('四、课后练习（' + exs.length + ' 题）');
+    exs.forEach(function (e, i) { lines.push((i + 1) + '. [' + e.lvl + '] ' + e.text); });
+    lines.push('布置建议：' + hwPlan(state.diff).extra);
+    lines.push('');
+    lines.push('五、课堂提问');
+    t.ask.forEach(function (q, i) { lines.push((i + 1) + '. ' + q); });
+    lines.push('');
+    lines.push('六、给家长的一句话反馈');
+    lines.push(t.parent);
+    lines.push('');
+    lines.push('—— 本教案由「少儿编程·教案生成台」生成（本页由 豆包工作 制作 · 豆有绝活投稿作品）');
+    return lines.join('\n');
+  }
+
+  window.copyPlan = function () { copyText(buildPlanText(), '已复制整份教案，去粘贴到文档里吧'); };
+  window.copyHw = function () {
+    var t = theme();
+    var exs = exercisesOf(t);
+    var lines = ['《' + t.name + '》课后练习（' + AGES[state.age].label + ' · ' + state.diff + '）'];
+    exs.forEach(function (e, i) { lines.push((i + 1) + '. [' + e.lvl + '] ' + e.text); });
+    lines.push('布置建议：' + hwPlan(state.diff).extra);
+    copyText(lines.join('\n'), '已复制课后练习');
+  };
+
+  // ---------- 启动 ----------
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
