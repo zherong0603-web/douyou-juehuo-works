@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>闲鱼在售工作台 · 二手闲置卖家的一屏清仓管理 · 豆包工作</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#FFFBEB 0%,#FEFCE8 45%,#FFF7D6 100%);color:#1E1B4B;min-height:100vh;line-height:1.5}
+  button{font-family:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 44px}
+  .top{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+  .logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#4338CA,#312E81);color:#FDE047;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none;box-shadow:0 6px 14px rgba(49,46,129,.3)}
+  .tt{flex:1;min-width:220px}
+  .tt h1{font-size:21px;font-weight:800;color:#1E1B4B;letter-spacing:.3px}
+  .tt p{font-size:12.5px;color:#7C7A8A;margin-top:2px}
+  .topbtns{display:flex;gap:10px;flex-wrap:wrap}
+  .ghost{border:1.5px solid #E4DCC4;background:#fff;border-radius:12px;padding:9px 16px;font-size:14px;font-weight:700;color:#374151;cursor:pointer}
+  .ghost.primary{background:linear-gradient(135deg,#4338CA,#3730A3);color:#FDE047;border-color:#4338CA;box-shadow:0 6px 14px rgba(55,48,163,.25)}
+  /* Hero */
+  .hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+  .hero-main{position:relative;overflow:hidden;border-radius:22px;padding:24px 28px 26px;color:#1E1B4B;background:linear-gradient(135deg,#FDE047 0%,#FACC15 55%,#F5B60A 100%);box-shadow:0 14px 30px rgba(180,130,10,.25)}
+  .hero-main::before{content:"";position:absolute;right:-70px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(67,56,202,.22) 0%,rgba(67,56,202,0) 70%)}
+  .hero-main::after{content:"";position:absolute;right:110px;bottom:-120px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 70%)}
+  .pill{display:inline-block;background:rgba(30,27,75,.1);border:1px solid rgba(30,27,75,.2);border-radius:999px;padding:4px 13px;font-size:12.5px;font-weight:700;letter-spacing:.5px}
+  .heroBig{font-size:56px;font-weight:900;letter-spacing:1px;margin-top:12px;position:relative;z-index:1;line-height:1.1;color:#1E1B4B}
+  .heroBig small{font-size:18px;font-weight:700;opacity:.85;margin-left:8px}
+  .heroSub{font-size:14px;font-weight:600;opacity:.9;margin-top:4px;position:relative;z-index:1}
+  .pbar{height:12px;border-radius:999px;background:rgba(30,27,75,.14);margin-top:16px;overflow:hidden;position:relative;z-index:1}
+  .pbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#4338CA,#6366F1);border-radius:999px}
+  .pmeta{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;opacity:.9;margin-top:7px;position:relative;z-index:1}
+  .heroNote{margin-top:14px;background:rgba(255,255,255,.5);border:1px solid rgba(30,27,75,.12);border-radius:14px;padding:11px 14px;font-size:13.5px;line-height:1.65;position:relative;z-index:1;font-weight:600}
+  /* 侧卡 */
+  .side{border-radius:22px;padding:20px 22px 18px;color:#fff;background:linear-gradient(160deg,#4338CA 0%,#3730A3 50%,#1E1B4B 100%);box-shadow:0 14px 30px rgba(30,27,75,.28);display:flex;flex-direction:column;border-top:4px solid #FACC15}
+  .slabel{font-size:12.5px;font-weight:700;opacity:.85;letter-spacing:.6px}
+  .sideBig{font-size:38px;font-weight:900;letter-spacing:.5px;margin-top:10px;line-height:1.15;color:#FDE047}
+  .sideName{font-size:13.5px;font-weight:600;margin-top:8px;opacity:.95}
+  .sfoot{margin-top:auto;padding-top:12px;font-size:12.5px;opacity:.88;line-height:1.6}
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+  .kpi{background:#fff;border:1px solid #EFE8CF;border-radius:18px;padding:15px 17px;box-shadow:0 4px 12px rgba(49,46,129,.06)}
+  .kpi .kl{font-size:12.5px;color:#7C7A8A;font-weight:600}
+  .kpi .kv{font-size:26px;font-weight:900;color:#1E1B4B;margin-top:3px;line-height:1.2}
+  .kpi .ks{font-size:12px;color:#8A8898;margin-top:4px;line-height:1.5;word-break:break-all}
+  /* 区块 */
+  .sec{margin-top:26px}
+  .sec h2{font-size:19px;font-weight:800;color:#1E1B4B;display:flex;align-items:center;gap:10px;margin:0 2px 12px}
+  .sec h2 .num{width:28px;height:28px;border-radius:9px;background:#4338CA;color:#FDE047;font-size:15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .sec h2 .side-tip{margin-left:auto;font-size:12.5px;font-weight:500;color:#8A8898}
+  .card{background:#fff;border:1px solid #EFE8CF;border-radius:20px;padding:18px 20px;box-shadow:0 4px 14px rgba(49,46,129,.05)}
+  .card + .card{margin-top:14px}
+  .hint{border-radius:14px;padding:12px 16px;font-size:14px;font-weight:600;line-height:1.65}
+  .hint.warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+  .hint.ok{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534}
+  .hint.info{background:#EEF2FF;border:1px solid #C7D2FE;color:#3730A3}
+  /* 建议降价 */
+  .stalebox{margin-top:12px}
+  .stalerow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#FFF7ED;border:1px solid #FED7AA;border-radius:14px;padding:10px 14px;margin-top:8px}
+  .stalerow .stx{flex:1;min-width:200px;font-size:14px;color:#7C2D12;line-height:1.55}
+  .stalerow .stx b{font-weight:800}
+  .stalerow .stx em{font-style:normal;color:#DC2626;font-weight:800;margin-left:6px}
+  .cutbtn{border:0;background:linear-gradient(135deg,#4338CA,#3730A3);color:#FDE047;border-radius:999px;padding:7px 15px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .staleok{font-size:13.5px;color:#7C7A8A;padding:6px 2px 2px}
+  /* 表单 */
+  .formgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr);gap:12px;align-items:end;margin-top:12px}
+  .formgrid label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#6B7280;font-weight:700}
+  .formgrid input,.formgrid select{padding:10px 12px;border:1.5px solid #E4DCC4;border-radius:12px;font-size:15px;background:#FFFEFA;color:#1E1B4B;width:100%;font-family:inherit;min-height:42px}
+  .formrow2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:12px}
+  .formrow2 label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#6B7280;font-weight:700}
+  .formrow2 input{padding:10px 12px;border:1.5px solid #E4DCC4;border-radius:12px;font-size:15px;background:#FFFEFA;color:#1E1B4B;width:100%;font-family:inherit}
+  #btnAdd{background:linear-gradient(135deg,#4338CA,#3730A3);color:#FDE047;border:0;border-radius:12px;padding:11px 20px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 6px 14px rgba(55,48,163,.25)}
+  .refhint{margin-top:12px;background:#EEF2FF;border:1px solid #C7D2FE;border-radius:12px;padding:10px 14px;font-size:13.5px;color:#3730A3;font-weight:600;line-height:1.6}
+  .addhint{font-size:12.5px;color:#8A8898;margin-top:10px;line-height:1.6}
+  /* 清单 */
+  .chead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .ctitle{font-size:16px;font-weight:800;color:#1E1B4B}
+  .ccount{font-size:13px;color:#7C7A8A;font-weight:600}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .ftab{border-radius:999px;border:1.5px solid #E4DCC4;background:#fff;padding:7px 14px;font-size:13.5px;cursor:pointer;color:#4B5563;font-weight:600}
+  .ftab i{font-style:normal;opacity:.75;margin-left:4px;font-size:12.5px}
+  .ftab.on{background:#1E1B4B;color:#FDE047;border-color:#1E1B4B}
+  .icard{display:flex;align-items:flex-start;gap:13px;padding:12px 14px;border-radius:16px;border:1px solid #EFE8CF;background:#FFFEFA;margin-top:10px}
+  .icard.st-sold{background:#F6FEF8;border-color:#BBF7D0}
+  .icard.st-off{background:#F7F7F8;border-color:#E5E7EB}
+  .icard.stale{border-color:#FDBA74;background:#FFFBF5}
+  .ico{width:46px;height:46px;border-radius:13px;background:#EEF2FF;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none}
+  .icard.st-sold .ico{background:#DCFCE7}
+  .icard.st-off .ico{background:#F3F4F6}
+  .imain{flex:1;min-width:0}
+  .iline1{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .iname{font-size:15.5px;font-weight:800;color:#1E1B4B;word-break:break-all}
+  .icard.st-sold .iname{color:#374151}
+  .icard.st-off .iname{color:#6B7280}
+  .iflag{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}
+  .iflag.st-onsale{background:#EEF2FF;color:#3730A3;border:1px solid #C7D2FE}
+  .iflag.st-sold{background:#DCFCE7;color:#166534;border:1px solid #BBF7D0}
+  .iflag.st-off{background:#E5E7EB;color:#4B5563;border:1px solid #D1D5DB}
+  .iflag.st-stale{background:#FEE2E2;color:#B91C1C;border:1px solid #FECACA}
+  .iage{font-size:11.5px;color:#9A8F5E;font-weight:600}
+  .isub{font-size:12.5px;color:#8A8898;margin-top:3px}
+  .iprice{font-size:13.5px;color:#374151;margin-top:4px;line-height:1.55}
+  .iprice b{color:#4338CA;font-size:15px}
+  .iprice .plus{color:#15803D;font-weight:700}
+  .iprice .minus{color:#DC2626;font-weight:700}
+  .inote{font-size:12.5px;color:#8A8898;margin-top:2px;word-break:break-all}
+  .ibtn{display:flex;flex-direction:column;gap:6px;flex:none}
+  .ibtn button{border-radius:9px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .sbtn{border:0;background:linear-gradient(135deg,#4338CA,#3730A3);color:#FDE047}
+  .sbtn.undo{background:#fff;border:1px solid #C7D2FE;color:#3730A3}
+  .obtn{border:1px solid #E4DCC4;background:#fff;color:#4B5563}
+  .dbtn{border:1px solid #FECACA;background:#fff;color:#DC2626}
+  .empty{padding:26px 10px;text-align:center;color:#8A8898;font-size:14px}
+  /* 导出 */
+  #exportTxt{width:100%;min-height:270px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;font-size:13px;line-height:1.75;background:#FFFDF5;border:1px solid #EFE8CF;border-radius:14px;padding:14px 16px;color:#374151;margin-top:12px;resize:vertical}
+  .exportbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .exportHint{font-size:12.5px;color:#8A8898;margin-top:10px;line-height:1.6}
+  footer{margin-top:34px;text-align:center;font-size:12.5px;color:#8A8898;line-height:1.9}
+  .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#1E1B4B;color:#FDE047;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;z-index:99;max-width:88vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+  .toast.show{opacity:1}
+  @media (max-width:900px){
+    .hero{grid-template-columns:minmax(0,1fr)}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .formgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  }
+  @media (max-width:560px){
+    .kpis{grid-template-columns:minmax(0,1fr)}
+    .heroBig{font-size:44px}
+    .formgrid{grid-template-columns:minmax(0,1fr)}
+    .formrow2{grid-template-columns:minmax(0,1fr)}
+    .icard{flex-wrap:wrap}
+    .ibtn{flex-direction:row;flex-wrap:wrap}
+    .wrap{padding:16px 12px 36px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">🏷️</div>
+    <div class="tt">
+      <h1>闲鱼在售工作台</h1>
+      <p>闲置登记 · 在售与回血统计 · 超 14 天自动提醒降价 · 本页由 豆包工作 制作</p>
+    </div>
+    <div class="topbtns">
+      <button class="ghost primary" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="ghost" id="btnReset" onclick="resetAll()">重置</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <span class="pill">二手闲置 · 在售工作台</span>
+      <div class="heroBig" id="heroBig">0<small>件在售</small></div>
+      <div class="heroSub" id="heroSub">已售 0 件 · 已下架 0 件 · 清理进度 0%</div>
+      <div class="pbar"><i id="pFill"></i></div>
+      <div class="pmeta"><span id="pMetaL">清理进度 0%</span><span id="pMetaR">已处理 0 / 0 件</span></div>
+      <div class="heroNote" id="heroNote">还没有登记闲置：先把衣柜里不穿不用的东西登记进来。</div>
+    </div>
+    <aside class="side">
+      <div class="slabel">回血速览 · 实时更新</div>
+      <div class="sideBig" id="sideBig">¥0.00</div>
+      <div class="sideName" id="sideName">已售回血 ¥0.00 · 已售 0 件</div>
+      <div class="sfoot" id="sideFoot">在售定价合计 ¥0.00 · 建议降价 0 件</div>
+    </aside>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="kl">在售</div><div class="kv" id="kOnsale">0 件</div><div class="ks" id="kOnsaleS">定价合计 ¥0.00</div></div>
+    <div class="kpi"><div class="kl">已售回血</div><div class="kv" id="kSold">¥0.00</div><div class="ks" id="kSoldS">已售 0 件 · 成本 ¥0.00</div></div>
+    <div class="kpi"><div class="kl">账面盈亏</div><div class="kv" id="kProfit">¥0.00</div><div class="ks" id="kProfitS">回血率 0%</div></div>
+    <div class="kpi"><div class="kl">建议降价</div><div class="kv" id="kStale">0 件</div><div class="ks" id="kStaleS">挂出超过 14 天建议降价</div></div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">1</span>清仓提醒<span class="side-tip">挂出超过 14 天还没卖掉的，系统会标「建议降价」</span></h2>
+    <div class="hint info" id="hintBox">还没有登记闲置：先把衣柜里不穿不用的东西登记进来。</div>
+    <div class="card">
+      <div class="ctitle">⚠ 建议降价清单</div>
+      <div class="stalebox" id="staleBox"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">2</span>登记闲置<span class="side-tip">名称、入手价、定价、成色、上架日期必填</span></h2>
+    <div class="card">
+      <div class="ctitle">登记一件闲置</div>
+      <div class="formgrid">
+        <label>闲置名称
+          <input type="text" id="fName" maxlength="24" placeholder="如：降噪蓝牙耳机" oninput="onName(this.value)">
+        </label>
+        <label>类别
+          <select id="fCat" onchange="onCat(this.value)"></select>
+        </label>
+        <label>成色
+          <select id="fCond" onchange="onCond(this.value)"></select>
+        </label>
+        <label>入手价（元）
+          <input type="text" id="fCost" inputmode="decimal" maxlength="10" placeholder="0.00" oninput="onCost(this.value)">
+        </label>
+        <label>定价（元）
+          <input type="text" id="fPrice" inputmode="decimal" maxlength="10" placeholder="0.00" oninput="onPrice(this.value)">
+        </label>
+        <label>上架日期
+          <input type="date" id="fDate" onchange="onDate(this.value)">
+        </label>
+      </div>
+      <div class="formrow2">
+        <label>备注（选填，如「箱说全」「同城自提」「可小刀」）
+          <input type="text" id="fNote" maxlength="40" placeholder="最多 30 个字" oninput="onNote(this.value)">
+        </label>
+        <button id="btnAdd" onclick="addItem()">＋ 登记闲置</button>
+      </div>
+      <div class="refhint" id="refHint">参考定价：先填入手价，再按成色自动算（全新 75%、几乎全新 60%、轻微使用 45%、明显使用 30%）。</div>
+      <div class="addhint" id="addHint">价格填元（最多两位小数，0 表示白送）；上架日期不能晚于今天。登记后默认是「在售」。</div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">3</span>我的闲置<span class="side-tip">卖掉了点「标记已售」，不卖了点「下架」</span></h2>
+    <div class="card">
+      <div class="chead">
+        <div class="ctitle">闲置清单</div>
+        <div class="ccount" id="listCount">共 0 件</div>
+      </div>
+      <div class="tabs" id="filterBar">
+        <button class="ftab on" id="ft_all" onclick="setFilter('all')">全部<i>0</i></button>
+        <button class="ftab" id="ft_onsale" onclick="setFilter('onsale')">在售<i>0</i></button>
+        <button class="ftab" id="ft_sold" onclick="setFilter('sold')">已售<i>0</i></button>
+        <button class="ftab" id="ft_off" onclick="setFilter('off')">已下架<i>0</i></button>
+        <button class="ftab" id="ft_stale" onclick="setFilter('stale')">建议降价<i>0</i></button>
+      </div>
+      <div id="itemList"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">4</span>导出清单<span class="side-tip">复制或下载 txt，发到买家群或自己留档</span></h2>
+    <div class="card">
+      <div class="ctitle">二手闲置在售清单</div>
+      <textarea id="exportTxt" readonly></textarea>
+      <div class="exportbtns">
+        <button class="ghost primary" id="btnCopy" onclick="copyReport()">复制清单</button>
+        <button class="ghost" id="btnDownload" onclick="downloadReport()">下载 .txt</button>
+      </div>
+      <div class="exportHint" id="exportHint">导出内容随登记与状态变化实时更新：含总体统计、在售清单、已售盈亏、已下架清单和建议降价提醒。</div>
+    </div>
+  </section>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    数据只保存在当前浏览器本地，换设备请用「下载 .txt」带走清单。
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var LS_KEY = 'w150_xianyu_ershou_xianshi_gongzuotai_v1';
+var STALE_DAYS = 14;
+var CONDS = [
+  { k: 'new', label: '全新', factor: 0.75 },
+  { k: 'like', label: '几乎全新', factor: 0.6 },
+  { k: 'good', label: '轻微使用', factor: 0.45 },
+  { k: 'fair', label: '明显使用', factor: 0.3 }
+];
+var CATS = [
+  { k: '数码', icon: '📱' },
+  { k: '服饰', icon: '👕' },
+  { k: '家居', icon: '🛋' },
+  { k: '书籍', icon: '📚' },
+  { k: '运动', icon: '🏀' },
+  { k: '母婴', icon: '🧸' },
+  { k: '其他', icon: '📦' }
+];
+var FILTERS = [
+  { k: 'all', label: '全部' },
+  { k: 'onsale', label: '在售' },
+  { k: 'sold', label: '已售' },
+  { k: 'off', label: '已下架' },
+  { k: 'stale', label: '建议降价' }
+];
+var FILTER = 'all';
+var ST = null;
+var TODAY = todayStr();
+var _toastTimer = null;
+
+function todayStr() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function toast(msg) {
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.className = 'toast show';
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(function () { t.className = 'toast'; }, 2600);
+}
+function condObj(k) {
+  for (var i = 0; i < CONDS.length; i++) { if (CONDS[i].k === k) return CONDS[i]; }
+  return null;
+}
+function condLabel(k) { var c = condObj(k); return c ? c.label : '几乎全新'; }
+function catObj(k) {
+  for (var i = 0; i < CATS.length; i++) { if (CATS[i].k === k) return CATS[i]; }
+  return null;
+}
+function catLabel(k) { var c = catObj(k); return c ? c.k : '其他'; }
+function catIcon(k) { var c = catObj(k); return c ? c.icon : '📦'; }
+function filterObj(k) {
+  for (var i = 0; i < FILTERS.length; i++) { if (FILTERS[i].k === k) return FILTERS[i]; }
+  return null;
+}
+function fmtMoney(n) {
+  var v = Math.round((Number(n) || 0) * 100) / 100;
+  return '¥' + v.toFixed(2);
+}
+function fmtSigned(n) {
+  var v = Math.round((Number(n) || 0) * 100) / 100;
+  if (v > 0) return '+¥' + v.toFixed(2);
+  if (v < 0) return '-¥' + Math.abs(v).toFixed(2);
+  return '¥0.00';
+}
+function isDateStr(s) {
+  var t = String(s || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return false;
+  var p = t.split('-');
+  var y = parseInt(p[0], 10), m = parseInt(p[1], 10), d = parseInt(p[2], 10);
+  var dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+function dateToUTC(s) {
+  var p = String(s).split('-');
+  return Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+}
+function daysBetween(a, b) {
+  return Math.round((dateToUTC(b) - dateToUTC(a)) / 86400000);
+}
+function daysListed(listedOn) {
+  var d = daysBetween(listedOn, TODAY);
+  return d < 0 ? 0 : d;
+}
+function offsetDate(n) {
+  var p = TODAY.split('-');
+  var dt = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)) - n * 86400000);
+  function q(x) { return (x < 10 ? '0' : '') + x; }
+  return dt.getUTCFullYear() + '-' + q(dt.getUTCMonth() + 1) + '-' + q(dt.getUTCDate());
+}
+function defaultState() {
+  return {
+    nextId: 1, items: [],
+    form: { name: '', cat: '数码', cond: 'like', cost: '', price: '', listedOn: TODAY, note: '' }
+  };
+}
+function cleanNumStr(v) {
+  var s = String(v === null || v === undefined ? '' : v).replace(/[^\d.]/g, '');
+  var i = s.indexOf('.');
+  if (i >= 0) s = s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, '');
+  return s.slice(0, 10);
+}
+function normalizeState(raw) {
+  var s = defaultState();
+  if (!raw || typeof raw !== 'object') return s;
+  var arr = Object.prototype.toString.call(raw.items) === '[object Array]' ? raw.items : [];
+  var pool = [], used = {}, mx = 0, i;
+  for (i = 0; i < arr.length; i++) {
+    var o = arr[i];
+    if (!o || typeof o !== 'object') continue;
+    var name = String(o.name === null || o.name === undefined ? '' : o.name).trim().slice(0, 20);
+    if (!name) continue;
+    var cost = Number(o.cost);
+    if (!isFinite(cost) || cost < 0) cost = 0;
+    if (cost > 999999) cost = 999999;
+    cost = Math.round(cost * 100) / 100;
+    var price = Number(o.price);
+    if (!isFinite(price) || price < 0) price = 0;
+    if (price > 999999) price = 999999;
+    price = Math.round(price * 100) / 100;
+    var listedOn = isDateStr(o.listedOn) ? String(o.listedOn) : TODAY;
+    if (listedOn > TODAY) listedOn = TODAY;
+    var status = (o.status === 'sold' || o.status === 'off') ? o.status : 'onsale';
+    var soldPrice = null;
+    if (status === 'sold') {
+      soldPrice = Number(o.soldPrice);
+      if (!isFinite(soldPrice) || soldPrice < 0) soldPrice = price;
+      if (soldPrice > 999999) soldPrice = 999999;
+      soldPrice = Math.round(soldPrice * 100) / 100;
+    }
+    var note = String(o.note === null || o.note === undefined ? '' : o.note).trim().slice(0, 30);
+    var m = /^i(\d+)$/.exec(String(o.id || ''));
+    if (m) { var n0 = parseInt(m[1], 10); if (n0 > mx) mx = n0; }
+    pool.push({ rawId: String(o.id || ''), name: name, cat: catObj(o.cat) ? o.cat : '其他', cond: condObj(o.cond) ? o.cond : 'like', cost: cost, price: price, listedOn: listedOn, status: status, soldPrice: soldPrice, note: note });
+  }
+  for (i = 0; i < pool.length; i++) {
+    var pid = null;
+    var mm = /^i(\d+)$/.exec(pool[i].rawId);
+    if (mm && !used[pool[i].rawId]) pid = pool[i].rawId;
+    else { do { mx++; pid = 'i' + mx; } while (used[pid]); }
+    used[pid] = 1;
+    pool[i].id = pid;
+    delete pool[i].rawId;
+    s.items.push(pool[i]);
+  }
+  s.nextId = mx + 1;
+  var fm = raw.form || {};
+  s.form.name = String(fm.name === null || fm.name === undefined ? '' : fm.name).slice(0, 20);
+  s.form.cat = catObj(fm.cat) ? fm.cat : '数码';
+  s.form.cond = condObj(fm.cond) ? fm.cond : 'like';
+  s.form.cost = cleanNumStr(fm.cost);
+  s.form.price = cleanNumStr(fm.price);
+  s.form.listedOn = (isDateStr(fm.listedOn) && String(fm.listedOn) <= TODAY) ? String(fm.listedOn) : TODAY;
+  s.form.note = String(fm.note === null || fm.note === undefined ? '' : fm.note).slice(0, 30);
+  return s;
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+function load() {
+  try {
+    var r = localStorage.getItem(LS_KEY);
+    if (!r) return null;
+    return JSON.parse(r);
+  } catch (e) { return null; }
+}
+function itemById(id) {
+  for (var i = 0; i < ST.items.length; i++) { if (ST.items[i].id === id) return ST.items[i]; }
+  return null;
+}
+function isStale(it) {
+  return it.status === 'onsale' && daysListed(it.listedOn) > STALE_DAYS;
+}
+function refPrice(cost, cond) {
+  var c = condObj(cond);
+  if (!c) return 0;
+  return Math.round((Number(cost) || 0) * c.factor * 100) / 100;
+}
+
+/* ---------- 汇总 ---------- */
+function summarize() {
+  var total = ST.items.length, onsaleN = 0, soldN = 0, offN = 0, staleN = 0;
+  var onsaleAmount = 0, soldAmount = 0, soldCost = 0;
+  var staleList = [], onsaleList = [], soldList = [], offList = [];
+  for (var i = 0; i < ST.items.length; i++) {
+    var it = ST.items[i];
+    if (it.status === 'onsale') {
+      onsaleN++; onsaleAmount += it.price; onsaleList.push(it);
+      if (daysListed(it.listedOn) > STALE_DAYS) { staleN++; staleList.push(it); }
+    } else if (it.status === 'sold') {
+      soldN++; soldAmount += (it.soldPrice === null || it.soldPrice === undefined) ? it.price : it.soldPrice; soldCost += it.cost; soldList.push(it);
+    } else { offN++; offList.push(it); }
+  }
+  staleList.sort(function (a, b) { return (daysListed(b.listedOn) - daysListed(a.listedOn)) || (b.price - a.price); });
+  onsaleAmount = Math.round(onsaleAmount * 100) / 100;
+  soldAmount = Math.round(soldAmount * 100) / 100;
+  soldCost = Math.round(soldCost * 100) / 100;
+  var profit = Math.round((soldAmount - soldCost) * 100) / 100;
+  var rate = soldCost > 0 ? Math.round(soldAmount / soldCost * 100) : 0;
+  var handled = soldN + offN;
+  return {
+    total: total, onsaleN: onsaleN, soldN: soldN, offN: offN, staleN: staleN,
+    onsaleAmount: onsaleAmount, soldAmount: soldAmount, soldCost: soldCost, profit: profit, rate: rate,
+    handled: handled, pct: total ? Math.round(handled / total * 100) : 0,
+    staleList: staleList, onsaleList: onsaleList, soldList: soldList, offList: offList
+  };
+}
+function passFilter(it) {
+  if (FILTER === 'onsale') return it.status === 'onsale';
+  if (FILTER === 'sold') return it.status === 'sold';
+  if (FILTER === 'off') return it.status === 'off';
+  if (FILTER === 'stale') return isStale(it);
+  return true;
+}
+function visibleItems() {
+  var out = [];
+  for (var i = 0; i < ST.items.length; i++) { if (passFilter(ST.items[i])) out.push(ST.items[i]); }
+  return out;
+}
+function visibleCount() { return visibleItems().length; }
+
+/* ---------- 渲染 ---------- */
+function renderHero() {
+  var s = summarize();
+  document.getElementById('heroBig').innerHTML = s.onsaleN + '<small>件在售</small>';
+  document.getElementById('heroSub').textContent = '已售 ' + s.soldN + ' 件 · 已下架 ' + s.offN + ' 件 · 清理进度 ' + s.pct + '%';
+  document.getElementById('pFill').style.width = s.pct + '%';
+  document.getElementById('pMetaL').textContent = '清理进度 ' + s.pct + '%';
+  document.getElementById('pMetaR').textContent = '已处理 ' + s.handled + ' / ' + s.total + ' 件';
+  var note;
+  if (s.total === 0) note = '还没有登记闲置：先把衣柜里不穿不用的东西登记进来。';
+  else if (s.staleN > 0) {
+    var nm = [];
+    for (var i = 0; i < s.staleList.length && i < 3; i++) nm.push(s.staleList[i].name);
+    note = '有 ' + s.staleN + ' 件挂了超过 ' + STALE_DAYS + ' 天：' + nm.join('、') + (s.staleN > 3 ? ' 等' : '') + '，建议降一点价或改包邮。';
+  } else if (s.onsaleN === 0) note = '🎉 全部 ' + s.total + ' 件闲置都处理完了！已回血 ' + fmtMoney(s.soldAmount) + '。';
+  else note = '在售 ' + s.onsaleN + ' 件、定价合计 ' + fmtMoney(s.onsaleAmount) + '；已售回血 ' + fmtMoney(s.soldAmount) + '（回血率 ' + s.rate + '%）。';
+  document.getElementById('heroNote').textContent = note;
+}
+function renderSide() {
+  var s = summarize();
+  document.getElementById('sideBig').textContent = fmtMoney(s.soldAmount);
+  document.getElementById('sideName').textContent = '已售回血 · 已售 ' + s.soldN + ' 件 · 盈亏 ' + fmtSigned(s.profit);
+  document.getElementById('sideFoot').textContent = '在售定价合计 ' + fmtMoney(s.onsaleAmount) + ' · 建议降价 ' + s.staleN + ' 件';
+}
+function renderKpis() {
+  var s = summarize();
+  document.getElementById('kOnsale').textContent = s.onsaleN + ' 件';
+  document.getElementById('kOnsaleS').textContent = '定价合计 ' + fmtMoney(s.onsaleAmount);
+  document.getElementById('kSold').textContent = fmtMoney(s.soldAmount);
+  document.getElementById('kSoldS').textContent = '已售 ' + s.soldN + ' 件 · 成本 ' + fmtMoney(s.soldCost);
+  document.getElementById('kProfit').textContent = fmtSigned(s.profit);
+  document.getElementById('kProfitS').textContent = '回血率 ' + s.rate + '%';
+  document.getElementById('kStale').textContent = s.staleN + ' 件';
+}
+function renderHints() {
+  var s = summarize();
+  var el = document.getElementById('hintBox');
+  var cls = 'hint info', txt;
+  if (s.total === 0) {
+    cls = 'hint info';
+    txt = '还没有登记闲置：先把衣柜里不穿不用的东西登记进来。';
+  } else if (s.staleN > 0) {
+    cls = 'hint warn';
+    var nm = [];
+    for (var i = 0; i < s.staleList.length && i < 3; i++) nm.push(s.staleList[i].name);
+    txt = '有 ' + s.staleN + ' 件建议降价：' + nm.join('、') + (s.staleN > 3 ? ' 等' : '') + '（均已挂出超过 ' + STALE_DAYS + ' 天）。点右侧「降 10%」一键调价。';
+  } else if (s.onsaleN === 0) {
+    cls = 'hint ok';
+    txt = '全部 ' + s.total + ' 件闲置都处理完了 🎉 已回血 ' + fmtMoney(s.soldAmount) + '。';
+  } else {
+    cls = 'hint info';
+    txt = '在售 ' + s.onsaleN + ' 件、定价合计 ' + fmtMoney(s.onsaleAmount) + '；已售回血 ' + fmtMoney(s.soldAmount) + '（回血率 ' + s.rate + '%）。';
+  }
+  el.className = cls;
+  el.textContent = txt;
+}
+function renderStale() {
+  var s = summarize(), h = '';
+  if (!s.staleList.length) {
+    h = '<div class="staleok">' + (s.total === 0 ? '还没有在售闲置' : '没有挂出超过 ' + STALE_DAYS + ' 天的在售闲置 ✓') + '</div>';
+  }
+  for (var i = 0; i < s.staleList.length; i++) {
+    var it = s.staleList[i];
+    var d = daysListed(it.listedOn);
+    h += '<div class="stalerow" data-id="' + it.id + '">' +
+      '<div class="stx">⚠ <b>' + esc(it.name) + '</b> 已挂 <em>' + d + ' 天</em> · 定价 <b>' + fmtMoney(it.price) + '</b> · 入手 ' + fmtMoney(it.cost) + '</div>' +
+      '<button class="cutbtn" id="cut_' + it.id + '" onclick="cutPrice(\'' + it.id + '\')">降 10% → ' + fmtMoney(Math.round(it.price * 90) / 100) + '</button>' +
+      '</div>';
+  }
+  document.getElementById('staleBox').innerHTML = h;
+}
+function renderTabs() {
+  var s = summarize();
+  var counts = { all: s.total, onsale: s.onsaleN, sold: s.soldN, off: s.offN, stale: s.staleN };
+  for (var i = 0; i < FILTERS.length; i++) {
+    var f = FILTERS[i];
+    var el = document.getElementById('ft_' + f.k);
+    if (!el) continue;
+    el.className = 'ftab' + (FILTER === f.k ? ' on' : '');
+    el.innerHTML = esc(f.label) + '<i>' + counts[f.k] + '</i>';
+  }
+}
+function renderList() {
+  var s = summarize();
+  document.getElementById('listCount').textContent = '共 ' + s.total + ' 件';
+  renderTabs();
+  var list = visibleItems(), h = '';
+  if (!list.length) {
+    if (s.total === 0) h = '<div class="empty">还没有闲置，先在上方登记第一件</div>';
+    else {
+      var f = filterObj(FILTER) || FILTERS[0];
+      h = '<div class="empty">当前筛选「' + esc(f.label) + '」下没有闲置</div>';
+    }
+  }
+  for (var i = 0; i < list.length; i++) {
+    var it = list[i];
+    var d = daysListed(it.listedOn);
+    var stale = isStale(it);
+    var stLabel = it.status === 'sold' ? '已售 ✓' : (it.status === 'off' ? '已下架' : '在售');
+    var flags = '<span class="iflag st-' + it.status + '">' + stLabel + '</span>';
+    if (stale) flags += '<span class="iflag st-stale" id="stflag_' + it.id + '">⚠ 建议降价 · 挂了 ' + d + ' 天</span>';
+    else if (it.status === 'onsale') flags += '<span class="iage">已挂 ' + d + ' 天</span>';
+    var priceLine;
+    if (it.status === 'sold') {
+      var sp = (it.soldPrice === null || it.soldPrice === undefined) ? it.price : it.soldPrice;
+      var pf = Math.round((sp - it.cost) * 100) / 100;
+      priceLine = '成交 <b>' + fmtMoney(sp) + '</b> · 入手 ' + fmtMoney(it.cost) + ' · 盈亏 <span class="' + (pf >= 0 ? 'plus' : 'minus') + '">' + fmtSigned(pf) + '</span>';
+    } else {
+      priceLine = '定价 <b>' + fmtMoney(it.price) + '</b> · 入手 ' + fmtMoney(it.cost);
+    }
+    var sellCls = it.status === 'sold' ? 'sbtn undo' : 'sbtn';
+    var sellTxt = it.status === 'sold' ? '取消售出' : '标记已售';
+    h += '<div class="icard st-' + it.status + (stale ? ' stale' : '') + '" data-id="' + it.id + '" data-status="' + it.status + '" data-stale="' + (stale ? '1' : '0') + '" data-cat="' + esc(it.cat) + '" data-cond="' + it.cond + '">' +
+      '<div class="ico">' + catIcon(it.cat) + '</div>' +
+      '<div class="imain">' +
+        '<div class="iline1"><b class="iname">' + esc(it.name) + '</b>' + flags + '</div>' +
+        '<div class="isub">' + esc(catLabel(it.cat)) + ' · ' + condLabel(it.cond) + ' · 上架 ' + it.listedOn + '</div>' +
+        '<div class="iprice">' + priceLine + '</div>' +
+        (it.note ? '<div class="inote">备注：' + esc(it.note) + '</div>' : '') +
+      '</div>' +
+      '<div class="ibtn">' +
+        '<button class="' + sellCls + '" id="sell_' + it.id + '" onclick="markSold(\'' + it.id + '\')">' + sellTxt + '</button>' +
+        (it.status !== 'sold' ? '<button class="obtn" id="off_' + it.id + '" onclick="toggleOff(\'' + it.id + '\')">' + (it.status === 'off' ? '重新上架' : '下架') + '</button>' : '') +
+        '<button class="dbtn" id="del_' + it.id + '" onclick="delItem(\'' + it.id + '\')">删除</button>' +
+      '</div>' +
+      '</div>';
+  }
+  document.getElementById('itemList').innerHTML = h;
+}
+function renderExport() {
+  document.getElementById('exportTxt').value = buildReport();
+}
+function updateRefHint() {
+  var el = document.getElementById('refHint');
+  if (!el) return;
+  var cost = Number(ST.form.cost);
+  var hasCost = ST.form.cost !== '' && isFinite(cost) && cost > 0;
+  if (hasCost) {
+    var c = condObj(ST.form.cond) || CONDS[1];
+    var ref = refPrice(cost, ST.form.cond);
+    el.textContent = '参考定价：' + fmtMoney(ref) + '（入手价 ' + fmtMoney(cost) + ' × 成色「' + c.label + '」系数 ' + Math.round(c.factor * 100) + '%）';
+  } else {
+    el.textContent = '参考定价：先填入手价，再按成色自动算（全新 75%、几乎全新 60%、轻微使用 45%、明显使用 30%）。';
+  }
+}
+function renderAll() {
+  renderHero();
+  renderSide();
+  renderKpis();
+  renderHints();
+  renderStale();
+  renderList();
+  renderExport();
+  updateRefHint();
+}
+function syncForm() {
+  var f = ST.form, el;
+  el = document.getElementById('fName'); if (el) el.value = f.name || '';
+  el = document.getElementById('fCat'); if (el) el.value = catObj(f.cat) ? f.cat : '数码';
+  el = document.getElementById('fCond'); if (el) el.value = condObj(f.cond) ? f.cond : 'like';
+  el = document.getElementById('fCost'); if (el) el.value = f.cost || '';
+  el = document.getElementById('fPrice'); if (el) el.value = f.price || '';
+  el = document.getElementById('fDate'); if (el) el.value = f.listedOn || TODAY;
+  el = document.getElementById('fNote'); if (el) el.value = f.note || '';
+}
+function buildSelects() {
+  var sc = document.getElementById('fCat');
+  if (sc) {
+    var h = '';
+    for (var i = 0; i < CATS.length; i++) h += '<option value="' + CATS[i].k + '">' + CATS[i].icon + ' ' + CATS[i].k + '</option>';
+    sc.innerHTML = h;
+  }
+  var sd = document.getElementById('fCond');
+  if (sd) {
+    var g = '';
+    for (var j = 0; j < CONDS.length; j++) g += '<option value="' + CONDS[j].k + '">' + CONDS[j].label + '</option>';
+    sd.innerHTML = g;
+  }
+}
+
+/* ---------- 交互 ---------- */
+function markSold(id) {
+  var it = itemById(id);
+  if (!it) return;
+  if (it.status === 'off') { toast('先重新上架再标记已售'); return; }
+  if (it.status === 'sold') {
+    it.status = 'onsale';
+    it.soldPrice = null;
+    save();
+    renderAll();
+    toast('已取消售出：' + it.name + ' 重新上架在售');
+    return;
+  }
+  it.status = 'sold';
+  it.soldPrice = it.price;
+  save();
+  renderAll();
+  var s = summarize();
+  if (s.onsaleN === 0) toast('🎉 全部 ' + s.total + ' 件闲置都处理完了！已回血 ' + fmtMoney(s.soldAmount));
+  else toast('已售出：' + it.name + ' · 回血 ' + fmtMoney(it.price));
+}
+function toggleOff(id) {
+  var it = itemById(id);
+  if (!it) return;
+  if (it.status === 'sold') return;
+  if (it.status === 'off') {
+    it.status = 'onsale';
+    save();
+    renderAll();
+    toast('已重新上架：' + it.name);
+  } else {
+    it.status = 'off';
+    save();
+    renderAll();
+    toast('已下架：' + it.name);
+  }
+}
+function delItem(id) {
+  var idx = -1;
+  for (var i = 0; i < ST.items.length; i++) { if (ST.items[i].id === id) idx = i; }
+  if (idx < 0) return;
+  var nm = ST.items[idx].name;
+  ST.items.splice(idx, 1);
+  save();
+  renderAll();
+  toast('已删除闲置：' + nm);
+}
+function cutPrice(id) {
+  var it = itemById(id);
+  if (!it) return;
+  if (it.status !== 'onsale') { toast('只有在售的闲置才能调价'); return; }
+  var oldP = it.price;
+  if (oldP <= 0) { toast('当前定价为 ¥0.00，无需再降'); return; }
+  var np = Math.round(oldP * 0.9 * 100) / 100;
+  if (np >= oldP) np = Math.round((oldP - 0.01) * 100) / 100;
+  if (np < 0) np = 0;
+  it.price = np;
+  save();
+  renderAll();
+  toast('已降价 10%：' + it.name + ' ¥' + oldP.toFixed(2) + ' → ¥' + np.toFixed(2));
+}
+function setFilter(k) {
+  var f = filterObj(k);
+  if (!f) return;
+  FILTER = k;
+  renderList();
+  toast('已筛选：' + f.label + '（' + visibleCount() + ' 件）');
+}
+function onName(v) {
+  var s = String(v || '');
+  if (s.length > 20) { s = s.slice(0, 20); document.getElementById('fName').value = s; toast('闲置名称不能超过 20 个字'); }
+  ST.form.name = s;
+  save();
+}
+function onCat(v) {
+  if (catObj(v)) ST.form.cat = v;
+  else { syncForm(); toast('请选择闲置类别'); return; }
+  save();
+}
+function onCond(v) {
+  if (condObj(v)) ST.form.cond = v;
+  else { syncForm(); toast('请选择成色'); return; }
+  save();
+  updateRefHint();
+}
+function onCost(v) {
+  var raw = String(v || '');
+  var t = cleanNumStr(raw);
+  if (t !== raw) { document.getElementById('fCost').value = t; toast('入手价只能填数字和小数点'); }
+  ST.form.cost = t;
+  save();
+  updateRefHint();
+}
+function onPrice(v) {
+  var raw = String(v || '');
+  var t = cleanNumStr(raw);
+  if (t !== raw) { document.getElementById('fPrice').value = t; toast('定价只能填数字和小数点'); }
+  ST.form.price = t;
+  save();
+}
+function onDate(v) {
+  var s = String(v || '');
+  if (!isDateStr(s)) { syncForm(); toast('请选择有效的上架日期'); return; }
+  if (s > TODAY) { document.getElementById('fDate').value = TODAY; ST.form.listedOn = TODAY; save(); toast('上架日期不能晚于今天'); return; }
+  ST.form.listedOn = s;
+  save();
+}
+function onNote(v) {
+  var s = String(v || '');
+  if (s.length > 30) { s = s.slice(0, 30); document.getElementById('fNote').value = s; toast('备注最多 30 个字'); }
+  ST.form.note = s;
+  save();
+}
+function addItem() {
+  var name = String(document.getElementById('fName').value || '').trim();
+  var cat = document.getElementById('fCat').value;
+  var cond = document.getElementById('fCond').value;
+  var costRaw = String(document.getElementById('fCost').value || '').trim();
+  var priceRaw = String(document.getElementById('fPrice').value || '').trim();
+  var listedOn = String(document.getElementById('fDate').value || '');
+  var note = String(document.getElementById('fNote').value || '').trim();
+  ST.form = { name: name, cat: cat, cond: cond, cost: costRaw, price: priceRaw, listedOn: listedOn, note: note };
+  if (!name) { toast('请填写闲置名称'); return; }
+  if (name.length > 20) { toast('闲置名称不能超过 20 个字'); return; }
+  if (!catObj(cat)) { toast('请选择闲置类别'); return; }
+  if (!condObj(cond)) { toast('请选择成色'); return; }
+  if (costRaw === '') { toast('请填写入手价（不知道可先填 0）'); return; }
+  var cost = Number(costRaw);
+  if (!isFinite(cost) || cost < 0) { toast('入手价不能为负数，请重新填写'); return; }
+  if (cost > 999999) { toast('入手价过大，请检查是否填错'); return; }
+  cost = Math.round(cost * 100) / 100;
+  if (priceRaw === '') { toast('请填写定价（可填 0 表示白送）'); return; }
+  var price = Number(priceRaw);
+  if (!isFinite(price) || price < 0) { toast('定价不能为负数，请重新填写'); return; }
+  if (price > 999999) { toast('定价过大，请检查是否填错'); return; }
+  price = Math.round(price * 100) / 100;
+  if (!isDateStr(listedOn)) { toast('请选择有效的上架日期'); return; }
+  if (listedOn > TODAY) { toast('上架日期不能晚于今天'); return; }
+  if (note.length > 30) { toast('备注不能超过 30 个字'); return; }
+  var id = 'i' + (ST.nextId++);
+  ST.items.push({ id: id, name: name, cat: cat, cond: cond, cost: cost, price: price, listedOn: listedOn, status: 'onsale', soldPrice: null, note: note });
+  ST.form = { name: '', cat: cat, cond: cond, cost: '', price: '', listedOn: TODAY, note: '' };
+  save();
+  syncForm();
+  renderAll();
+  toast('已登记闲置：' + name + '（定价 ' + fmtMoney(price) + '）');
+}
+function fillDemo() {
+  ST = defaultState();
+  ST.items = [
+    { id: 'i1', name: '降噪蓝牙耳机', cat: '数码', cond: 'like', cost: 899, price: 420, listedOn: offsetDate(15), status: 'onsale', soldPrice: null, note: '箱说全' },
+    { id: 'i2', name: '机械键盘', cat: '数码', cond: 'good', cost: 399, price: 180, listedOn: offsetDate(20), status: 'sold', soldPrice: 180, note: '' },
+    { id: 'i3', name: '家用跑步机', cat: '运动', cond: 'good', cost: 1999, price: 650, listedOn: offsetDate(18), status: 'onsale', soldPrice: null, note: '同城自提' },
+    { id: 'i4', name: '加绒卫衣', cat: '服饰', cond: 'new', cost: 199, price: 120, listedOn: offsetDate(3), status: 'onsale', soldPrice: null, note: '全新带吊牌' },
+    { id: 'i5', name: '宜家小推车', cat: '家居', cond: 'like', cost: 129, price: 69, listedOn: offsetDate(9), status: 'onsale', soldPrice: null, note: '' },
+    { id: 'i6', name: '考研英语真题全套', cat: '书籍', cond: 'good', cost: 88, price: 30, listedOn: offsetDate(25), status: 'sold', soldPrice: 30, note: '' },
+    { id: 'i7', name: '婴儿背带', cat: '母婴', cond: 'like', cost: 320, price: 160, listedOn: offsetDate(30), status: 'off', soldPrice: null, note: '' },
+    { id: 'i8', name: '旧款 Kindle', cat: '数码', cond: 'fair', cost: 599, price: 150, listedOn: offsetDate(16), status: 'onsale', soldPrice: null, note: '可小刀' }
+  ];
+  ST.nextId = 9;
+  ST.form = { name: '', cat: '数码', cond: 'like', cost: '', price: '', listedOn: TODAY, note: '' };
+  FILTER = 'all';
+  save();
+  syncForm();
+  renderAll();
+  var s = summarize();
+  toast('已填充示例数据：' + s.total + ' 件闲置 · ' + s.onsaleN + ' 件在售 · ' + s.staleN + ' 件建议降价');
+}
+function resetAll() {
+  ST = defaultState();
+  FILTER = 'all';
+  save();
+  syncForm();
+  renderAll();
+  toast('已重置为初始状态');
+}
+
+/* ---------- 导出 ---------- */
+function buildReport() {
+  var s = summarize(), L = [], i;
+  L.push('🏷️ 二手闲置在售工作台（豆包工作）');
+  L.push('导出日期：' + TODAY);
+  L.push('闲置总数：' + s.total + ' 件 ｜ 在售 ' + s.onsaleN + ' 件 ｜ 已售 ' + s.soldN + ' 件 ｜ 已下架 ' + s.offN + ' 件 ｜ 建议降价 ' + s.staleN + ' 件');
+  L.push('在售定价合计：' + fmtMoney(s.onsaleAmount) + ' ｜ 已售回血：' + fmtMoney(s.soldAmount) + ' ｜ 已售入手成本：' + fmtMoney(s.soldCost) + ' ｜ 盈亏：' + fmtSigned(s.profit) + '（回血率 ' + s.rate + '%）');
+  L.push('');
+  L.push('【在售清单】');
+  if (!s.onsaleList.length) L.push('（暂无在售）');
+  for (i = 0; i < s.onsaleList.length; i++) {
+    var it = s.onsaleList[i];
+    var d = daysListed(it.listedOn);
+    L.push((i + 1) + '. ' + it.name + ' ｜ ' + it.cat + ' ｜ ' + condLabel(it.cond) + ' ｜ 定价 ' + fmtMoney(it.price) + '（入手 ' + fmtMoney(it.cost) + '）｜ 上架 ' + it.listedOn + '（挂出 ' + d + ' 天' + (d > STALE_DAYS ? ' ⚠ 建议降价' : '') + '）' + (it.note ? (' ｜ 备注：' + it.note) : ''));
+  }
+  L.push('');
+  L.push('【已售出】');
+  if (!s.soldList.length) L.push('（暂无已售）');
+  for (i = 0; i < s.soldList.length; i++) {
+    var so = s.soldList[i];
+    var sp = (so.soldPrice === null || so.soldPrice === undefined) ? so.price : so.soldPrice;
+    L.push((i + 1) + '. ' + so.name + ' ｜ ' + so.cat + ' ｜ ' + condLabel(so.cond) + ' ｜ 成交 ' + fmtMoney(sp) + '（入手 ' + fmtMoney(so.cost) + '）｜ 盈亏 ' + fmtSigned(Math.round((sp - so.cost) * 100) / 100));
+  }
+  L.push('');
+  L.push('【已下架】');
+  if (!s.offList.length) L.push('（暂无已下架）');
+  for (i = 0; i < s.offList.length; i++) {
+    var of = s.offList[i];
+    L.push((i + 1) + '. ' + of.name + ' ｜ ' + of.cat + ' ｜ ' + condLabel(of.cond) + ' ｜ 定价 ' + fmtMoney(of.price) + '（入手 ' + fmtMoney(of.cost) + '）｜ 上架 ' + of.listedOn + (of.note ? (' ｜ 备注：' + of.note) : ''));
+  }
+  L.push('');
+  L.push('【建议降价提醒】');
+  if (!s.staleList.length) L.push(s.total ? ('没有挂出超过 ' + STALE_DAYS + ' 天的在售闲置 ✓') : '（暂无闲置）');
+  for (i = 0; i < s.staleList.length; i++) {
+    var st = s.staleList[i];
+    L.push('- ' + st.name + '：已挂出 ' + daysListed(st.listedOn) + ' 天，定价 ' + fmtMoney(st.price) + '；建议降 10% 至 ' + fmtMoney(Math.round(st.price * 90) / 100) + ' 或改为包邮。');
+  }
+  L.push('');
+  L.push('—— 本页由 豆包工作 制作 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function copyText(text, okMsg, failMsg) {
+  var done = false;
+  function fin(ok) {
+    if (done) return;
+    done = true;
+    toast(ok ? (okMsg || '已复制 ✓') : (failMsg || '复制失败，请手动全选复制'));
+  }
+  function fallback() {
+    if (done) return;
+    try {
+      var ta = document.getElementById('exportTxt');
+      ta.focus();
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      fin(ok);
+    } catch (e) { fin(false); }
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { fin(true); }, function () { fallback(); });
+      setTimeout(function () { if (!done) fallback(); }, 600);
+    } else fallback();
+  } catch (e) { fallback(); }
+}
+function copyReport() {
+  copyText(document.getElementById('exportTxt').value, '已复制二手闲置清单 ✓', '复制失败，请手动全选复制');
+}
+function downloadReport() {
+  try {
+    var txt = document.getElementById('exportTxt').value;
+    var blob = new Blob(['\ufeff' + txt], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '二手闲置在售清单_' + TODAY + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+    toast('已开始下载：二手闲置在售清单_' + TODAY + '.txt');
+  } catch (e) {
+    toast('下载失败，请手动复制导出');
+  }
+}
+
+/* ---------- 初始化 ---------- */
+function init() {
+  ST = normalizeState(load());
+  buildSelects();
+  syncForm();
+  save();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
