@@ -517,8 +517,8 @@ function compute(){
     var key = HW_SUBJECTS[s].key;
     var totS = ST.hw[key].total === '' ? 0 : Number(ST.hw[key].total);
     var donS = ST.hw[key].done === '' ? 0 : Number(ST.hw[key].done);
-    if(donS > totS) donS = totS;
-    hwTotal += totS; hwDone += donS;
+    if(totS > 0 && donS > totS) donS = totS;
+    if(totS > 0){ hwTotal += totS; hwDone += donS; }
     subs.push({key:key, name:HW_SUBJECTS[s].name, icon:HW_SUBJECTS[s].icon, total:totS, done:donS, pct: totS > 0 ? donS / totS : 0, hasTotal: totS > 0, hasDone: ST.hw[key].done !== ''});
   }
   var hwPct = hwTotal > 0 ? Math.min(1, hwDone / hwTotal) : 0;
