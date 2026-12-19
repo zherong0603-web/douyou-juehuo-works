@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文献阅读卡片 · 豆包工作</title>
+<style>
+:root{
+  --paper:#f1e8d2; --card:#fffdf4; --card2:#f8f2e2; --ink:#1d2c4d; --ink2:#33466f;
+  --line:#cdbd97; --line2:#e2d6b8; --mut:#6e6449; --seal:#a63a2a; --gold:#b0892f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(circle at 12% -6%, rgba(255,255,255,.6), transparent 42%),
+    repeating-linear-gradient(90deg, rgba(29,44,77,.028) 0 1px, transparent 1px 4px);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:14px; line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+.serif{font-family:"Songti SC","STSong","Noto Serif SC",Georgia,"Times New Roman",serif}
+.wrap{max-width:1420px;margin:0 auto;padding:24px 22px 40px}
+
+/* 头部 */
+.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;border-radius:10px;background:var(--ink);color:#f7efd9;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:700;flex:none;box-shadow:3px 3px 0 rgba(29,44,77,.22)}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:2px;line-height:1.3}
+.sub{margin:3px 0 0;font-size:13px;color:var(--mut)}
+.sub .by{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:4px;background:rgba(29,44,77,.1);color:var(--ink2);font-size:12px;border:1px solid rgba(29,44,77,.25)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--ink);background:transparent;color:var(--ink);padding:9px 16px;border-radius:6px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s,color .15s}
+.btn:hover{background:rgba(29,44,77,.08)}
+.btn.primary{background:var(--ink);color:#f7efd9}
+.btn.primary:hover{background:#16223d}
+.btn.ghost{border-color:var(--line);color:var(--ink2);background:var(--card)}
+.btn.ghost:hover{border-color:var(--ink);background:#fff}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 18px 13px;position:relative;box-shadow:0 2px 0 rgba(29,44,77,.07)}
+.kpi::after{content:"";position:absolute;right:14px;top:12px;width:9px;height:9px;border-radius:2px;background:var(--ink);opacity:.85}
+.kpi.done::after{background:var(--seal)}
+.kpi.reading::after{background:#2d5a9e}
+.kpi.todo::after{background:var(--gold)}
+.k-lab{font-size:12.5px;color:var(--mut);letter-spacing:.5px}
+.k-val{font-size:28px;font-weight:800;line-height:1.25;margin:2px 0 1px;font-variant-numeric:tabular-nums}
+.k-sub{font-size:12px;color:var(--mut)}
+
+/* 统计面板 */
+.stats{display:grid;grid-template-columns:1fr 1.05fr 1.25fr 1.35fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:18px;box-shadow:0 2px 0 rgba(29,44,77,.07)}
+.sblock{padding:14px 18px 14px;border-right:1px dashed var(--line);min-width:0}
+.sblock:last-child{border-right:none}
+.sh{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.sh::before{content:"";width:3px;height:12px;background:var(--ink);border-radius:1px}
+.st-big{font-size:26px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.st-sub{font-size:12px;color:var(--mut);margin-bottom:7px}
+.st-track{height:8px;border-radius:99px;background:#e6dcc3;overflow:hidden}
+.st-track i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--seal) 0 6px,#8f2f21 6px 12px);border-radius:99px}
+.seg{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#e6dcc3;margin-bottom:8px}
+.seg i{display:block;height:100%}
+.seg i.done{background:var(--seal)} .seg i.reading{background:#2d5a9e} .seg i.todo{background:#c9a24a}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.legend i.done{background:var(--seal)} .legend i.reading{background:#2d5a9e} .legend i.todo{background:#c9a24a}
+.years{display:flex;align-items:flex-end;gap:10px;height:92px;padding-top:2px}
+.ycol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%}
+.ycnt{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.2}
+.ytrack{flex:1;width:100%;max-width:34px;background:rgba(29,44,77,.07);border-radius:3px 3px 0 0;display:flex;align-items:flex-end;overflow:hidden}
+.ytrack i{display:block;width:100%;background:linear-gradient(180deg,#33518a,#1d2c4d);border-radius:3px 3px 0 0;min-height:3px}
+.ylab{font-size:11px;color:var(--mut);line-height:1.2;white-space:nowrap}
+.trow{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:12.5px}
+.trow .tname{width:64px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+.trow .ttrack{flex:1;height:7px;background:rgba(29,44,77,.08);border-radius:99px;overflow:hidden}
+.trow .ttrack i{display:block;height:100%;background:var(--ink2);border-radius:99px}
+.trow b{width:16px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.st-empty{font-size:12px;color:var(--mut);padding:6px 0}
+
+/* 主体两列 */
+.main{display:grid;grid-template-columns:404px minmax(0,1fr);gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 2px 0 rgba(29,44,77,.07)}
+.panel-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.panel-h h2{margin:0;font-size:17px;font-weight:800;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.seal-no{font-size:11.5px;color:#f7efd9;background:var(--seal);border-radius:3px;padding:2px 6px;font-weight:700;letter-spacing:1px}
+.hint{font-size:12px;color:var(--mut);font-weight:400;letter-spacing:0}
+
+/* 表单 */
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;min-width:0}
+.field label,.flab{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.4px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=text],textarea{
+  width:100%;background:#fffef8;border:1px solid var(--line);color:var(--ink);
+  border-radius:5px;padding:7px 9px;font-size:13.5px;font-family:inherit;line-height:1.55;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+input[type=text]:focus,textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(29,44,77,.12)}
+input::placeholder,textarea::placeholder{color:#a6997c}
+textarea{resize:vertical;min-height:52px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fffef8;color:var(--ink2);padding:4px 10px;border-radius:5px;font-size:12.5px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:1.5}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ink);color:#f7efd9;border-color:var(--ink)}
+.chip.on.st-done{background:var(--seal);border-color:var(--seal)}
+.chip.on.st-reading{background:#2d5a9e;border-color:#2d5a9e}
+.chip.on.st-todo{background:var(--gold);border-color:var(--gold);color:#fffdf4}
+.chip .cnt{opacity:.65;font-size:11.5px;margin-left:2px}
+.star-chip{letter-spacing:1px;color:var(--gold)}
+.star-chip.on{background:var(--gold);border-color:var(--gold);color:#fffdf4}
+.form-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.form-tip{font-size:11.5px;color:var(--mut);margin-top:8px}
+.edit-badge{display:none;font-size:11.5px;font-weight:700;color:var(--seal);border:1px dashed var(--seal);border-radius:4px;padding:1px 8px}
+.edit-badge.on{display:inline-block}
+
+/* 列表工具条 */
+.toolbar{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.search{position:relative}
+.search input{padding-left:30px;background:#fffef8}
+.search::before{content:"";position:absolute;left:11px;top:50%;width:10px;height:10px;border:1.8px solid var(--mut);border-radius:50%;transform:translateY(-60%);pointer-events:none}
+.search::after{content:"";position:absolute;left:20px;top:50%;width:6px;height:1.8px;background:var(--mut);transform:rotate(45deg);margin-top:2px;pointer-events:none}
+.fbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start}
+.fgroup{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.fgroup .glab{font-size:12px;color:var(--mut);font-weight:700;margin-right:2px;white-space:nowrap}
+.export-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:10px;border-top:1px dashed var(--line)}
+.export-row .ehint{font-size:12px;color:var(--mut);margin-left:auto}
+
+/* 卡片 */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:15px 16px 12px 20px;position:relative;box-shadow:0 2px 0 rgba(29,44,77,.08),0 8px 18px rgba(70,52,18,.08);display:flex;flex-direction:column}
+.lcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ink);border-radius:6px 0 0 6px}
+.lc-head{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.lc-no{font:700 11.5px/1 ui-monospace,Menlo,monospace;color:var(--mut);letter-spacing:1px}
+.lc-star{font-size:12px;color:var(--gold);letter-spacing:1px}
+.stamp{margin-left:auto;font-weight:800;font-size:12px;letter-spacing:2px;padding:2px 8px 2px 10px;border:1.6px solid;border-radius:4px;transform:rotate(-3deg);flex:none}
+.stamp.done{color:var(--seal);border-color:var(--seal);background:rgba(166,58,42,.06)}
+.stamp.reading{color:#1d3f72;border-color:#1d3f72;background:rgba(29,63,114,.06)}
+.stamp.todo{color:#8a7a5c;border-color:#8a7a5c;background:rgba(138,122,92,.07)}
+.lc-title{margin:0 0 3px;font-size:17px;line-height:1.35;font-weight:800;color:var(--ink);letter-spacing:.2px}
+.lc-meta{font-size:12.5px;color:var(--mut);line-height:1.55}
+.lc-tags{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 10px}
+.tg{font-size:11.5px;padding:1px 8px;border-radius:3px;background:#ece2c8;color:var(--ink2);border:1px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap}
+.tg:hover{border-color:var(--ink2)}
+.tg::before{content:"#";opacity:.55;margin-right:1px}
+.lc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;border-top:1px dashed var(--line);padding-top:10px}
+.cell{min-width:0}
+.klab{font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:1.5px;margin-bottom:2px;display:flex;align-items:center;gap:5px}
+.klab::before{content:"";width:5px;height:5px;background:var(--seal);flex:none}
+.cell p{margin:0;font-size:12.6px;line-height:1.65;color:#2b3854;white-space:pre-line;word-break:break-word}
+.lc-note{margin-top:9px;background:#f5eeda;border-left:3px solid var(--gold);padding:5px 9px;font-size:12.3px;color:#5f512f;border-radius:0 4px 4px 0;white-space:pre-line}
+.lc-foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);align-items:center}
+.act{border:1px solid var(--line);background:#fffef8;color:var(--ink2);border-radius:5px;padding:4px 9px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.act:hover{border-color:var(--ink);color:var(--ink)}
+.act.pri{background:var(--ink);color:#f7efd9;border-color:var(--ink)}
+.act.pri:hover{background:#16223d;color:#fff}
+.act.danger:hover{border-color:var(--seal);color:var(--seal)}
+.empty{grid-column:1 / -1;text-align:center;padding:44px 20px;border:1.5px dashed var(--line);border-radius:8px;color:var(--mut)}
+.empty .eico{width:52px;height:52px;border-radius:10px;background:var(--ink);color:#f7efd9;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.empty h3{margin:0 0 6px;color:var(--ink);font-size:16px;letter-spacing:1px}
+.empty p{margin:0 auto 12px;max-width:380px;font-size:13px;line-height:1.75}
+
+/* 小贴士 */
+.tips{margin-top:18px}
+.tipg{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+.tip{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:flex-start}
+.tip .tn{flex:none;font:700 13px/26px ui-monospace,Menlo,monospace;width:28px;height:26px;text-align:center;border:1px solid var(--ink);border-radius:4px;color:var(--ink)}
+.tip b{display:block;font-size:13.5px;margin-bottom:1px;letter-spacing:.4px}
+.tip span{font-size:12.6px;color:var(--mut);line-height:1.65}
+
+/* 引用弹窗 */
+.mask{display:none;position:fixed;inset:0;background:rgba(22,26,40,.55);z-index:80;align-items:flex-start;justify-content:center;padding:42px 16px 30px;overflow:auto}
+.mask.on{display:flex}
+.cite{width:min(760px,100%);background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:20px 22px 18px}
+.cite-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-bottom:12px;border-bottom:2px solid var(--ink);margin-bottom:14px}
+.cite-k{font-size:11.5px;font-weight:800;color:var(--seal);letter-spacing:2px}
+.cite-h h3{margin:2px 0 0;font-size:18px;line-height:1.4;letter-spacing:.3px}
+.x{width:30px;height:30px;border-radius:5px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:18px;line-height:1;cursor:pointer;flex:none;font-family:inherit}
+.x:hover{border-color:var(--ink);color:var(--ink)}
+.fmt{margin-bottom:12px}
+.fmt-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.fmt-h span{font-size:12.5px;font-weight:800;letter-spacing:.6px;color:var(--ink2)}
+.fmt pre{margin:0;background:#f5eeda;border:1px solid var(--line2);border-radius:5px;padding:10px 12px;font:12.3px/1.65 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:#24314d;user-select:all}
+.cite-f{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding-top:10px;border-top:1px dashed var(--line);margin-top:4px}
+
+.foot{margin-top:26px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.9;padding-top:14px;border-top:1px solid rgba(29,44,77,.18)}
+.foot .dot{opacity:.5;margin:0 6px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--ink);color:#f7efd9;padding:10px 18px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99;box-shadow:0 10px 26px rgba(0,0,0,.35);max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1240px){
+  .main{grid-template-columns:1fr}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:980px){
+  .stats{grid-template-columns:1fr 1fr}
+  .sblock{border-bottom:1px dashed var(--line)}
+  .sblock:nth-child(2){border-right:none}
+}
+@media(max-width:760px){
+  .wrap{padding:16px 13px 30px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .cards,.tipg,.stats{grid-template-columns:1fr}
+  .sblock{border-right:none}
+  .frow{grid-template-columns:1fr}
+  h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo serif">文</div>
+      <div>
+        <h1 class="serif">文献阅读卡片</h1>
+        <p class="sub">一篇文献一张卡：问题、方法、结论、可借鉴点，读完就留下能用的东西。<span class="by">本页由 豆包工作 制作</span></p>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button type="button" class="btn ghost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="k-lab">收录文献</div><div class="k-val" id="kpiTotal">0</div><div class="k-sub" id="kpiTotalSub">覆盖 0 个标签</div></div>
+    <div class="kpi done"><div class="k-lab">已读</div><div class="k-val" id="kpiDone">0</div><div class="k-sub" id="kpiDoneSub">完成率 0%</div></div>
+    <div class="kpi reading"><div class="k-lab">在读</div><div class="k-val" id="kpiReading">0</div><div class="k-sub" id="kpiReadingSub">正在精读的文献</div></div>
+    <div class="kpi todo"><div class="k-lab">待读</div><div class="k-val" id="kpiTodo">0</div><div class="k-sub" id="kpiTodoSub">排队等着读</div></div>
+  </section>
+
+  <section class="stats">
+    <div class="sblock">
+      <div class="sh">阅读完成进度</div>
+      <div class="st-big" id="stPct">0%</div>
+      <div class="st-sub" id="stPctSub">已读 0 / 0 篇</div>
+      <div class="st-track"><i id="stBar" style="width:0%"></i></div>
+    </div>
+    <div class="sblock">
+      <div class="sh">阅读状态分布</div>
+      <div class="seg" id="stSeg"></div>
+      <div class="legend" id="stLegend"><span><i class="done"></i>已读 0</span><span><i class="reading"></i>在读 0</span><span><i class="todo"></i>待读 0</span></div>
+    </div>
+    <div class="sblock">
+      <div class="sh">年份分布</div>
+      <div class="years" id="stYears"></div>
+    </div>
+    <div class="sblock">
+      <div class="sh">高频标签（Top 6）</div>
+      <div id="stTags"></div>
+    </div>
+  </section>
+
+  <main class="main">
+    <!-- 左列：卡片编辑表单 -->
+    <section class="panel" id="formPanel">
+      <div class="panel-h">
+        <h2 class="serif"><span class="seal-no">卡片</span>新建 / 编辑<span class="edit-badge" id="editBadge">正在编辑</span></h2>
+      </div>
+
+      <div class="field"><label>文献标题 *</label><input type="text" id="fTitle" placeholder="例：Attention Is All You Need"></div>
+      <div class="field"><label>作者（多位作者用分号隔开）</label><input type="text" id="fAuthors" placeholder="例：Vaswani, A.; Shazeer, N.; Parmar, N."></div>
+      <div class="frow">
+        <div class="field"><label>年份</label><input type="text" id="fYear" placeholder="例：2017"></div>
+        <div class="field"><label>期刊 / 会议</label><input type="text" id="fVenue" placeholder="例：NeurIPS"></div>
+      </div>
+      <div class="field"><label>DOI / 链接（可选，导出引用时会带上）</label><input type="text" id="fDoi" placeholder="例：10.48550/arXiv.1706.03762"></div>
+      <div class="field"><label>标签（用逗号分隔）</label><input type="text" id="fTags" placeholder="例：预训练, 必读"></div>
+
+      <div class="field">
+        <label>阅读状态</label>
+        <div class="chips" id="fStatus"></div>
+      </div>
+      <div class="field">
+        <label>重要度</label>
+        <div class="chips" id="fStar"></div>
+      </div>
+
+      <div class="field"><label>研究问题（这篇论文想解决什么）</label><textarea id="fQuestion" rows="2" placeholder="用一句话写清楚作者想回答的问题"></textarea></div>
+      <div class="field"><label>研究方法（怎么做的）</label><textarea id="fMethod" rows="3" placeholder="核心思路、模型结构、实验设计"></textarea></div>
+      <div class="field"><label>核心结论（得到了什么）</label><textarea id="fConclusion" rows="3" placeholder="主要结果，尽量带数字"></textarea></div>
+      <div class="field"><label>可借鉴点（能用到自己论文里的）</label><textarea id="fTakeaway" rows="2" placeholder="方法、写作、图表、实验设计都可以"></textarea></div>
+      <div class="field"><label>备注 / 疑问（可选）</label><textarea id="fNote" rows="2" placeholder="没看懂的地方、想追的参考文献"></textarea></div>
+
+      <div class="form-btns">
+        <button type="button" class="btn primary" id="btnSaveCard" onclick="saveCard()">保存卡片</button>
+        <button type="button" class="btn ghost" id="btnCancelEdit" style="display:none" onclick="resetForm()">取消编辑</button>
+      </div>
+      <div class="form-tip">内容只保存在本机浏览器（localStorage），刷新不会丢；点击右侧卡片的「编辑」可回填修改。</div>
+    </section>
+
+    <!-- 右列：筛选 + 卡片列表 -->
+    <section class="col">
+      <div class="panel">
+        <div class="panel-h">
+          <h2 class="serif"><span class="seal-no">文库</span>我的卡片柜<span class="hint" id="listCount"></span></h2>
+        </div>
+        <div class="toolbar">
+          <div class="search"><input type="text" id="qInput" placeholder="搜索标题、作者、期刊、标签或卡片内容…" oninput="onSearch(this.value)"></div>
+          <div class="fbar">
+            <div class="fgroup"><span class="glab">状态</span><span id="statusFilter"></span></div>
+          </div>
+          <div class="fbar">
+            <div class="fgroup"><span class="glab">标签</span><span id="tagFilter"></span></div>
+          </div>
+          <div class="export-row">
+            <button type="button" class="btn ghost sm" onclick="copyAllGB()">复制全部引用（GB/T 7714）</button>
+            <button type="button" class="btn ghost sm" onclick="downloadAllBib()">下载全部 references.bib</button>
+            <span class="ehint">引用格式为简化版，按需再微调</span>
+          </div>
+        </div>
+        <div class="cards" id="cardList"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="panel tips">
+    <div class="panel-h">
+      <h2 class="serif"><span class="seal-no">贴士</span>写好文献卡片的 4 个小习惯</h2>
+      <span class="hint">豆包工作整理，读之前扫一眼</span>
+    </div>
+    <div class="tipg">
+      <div class="tip"><span class="tn">01</span><div><b>研究问题只用一句话</b><span>写不出一句话，说明还没读懂这篇论文到底在跟谁较劲。把「已有方法哪里不行、作者想解决什么」写清楚就够了。</span></div></div>
+      <div class="tip"><span class="tn">02</span><div><b>方法写「怎么做」而不是「做了什么」</b><span>「提出一个新模型」没有信息量；写清输入输出、核心模块和关键假设，三个月后自己还能看懂。</span></div></div>
+      <div class="tip"><span class="tn">03</span><div><b>结论一定要带数字</b><span>提升了多少、在哪个数据集上、比谁好。写综述和做开题报告时，这些数字就是你的弹药。</span></div></div>
+      <div class="tip"><span class="tn">04</span><div><b>可借鉴点写「能迁移到自己论文的动作」</b><span>可以是一个实验表格的设计、一段 Related Work 的写法，或者一个可以换数据集复现的思路。每张卡至少写一条。</span></div></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<span class="dot">|</span>文献阅读卡片 · 数据仅存本机浏览器 · 引用格式为 GB/T 7714、APA 与 BibTeX 简化版
+  </footer>
+</div>
+
+<!-- 引用导出弹窗 -->
+<div class="mask" id="citeMask" onclick="if(event.target===this)closeCite()">
+  <div class="cite">
+    <div class="cite-h">
+      <div><div class="cite-k">引用格式导出</div><h3 class="serif" id="citeTitle"></h3></div>
+      <button type="button" class="x" title="关闭" onclick="closeCite()">×</button>
+    </div>
+    <div id="citeBody"></div>
+    <div class="cite-f">
+      <button type="button" class="btn ghost sm" onclick="downloadCurBib()">下载 .bib 文件</button>
+      <button type="button" class="btn ghost sm" onclick="downloadCurCiteTxt()">下载引用 .txt</button>
+      <button type="button" class="btn primary sm" onclick="closeCite()">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var KEY = 'w076_wenxian_v1';
+var STATUS = {
+  todo: { label: '待读', next: '开始阅读', cls: 'todo' },
+  reading: { label: '在读', next: '标记已读', cls: 'reading' },
+  done: { label: '已读', next: '重新待读', cls: 'done' }
+};
+var ORDER = ['todo', 'reading', 'done'];
+var uidN = 0;
+var editingId = null;
+var formStatus = 'todo';
+var formStar = 3;
+var curCite = null;
+var toastTimer = null;
+
+function uid(pre) { uidN++; return pre + Date.now().toString(36) + uidN; }
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function blank() { return { cards: [], filterStatus: 'all', filterTag: 'all', q: '' }; }
+
+var state = blank();
+try {
+  var raw = localStorage.getItem(KEY);
+  if (raw) {
+    var o = JSON.parse(raw);
+    if (o && typeof o === 'object') {
+      state = Object.assign(blank(), o);
+      state.cards = state.cards || [];
+    }
+  }
+} catch (e) { state = blank(); }
+
+function saveState() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+function toast(msg) {
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('on');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2400);
+}
+
+/* ---------- 工具 ---------- */
+function splitTags(s) {
+  var seen = {};
+  return String(s || '').split(/[,，、;；]/).map(function (x) { return x.trim(); }).filter(function (x) {
+    if (!x || seen[x]) return false;
+    seen[x] = true; return true;
+  });
+}
+function splitAuthors(s) {
+  return String(s || '').split(/[;；]/).map(function (x) { return x.trim(); }).filter(Boolean);
+}
+function starStr(n) {
+  var k = Math.max(1, Math.min(5, parseInt(n, 10) || 3));
+  var s = '';
+  for (var i = 0; i < 5; i++) s += (i < k ? '★' : '☆');
+  return s;
+}
+
+/* ---------- 引用格式 ---------- */
+function cleanDoi(d) { return String(d || '').trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, ''); }
+function isProcVenue(v) { return !!(v && !/arxiv|journal|期刊|preprint/i.test(v)); }
+function gbCite(c) {
+  var au = splitAuthors(c.authors);
+  var astr = au.length ? au.join(', ').replace(/\.$/, '') : '佚名';
+  var t = (c.title || '').trim() || '无标题';
+  var venue = (c.venue || '').trim();
+  var y = (c.year || '').trim() || '出版年不详';
+  var doi = cleanDoi(c.doi);
+  var s;
+  if (isProcVenue(venue)) s = astr + '. ' + t + '[C]//' + venue + ', ' + y + '.';
+  else s = astr + '. ' + t + '[J]. ' + (venue || '出版地不详') + ', ' + y + '.';
+  if (doi) s += ' DOI:' + doi + '.';
+  return s;
+}
+function apaAuthors(au) {
+  if (!au.length) return '佚名';
+  if (au.length === 1) return au[0];
+  if (au.length === 2) return au[0] + ', & ' + au[1];
+  return au.slice(0, -1).join(', ') + ', & ' + au[au.length - 1];
+}
+function apaCite(c) {
+  var au = splitAuthors(c.authors);
+  var t = (c.title || '').trim() || '无标题';
+  var venue = (c.venue || '').trim();
+  var y = (c.year || '').trim() || 'n.d.';
+  var doi = cleanDoi(c.doi);
+  var s = apaAuthors(au) + ' (' + y + '). ' + t.replace(/\.$/, '') + '.';
+  if (venue) s += ' ' + venue + '.';
+  if (doi) s += ' https://doi.org/' + doi;
+  return s.trim();
+}
+function bibKey(c) {
+  var au = splitAuthors(c.authors);
+  var fam = '';
+  if (au.length) { var f = au[0]; fam = f.indexOf(',') >= 0 ? f.split(',')[0] : f; }
+  fam = fam.toLowerCase().replace(/[^a-z]/g, '') || 'ref';
+  var y = (c.year || '').replace(/[^0-9]/g, '') || 'nd';
+  return fam + y;
+}
+function bibCite(c, key) {
+  var au = splitAuthors(c.authors);
+  var t = (c.title || '').trim() || 'Untitled';
+  var venue = (c.venue || '').trim() || 'Unknown';
+  var y = (c.year || '').trim() || 'n.d.';
+  var doi = cleanDoi(c.doi);
+  var proc = isProcVenue((c.venue || '').trim());
+  var type = proc ? 'inproceedings' : 'article';
+  var lines = [];
+  lines.push('@' + type + '{' + (key || bibKey(c)) + ',');
+  lines.push('  author    = {' + (au.length ? au.join(' and ') : 'Anonymous') + '},');
+  lines.push('  title     = {' + t + '},');
+  lines.push('  ' + (proc ? 'booktitle' : 'journal') + ' = {' + venue + '},');
+  lines.push('  year      = {' + y + '}');
+  if (doi) lines[lines.length - 1] += ',';
+  if (doi) lines.push('  doi       = {' + doi + '}');
+  lines.push('}');
+  return lines.join('\n');
+}
+
+/* ---------- KPI 与统计 ---------- */
+function renderKpis() {
+  var C = state.cards, n = C.length;
+  var done = C.filter(function (c) { return c.status === 'done'; }).length;
+  var reading = C.filter(function (c) { return c.status === 'reading'; }).length;
+  var todo = n - done - reading;
+  var pct = n ? Math.round(done / n * 100) : 0;
+  var tagSet = {};
+  C.forEach(function (c) { (c.tags || []).forEach(function (t) { tagSet[t] = 1; }); });
+  document.getElementById('kpiTotal').textContent = n;
+  document.getElementById('kpiTotalSub').textContent = '覆盖 ' + Object.keys(tagSet).length + ' 个标签';
+  document.getElementById('kpiDone').textContent = done;
+  document.getElementById('kpiDoneSub').textContent = '完成率 ' + pct + '%';
+  document.getElementById('kpiReading').textContent = reading;
+  document.getElementById('kpiReadingSub').textContent = reading ? '正在精读的文献' : '还没有在读的文献';
+  document.getElementById('kpiTodo').textContent = todo;
+  document.getElementById('kpiTodoSub').textContent = todo ? '排队等着读' : '待读队列已清空';
+}
+
+function renderStats() {
+  var C = state.cards, n = C.length;
+  var done = C.filter(function (c) { return c.status === 'done'; }).length;
+  var reading = C.filter(function (c) { return c.status === 'reading'; }).length;
+  var todo = n - done - reading;
+  var pct = n ? Math.round(done / n * 100) : 0;
+  document.getElementById('stPct').textContent = pct + '%';
+  document.getElementById('stPctSub').textContent = '已读 ' + done + ' / ' + n + ' 篇';
+  document.getElementById('stBar').style.width = pct + '%';
+
+  var seg = '';
+  if (n) {
+    [['done', done], ['reading', reading], ['todo', todo]].forEach(function (p) {
+      if (p[1] > 0) seg += '<i class="' + p[0] + '" style="width:' + (p[1] / n * 100).toFixed(2) + '%"></i>';
+    });
+  }
+  document.getElementById('stSeg').innerHTML = seg;
+  document.getElementById('stLegend').innerHTML =
+    '<span><i class="done"></i>已读 ' + done + '</span>' +
+    '<span><i class="reading"></i>在读 ' + reading + '</span>' +
+    '<span><i class="todo"></i>待读 ' + todo + '</span>';
+
+  /* 年份分布 */
+  var ym = {};
+  C.forEach(function (c) { var y = (c.year || '').trim() || '未知'; ym[y] = (ym[y] || 0) + 1; });
+  var ys = Object.keys(ym).sort(function (a, b) {
+    if (a === '未知') return 1;
+    if (b === '未知') return -1;
+    return (parseFloat(a) || 0) - (parseFloat(b) || 0);
+  });
+  if (!ys.length) {
+    document.getElementById('stYears').innerHTML = '<div class="st-empty">保存卡片后显示年份分布</div>';
+  } else {
+    var ymax = Math.max.apply(null, [1].concat(ys.map(function (y) { return ym[y]; })));
+    document.getElementById('stYears').innerHTML = ys.map(function (y) {
+      return '<div class="ycol"><span class="ycnt">' + ym[y] + '</span><div class="ytrack"><i style="height:' + Math.round(ym[y] / ymax * 100) + '%"></i></div><span class="ylab">' + esc(y) + '</span></div>';
+    }).join('');
+  }
+
+  /* 高频标签 */
+  var tm = {};
+  C.forEach(function (c) { (c.tags || []).forEach(function (t) { tm[t] = (tm[t] || 0) + 1; }); });
+  var ts = Object.keys(tm).sort(function (a, b) { return tm[b] - tm[a] || a.localeCompare(b, 'zh'); }).slice(0, 6);
+  if (!ts.length) {
+    document.getElementById('stTags').innerHTML = '<div class="st-empty">给卡片加上标签后显示分布</div>';
+  } else {
+    var tmax = Math.max.apply(null, [1].concat(ts.map(function (t) { return tm[t]; })));
+    document.getElementById('stTags').innerHTML = ts.map(function (t) {
+      return '<div class="trow"><span class="tname">#' + esc(t) + '</span><div class="ttrack"><i style="width:' + Math.round(tm[t] / tmax * 100) + '%"></i></div><b>' + tm[t] + '</b></div>';
+    }).join('');
+  }
+}
+
+/* ---------- 表单 ---------- */
+function renderFormChips() {
+  document.getElementById('fStatus').innerHTML = ORDER.map(function (k) {
+    return '<button type="button" class="chip st-' + k + (formStatus === k ? ' on' : '') + '" onclick="setFormStatus(\'' + k + '\')">' + STATUS[k].label + '</button>';
+  }).join('');
+  var h = '';
+  for (var i = 1; i <= 5; i++) {
+    h += '<button type="button" class="chip star-chip' + (formStar === i ? ' on' : '') + '" onclick="setFormStar(' + i + ')" title="重要度 ' + i + ' 星">' + starStr(i) + '</button>';
+  }
+  document.getElementById('fStar').innerHTML = h;
+}
+function setFormStatus(k) { formStatus = k; renderFormChips(); }
+function setFormStar(n) { formStar = n; renderFormChips(); }
+
+function updateFormMode() {
+  var b = document.getElementById('editBadge');
+  var c = document.getElementById('btnCancelEdit');
+  var s = document.getElementById('btnSaveCard');
+  if (editingId) {
+    b.classList.add('on');
+    b.textContent = '正在编辑';
+    c.style.display = '';
+    s.textContent = '保存修改';
+  } else {
+    b.classList.remove('on');
+    c.style.display = 'none';
+    s.textContent = '保存卡片';
+  }
+}
+
+function resetForm() {
+  ['fTitle', 'fAuthors', 'fYear', 'fVenue', 'fDoi', 'fTags', 'fQuestion', 'fMethod', 'fConclusion', 'fTakeaway', 'fNote'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  editingId = null;
+  formStatus = 'todo';
+  formStar = 3;
+  renderFormChips();
+  updateFormMode();
+}
+
+function saveCard() {
+  var title = document.getElementById('fTitle').value.trim();
+  if (!title) { toast('请先填写文献标题'); var t = document.getElementById('fTitle'); if (t) t.focus(); return; }
+  var data = {
+    title: title,
+    authors: document.getElementById('fAuthors').value.trim(),
+    year: document.getElementById('fYear').value.trim(),
+    venue: document.getElementById('fVenue').value.trim(),
+    doi: document.getElementById('fDoi').value.trim(),
+    tags: splitTags(document.getElementById('fTags').value),
+    status: formStatus,
+    star: formStar,
+    question: document.getElementById('fQuestion').value.trim(),
+    method: document.getElementById('fMethod').value.trim(),
+    conclusion: document.getElementById('fConclusion').value.trim(),
+    takeaway: document.getElementById('fTakeaway').value.trim(),
+    note: document.getElementById('fNote').value.trim()
+  };
+  if (editingId) {
+    var card = findCard(editingId);
+    if (card) Object.assign(card, data);
+    toast('已保存修改：' + title);
+  } else {
+    data.id = uid('c');
+    data.created = new Date().toISOString().slice(0, 10);
+    state.cards.push(data);
+    toast('已收进卡片柜：' + title + '（共 ' + state.cards.length + ' 张）');
+  }
+  resetForm();
+  renderAll();
+}
+
+function editCard(id) {
+  var c = findCard(id); if (!c) return;
+  editingId = id;
+  document.getElementById('fTitle').value = c.title || '';
+  document.getElementById('fAuthors').value = c.authors || '';
+  document.getElementById('fYear').value = c.year || '';
+  document.getElementById('fVenue').value = c.venue || '';
+  document.getElementById('fDoi').value = c.doi || '';
+  document.getElementById('fTags').value = (c.tags || []).join(', ');
+  document.getElementById('fQuestion').value = c.question || '';
+  document.getElementById('fMethod').value = c.method || '';
+  document.getElementById('fConclusion').value = c.conclusion || '';
+  document.getElementById('fTakeaway').value = c.takeaway || '';
+  document.getElementById('fNote').value = c.note || '';
+  formStatus = STATUS[c.status] ? c.status : 'todo';
+  formStar = c.star || 3;
+  renderFormChips();
+  updateFormMode();
+  var fp = document.getElementById('formPanel');
+  if (fp && fp.scrollIntoView) { try { fp.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { fp.scrollIntoView(); } }
+  toast('已回填到左侧表单，可修改后保存');
+}
+
+/* ---------- 卡片操作 ---------- */
+function findCard(id) { for (var i = 0; i < state.cards.length; i++) { if (state.cards[i].id === id) return state.cards[i]; } return null; }
+function delCard(id) {
+  var c = findCard(id);
+  state.cards = state.cards.filter(function (x) { return x.id !== id; });
+  if (editingId === id) resetForm();
+  renderAll();
+  toast('已删除卡片' + (c ? '：' + c.title : ''));
+}
+function cycleStatus(id) {
+  var c = findCard(id); if (!c) return;
+  var cur = STATUS[c.status] ? c.status : 'todo';
+  var ni = (ORDER.indexOf(cur) + 1) % ORDER.length;
+  c.status = ORDER[ni];
+  renderAll();
+  toast('「' + c.title.slice(0, 26) + (c.title.length > 26 ? '…' : '') + '」已标记为 ' + STATUS[c.status].label);
+}
+function setFilterStatus(k) { state.filterStatus = k; renderAll(); }
+function setFilterTag(t) { state.filterTag = (state.filterTag === t ? 'all' : t); renderAll(); }
+function onSearch(v) { state.q = v; saveState(); renderCards(); }
+function clearFilters() {
+  state.filterStatus = 'all'; state.filterTag = 'all'; state.q = '';
+  var q = document.getElementById('qInput'); if (q) q.value = '';
+  renderAll();
+}
+
+/* ---------- 筛选条与列表 ---------- */
+function renderFilters() {
+  var C = state.cards;
+  var counts = { all: C.length, todo: 0, reading: 0, done: 0 };
+  C.forEach(function (c) { if (counts[c.status] != null) counts[c.status]++; });
+  var st = [['all', '全部']].concat(ORDER.map(function (k) { return [k, STATUS[k].label]; }));
+  document.getElementById('statusFilter').innerHTML = st.map(function (p) {
+    return '<button type="button" class="chip' + (state.filterStatus === p[0] ? ' on' : '') + '" onclick="setFilterStatus(\'' + p[0] + '\')">' + p[1] + '<span class="cnt">' + counts[p[0]] + '</span></button>';
+  }).join('');
+
+  var tm = {};
+  C.forEach(function (c) { (c.tags || []).forEach(function (t) { tm[t] = (tm[t] || 0) + 1; }); });
+  var tags = Object.keys(tm).sort(function (a, b) { return tm[b] - tm[a] || a.localeCompare(b, 'zh'); });
+  var h = '<button type="button" class="chip' + (state.filterTag === 'all' ? ' on' : '') + '" onclick="setFilterTag(\'all\')">全部</button>';
+  h += tags.map(function (t) {
+    return '<button type="button" class="chip' + (state.filterTag === t ? ' on' : '') + '" onclick="setFilterTag(\'' + esc(t).replace(/'/g, '') + '\')">#' + esc(t) + '<span class="cnt">' + tm[t] + '</span></button>';
+  }).join('');
+  document.getElementById('tagFilter').innerHTML = h;
+}
+
+function filteredCards() {
+  var q = (state.q || '').trim().toLowerCase();
+  return state.cards.filter(function (c) {
+    if (state.filterStatus !== 'all' && c.status !== state.filterStatus) return false;
+    if (state.filterTag !== 'all' && (c.tags || []).indexOf(state.filterTag) < 0) return false;
+    if (!q) return true;
+    var hay = [c.title, c.authors, c.venue, c.year, (c.tags || []).join(' '), c.question, c.method, c.conclusion, c.takeaway, c.note].join(' ').toLowerCase();
+    return hay.indexOf(q) >= 0;
+  });
+}
+
+function cardHtml(c, idxAll) {
+  var st = STATUS[c.status] || STATUS.todo;
+  var tags = (c.tags || []).map(function (t) {
+    return '<button type="button" class="tg" onclick="setFilterTag(\'' + esc(t).replace(/'/g, '') + '\')" title="按此标签筛选">' + esc(t) + '</button>';
+  }).join('');
+  var meta = [];
+  if ((c.authors || '').trim()) meta.push(esc(c.authors.trim()));
+  if ((c.venue || '').trim()) meta.push(esc(c.venue.trim()));
+  if ((c.year || '').trim()) meta.push(esc(c.year.trim()));
+  var no = 'NO.' + (idxAll < 9 ? '0' : '') + (idxAll + 1);
+  var cell = function (lab, val) {
+    return '<div class="cell"><div class="klab">' + lab + '</div><p>' + (val && val.trim() ? esc(val.trim()) : '<span style="color:#a6997c">（未填写）</span>') + '</p></div>';
+  };
+  return '<article class="lcard">' +
+    '<div class="lc-head"><span class="lc-no">' + no + '</span><span class="lc-star" title="重要度">' + starStr(c.star) + '</span><span class="stamp ' + st.cls + '">' + st.label + '</span></div>' +
+    '<h3 class="lc-title serif">' + esc((c.title || '').trim() || '未命名文献') + '</h3>' +
+    '<div class="lc-meta">' + (meta.length ? meta.join(' · ') : '作者、期刊、年份未填写') + '</div>' +
+    (tags ? '<div class="lc-tags">' + tags + '</div>' : '') +
+    '<div class="lc-grid">' +
+      cell('研究问题', c.question) + cell('研究方法', c.method) + cell('核心结论', c.conclusion) + cell('可借鉴点', c.takeaway) +
+    '</div>' +
+    ((c.note || '').trim() ? '<div class="lc-note"><b>备注 / 疑问：</b>' + esc(c.note.trim()) + '</div>' : '') +
+    '<div class="lc-foot">' +
+      '<button type="button" class="act pri" onclick="openCite(\'' + c.id + '\')">导出引用</button>' +
+      '<button type="button" class="act" onclick="editCard(\'' + c.id + '\')">编辑</button>' +
+      '<button type="button" class="act" onclick="cycleStatus(\'' + c.id + '\')">' + st.next + '</button>' +
+      '<button type="button" class="act danger" onclick="delCard(\'' + c.id + '\')">删除</button>' +
+    '</div>' +
+  '</article>';
+}
+
+function renderCards() {
+  var box = document.getElementById('cardList');
+  var all = state.cards;
+  var list = filteredCards();
+  var lc = document.getElementById('listCount');
+  if (lc) lc.textContent = '共 ' + all.length + ' 张' + (list.length !== all.length ? ' · 当前筛选出 ' + list.length + ' 张' : '');
+  if (!all.length) {
+    box.innerHTML = '<div class="empty"><div class="eico serif">文</div><h3>卡片柜还是空的</h3><p>在左侧填一张文献卡片，或者点右上角「填充示例数据」看看 6 张写好的示例卡片，再按自己的方向替换成真实文献。</p></div>';
+    return;
+  }
+  if (!list.length) {
+    box.innerHTML = '<div class="empty"><div class="eico serif">空</div><h3>没有符合条件的卡片</h3><p>换个关键词，或者清除筛选看看全部 ' + all.length + ' 张卡片。</p><button type="button" class="btn ghost sm" onclick="clearFilters()">清除筛选</button></div>';
+    return;
+  }
+  box.innerHTML = list.map(function (c) { return cardHtml(c, all.indexOf(c)); }).join('');
+}
+
+/* ---------- 引用弹窗 ---------- */
+function formatsOf(c) {
+  return [
+    { key: 'gb', label: 'GB/T 7714-2015（简化）', text: gbCite(c) },
+    { key: 'apa', label: 'APA 第 7 版（简化）', text: apaCite(c) },
+    { key: 'bib', label: 'BibTeX', text: bibCite(c) }
+  ];
+}
+function openCite(id) {
+  var c = findCard(id); if (!c) return;
+  curCite = c;
+  document.getElementById('citeTitle').textContent = c.title || '未命名文献';
+  var fmts = formatsOf(c);
+  document.getElementById('citeBody').innerHTML = fmts.map(function (f) {
+    return '<div class="fmt"><div class="fmt-h"><span>' + f.label + '</span><button type="button" class="btn ghost sm" onclick="copyFmt(\'' + f.key + '\')">复制</button></div><pre>' + esc(f.text) + '</pre></div>';
+  }).join('');
+  document.getElementById('citeMask').classList.add('on');
+}
+function closeCite() {
+  document.getElementById('citeMask').classList.remove('on');
+}
+function curFmt(key) {
+  if (!curCite) return '';
+  if (key === 'gb') return gbCite(curCite);
+  if (key === 'apa') return apaCite(curCite);
+  return bibCite(curCite);
+}
+
+/* ---------- 复制 / 下载 ---------- */
+function fallbackCopy(txt, cb) {
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  if (ok && cb) cb(); else toast('复制失败，请手动选中文本复制');
+}
+function copyText(txt, okMsg) {
+  var done = function () { toast(okMsg); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt, done); });
+  } else {
+    fallbackCopy(txt, done);
+  }
+}
+function copyFmt(key) {
+  if (!curCite) return;
+  var names = { gb: 'GB/T 7714 引用', apa: 'APA 引用', bib: 'BibTeX 条目' };
+  copyText(curFmt(key), '已复制' + (names[key] || '引用') + '，可直接粘贴到论文或文献管理工具');
+}
+function downloadFile(name, text, mime) {
+  var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+}
+function downloadCurBib() {
+  if (!curCite) return;
+  var name = bibKey(curCite) + '.bib';
+  downloadFile(name, bibCite(curCite) + '\n');
+  toast('已下载 ' + name);
+}
+function downloadCurCiteTxt() {
+  if (!curCite) return;
+  var txt = '【GB/T 7714】\n' + gbCite(curCite) + '\n\n【APA】\n' + apaCite(curCite) + '\n\n【BibTeX】\n' + bibCite(curCite) + '\n';
+  downloadFile(bibKey(curCite) + '_引用格式.txt', txt);
+  toast('已下载引用格式 .txt');
+}
+function allGbText() {
+  return state.cards.map(function (c, i) { return '[' + (i + 1) + '] ' + gbCite(c); }).join('\n');
+}
+function copyAllGB() {
+  if (!state.cards.length) { toast('还没有卡片，先保存一张或点「填充示例数据」'); return; }
+  copyText(allGbText(), '已复制全部 ' + state.cards.length + ' 条 GB/T 7714 引用');
+}
+function allBibText() {
+  var used = {};
+  return state.cards.map(function (c) {
+    var k = bibKey(c);
+    if (used[k]) { used[k]++; k = k + String.fromCharCode(96 + used[k]); } else { used[k] = 1; }
+    return bibCite(c, k);
+  }).join('\n\n') + '\n';
+}
+function downloadAllBib() {
+  if (!state.cards.length) { toast('还没有卡片，先保存一张或点「填充示例数据」'); return; }
+  downloadFile('references.bib', allBibText());
+  toast('已下载 references.bib（' + state.cards.length + ' 条）');
+}
+
+/* ---------- 渲染总控 ---------- */
+function renderAll() {
+  renderKpis();
+  renderStats();
+  renderFilters();
+  renderCards();
+  saveState();
+}
+
+/* ---------- 示例与重置 ---------- */
+function fillDemo() {
+  state = {
+    cards: [
+      {
+        id: uid('c'), title: 'Attention Is All You Need',
+        authors: 'Vaswani, A.; Shazeer, N.; Parmar, N.', year: '2017',
+        venue: 'Advances in Neural Information Processing Systems (NeurIPS)', doi: '10.48550/arXiv.1706.03762',
+        tags: ['模型架构', '必读'], status: 'done', star: 5,
+        question: '循环网络与卷积网络难以并行计算，对长距离依赖的建模效率低。',
+        method: '提出 Transformer，完全基于自注意力机制，用多头注意力与位置编码替代循环结构，并配有残差连接和层归一化。',
+        conclusion: '在机器翻译任务上取得更好效果，训练并行度显著提高，成为后续大语言模型的基础架构。',
+        takeaway: '用自注意力替代循环结构的论证思路；消融实验表格的设计方式可以直接借鉴。',
+        note: ''
+      },
+      {
+        id: uid('c'), title: 'BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding',
+        authors: 'Devlin, J.; Chang, M.-W.; Lee, K.; Toutanova, K.', year: '2019',
+        venue: 'NAACL-HLT', doi: '10.48550/arXiv.1810.04805',
+        tags: ['预训练', '必读'], status: 'done', star: 5,
+        question: '此前的预训练语言模型多为单向结构，难以同时利用上下文左右两侧的信息。',
+        method: '提出「双向 Transformer 编码器预训练 + 下游微调」两阶段框架，设计掩码语言模型（MLM）与下一句预测（NSP）两个预训练任务。',
+        conclusion: '在 11 项自然语言理解任务上刷新最好成绩，验证了深度双向预训练表示的有效性。',
+        takeaway: '预训练—微调范式的标准写法；用 [CLS] 表示做下游分类任务的实验设计。',
+        note: '和 GPT 的单向预训练对比着读，更容易理解「双向」的价值。'
+      },
+      {
+        id: uid('c'), title: 'LoRA: Low-Rank Adaptation of Large Language Models',
+        authors: 'Hu, E.; Shen, Y.; Wallis, P.', year: '2022',
+        venue: 'ICLR', doi: '10.48550/arXiv.2106.09685',
+        tags: ['参数微调', '推理'], status: 'done', star: 4,
+        question: '全量微调大模型显存与存储成本过高，难以在多任务之间低成本复用。',
+        method: '冻结预训练权重，在 Transformer 的注意力层旁路注入低秩可训练矩阵，只训练少量新增参数。',
+        conclusion: '在可训练参数量减少约一万倍的情况下，效果接近全量微调，且不同任务的适配器可以插拔切换。',
+        takeaway: '低秩分解的假设与推导方式；把「省资源」写成可量化对比表格的实验设计。',
+        note: ''
+      },
+      {
+        id: uid('c'), title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+        authors: 'Lewis, P.; Perez, E.; Piktus, A.', year: '2020',
+        venue: 'Advances in Neural Information Processing Systems (NeurIPS)', doi: '10.48550/arXiv.2005.11401',
+        tags: ['检索增强', '预训练'], status: 'reading', star: 4,
+        question: '大模型的知识固化在参数里，难以及时更新，也容易产生事实性幻觉。',
+        method: '把参数化记忆（生成模型）与非参数化记忆（外部文档检索器）结合，用检索到的文档条件化生成，并端到端联合训练。',
+        conclusion: '在知识密集型任务上优于纯参数化模型，生成结果更具体、更可追溯。',
+        takeaway: '检索器与生成器的联合训练方式；开放域问答实验的设置与评价指标。',
+        note: '第 3 节边缘化隐变量的推导还没看懂，需要配合附录再看一遍。'
+      },
+      {
+        id: uid('c'), title: 'Chain-of-Thought Prompting Elicits Reasoning in Large Language Models',
+        authors: 'Wei, J.; Wang, X.; Schuurmans, D.', year: '2022',
+        venue: 'Advances in Neural Information Processing Systems (NeurIPS)', doi: '10.48550/arXiv.2201.11903',
+        tags: ['提示工程', '推理'], status: 'reading', star: 4,
+        question: '大模型在需要多步推理的任务上表现不佳，直接给答案很容易出错。',
+        method: '在少样本示例中给出中间推理步骤（思维链），引导模型在回答前先生成完整的推理过程。',
+        conclusion: '在算术、常识与符号推理任务上显著提升，且效果随模型规模增大而更加明显。',
+        takeaway: '少样本提示的示例构造方法；把「为什么有效」拆成消融对比的分析框架。',
+        note: ''
+      },
+      {
+        id: uid('c'), title: 'A Survey on Large Language Model based Autonomous Agents',
+        authors: 'Wang, L.; Ma, C.; Feng, X.', year: '2023',
+        venue: 'arXiv preprint', doi: '10.48550/arXiv.2308.11432',
+        tags: ['综述', '智能体'], status: 'todo', star: 4,
+        question: '大模型驱动的自主智能体研究比较分散，缺少统一的框架来梳理。',
+        method: '从「画像、记忆、规划、行动」四个模块归纳现有工作，并分别总结单智能体与多智能体系统。',
+        conclusion: '给出该方向的通用架构、应用场景与研究挑战，可以作为入门路线图。',
+        takeaway: '综述的模块化分类框架，可以直接迁移到自己的开题报告结构里。',
+        note: '先读第 2 节的框架图，再按需跳读后面的应用部分。'
+      }
+    ],
+    filterStatus: 'all', filterTag: 'all', q: ''
+  };
+  var q = document.getElementById('qInput'); if (q) q.value = '';
+  resetForm();
+  renderAll();
+  toast('已填入 6 张示例文献卡片，可以试试按状态、标签筛选和导出引用');
+}
+
+function resetAll() {
+  state = blank();
+  var q = document.getElementById('qInput'); if (q) q.value = '';
+  resetForm();
+  renderAll();
+  toast('已清空卡片柜，回到初始状态');
+}
+
+/* ---------- 初始化 ---------- */
+(function init() {
+  var q = document.getElementById('qInput');
+  if (q) q.value = state.q || '';
+  renderFormChips();
+  updateFormMode();
+  renderAll();
+})();
+</script>
+</body>
+</html>
