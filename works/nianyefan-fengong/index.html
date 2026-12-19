@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年夜饭分工排班表 · 豆包工作</title>
+<style>
+:root{
+  --red:#b3121a; --red-deep:#7a0b12; --red-soft:#fdeceb;
+  --gold:#e0a52e; --gold-light:#ffe8a8; --gold-deep:#a5710a;
+  --ink:#2b1712; --muted:#8a6a5c; --line:#f0dcc8;
+  --paper:#fffaf3; --card:#ffffff;
+  --ok:#2f8f5b; --doing:#d97706;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 8% 6%, rgba(224,165,46,.16), transparent 42%),
+    radial-gradient(circle at 92% 12%, rgba(179,18,26,.10), transparent 40%),
+    repeating-linear-gradient(45deg, rgba(179,18,26,.025) 0 12px, transparent 12px 24px),
+    var(--paper);
+  min-height:100vh;
+  padding-bottom:48px;
+}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px;}
+/* 顶部横幅 */
+.hero{
+  margin-top:18px;
+  border-radius:24px;
+  padding:26px 30px 24px;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255,225,150,.35), transparent 38%),
+    radial-gradient(circle at 6% 96%, rgba(255,210,120,.22), transparent 40%),
+    linear-gradient(135deg,#8f0d15 0%,#b3121a 48%,#c8261f 100%);
+  color:#fff7e6;
+  position:relative;
+  overflow:hidden;
+  border:2px solid #e8b74a;
+  box-shadow:0 12px 30px rgba(122,11,18,.28);
+}
+.hero::after{
+  content:"";
+  position:absolute;inset:8px;border:1px solid rgba(255,232,168,.5);border-radius:18px;pointer-events:none;
+}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;}
+.hero-title{display:flex;gap:16px;align-items:center;}
+.seal{
+  width:64px;height:64px;border-radius:16px;flex:none;
+  background:linear-gradient(145deg,#ffe8a8,#e0a52e);
+  color:#8f0d15;display:flex;align-items:center;justify-content:center;
+  font-size:32px;box-shadow:0 4px 14px rgba(0,0,0,.25), inset 0 0 0 2px rgba(143,13,21,.25);
+}
+.hero h1{font-size:32px;letter-spacing:1px;color:#fff3d6;text-shadow:0 2px 0 rgba(90,6,10,.5);}
+.hero .sub{margin-top:6px;font-size:14px;color:#ffe7bd;opacity:.95;}
+.tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+.tag{
+  background:rgba(255,243,214,.14);border:1px solid rgba(255,232,168,.55);
+  color:#fff0cf;font-size:13px;padding:5px 12px;border-radius:999px;
+}
+.tag.solid{background:linear-gradient(135deg,#ffe8a8,#e0a52e);color:#7a0b12;font-weight:700;border-color:transparent;}
+.btn-demo{
+  background:linear-gradient(135deg,#ffe8a8,#e0a52e);
+  color:#7a0b12;font-weight:800;font-size:15px;
+  border:none;border-radius:999px;padding:11px 20px;cursor:pointer;
+  box-shadow:0 4px 0 #a5710a, 0 8px 18px rgba(0,0,0,.22);
+  transition:transform .1s ease;
+  white-space:nowrap;
+}
+.btn-demo:active{transform:translateY(2px);}
+/* 总览条 */
+.overview{
+  margin-top:18px;background:var(--card);border-radius:20px;padding:18px 22px;
+  border:1px solid var(--line);box-shadow:0 6px 18px rgba(122,11,18,.06);
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+}
+.ov-item{display:flex;flex-direction:column;gap:6px;}
+.ov-label{font-size:13px;color:var(--muted);}
+.ov-num{font-size:26px;font-weight:800;color:var(--red);}
+.ov-num small{font-size:13px;color:var(--muted);font-weight:500;}
+.bar{height:10px;border-radius:999px;background:#f6e7d2;overflow:hidden;}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e0a52e,#c8261f);}
+.ov-hint{font-size:12px;color:var(--muted);}
+/* 主体网格 */
+.grid{display:grid;grid-template-columns:1.02fr 0.98fr;gap:18px;margin-top:18px;align-items:start;}
+@media(max-width:960px){.grid{grid-template-columns:1fr;}.overview{grid-template-columns:repeat(2,1fr);}}
+.panel{
+  background:var(--card);border-radius:20px;border:1px solid var(--line);
+  box-shadow:0 6px 18px rgba(122,11,18,.06);padding:20px;
+}
+.panel + .panel{margin-top:18px;}
+.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.step-no{
+  width:30px;height:30px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,#c8261f,#8f0d15);color:#ffe8a8;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;
+  box-shadow:0 2px 6px rgba(143,13,21,.35);
+}
+.panel-head h2{font-size:19px;color:var(--red-deep);}
+.panel-head .hint{font-size:12px;color:var(--muted);margin-left:auto;}
+/* 表单 */
+.form-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.input,.select{
+  border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;
+  color:var(--ink);background:#fffdf9;outline:none;min-width:0;
+}
+.input:focus,.select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(224,165,46,.18);}
+.input.name{flex:1.1;min-width:110px;}
+.input.dish{flex:1.2;min-width:110px;}
+.select.role{flex:0.9;min-width:110px;}
+.btn{
+  border:none;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;
+  background:linear-gradient(135deg,#c8261f,#8f0d15);color:#fff3d6;
+  box-shadow:0 3px 10px rgba(143,13,21,.25);
+}
+.btn:hover{filter:brightness(1.06);}
+.btn.gold{background:linear-gradient(135deg,#ffe8a8,#e0a52e);color:#7a0b12;box-shadow:0 3px 10px rgba(165,113,10,.25);}
+.btn.ghost{background:#fff;color:var(--red-deep);border:1.5px solid var(--line);box-shadow:none;}
+.btn.small{padding:6px 11px;font-size:12px;border-radius:8px;}
+/* 成员列表 */
+.member-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+@media(max-width:600px){.member-list{grid-template-columns:1fr;}}
+.member{
+  border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fffdf8;
+  display:flex;align-items:center;gap:10px;position:relative;
+}
+.avatar{
+  width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:20px;background:linear-gradient(145deg,#fff1cf,#ffd980);border:2px solid #e8b74a;
+}
+.member-info{flex:1;min-width:0;}
+.member-name{font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.role-chip{
+  font-size:11px;padding:2px 7px;border-radius:999px;background:var(--red-soft);color:var(--red);font-weight:700;
+}
+.member-sub{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.load-badge{
+  font-size:11px;color:var(--gold-deep);background:#fff5dd;border:1px solid #f1d992;
+  padding:2px 7px;border-radius:999px;white-space:nowrap;
+}
+.x-btn{
+  border:none;background:transparent;color:#c9a698;font-size:18px;cursor:pointer;line-height:1;padding:4px;
+}
+.x-btn:hover{color:var(--red);}
+/* 任务卡片 */
+.task-list{display:flex;flex-direction:column;gap:10px;}
+.task{
+  border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fffdf8;
+  display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;
+  transition:border-color .15s ease, background .15s ease;
+}
+.task.done{background:#f3faf5;border-color:#bfe3cd;}
+.task.done .task-title{text-decoration:line-through;color:#8aa895;}
+.task.doing{background:#fff9ec;border-color:#f3d590;}
+.task-emoji{
+  width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,#fdeceb,#fbd5d2);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+}
+.task-title{font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.task-meta{font-size:12px;color:var(--muted);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap;}
+.task-ctrl{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
+.task-ctrl .select{padding:6px 8px;font-size:13px;max-width:116px;}
+.status-btns{display:flex;gap:4px;}
+.st-btn{
+  border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer;color:var(--muted);font-weight:700;
+}
+.st-btn.on-todo{background:#f1e6dc;color:#6b4a3c;border-color:#e2cdbd;}
+.st-btn.on-doing{background:#ffe9c2;color:#9a5b00;border-color:#f3c56f;}
+.st-btn.on-done{background:#d8f1e1;color:#1f6d43;border-color:#9fd5b3;}
+/* 采购清单 */
+.shop-progress{display:flex;align-items:center;gap:10px;margin:4px 0 12px;}
+.shop-progress .bar{flex:1;}
+.shop-progress span{font-size:13px;color:var(--muted);white-space:nowrap;}
+.shop-group-title{font-size:13px;font-weight:800;color:var(--gold-deep);margin:12px 0 6px;display:flex;align-items:center;gap:6px;}
+.shop-item{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px dashed transparent;
+}
+.shop-item:hover{background:#fffaf0;border-color:#f1dfc0;}
+.shop-item.done .shop-name{text-decoration:line-through;color:#9bb3a4;}
+.shop-item.done{background:#f6fbf7;}
+.chk{
+  width:20px;height:20px;border-radius:6px;border:2px solid #d9b98a;flex:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;background:#fff;
+}
+.chk.on{background:var(--ok);border-color:var(--ok);}
+.shop-name{font-weight:700;font-size:14px;flex:1;min-width:0;}
+.shop-qty{font-size:13px;color:var(--muted);}
+.shop-by{font-size:12px;color:var(--gold-deep);background:#fff5dd;padding:2px 8px;border-radius:999px;white-space:nowrap;}
+/* 工作量分布 */
+.loads{margin-top:6px;display:flex;flex-direction:column;gap:9px;}
+.load-row{display:grid;grid-template-columns:76px 1fr 44px;gap:8px;align-items:center;font-size:13px;}
+.load-row .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.load-row .ct{text-align:right;color:var(--muted);font-size:12px;}
+/* 工具条 */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center;}
+.empty{
+  text-align:center;color:var(--muted);font-size:13px;padding:18px 10px;border:1.5px dashed var(--line);border-radius:12px;background:#fffdf8;
+}
+.note{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.7;}
+footer{
+  margin-top:26px;text-align:center;color:#8a6a5c;font-size:13px;line-height:1.8;
+}
+footer .gold-line{color:var(--gold-deep);font-weight:700;}
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);
+  background:#7a0b12;color:#ffe8a8;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:700;
+  opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;z-index:99;
+  box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 顶部横幅 -->
+  <header class="hero">
+    <div class="hero-top">
+      <div class="hero-title">
+        <div class="seal">🧨</div>
+        <div>
+          <h1>年夜饭分工排班表</h1>
+          <div class="sub">谁买菜、谁掌勺、谁洗碗、谁贴春联，分好工自动排班，一大家子开开心心过大年 · 豆包工作 出品</div>
+        </div>
+      </div>
+      <button class="btn-demo" id="btnDemo" onclick="fillDemo()">✨ 填充示例数据</button>
+    </div>
+    <div class="tagrow">
+      <span class="tag solid">👨‍👩‍👧‍👦 一大家子</span>
+      <span class="tag">成员添加</span>
+      <span class="tag">任务分配</span>
+      <span class="tag">采购清单汇总</span>
+      <span class="tag">进度勾选</span>
+      <span class="tag">🖥 本机保存，不联网</span>
+    </div>
+  </header>
+
+  <!-- 总览 -->
+  <section class="overview">
+    <div class="ov-item">
+      <span class="ov-label">年夜饭筹备进度</span>
+      <div class="ov-num"><span id="ovPct">0</span>% <small><span id="ovDone">0</span> / <span id="ovTotal">0</span> 项</small></div>
+      <div class="bar"><i id="ovBar" style="width:0%"></i></div>
+      <span class="ov-hint">每完成一项任务，进度自动往前走</span>
+    </div>
+    <div class="ov-item">
+      <span class="ov-label">参与成员</span>
+      <div class="ov-num"><span id="ovMembers">0</span> <small>人</small></div>
+      <span class="ov-hint" id="ovMemberHint">还没有添加成员</span>
+    </div>
+    <div class="ov-item">
+      <span class="ov-label">已分工 / 待分配任务</span>
+      <div class="ov-num"><span id="ovAssigned">0</span> <small>已分 · <span id="ovUnassigned">0</span> 项待定</small></div>
+      <span class="ov-hint" id="ovUnassignedHint">点「一键排班」也能自动分</span>
+    </div>
+    <div class="ov-item">
+      <span class="ov-label">年货采购清单</span>
+      <div class="ov-num"><span id="ovShopGot">0</span> <small>/ <span id="ovShopAll">0</span> 件已买</small></div>
+      <div class="bar"><i id="ovShopBar" style="width:0%"></i></div>
+      <span class="ov-hint" id="ovShopHint">菜品、酒水、装饰都记在这里</span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- 左栏 -->
+    <div>
+      <!-- ① 家庭成员 -->
+      <section class="panel">
+        <div class="panel-head">
+          <div class="step-no">1</div>
+          <h2>家庭成员</h2>
+          <span class="hint">先把今年一起吃饭的人加进来</span>
+        </div>
+        <div class="form-row">
+          <input class="input name" id="inName" placeholder="称呼，如：爸爸" maxlength="12" onkeydown="if(event.key==='Enter')addMember()">
+          <select class="select role" id="inRole">
+            <option value="掌勺大厨">🍳 掌勺大厨</option>
+            <option value="采购能手">🛒 采购能手</option>
+            <option value="打下手的">🔪 打下手的</option>
+            <option value="气氛组">🎊 气氛组</option>
+            <option value="长辈">🍵 长辈贵宾</option>
+            <option value="小朋友">🧒 小朋友</option>
+          </select>
+          <input class="input dish" id="inDish" placeholder="拿手菜/特长（可不填）" maxlength="14" onkeydown="if(event.key==='Enter')addMember()">
+          <button class="btn" onclick="addMember()">＋ 添加成员</button>
+        </div>
+        <div class="member-list" id="memberList"></div>
+        <div class="toolbar">
+          <button class="btn gold small" onclick="autoAssign()">🎲 一键排班</button>
+          <button class="btn ghost small" onclick="clearMembers()">清空成员</button>
+          <span style="font-size:12px;color:var(--muted)">排班会按成员身份自动认领：掌勺大厨管灶台、采购能手管年货、小朋友管贴窗花摆碗筷</span>
+        </div>
+      </section>
+
+      <!-- ③ 采购清单 -->
+      <section class="panel">
+        <div class="panel-head">
+          <div class="step-no">3</div>
+          <h2>年货采购清单</h2>
+          <span class="hint">按分类汇总，勾一件少一件</span>
+        </div>
+        <div class="form-row">
+          <input class="input name" id="shopName" placeholder="要买什么，如：鲈鱼" maxlength="16" onkeydown="if(event.key==='Enter')addShop()">
+          <input class="input" id="shopQty" placeholder="数量，如：1 条" maxlength="10" style="flex:0.7;min-width:80px" onkeydown="if(event.key==='Enter')addShop()">
+          <select class="select role" id="shopCat">
+            <option value="生鲜肉菜">🥩 生鲜肉菜</option>
+            <option value="干货主食">🥟 干货主食</option>
+            <option value="酒水饮料">🍹 酒水饮料</option>
+            <option value="年货装饰">🧧 年货装饰</option>
+            <option value="其他">📦 其他</option>
+          </select>
+          <select class="select role" id="shopBy" style="flex:0.8;min-width:90px"></select>
+          <button class="btn" onclick="addShop()">＋ 加入清单</button>
+        </div>
+        <div class="shop-progress">
+          <div class="bar"><i id="shopBar" style="width:0%"></i></div>
+          <span id="shopText">已买 0 / 0 件</span>
+        </div>
+        <div id="shopList"></div>
+      </section>
+    </div>
+
+    <!-- 右栏 -->
+    <div>
+      <!-- ② 任务分配 -->
+      <section class="panel">
+        <div class="panel-head">
+          <div class="step-no">2</div>
+          <h2>任务分配</h2>
+          <span class="hint">下拉选人，点按钮改状态</span>
+        </div>
+        <div class="task-list" id="taskList"></div>
+      </section>
+
+      <!-- ④ 工作量 -->
+      <section class="panel">
+        <div class="panel-head">
+          <div class="step-no">4</div>
+          <h2>分工公平度自检</h2>
+          <span class="hint">看看谁干得多、谁还在闲着</span>
+        </div>
+        <div class="loads" id="loadList"></div>
+        <p class="note">💡 小提示：每人 2～3 项最合适。长辈和小朋友以「轻任务」为主，重活留给掌勺大厨和打下手的。分配后可以截图发到家庭群，大家照着做就行。</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="toolbar" style="justify-content:center;margin-top:22px">
+    <button class="btn ghost small" onclick="resetAll()">🧹 清空重来</button>
+    <button class="btn ghost small" onclick="window.print()">🖨 打印这张排班表</button>
+    <span style="font-size:12px;color:var(--muted)">数据只保存在本机浏览器里，换设备打开需要重新填写</span>
+  </div>
+
+  <footer>
+    <div class="gold-line">🧧 年夜饭分工排班表 · 豆包工作</div>
+    <div>本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast">已保存</div>
+
+<script>
+var STORE_KEY = 'w057_nianyefan_state_v1';
+var ROLE_EMOJI = {
+  '掌勺大厨':'👨‍🍳','采购能手':'🛒','打下手的':'🔪','气氛组':'🎊','长辈':'🍵','小朋友':'🧒'
+};
+var ROLE_ORDER = ['掌勺大厨','采购能手','打下手的','气氛组','长辈','小朋友'];
+var TASKS_BASE = [
+  {id:'t1', emoji:'📝', title:'定年夜饭菜单', time:'腊月廿八前', role:'采购能手', kind:'menu'},
+  {id:'t2', emoji:'🛒', title:'采购年货食材', time:'腊月廿九上午', role:'采购能手', kind:'shop'},
+  {id:'t3', emoji:'🍲', title:'掌勺 · 硬菜', time:'除夕下午', role:'掌勺大厨', kind:'cook'},
+  {id:'t4', emoji:'🥗', title:'掌勺 · 凉菜素菜', time:'除夕下午', role:'掌勺大厨', kind:'cook'},
+  {id:'t5', emoji:'🥟', title:'包饺子 · 备主食', time:'除夕下午', role:'长辈', kind:'cook'},
+  {id:'t6', emoji:'🧧', title:'贴春联 · 窗花 · 福字', time:'除夕上午', role:'气氛组', kind:''}
+, {id:'t7', emoji:'🍽️', title:'布置餐桌 · 摆碗筷', time:'开席前一小时', role:'小朋友', kind:'light'},
+  {id:'t8', emoji:'🧼', title:'洗碗 · 收拾厨房', time:'饭后', role:'打下手的', kind:'clean'},
+  {id:'t9', emoji:'🧨', title:'备红包 · 伴手礼', time:'除夕下午', role:'气氛组', kind:'light'},
+  {id:'t10', emoji:'📺', title:'陪长辈聊天 · 带娃 · 看春晚', time:'全程', role:'小朋友', kind:'light'}
+];
+var CAT_ORDER = ['生鲜肉菜','干货主食','酒水饮料','年货装饰','其他'];
+var CAT_EMOJI = {'生鲜肉菜':'🥩','干货主食':'🥟','酒水饮料':'🍹','年货装饰':'🧧','其他':'📦'};
+var uidSeed = 1;
+function uid(prefix){
+  uidSeed += 1;
+  return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + uidSeed;
+}
+function makeDefaultState(){
+  return {
+    members: [],
+    tasks: TASKS_BASE.map(function(t){ return {id:t.id, assignee:'', status:'todo'}; }),
+    shop: []
+  };
+}
+var state = makeDefaultState();
+var toastTimer = null;
+
+function showToast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1800);
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return false;
+    var data = JSON.parse(raw);
+    if(!data || !Array.isArray(data.tasks)) return false;
+    var base = makeDefaultState();
+    var savedMap = {};
+    data.tasks.forEach(function(t){ savedMap[t.id] = t; });
+    base.tasks.forEach(function(t){
+      var s = savedMap[t.id];
+      if(s && typeof s.assignee === 'string' && (s.status === 'todo' || s.status === 'doing' || s.status === 'done')){
+        t.assignee = s.assignee;
+        t.status = s.status;
+      }
+    });
+    if(Array.isArray(data.members)) base.members = data.members.filter(function(m){ return m && m.id && m.name; });
+    if(Array.isArray(data.shop)) base.shop = data.shop.filter(function(s){ return s && s.id && s.name; });
+    state = base;
+    return true;
+  }catch(e){ return false; }
+}
+function findMember(id){
+  for(var i=0;i<state.members.length;i++){ if(state.members[i].id === id) return state.members[i]; }
+  return null;
+}
+function memberName(id){
+  var m = findMember(id);
+  return m ? m.name : '';
+}
+function taskBase(id){
+  for(var i=0;i<TASKS_BASE.length;i++){ if(TASKS_BASE[i].id === id) return TASKS_BASE[i]; }
+  return null;
+}
+
+/* ============ 成员 ============ */
+function addMember(){
+  var nameEl = document.getElementById('inName');
+  var roleEl = document.getElementById('inRole');
+  var dishEl = document.getElementById('inDish');
+  var name = nameEl.value.trim();
+  if(!name){ showToast('先填一下称呼吧'); nameEl.focus(); return; }
+  for(var i=0;i<state.members.length;i++){
+    if(state.members[i].name === name){ showToast('「' + name + '」已经在名单里啦'); return; }
+  }
+  state.members.push({id:uid('m'), name:name, role:roleEl.value, dish:dishEl.value.trim()});
+  nameEl.value = ''; dishEl.value = '';
+  save(); renderAll();
+  showToast('已添加成员：' + name);
+}
+function removeMember(id){
+  var m = findMember(id);
+  if(!m) return;
+  state.members = state.members.filter(function(x){ return x.id !== id; });
+  state.tasks.forEach(function(t){ if(t.assignee === id){ t.assignee = ''; if(t.status === 'done' || t.status === 'doing'){ t.status = 'todo'; } } });
+  state.shop.forEach(function(s){ if(s.by === id) s.by = ''; });
+  save(); renderAll();
+  showToast('已移除「' + m.name + '」，相关任务回到待分配');
+}
+function clearMembers(){
+  if(state.members.length === 0){ showToast('名单本来就是空的'); return; }
+  state.members = [];
+  state.tasks.forEach(function(t){ t.assignee = ''; if(t.status !== 'done') t.status = 'todo'; });
+  state.shop.forEach(function(s){ s.by = ''; });
+  save(); renderAll();
+  showToast('已清空成员与分工');
+}
+function avatarOf(m){
+  var e = ROLE_EMOJI[m.role] || '🙂';
+  return e;
+}
+function renderMembers(){
+  var box = document.getElementById('memberList');
+  if(state.members.length === 0){
+    box.innerHTML = '<div class="empty" style="grid-column:1/-1">还没有成员。先在上面填个称呼加进来，比如「爸爸」，或者点右上角「填充示例数据」看一大家子的排法。</div>';
+    return;
+  }
+  var counts = {};
+  state.tasks.forEach(function(t){ if(t.assignee) counts[t.assignee] = (counts[t.assignee] || 0) + 1; });
+  var html = '';
+  state.members.forEach(function(m){
+    var c = counts[m.id] || 0;
+    var sub = m.dish ? ('拿手：' + m.dish) : ('身份：' + m.role);
+    html += '<div class="member">'
+      + '<div class="avatar">' + avatarOf(m) + '</div>'
+      + '<div class="member-info">'
+      + '<div class="member-name">' + escapeHtml(m.name) + '<span class="role-chip">' + escapeHtml(m.role) + '</span></div>'
+      + '<div class="member-sub">' + escapeHtml(sub) + '</div>'
+      + '</div>'
+      + '<span class="load-badge">' + (c > 0 ? ('领了 ' + c + ' 项') : '还没领活') + '</span>'
+      + '<button class="x-btn" title="移除" onclick="removeMember(\'' + m.id + '\')">×</button>'
+      + '</div>';
+  });
+  box.innerHTML = html;
+}
+
+/* ============ 任务 ============ */
+function buildSelect(taskId, current){
+  var html = '<select class="select task-assignee" onchange="assignTask(\'' + taskId + '\', this.value)">';
+  html += '<option value="">🙋 待分配</option>';
+  var found = false;
+  state.members.forEach(function(m){
+    var sel = (m.id === current) ? ' selected' : '';
+    if(m.id === current) found = true;
+    html += '<option value="' + m.id + '"' + sel + '>' + escapeHtml(m.name) + '</option>';
+  });
+  if(current && !found){ html += '<option value="' + current + '" selected>（已不在名单）</option>'; }
+  html += '</select>';
+  return html;
+}
+function renderTasks(){
+  var box = document.getElementById('taskList');
+  var html = '';
+  state.tasks.forEach(function(t){
+    var base = taskBase(t.id);
+    if(!base) return;
+    var cls = 'task';
+    if(t.status === 'done') cls += ' done';
+    else if(t.status === 'doing') cls += ' doing';
+    var who = t.assignee ? memberName(t.assignee) : '待分配';
+    var meta = '<span>⏰ ' + base.time + '</span><span>👤 负责：' + escapeHtml(who || '待分配') + '</span>';
+    html += '<div class="' + cls + '" id="task_' + t.id + '">'
+      + '<div class="task-emoji">' + base.emoji + '</div>'
+      + '<div>'
+      + '<div class="task-title">' + base.title + '</div>'
+      + '<div class="task-meta">' + meta + '</div>'
+      + '</div>'
+      + '<div class="task-ctrl">'
+      + buildSelect(t.id, t.assignee)
+      + '<div class="status-btns">'
+      + '<button class="st-btn ' + (t.status === 'todo' ? 'on-todo' : '') + '" onclick="setStatus(\'' + t.id + '\',\'todo\')">待开始</button>'
+      + '<button class="st-btn ' + (t.status === 'doing' ? 'on-doing' : '') + '" onclick="setStatus(\'' + t.id + '\',\'doing\')">进行中</button>'
+      + '<button class="st-btn ' + (t.status === 'done' ? 'on-done' : '') + '" onclick="setStatus(\'' + t.id + '\',\'done\')">✓ 已完成</button>'
+      + '</div>'
+      + '</div>'
+      + '</div>';
+  });
+  box.innerHTML = html;
+}
+function assignTask(taskId, memberId){
+  var t = null;
+  state.tasks.forEach(function(x){ if(x.id === taskId) t = x; });
+  if(!t) return;
+  t.assignee = memberId || '';
+  if(!t.assignee && t.status !== 'done') t.status = 'todo';
+  save(); renderAll();
+  if(memberId){ showToast('「' + (memberName(memberId) || '') + '」认领了一项任务'); }
+}
+function setStatus(taskId, status){
+  var t = null;
+  state.tasks.forEach(function(x){ if(x.id === taskId) t = x; });
+  if(!t) return;
+  if(status === 'done' && !t.assignee){
+    showToast('先给这项任务选一位负责人，再勾完成～');
+    return;
+  }
+  if(status === 'doing' && !t.assignee){
+    showToast('先选一位负责人吧');
+    return;
+  }
+  t.status = (t.status === status && status === 'done') ? 'done' : status;
+  save(); renderAll();
+  if(status === 'done'){ showToast('✓ 搞定一项！'); }
+}
+function autoAssign(){
+  if(state.members.length === 0){
+    showToast('先添加成员才能一键排班哦');
+    return;
+  }
+  var load = {};
+  state.members.forEach(function(m){ load[m.id] = 0; });
+  state.tasks.forEach(function(t){ if(t.assignee && load.hasOwnProperty(t.assignee)) load[t.assignee] += 1; });
+  var assignedNow = 0;
+  state.tasks.forEach(function(t){
+    var base = taskBase(t.id);
+    if(t.assignee || !base) return;
+    // 1) 优先找身份匹配的成员
+    var pool = state.members.filter(function(m){ return m.role === base.role; });
+    if(pool.length === 0){
+      // 2) 退化：找 "可以干" 的成员
+      if(base.kind === 'clean') pool = state.members.filter(function(m){ return m.role === '打下手的' || m.role === '掌勺大厨' || m.role === '气氛组'; });
+      else if(base.kind === 'cook') pool = state.members.filter(function(m){ return m.role === '掌勺大厨' || m.role === '打下手的' || m.role === '长辈'; });
+      else if(base.kind === 'shop' || base.kind === 'menu') pool = state.members.filter(function(m){ return m.role !== '小朋友'; });
+      else pool = state.members.slice();
+    }
+    if(pool.length === 0) pool = state.members.slice();
+    // 3) 在候选里挑当前活最少的
+    pool.sort(function(a,b){ return (load[a.id] || 0) - (load[b.id] || 0); });
+    var picked = pool[0];
+    t.assignee = picked.id;
+    load[picked.id] = (load[picked.id] || 0) + 1;
+    assignedNow += 1;
+  });
+  save(); renderAll();
+  showToast(assignedNow > 0 ? ('已自动排好 ' + assignedNow + ' 项任务') : '所有任务都已经有人认领啦');
+}
+
+/* ============ 采购清单 ============ */
+function renderShopBySelect(){
+  var el = document.getElementById('shopBy');
+  var cur = el.value;
+  var html = '<option value="">👤 谁买（可不选）</option>';
+  state.members.forEach(function(m){
+    html += '<option value="' + m.id + '"' + (m.id === cur ? ' selected' : '') + '>' + escapeHtml(m.name) + '</option>';
+  });
+  el.innerHTML = html;
+}
+function addShop(){
+  var nameEl = document.getElementById('shopName');
+  var qtyEl = document.getElementById('shopQty');
+  var catEl = document.getElementById('shopCat');
+  var byEl = document.getElementById('shopBy');
+  var name = nameEl.value.trim();
+  if(!name){ showToast('先写要买的东西'); nameEl.focus(); return; }
+  for(var i=0;i<state.shop.length;i++){
+    if(state.shop[i].name === name && !state.shop[i].done){
+      showToast('清单里已经有「' + name + '」了');
+      return;
+    }
+  }
+  state.shop.push({id:uid('s'), name:name, qty:qtyEl.value.trim() || '1 份', cat:catEl.value, by:byEl.value, done:false});
+  nameEl.value = ''; qtyEl.value = '';
+  save(); renderAll();
+  showToast('已加入年货清单');
+}
+function toggleShop(id){
+  state.shop.forEach(function(s){ if(s.id === id) s.done = !s.done; });
+  save(); renderAll();
+}
+function removeShop(id){
+  state.shop = state.shop.filter(function(s){ return s.id !== id; });
+  save(); renderAll();
+}
+function renderShop(){
+  renderShopBySelect();
+  var box = document.getElementById('shopList');
+  if(state.shop.length === 0){
+    box.innerHTML = '<div class="empty">清单还是空的。把要买的鱼、肉、菜、饮料、春联填进来，买一样勾一样，不重复、不遗漏。</div>';
+    return;
+  }
+  var got = 0;
+  state.shop.forEach(function(s){ if(s.done) got += 1; });
+  var pct = Math.round(got / state.shop.length * 100);
+  document.getElementById('shopBar').style.width = pct + '%';
+  document.getElementById('shopText').textContent = '已买 ' + got + ' / ' + state.shop.length + ' 件';
+  var html = '';
+  CAT_ORDER.forEach(function(cat){
+    var items = state.shop.filter(function(s){ return s.cat === cat; });
+    if(items.length === 0) return;
+    var catGot = items.filter(function(s){ return s.done; }).length;
+    html += '<div class="shop-group-title">' + (CAT_EMOJI[cat] || '📦') + ' ' + cat + ' <span style="font-weight:500;color:var(--muted);font-size:12px">' + catGot + '/' + items.length + '</span></div>';
+    items.forEach(function(s){
+      var byTxt = s.by ? memberName(s.by) : '';
+      html += '<div class="shop-item' + (s.done ? ' done' : '') + '">'
+        + '<div class="chk' + (s.done ? ' on' : '') + '" onclick="toggleShop(\'' + s.id + '\')">' + (s.done ? '✓' : '') + '</div>'
+        + '<span class="shop-name">' + escapeHtml(s.name) + '</span>'
+        + '<span class="shop-qty">' + escapeHtml(s.qty || '') + '</span>'
+        + (byTxt ? '<span class="shop-by">' + escapeHtml(byTxt) + '</span>' : '')
+        + '<button class="x-btn" title="删除" onclick="removeShop(\'' + s.id + '\')">×</button>'
+        + '</div>';
+    });
+  });
+  box.innerHTML = html;
+}
+
+/* ============ 工作量 & 总览 ============ */
+function renderLoads(){
+  var box = document.getElementById('loadList');
+  if(state.members.length === 0){
+    box.innerHTML = '<div class="empty">添加成员并分配任务后，这里会显示每个人领了几项活，一眼看出分得公不公平。</div>';
+    return;
+  }
+  var counts = {};
+  state.members.forEach(function(m){ counts[m.id] = 0; });
+  state.tasks.forEach(function(t){ if(t.assignee && counts.hasOwnProperty(t.assignee)) counts[t.assignee] += 1; });
+  var max = 1;
+  state.members.forEach(function(m){ if(counts[m.id] > max) max = counts[m.id]; });
+  var html = '';
+  state.members.forEach(function(m){
+    var c = counts[m.id];
+    var pct = Math.round(c / max * 100);
+    html += '<div class="load-row">'
+      + '<span class="nm">' + avatarOf(m) + ' ' + escapeHtml(m.name) + '</span>'
+      + '<div class="bar"><i style="width:' + pct + '%;background:' + (c === 0 ? '#dcc9b6' : 'linear-gradient(90deg,#e0a52e,#c8261f)') + '"></i></div>'
+      + '<span class="ct">' + (c === 0 ? '待命' : c + ' 项') + '</span>'
+      + '</div>';
+  });
+  box.innerHTML = html;
+}
+function renderOverview(){
+  var total = state.tasks.length;
+  var done = 0, doing = 0, assigned = 0;
+  state.tasks.forEach(function(t){
+    if(t.status === 'done') done += 1;
+    if(t.status === 'doing') doing += 1;
+    if(t.assignee) assigned += 1;
+  });
+  var unassigned = total - assigned;
+  var pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('ovPct').textContent = pct;
+  document.getElementById('ovDone').textContent = done;
+  document.getElementById('ovTotal').textContent = total;
+  document.getElementById('ovBar').style.width = pct + '%';
+  document.getElementById('ovMembers').textContent = state.members.length;
+  document.getElementById('ovMemberHint').textContent = state.members.length === 0 ? '还没有添加成员' : (state.members.length <= 3 ? '人少力量大，赶紧再拉几个帮手' : '人多好办事，每人少干一点');
+  document.getElementById('ovAssigned').textContent = assigned;
+  document.getElementById('ovUnassigned').textContent = unassigned;
+  document.getElementById('ovUnassignedHint').textContent = unassigned === 0 ? '全部分配完毕，可以发家庭群了 🎉' : '还有 ' + unassigned + ' 项等人认领，点「一键排班」试试';
+  var shopAll = state.shop.length;
+  var shopGot = 0;
+  state.shop.forEach(function(s){ if(s.done) shopGot += 1; });
+  document.getElementById('ovShopGot').textContent = shopGot;
+  document.getElementById('ovShopAll').textContent = shopAll;
+  document.getElementById('ovShopBar').style.width = (shopAll ? Math.round(shopGot / shopAll * 100) : 0) + '%';
+  document.getElementById('ovShopHint').textContent = shopAll === 0 ? '菜品、酒水、装饰都记在这里' : (shopGot === shopAll ? '年货齐了，就等开席 🧨' : '还有 ' + (shopAll - shopGot) + ' 件没买（进行中 ' + doing + ' 项任务）');
+}
+function renderAll(){
+  renderMembers();
+  renderTasks();
+  renderShop();
+  renderLoads();
+  renderOverview();
+}
+function escapeHtml(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+/* ============ 示例 / 清空 ============ */
+function fillDemo(){
+  var m = [
+    {id:'m_ba', name:'爸爸', role:'掌勺大厨', dish:'糖醋排骨'},
+    {id:'m_ma', name:'妈妈', role:'采购能手', dish:'凉拌木耳'},
+    {id:'m_nai', name:'奶奶', role:'长辈', dish:'八宝饭'},
+    {id:'m_ye', name:'爷爷', role:'气氛组', dish:'写春联'},
+    {id:'m_jie', name:'姐姐', role:'打下手的', dish:'水果拼盘'},
+    {id:'m_dou', name:'豆豆', role:'小朋友', dish:'摆碗筷小能手'}
+  ];
+  var assign = {t1:'m_ma', t2:'m_ma', t3:'m_ba', t4:'m_jie', t5:'m_nai', t6:'m_ye', t7:'m_dou', t8:'m_jie', t9:'m_ye', t10:'m_nai'};
+  var status = {t1:'done', t2:'doing', t3:'doing', t4:'todo', t5:'done', t6:'done', t7:'todo', t8:'todo', t9:'todo', t10:'todo'};
+  state.members = m;
+  state.tasks = TASKS_BASE.map(function(t){
+    return {id:t.id, assignee:assign[t.id] || '', status:status[t.id] || 'todo'};
+  });
+  state.shop = [
+    {id:'s1', name:'五花肉', qty:'2 斤', cat:'生鲜肉菜', by:'m_ba', done:true},
+    {id:'s2', name:'肋排', qty:'3 斤', cat:'生鲜肉菜', by:'m_ba', done:true},
+    {id:'s3', name:'鲈鱼', qty:'1 条', cat:'生鲜肉菜', by:'m_ma', done:false},
+    {id:'s4', name:'饺子皮', qty:'2 斤', cat:'干货主食', by:'m_nai', done:false},
+    {id:'s5', name:'黑木耳', qty:'1 袋', cat:'干货主食', by:'m_jie', done:true},
+    {id:'s6', name:'橙汁', qty:'2 瓶', cat:'酒水饮料', by:'m_ma', done:false},
+    {id:'s7', name:'春联福字套装', qty:'1 套', cat:'年货装饰', by:'m_ye', done:true},
+    {id:'s8', name:'开心果', qty:'1 袋', cat:'干货主食', by:'m_ma', done:false}
+  ];
+  uidSeed = 100;
+  save(); renderAll();
+  showToast('已填入示例：6 位家人 · 10 项任务 · 8 件年货');
+}
+function resetAll(){
+  state = makeDefaultState();
+  uidSeed = 1;
+  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+  renderAll();
+  showToast('已清空，可以重新开始排班');
+}
+
+/* ============ 启动 ============ */
+(function init(){
+  var had = load();
+  renderAll();
+  if(had){ showToast('已恢复上次的排班表'); }
+})();
+</script>
+</body>
+</html>
