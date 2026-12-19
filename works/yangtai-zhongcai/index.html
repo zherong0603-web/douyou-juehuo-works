@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阳台种植排期台 · 上海 3 平米阳台的节气种菜日历</title>
+<style>
+:root{--green:#3f8f55;--green2:#6fbf82;--green3:#e3f4e6;--soil:#6b4a2b;--soil2:#4f351d;--soil3:#f3ece1;--ink:#2f3a2c;--muted:#7d8a76;--line:#dbe4d5;--warn:#c47a06;--bad:#c53a2f;--ok:#2f8f55}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);line-height:1.55;background:#f6f8f1;padding-bottom:44px}
+.wrap{max-width:1380px;margin:0 auto;padding:0 26px}
+header{background:linear-gradient(135deg,#4a321c,#6b4a2b 55%,#3f5a2f);color:#fff;padding:24px 0 0;position:relative;overflow:hidden}
+header .wrap{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap;padding-bottom:22px}
+.tag{display:inline-block;font-size:12px;letter-spacing:2.5px;font-weight:800;color:#d8f0c8;border:1.5px solid rgba(160,215,160,.55);border-radius:20px;padding:2px 11px;margin-bottom:9px}
+h1{font-size:37px;font-weight:900;letter-spacing:1px;line-height:1.25}
+h1 .mk{background:linear-gradient(transparent 55%,#8fd69c 55%);padding:0 4px;color:#fff}
+.sub{color:#d8e3cf;font-size:14px;margin-top:8px;max-width:740px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn-green{background:#8fd69c;color:#1e3a22;border-bottom:3px solid #4f9a62}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+.btn-sm{padding:6px 12px;font-size:12.5px;background:var(--soil);color:#fff;border-bottom:2px solid #2f1f10}
+.soilbar{height:14px;background:repeating-linear-gradient(90deg,#8a6238 0,#8a6238 14px,#6b4a2b 14px,#6b4a2b 28px);border-top:3px solid #a87b4a}
+.main{padding-top:16px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:17px 20px;margin-bottom:16px;box-shadow:0 3px 0 rgba(63,143,85,.08)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card-head h2{font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px;color:#27402a}
+.card-head h2 i{font-style:normal;display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--green3);color:var(--green);align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.hint{font-size:12.5px;color:var(--muted)}
+.form-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:700}
+.fld input,.fld select{border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;font-size:14px;font-family:inherit;color:var(--ink);background:#fcfff9}
+.fld input[type=number]{width:120px}
+.fld input:focus,.fld select:focus{outline:2px solid #b8e2c0;border-color:var(--green)}
+.term-box{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.term{background:var(--green3);border:1.5px solid #b9dfc1;border-radius:12px;padding:8px 14px;text-align:center;min-width:150px}
+.term .tk{font-size:11.5px;color:#4b7a57;font-weight:700}
+.term .tv{font-size:20px;font-weight:900;color:#27402a}
+.term .ts{font-size:11.5px;color:#5f7d64}
+.cal{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+.mcell{border:1.5px solid var(--line);border-radius:10px;padding:7px 4px 6px;text-align:center;cursor:pointer;background:#fcfff9;font-family:inherit;color:var(--ink)}
+.mcell .mm{font-size:15px;font-weight:900;color:#27402a}
+.mcell .mt{font-size:10.5px;color:var(--muted);line-height:1.35;margin:2px 0}
+.mcell .mc{font-size:10.5px;font-weight:800;color:var(--green);background:var(--green3);border-radius:20px;padding:1px 0;display:block}
+.mcell .mc.zero{color:#a3ad9d;background:#f1f4ee}
+.mcell.cur{border-color:var(--green2)}
+.mcell.on{background:var(--green);border-color:var(--green);box-shadow:0 3px 0 #2b6a3d}
+.mcell.on .mm,.mcell.on .mt{color:#fff}
+.mcell.on .mt{color:#d9f3de}
+.mcell.on .mc{background:rgba(255,255,255,.22);color:#fff}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
+.crops{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.crop{display:flex;align-items:center;gap:9px;border:1.5px solid var(--line);border-radius:11px;padding:9px 11px;background:#fcfff9}
+.crop .ce{font-size:24px;line-height:1}
+.crop .cn{font-weight:900;font-size:14.5px;color:#27402a}
+.crop .cd{font-size:11.5px;color:var(--muted);line-height:1.4}
+.crop .cbtn{margin-left:auto;border:none;background:var(--green);color:#fff;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;border-bottom:2px solid #2b6a3d}
+.pots{display:flex;flex-direction:column;gap:10px}
+.pot{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fcfff9}
+.pot-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.pot-name{font-size:16px;font-weight:900;color:#27402a;display:flex;align-items:center;gap:6px}
+.badge{font-size:11px;font-weight:900;border-radius:20px;padding:1px 8px;white-space:nowrap}
+.badge.grow{background:#e6f2ff;color:#2b62a8}
+.badge.soon{background:#fff3d6;color:#9a5e00}
+.badge.harvest{background:#dff5e3;color:#1f7a3d}
+.pot-loc{font-size:12px;color:var(--muted);font-weight:700}
+.pbar{height:9px;background:#e8eee3;border-radius:6px;overflow:hidden;margin:8px 0 6px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#6fbf82,#3f8f55);border-radius:6px}
+.pbar i.done{background:linear-gradient(90deg,#f0b23a,#e08a12)}
+.pot-line{font-size:13px;color:#3e4d3b;font-weight:700}
+.pot-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chip{font-size:11.5px;font-weight:800;border-radius:20px;padding:1px 9px;background:#eff4ea;color:#4e5e4a;white-space:nowrap}
+.chip.ok{background:#e9f6ec;color:#2f8f55}
+.chip.soon{background:#fff4d9;color:#9a5e00}
+.chip.due{background:#ffe9d6;color:#b45908}
+.chip.over{background:#ffe3df;color:#b32a1f}
+.pot-ops{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.pot-ops button{border:1px solid #c9dccb;background:#fff;color:#27402a;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.pot-ops button.del{color:#b32a1f;border-color:#f0c4bf}
+.custom-row{display:grid;grid-template-columns:1.3fr 1fr .8fr .8fr auto;gap:7px;margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--line)}
+.custom-row input{border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit;width:100%;min-width:0;background:#fcfff9}
+.todo{display:flex;flex-direction:column;gap:7px}
+.todo-item{border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.55;border-left:5px solid #c9dccb;background:#f7faf4}
+.todo-item.over{border-left-color:var(--bad);background:#fff4f2;color:#7a1c15}
+.todo-item.due{border-left-color:#e08a12;background:#fff9ec;color:#6d4705}
+.todo-item.soon{border-left-color:#7fb38b;background:#f3faf4;color:#2c5535}
+.todo-item b{font-weight:900}
+.todo-item .ta{font-size:11.5px;color:var(--muted);display:block;margin-top:1px}
+.countdowns{display:flex;flex-direction:column;gap:8px}
+.cd{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;font-size:13px}
+.cd .cdn{font-weight:800;color:#27402a}
+.cd .cdv{font-weight:900;font-variant-numeric:tabular-nums}
+.cd .cdv.red{color:var(--bad)}
+.cd .cdv.amber{color:#b06a00}
+.cd .cdv.green{color:var(--ok)}
+.cd .cdbar{grid-column:1/3;height:7px;background:#e8eee3;border-radius:5px;overflow:hidden}
+.cd .cdbar i{display:block;height:100%;background:var(--green2);border-radius:5px}
+.tips{font-size:13px;line-height:1.85;color:#55624f}
+.tips .tp{display:flex;gap:8px;margin-bottom:5px}
+.tips .tpn{flex:0 0 22px;height:22px;border-radius:50%;background:var(--green3);color:var(--green);font-weight:900;font-size:12px;display:inline-flex;align-items:center;justify-content:center;margin-top:2px}
+.tips b{color:#27402a}
+footer{max-width:1380px;margin:8px auto 0;padding:15px 26px 0;text-align:center;color:var(--muted);font-size:12.5px;border-top:2px dashed var(--line)}
+footer .brand{color:#27402a;font-weight:900;background:linear-gradient(transparent 58%,#a9e3b5 58%);padding:0 3px}
+#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:var(--soil2);color:#fff;padding:11px 20px;border-radius:10px;font-size:14px;border-bottom:3px solid #8fd69c;opacity:0;pointer-events:none;z-index:99;max-width:86vw;text-align:center}
+#toast.show{opacity:1}
+@media(max-width:1060px){.grid{grid-template-columns:1fr}.cal{grid-template-columns:repeat(6,1fr)}.crops{grid-template-columns:1fr}.custom-row{grid-template-columns:1fr 1fr}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <div class="tag">BALCONY GARDEN PLANNER · 豆有绝活</div>
+      <h1>阳台<span class="mk">种植排期</span>台</h1>
+      <p class="sub">用豆包工作搭的阳台种菜小台账：按 24 节气排好什么时候播种、多久浇一次水、什么时候能收；上海 3 平米阳台也能一季接一季不空盆。数据只存在本机浏览器。</p>
+    </div>
+    <div class="acts">
+      <button class="btn btn-green" id="btnDemo">填充示例数据</button>
+      <button class="btn btn-ghost" id="btnClear">清空重来</button>
+    </div>
+  </div>
+  <div class="soilbar"></div>
+</header>
+
+<div class="wrap main">
+  <section class="card">
+    <div class="card-head">
+      <h2><i>①</i>我的阳台 &amp; 当前节气</h2>
+      <span class="hint">换城市 / 朝向会改变种植建议</span>
+    </div>
+    <div class="form-row">
+      <label class="fld">城市<select id="pCity"><option>上海</option><option>杭州</option><option>南京</option><option>北京</option><option>成都</option><option>广州</option></select></label>
+      <label class="fld">阳台朝向<select id="pDir"><option>南</option><option>东</option><option>西</option><option>北</option></select></label>
+      <label class="fld">种植面积 ㎡<input id="pArea" type="number" step="0.5" min="0.5" placeholder="3"></label>
+      <div class="term-box">
+        <div class="term"><div class="tk">当前节气</div><div class="tv" id="termNow">—</div><div class="ts" id="termNowSub">—</div></div>
+        <div class="term"><div class="tk">下一个节气</div><div class="tv" id="termNext">—</div><div class="ts" id="termNextSub">—</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2><i>②</i>节气种植日历</h2>
+      <span class="hint">点月份查看「这个月能播什么」· 绿框是当前月</span>
+    </div>
+    <div class="cal" id="calStrip"></div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <div class="card-head">
+          <h2><i>③</i><span id="monthTitle">本月能种什么</span></h2>
+          <span class="hint" id="monthHint"></span>
+        </div>
+        <div class="crops" id="cropList"></div>
+        <div class="hint" style="margin-top:10px">适播月份按长江中下游（上海）露台气候估算，北方室内有暖气可适当提前，华南可延后 1 个月。</div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><i>④</i>我的盆栽</h2>
+          <span class="hint" id="potCount"></span>
+        </div>
+        <div class="pots" id="potsWrap"></div>
+        <div class="custom-row">
+          <input id="mName" placeholder="自定义品种，如 鸡毛菜">
+          <input id="mSow" type="date" title="播种日期">
+          <input id="mDays" type="number" placeholder="成熟天数" min="5">
+          <input id="mWater" type="number" placeholder="浇水间隔天" min="1">
+          <button class="btn btn-green" id="btnAddCustom">＋ 加一盆</button>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <div class="card-head">
+          <h2><i>⑤</i>今天要做的</h2>
+          <span class="hint" id="todoHint"></span>
+        </div>
+        <div class="todo" id="todoList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><i>⑥</i>采摘倒计时</h2>
+          <span class="hint">按最早能收排序</span>
+        </div>
+        <div class="countdowns" id="countdownList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2><i>⑦</i>阳台种菜小贴士</h2></div>
+        <div class="tips" id="tipsBox"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<footer>本页由 <span class="brand">豆包工作</span> 制作 · 豆有绝活投稿作品 · 盆栽与排期只保存在本机浏览器</footer>
+<div id="toast"></div>
+
+<script>
+var LS='balcony_plant_v1';
+var TERMS=['小寒','大寒','立春','雨水','惊蛰','春分','清明','谷雨','立夏','小满','芒种','夏至','小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至'];
+var TERM_MD=[[1,5],[1,20],[2,4],[2,19],[3,5],[3,20],[4,5],[4,20],[5,5],[5,21],[6,6],[6,21],[7,7],[7,23],[8,7],[8,23],[9,8],[9,23],[10,8],[10,23],[11,7],[11,22],[12,7],[12,22]];
+var MONTH_TERMS=[['小寒','大寒'],['立春','雨水'],['惊蛰','春分'],['清明','谷雨'],['立夏','小满'],['芒种','夏至'],['小暑','大暑'],['立秋','处暑'],['白露','秋分'],['寒露','霜降'],['立冬','小雪'],['大雪','冬至']];
+var CROPS=[
+ {name:'樱桃萝卜',e:'🥕',months:[3,4,9,10,11],days:28,water:2,fert:10,depth:'15cm+'},
+ {name:'菠菜',e:'🥬',months:[2,3,9,10,11,12],days:45,water:2,fert:12,depth:'15cm+'},
+ {name:'生菜',e:'🥬',months:[2,3,4,8,9,10,11],days:45,water:2,fert:12,depth:'15cm+'},
+ {name:'油麦菜',e:'🥬',months:[3,4,8,9,10,11],days:40,water:2,fert:12,depth:'15cm+'},
+ {name:'香菜',e:'🌿',months:[3,4,9,10,11],days:50,water:2,fert:12,depth:'15cm+'},
+ {name:'茼蒿',e:'🌿',months:[3,4,9,10,11],days:40,water:2,fert:12,depth:'15cm+'},
+ {name:'豌豆苗',e:'🌱',months:[10,11,12,1,2,3],days:25,water:2,fert:10,depth:'10cm+'},
+ {name:'蒜苗',e:'🧄',months:[9,10,11,12,1,2],days:30,water:2,fert:10,depth:'10cm+'},
+ {name:'小葱',e:'🌿',months:[2,3,4,9,10,11],days:60,water:3,fert:14,depth:'15cm+'},
+ {name:'韭菜',e:'🌿',months:[3,4,9,10],days:60,water:3,fert:14,depth:'20cm+'},
+ {name:'塌菜',e:'🥬',months:[9,10,11,12],days:60,water:2,fert:12,depth:'15cm+'},
+ {name:'蚕豆',e:'🫛',months:[10,11],days:140,water:3,fert:20,depth:'25cm+'},
+ {name:'荷兰豆',e:'🫛',months:[10,11,12,1,2],days:75,water:2,fert:14,depth:'25cm+'},
+ {name:'草莓',e:'🍓',months:[9,10,11],days:120,water:2,fert:14,depth:'20cm+'},
+ {name:'番茄',e:'🍅',months:[3,4],days:100,water:2,fert:12,depth:'30cm+'},
+ {name:'黄瓜',e:'🥒',months:[3,4,7],days:55,water:2,fert:10,depth:'30cm+'},
+ {name:'辣椒',e:'🌶',months:[3,4],days:90,water:2,fert:12,depth:'25cm+'},
+ {name:'茄子',e:'🍆',months:[3,4],days:90,water:2,fert:12,depth:'30cm+'},
+ {name:'白萝卜',e:'🥕',months:[8,9,10,11],days:70,water:2,fert:14,depth:'30cm+'},
+ {name:'胡萝卜',e:'🥕',months:[8,9,10],days:90,water:2,fert:14,depth:'30cm+'},
+ {name:'苦菊',e:'🥬',months:[3,4,9,10],days:40,water:2,fert:12,depth:'15cm+'},
+ {name:'土豆',e:'🥔',months:[2,3,9,10,11],days:90,water:2,fert:14,depth:'30cm+'},
+ {name:'空心菜',e:'🥬',months:[5,6,7],days:35,water:1,fert:10,depth:'20cm+'},
+ {name:'苋菜',e:'🥬',months:[4,5,6,7,8],days:35,water:2,fert:10,depth:'15cm+'},
+ {name:'秋葵',e:'🌶',months:[5,6],days:80,water:2,fert:14,depth:'30cm+'},
+ {name:'豇豆',e:'🫛',months:[5,6,7],days:65,water:2,fert:12,depth:'30cm+'},
+ {name:'丝瓜',e:'🥒',months:[3,4,5],days:80,water:2,fert:12,depth:'30cm+'}
+];
+function pad(n){ return n<10?'0'+n:''+n; }
+function fmt(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function todayStr(){ return fmt(new Date()); }
+function d2t(s){ return new Date(s+'T00:00:00').getTime(); }
+function addDays(s,n){ var d=new Date(d2t(s)+n*86400000); return fmt(d); }
+function daysBetween(a,b){ return Math.round((d2t(b)-d2t(a))/86400000); }
+function todayMonth(){ return new Date().getMonth()+1; }
+function defaultState(){ return {profile:{city:'上海',dir:'南',area:'3'},month:todayMonth(),pots:[],seq:1}; }
+var state=defaultState();
+try{ var raw=localStorage.getItem(LS); if(raw){ var s=JSON.parse(raw); if(s&&s.profile&&Array.isArray(s.pots)){ state=s; if(!state.seq) state.seq=1; if(!state.month) state.month=todayMonth(); } } }catch(e){}
+function $(id){ return document.getElementById(id); }
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function save(){ try{ localStorage.setItem(LS,JSON.stringify(state)); }catch(e){} }
+var toastTimer=null;
+function toast(msg){ var el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('show'); },2400); }
+
+function termInfo(){
+  var now=new Date(), y=now.getFullYear(), t0=new Date(y+'-01-01T00:00:00').getTime();
+  var cur=-1, next=-1, nextDate=null;
+  for(var i=0;i<24;i++){
+    var dm=new Date(y+'-'+pad(TERM_MD[i][0])+'-'+pad(TERM_MD[i][1])+'T00:00:00');
+    if(dm.getTime()<=now.getTime()) cur=i;
+  }
+  if(cur<0){ cur=23; next=0; nextDate=new Date((y+1)+'-'+pad(TERM_MD[0][0])+'-'+pad(TERM_MD[0][1])+'T00:00:00'); }
+  else if(cur===23){ next=0; nextDate=new Date((y+1)+'-'+pad(TERM_MD[0][0])+'-'+pad(TERM_MD[0][1])+'T00:00:00'); }
+  else { next=cur+1; nextDate=new Date(y+'-'+pad(TERM_MD[next][0])+'-'+pad(TERM_MD[next][1])+'T00:00:00'); }
+  var cdate=new Date(y+'-'+pad(TERM_MD[cur][0])+'-'+pad(TERM_MD[cur][1])+'T00:00:00');
+  if(cur===23 && cdate.getTime()>now.getTime()) cdate=new Date((y-1)+'-12-22T00:00:00');
+  var nd=Math.round((nextDate.getTime()-new Date(todayStr()+'T00:00:00').getTime())/86400000);
+  return {cur:cur,next:next,nextDays:nd,curSince:Math.round((new Date(todayStr()+'T00:00:00').getTime()-cdate.getTime())/86400000)+1};
+}
+
+function effWaterDays(pot){
+  var m=todayMonth(), base=Number(pot.waterDays)||2;
+  if(m===12||m===1||m===2) return Math.min(base+1,5);
+  if(m===6||m===7||m===8) return Math.max(base-1,1);
+  return base;
+}
+function waterInfo(pot){
+  var wd=effWaterDays(pot);
+  var next=pot.lastWater?addDays(pot.lastWater,wd):todayStr();
+  var diff=daysBetween(todayStr(),next);
+  if(diff<0) return {txt:'该浇水了 · 逾期 '+(-diff)+' 天',cls:'over',diff:diff,next:next,wd:wd};
+  if(diff===0) return {txt:'今天浇水（每 '+wd+' 天）',cls:'due',diff:diff,next:next,wd:wd};
+  if(diff===1) return {txt:'明天浇水',cls:'soon',diff:diff,next:next,wd:wd};
+  return {txt:'还有 '+diff+' 天浇水',cls:'ok',diff:diff,next:next,wd:wd};
+}
+function fertInfo(pot){
+  var fd=Number(pot.fertDays)||12;
+  var next=pot.lastFert?addDays(pot.lastFert,fd):addDays(pot.sow,7);
+  var diff=daysBetween(todayStr(),next);
+  if(diff<0) return {txt:'该施肥了 · 逾期 '+(-diff)+' 天',cls:'over',diff:diff,next:next};
+  if(diff===0) return {txt:'今天施肥',cls:'due',diff:diff,next:next};
+  if(diff===1) return {txt:'明天施肥',cls:'soon',diff:diff,next:next};
+  return {txt:'还有 '+diff+' 天施肥',cls:'ok',diff:diff,next:next};
+}
+function harvestInfo(pot){
+  var hd=addDays(pot.sow,Number(pot.days)||40);
+  var left=daysBetween(todayStr(),hDate(pot));
+  var since=daysBetween(pot.sow,todayStr());
+  var pct=Math.max(0,Math.min(100,Math.round(since/(Number(pot.days)||40)*100)));
+  if(left<0) return {left:left,date:hd,pct:100,badge:'可采收',cls:'harvest',line:'已种 '+Math.max(since,0)+' 天 · 已过预计采收 '+(-left)+' 天，尽快收，别长老了'};
+  if(left===0) return {left:0,date:hd,pct:100,badge:'今天可收',cls:'harvest',line:'已种 '+since+' 天 / 约 '+(Number(pot.days)||40)+' 天 · 今天就能收啦'};
+  if(left<=7) return {left:left,date:hd,pct:pct,badge:'快能收了',cls:'soon',line:'已种 '+Math.max(since,0)+' / '+(Number(pot.days)||40)+' 天 · 还有 '+left+' 天可收（'+hd.slice(5)+'）'};
+  return {left:left,date:hd,pct:pct,badge:'生长期',cls:'grow',line:'已种 '+Math.max(since,0)+' / '+(Number(pot.days)||40)+' 天 · 还有 '+left+' 天可收（'+hd.slice(5)+'）'};
+}
+function hDate(pot){ return addDays(pot.sow,Number(pot.days)||40); }
+
+function renderProfile(){
+  var p=state.profile, t=termInfo();
+  $('termNow').textContent=TERMS[t.cur];
+  $('termNowSub').textContent=(p.city||'上海')+' · 第 '+t.curSince+' 天';
+  $('termNext').textContent=TERMS[t.next];
+  $('termNextSub').textContent=t.nextDays===0?'就是今天':('还有 '+t.nextDays+' 天（'+TERM_MD[t.next][0]+'/'+TERM_MD[t.next][1]+'）');
+}
+
+function renderCal(){
+  var t=getCurTermIdx();
+  $('calStrip').innerHTML='';
+  var html='';
+  for(var m=1;m<=12;m++){
+    var cnt=CROPS.filter(function(c){ return c.months.indexOf(m)>=0; }).length;
+    html+='<button class="mcell'+(m===todayMonth()?' cur':'')+(m===state.month?' on':'')+'" data-m="'+m+'">'
+      +'<div class="mm">'+m+'月</div><div class="mt">'+MONTH_TERMS[m-1].join(' · ')+'</div><div class="mc'+(cnt?'':' zero')+'">可种 '+cnt+' 种</div></button>';
+  }
+  $('calStrip').innerHTML=html;
+}
+function getCurTermIdx(){ return termInfo().cur; }
+
+function renderCrops(){
+  var m=state.month;
+  var list=CROPS.filter(function(c){ return c.months.indexOf(m)>=0; });
+  $('monthTitle').textContent=m+' 月能种什么';
+  $('monthHint').textContent=list.length?('共 '+list.length+' 种 · 点「种下」直接进我的盆栽'):'这个月适合休土、翻土加底肥';
+  if(!list.length){
+    $('cropList').innerHTML='<div class="hint" style="padding:8px 2px">这个月没有推荐播种的品种：可以翻土晒土、拌腐熟有机肥，给下一季打底。</div>';
+    return;
+  }
+  $('cropList').innerHTML=list.map(function(c){
+    return '<div class="crop"><span class="ce">'+c.e+'</span><div><div class="cn">'+esc(c.name)+'</div><div class="cd">约 '+c.days+' 天可收 · 每 '+c.water+' 天浇 · 盆深 '+c.depth+'</div></div><button class="cbtn" data-crop="'+esc(c.name)+'">＋ 种下</button></div>';
+  }).join('');
+}
+
+function renderPots(){
+  var pots=state.pots.slice().sort(function(a,b){ return hDate(a)<hDate(b)?-1:(hDate(a)>hDate(b)?1:0); });
+  $('potCount').textContent=pots.length?('共 '+pots.length+' 盆 · 今天 '+todayStr()):'还没有盆栽，从上面「能种什么」点一盆开始';
+  if(!pots.length){
+    $('potsWrap').innerHTML='<div class="hint" style="padding:10px 2px">还没有盆栽。去上面选一个适合当月的菜，点「＋ 种下」；或者点右上角「填充示例数据」看效果。</div>';
+    return;
+  }
+  $('potsWrap').innerHTML=pots.map(function(p){
+    var w=waterInfo(p), f=fertInfo(p), h=harvestInfo(p);
+    return '<div class="pot">'
+      +'<div class="pot-top"><div class="pot-name">'+p.e+' '+esc(p.name)+' <span class="badge '+h.cls+'">'+h.badge+'</span></div><div class="pot-loc">'+esc(p.pot)+(p.loc?' · '+esc(p.loc):'')+'</div></div>'
+      +'<div class="pbar"><i class="'+(h.left<=0?'done':'')+'" style="width:'+h.pct+'%"></i></div>'
+      +'<div class="pot-line">'+h.line+'</div>'
+      +'<div class="pot-chips"><span class="chip '+w.cls+'">💧 '+w.txt+'</span><span class="chip '+f.cls+'">🧪 '+f.txt+'</span><span class="chip">🗓 播种 '+p.sow.slice(5)+'</span><span class="chip">⏱ 每 '+w.wd+' 天浇</span>'+(p.note?'<span class="chip">📝 '+esc(p.note)+'</span>':'')+'</div>'
+      +'<div class="pot-ops"><button data-act="water" data-id="'+p.id+'">💧 今天浇了</button><button data-act="fert" data-id="'+p.id+'">🧪 今天施了</button><button class="del" data-act="del" data-id="'+p.id+'">🗑 移除</button></div>'
+      +'</div>';
+  }).join('');
+}
+
+function renderTodo(){
+  var items=[];
+  state.pots.forEach(function(p){
+    var w=waterInfo(p), f=fertInfo(p), h=harvestInfo(p);
+    if(w.diff<0) items.push({p:0,cls:'over',t:'💧 浇水 · <b>'+esc(p.name)+'</b>（'+esc(p.loc||p.pot)+'）已逾期 '+(-w.diff)+' 天',a:'土表 2cm 干了就浇透到盆底出水，冬天挑中午浇'});
+    else if(w.diff===0) items.push({p:0,cls:'due',t:'💧 浇水 · <b>'+esc(p.name)+'</b>（'+esc(p.loc||p.pot)+'）今天该浇了',a:'每 '+w.wd+' 天一次，浇到盆底出水为止，别只湿表面'});
+    if(f.diff<0) items.push({p:1,cls:'over',t:'🧪 施肥 · <b>'+esc(p.name)+'</b> 已逾期 '+(-f.diff)+' 天',a:'薄肥勤施：蔬菜营养液按说明再稀释 1 倍，浇在盆边别浇根'});
+    else if(f.diff===0) items.push({p:1,cls:'due',t:'🧪 施肥 · <b>'+esc(p.name)+'</b> 今天该施肥了',a:'薄肥勤施，一次别多，施完浇一点清水'});
+    if(h.left<=0) items.push({p:2,cls:'due',t:'✂️ 采收 · <b>'+esc(p.name)+'</b> '+(h.left<0?('已超期 '+(-h.left)+' 天'):'今天可以收')+'',a:'叶菜留 2–3cm 根茎剪外层叶，还能再长 1–2 茬'});
+    else if(h.left<=3) items.push({p:2,cls:'soon',t:'✂️ 快采收 · <b>'+esc(p.name)+'</b> 还有 '+h.left+' 天',a:'可以先收外层大叶，给内叶腾空间'});
+  });
+  items.sort(function(a,b){ return a.p-b.p; });
+  $('todoHint').textContent=items.length?('今天 '+todayStr()+' · '+items.length+' 件'):('今天 '+todayStr());
+  if(!items.length){
+    $('todoList').innerHTML='<div class="todo-item soon">🌤 今天没有必须做的事。摸摸土：表土下 2cm 干了再浇，别按日历硬浇；天冷把盆挪到能晒到太阳的位置。</div>';
+    return;
+  }
+  $('todoList').innerHTML=items.map(function(x){
+    return '<div class="todo-item '+x.cls+'"><b style="font-weight:700">'+x.t+'</b><span class="ta">'+x.a+'</span></div>';
+  }).join('');
+}
+
+function renderCountdown(){
+  var pots=state.pots.slice().sort(function(a,b){ return hDate(a)<hDate(b)?-1:(hDate(a)>hDate(b)?1:0); });
+  if(!pots.length){ $('countdownList').innerHTML='<div class="hint">种下第一盆后，这里会显示每盆还有几天能收。</div>'; return; }
+  $('countdownList').innerHTML=pots.map(function(p){
+    var h=harvestInfo(p);
+    var vtxt=h.left<0?('已可收 · 超 '+(-h.left)+' 天'):(h.left===0?'今天可收':'还有 '+h.left+' 天');
+    var vcls=h.left<=0?'red':(h.left<=7?'amber':'green');
+    return '<div class="cd"><span class="cdn">'+p.e+' '+esc(p.name)+' <span style="font-weight:500;color:#7d8a76;font-size:11.5px">· '+h.date.slice(5)+' 预计</span></span><span class="cdv '+vcls+'">'+vtxt+'</span><span class="cdbar"><i style="width:'+h.pct+'%"></i></span></div>';
+  }).join('');
+}
+
+function renderTips(){
+  var dir=state.profile.dir||'南';
+  var city=state.profile.city||'上海';
+  var m=todayMonth();
+  var t1='';
+  if(m===12||m===1||m===2) t1='<b>'+city+'的冬天：</b>日照短，南阳台尽量给 4 小时以上直射；朝'+dir+'阳台只适合蒜苗、豌豆苗这类耐阴芽苗菜，果菜别急着播。';
+  else if(m>=6&&m<=8) t1='<b>'+city+'的夏天：</b>中午西晒会把盆土烤透，朝'+dir+'阳台要遮阴或把盆往屋里挪；早晚各看一次土，别让苗蔫在中午。';
+  else t1='<b>'+city+'的春秋：</b>是阳台种菜的黄金季，朝'+dir+'阳台叶菜、果菜都能上，注意开窗通风、别让虫子扎堆。';
+  var tips=[
+    t1,
+    '<b>浇水别按死日历：</b>表土下 2cm 干了再浇，一次浇到盆底出水；冬天蒸发慢，本页已自动把间隔放宽 1 天，夏天则缩短 1 天。',
+    '<b>叶菜越剪越多：</b>菠菜、生菜、豌豆苗长到 10–15cm 先剪外层大叶吃，留住心，能收 2–3 茬。',
+    '<b>别连作：</b>同一盆土同一科蔬菜最多连着种 2 季，收完翻土晒 1–2 天，拌一把腐熟有机肥再种下一茬。'
+  ];
+  $('tipsBox').innerHTML=tips.map(function(x,i){ return '<div class="tp"><span class="tpn">'+(i+1)+'</span><span>'+x+'</span></div>'; }).join('');
+}
+
+function render(){
+  renderProfile(); renderCal(); renderCrops(); renderPots(); renderTodo(); renderCountdown(); renderTips();
+  save();
+}
+
+function addCrop(name){
+  var c=null; for(var i=0;i<CROPS.length;i++){ if(CROPS[i].name===name){ c=CROPS[i]; break; } }
+  if(!c) return;
+  var dir=state.profile.dir||'南';
+  state.pots.push({id:state.seq++,name:c.name,e:c.e,sow:todayStr(),days:c.days,waterDays:c.water,fertDays:c.fert,lastWater:todayStr(),lastFert:'',pot:'长条盆',loc:dir+'阳台',note:''});
+  render();
+  toast('已把「'+c.name+'」种进 '+(dir+'阳台')+'：'+todayStr().slice(5)+' 播种，约 '+c.days+' 天可收（'+addDays(todayStr(),c.days).slice(5)+'）');
+}
+function addCustom(){
+  var name=$('mName').value.trim();
+  if(!name){ toast('先填自定义品种名称'); $('mName').focus(); return; }
+  var sow=$('mSow').value||todayStr();
+  var days=parseInt($('mDays').value,10)||40;
+  var water=parseInt($('mWater').value,10)||2;
+  if(days<5||days>400){ toast('成熟天数请填 5–400 之间的数字'); return; }
+  if(water<1||water>15){ toast('浇水间隔请填 1–15 天'); return; }
+  var dir=state.profile.dir||'南';
+  state.pots.push({id:state.seq++,name:name,e:'🌱',sow:sow,days:days,waterDays:water,fertDays:12,lastWater:todayStr(),lastFert:'',pot:'自定义盆',loc:dir+'阳台',note:''});
+  $('mName').value=''; $('mDays').value=''; $('mWater').value='';
+  render();
+  toast('已加入「'+name+'」：'+sow.slice(5)+' 播种，约 '+days+' 天可收');
+}
+
+function loadDemo(){
+  state.profile={city:'上海',dir:'南',area:'3'};
+  state.month=todayMonth();
+  var t=todayStr();
+  state.pots=[
+    {id:1,name:'樱桃萝卜',e:'🥕',sow:'2026-11-20',days:28,waterDays:2,fertDays:10,lastWater:'2026-12-16',lastFert:'2026-12-08',pot:'长条盆 A',loc:'南阳台',note:'条播，已间苗'},
+    {id:2,name:'蒜苗',e:'🧄',sow:'2026-11-25',days:30,waterDays:2,fertDays:10,lastWater:'2026-12-15',lastFert:'2026-12-14',pot:'圆盆 1 号',loc:'东窗台',note:'蒜瓣水培转土培'},
+    {id:3,name:'菠菜',e:'🥬',sow:'2026-12-05',days:45,waterDays:2,fertDays:12,lastWater:'2026-12-18',lastFert:'2026-12-12',pot:'长条盆 B',loc:'南阳台',note:''},
+    {id:4,name:'豌豆苗',e:'🌱',sow:'2026-12-15',days:25,waterDays:2,fertDays:10,lastWater:'2026-12-17',lastFert:'',pot:'长条盆 C',loc:'南阳台',note:'育苗中，出芽 5 成'}
+  ];
+  state.seq=5;
+  syncProfileUI();
+  render();
+  var n=state.pots.length, harvestable=n;
+  var hc=0; state.pots.forEach(function(p){ if(harvestInfo(p).left<=0) hc++; });
+  var todoN=0;
+  state.pots.forEach(function(p){ var w=waterInfo(p), f=fertInfo(p), h=harvestInfo(p); if(w.diff<=0) todoN++; if(f.diff<=0) todoN++; if(h.left<=3) todoN++; });
+  toast('已填充示例：'+n+' 盆（樱桃萝卜 / 蒜苗 / 菠菜 / 豌豆苗），今日待办 '+todoN+' 件，'+hc+' 盆已可采收');
+}
+function clearAll(){
+  var m=state.month;
+  state=defaultState(); state.month=m;
+  syncProfileUI();
+  render();
+  toast('已清空盆栽，档案保留，开始种今年冬天的第一盆');
+}
+function syncProfileUI(){
+  var p=state.profile;
+  $('pCity').value=p.city||'上海';
+  $('pDir').value=p.dir||'南';
+  $('pArea').value=p.area||'';
+  $('mSow').value=todayStr();
+}
+
+function init(){
+  var t=termInfo();
+  if(!state.pots.length && !localStorage.getItem(LS)) state.month=todayMonth();
+  syncProfileUI();
+  $('pCity').addEventListener('change',function(){ state.profile.city=$('pCity').value; render(); });
+  $('pDir').addEventListener('change',function(){ state.profile.dir=$('pDir').value; render(); });
+  $('pArea').addEventListener('input',function(){ state.profile.area=$('pArea').value; save(); });
+  $('calStrip').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button[data-m]'):null;
+    if(!b) return;
+    state.month=Number(b.getAttribute('data-m'));
+    render();
+  });
+  $('cropList').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button[data-crop]'):null;
+    if(!b) return;
+    addCrop(b.getAttribute('data-crop'));
+  });
+  $('potsWrap').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button[data-act]'):null;
+    if(!b) return;
+    var id=Number(b.getAttribute('data-id')), act=b.getAttribute('data-act');
+    var idx=-1;
+    for(var i=0;i<state.pots.length;i++){ if(state.pots[i].id===id){ idx=i; break; } }
+    if(idx<0) return;
+    var p=state.pots[idx];
+    if(act==='water'){ p.lastWater=todayStr(); render(); toast('💧 已记录 '+p.name+' 今天浇水，每 '+effWaterDays(p)+' 天后再浇'); }
+    else if(act==='fert'){ p.lastFert=todayStr(); render(); toast('🧪 已记录 '+p.name+' 今天施肥，'+p.fertDays+' 天后再施'); }
+    else if(act==='del'){ state.pots.splice(idx,1); render(); toast('已移除「'+p.name+'」'); }
+  });
+  $('btnAddCustom').addEventListener('click',addCustom);
+  $('mName').addEventListener('keydown',function(e){ if(e.key==='Enter') addCustom(); });
+  $('btnDemo').addEventListener('click',loadDemo);
+  $('btnClear').addEventListener('click',clearAll);
+  render();
+}
+init();
+</script>
+</body>
+</html>
