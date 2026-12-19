@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宝宝疫苗接种时间轴 · 0–6 岁免疫规划排期打卡 · 豆包工作</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:linear-gradient(180deg,#F0FDF4 0%,#ECFDF5 40%,#F0FDF4 100%);
+    color:#14532D;
+    font-size:14px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 18px 48px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .logo{width:48px;height:48px;border-radius:15px;background:#10B981;display:flex;align-items:center;justify-content:center;font-size:25px;box-shadow:0 4px 0 #059669}
+  .brand h1{margin:0;font-size:22px;letter-spacing:.5px;color:#064E3B}
+  .brand .sub{font-size:12px;color:#4B7F6A;margin-top:2px}
+  .topbtns{display:flex;gap:10px}
+  button{font-family:inherit;cursor:pointer}
+  .btn{border:none;border-radius:14px;padding:10px 18px;font-size:14px;font-weight:700;line-height:1.2}
+  .btn-yellow{background:#FACC15;color:#422006;box-shadow:0 3px 0 #CA8A04}
+  .btn-white{background:#fff;color:#064E3B;border:1.5px solid #A7F3D0;box-shadow:0 3px 0 #D1FAE5}
+  .btn-green{background:#10B981;color:#fff;box-shadow:0 3px 0 #047857}
+  .btn-coral{background:#FB7185;color:#fff;box-shadow:0 3px 0 #BE123C}
+  .btn:active{transform:translateY(2px);box-shadow:none}
+
+  .hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+  .hero-main{background:linear-gradient(135deg,#DCFCE7 0%,#BBF7D0 55%,#A7F3D0 100%);border-radius:24px;padding:22px 24px;border:1px solid #86EFAC}
+  .pill{display:inline-block;background:#fff;color:#047857;border:1px solid #6EE7B7;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:700}
+  .hero-bigline{display:flex;align-items:flex-end;gap:14px;margin-top:12px;flex-wrap:wrap}
+  .hero-big{font-size:46px;font-weight:900;line-height:1;color:#065F46;letter-spacing:-1px}
+  .hero-big b{font-size:56px}
+  .hero-big small{font-size:17px;font-weight:700;margin-left:3px;color:#047857}
+  .hero-sub{font-size:14.5px;font-weight:700;color:#065F46;margin:10px 0 4px}
+  .prog{position:relative;height:14px;background:#fff;border-radius:99px;margin:14px 0 6px;border:1px solid #A7F3D0;overflow:hidden}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,#34D399,#10B981);border-radius:99px;width:0}
+  .prog-meta{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#047857}
+  .hero-note{margin-top:12px;background:rgba(255,255,255,.78);border:1px solid #A7F3D0;border-radius:14px;padding:10px 13px;font-size:13px;color:#065F46}
+  .hero-side{background:linear-gradient(150deg,#FB7185 0%,#F43F5E 55%,#E11D48 100%);color:#fff;border-radius:24px;padding:22px 22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 0 rgba(190,18,60,.35)}
+  .side-lab{font-size:12.5px;font-weight:700;opacity:.92}
+  .side-big{font-size:44px;font-weight:900;line-height:1.1;margin:8px 0 4px;letter-spacing:-1px}
+  .side-name{font-size:13.5px;font-weight:700;opacity:.96}
+  .side-foot{margin-top:14px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.2);border-radius:12px;padding:8px 11px}
+
+  .profile{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;background:#fff;border:1.5px solid #BBF7D0;border-radius:18px;padding:14px 18px;margin-top:16px}
+  .profile .p-lab{font-weight:800;color:#065F46;font-size:14px}
+  .profile .p-hint{font-size:12px;color:#4B7F6A}
+  input[type="text"],input[type="date"]{font-family:inherit;padding:8px 11px;border:1.5px solid #A7F3D0;border-radius:11px;font-size:13.5px;background:#fff;color:#064E3B;outline:none}
+  input[type="text"]:focus,input[type="date"]:focus{border-color:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+  #fBirth{font-size:15px;font-weight:700;padding:9px 14px;border-color:#34D399}
+  .age-chip{background:#DCFCE7;color:#047857;border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:800}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+  .kpi{background:#fff;border:1.5px solid #D1FAE5;border-radius:18px;padding:14px 16px}
+  .kpi .k-lab{font-size:12px;font-weight:700;color:#4B7F6A}
+  .kpi .k-val{font-size:26px;font-weight:900;color:#065F46;line-height:1.25;margin-top:4px}
+  .kpi .k-sub{font-size:12px;color:#6B7280;font-weight:600}
+  .kpi.k-warn{border-color:#FECDD3;background:#FFF1F2}
+  .kpi.k-warn .k-val{color:#BE123C}
+
+  .hint{display:flex;gap:8px;align-items:flex-start;border-radius:16px;padding:12px 16px;margin-top:16px;font-size:13.5px;font-weight:600;border:1.5px solid transparent}
+  .hint.info{background:#ECFEFF;border-color:#A5F3FC;color:#155E75}
+  .hint.ok{background:#DCFCE7;border-color:#86EFAC;color:#166534}
+  .hint.warn{background:#FFF1F2;border-color:#FECDD3;color:#9F1239}
+
+  .panel{background:#fff;border:1.5px solid #D1FAE5;border-radius:20px;padding:18px 20px;margin-top:18px}
+  .sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .sec-title{display:flex;align-items:center;gap:9px;font-size:16.5px;font-weight:900;color:#064E3B}
+  .sec-title .no{width:26px;height:26px;border-radius:9px;background:#10B981;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:900}
+  .sec-meta{font-size:12px;color:#4B7F6A;font-weight:600}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .ftab{border:1.5px solid #BBF7D0;background:#F0FDF4;color:#065F46;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700}
+  .ftab.on{background:#065F46;border-color:#065F46;color:#fff}
+
+  .tl-node{display:grid;grid-template-columns:138px minmax(0,1fr);gap:12px;margin-bottom:14px}
+  .tl-side{padding-top:8px;position:relative}
+  .tl-dot{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid #A7F3D0;margin-left:2px}
+  .tl-month{font-size:15px;font-weight:900;color:#064E3B;margin-top:6px}
+  .tl-date{font-size:12px;color:#4B7F6A;font-weight:600;margin-top:2px}
+  .tl-card{background:#fff;border:1.5px solid #D1FAE5;border-radius:18px;padding:12px 16px 6px}
+  .tl-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid #ECFDF5}
+  .tl-title{font-size:13.5px;font-weight:800;color:#065F46}
+  .tl-badge{font-size:12px;font-weight:800;border-radius:99px;padding:2px 11px;background:#F0FDF4;color:#047857;border:1px solid #BBF7D0}
+  .tl-node.node-done .tl-dot{background:#10B981;border-color:#A7F3D0}
+  .tl-node.node-done .tl-card{background:#F7FEFB}
+  .tl-node.node-due .tl-dot{background:#FB7185;border-color:#FECDD3}
+  .tl-node.node-due .tl-card{border-color:#FDBA74;background:#FFFBEB}
+  .tl-node.node-due .tl-badge{background:#FFEDD5;color:#9A3412;border-color:#FDBA74}
+  .tl-node.node-future .tl-dot{border-color:#BAE6FD}
+  .tl-node.node-future .tl-card{background:#FAFEFF;border-color:#E0F2FE}
+  .tl-node.node-future .tl-badge{background:#F0F9FF;color:#0369A1;border-color:#BAE6FD}
+  .tl-node.current .tl-month{color:#047857}
+  .tl-node.current .tl-dot{box-shadow:0 0 0 6px rgba(16,185,129,.22)}
+  .tl-node.isnext .tl-card{box-shadow:0 0 0 2px #FB7185}
+  .tl-node.isnext .tl-badge{background:#FB7185;color:#fff;border-color:#FB7185}
+
+  .trow{display:flex;gap:11px;padding:10px 0;border-top:1px dashed #D1FAE5;align-items:flex-start}
+  .tl-head + .trow{border-top:none}
+  .tck{width:20px;height:20px;accent-color:#10B981;margin:2px 0 0;flex:0 0 auto;cursor:pointer}
+  .tmain{flex:1;min-width:0}
+  .tname{font-size:14px;font-weight:800;color:#064E3B;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .ttag{font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px}
+  .ttag.free{background:#DCFCE7;color:#047857}
+  .ttag.paid{background:#FFE4E6;color:#BE123C}
+  .tstat{font-size:12.5px;color:#4B7F6A;font-weight:600;margin-top:2px}
+  .tnote{font-size:12px;color:#6B7280;margin-top:2px}
+  .trow.done .tname{color:#047857}
+  .trow.done .tstat{color:#059669;font-weight:700}
+  .trow.od{background:#FFF1F2;border-radius:10px;padding-left:8px;padding-right:8px;margin:4px -8px}
+  .trow.od .tstat{color:#BE123C;font-weight:800}
+  .tedit{display:flex;flex-wrap:wrap;gap:10px;margin-top:7px}
+  .tedit label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#047857}
+  .tedit input[type="date"]{padding:5px 8px;font-size:12.5px}
+  .tedit input[type="text"]{padding:5px 9px;font-size:12.5px;width:180px}
+  .empty{padding:26px 10px;text-align:center;color:#4B7F6A;font-size:13.5px;font-weight:600}
+
+  .exp textarea{width:100%;height:210px;border:1.5px solid #BBF7D0;border-radius:14px;padding:12px 14px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;color:#064E3B;background:#F7FEFB;resize:vertical;outline:none}
+  .exp-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .exp-hint{font-size:12px;color:#4B7F6A;margin-top:8px}
+
+  footer{margin-top:30px;text-align:center;font-size:12.5px;color:#4B7F6A;line-height:1.9}
+  footer b{color:#047857}
+
+  #toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#064E3B;color:#fff;padding:11px 22px;border-radius:99px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;z-index:99;max-width:86vw;text-align:center;box-shadow:0 8px 24px rgba(6,78,59,.3)}
+  #toast.show{opacity:1}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:minmax(0,1fr)}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tl-node{grid-template-columns:minmax(0,1fr);gap:4px}
+    .tl-side{display:flex;align-items:center;gap:8px;padding-top:0}
+    .tl-month{margin-top:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">💉</div>
+      <div>
+        <h1>宝宝疫苗接种时间轴</h1>
+        <div class="sub">0–6 岁免疫规划疫苗排期 · 自动算接种日期 · 打卡记录 · 本页由 豆包工作 制作</div>
+      </div>
+    </div>
+    <div class="topbtns">
+      <button class="btn btn-yellow" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-white" id="btnReset" onclick="resetAll()">重置</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-main">
+      <span class="pill">宝宝月龄 · 接种进度</span>
+      <div class="hero-bigline">
+        <div class="hero-big" id="heroBig">待填写</div>
+      </div>
+      <div class="hero-sub" id="heroSub">填写宝宝出生日期，自动排出 30 项接种日期</div>
+      <div class="prog"><i id="pFill" style="width:0%"></i></div>
+      <div class="prog-meta"><span id="pMetaL">接种进度 0%</span><span id="pMetaR">已打卡 0 / 30 项</span></div>
+      <div class="hero-note" id="heroNote">先把宝宝的出生日期填在下面，时间轴会自动标出现在所处月龄和下一针。</div>
+    </div>
+    <div class="hero-side">
+      <div>
+        <div class="side-lab">接种打卡 · 实时更新</div>
+        <div class="side-big" id="sideBig">0 / 30</div>
+        <div class="side-name" id="sideName">已打卡 · 免费 0 / 22 · 自费 0 / 8</div>
+      </div>
+      <div class="side-foot" id="sideFoot">填写出生日期后显示逾期提醒</div>
+    </div>
+  </div>
+
+  <div class="profile">
+    <span class="p-lab">👶 宝宝出生日期</span>
+    <input type="date" id="fBirth" max="2026-12-20" onchange="onBirth(this.value)">
+    <span class="age-chip" id="ageChip">等待填写</span>
+    <span class="p-hint">填好后会自动算出每一针的建议日期、倒计时与是否逾期；所有记录只保存在本机浏览器。</span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k-lab">已打卡</div><div class="k-val" id="kDone">0 项</div><div class="k-sub" id="kDoneS">完成率 0%</div></div>
+    <div class="kpi"><div class="k-lab">免费规划</div><div class="k-val" id="kFree">0 / 22</div><div class="k-sub" id="kFreeS">剩余 22 项</div></div>
+    <div class="kpi"><div class="k-lab">自费可选</div><div class="k-val" id="kPaid">0 / 8</div><div class="k-sub" id="kPaidS">剩余 8 项</div></div>
+    <div class="kpi" id="kOverdueCard"><div class="k-lab">已逾期</div><div class="k-val" id="kOverdue">0 项</div><div class="k-sub" id="kOverdueS">暂无逾期 ✓</div></div>
+  </div>
+
+  <div class="hint info" id="hintBox">还没有填写宝宝出生日期：在上面填好后，时间轴会自动算出每一针的建议日期和倒计时。</div>
+
+  <div class="panel">
+    <div class="sec-head">
+      <div class="sec-title"><span class="no">1</span>接种时间轴</div>
+      <div class="sec-meta">按 0–6 岁月龄排序 · 勾选即打卡，可补填接种日期和接种点</div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="ftab on" id="ft_all" onclick="setFilter('all')">全部 30</button>
+      <button class="ftab" id="ft_free" onclick="setFilter('free')">免费规划 22</button>
+      <button class="ftab" id="ft_paid" onclick="setFilter('paid')">自费可选 8</button>
+      <button class="ftab" id="ft_todo" onclick="setFilter('todo')">未接种 30</button>
+      <button class="ftab" id="ft_done" onclick="setFilter('done')">已打卡 0</button>
+    </div>
+    <div class="sec-head" style="margin-bottom:8px">
+      <div class="sec-meta">当前显示 <b id="listCount">共 30 项</b></div>
+      <div class="sec-meta">⚠ 已过建议日期的未打卡项目会标红提醒</div>
+    </div>
+    <div id="timeline"></div>
+  </div>
+
+  <div class="panel exp">
+    <div class="sec-head">
+      <div class="sec-title"><span class="no">2</span>导出接种记录</div>
+      <div class="sec-meta">复制或下载 txt，打疫苗时给医生看，也能发给家人</div>
+    </div>
+    <textarea id="exportTxt" readonly></textarea>
+    <div class="exp-btns">
+      <button class="btn btn-green" id="btnCopy" onclick="copyReport()">复制清单</button>
+      <button class="btn btn-white" id="btnDownload" onclick="downloadReport()">下载 .txt</button>
+    </div>
+    <div class="exp-hint">导出内容随打卡状态实时更新：含宝宝月龄、接种进度、下一针提醒、时间轴明细和给爸妈的小提示。</div>
+  </div>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    数据只保存在当前浏览器本地，换设备请用「下载 .txt」带走记录。具体接种安排请以当地接种门诊为准。
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+var LS_KEY = 'w151_xinshengbao_yimiao_shijianzhou_v1';
+var MIN_BIRTH = '2014-01-01';
+var STALE = 0;
+
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function pad2(n){ n = Number(n); return (n < 10 ? '0' : '') + n; }
+var TODAY = todayStr();
+
+var NODES = [0, 1, 2, 3, 4, 5, 6, 8, 9, 12, 18, 24, 36, 48, 72];
+var ITEMS = [
+  {id:'f1',  month:0,  name:'乙肝疫苗 第1剂', type:'free', note:'出生后 24 小时内尽早接种'},
+  {id:'f2',  month:0,  name:'卡介苗 第1剂', type:'free', note:'出生时接种，预防结核病'},
+  {id:'f3',  month:1,  name:'乙肝疫苗 第2剂', type:'free', note:''},
+  {id:'f4',  month:2,  name:'脊灰灭活疫苗（IPV）第1剂', type:'free', note:''},
+  {id:'f5',  month:3,  name:'脊灰疫苗 第2剂', type:'free', note:''},
+  {id:'f6',  month:3,  name:'百白破疫苗 第1剂', type:'free', note:''},
+  {id:'f7',  month:4,  name:'脊灰疫苗 第3剂', type:'free', note:''},
+  {id:'f8',  month:4,  name:'百白破疫苗 第2剂', type:'free', note:''},
+  {id:'f9',  month:5,  name:'百白破疫苗 第3剂', type:'free', note:''},
+  {id:'f10', month:6,  name:'乙肝疫苗 第3剂', type:'free', note:''},
+  {id:'f11', month:6,  name:'A群流脑多糖疫苗 第1剂', type:'free', note:''},
+  {id:'f12', month:8,  name:'麻腮风疫苗 第1剂', type:'free', note:''},
+  {id:'f13', month:8,  name:'乙脑减毒活疫苗 第1剂', type:'free', note:''},
+  {id:'f14', month:9,  name:'A群流脑多糖疫苗 第2剂', type:'free', note:''},
+  {id:'f15', month:18, name:'麻腮风疫苗 第2剂', type:'free', note:''},
+  {id:'f16', month:18, name:'百白破疫苗 第4剂', type:'free', note:''},
+  {id:'f17', month:18, name:'甲肝减毒活疫苗 第1剂', type:'free', note:''},
+  {id:'f18', month:24, name:'乙脑减毒活疫苗 第2剂', type:'free', note:''},
+  {id:'f19', month:36, name:'A群C群流脑多糖疫苗 第1剂', type:'free', note:''},
+  {id:'f20', month:48, name:'脊灰疫苗 第4剂', type:'free', note:''},
+  {id:'f21', month:72, name:'白破疫苗 第1剂', type:'free', note:''},
+  {id:'f22', month:72, name:'A群C群流脑多糖疫苗 第2剂', type:'free', note:''},
+  {id:'p1',  month:2,  name:'13价肺炎结合疫苗', type:'paid', note:'共 4 剂：2、4、6 月龄 + 12–15 月龄加强'},
+  {id:'p2',  month:2,  name:'五联疫苗', type:'paid', note:'吸附百白破-脊灰-Hib 联合疫苗，可替代脊灰与百白破，共 4 剂'},
+  {id:'p3',  month:2,  name:'五价轮状病毒疫苗', type:'paid', note:'口服，共 3 剂，6–32 周龄内完成'},
+  {id:'p4',  month:6,  name:'手足口 EV71 疫苗', type:'paid', note:'6 月龄起接种，共 2 剂'},
+  {id:'p5',  month:12, name:'水痘疫苗', type:'paid', note:'12 月龄起，共 2 剂'},
+  {id:'p6',  month:6,  name:'流感疫苗', type:'paid', note:'≥6 月龄每年接种 1 剂'},
+  {id:'p7',  month:18, name:'甲肝灭活疫苗', type:'paid', note:'可替代免费甲肝减毒，共 2 剂'},
+  {id:'p8',  month:6,  name:'A群C群流脑结合疫苗', type:'paid', note:'可替代 A 群流脑多糖'}
+];
+var ITEM_MAP = {};
+ITEMS.forEach(function(it){ ITEM_MAP[it.id] = it; });
+var TOTAL = ITEMS.length;
+var FREE_TOTAL = ITEMS.filter(function(it){ return it.type === 'free'; }).length;
+var PAID_TOTAL = TOTAL - FREE_TOTAL;
+
+var FILTERS = {
+  all:  {label:'全部'},
+  free: {label:'免费规划'},
+  paid: {label:'自费可选'},
+  todo: {label:'未接种'},
+  done: {label:'已打卡'}
+};
+var FILTER = 'all';
+
+function typeLabel(t){ return t === 'free' ? '免费规划' : '自费可选'; }
+function monthLabel(m){
+  if(m === 0) return '出生时';
+  if(m < 12) return m + '月龄';
+  var y = Math.floor(m / 12), r = m % 12;
+  return y + '岁' + (r ? r + '个月' : '');
+}
+
+function esc(s){
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.className = 'show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = ''; }, 2600);
+}
+
+function isDateStr(s){
+  if(typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  var y = Number(s.slice(0, 4)), m = Number(s.slice(5, 7)), d = Number(s.slice(8, 10));
+  if(m < 1 || m > 12 || d < 1) return false;
+  var dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+function parseYMD(s){ return {y:Number(s.slice(0,4)), m:Number(s.slice(5,7)), d:Number(s.slice(8,10))}; }
+function dateToUTC(s){ return Date.UTC(Number(s.slice(0,4)), Number(s.slice(5,7)) - 1, Number(s.slice(8,10))); }
+function daysBetween(a, b){ return Math.round((dateToUTC(b) - dateToUTC(a)) / 86400000); }
+function shiftDate(s, delta){
+  var t = dateToUTC(s) + delta * 86400000;
+  var d = new Date(t);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+}
+function addMonths(s, add){
+  var p = parseYMD(s);
+  var total = p.y * 12 + (p.m - 1) + add;
+  var ny = Math.floor(total / 12), nm = total % 12 + 1;
+  var last = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
+  var nd = Math.min(p.d, last);
+  return ny + '-' + pad2(nm) + '-' + pad2(nd);
+}
+
+function normalizeState(raw){
+  raw = raw && typeof raw === 'object' ? raw : {};
+  var s = { birth: '', checks: {} };
+  var b = typeof raw.birth === 'string' ? raw.birth.trim() : '';
+  if(isDateStr(b) && b >= MIN_BIRTH && b <= TODAY) s.birth = b;
+  var src = raw.checks && typeof raw.checks === 'object' ? raw.checks : {};
+  ITEMS.forEach(function(it){
+    var c = src[it.id];
+    if(!c) return;
+    var done = c === true || (typeof c === 'object' && c.done);
+    if(!done) return;
+    var d = (typeof c === 'object' && typeof c.date === 'string') ? c.date.trim() : '';
+    if(!isDateStr(d) || d > TODAY) d = TODAY;
+    if(s.birth && d < s.birth) d = s.birth;
+    var site = (typeof c === 'object' && typeof c.site === 'string') ? c.site.trim().slice(0, 20) : '';
+    s.checks[it.id] = {done: true, date: d, site: site};
+  });
+  return s;
+}
+function load(){
+  try{
+    var t = localStorage.getItem(LS_KEY);
+    return t ? JSON.parse(t) : null;
+  }catch(e){ return null; }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+
+var ST = {birth:'', checks:{}};
+
+function ageInfo(){
+  if(!ST.birth) return null;
+  var b = parseYMD(ST.birth), t = parseYMD(TODAY);
+  var totalDays = daysBetween(ST.birth, TODAY);
+  var months = (t.y - b.y) * 12 + (t.m - b.m) - (t.d < b.d ? 1 : 0);
+  if(months < 0) months = 0;
+  var anchor = addMonths(ST.birth, months);
+  var days = daysBetween(anchor, TODAY);
+  var text;
+  if(months >= 12){
+    text = Math.floor(months / 12) + '岁' + (months % 12 ? ' ' + (months % 12) + '个月' : '') + (days ? ' ' + days + '天' : '');
+  }else if(months >= 1){
+    text = months + '个月' + (days ? ' ' + days + '天' : '');
+  }else{
+    text = days + '天';
+  }
+  return {months: months, days: days, totalDays: totalDays, text: text};
+}
+function ageText(a){ return a ? a.text : '未填写'; }
+
+function summarize(){
+  var age = ageInfo();
+  var birthValid = !!ST.birth;
+  var doneN = 0, freeDone = 0, paidDone = 0;
+  var overdueList = [], nextItem = null;
+  var runtime = ITEMS.map(function(it){
+    var c = ST.checks[it.id];
+    var done = !!(c && c.done);
+    var due = birthValid ? addMonths(ST.birth, it.month) : '';
+    var status = 'nodate', overdueDays = 0, daysLeft = 0;
+    if(done){ status = 'done'; doneN++; if(it.type === 'free') freeDone++; else paidDone++; }
+    else if(birthValid){
+      var d = daysBetween(TODAY, due);
+      if(d < 0){ status = 'overdue'; overdueDays = -d; }
+      else if(d === 0){ status = 'duetoday'; }
+      else { status = 'upcoming'; daysLeft = d; }
+    }
+    var whenText = '';
+    if(done) whenText = '已打卡';
+    else if(status === 'overdue') whenText = '已逾期 ' + overdueDays + ' 天';
+    else if(status === 'duetoday') whenText = '今天可以接种';
+    else if(status === 'upcoming') whenText = '还有 ' + daysLeft + ' 天';
+    else whenText = monthLabel(it.month) + '接种';
+    var o = {
+      id: it.id, month: it.month, name: it.name, type: it.type, note: it.note,
+      done: done, date: done ? c.date : '', site: done ? c.site : '',
+      due: due, status: status, overdueDays: overdueDays, daysLeft: daysLeft, whenText: whenText
+    };
+    if(!done && !nextItem) nextItem = o;
+    if(status === 'overdue') overdueList.push(o);
+    return o;
+  });
+  var nodes = NODES.map(function(m, idx){
+    var items = runtime.filter(function(x){ return x.month === m; });
+    var allDone = items.length > 0 && items.every(function(x){ return x.done; });
+    var due = birthValid ? addMonths(ST.birth, m) : '';
+    var current = false;
+    if(birthValid && age){
+      current = m <= age.months && (idx === NODES.length - 1 || NODES[idx + 1] > age.months);
+    }
+    var state;
+    if(allDone) state = 'done';
+    else if(!birthValid) state = 'nodate';
+    else if(due <= TODAY) state = 'due';
+    else state = 'future';
+    return {
+      month: m, due: due, items: items, done: allDone, state: state, current: current,
+      isNext: !!(nextItem && nextItem.month === m),
+      doneN: items.filter(function(x){ return x.done; }).length, total: items.length
+    };
+  });
+  var pct = TOTAL ? Math.round(doneN / TOTAL * 100) : 0;
+  return {
+    total: TOTAL, freeTotal: FREE_TOTAL, paidTotal: PAID_TOTAL,
+    doneN: doneN, freeDone: freeDone, paidDone: paidDone, pct: pct,
+    birthValid: birthValid, age: age,
+    overdueN: overdueList.length, overdueList: overdueList,
+    nextItem: nextItem, nodes: nodes
+  };
+}
+
+function matchFilter(it){
+  if(FILTER === 'free') return it.type === 'free';
+  if(FILTER === 'paid') return it.type === 'paid';
+  if(FILTER === 'todo') return !it.done;
+  if(FILTER === 'done') return it.done;
+  return true;
+}
+function visibleCount(){
+  var n = 0;
+  ITEMS.forEach(function(it){
+    var done = !!(ST.checks[it.id] && ST.checks[it.id].done);
+    if(matchFilter({type: it.type, done: done})) n++;
+  });
+  return n;
+}
+
+function statusText(it){
+  if(it.done) return '已打卡 · ' + it.date + (it.site ? ' · ' + it.site : '');
+  if(it.status === 'overdue') return '建议 ' + it.due + ' · 已逾期 ' + it.overdueDays + ' 天';
+  if(it.status === 'duetoday') return '建议 ' + it.due + ' · 今天可以接种';
+  if(it.status === 'upcoming') return '建议 ' + it.due + ' · 还有 ' + it.daysLeft + ' 天';
+  return '建议 ' + monthLabel(it.month) + '接种';
+}
+function nodeBadge(n){
+  if(n.state === 'done') return '✓ 已完成';
+  if(n.state === 'due') return n.current ? '当前月龄 · 该接种' : '该接种';
+  if(n.state === 'future') return n.current ? '当前月龄' : '未到时间';
+  return '待填出生日期';
+}
+
+function renderHero(s){
+  var hb = document.getElementById('heroBig');
+  if(!s.birthValid || !s.age){
+    hb.innerHTML = '待填写';
+  }else{
+    var a = s.age;
+    if(a.months >= 1){
+      hb.innerHTML = '<b>' + a.months + '</b><small>个月</small>' + (a.days ? ' <b>' + a.days + '</b><small>天</small>' : '');
+    }else{
+      hb.innerHTML = '<b>' + a.days + '</b><small>天</small>';
+    }
+  }
+  var sub, note;
+  if(!s.birthValid){
+    sub = '填写宝宝出生日期，自动排出 ' + s.total + ' 项接种日期';
+    note = '先把宝宝的出生日期填在下面，时间轴会自动标出现在所处月龄和下一针。';
+  }else if(s.nextItem){
+    var ni = s.nextItem;
+    sub = '下一针：' + ni.name + ' · ' + ni.whenText;
+    note = '建议 ' + ni.due + ' 接种 · ' + monthLabel(ni.month) + ' · ' + typeLabel(ni.type) + (ni.note ? ' · ' + ni.note : '');
+  }else{
+    sub = '🎉 全部 ' + s.total + ' 项已打卡完成';
+    note = '所有接种项目都打完啦，记得妥善保存预防接种证。';
+  }
+  document.getElementById('heroSub').textContent = sub;
+  document.getElementById('heroNote').textContent = note;
+  document.getElementById('pFill').style.width = s.pct + '%';
+  document.getElementById('pMetaL').textContent = '接种进度 ' + s.pct + '%';
+  document.getElementById('pMetaR').textContent = '已打卡 ' + s.doneN + ' / ' + s.total + ' 项';
+  document.getElementById('sideBig').textContent = s.doneN + ' / ' + s.total;
+  document.getElementById('sideName').textContent = '已打卡 · 免费 ' + s.freeDone + ' / ' + s.freeTotal + ' · 自费 ' + s.paidDone + ' / ' + s.paidTotal;
+  document.getElementById('sideFoot').textContent = !s.birthValid
+    ? '填写出生日期后显示逾期提醒'
+    : (s.overdueN > 0 ? '已逾期 ' + s.overdueN + ' 项 · 建议尽快补种' : '没有逾期项目 · 按计划接种中');
+  var chip = document.getElementById('ageChip');
+  chip.textContent = s.birthValid && s.age ? ('宝宝 ' + s.age.text) : (ST.birth ? '宝宝' : '等待填写');
+}
+
+function renderKpis(s){
+  document.getElementById('kDone').textContent = s.doneN + ' 项';
+  document.getElementById('kDoneS').textContent = '完成率 ' + s.pct + '%';
+  document.getElementById('kFree').textContent = s.freeDone + ' / ' + s.freeTotal;
+  document.getElementById('kFreeS').textContent = '剩余 ' + (s.freeTotal - s.freeDone) + ' 项';
+  document.getElementById('kPaid').textContent = s.paidDone + ' / ' + s.paidTotal;
+  document.getElementById('kPaidS').textContent = '剩余 ' + (s.paidTotal - s.paidDone) + ' 项';
+  document.getElementById('kOverdue').textContent = s.overdueN + ' 项';
+  document.getElementById('kOverdueS').textContent = s.overdueN > 0 ? '需尽快补种' : '暂无逾期 ✓';
+  var card = document.getElementById('kOverdueCard');
+  card.className = 'kpi' + (s.overdueN > 0 ? ' k-warn' : '');
+}
+
+function renderHints(s){
+  var box = document.getElementById('hintBox');
+  var level, text;
+  if(!s.birthValid){
+    level = 'info';
+    text = '还没有填写宝宝出生日期：在上面填好后，时间轴会自动算出每一针的建议日期和倒计时。';
+  }else if(s.doneN >= s.total){
+    level = 'ok';
+    text = '🎉 全部 ' + s.total + ' 项接种都已打卡完成！';
+  }else if(s.overdueN > 0){
+    level = 'warn';
+    var names = s.overdueList.slice(0, 3).map(function(x){ return x.name; }).join('、');
+    if(s.overdueN > 3) names += ' 等';
+    text = '有 ' + s.overdueN + ' 项已过建议接种时间：' + names + '。建议尽快联系社区卫生服务中心补种。';
+  }else{
+    level = 'info';
+    text = '按计划推进中：共 ' + s.total + ' 项，已打卡 ' + s.doneN + ' 项，下一针 ' + s.nextItem.name + '（' + monthLabel(s.nextItem.month) + '）。';
+  }
+  box.className = 'hint ' + level;
+  box.textContent = text;
+}
+
+function renderTabs(s){
+  document.getElementById('ft_all').textContent = '全部 ' + s.total;
+  document.getElementById('ft_free').textContent = '免费规划 ' + s.freeTotal;
+  document.getElementById('ft_paid').textContent = '自费可选 ' + s.paidTotal;
+  document.getElementById('ft_todo').textContent = '未接种 ' + (s.total - s.doneN);
+  document.getElementById('ft_done').textContent = '已打卡 ' + s.doneN;
+  ['all', 'free', 'paid', 'todo', 'done'].forEach(function(k){
+    var b = document.getElementById('ft_' + k);
+    b.className = 'ftab' + (FILTER === k ? ' on' : '');
+  });
+}
+
+function itemRow(it){
+  var h = '<div class="trow' + (it.done ? ' done' : '') + (it.status === 'overdue' ? ' od' : '') + '" id="it_' + it.id + '" data-id="' + it.id + '" data-type="' + it.type + '" data-done="' + (it.done ? '1' : '0') + '" data-status="' + it.status + '">';
+  h += '<input type="checkbox" class="tck" id="ck_' + it.id + '"' + (it.done ? ' checked' : '') + ' onchange="toggleCheck(\'' + it.id + '\')">';
+  h += '<div class="tmain">';
+  h += '<div class="tname">' + esc(it.name) + '<span class="ttag ' + it.type + '">' + typeLabel(it.type) + '</span></div>';
+  h += '<div class="tstat" id="st_' + it.id + '">' + esc(statusText(it)) + '</div>';
+  if(it.note) h += '<div class="tnote">' + esc(it.note) + '</div>';
+  if(it.done){
+    h += '<div class="tedit">';
+    h += '<label>接种日期<input type="date" id="chkdate_' + it.id + '" value="' + it.date + '" max="' + TODAY + '" onchange="onCheckDate(\'' + it.id + '\', this.value)"></label>';
+    h += '<label>接种点<input type="text" id="chksite_' + it.id + '" value="' + esc(it.site) + '" placeholder="选填，如 社区卫生服务中心" oninput="onCheckSite(\'' + it.id + '\', this.value)"></label>';
+    h += '</div>';
+  }
+  h += '</div></div>';
+  return h;
+}
+
+function renderTimeline(s){
+  var html = '';
+  var visN = 0;
+  s.nodes.forEach(function(n){
+    var items = n.items.filter(matchFilter);
+    if(!items.length) return;
+    visN += items.length;
+    var cls = 'tl-node node-' + n.state + (n.current ? ' current' : '') + (n.isNext ? ' isnext' : '');
+    html += '<div class="' + cls + '" id="node_m' + n.month + '" data-month="' + n.month + '" data-state="' + n.state + '" data-current="' + (n.current ? '1' : '0') + '">';
+    html += '<div class="tl-side"><div class="tl-dot"></div><div><div class="tl-month">' + monthLabel(n.month) + '</div>' + (n.due ? '<div class="tl-date">建议 ' + n.due + '</div>' : '') + '</div></div>';
+    html += '<div class="tl-card">';
+    html += '<div class="tl-head"><span class="tl-title">' + monthLabel(n.month) + (n.due ? ' · 建议 ' + n.due : ' · 待填出生日期') + '</span><span class="tl-badge">' + nodeBadge(n) + '</span></div>';
+    items.forEach(function(it){ html += itemRow(it); });
+    html += '</div></div>';
+  });
+  if(!visN){
+    html = '<div class="empty">当前筛选条件下没有匹配的接种项目，换个筛选看看～</div>';
+  }
+  document.getElementById('timeline').innerHTML = html;
+  document.getElementById('listCount').textContent = '共 ' + visN + ' 项';
+}
+
+function buildReport(){
+  var s = summarize();
+  var L = [];
+  L.push('💉 宝宝疫苗接种时间轴（豆包工作）');
+  L.push('导出日期：' + TODAY);
+  L.push('');
+  L.push('宝宝出生日期：' + (ST.birth || '未填写') + ' ｜ 当前月龄：' + (s.age ? s.age.text : '未填写'));
+  L.push('接种进度：已打卡 ' + s.doneN + ' / ' + s.total + ' 项（' + s.pct + '%）｜ 免费规划 ' + s.freeDone + ' / ' + s.freeTotal + ' ｜ 自费可选 ' + s.paidDone + ' / ' + s.paidTotal);
+  if(!s.birthValid){
+    L.push('下一针：填写出生日期后自动计算');
+  }else if(s.nextItem){
+    L.push('下一针：' + s.nextItem.name + ' ｜ 建议 ' + s.nextItem.due + ' ｜ ' + s.nextItem.whenText + ' ｜ ' + monthLabel(s.nextItem.month) + ' ｜ ' + typeLabel(s.nextItem.type));
+  }else{
+    L.push('下一针：全部接种项目已打卡完成 ✓');
+  }
+  if(s.overdueN > 0){
+    var nm = s.overdueList.slice(0, 5).map(function(x){ return x.name; }).join('、');
+    if(s.overdueN > 5) nm += ' 等';
+    L.push('待补种提醒：' + s.overdueN + ' 项已过建议接种时间（' + nm + '），建议尽快联系社区卫生服务中心补种。');
+  }
+  L.push('');
+  L.push('【时间轴明细】');
+  s.nodes.forEach(function(n){
+    L.push('◆ ' + monthLabel(n.month) + (n.due ? '（建议 ' + n.due + '）' : '') + ' ' + nodeBadge(n));
+    n.items.forEach(function(it){
+      if(it.done){
+        L.push('  [已打卡] ' + it.name + ' ｜ ' + typeLabel(it.type) + ' ｜ 接种日期 ' + it.date + (it.site ? ' ｜ 接种点 ' + it.site : ''));
+      }else{
+        L.push('  [未接种' + (it.status === 'overdue' ? ' ⚠ 已逾期 ' + it.overdueDays + ' 天' : '') + '] ' + it.name + ' ｜ ' + typeLabel(it.type) + ' ｜ ' + statusText(it));
+      }
+    });
+  });
+  L.push('');
+  L.push('【给爸妈的小提示】');
+  L.push('1. 以上为常见免疫规划参考排期（0–6 岁），自费疫苗为可选项目，具体以当地接种门诊和疫苗说明书为准。');
+  L.push('2. 接种当天带好预防接种证；宝宝发热、腹泻或处于急性病期间需暂缓接种。');
+  L.push('3. 接种后在门诊留观 30 分钟，24 小时内保持接种部位清洁干燥。');
+  L.push('');
+  L.push('—— 本页由 豆包工作 制作 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function renderExport(){
+  var el = document.getElementById('exportTxt');
+  if(el) el.value = buildReport();
+}
+
+function renderAll(){
+  var s = summarize();
+  renderHero(s);
+  renderKpis(s);
+  renderHints(s);
+  renderTabs(s);
+  renderTimeline(s);
+  renderExport();
+}
+
+function syncForm(){
+  var f = document.getElementById('fBirth');
+  if(f){ f.value = ST.birth || ''; f.max = TODAY; }
+}
+
+function formatAge(a){
+  if(!a) return '未填写';
+  if(a.months >= 1) return a.months + '个月' + (a.days ? ' ' + a.days + '天' : '');
+  return a.days + '天';
+}
+
+function onBirth(v){
+  var raw = String(v || '').trim();
+  var el = document.getElementById('fBirth');
+  if(raw === ''){
+    ST.birth = '';
+    save(); syncForm(); renderAll();
+    toast('已清空出生日期');
+    return;
+  }
+  if(!isDateStr(raw)){
+    syncForm();
+    toast('请选择有效的出生日期');
+    return;
+  }
+  if(raw > TODAY){
+    syncForm();
+    toast('出生日期不能晚于今天');
+    return;
+  }
+  if(raw < MIN_BIRTH){
+    syncForm();
+    toast('出生日期太早，本时间轴只覆盖 0–6 岁');
+    return;
+  }
+  ST.birth = raw;
+  save(); syncForm(); renderAll();
+  var a = ageInfo();
+  if(a && a.months >= 72){
+    toast('已超过 6 岁，规划疫苗已排完，仅作记录参考');
+  }else{
+    toast('已设置出生日期：' + raw + '（宝宝 ' + formatAge(a) + '）');
+  }
+}
+
+function toggleCheck(id){
+  var it = ITEM_MAP[id];
+  if(!it) return;
+  if(ST.checks[id]){
+    delete ST.checks[id];
+    save(); renderAll();
+    toast('已取消打卡：' + it.name);
+    return;
+  }
+  ST.checks[id] = {done: true, date: TODAY, site: ''};
+  save(); renderAll();
+  var s = summarize();
+  if(s.doneN >= s.total){
+    toast('🎉 全部 ' + s.total + ' 项接种已打卡完成！');
+  }else{
+    toast('已打卡：' + it.name + ' · ' + TODAY);
+  }
+}
+
+function onCheckDate(id, v){
+  var it = ITEM_MAP[id], c = ST.checks[id];
+  if(!it || !c) return;
+  var s = String(v || '').trim();
+  var el = document.getElementById('chkdate_' + id);
+  if(!isDateStr(s) || s > TODAY || (ST.birth && s < ST.birth)){
+    if(el) el.value = c.date;
+    toast('接种日期需在出生日期与今天之间');
+    return;
+  }
+  c.date = s;
+  save(); renderAll();
+  toast('已更新接种日期：' + it.name + ' · ' + s);
+}
+
+function onCheckSite(id, v){
+  var it = ITEM_MAP[id], c = ST.checks[id];
+  if(!it || !c) return;
+  var raw = String(v || '');
+  var cut = raw.slice(0, 20);
+  c.site = cut.trim();
+  save();
+  var el = document.getElementById('chksite_' + id);
+  if(el && el.value !== cut) el.value = cut;
+  var st = document.getElementById('st_' + id);
+  if(st) st.textContent = '已打卡 · ' + c.date + (c.site ? ' · ' + c.site : '');
+  if(raw.length > 20) toast('接种点最多 20 个字');
+}
+
+function setFilter(f){
+  if(!FILTERS[f]) return;
+  FILTER = f;
+  var s = summarize();
+  renderTabs(s);
+  renderTimeline(s);
+  toast('已筛选：' + FILTERS[f].label + '（' + visibleCount() + ' 项）');
+}
+
+function fillDemo(){
+  var b = shiftDate(addMonths(TODAY, -8), -10);
+  ST.birth = b;
+  ST.checks = {};
+  var site = '社区卫生服务中心';
+  function put(id, m, off, st){
+    ST.checks[id] = {done: true, date: shiftDate(addMonths(b, m), off), site: st || site};
+  }
+  put('f1', 0, 0, '医院产科');
+  put('f2', 0, 1, '医院产科');
+  put('f3', 1, 2);
+  put('f4', 2, 0);
+  put('f5', 3, 0);
+  put('f6', 3, 0);
+  put('f7', 4, 2);
+  put('f8', 4, 2);
+  put('f9', 5, 0);
+  put('f10', 6, 0);
+  put('f11', 6, 1);
+  put('p1', 2, 0);
+  FILTER = 'all';
+  save(); syncForm(); renderAll();
+  var s = summarize();
+  toast('已填充示例数据：宝宝 ' + formatAge(s.age) + ' · 已打卡 ' + s.doneN + ' / ' + s.total + ' 项');
+}
+
+function resetAll(){
+  ST = {birth: '', checks: {}};
+  FILTER = 'all';
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  save(); syncForm(); renderAll();
+  toast('已重置为初始状态');
+}
+
+function fallbackCopy(text){
+  try{
+    var ta = document.getElementById('exportTxt');
+    if(!ta) return false;
+    ta.focus(); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    window.getSelection && window.getSelection().removeAllRanges && window.getSelection().removeAllRanges();
+    return ok;
+  }catch(e){ return false; }
+}
+function copyText(text, okMsg){
+  var settled = false;
+  function fin(ok){
+    if(settled) return;
+    settled = true;
+    toast(ok ? okMsg : '复制失败，请手动全选复制');
+  }
+  var fallbackTimer = setTimeout(function(){
+    if(!settled){ fin(fallbackCopy(text)); }
+  }, 600);
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        clearTimeout(fallbackTimer);
+        fin(true);
+      }, function(){
+        clearTimeout(fallbackTimer);
+        fin(fallbackCopy(text));
+      });
+      return;
+    }
+  }catch(e){}
+  clearTimeout(fallbackTimer);
+  fin(fallbackCopy(text));
+}
+function copyReport(){
+  copyText(buildReport(), '已复制接种记录清单 ✓');
+}
+function downloadReport(){
+  try{
+    var text = buildReport();
+    var blob = new Blob([text], {type: 'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '宝宝疫苗接种时间轴_' + TODAY + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+    toast('已开始下载：宝宝疫苗接种时间轴_' + TODAY + '.txt');
+  }catch(e){
+    toast('下载失败，请手动复制清单');
+  }
+}
+
+function init(){
+  ST = normalizeState(load());
+  save();
+  syncForm();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
