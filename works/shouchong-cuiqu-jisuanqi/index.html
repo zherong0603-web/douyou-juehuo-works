@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>手冲萃取计算器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;background:#f4ead8;background-image:radial-gradient(#e3d2b6 1.1px,transparent 1.1px);background-size:22px 22px;color:#3d2a1a;line-height:1.55;padding:26px 16px 36px}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,.k-val,.rc-sum,.st-name,.st-time,.g-val,.rec-name,.logo{font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC","SimSun",serif}
+.hero{position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#fffaf0;border:2px solid #5b3a21;border-radius:20px;padding:20px 24px;box-shadow:6px 6px 0 #dcc5a2;margin-bottom:20px}
+.hero:before{content:"";position:absolute;top:-11px;left:44px;width:96px;height:22px;background:#ecd0a0;opacity:.9;transform:rotate(-4deg);border-left:2px dashed #c99f5e;border-right:2px dashed #c99f5e}
+.hero-l{display:flex;align-items:center;gap:16px}
+.logo{width:58px;height:58px;border-radius:16px;background:#6b4226;color:#fff6e6;font-size:32px;display:flex;align-items:center;justify-content:center;transform:rotate(-4deg);box-shadow:3px 3px 0 #c99f5e;flex:none}
+h1{font-size:30px;letter-spacing:2px;color:#4a2c16}
+.sub{font-size:14px;color:#7a5a3e;margin-top:2px}
+.dim{opacity:.75;font-size:13px}
+.hero-r{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:2px solid #5b3a21;border-radius:12px;padding:9px 16px;font-size:15px;font-weight:600;background:#fffaf0;color:#4a2c16;box-shadow:2px 2px 0 #5b3a21}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn.primary{background:#6b4226;color:#fff6e6}
+.btn.ghost{background:#fffaf0}
+.btn.sm{padding:5px 12px;font-size:13px;box-shadow:1px 1px 0 #5b3a21}
+.btn.wide{width:100%;padding:11px}
+.grid{display:grid;grid-template-columns:376px minmax(0,1fr);gap:18px;align-items:start}
+.card{background:#fffaf0;border:1px solid #d9c3a3;border-radius:18px;padding:18px 20px;box-shadow:4px 4px 0 #e6d6bd}
+.panel{border:2px solid #5b3a21;box-shadow:5px 5px 0 #d9c3a3}
+h2{font-size:21px;color:#4a2c16;display:flex;align-items:center;gap:9px;margin-bottom:14px;letter-spacing:1px}
+.hno{width:26px;height:26px;border-radius:50%;background:#6b4226;color:#fff6e6;font-size:15px;font-family:"PingFang SC",sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.field{margin-bottom:15px;padding-bottom:14px;border-bottom:1px dashed #e0cfb4}
+.field.last{border-bottom:none;padding-bottom:4px}
+.field>label{display:block;font-size:13px;font-weight:700;color:#8a6543;letter-spacing:1px;margin-bottom:8px}
+.powder-row{display:flex;align-items:center;gap:8px}
+#powderInput{width:96px;height:44px;border:2px solid #5b3a21;border-radius:12px;background:#fff;font-size:23px;font-weight:700;text-align:center;color:#4a2c16;font-family:"Kaiti SC","STKaiti","KaiTi",serif}
+.stepbtn{width:40px;height:40px;border-radius:12px;border:2px solid #5b3a21;background:#fff6e6;font-size:20px;font-weight:700;color:#4a2c16;box-shadow:2px 2px 0 #c99f5e}
+.stepbtn:active{transform:translate(2px,2px);box-shadow:none}
+.unit{font-size:16px;font-weight:700;color:#8a6543}
+.quick{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.qbtn{border:1px dashed #b99468;background:transparent;border-radius:20px;padding:3px 10px;font-size:13px;color:#7a5a3e}
+.qbtn.on{background:#e6d2b3;border-style:solid;color:#4a2c16;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid #d3bb98;background:#fffdf8;border-radius:12px;padding:7px 14px;font-size:14px;color:#5e4429;font-weight:600;text-align:left}
+.chip small{display:block;font-weight:400;font-size:11px;color:#a08260;line-height:1.3}
+.chip.on{background:#6b4226;border-color:#6b4226;color:#fff6e6;box-shadow:2px 2px 0 #c99f5e;transform:rotate(-1.5deg)}
+.chip.on small{color:#f0d9bb}
+.hint{font-size:12.5px;color:#8f7152;margin-top:7px;line-height:1.55}
+.panel-foot{margin-top:6px}
+.rightcol{display:flex;flex-direction:column;gap:18px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:#fffaf0;border:1.5px dashed #b99468;border-radius:16px;padding:12px 14px;position:relative;overflow:hidden}
+.kpi:after{content:"";position:absolute;right:-12px;top:-12px;width:34px;height:34px;border-radius:50%;background:#f1e0c6}
+.k-label{font-size:12.5px;color:#8a6543;font-weight:700;letter-spacing:1px}
+.k-val{font-size:34px;line-height:1.15;color:#4a2c16;margin-top:2px;font-weight:700}
+.k-val span{font-size:16px;margin-left:2px;color:#8a6543}
+.k-sub{font-size:12px;color:#9a7b59;margin-top:2px;position:relative;z-index:1}
+.rc-sum{font-size:18px;line-height:1.7;color:#3d2a1a;background:#fdf3e1;border-left:5px solid #c07a3e;border-radius:0 12px 12px 0;padding:10px 14px;margin-bottom:14px}
+.rc-sum b{color:#a4521b}
+.rc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.rc-item{background:#fff;border:1px solid #e8d8be;border-radius:12px;padding:9px 12px}
+.rc-item .t{font-size:12px;color:#9a7b59;font-weight:700;letter-spacing:1px}
+.rc-item .v{font-size:15px;font-weight:700;color:#4a2c16;margin-top:1px}
+.rc-item .v em{font-style:normal;font-weight:400;font-size:12.5px;color:#8a6543}
+.gauge{background:#fff;border:1px solid #e8d8be;border-radius:14px;padding:12px 14px 10px;margin-bottom:14px}
+.g-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#8a6543;font-weight:700;gap:8px;flex-wrap:wrap}
+.g-val{font-size:19px;color:#a4521b}
+.g-val i{font-style:normal;font-size:12px;color:#9a7b59;font-family:"PingFang SC",sans-serif;font-weight:400;margin-left:4px}
+.g-track{position:relative;height:12px;border-radius:8px;margin:14px 0 6px;background:linear-gradient(90deg,#8fb8d8,#e9c46a 55%,#d9763f)}
+.g-zone{position:absolute;top:-4px;bottom:-4px;border:2px solid #4a2c16;border-radius:8px;background:rgba(255,250,240,.35)}
+.g-dot{position:absolute;top:-7px;width:4px;height:26px;background:#4a2c16;border-radius:2px;transform:translateX(-50%)}
+.g-ticks{display:flex;justify-content:space-between;font-size:11px;color:#9a7b59}
+.g-note{font-size:12.5px;color:#8a6a4a;margin-top:8px;line-height:1.55}
+.g-note b{color:#a4521b}
+.rc-actions{display:flex;gap:10px;flex-wrap:wrap}
+.tl-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tl-target{font-size:13px;color:#8a6543;font-weight:700}
+.tl-bar{position:relative;height:34px;background:#f3e8d4;border-radius:10px;overflow:hidden;border:1px solid #e0cfb4}
+.seg{position:absolute;top:0;bottom:0;border-right:2px solid #fffaf0}
+.seg.s0{background:#e0a962}
+.seg.s1{background:#c07a3e}
+.seg.s2{background:#7a4a26}
+.seg.s3{background:#cbb999}
+.tl-marks{position:relative;height:22px;font-size:11px;color:#9a7b59;margin-bottom:8px}
+.tl-marks span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
+.tl-marks span.f{transform:none}
+.tl-marks span.l{transform:translateX(-100%)}
+.tl-stages{display:flex;flex-direction:column;gap:10px}
+.stage{display:flex;gap:12px;background:#fff;border:1px solid #e8d8be;border-radius:14px;padding:12px 14px}
+.st-no{width:30px;height:30px;flex:none;border-radius:50%;background:#6b4226;color:#fff6e6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.stage.k0{border-left:5px solid #e0a962}
+.stage.k1{border-left:5px solid #c07a3e}
+.stage.k2{border-left:5px solid #7a4a26}
+.stage.k3{border-left:5px solid #cbb999}
+.stage.k0 .st-no{background:#c98a3e}
+.stage.k1 .st-no{background:#a9622c}
+.stage.k2 .st-no{background:#5f391d}
+.stage.k3 .st-no{background:#8f7a5c}
+.st-body{flex:1;min-width:0}
+.st-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.st-name{font-size:16.5px;font-weight:700;color:#4a2c16;letter-spacing:.5px}
+.st-time{font-size:15px;font-weight:700;color:#a4521b}
+.st-amt{font-size:14px;color:#5e4429;margin-top:2px}
+.st-amt b{color:#a4521b;font-size:16px}
+.st-cum{display:inline-block;margin-left:8px;font-size:12px;color:#8a6543;background:#f6ead6;border-radius:10px;padding:1px 8px}
+.st-tip{font-size:13px;color:#7a5a3e;margin-top:5px;line-height:1.6}
+.tl-end{margin-top:12px;background:#f6ead6;border:1px dashed #c9a878;border-radius:12px;padding:9px 12px;font-size:13.5px;color:#5e4429;font-weight:600}
+.records{margin-top:18px}
+.rec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rec-head h2{margin-bottom:0}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 8px;border-radius:12px;background:#c07a3e;color:#fff6e6;font-size:13px;font-family:"PingFang SC",sans-serif}
+#recList{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rec{background:#fff;border:1px solid #e2d1b6;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.rec-l{min-width:0}
+.rec-name{font-size:15.5px;font-weight:700;color:#4a2c16}
+.rec-time{font-size:12px;color:#9a7b59;margin-top:1px}
+.rec-para{font-size:13px;color:#5e4429;margin-top:4px}
+.rec-para b{color:#a4521b}
+.rec-btns{display:flex;flex-direction:column;gap:6px;flex:none}
+.mini{border:1.5px solid #5b3a21;background:#fffaf0;border-radius:9px;font-size:12.5px;padding:4px 10px;font-weight:600;color:#4a2c16}
+.mini.danger{border-color:#b85a3a;color:#b85a3a}
+.empty{border:1.5px dashed #c9a878;border-radius:14px;padding:22px;text-align:center;color:#9a7b59;font-size:14px;grid-column:1/-1}
+footer{text-align:center;font-size:13px;color:#8a6a4a;margin-top:26px;padding-top:14px;border-top:1px dashed #cdb693}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#4a2c16;color:#fff6e6;padding:10px 20px;border-radius:24px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:920px){.grid{grid-template-columns:1fr}}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rc-grid{grid-template-columns:1fr}}
+@media(max-width:760px){#recList{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-l">
+      <div class="logo">滤</div>
+      <div>
+        <h1>手冲萃取计算器</h1>
+        <p class="sub">粉量、水量、水温、时间，算出这一杯的参数。<span class="dim">· 本页由 豆包工作 制作</span></p>
+      </div>
+    </div>
+    <div class="hero-r">
+      <button id="btnDemo" class="btn primary" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn ghost" onclick="resetParams()">恢复默认</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card panel">
+      <h2><span class="hno">1</span>选豆与参数</h2>
+      <div class="field">
+        <label>咖啡粉量</label>
+        <div class="powder-row">
+          <button type="button" class="stepbtn" onclick="stepPowder(-1)">−</button>
+          <input id="powderInput" type="number" min="5" max="60" step="0.5" value="15" inputmode="decimal" oninput="onPowderInput(this.value)">
+          <span class="unit">g</span>
+          <button type="button" class="stepbtn" onclick="stepPowder(1)">＋</button>
+        </div>
+        <div class="quick" id="powderQuick"></div>
+      </div>
+      <div class="field">
+        <label>烘焙度</label>
+        <div class="chips" id="roastChips"></div>
+        <p class="hint" id="roastHint"></p>
+      </div>
+      <div class="field">
+        <label>处理法</label>
+        <div class="chips" id="processChips"></div>
+      </div>
+      <div class="field">
+        <label>想要的口感</label>
+        <div class="chips" id="flavorChips"></div>
+      </div>
+      <div class="field last">
+        <label>滤杯 / 器具</label>
+        <div class="chips" id="dripperChips"></div>
+        <p class="hint" id="dripperHint"></p>
+      </div>
+      <div class="panel-foot">
+        <button class="btn primary wide" onclick="saveRecord()">保存本次冲煮</button>
+        <p class="hint">参数会自动记在这台电脑上，下次打开还在。</p>
+      </div>
+    </section>
+
+    <section class="rightcol">
+      <div class="kpis" id="kpis"></div>
+      <div class="card" id="resultCard"></div>
+      <div class="card" id="timelineCard"></div>
+    </section>
+  </main>
+
+  <section class="card records">
+    <div class="rec-head">
+      <h2><span class="hno">4</span>我的冲煮记录 <span class="badge" id="recCount">0</span></h2>
+      <button class="btn ghost sm" onclick="clearRecords()">清空记录</button>
+    </div>
+    <div id="recList"></div>
+  </section>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY='w072_shouchong_v3';
+var ROASTS={
+  light:{name:'浅烘',temp:93,grind:'中细 · 白砂糖颗粒',time:150,desc:'酸质明亮、花香果香突出'},
+  medium:{name:'中烘',temp:91,grind:'中细偏中 · 细砂糖颗粒',time:135,desc:'酸甜平衡、坚果与焦糖调性'},
+  dark:{name:'深烘',temp:88,grind:'中粗 · 粗砂糖颗粒',time:120,desc:'醇厚低酸、可可与焦香'}
+};
+var PROCS={
+  washed:{name:'水洗',adj:0,desc:'风味干净清晰'},
+  honey:{name:'蜜处理',adj:-1,desc:'甜感更足、酸度柔和'},
+  natural:{name:'日晒',adj:-1,desc:'果香浓郁、甜感饱满'}
+};
+var FLAVORS={
+  clean:{name:'清爽',ratio:16,desc:'轻盈透亮、酸感活泼'},
+  balanced:{name:'均衡',ratio:15,desc:'甜酸平衡、口感圆润'},
+  rich:{name:'醇厚',ratio:14,desc:'厚实饱满、余韵悠长'}
+};
+var DRIPPERS={
+  v60:{name:'V60 锥形',short:'V60 锥形',p2:30,p3:30,extra:0,split:0.6,note:'锥形滤杯流速快、层次分明，注水时由中心向外绕小圈'},
+  kalita:{name:'蛋糕杯',short:'蛋糕杯',p2:45,p3:45,extra:20,split:0.6,note:'平底设计流速均匀、容错高，适合细水慢注'},
+  clever:{name:'聪明杯',short:'聪明杯',extra:45,note:'浸泡式萃取，稳定省心，浸泡好后开阀放水'}
+};
+var DEF={powder:15,roast:'medium',process:'washed',flavor:'balanced',dripper:'v60',records:[]};
+var POWDER_QUICK=[12,15,18,20,25];
+var state=null;
+var toastTimer=null;
+
+function clampPowder(p){ if(!isFinite(p)) p=15; p=Math.round(p*2)/2; if(p<5) p=5; if(p>60) p=60; return p; }
+function fmtNum(n){ return String(Math.round(n*10)/10); }
+function fmtT(sec){ sec=Math.round(sec); var m=Math.floor(sec/60), s=sec%60; return m+':'+(s<10?'0':'')+s; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg){ var el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('show'); },1900); }
+
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(!raw) return null;
+    var o=JSON.parse(raw);
+    if(!o||typeof o!=='object') return null;
+    return {
+      powder:clampPowder(Number(o.powder)||15),
+      roast:ROASTS[o.roast]?o.roast:'medium',
+      process:PROCS[o.process]?o.process:'washed',
+      flavor:FLAVORS[o.flavor]?o.flavor:'balanced',
+      dripper:DRIPPERS[o.dripper]?o.dripper:'v60',
+      records:Array.isArray(o.records)?o.records:[]
+    };
+  }catch(e){ return null; }
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+
+function compute(st){
+  var r=ROASTS[st.roast], pr=PROCS[st.process], f=FLAVORS[st.flavor], d=DRIPPERS[st.dripper];
+  var total=Math.round(st.powder*f.ratio);
+  var bloom=Math.round(st.powder*2);
+  var temp=r.temp+pr.adj;
+  var finish=r.time+d.extra;
+  var liquid=Math.max(0,total-bloom);
+  return {r:r,pr:pr,f:f,d:d,total:total,bloom:bloom,temp:temp,finish:finish,liquid:liquid};
+}
+
+function buildTimeline(st,c){
+  var stages=[];
+  if(st.dripper==='clever'){
+    var openAt=c.finish-60;
+    stages=[
+      {k:0,name:'闷蒸',s:0,e:30,amt:c.bloom,cum:c.bloom,tip:'注入约粉量 2 倍的水，让粉层全部润湿，轻摇杯身排出气体'},
+      {k:1,name:'注完剩余水量并搅拌',s:30,e:60,amt:c.total-c.bloom,cum:c.total,tip:'一次注到总水量 '+c.total+' g，用勺子顺时针轻搅 3–5 圈，让水和粉充分接触'},
+      {k:3,name:'开阀放水',s:openAt,e:c.finish,amt:0,cum:c.total,tip:'盖上杯盖浸泡至 '+fmtT(openAt)+'，移开杯盖、把杯子架在分享壶上开阀，让咖啡液自然滴滤'}
+    ];
+  } else {
+    var d=c.d;
+    var mid=Math.round(c.total*d.split);
+    var p2=mid-c.bloom;
+    var p3=c.total-mid;
+    stages=[
+      {k:0,name:'第一段 · 闷蒸',s:0,e:30,amt:c.bloom,cum:c.bloom,tip:'从中心向外绕圈注入约粉量 2 倍的水，轻摇滤杯让粉层均匀润湿，等待约 30 秒排气'},
+      {k:1,name:'第二段 · 注水',s:30,e:30+d.p2,amt:p2,cum:mid,tip:'稳定细水流由内向外绕圈注水，注到累计 '+mid+' g 停一下'},
+      {k:2,name:'第三段 · 注水',s:30+d.p2,e:30+d.p2+d.p3,amt:p3,cum:c.total,tip:'注完剩余水量到 '+c.total+' g，水面保持微微下凹，别冲到滤纸壁上'}
+    ];
+  }
+  return stages;
+}
+
+function renderChips(){
+  var h='',k;
+  h='';
+  for(k in ROASTS){ h+='<button type="button" class="chip'+(state.roast===k?' on':'')+'" onclick="setRoast(\''+k+'\')">'+ROASTS[k].name+'<small>基础水温 '+ROASTS[k].temp+'℃</small></button>'; }
+  document.getElementById('roastChips').innerHTML=h;
+  document.getElementById('roastHint').textContent=ROASTS[state.roast].desc+'，建议研磨度：'+ROASTS[state.roast].grind+'。';
+
+  h='';
+  for(k in PROCS){ h+='<button type="button" class="chip'+(state.process===k?' on':'')+'" onclick="setProcess(\''+k+'\')">'+PROCS[k].name+'<small>水温 '+PROCS[k].adj+'℃</small></button>'; }
+  document.getElementById('processChips').innerHTML=h;
+
+  h='';
+  for(k in FLAVORS){ h+='<button type="button" class="chip'+(state.flavor===k?' on':'')+'" onclick="setFlavor(\''+k+'\')">'+FLAVORS[k].name+'<small>粉水比 1:'+FLAVORS[k].ratio+'</small></button>'; }
+  document.getElementById('flavorChips').innerHTML=h;
+
+  h='';
+  for(k in DRIPPERS){ h+='<button type="button" class="chip'+(state.dripper===k?' on':'')+'" onclick="setDripper(\''+k+'\')">'+DRIPPERS[k].name+'</button>'; }
+  document.getElementById('dripperChips').innerHTML=h;
+  document.getElementById('dripperHint').textContent=DRIPPERS[state.dripper].note+'。';
+
+  h='';
+  POWDER_QUICK.forEach(function(v){
+    h+='<button type="button" class="qbtn'+(state.powder===v?' on':'')+'" onclick="setPowder('+v+')">'+v+' g</button>';
+  });
+  document.getElementById('powderQuick').innerHTML=h;
+}
+
+function renderRecords(){
+  var el=document.getElementById('recList');
+  document.getElementById('recCount').textContent=state.records.length;
+  if(!state.records.length){
+    el.innerHTML='<div class="empty">还没有记录。调好参数后点「保存本次冲煮」，这一杯就会记在这里，下次一键载入。</div>';
+    return;
+  }
+  var h='';
+  state.records.forEach(function(r){
+    var c=compute(r);
+    h+='<div class="rec">'+
+        '<div class="rec-l">'+
+          '<div class="rec-name">'+c.r.name+' · '+c.pr.name+' · '+c.d.name+'</div>'+
+          '<div class="rec-time">'+esc(r.ts||'')+'</div>'+
+          '<div class="rec-para"><b>'+fmtNum(Number(r.powder)||15)+'</b> g 粉 / <b>'+c.total+'</b> g 水 · 1:'+c.f.ratio+' · '+c.temp+'℃ · '+fmtT(c.finish)+'</div>'+
+        '</div>'+
+        '<div class="rec-btns">'+
+          '<button type="button" class="mini" onclick="loadRecord(\''+esc(r.id)+'\')">载入</button>'+
+          '<button type="button" class="mini danger" onclick="delRecord(\''+esc(r.id)+'\')">删除</button>'+
+        '</div>'+
+      '</div>';
+  });
+  el.innerHTML=h;
+}
+
+function render(){
+  save();
+  renderChips();
+  var c=compute(state);
+  var st=buildTimeline(state,c);
+
+  document.getElementById('kpis').innerHTML=
+    '<div class="kpi"><div class="k-label">粉水比</div><div class="k-val">1:'+c.f.ratio+'</div><div class="k-sub">'+fmtNum(state.powder)+' g 粉 × '+c.f.ratio+'</div></div>'+
+    '<div class="kpi"><div class="k-label">总水量</div><div class="k-val">'+c.total+'<span>g</span></div><div class="k-sub">闷蒸 '+c.bloom+' g + 其余 '+(c.total-c.bloom)+' g</div></div>'+
+    '<div class="kpi"><div class="k-label">建议水温</div><div class="k-val">'+c.temp+'<span>℃</span></div><div class="k-sub">区间 '+(c.temp-1)+'–'+(c.temp+1)+'℃</div></div>'+
+    '<div class="kpi"><div class="k-label">总时长</div><div class="k-val">'+fmtT(c.finish)+'</div><div class="k-sub">'+c.d.short+' · 滴完移杯</div></div>';
+
+  function pct(t){ return Math.max(0,Math.min(100,(t-80)/16*100)); }
+  var adjTxt=(c.pr.adj===0?'0':String(c.pr.adj));
+  document.getElementById('resultCard').innerHTML=
+    '<h2><span class="hno">2</span>这杯的参数</h2>'+
+    '<p class="rc-sum">用 <b>'+fmtNum(state.powder)+' g</b> 粉配 <b>'+c.total+' g</b> 水（1:'+c.f.ratio+'），水温 <b>'+c.temp+'℃</b>，'+c.d.name+'，约 <b>'+fmtT(c.finish)+'</b> 滴滤完成。</p>'+
+    '<div class="rc-grid">'+
+      '<div class="rc-item"><div class="t">预计咖啡液量</div><div class="v">约 '+c.liquid+' g <em>（粉层吸水约 '+c.bloom+' g）</em></div></div>'+
+      '<div class="rc-item"><div class="t">建议研磨度</div><div class="v">'+c.r.grind+'</div></div>'+
+      '<div class="rc-item"><div class="t">风味走向</div><div class="v">'+c.f.name+' <em>'+c.f.desc+'</em></div></div>'+
+      '<div class="rc-item"><div class="t">这支豆子</div><div class="v">'+c.r.name+' · '+c.pr.name+' <em>'+c.pr.desc+'</em></div></div>'+
+    '</div>'+
+    '<div class="gauge">'+
+      '<div class="g-head"><span>水温尺 · 建议 '+c.temp+'℃</span><span class="g-val">'+c.temp+'℃ <i>区间 '+(c.temp-1)+'–'+(c.temp+1)+'℃</i></span></div>'+
+      '<div class="g-track"><div class="g-zone" style="left:'+pct(c.temp-1).toFixed(1)+'%;width:'+(pct(c.temp+1)-pct(c.temp-1)).toFixed(1)+'%"></div><div class="g-dot" style="left:'+pct(c.temp).toFixed(1)+'%"></div></div>'+
+      '<div class="g-ticks"><span>80℃</span><span>84℃</span><span>88℃</span><span>92℃</span><span>96℃</span></div>'+
+      '<p class="g-note">'+c.r.name+'基础水温 '+c.r.temp+'℃，'+c.pr.name+'调整 '+adjTxt+'℃ → 推荐 <b>'+c.temp+'℃</b>。'+c.r.desc+'，用这个水温更容易把甜感和香气冲出来。</p>'+
+    '</div>'+
+    '<div class="rc-actions"><button type="button" class="btn primary" onclick="copyParams()">一键复制冲煮参数</button><button type="button" class="btn ghost" onclick="saveRecord()">保存本次冲煮</button></div>';
+
+  var tl='';
+  st.forEach(function(sg){
+    var left=(sg.s/c.finish*100).toFixed(1);
+    var w=Math.max(2,(sg.e-sg.s)/c.finish*100).toFixed(1);
+    tl+='<div class="seg s'+sg.k+'" style="left:'+left+'%;width:'+w+'%"></div>';
+  });
+  var mk='<span class="f" style="left:0%">0:00</span>';
+  var tt=60;
+  while(tt<c.finish){
+    mk+='<span style="left:'+(tt/c.finish*100).toFixed(1)+'%">'+fmtT(tt)+'</span>';
+    tt+=60;
+  }
+  mk+='<span class="l" style="left:100%">'+fmtT(c.finish)+'</span>';
+
+  var sh='';
+  st.forEach(function(sg,i){
+    var amtTxt=sg.amt>0?('注水 <b>'+sg.amt+' g</b><span class="st-cum">累计 '+sg.cum+' g</span>'):('开阀放水<span class="st-cum">总量 '+sg.cum+' g</span>');
+    sh+='<div class="stage k'+sg.k+'">'+
+          '<div class="st-no">'+(i+1)+'</div>'+
+          '<div class="st-body">'+
+            '<div class="st-head"><span class="st-name">'+sg.name+'</span><span class="st-time">'+fmtT(sg.s)+' – '+fmtT(sg.e)+'</span></div>'+
+            '<div class="st-amt">'+amtTxt+'</div>'+
+            '<p class="st-tip">'+sg.tip+'</p>'+
+          '</div>'+
+        '</div>';
+  });
+  document.getElementById('timelineCard').innerHTML=
+    '<h2><span class="hno">3</span>三段注水时间轴</h2>'+
+    '<div class="tl-top"><span class="tl-target">'+c.d.name+' · '+c.r.name+' · '+c.f.name+'（1:'+c.f.ratio+'）</span><span class="tl-target">目标 '+fmtT(c.finish)+' 滴完</span></div>'+
+    '<div class="tl-bar">'+tl+'</div>'+
+    '<div class="tl-marks">'+mk+'</div>'+
+    '<div class="tl-stages">'+sh+'</div>'+
+    '<div class="tl-end">⏱ 在 '+fmtT(c.finish)+' 前后滴滤完成即可移开滤杯；轻摇分享壶让浓度均匀，再倒进杯子里。'+c.d.note+'。</div>';
+
+  renderRecords();
+}
+
+window.setRoast=function(k){ if(!ROASTS[k]) return; state.roast=k; render(); };
+window.setProcess=function(k){ if(!PROCS[k]) return; state.process=k; render(); };
+window.setFlavor=function(k){ if(!FLAVORS[k]) return; state.flavor=k; render(); };
+window.setDripper=function(k){ if(!DRIPPERS[k]) return; state.dripper=k; render(); };
+window.setPowder=function(v){ state.powder=clampPowder(Number(v)); document.getElementById('powderInput').value=fmtNum(state.powder); render(); };
+window.stepPowder=function(d){ window.setPowder(state.powder+d); };
+window.onPowderInput=function(val){ var v=parseFloat(val); if(!isNaN(v)){ state.powder=clampPowder(v); render(); } };
+
+window.saveRecord=function(){
+  var now=new Date();
+  var mm=(now.getMonth()+1<10?'0':'')+(now.getMonth()+1);
+  var dd=now.getDate()<10?'0'+now.getDate():''+now.getDate();
+  var hh=now.getHours(), mi=now.getMinutes();
+  var ts=mm+'-'+dd+' '+(hh<10?'0'+hh:hh)+':'+(mi<10?'0'+mi:mi);
+  var id='r'+now.getTime()+Math.floor(Math.random()*1000);
+  state.records.unshift({id:id,ts:ts,powder:state.powder,roast:state.roast,process:state.process,flavor:state.flavor,dripper:state.dripper});
+  if(state.records.length>30) state.records.length=30;
+  save(); renderRecords(); toast('已保存到冲煮记录');
+};
+window.loadRecord=function(id){
+  var r=null;
+  for(var i=0;i<state.records.length;i++){ if(state.records[i].id===id) r=state.records[i]; }
+  if(!r) return;
+  state.powder=clampPowder(Number(r.powder)||15);
+  state.roast=ROASTS[r.roast]?r.roast:'medium';
+  state.process=PROCS[r.process]?r.process:'washed';
+  state.flavor=FLAVORS[r.flavor]?r.flavor:'balanced';
+  state.dripper=DRIPPERS[r.dripper]?r.dripper:'v60';
+  document.getElementById('powderInput').value=fmtNum(state.powder);
+  render();
+  toast('已载入「'+ROASTS[state.roast].name+' · '+DRIPPERS[state.dripper].name+'」的参数');
+  try{ window.scrollTo(0,0); }catch(e){}
+};
+window.delRecord=function(id){
+  state.records=state.records.filter(function(r){ return r.id!==id; });
+  save(); renderRecords(); toast('已删除这条记录');
+};
+window.clearRecords=function(){
+  if(!state.records.length){ toast('还没有记录'); return; }
+  state.records=[]; save(); renderRecords(); toast('已清空冲煮记录');
+};
+
+window.copyParams=function(){
+  var c=compute(state), st=buildTimeline(state,c);
+  var lines=['【手冲参数】'+fmtNum(state.powder)+'g 粉 / '+c.total+'g 水（1:'+c.f.ratio+'）· '+c.temp+'℃ · '+c.r.name+'·'+c.pr.name+' · '+c.f.name+' · '+c.d.name+' · 目标 '+fmtT(c.finish)+' 完成'];
+  st.forEach(function(sg,i){
+    lines.push((i+1)+'. '+sg.name+' '+fmtT(sg.s)+'–'+fmtT(sg.e)+' · '+(sg.amt>0?('注水 '+sg.amt+'g（累计 '+sg.cum+'g）'):('开阀放水（总量 '+sg.cum+'g）')));
+  });
+  lines.push('研磨度：'+c.r.grind+'；预计咖啡液约 '+c.liquid+'g。');
+  var text=lines.join('\n');
+  function done(){ toast('冲煮参数已复制，去粘贴备忘吧'); }
+  function fallback(){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      done();
+    }catch(e){ toast('复制失败，请手动选中参数'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else { fallback(); }
+};
+
+window.fillDemo=function(){
+  state.powder=15; state.roast='light'; state.process='washed'; state.flavor='balanced'; state.dripper='v60';
+  state.records=[
+    {id:'demo1',ts:'12-18 08:20',powder:15,roast:'light',process:'washed',flavor:'clean',dripper:'v60'},
+    {id:'demo2',ts:'12-18 14:05',powder:18,roast:'medium',process:'honey',flavor:'rich',dripper:'kalita'},
+    {id:'demo3',ts:'12-19 09:40',powder:20,roast:'dark',process:'natural',flavor:'rich',dripper:'clever'}
+  ];
+  document.getElementById('powderInput').value='15';
+  render();
+  toast('已填入示例：浅烘水洗 · 15 g 粉 · V60 锥形');
+};
+
+window.resetParams=function(){
+  state.powder=DEF.powder; state.roast=DEF.roast; state.process=DEF.process; state.flavor=DEF.flavor; state.dripper=DEF.dripper;
+  document.getElementById('powderInput').value=fmtNum(state.powder);
+  render();
+  toast('已恢复默认参数');
+};
+
+state=load()||JSON.parse(JSON.stringify(DEF));
+document.getElementById('powderInput').value=fmtNum(state.powder);
+render();
+})();
+</script>
+</body>
+</html>
