@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>体检报告解读助手 · 把箭头翻成人话 · 豆有绝活</title>
+<style>
+:root{--bg:#f4faf9;--card:#ffffff;--line:#d6eae7;--main:#0f8f83;--main2:#4fbfb2;--main3:#e3f5f2;--ink:#183433;--sub:#799492;--ok:#188c62;--ok2:#e2f5ec;--warn:#b98315;--warn2:#fbf2da;--red:#cf4a44;--red2:#fce7e5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 70px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--main);padding-bottom:12px}
+.kick{color:var(--main);font-weight:800;letter-spacing:3px;font-size:12px}
+h1{margin:4px 0;font-size:30px;font-weight:800;color:#0b5e57}
+.hero p{margin:0;color:var(--sub);font-size:13.5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:9px;padding:6px 12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button.p{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+.disc{background:var(--warn2);border:1px solid #eeddb3;color:#7a5a13;border-radius:10px;padding:8px 12px;font-size:12.5px;margin-top:10px}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 4px}
+@media(max-width:860px){.sum{grid-template-columns:repeat(2,1fr)}}
+.sum .s{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+.sum .l{font-size:12px;color:var(--sub)}
+.sum .v{font-size:28px;font-weight:800;font-family:ui-monospace,Menlo,monospace;color:#0b5e57}
+.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:12px}
+@media(max-width:960px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:15px;color:#0b5e57;display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--main2)}
+.card h2 small{margin-left:auto;color:var(--sub);font-weight:400;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 5px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:middle}
+th{color:var(--sub);font-size:11.5px;font-weight:600}
+td.num{text-align:right;font-family:ui-monospace,Menlo,monospace}
+td input{width:78px;border:1px solid var(--line);border-radius:7px;padding:4px 6px;font:inherit;text-align:right;font-weight:700;background:#fbfefe;outline:none;color:var(--ink)}
+td input:focus{border-color:var(--main)}
+.unit{color:var(--sub);font-size:11.5px;margin-left:3px}
+.ref{color:var(--sub);font-size:12px;white-space:nowrap}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--ok2);color:var(--ok)}
+.pill.hi{background:var(--red2);color:var(--red)}
+.pill.mid{background:var(--warn2);color:var(--warn)}
+.dbar{height:8px;border-radius:4px;background:#edf5f4;position:relative;overflow:hidden;min-width:64px}
+.dbar i{display:block;height:100%;border-radius:4px}
+.dbar .c{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#b9d4d1}
+.prio{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:9px;background:#fbfefe;display:flex;gap:10px;align-items:flex-start}
+.prio .rk{width:26px;height:26px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:13px}
+.prio.h .rk{background:var(--red)}.prio.m .rk{background:#d99a25}.prio.l .rk{background:var(--main2)}
+.prio .t{font-weight:700;font-size:13.5px}
+.prio .d{font-size:12.5px;color:var(--sub);line-height:1.65}
+.prio .d b{color:var(--ink)}
+.dept{display:flex;flex-wrap:wrap;gap:8px}
+.dept .d{background:var(--main3);border:1px solid #bfe4df;border-radius:10px;padding:7px 11px;font-size:12.5px;line-height:1.6}
+.dept .d b{color:#0b5e57}
+.hint{font-size:12px;color:var(--sub);line-height:1.7}
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--sub);margin-top:6px;flex-wrap:wrap}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+footer{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line);color:var(--sub);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#0b5e57;color:#fff;padding:8px 16px;border-radius:9px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kick">LAB REPORT HELPER · 豆有绝活</div>
+      <h1>体检报告解读助手</h1>
+      <p>把体检单上的箭头翻成人话：哪项要注意、哪项要复查、挂什么科、先处理哪个。</p>
+    </div>
+    <div class="tools">
+      <button class="p" id="btnDemo">填充示例数据</button>
+      <button id="btnClear">清空重填</button>
+    </div>
+  </div>
+  <div class="disc">⚠️ 本页只是按常见参考区间做的科普整理，不能代替医生诊断；参考区间男女、不同医院略有差别，请以你化验单上的区间和医生意见为准。如有明显不适请尽快就医。</div>
+
+  <div class="sum">
+    <div class="s"><div class="l">已录入指标</div><div class="v" id="vN">0 / 0</div></div>
+    <div class="s"><div class="l">异常项</div><div class="v" id="vBad">0</div></div>
+    <div class="s"><div class="l">建议尽快复查</div><div class="v" id="vHigh">0</div></div>
+    <div class="s"><div class="l">涉及科室</div><div class="v" id="vDept">—</div></div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>① 录入体检指标 <small>只填你单子上有的项即可</small></h2>
+        <table>
+          <thead><tr><th>指标</th><th class="num">你的数值</th><th>参考区间</th><th>判断</th><th>偏离程度</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="legend"><span><b style="background:#188c62"></b>正常</span><span><b style="background:#d99a25"></b>轻度偏离</span><span><b style="background:#cf4a44"></b>明显偏离</span><span>（竖线为参考区间中点，条越长偏得越多）</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>② 复查优先级 <small>从高到低排序</small></h2>
+        <div id="prio"></div>
+      </div>
+      <div class="card">
+        <h2>③ 该挂什么科</h2>
+        <div class="dept" id="dept"></div>
+        <div class="hint" style="margin-top:8px">挂号建议：先挂异常项最严重那个科，把体检单带上；复查前一天清淡饮食、空腹 8–12 小时（血糖、血脂、肝功都需要空腹）。</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本页由 豆包工作 制作 · 豆有绝活投稿作品</span>
+    <span>录入内容只保存在本机浏览器；结果仅供参考，不构成医疗建议</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var KEY="tijian_helper_v1";
+var ITEMS=[
+ {k:"sbp",n:"收缩压（高压）",u:"mmHg",lo:90,hi:139,dept:"心内科",tip:"复测血压，连测 3 天早晚各一次并记录"},
+ {k:"dbp",n:"舒张压（低压）",u:"mmHg",lo:60,hi:89,dept:"心内科",tip:"复测血压，少盐、少熬夜，记录 3 天"},
+ {k:"glu",n:"空腹血糖",u:"mmol/L",lo:3.9,hi:6.1,dept:"内分泌科",tip:"复查空腹血糖 + 糖化血红蛋白，先控制主食和含糖饮料"},
+ {k:"tc",n:"总胆固醇",u:"mmol/L",lo:2.8,hi:5.2,dept:"心内科",tip:"复查血脂四项，减少动物脂肪、油炸食品，增加运动"},
+ {k:"tg",n:"甘油三酯",u:"mmol/L",lo:0.4,hi:1.7,dept:"心内科",tip:"严格限酒、限甜食、控主食，4–6 周后复查血脂"},
+ {k:"ldl",n:"低密度脂蛋白 LDL",u:"mmol/L",lo:0,hi:3.4,dept:"心内科",tip:"复查血脂四项；LDL 是血管斑块的关键指标，别拖"},
+ {k:"ua",n:"尿酸",u:"μmol/L",lo:150,hi:420,dept:"风湿免疫科 / 内分泌科",tip:"少喝啤酒、浓肉汤、含糖饮料，多喝水，复查血尿酸"},
+ {k:"alt",n:"谷丙转氨酶 ALT",u:"U/L",lo:7,hi:40,dept:"消化内科 / 肝病科",tip:"复查肝功能；检查近期是否饮酒、熬夜、服药或脂肪肝"},
+ {k:"ast",n:"谷草转氨酶 AST",u:"U/L",lo:13,hi:35,dept:"消化内科 / 肝病科",tip:"复查肝功能，结合 ALT 一起看"},
+ {k:"hb",n:"血红蛋白",u:"g/L",lo:115,hi:175,dept:"血液科 / 内科",tip:"偏低查贫血原因（缺铁、地贫等）；偏高注意饮水与吸烟"},
+ {k:"cr",n:"肌酐",u:"μmol/L",lo:41,hi:106,dept:"肾内科",tip:"复查肾功能 + 尿常规，别乱吃止痛药和保健品"},
+ {k:"bmi",n:"BMI",u:"kg/m²",lo:18.5,hi:23.9,dept:"内分泌科 / 营养科",tip:"按身高体重算；超重先从每周 150 分钟快走 + 控糖控油开始"}
+];
+function blank(){var o={};ITEMS.forEach(function(it){o[it.k]="";});return o;}
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r==="object")return r;}catch(e){}return blank();}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("show");},1500);}
+
+function judge(it,v){
+  if(v===""||isNaN(v))return null;
+  var span=it.hi-it.lo||1;
+  if(v<it.lo) return {side:"low",dev:(it.lo-v)/span};
+  if(v>it.hi) return {side:"high",dev:(v-it.hi)/span};
+  return {side:"ok",dev:0};
+}
+function level(it,v,j){
+  if(!j)return null;
+  if(j.side==="ok")return "ok";
+  // 明显偏离：超过参考区间宽度 20% 或关键指标超出明显阈值
+  if(j.side==="high"&&it.k==="glu"&&v>=7.0)return "red";
+  if(j.side==="high"&&it.k==="sbp"&&v>=140)return "red";
+  if(j.side==="high"&&it.k==="sbp"&&v>=140)return "red";
+  return j.dev>=0.2?"red":"warn";
+}
+function render(){
+  var tb=document.getElementById("tbody");tb.innerHTML="";
+  var n=0,bad=0,high=0,alerts=[];
+  ITEMS.forEach(function(it){
+    var v=S[it.k]===""?"":parseFloat(S[it.k]);
+    var j=judge(it,v);
+    if(j)n++;
+    var lv=level(it,v,j);
+    var pill='<span class="pill ok" style="visibility:hidden">正常</span>';
+    var barW=0,barC="#188c62";
+    if(j){
+      if(lv==="ok"){pill='<span class="pill ok">正常</span>';}
+      else{
+        bad++;
+        var txt=(j.side==="high"?"偏高 ↑":"偏低 ↓")+(Math.round(j.dev*100))+"%";
+        pill='<span class="pill '+(lv==="red"?"hi":"mid")+'">'+txt+'</span>';
+        barW=Math.min(100,100*(j.side==="ok"?0:(0.5+Math.min(1,j.dev)*0.5)));
+        barC=lv==="red"?"#cf4a44":"#d99a25";
+        if(lv==="red"){high++;alerts.push({it:it,v:v,side:j.side,dev:j.dev,lv:lv});}
+        else alerts.push({it:it,v:v,side:j.side,dev:j.dev,lv:lv});
+      }
+    }
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td style="font-weight:700">'+it.n+'</td>'+
+      '<td class="num"><input type="number" step="0.1" data-k="'+it.k+'" value="'+(S[it.k]===""?"":S[it.k])+'" placeholder="—"><span class="unit">'+it.u+'</span></td>'+
+      '<td class="ref">'+it.lo+'–'+it.hi+'</td>'+
+      '<td>'+pill+'</td>'+
+      '<td><div class="dbar"><span class="c"></span><i style="width:'+barW+'%;background:'+barC+'"></i></div></td>';
+    tb.appendChild(tr);
+  });
+  document.getElementById("vN").textContent=n+" / "+ITEMS.length;
+  document.getElementById("vBad").textContent=bad;
+  document.getElementById("vHigh").textContent=high;
+
+  // 优先级：红色在前，再按偏离度排序
+  alerts.sort(function(a,b){var r=(a.lv==="red"?0:1)-(b.lv==="red"?0:1);if(r)return r;return b.dev-a.dev;});
+  var pbox=document.getElementById("prio");
+  if(!alerts.length){
+    pbox.innerHTML='<div class="hint">'+(n?"已录入的指标都在参考区间内，继续保持，每年体检一次即可。":"在左边填入体检单上的数值，这里会自动排出复查优先级。")+'</div>';
+  }else{
+    pbox.innerHTML="";
+    alerts.slice(0,8).forEach(function(a,i){
+      var d=document.createElement("div");d.className="prio "+(a.lv==="red"?"h":"m");
+      var lvlTxt=a.lv==="red"?"建议 2 周内复查":"建议 3 个月内复查";
+      var refTxt=a.it.lo+"–"+a.it.hi+" "+a.it.u;
+      d.innerHTML='<div class="rk">'+(i+1)+'</div><div><div class="t">'+a.it.n+'：'+a.v+' '+a.it.u+'（'+(a.side==="high"?"偏高":"偏低")+' '+(a.it.side==="low"?"":"")+Math.round(a.dev*100)+'%）</div>'+
+        '<div class="d"><b>'+lvlTxt+'</b> · 参考区间 '+refTxt+' · 挂 <b>'+a.it.dept+'</b><br>'+a.it.tip+'。</div></div>';
+      pbox.appendChild(d);
+    });
+  }
+  // 科室
+  var deptMap={};
+  alerts.forEach(function(a){(deptMap[a.it.dept]=deptMap[a.it.dept]||[]).push(a.it.n+(a.side==="high"?"偏高":"偏低"));});
+  var keys=Object.keys(deptMap);
+  document.getElementById("vDept").textContent=keys.length?keys.length+" 个":"—";
+  var db=document.getElementById("dept");
+  if(!keys.length){db.innerHTML='<div class="hint">暂时没有需要挂号的项目。</div>';}
+  else db.innerHTML=keys.map(function(k){
+    var lv=alerts.filter(function(a){return a.it.dept===k&&a.lv==="red";}).length;
+    return '<div class="d"><b>'+k+'</b>'+(lv?' <span style="color:var(--red)">（优先）</span>':'')+'<br>'+deptMap[k].join("、")+'</div>';
+  }).join("");
+}
+document.getElementById("tbody").addEventListener("input",function(e){
+  var t=e.target;if(t.tagName!=="INPUT")return;
+  var k=t.getAttribute("data-k");S[k]=t.value===""?"":Math.max(0,+t.value||0);save();
+  // 只更新汇总不重绘整表（避免输入框失焦），用轻量重算：失焦后再全量
+  clearTimeout(window._rt);window._rt=setTimeout(function(){var ae=document.activeElement;var kk=ae&&ae.getAttribute?ae.getAttribute("data-k"):null;render();if(kk){var el=document.querySelector('input[data-k="'+kk+'"]');if(el){el.focus();}}} ,260);
+});
+document.getElementById("btnDemo").addEventListener("click",function(){
+  S={sbp:128,dbp:84,glu:7.2,tc:5.6,tg:2.6,ldl:3.9,ua:476,alt:58,ast:31,hb:152,cr:88,bmi:26.4};
+  save();render();toast("已填入示例：中年男性常规体检");
+});
+document.getElementById("btnClear").addEventListener("click",function(){S=blank();save();render();toast("已清空");});
+render();
+})();
+</script>
+</body></html>
