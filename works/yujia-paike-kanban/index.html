@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瑜伽排课与课表看板 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f7f3ec;color:#3a3348;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 18px 40px}
+.hero{background:linear-gradient(135deg,#6f5e9c,#a392c9);border-radius:22px;padding:24px 28px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 10px 26px rgba(111,94,156,.28)}
+.heroL{display:flex;gap:16px;align-items:center}
+.logo{width:62px;height:62px;border-radius:18px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
+.hero h1{font-size:26px;letter-spacing:1px}
+.hero .sub{font-size:13px;opacity:.92;margin-top:4px}
+.badge{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 10px;font-size:12px;margin-left:8px;vertical-align:middle}
+.heroR{display:flex;gap:10px}
+.btnD{background:#fff;color:#5d4d85;border:none;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer}
+.btnG{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:12px;padding:10px 16px;font-size:14px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.kpi{background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 4px 14px rgba(90,74,130,.08)}
+.kpi .lb{font-size:13px;color:#857c99}
+.kpi .vl{font-size:28px;font-weight:800;color:#5d4d85;margin-top:2px}
+.kpi .vl small{font-size:13px;font-weight:600;color:#9a90ad;margin-left:3px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;margin-top:16px;align-items:start}
+.main > *,.main2 > *{min-width:0}
+.main2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.card{background:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 4px 16px rgba(90,74,130,.08)}
+.cardHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cardHead h2{font-size:17px;color:#4c3f73}
+.hint{font-size:12px;color:#9a90ad}
+.pillMuted{background:#f0ebf8;color:#6f5e9c;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700}
+.week{display:grid;grid-template-columns:repeat(7,minmax(104px,1fr));gap:7px;overflow-x:auto;padding-bottom:4px}
+.dayCol{background:#faf7f1;border-radius:12px;padding:7px 5px;min-height:120px}
+.dayHead{font-size:13px;font-weight:800;color:#5d4d85;text-align:center;padding-bottom:6px;border-bottom:1px dashed #ddd3c4;margin-bottom:8px}
+.cls{background:#fff;border:2px solid #ece5f5;border-radius:11px;padding:7px 6px 6px;margin-bottom:7px;cursor:pointer;position:relative}
+.cls:hover{border-color:#c3b3e3}
+.cls.sel{border-color:#7d6ba8;box-shadow:0 0 0 3px rgba(125,107,168,.16)}
+.cls.isfull{background:#fff6f3}
+.ct{font-size:13px;font-weight:800;color:#d98b6a}
+.cn{font-size:12.5px;font-weight:700;color:#3a3348;margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmeta{font-size:10.5px;color:#9a90ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbar{height:5px;border-radius:5px;background:#eee7f5;margin:6px 0 5px;overflow:hidden}
+.cbar i{display:block;height:100%;border-radius:5px;background:#a392c9}
+.cls.isfull .cbar i{background:#e07b6a}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:3px;font-size:11px;color:#6b6280;white-space:nowrap}
+.tag{border-radius:6px;padding:1px 5px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.tOk{background:#e6f4ea;color:#2f7d4f}
+.tWarn{background:#fdf1dc;color:#b36a12}
+.tFull{background:#fde7e2;color:#c0492f}
+.cw{font-size:11px;color:#c0492f;margin-top:4px;font-weight:700}
+.bkSummary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bkChip{background:#f5f1fa;border-radius:10px;padding:5px 10px;font-size:12px;color:#5d4d85;font-weight:700}
+.bkChip.red{background:#fdebe6;color:#c0492f}
+.bkList{max-height:330px;overflow-y:auto;padding-right:2px}
+.bkRow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;background:#faf7f1;margin-bottom:6px}
+.bkNo{width:22px;height:22px;border-radius:50%;background:#e9e1f5;color:#5d4d85;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bkName{font-size:13.5px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bkTag{font-size:11px;border-radius:6px;padding:1px 6px;font-weight:700;background:#e6f4ea;color:#2f7d4f;flex-shrink:0}
+.bkTag.old{background:#ece6f7;color:#6f5e9c}
+.bkRow.wait{background:#fff3ef}
+.bkRow.wait .bkTag{background:#fde7e2;color:#c0492f}
+.mini{border:none;border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:700;cursor:pointer;flex-shrink:0}
+.mDel{background:#f3eef8;color:#7a6a94}
+.mPro{background:#e07b6a;color:#fff}
+.subTitle{font-size:12.5px;font-weight:800;color:#857c99;margin:10px 0 6px}
+.empty{font-size:13px;color:#9a90ad;padding:10px 4px}
+.addRow{display:flex;gap:8px;margin-top:12px}
+.addRow input{flex:1;min-width:0;border:1.5px solid #ddd3ea;border-radius:10px;padding:9px 11px;font-size:13.5px;outline:none;background:#fff}
+.addRow input:focus{border-color:#7d6ba8}
+.btnP{background:#7d6ba8;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btnP:hover{background:#6b5997}
+.msg{font-size:12.5px;margin-top:8px;color:#6f5e9c;min-height:18px;font-weight:600}
+.msg.err{color:#c0492f}
+.alerts{max-height:300px;overflow-y:auto}
+.alRow{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:11px;margin-bottom:7px;cursor:pointer;background:#faf7f1;border-left:4px solid #d9d0e8}
+.alRow.full{border-left-color:#e07b6a;background:#fff6f3}
+.alRow.warn{border-left-color:#e5b25c}
+.alRow:hover{filter:brightness(.98)}
+.alIc{font-size:17px}
+.alTx{flex:1;font-size:12.5px;color:#4c3f73;line-height:1.45}
+.alTx b{font-weight:800}
+.alGo{font-size:11.5px;color:#7d6ba8;font-weight:700;flex-shrink:0}
+.themes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.th{border:1.5px solid #ece5f5;border-radius:13px;padding:11px 12px;background:#fdfbf7}
+.thTop{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.thName{font-size:14.5px;font-weight:800;color:#4c3f73}
+.thTag{font-size:11px;border-radius:6px;padding:1px 7px;background:#ece6f7;color:#6f5e9c;font-weight:700;flex-shrink:0}
+.thMeta{font-size:11.5px;color:#9a90ad;margin:3px 0 5px}
+.thNote{font-size:12px;color:#6b6280;min-height:36px}
+.thBtn{margin-top:7px;background:#f0ebf8;color:#5d4d85;border:none;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.thBtn:hover{background:#e2d8f3}
+.frmRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fld label{display:block;font-size:12px;color:#857c99;margin-bottom:4px;font-weight:700}
+.fld input,.fld select{width:100%;border:1.5px solid #ddd3ea;border-radius:10px;padding:8px 10px;font-size:13.5px;outline:none;background:#fff;color:#3a3348}
+.fld input:focus,.fld select:focus{border-color:#7d6ba8}
+.btnWide{width:100%;margin-top:4px;padding:11px}
+.tips{margin-top:16px}
+.tips ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tips li{background:#faf7f1;border-radius:12px;padding:11px 13px;font-size:13px;color:#5a5270}
+.tips li b{color:#5d4d85}
+footer{text-align:center;font-size:12.5px;color:#9a90ad;margin-top:22px}
+@media(max-width:1000px){.main,.main2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.tips ul{grid-template-columns:1fr}.themes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="heroL">
+      <div class="logo">🧘</div>
+      <div>
+        <h1>瑜伽排课与课表看板<span class="badge">本页由 豆包工作 制作</span></h1>
+        <div class="sub">每周课表、学员预约、满员与候补提醒，一屏安排 · 豆包工作 制作，打开就能用</div>
+      </div>
+    </div>
+    <div class="heroR">
+      <button class="btnD" id="btnDemo" onclick="demo()">填充示例数据</button>
+      <button class="btnG" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lb">本周课程</div><div class="vl"><span id="kClasses">0</span><small>节</small></div></div>
+    <div class="kpi"><div class="lb">本周预约人次</div><div class="vl"><span id="kBooked">0</span><small>人</small></div></div>
+    <div class="kpi"><div class="lb">已满员课程</div><div class="vl"><span id="kFull">0</span><small>节</small></div></div>
+    <div class="kpi"><div class="lb">候补排队</div><div class="vl"><span id="kWait">0</span><small>人</small></div></div>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <div class="cardHead"><h2>本周课表</h2><span class="hint">点任意课程卡片，右侧查看这节的预约名单</span></div>
+      <div class="week" id="week"></div>
+    </div>
+    <div>
+      <div class="card" id="detailCard">
+        <div class="cardHead"><h2>预约名单</h2><span class="pillMuted" id="selName">未选择课程</span></div>
+        <div id="bookWrap"></div>
+        <div class="addRow">
+          <input id="bName" placeholder="学员姓名，例如 林小满" maxlength="12" onkeydown="if(event.key==='Enter'){addBooking()}">
+          <button class="btnP" id="btnBook" onclick="addBooking()">＋ 预约</button>
+        </div>
+        <div class="msg" id="bookMsg"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="cardHead"><h2>满员 / 候补提醒</h2><span class="pillMuted" id="alertCount">0 条</span></div>
+        <div class="alerts" id="alerts"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main2">
+    <div class="card">
+      <div class="cardHead"><h2>课程主题库</h2><span class="hint">点「用这个主题排课」自动带入右侧排课表单</span></div>
+      <div class="themes" id="themes"></div>
+    </div>
+    <div class="card" id="addCard">
+      <div class="cardHead"><h2>新增课程</h2><span class="hint">补一节新课到本周课表</span></div>
+      <div class="frmRow">
+        <div class="fld"><label>星期</label><select id="aDay"></select></div>
+        <div class="fld"><label>上课时间</label><input id="aTime" type="time" value="18:30"></div>
+      </div>
+      <div class="frmRow">
+        <div class="fld"><label>课程主题</label><select id="aTheme"></select></div>
+        <div class="fld"><label>教室</label><select id="aRoom"></select></div>
+      </div>
+      <div class="frmRow">
+        <div class="fld"><label>满员人数</label><input id="aCap" type="number" min="1" max="60" value="12"></div>
+        <div class="fld"><label>时长</label><input id="aDur" value="按主题默认时长" disabled></div>
+      </div>
+      <button class="btnP btnWide" id="btnAddClass" onclick="addClass()">＋ 加入本周课表</button>
+      <div class="msg" id="addMsg"></div>
+    </div>
+  </div>
+
+  <div class="card tips">
+    <div class="cardHead"><h2>瑜伽馆排课 3 个小经验</h2></div>
+    <ul>
+      <li><b>黄金时段留爆款：</b>早 7 点与晚 18:30 优先排流瑜伽、纤体塑形这类预约最稳的主题，午间 12:15 放肩颈理疗，方便附近上班族。</li>
+      <li><b>满员别硬加位：</b>空中瑜伽、孕产恢复这类小班课人数超了体验会掉，满员后自动转候补，有人取消再按先后顺序转正即可。</li>
+      <li><b>同一主题别连排：</b>相邻两天同一时段尽量换主题，阴瑜伽、冥想呼吸放在晚 20:00 收尾，学员复购更稳定。</li>
+    </ul>
+  </div>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+
+<script>
+var DAYS = ['周一','周二','周三','周四','周五','周六','周日'];
+var ROOMS = ['教室A','教室B','教室C'];
+var STORE_KEY = 'w087_yujia_v1';
+
+var THEMES = [
+  {name:'哈他基础', mins:60, level:'初级', tag:'舒展', cap:12, note:'体式缓慢，注重呼吸与身体对齐，适合新学员的第一节课。'},
+  {name:'流瑜伽', mins:60, level:'中级', tag:'流动', cap:14, note:'体式串联跟随呼吸，节奏明快，建议有半年以上练习基础。'},
+  {name:'阴瑜伽', mins:75, level:'全阶', tag:'放松', cap:12, note:'长时间保持地面体式，配合深长呼吸，舒缓髋部与脊柱。'},
+  {name:'肩颈理疗', mins:50, level:'初级', tag:'理疗', cap:10, note:'针对久坐人群的肩颈放松，辅以瑜伽砖与伸展带，午休时段很受欢迎。'},
+  {name:'纤体塑形', mins:60, level:'中级', tag:'塑形', cap:14, note:'核心与臀腿为主，强度中等偏上，适合想减脂塑形的学员。'},
+  {name:'孕产恢复', mins:50, level:'专属', tag:'恢复', cap:8, note:'面向产后半年以上学员，注重盆底肌激活与核心稳定，小班授课。'},
+  {name:'冥想呼吸', mins:45, level:'全阶', tag:'静心', cap:16, note:'呼吸控制法与短时冥想，适合作为晚间收尾或周末晨间课程。'},
+  {name:'空中瑜伽', mins:60, level:'初级', tag:'趣味', cap:8, note:'借助吊床完成反重力伸展，趣味性强，需提前确认无眩晕史。'}
+];
+
+var DEMO_CLASSES = [
+  {id:'m1',day:0,time:'07:00',theme:'哈他基础',room:'教室A',cap:12},
+  {id:'m2',day:0,time:'12:15',theme:'肩颈理疗',room:'教室B',cap:10},
+  {id:'m3',day:0,time:'18:30',theme:'流瑜伽',room:'教室A',cap:14},
+  {id:'m4',day:0,time:'20:00',theme:'阴瑜伽',room:'教室B',cap:12},
+  {id:'t1',day:1,time:'09:30',theme:'纤体塑形',room:'教室A',cap:14},
+  {id:'t2',day:1,time:'18:30',theme:'哈他基础',room:'教室A',cap:12},
+  {id:'t3',day:1,time:'20:00',theme:'冥想呼吸',room:'教室B',cap:16},
+  {id:'w1',day:2,time:'07:00',theme:'流瑜伽',room:'教室A',cap:14},
+  {id:'w2',day:2,time:'12:15',theme:'肩颈理疗',room:'教室B',cap:10},
+  {id:'w3',day:2,time:'18:30',theme:'空中瑜伽',room:'教室C',cap:8},
+  {id:'w4',day:2,time:'20:00',theme:'阴瑜伽',room:'教室B',cap:12},
+  {id:'h1',day:3,time:'09:30',theme:'孕产恢复',room:'教室B',cap:8},
+  {id:'h2',day:3,time:'18:30',theme:'纤体塑形',room:'教室A',cap:14},
+  {id:'h3',day:3,time:'20:00',theme:'冥想呼吸',room:'教室B',cap:16},
+  {id:'f1',day:4,time:'07:00',theme:'哈他基础',room:'教室A',cap:12},
+  {id:'f2',day:4,time:'12:15',theme:'肩颈理疗',room:'教室B',cap:10},
+  {id:'f3',day:4,time:'18:30',theme:'流瑜伽',room:'教室A',cap:14},
+  {id:'f4',day:4,time:'20:00',theme:'阴瑜伽',room:'教室B',cap:12},
+  {id:'s1',day:5,time:'09:00',theme:'空中瑜伽',room:'教室C',cap:8},
+  {id:'s2',day:5,time:'10:30',theme:'纤体塑形',room:'教室A',cap:14},
+  {id:'s3',day:5,time:'15:00',theme:'哈他基础',room:'教室A',cap:12},
+  {id:'s4',day:5,time:'17:00',theme:'阴瑜伽',room:'教室B',cap:12},
+  {id:'u1',day:6,time:'09:00',theme:'冥想呼吸',room:'教室B',cap:16},
+  {id:'u2',day:6,time:'10:30',theme:'流瑜伽',room:'教室A',cap:14},
+  {id:'u3',day:6,time:'16:00',theme:'肩颈理疗',room:'教室B',cap:10}
+];
+
+var DEMO_FILL = {
+  m1:[9,0], m2:[10,1], m3:[12,0], m4:[6,0],
+  t1:[8,0], t2:[7,0], t3:[5,0],
+  w1:[11,0], w2:[8,0], w3:[8,2], w4:[9,0],
+  h1:[7,0], h2:[13,0], h3:[4,0],
+  f1:[10,0], f2:[7,0], f3:[14,0], f4:[5,0],
+  s1:[6,0], s2:[9,0], s3:[8,0], s4:[7,0],
+  u1:[6,0], u2:[10,0], u3:[9,0]
+};
+
+var DEMO_NAMES = [
+  '林小满','周知远','陈一诺','苏清和','沈星河','许安然','顾念','何夕','白露','叶知秋',
+  '方予安','唐宁','夏栖','江晚','温言','陆可','宋时雨','姜禾','程曦','邵云舒',
+  '秦朗','祝清欢','郁宁','蓝溪'
+];
+
+var state = {classes:[], bookings:[], sel:'', seq:2000};
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return false;
+    var o = JSON.parse(raw);
+    if(!o || !Array.isArray(o.classes) || !Array.isArray(o.bookings)) return false;
+    state.classes = o.classes;
+    state.bookings = o.bookings;
+    state.sel = o.sel || '';
+    state.seq = o.seq || 2000;
+    return true;
+  }catch(e){ return false; }
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function pad2(n){ return n<10?'0'+n:''+n; }
+function themeByName(name){
+  for(var i=0;i<THEMES.length;i++){ if(THEMES[i].name===name) return THEMES[i]; }
+  return null;
+}
+function clsById(id){
+  for(var i=0;i<state.classes.length;i++){ if(state.classes[i].id===id) return state.classes[i]; }
+  return null;
+}
+function curClass(){
+  var c = clsById(state.sel);
+  if(!c && state.classes.length){ c = state.classes[0]; state.sel = c.id; }
+  return c;
+}
+function confOf(cid){
+  var out=[];
+  for(var i=0;i<state.bookings.length;i++){ if(state.bookings[i].cls===cid && !state.bookings[i].wait) out.push(state.bookings[i]); }
+  return out;
+}
+function waitOf(cid){
+  var out=[];
+  for(var i=0;i<state.bookings.length;i++){ if(state.bookings[i].cls===cid && state.bookings[i].wait) out.push(state.bookings[i]); }
+  return out;
+}
+function setMsg(id, text, isErr){
+  var el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = text || '';
+  el.className = 'msg' + (isErr ? ' err' : '');
+}
+
+function demo(){
+  state.classes = [];
+  state.bookings = [];
+  for(var i=0;i<DEMO_CLASSES.length;i++){
+    var d = DEMO_CLASSES[i];
+    state.classes.push({id:d.id,day:d.day,time:d.time,theme:d.theme,room:d.room,cap:d.cap});
+  }
+  var bid = 1;
+  for(var j=0;j<DEMO_CLASSES.length;j++){
+    var c = DEMO_CLASSES[j];
+    var f = DEMO_FILL[c.id] || [0,0];
+    for(var k=0;k<f[0];k++){
+      state.bookings.push({id:'b'+(bid++),cls:c.id,name:DEMO_NAMES[(j*5+k)%DEMO_NAMES.length],tag:(k%4===0?'新学员':'老学员'),wait:false});
+    }
+    for(var w=0;w<f[1];w++){
+      state.bookings.push({id:'b'+(bid++),cls:c.id,name:DEMO_NAMES[(j*7+w+11)%DEMO_NAMES.length],tag:'老学员',wait:true});
+    }
+  }
+  state.seq = 2000 + bid;
+  state.sel = 'w3';
+  save();
+  setMsg('bookMsg','已填入示例数据：25 节本周课程、满员 3 节、候补 3 人，点课程卡片可查看名单。');
+  setMsg('addMsg','');
+  render();
+}
+
+function resetAll(){
+  state.classes = [];
+  state.bookings = [];
+  state.sel = '';
+  state.seq = 2000;
+  save();
+  setMsg('bookMsg','已恢复默认空课表，可以先点「填充示例数据」或从右侧新增课程。');
+  setMsg('addMsg','');
+  render();
+}
+
+function selectClass(id){
+  state.sel = id;
+  save();
+  setMsg('bookMsg','');
+  render();
+}
+
+function addBooking(){
+  var inp = document.getElementById('bName');
+  var name = inp.value.replace(/^\s+|\s+$/g,'');
+  if(!name){ setMsg('bookMsg','请先输入学员姓名，再点预约。', true); inp.focus(); return; }
+  var c = curClass();
+  if(!c){ setMsg('bookMsg','课表里还没有课程，请先新增一节课。', true); return; }
+  var conf = confOf(c.id).length;
+  var wait = waitOf(c.id).length;
+  var isWait = conf >= c.cap;
+  var rec = {id:'b'+(state.seq++), cls:c.id, name:name, tag:'新学员', wait:isWait};
+  state.bookings.push(rec);
+  inp.value = '';
+  save();
+  render();
+  if(isWait){
+    setMsg('bookMsg','「'+c.theme+'」已满员，'+name+' 已加入候补第 '+(wait+1)+' 位，有人取消后按顺序转正。');
+  }else{
+    setMsg('bookMsg','已为 '+name+' 登记「'+DAYS[c.day]+' '+c.time+' '+c.theme+'」，目前 '+ (conf+1) +'/'+c.cap+'。');
+  }
+}
+
+function cancelBooking(id){
+  var target = null;
+  for(var i=0;i<state.bookings.length;i++){ if(state.bookings[i].id===id) target = state.bookings[i]; }
+  if(!target) return;
+  state.bookings = state.bookings.filter(function(b){ return b.id!==id; });
+  save();
+  render();
+  setMsg('bookMsg', target.wait ? ('已移除候补 '+target.name+'。') : ('已取消 '+target.name+' 的预约，名额空出 1 位。'));
+}
+
+function promote(id){
+  var target = null;
+  for(var i=0;i<state.bookings.length;i++){ if(state.bookings[i].id===id) target = state.bookings[i]; }
+  if(!target || !target.wait) return;
+  var c = clsById(target.cls);
+  if(!c) return;
+  var conf = confOf(c.id).length;
+  if(conf >= c.cap){
+    setMsg('bookMsg','「'+c.theme+'」名额仍满，暂时不能把 '+target.name+' 转正。', true);
+    return;
+  }
+  target.wait = false;
+  save();
+  render();
+  setMsg('bookMsg', target.name+' 已从候补转为正式预约（'+(conf+1)+'/'+c.cap+'）。');
+}
+
+function addClass(){
+  var day = parseInt(document.getElementById('aDay').value, 10);
+  var time = document.getElementById('aTime').value;
+  var theme = document.getElementById('aTheme').value;
+  var room = document.getElementById('aRoom').value;
+  var cap = parseInt(document.getElementById('aCap').value, 10);
+  if(!time){ setMsg('addMsg','请选择上课时间。', true); return; }
+  if(!(cap >= 1 && cap <= 60)){ setMsg('addMsg','满员人数请填 1 到 60 之间的整数。', true); return; }
+  for(var i=0;i<state.classes.length;i++){
+    var o = state.classes[i];
+    if(o.day===day && o.time===time){
+      setMsg('addMsg','时间冲突：'+DAYS[day]+' '+time+' 已有「'+o.theme+'」，请换个时段。', true);
+      return;
+    }
+  }
+  var nc = {id:'c'+(state.seq++), day:day, time:time, theme:theme, room:room, cap:cap};
+  state.classes.push(nc);
+  state.sel = nc.id;
+  save();
+  render();
+  setMsg('addMsg','已新增「'+DAYS[day]+' '+time+' '+theme+'」，教室 '+room+'，满员 '+cap+' 人。');
+}
+
+function chooseTheme(idx){
+  var t = THEMES[idx];
+  if(!t) return;
+  document.getElementById('aTheme').value = t.name;
+  document.getElementById('aCap').value = t.cap;
+  document.getElementById('aDur').value = '约 '+t.mins+' 分钟';
+  setMsg('addMsg','已带入主题「'+t.name+'」（'+t.level+' · '+t.mins+' 分钟 · 建议满员 '+t.cap+' 人），选好星期和时间后点加入课表。');
+  var card = document.getElementById('addCard');
+  if(card && card.scrollIntoView) card.scrollIntoView({block:'nearest'});
+}
+
+function renderThemes(){
+  var html = '';
+  for(var i=0;i<THEMES.length;i++){
+    var t = THEMES[i];
+    html += '<div class="th">'
+      + '<div class="thTop"><span class="thName">'+esc(t.name)+'</span><span class="thTag">'+esc(t.tag)+'</span></div>'
+      + '<div class="thMeta">'+esc(t.level)+' · '+t.mins+' 分钟 · 建议满员 '+t.cap+' 人</div>'
+      + '<div class="thNote">'+esc(t.note)+'</div>'
+      + '<button class="thBtn" onclick="chooseTheme('+i+')">用这个主题排课</button>'
+      + '</div>';
+  }
+  document.getElementById('themes').innerHTML = html;
+}
+
+function render(){
+  var i, c;
+  // KPI
+  var totalConf = 0, fullCount = 0, waitTotal = 0;
+  for(i=0;i<state.classes.length;i++){
+    c = state.classes[i];
+    var cf = confOf(c.id).length;
+    var wt = waitOf(c.id).length;
+    totalConf += cf;
+    waitTotal += wt;
+    if(cf >= c.cap) fullCount++;
+  }
+  document.getElementById('kClasses').textContent = state.classes.length;
+  document.getElementById('kBooked').textContent = totalConf;
+  document.getElementById('kFull').textContent = fullCount;
+  document.getElementById('kWait').textContent = waitTotal;
+
+  // week grid
+  var wk = '';
+  for(var d=0; d<7; d++){
+    wk += '<div class="dayCol"><div class="dayHead">'+DAYS[d]+'</div>';
+    var list = state.classes.filter(function(x){ return x.day===d; });
+    list.sort(function(a,b){ return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
+    if(!list.length){ wk += '<div class="empty" style="font-size:11.5px;text-align:center">暂无课程</div>'; }
+    for(var j=0;j<list.length;j++){
+      var cl = list[j];
+      var t = themeByName(cl.theme);
+      var conf = confOf(cl.id).length;
+      var wait = waitOf(cl.id).length;
+      var pct = cl.cap>0 ? Math.round(conf/cl.cap*100) : 0;
+      var st, stCls;
+      if(conf >= cl.cap){ st='满员'; stCls='tFull'; }
+      else if(conf/cl.cap >= 0.8){ st='将满'; stCls='tWarn'; }
+      else { st='可约'; stCls='tOk'; }
+      wk += '<div class="cls'+(state.sel===cl.id?' sel':'')+(conf>=cl.cap?' isfull':'')+'" onclick="selectClass(\''+cl.id+'\')">'
+        + '<div class="ct">'+esc(cl.time)+'</div>'
+        + '<div class="cn">'+esc(cl.theme)+'</div>'
+        + '<div class="cmeta">'+esc(cl.room)+(t?(' · '+t.mins+'分钟'):'')+'</div>'
+        + '<div class="cbar"><i style="width:'+(pct>100?100:pct)+'%"></i></div>'
+        + '<div class="crow"><span>'+conf+'/'+cl.cap+' 人</span><span class="tag '+stCls+'">'+st+'</span></div>'
+        + (wait>0 ? '<div class="cw">候补 '+wait+' 人</div>' : '')
+        + '</div>';
+    }
+    wk += '</div>';
+  }
+  document.getElementById('week').innerHTML = wk;
+
+  // detail
+  var cur = curClass();
+  var selName = document.getElementById('selName');
+  var bw = document.getElementById('bookWrap');
+  if(!cur){
+    selName.textContent = '未选择课程';
+    bw.innerHTML = '<div class="empty">课表还是空的。点上方「填充示例数据」载入一周示例课表，或在右侧「新增课程」里排一节课。</div>';
+  }else{
+    var th = themeByName(cur.theme);
+    var cfs = confOf(cur.id);
+    var wts = waitOf(cur.id);
+    selName.textContent = DAYS[cur.day]+' '+cur.time+' · '+cur.theme;
+    var dh = '<div class="bkSummary">'
+      + '<span class="bkChip">'+esc(cur.room)+'</span>'
+      + (th ? '<span class="bkChip">'+th.mins+' 分钟</span><span class="bkChip">'+esc(th.level)+'</span>' : '')
+      + '<span class="bkChip'+(cfs.length>=cur.cap?' red':'')+'">已约 '+cfs.length+' / '+cur.cap+' 人</span>'
+      + '<span class="bkChip'+(wts.length>0?' red':'')+'">候补 '+wts.length+' 人</span>'
+      + '</div>';
+    dh += '<div class="subTitle">正式预约（'+cfs.length+'）</div>';
+    if(!cfs.length){
+      dh += '<div class="empty">这节课还没有人预约，在下方输入学员姓名即可登记。</div>';
+    }else{
+      dh += '<div class="bkList" style="max-height:190px">';
+      for(i=0;i<cfs.length;i++){
+        var b = cfs[i];
+        dh += '<div class="bkRow"><span class="bkNo">'+(i+1)+'</span><span class="bkName">'+esc(b.name)+'</span>'
+          + '<span class="bkTag'+(b.tag==='老学员'?' old':'')+'">'+esc(b.tag||'学员')+'</span>'
+          + '<button class="mini mDel" onclick="cancelBooking(\''+b.id+'\')">取消</button></div>';
+      }
+      dh += '</div>';
+    }
+    dh += '<div class="subTitle">候补名单（按排队先后，'+wts.length+'）</div>';
+    if(!wts.length){
+      dh += '<div class="empty">'+(cfs.length>=cur.cap?'已满员，新预约会自动进入候补。':'暂无候补，还有 '+(cur.cap-cfs.length)+' 个名额。')+'</div>';
+    }else{
+      dh += '<div class="bkList" style="max-height:140px">';
+      for(i=0;i<wts.length;i++){
+        var b2 = wts[i];
+        dh += '<div class="bkRow wait"><span class="bkNo">'+(i+1)+'</span><span class="bkName">'+esc(b2.name)+'</span>'
+          + '<span class="bkTag">候补</span>'
+          + '<button class="mini mPro" onclick="promote(\''+b2.id+'\')">转正</button>'
+          + '<button class="mini mDel" onclick="cancelBooking(\''+b2.id+'\')">移除</button></div>';
+      }
+      dh += '</div>';
+    }
+    bw.innerHTML = dh;
+  }
+
+  // alerts
+  var alerts = [];
+  for(i=0;i<state.classes.length;i++){
+    var a = state.classes[i];
+    var ac = confOf(a.id).length;
+    var aw = waitOf(a.id).length;
+    var label = DAYS[a.day]+' '+a.time+' '+a.theme;
+    if(ac >= a.cap){
+      alerts.push({cls:a.id, day:a.day, time:a.time, kind:'full', html:'<b>'+esc(label)+'</b> 已满员（'+ac+'/'+a.cap+'）'+(aw>0?('，候补 <b>'+aw+'</b> 人待转正'):'，暂无候补')});
+    }else if(ac/a.cap >= 0.8){
+      alerts.push({cls:a.id, day:a.day, time:a.time, kind:'warn', html:'<b>'+esc(label)+'</b> 即将满员：已约 '+ac+'/'+a.cap+'，还差 <b>'+(a.cap-ac)+'</b> 位'});
+    }
+  }
+  alerts.sort(function(x,y){ return (x.day-y.day) || (x.time<y.time?-1:(x.time>y.time?1:0)); });
+  var ah = '';
+  for(i=0;i<alerts.length;i++){
+    var al = alerts[i];
+    ah += '<div class="alRow '+al.kind+'" onclick="selectClass(\''+al.cls+'\')">'
+      + '<span class="alIc">'+(al.kind==='full'?'🔴':'🟠')+'</span>'
+      + '<span class="alTx">'+al.html+'</span><span class="alGo">看名单 ›</span></div>';
+  }
+  if(!alerts.length){
+    ah = '<div class="empty">'+(state.classes.length ? '本周暂无满员或临近满员的课程，可放心约课。' : '还没有课程，填好课表后这里会自动提醒满员与候补情况。')+'</div>';
+  }
+  document.getElementById('alerts').innerHTML = ah;
+  document.getElementById('alertCount').textContent = alerts.length + ' 条';
+}
+
+function initSelects(){
+  var ds = document.getElementById('aDay');
+  var hs = '';
+  for(var i=0;i<7;i++){ hs += '<option value="'+i+'">'+DAYS[i]+'</option>'; }
+  ds.innerHTML = hs;
+  var ts = document.getElementById('aTheme');
+  var h2 = '';
+  for(i=0;i<THEMES.length;i++){ h2 += '<option value="'+esc(THEMES[i].name)+'">'+esc(THEMES[i].name)+'</option>'; }
+  ts.innerHTML = h2;
+  var rs = document.getElementById('aRoom');
+  var h3 = '';
+  for(i=0;i<ROOMS.length;i++){ h3 += '<option value="'+esc(ROOMS[i])+'">'+esc(ROOMS[i])+'</option>'; }
+  rs.innerHTML = h3;
+  ts.onchange = function(){
+    var t = themeByName(ts.value);
+    if(t){ document.getElementById('aCap').value = t.cap; document.getElementById('aDur').value = '约 '+t.mins+' 分钟'; }
+  };
+}
+
+initSelects();
+renderThemes();
+if(loadState()){
+  render();
+}else{
+  render();
+  setMsg('bookMsg','点上方「填充示例数据」可一键载入一周示例课表，也可以直接新增课程、登记学员。');
+}
+</script>
+</body>
+</html>
