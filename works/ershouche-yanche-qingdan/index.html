@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二手车验车检查单 · 58 项逐项勾，整备费自动算 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#16191c; --ink2:#23282d; --steel:#3a424a; --mid:#6b747c; --line:#d7dadd;
+  --bg:#e6e7e4; --panel:#fbfbf9; --yellow:#f6c213; --yellow2:#e0ae05;
+  --ok:#1e8f5a; --warn:#c98407; --fail:#c93a2c; --pend:#8a9299;
+  --mono:"SF Mono","Menlo","Consolas","Roboto Mono",monospace;
+}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:18px 20px 40px}
+.wrap{max-width:1720px;margin:0 auto}
+/* ---------- header ---------- */
+.hd{background:linear-gradient(105deg,#20262b 0%,#2b333a 62%,#323b43 100%);color:#fff;border-radius:14px;padding:20px 26px;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden;box-shadow:0 6px 22px rgba(20,24,28,.22)}
+.hd::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 16px,#1b1f23 16px 32px)}
+.hd::after{content:"";position:absolute;right:-40px;bottom:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(246,194,19,.16),rgba(246,194,19,0) 70%);pointer-events:none}
+.hd .mark{width:64px;height:64px;border-radius:12px;background:var(--yellow);color:#1b1f23;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;flex:none;box-shadow:0 3px 0 #a67f04;margin-top:4px}
+.hd h1{font-size:30px;letter-spacing:.5px;font-weight:800}
+.hd h1 span{color:var(--yellow)}
+.hd p{font-size:14px;color:#b9c1c8;margin-top:4px}
+.hd .btns{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:0;cursor:pointer;font-size:14px;font-weight:700;padding:11px 18px;border-radius:9px;transition:transform .08s;font-family:inherit}
+.btn:active{transform:translateY(1px)}
+.btn-y{background:var(--yellow);color:#1b1f23;box-shadow:0 3px 0 #a67f04}
+.btn-g{background:rgba(255,255,255,.12);color:#f1f3f5;border:1px solid rgba(255,255,255,.22)}
+.btn-g:hover{background:rgba(255,255,255,.2)}
+/* ---------- kpi ---------- */
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+.k{background:var(--panel);border-radius:12px;padding:14px 18px;border-left:5px solid var(--steel);box-shadow:0 2px 8px rgba(30,34,38,.07);position:relative}
+.k .h{font-size:13px;color:var(--mid);font-weight:700;letter-spacing:.5px}
+.k .v{font-family:var(--mono);font-size:34px;font-weight:800;line-height:1.25;margin-top:2px}
+.k .v small{font-size:15px;font-weight:600;color:var(--mid);font-family:inherit;margin-left:2px}
+.k .s{font-size:12.5px;color:var(--mid)}
+.k.k1{border-left-color:var(--steel)}
+.k.k2{border-left-color:var(--warn)}
+.k.k3{border-left-color:var(--yellow2)}
+.k.k4{border-left-color:var(--ok)}
+.bar{height:6px;border-radius:4px;background:#e2e4e3;overflow:hidden;margin:6px 0 5px}
+.bar i{display:block;height:100%;background:var(--steel);border-radius:4px}
+.scoreTag{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+/* ---------- layout ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.col-r{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+/* ---------- toolbar ---------- */
+.tools{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.tools .ttl{font-size:15px;font-weight:800;color:var(--ink2);margin-right:4px}
+.chip{border:1.5px solid var(--line);background:var(--panel);color:var(--steel);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--ink2);color:#fff;border-color:var(--ink2)}
+.legend{margin-left:auto;display:flex;gap:12px;font-size:12.5px;color:var(--mid);align-items:center}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* ---------- section ---------- */
+.sec{background:var(--panel);border-radius:12px;margin-bottom:14px;overflow:hidden;box-shadow:0 2px 8px rgba(30,34,38,.07);border:1px solid #e3e5e4}
+.sec-hd{display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(180deg,#f0f1ee,#e8eae7);border-bottom:1px solid #dfe2e0}
+.sec-hd .no{width:28px;height:28px;border-radius:7px;background:var(--ink2);color:var(--yellow);font-family:var(--mono);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.sec.key .sec-hd{background:repeating-linear-gradient(-45deg,#2a3036 0 14px,#232930 14px 28px);border-bottom:0}
+.sec.key .sec-hd .nm{color:#fff}
+.sec.key .sec-hd .cnt{color:#f2d675}
+.sec.key .sec-hd .no{background:var(--yellow);color:#1b1f23}
+.sec-hd .nm{font-size:16px;font-weight:800}
+.sec-hd .keyTag{font-size:11.5px;font-weight:800;background:var(--yellow);color:#1b1f23;border-radius:4px;padding:2px 7px;letter-spacing:.5px}
+.sec-hd .cnt{font-size:13px;color:var(--mid);font-family:var(--mono);margin-left:auto;font-weight:700}
+.sec-hd .mini{border:1px solid #c9ced2;background:#fff;color:var(--steel);font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;cursor:pointer;font-family:inherit}
+.sec-hd .mini:hover{border-color:var(--ink2)}
+.item{display:flex;align-items:flex-start;gap:12px;padding:10px 16px;border-bottom:1px dashed #e4e6e5;cursor:pointer;position:relative;transition:background .1s}
+.item:last-child{border-bottom:0}
+.item:hover{background:#f3f4f1}
+.item .dot{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid #c3c8cc;background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;margin-top:1px}
+.item .tx{flex:1;min-width:0}
+.item .lb{font-size:14.5px;font-weight:700;color:var(--ink)}
+.item .badge{display:inline-block;font-size:11px;font-weight:800;color:#1b1f23;background:var(--yellow);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.item .tp{font-size:12.5px;color:var(--mid);margin-top:1px}
+.item .est{font-family:var(--mono);font-size:12.5px;color:var(--mid);white-space:nowrap;margin-top:3px}
+.item .st{font-size:12.5px;font-weight:800;border-radius:6px;padding:3px 10px;white-space:nowrap;margin-top:0;min-width:62px;text-align:center;flex:none}
+.item.pending .st{background:#eceeed;color:var(--pend)}
+.item.ok .dot{background:var(--ok);border-color:var(--ok)}
+.item.ok .st{background:#e2f2ea;color:var(--ok)}
+.item.warn{background:#fff9e8}
+.item.warn:hover{background:#fff4d2}
+.item.warn .dot{background:var(--warn);border-color:var(--warn)}
+.item.warn .st{background:#fdecc8;color:#a86a00}
+.item.fail{background:#fdeceb}
+.item.fail:hover{background:#fbe0de}
+.item.fail .dot{background:var(--fail);border-color:var(--fail)}
+.item.fail .st{background:#f9d5d1;color:#a9261a}
+.dot::after{content:"";display:none}
+.item.ok .dot::after{content:"✓";display:block}
+.item.warn .dot::after{content:"!";display:block}
+.item.fail .dot::after{content:"✕";display:block}
+/* ---------- right cards ---------- */
+.card{background:var(--panel);border-radius:12px;box-shadow:0 2px 8px rgba(30,34,38,.07);border:1px solid #e3e5e4;overflow:hidden}
+.card h3{font-size:15px;font-weight:800;padding:12px 16px;background:linear-gradient(180deg,#f0f1ee,#e8eae7);border-bottom:1px solid #dfe2e0;display:flex;align-items:center;gap:8px}
+.card h3 .tg{font-size:11.5px;font-weight:800;background:var(--ink2);color:var(--yellow);border-radius:4px;padding:2px 7px}
+.card .bd{padding:14px 16px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info-grid label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mid);font-weight:700}
+.info-grid input{border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14.5px;font-weight:700;color:var(--ink);background:#fff;font-family:inherit;width:100%}
+.info-grid input:focus{outline:0;border-color:var(--ink2)}
+.info-grid .full{grid-column:1/3}
+/* conclusion */
+.verdict{border-radius:12px;padding:16px 18px;color:#fff;position:relative;overflow:hidden}
+.verdict::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:repeating-linear-gradient(-45deg,#1b1f23 0 8px,var(--yellow) 8px 16px)}
+.verdict.good{background:linear-gradient(120deg,#1c6e49,#218a5b)}
+.verdict.mid{background:linear-gradient(120deg,#3a424a,#4a545d)}
+.verdict.bad{background:linear-gradient(120deg,#8f2a20,#b8352a)}
+.verdict .vv{display:flex;align-items:baseline;gap:10px;padding-left:6px}
+.verdict .sc{font-family:var(--mono);font-size:46px;font-weight:900;line-height:1}
+.verdict .sc small{font-size:15px;font-weight:700;opacity:.85;margin-left:3px}
+.verdict .lv{font-size:17px;font-weight:900}
+.verdict .rs{font-size:13px;opacity:.9;margin-top:2px}
+.verdict .word{margin-top:12px;padding:11px 13px;background:rgba(0,0,0,.22);border-radius:9px;font-size:14px;line-height:1.65;font-weight:600;color:#fff}
+.alert{margin-top:10px;background:#fff4d4;border:1.5px solid var(--yellow2);color:#7a5600;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:700}
+.alert.red{background:#fbe0de;border-color:var(--fail);color:#8f2a20}
+/* repair list */
+.rep-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #e0e3e2;font-size:13.5px}
+.rep-row:last-child{border-bottom:0}
+.rep-row .rn{font-weight:700}
+.rep-row .rn i{font-style:normal;font-size:11.5px;font-weight:800;border-radius:4px;padding:1px 6px;margin-right:6px}
+.rep-row .rn i.w{background:#fdecc8;color:#a86a00}
+.rep-row .rn i.f{background:#f9d5d1;color:#a9261a}
+.rep-row .rc{font-family:var(--mono);font-weight:800;white-space:nowrap}
+.rep-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:2px solid var(--ink2)}
+.rep-total .t1{font-size:13.5px;font-weight:800}
+.rep-total .t2{font-family:var(--mono);font-size:26px;font-weight:900;color:var(--yellow2)}
+.deal{margin-top:12px;background:#f0f1ee;border-radius:9px;padding:10px 12px;font-size:13px}
+.deal .drow{display:flex;justify-content:space-between;padding:3px 0}
+.deal .drow b{font-family:var(--mono)}
+.deal .drow.hl b{color:#a86a00;font-size:15px}
+.empty{font-size:13px;color:var(--mid);text-align:center;padding:14px 0}
+.ft{margin-top:22px;text-align:center;font-size:12.5px;color:#7b838a;line-height:1.9}
+.ft b{color:var(--steel)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#1c2126;color:#fff;padding:10px 20px;border-radius:24px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:all .22s;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}.col-r{position:static}.kpi{grid-template-columns:1fr 1fr}.hd{flex-wrap:wrap}.hd .btns{margin-left:0;justify-content:flex-start}}
+@media print{.btn,.chip,.mini{display:none!important}.col-r{position:static}body{padding:0;background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="mark">验</div>
+    <div>
+      <h1>二手车验车<span>检查单</span></h1>
+      <p>看车时按顺序一项项勾，漏项自动提醒 · 整备费、车况评分、砍价底线当场算出来 · 本页由 豆包工作 制作</p>
+    </div>
+    <div class="btns">
+      <button class="btn btn-y" id="btnDemo" onclick="fillDemo()">填充示例数据</button>
+      <button class="btn btn-g" onclick="resetAll()">清空重来</button>
+      <button class="btn btn-g" onclick="copyConclusion()">复制结论</button>
+      <button class="btn btn-g" onclick="window.print()">打印</button>
+    </div>
+  </div>
+
+  <div class="kpi" id="kpiRow"></div>
+
+  <div class="grid">
+    <div class="col-l">
+      <div class="tools">
+        <span class="ttl">58 项验车清单 · 点一行切换状态</span>
+        <button class="chip on" id="fAll" onclick="setFilter('all')">全部</button>
+        <button class="chip" id="fPend" onclick="setFilter('pending')">只看未检</button>
+        <button class="chip" id="fBad" onclick="setFilter('bad')">只看异常</button>
+        <span class="legend"><span><b style="background:#1e8f5a"></b>正常</span><span><b style="background:#c98407"></b>需注意</span><span><b style="background:#c93a2c"></b>有问题</span><span><b style="background:#c3c8cc"></b>待检</span></span>
+      </div>
+      <div id="listBox"></div>
+    </div>
+    <div class="col-r">
+      <div class="card">
+        <h3><span class="tg">01</span>这台车的基本信息</h3>
+        <div class="bd">
+          <div class="info-grid">
+            <label class="full">车型（年款 + 品牌 + 版本）
+              <input id="iModel" onchange="onInfo()" placeholder="例如：2019 款 本田 思域 燃动版">
+            </label>
+            <label>表显里程（万公里）
+              <input id="iMileage" type="number" step="0.1" min="0" onchange="onInfo()" placeholder="6.2">
+            </label>
+            <label>卖家报价（万元）
+              <input id="iPrice" type="number" step="0.01" min="0" onchange="onInfo()" placeholder="7.80">
+            </label>
+            <label class="full">车源类型
+              <input id="iSource" onchange="onInfo()" placeholder="例如：个人一手车 / 车商">
+            </label>
+          </div>
+        </div>
+      </div>
+      <div id="verdictBox"></div>
+      <div class="card">
+        <h3><span class="tg">02</span>整备费用估算 &amp; 谈价参考</h3>
+        <div class="bd" id="repairBox"></div>
+      </div>
+      <div class="card">
+        <h3><span class="tg">03</span>重点项提醒（事故 / 泡水）</h3>
+        <div class="bd" id="keyBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ft">
+    <div><b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b></div>
+    <div>清单里的整备价格为常见维修参考区间，实际以当地修理厂报价为准；记录只保存在这台设备的浏览器里（本地存储），刷新不会丢。</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var KEY = "w068_yanche_v1";
+var SECTIONS = [
+ {key:"a", name:"手续与证件", keySec:false, items:[
+  {id:"a1", lb:"行驶证、登记证、购车发票齐全", est:0, tip:"三证缺一就别急着交定金，补办很麻烦"},
+  {id:"a2", lb:"车主姓名与登记证一致", est:0, tip:"核对卖方身份证与登记证上的名字是不是同一个人"},
+  {id:"a3", lb:"车辆识别码 VIN 与证件一致", est:0, tip:"VIN 在第 17 位，前挡风玻璃左下角和行驶证上都能看到"},
+  {id:"a4", lb:"交强险在有效期内", est:0, tip:"过期上路会被罚，补买也要重新算保费"},
+  {id:"a5", lb:"年检在有效期内", est:0, tip:"超过 6 年的车记得看年检标或电子凭证"},
+  {id:"a6", lb:"无抵押、无车贷未结清", est:0, tip:"登记证上有抵押记录，必须让卖家先解押"},
+  {id:"a7", lb:"过户次数与车龄相符", est:0, tip:"登记证第 2 页可以看到每一次过户记录"},
+  {id:"a8", lb:"两把钥匙齐全", est:300, tip:"少一把钥匙，后期配一把要好几百"}
+ ]},
+ {key:"b", name:"外观与车身", keySec:false, items:[
+  {id:"b1", lb:"车身漆面色差（看阳光反光）", est:500, tip:"站在 45 度角看反光，补过漆的地方会发乌、有橘皮纹"},
+  {id:"b2", lb:"车门、后备箱缝隙均匀", est:400, tip:"左右缝隙一宽一窄，多半拆装过"},
+  {id:"b3", lb:"车门开关顺畅无异响", est:300, tip:"反复开关两次，听有没有沉闷的金属撞击声"},
+  {id:"b4", lb:"前后挡风玻璃无裂纹", est:800, tip:"小石子崩的牛眼纹，后期会越裂越长"},
+  {id:"b5", lb:"玻璃生产日期与整车年份接近", est:0, tip:"玻璃角落有数字和圆点，数字代表年份"},
+  {id:"b6", lb:"四条轮胎磨损均匀、花纹够深", est:1600, tip:"花纹低于 3mm、或者四条胎品牌不一，都要留预算"},
+  {id:"b7", lb:"轮毂无变形开裂", est:600, tip:"低速过坑听有没有周期性异响"},
+  {id:"b8", lb:"前后灯组无破损进水", est:700, tip:"灯罩里面有水雾，说明密封已经失效"},
+  {id:"b9", lb:"前后保险杠无开裂错位", est:600, tip:"看保险杠与翼子板接缝是不是对齐"},
+  {id:"b10", lb:"后视镜、雨刮等外观件完好", est:200, tip:"雨刮片老化刮不干净，换一副就好"}
+ ]},
+ {key:"c", name:"事故与结构件", keySec:true, items:[
+  {id:"c1", lb:"前纵梁无变形、无焊切痕迹", est:5000, tip:"打开发动机舱低头看两根纵梁，焊点粗糙就是大事故"},
+  {id:"c2", lb:"A/B/C 柱焊点均匀，无钣金修复", est:5000, tip:"扒开柱上的密封胶条，原厂焊点是均匀圆点"},
+  {id:"c3", lb:"门框密封胶条平顺，无二次打胶", est:3000, tip:"原厂胶条像一条线，后打胶厚薄不均"},
+  {id:"c4", lb:"水箱框架、冷凝器无更换痕迹", est:1500, tip:"螺丝有拧动掉漆、铝件新旧不一，多半换过"},
+  {id:"c5", lb:"翼子板内衬螺丝无拧动痕迹", est:1200, tip:"看螺丝六角边有没有掉漆和滑丝"},
+  {id:"c6", lb:"后备箱底板平整，无钣金褶皱", est:3000, tip:"掀开备胎盖板，原厂底板平整、漆面均匀"},
+  {id:"c7", lb:"减震器塔顶螺丝无位移", est:1500, tip:"左右塔顶螺丝如果错位，说明撞过还得过轴"},
+  {id:"c8", lb:"发动机舱防火墙、前围板无修复", est:4000, tip:"防火墙有钣金或新漆，基本可以判定严重事故"},
+  {id:"c9", lb:"安全带生产日期与整车年份相符", est:1500, tip:"标签上的日期晚于整车日期，多半换过"},
+  {id:"c10", lb:"气囊指示灯正常，方向盘无更换", est:3500, tip:"通电看仪表盘气囊灯是否亮，方向盘磨损和里程对不对得上"}
+ ]},
+ {key:"d", name:"泡水与火烧", keySec:true, items:[
+  {id:"d1", lb:"座椅滑轨无锈蚀、无泥沙", est:3000, tip:"把座椅推到底，低头看滑轨缝隙里有没有泥"},
+  {id:"d2", lb:"地毯下无泥沙、无霉味", est:3000, tip:"掀开脚垫一角，闻一闻有没有潮湿的土腥味"},
+  {id:"d3", lb:"安全带根部无水渍、无污泥", est:1500, tip:"把安全带拉到底，看最根部有没有水痕"},
+  {id:"d4", lb:"仪表台下方线束干净无泥", est:2500, tip:"弯腰看方向盘下面的线束，泡过水的会发白、发硬"},
+  {id:"d5", lb:"保险丝盒内无锈迹", est:1500, tip:"打开保险丝盒，锈点和水渍是泡水铁证"},
+  {id:"d6", lb:"顶棚、座椅上方无水渍印", est:1200, tip:"深色车顶也可能留下波浪形的黄印"},
+  {id:"d7", lb:"发动机舱线束无泥垢、无过火痕迹", est:3000, tip:"看线束波纹管里有没有干掉的泥块，有没有熏黑"},
+  {id:"d8", lb:"座椅海绵无硬化、无发霉", est:1500, tip:"按压座椅边缘，泡过水的海绵回弹差、有异味"}
+ ]},
+ {key:"e", name:"发动机舱与油水", keySec:false, items:[
+  {id:"e1", lb:"机油颜色与液位正常", est:400, tip:"拔机油尺，发黑发稀说明该保养了，发白说明进水"},
+  {id:"e2", lb:"冷却液液位正常、无锈色", est:300, tip:"粉红色冷却液变铁锈色，水箱可能很久没换过"},
+  {id:"e3", lb:"刹车油液位正常", est:200, tip:"液位低于最低刻度，说明刹车片薄或漏油"},
+  {id:"e4", lb:"电瓶无鼓包、冷启动有力", est:500, tip:"看电瓶上的生产日期，超过 3 年的要留预算"},
+  {id:"e5", lb:"皮带无开裂、无打滑", est:400, tip:"冷车启动后听发动机舱有没有叽叽声"},
+  {id:"e6", lb:"发动机各接缝无渗油", est:800, tip:"看气门室盖、油底壳一圈有没有油泥"},
+  {id:"e7", lb:"冷启动怠速平稳、无异响", est:1500, tip:"让卖家先别热车，冷启动那 30 秒最能听出毛病"},
+  {id:"e8", lb:"排气无蓝烟、白烟、黑烟", est:2000, tip:"蓝烟烧机油、白烟烧防冻液、黑烟燃烧不好"}
+ ]},
+ {key:"f", name:"内饰与电子", keySec:false, items:[
+  {id:"f1", lb:"空调制冷、制热正常", est:600, tip:"开最大风量吹 1 分钟，出风不凉就是缺氟或压缩机问题"},
+  {id:"f2", lb:"中控屏、音响正常", est:800, tip:"连蓝牙放首歌，四个喇叭都听一遍"},
+  {id:"f3", lb:"天窗开关顺畅、无漏水痕", est:1000, tip:"看顶棚四个角和天窗导轨有没有水迹"},
+  {id:"f4", lb:"四门车窗升降正常", est:300, tip:"四个车门逐个升降一次，听声音是否一致"},
+  {id:"f5", lb:"电动座椅调节正常", est:600, tip:"前后、靠背、腰托每个方向都试一下"},
+  {id:"f6", lb:"仪表无故障灯常亮", est:500, tip:"通电自检后，发动机灯、ABS 灯应该熄灭"},
+  {id:"f7", lb:"雨刮喷水正常", est:120, tip:"喷一下玻璃水，刮完看有没有留下水膜"}
+ ]},
+ {key:"g", name:"路试", keySec:false, items:[
+  {id:"g1", lb:"起步平顺、无异响", est:1200, tip:"缓慢松刹车，听底盘有没有咯噔声"},
+  {id:"g2", lb:"加速有力、无顿挫", est:1500, tip:"60 码匀速后深踩一脚，看降挡反应快不快"},
+  {id:"g3", lb:"刹车不跑偏、无异响", est:800, tip:"找一段直路轻踩刹车，方向盘如果往一边拽就要查"},
+  {id:"g4", lb:"方向盘不回偏、不抖", est:800, tip:"直线松开手 2 秒，车跑偏说明四轮定位或悬挂有问题"},
+  {id:"g5", lb:"变速箱换挡顺畅", est:3000, tip:"低速反复升降挡，顿挫明显、闯挡要考虑大修"},
+  {id:"g6", lb:"过减速带底盘无异响", est:1200, tip:"15 码过减速带，听到松散的空空声就是胶套老化"},
+  {id:"g7", lb:"60 km/h 以上无抖动", est:1000, tip:"高速抖动多半是轮胎动平衡或半轴问题"}
+ ]}
+];
+var ST = {info:{model:"",mileage:"",price:"",source:""}, items:{}};
+var filter = "all";
+var MODE = ["pending","ok","warn","fail"];
+var STLABEL = {pending:"待检", ok:"正常", warn:"需注意", fail:"有问题"};
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var d = JSON.parse(raw);
+      if(d && typeof d === "object"){
+        ST.info = Object.assign({model:"",mileage:"",price:"",source:""}, d.info || {});
+        ST.items = d.items || {};
+      }
+    }
+  }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(function(){ t.classList.remove("on"); }, 1800);
+}
+function statusOf(id){ return ST.items[id] || "pending"; }
+function round10(n){ return Math.round(n/10)*10; }
+function itemCost(it){
+  var s = statusOf(it.id);
+  if(!it.est) return 0;
+  if(s === "fail") return it.est;
+  if(s === "warn") return round10(it.est * 0.5);
+  return 0;
+}
+function fmt(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+function stats(){
+  var tot=0, ok=0, warn=0, fail=0, pend=0, repair=0;
+  var keyTot=0, keyPend=0, keyFail=0;
+  SECTIONS.forEach(function(sec){
+    sec.items.forEach(function(it){
+      tot++;
+      var s = statusOf(it.id);
+      if(s==="ok") ok++; else if(s==="warn") warn++; else if(s==="fail") fail++; else pend++;
+      repair += itemCost(it);
+      if(sec.keySec){
+        keyTot++;
+        if(s==="pending") keyPend++;
+        if(s==="fail") keyFail++;
+      }
+    });
+  });
+  var score = 100 - warn*4 - fail*15;
+  if(keyFail > 0) score = Math.min(score, 25);
+  if(score < 0) score = 0;
+  return {tot:tot, ok:ok, warn:warn, fail:fail, pend:pend, repair:repair, keyTot:keyTot, keyPend:keyPend, keyFail:keyFail, score:score};
+}
+
+function verdictOf(s){
+  if(s.keyFail > 0) return {cls:"bad", lv:"建议直接放弃", rs:"结构件或泡水项发现问题，后期隐患大、转手也难", color:"#c93a2c"};
+  if(s.pend > 0 && s.ok === 0) return {cls:"mid", lv:"还没开始验", rs:"按清单一项项勾，结论会自动出来", color:"#6b747c"};
+  if(s.score >= 90) return {cls:"good", lv:"车况良好，可放心谈价", rs:"大项都干净，按行情价往下压一点即可", color:"#1e8f5a"};
+  if(s.score >= 75) return {cls:"mid", lv:"小瑕疵，按整备费往下谈", rs:"没有结构性问题，把整备费从车价里扣回来", color:"#c98407"};
+  if(s.score >= 60) return {cls:"mid", lv:"车况一般，谨慎入手", rs:"要留意的地方不少，除非价格明显低于行情", color:"#c98407"};
+  return {cls:"bad", lv:"问题较多，建议换一台", rs:"修起来是个无底洞，不值当", color:"#c93a2c"};
+}
+function wordOf(s){
+  var i = ST.info;
+  var head = (i.model || "这台车").trim();
+  var parts = [];
+  if(i.mileage) parts.push("表显 " + i.mileage + " 万公里");
+  var checked = s.tot - s.pend;
+  var tail = s.pend > 0
+    ? ("已检 " + checked + "/" + s.tot + " 项，还有 " + s.pend + " 项没看")
+    : ("58 项已检 " + s.tot + " 项");
+  var mid = s.fail + " 项有问题、" + s.warn + " 项需注意";
+  var money = s.repair > 0 ? ("，整备约 " + fmt(s.repair) + " 元") : "，暂不需要整备";
+  var v = verdictOf(s);
+  var advise;
+  if(s.keyFail > 0) advise = "发现结构件/泡水问题，建议直接放弃这台车。";
+  else if(s.pend > 0 && s.keyPend > 0) advise = "还有 " + s.keyPend + " 项事故/泡水重点项没查，先别急着交定金。";
+  else if(s.pend > 0) advise = "全部查完再下结论。";
+  else if(s.score >= 90) advise = "车况不错，按行情价谈，能压多少算多少。";
+  else if(s.score >= 75) advise = "没有大问题，按整备费往下谈再考虑入手。";
+  else if(s.score >= 60) advise = "除非车价比行情低一截，否则再看看别的。";
+  else advise = "问题偏多，建议换一台。";
+  return head + (parts.length ? " · " + parts.join("、") : "") + "：" + tail + "，" + mid + money + "，车况评分 " + s.score + " 分——" + advise;
+}
+
+function renderKPI(s){
+  var pct = Math.round((s.tot - s.pend) / s.tot * 100);
+  var lv = verdictOf(s);
+  document.getElementById("kpiRow").innerHTML =
+   '<div class="k k1"><div class="h">已检项</div><div class="v">' + (s.tot - s.pend) + '<small>/ ' + s.tot + ' 项</small></div><div class="bar"><i style="width:' + pct + '%;background:#3a424a"></i></div><div class="s">完成 ' + pct + '% · 还有 ' + s.pend + ' 项待检</div></div>' +
+   '<div class="k k2"><div class="h">需注意 / 有问题</div><div class="v">' + s.warn + '<small>项注意</small> · ' + s.fail + '<small>项问题</small></div><div class="s">' + (s.warn + s.fail === 0 ? "目前没有发现异常" : "异常项已自动计入整备费用") + '</div></div>' +
+   '<div class="k k3"><div class="h">整备费用估算</div><div class="v">¥' + fmt(s.repair) + '</div><div class="s">需注意项按参考价 5 折、问题项按全额计</div></div>' +
+   '<div class="k k4"><div class="h">车况评分</div><div class="v">' + s.score + '<small>分</small><span class="scoreTag" style="background:' + lv.color + ';color:#fff">' + lv.lv.split("，")[0] + '</span></div><div class="s">满分 100 · 重点项一票否决</div></div>';
+}
+
+function renderList(s){
+  var box = document.getElementById("listBox");
+  var html = "";
+  SECTIONS.forEach(function(sec, si){
+    var items = sec.items.filter(function(it){
+      var st = statusOf(it.id);
+      if(filter === "pending") return st === "pending";
+      if(filter === "bad") return st === "warn" || st === "fail";
+      return true;
+    });
+    if(!items.length) return;
+    var done = 0;
+    sec.items.forEach(function(it){ if(statusOf(it.id) !== "pending") done++; });
+    html += '<div class="sec' + (sec.keySec ? " key" : "") + '">';
+    html += '<div class="sec-hd"><span class="no">' + (si + 1) + '</span><span class="nm">' + sec.name + '</span>' +
+            (sec.keySec ? '<span class="keyTag">重点项 · 一票否决</span>' : '') +
+            '<span class="cnt">' + done + ' / ' + sec.items.length + '</span>' +
+            '<button class="mini" onclick="setAllOk(\'' + sec.key + '\')">本节全正常</button></div>';
+    items.forEach(function(it){
+      var st = statusOf(it.id);
+      var cls = st === "pending" ? "pending" : st;
+      html += '<div class="item ' + cls + '" onclick="cycle(\'' + it.id + '\')">' +
+        '<span class="dot"></span>' +
+        '<div class="tx"><div class="lb">' + it.lb + (sec.keySec ? '<span class="badge">重点</span>' : '') + '</div><div class="tp">' + it.tip + '</div></div>' +
+        '<span class="est">' + (it.est ? '整备约 ¥' + fmt(it.est) : '无整备费') + '</span>' +
+        '<span class="st">' + STLABEL[cls] + (cls === "warn" || cls === "fail" ? " −¥" + fmt(itemCost(it)) : "") + '</span>' +
+      '</div>';
+    });
+    html += '</div>';
+  });
+  if(!html) html = '<div class="card"><div class="bd empty">这个筛选下没有项目，点上面的「全部」看完整清单。</div></div>';
+  var allPend = filter === "pending" && s.pend === 0;
+  if(allPend) html = '<div class="card"><div class="bd empty">58 项全部检完了，没有漏项 ✓</div></div>';
+  box.innerHTML = html;
+}
+
+function renderVerdict(s){
+  var v = verdictOf(s);
+  var h = '<div class="verdict ' + v.cls + '">' +
+    '<div class="vv"><span class="sc">' + s.score + '<small>分</small></span><div><div class="lv">' + v.lv + '</div><div class="rs">' + v.rs + '</div></div></div>' +
+    '<div class="word" id="conclusionWord">' + wordOf(s) + '</div>';
+  if(s.keyFail > 0) h += '<div class="alert red">⚠ 事故/泡水重点项里有 ' + s.keyFail + ' 项被判为「有问题」，这类车不建议继续交易。</div>';
+  else if(s.keyPend > 0) h += '<div class="alert">⚠ 还有 ' + s.keyPend + ' 项事故/泡水重点项没查（下面第 3、4 节带黄标的行），先别交定金。</div>';
+  else if(s.pend > 0) h += '<div class="alert">还有 ' + s.pend + ' 项普通项未检，全部勾完再定稿。</div>';
+  h += '</div>';
+  document.getElementById("verdictBox").innerHTML = h;
+}
+
+function renderRepair(s){
+  var rows = "";
+  SECTIONS.forEach(function(sec){
+    sec.items.forEach(function(it){
+      var st = statusOf(it.id);
+      if((st === "warn" || st === "fail") && it.est){
+        rows += '<div class="rep-row"><span class="rn"><i class="' + (st === "warn" ? "w" : "f") + '">' + (st === "warn" ? "注意" : "问题") + '</i>' + it.lb + '</span><span class="rc">¥' + fmt(itemCost(it)) + '</span></div>';
+      }
+    });
+  });
+  var h = "";
+  if(!rows) h = '<div class="empty">目前没有需要花钱整备的项目，勾选「需注意」或「有问题」后这里会自动列明细。</div>';
+  else h = rows + '<div class="rep-total"><span class="t1">整备费用合计</span><span class="t2">¥' + fmt(s.repair) + '</span></div>';
+  var price = parseFloat(ST.info.price);
+  if(!isNaN(price) && price > 0){
+    var p = price * 10000;
+    var fee = 800;
+    var target = p - s.repair - fee;
+    if(target < 0) target = 0;
+    h += '<div class="deal">' +
+      '<div class="drow"><span>卖家报价</span><b>' + fmt(p) + ' 元</b></div>' +
+      '<div class="drow"><span>减去整备费</span><b>− ' + fmt(s.repair) + ' 元</b></div>' +
+      '<div class="drow"><span>预留过户上牌杂费</span><b>− ' + fmt(fee) + ' 元</b></div>' +
+      '<div class="drow hl"><span>建议还价</span><b>' + fmt(target) + ' 元（约 ' + (target/10000).toFixed(2) + ' 万）</b></div>' +
+    '</div>';
+  } else {
+    h += '<div class="deal"><div class="drow"><span>在上方填「卖家报价」，这里会自动算出建议还价</span></div></div>';
+  }
+  document.getElementById("repairBox").innerHTML = h;
+}
+
+function renderKeyBox(s){
+  var h = '<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">';
+  var rate = Math.round((s.keyTot - s.keyPend - s.keyFail) / s.keyTot * 100);
+  h += '<div style="flex:1"><div style="font-size:13px;color:#6b747c;font-weight:700">重点项正常率</div><div style="font-family:var(--mono);font-size:26px;font-weight:900">' + rate + '%</div></div>';
+  h += '<div style="flex:2"><div class="bar" style="height:10px"><i style="width:' + rate + '%;background:linear-gradient(90deg,#c98407,#f6c213)"></i></div><div style="font-size:12px;color:#6b747c">共 ' + s.keyTot + ' 项 · 待检 ' + s.keyPend + ' · 有问题 ' + s.keyFail + '</div></div></div>';
+  if(s.keyFail > 0){
+    var names = [];
+    SECTIONS.forEach(function(sec){ if(sec.keySec) sec.items.forEach(function(it){ if(statusOf(it.id) === "fail") names.push("· " + it.lb); }); });
+    h += '<div class="alert red" style="margin-top:4px">被判「有问题」的重点项：<br>' + names.join("<br>") + '</div>';
+  } else if(s.keyPend > 0){
+    var pends = [];
+    SECTIONS.forEach(function(sec){ if(sec.keySec) sec.items.forEach(function(it){ if(statusOf(it.id) === "pending") pends.push("· " + it.lb); }); });
+    h += '<div class="alert" style="margin-top:4px">还没检查的重点项：<br>' + pends.join("<br>") + '</div>';
+  } else {
+    h += '<div style="background:#e2f2ea;color:#1e8f5a;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:800">18 项事故/泡水重点项全部检查完毕，没有发现结构性问题。</div>';
+  }
+  document.getElementById("keyBox").innerHTML = h;
+}
+
+function syncInputs(){
+  document.getElementById("iModel").value = ST.info.model || "";
+  document.getElementById("iMileage").value = ST.info.mileage || "";
+  document.getElementById("iPrice").value = ST.info.price || "";
+  document.getElementById("iSource").value = ST.info.source || "";
+}
+function render(){
+  var s = stats();
+  renderKPI(s);
+  renderList(s);
+  renderVerdict(s);
+  renderRepair(s);
+  renderKeyBox(s);
+  document.getElementById("fAll").className = "chip" + (filter === "all" ? " on" : "");
+  document.getElementById("fPend").className = "chip" + (filter === "pending" ? " on" : "");
+  document.getElementById("fBad").className = "chip" + (filter === "bad" ? " on" : "");
+}
+
+window.cycle = function(id){
+  var cur = statusOf(id);
+  var idx = MODE.indexOf(cur);
+  var nxt = MODE[(idx + 1) % MODE.length];
+  if(nxt === "pending") delete ST.items[id]; else ST.items[id] = nxt;
+  save();
+  if(filter !== "all" && (nxt === "pending")){ render(); return; }
+  render();
+};
+window.setAllOk = function(secKey){
+  SECTIONS.forEach(function(sec){
+    if(sec.key === secKey) sec.items.forEach(function(it){ ST.items[it.id] = "ok"; });
+  });
+  save(); render();
+};
+window.setFilter = function(f){ filter = f; render(); };
+window.onInfo = function(){
+  ST.info.model = document.getElementById("iModel").value.trim();
+  ST.info.mileage = document.getElementById("iMileage").value.trim();
+  ST.info.price = document.getElementById("iPrice").value.trim();
+  ST.info.source = document.getElementById("iSource").value.trim();
+  save();
+  var s = stats();
+  renderKPI(s); renderVerdict(s); renderRepair(s);
+};
+window.resetAll = function(){
+  ST.info = {model:"",mileage:"",price:"",source:""};
+  ST.items = {};
+  filter = "all";
+  save(); syncInputs(); render();
+  toast("已清空，可以开始逐项验车了");
+};
+window.fillDemo = function(){
+  ST.info = {model:"2019 款 本田 思域 220TURBO 燃动版", mileage:"6.2", price:"7.80", source:"个人一手车"};
+  ST.items = {};
+  SECTIONS.forEach(function(sec){
+    sec.items.forEach(function(it){ ST.items[it.id] = "ok"; });
+  });
+  ST.items.b1 = "warn";
+  ST.items.b6 = "warn";
+  ST.items.b9 = "warn";
+  ST.items.e4 = "warn";
+  ST.items.f1 = "warn";
+  ST.items.f7 = "warn";
+  filter = "all";
+  save(); syncInputs(); render();
+  toast("示例已载入：58 项已检，6 项需注意");
+};
+window.copyConclusion = function(){
+  var s = stats();
+  var txt = wordOf(s) + "\n整备费用估算约 " + fmt(s.repair) + " 元（仅供看车参考）。";
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("结论已复制到剪贴板"); }catch(e){ toast("复制失败，请手动选中结论文字"); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast("结论已复制到剪贴板"); }, fallback);
+  } else fallback();
+};
+
+load();
+syncInputs();
+render();
+})();
+</script>
+</body>
+</html>
