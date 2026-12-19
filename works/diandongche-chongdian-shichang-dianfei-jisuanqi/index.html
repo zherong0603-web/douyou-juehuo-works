@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电动车充电时长与电费计算器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#e9f0fb;color:#0f2140;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{padding:22px 14px 46px}
+.wrap{max-width:1120px;margin:0 auto}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:inline-flex;align-items:center;gap:8px;background:#0b2f7a;color:#ffe066;font-size:12px;font-weight:700;letter-spacing:.5px;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+.brand i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffd60a;font-style:normal}
+h1{font-size:27px;line-height:1.25;color:#0a2a66;letter-spacing:.3px}
+.sub{color:#4a5f85;font-size:14px;margin-top:6px;max-width:720px}
+.topbtns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;border-radius:10px;font-size:14px;font-weight:700;padding:10px 16px;font-family:inherit}
+.btn-demo{background:#ffd60a;color:#0a2a66;box-shadow:0 3px 0 #d9b400}
+.btn-demo:active{transform:translateY(2px);box-shadow:none}
+.btn-ghost{background:#fff;color:#0b2f7a;border:1.5px solid #b9ccf0}
+.btn-primary{background:#1558e0;color:#fff;box-shadow:0 3px 0 #0c3da5}
+.btn-primary:active{transform:translateY(2px);box-shadow:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-bottom:14px}
+.hcard{border-radius:20px;padding:22px 22px 20px;position:relative;overflow:hidden}
+.hcard.blue{background:linear-gradient(135deg,#0b2f7a 0%,#1558e0 62%,#2f7bff 100%);color:#fff;box-shadow:0 10px 24px rgba(21,88,224,.28)}
+.hcard.blue:after{content:"";position:absolute;right:-46px;top:-46px;width:190px;height:190px;border-radius:50%;background:rgba(255,214,10,.16)}
+.hcard.blue:before{content:"";position:absolute;right:38px;bottom:-70px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.hlabel{font-size:13px;letter-spacing:.6px;color:#cfe0ff;font-weight:600}
+.pill{display:inline-block;background:#ffd60a;color:#0a2a66;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.big{font-size:46px;font-weight:800;letter-spacing:.5px;line-height:1.15;margin:10px 0 4px;position:relative;z-index:1;color:#fff}
+.big small{font-size:18px;font-weight:700;color:#ffe066;margin-left:4px}
+.hsub{font-size:14px;color:#d8e6ff;position:relative;z-index:1}
+.hnote{font-size:12.5px;color:#a9c3f2;margin-top:10px;position:relative;z-index:1;border-top:1px dashed rgba(255,255,255,.25);padding-top:9px}
+.hcard.yellow{background:linear-gradient(160deg,#ffe14d 0%,#ffd60a 55%,#ffc300 100%);color:#0a2a66;box-shadow:0 10px 24px rgba(255,196,0,.28)}
+.ybig{font-size:40px;font-weight:800;line-height:1.15;margin:8px 0 2px}
+.ysub{font-size:13px;color:#5a4a00;font-weight:600}
+.yrows{margin-top:12px;border-top:1.5px dashed rgba(10,42,102,.25);padding-top:10px;display:grid;gap:7px}
+.yrow{display:flex;justify-content:space-between;align-items:center;font-size:13.5px}
+.yrow span{color:#5a4a00}
+.yrow b{font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:14px;padding:14px 16px;border:1px solid #dbe5f6}
+.kpi .kl{font-size:12.5px;color:#5b6f93;font-weight:600}
+.kpi .kv{font-size:23px;font-weight:800;color:#0b2f7a;margin:3px 0 2px}
+.kpi .ks{font-size:12px;color:#7d8fae}
+.card{background:#fff;border-radius:18px;border:1px solid #dbe5f6;padding:20px 22px;margin-bottom:16px}
+.ct{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.ct h2{font-size:18px;color:#0a2a66;display:flex;align-items:center;gap:8px}
+.ct h2 em{display:inline-flex;width:26px;height:26px;border-radius:8px;background:#ffe066;color:#0a2a66;font-style:normal;font-size:14px;font-weight:800;align-items:center;justify-content:center}
+.ctip{font-size:12.5px;color:#7d8fae}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.pchip{border:1.5px solid #b9ccf0;background:#f5f8ff;color:#0b2f7a;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.pchip.on{background:#1558e0;border-color:#1558e0;color:#fff;box-shadow:0 3px 0 #0c3da5}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.field label{display:block;font-size:13px;font-weight:700;color:#31486e;margin-bottom:5px}
+.field .hint{font-weight:400;color:#8a9bb8;font-size:12px;margin-left:4px}
+.field input[type=number]{width:100%;border:1.5px solid #c5d5f2;border-radius:10px;padding:10px 12px;font-size:16px;font-weight:700;color:#0b2f7a;background:#fbfdff;font-family:inherit;outline:none}
+.field input[type=number]:focus{border-color:#1558e0;background:#fff}
+.socbox{display:flex;align-items:center;gap:12px}
+.socbox input[type=range]{flex:1;min-width:0;accent-color:#1558e0;height:26px}
+.socval{min-width:64px;text-align:center;font-size:18px;font-weight:800;color:#0a2a66;background:#ffe066;border-radius:8px;padding:3px 6px}
+.unit{font-size:12px;color:#7d8fae;margin-top:4px}
+.cmp{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}
+.cmp th{background:#eef4ff;color:#31486e;font-weight:700;text-align:left;padding:8px 10px;font-size:12.5px}
+.cmp th:first-child{border-radius:8px 0 0 8px}
+.cmp th:last-child{border-radius:0 8px 8px 0}
+.cmp td{padding:9px 10px;border-bottom:1px solid #edf2fb;font-weight:600}
+.cmp tr.hl td{background:#fff8d6;font-weight:800;color:#0a2a66}
+.cmp td.money{color:#0b63c5}
+.note{font-size:12.5px;color:#7d8fae;margin-top:10px}
+.warnbox{display:grid;gap:8px;margin-top:10px}
+.wal{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:11px 13px;font-size:13.5px;font-weight:600;line-height:1.5}
+.wal.bad{background:#fff1f0;color:#a3170b;border:1px solid #ffc9c2}
+.wal.warn{background:#fff9e0;color:#7a5600;border:1px solid #ffe08a}
+.wal.ok{background:#eef9f1;color:#14653a;border:1px solid #b8e6c8}
+.wal.info{background:#eef4ff;color:#17408f;border:1px solid #c9dafc}
+.wal i{font-style:normal;font-size:16px;line-height:1.3}
+.stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.sbox{background:#f5f8ff;border:1px solid #dbe5f6;border-radius:13px;padding:12px 14px}
+.sbox .sl{font-size:12.5px;color:#5b6f93;font-weight:600}
+.sbox .sv{font-size:21px;font-weight:800;color:#0b2f7a;margin-top:2px}
+.chart{height:150px;background:#fbfdff;border:1px solid #e3ecfa;border-radius:13px;padding:12px 12px 8px;display:flex;align-items:flex-end;gap:10px;margin-bottom:14px;overflow:hidden}
+.bcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+.bval{font-size:11px;font-weight:800;color:#0b2f7a;white-space:nowrap}
+.btrack{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;min-height:0}
+.bfill{width:60%;max-width:38px;background:linear-gradient(180deg,#ffd60a 0%,#ffb703 100%);border-radius:6px 6px 2px 2px;border:1.5px solid #e0a400}
+.bfill.new{background:linear-gradient(180deg,#2f7bff 0%,#1558e0 100%);border-color:#0c3da5}
+.bdate{font-size:10.5px;color:#7d8fae;white-space:nowrap}
+.emptyl{background:#f7faff;border:1.5px dashed #c5d5f2;border-radius:12px;padding:18px;text-align:center;color:#7d8fae;font-size:13.5px}
+.rrow{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid #edf2fb;flex-wrap:wrap}
+.rrow:last-child{border-bottom:0}
+.rdate{min-width:86px;font-size:12.5px;color:#5b6f93;font-weight:700}
+.rmain{flex:1;min-width:180px}
+.rmain b{font-size:14.5px;color:#0a2a66;font-weight:800}
+.rmain span{display:block;font-size:12px;color:#7d8fae;margin-top:1px}
+.ramt{font-size:15px;font-weight:800;color:#0b63c5;min-width:64px;text-align:right}
+.rdel{border:1px solid #ffc9c2;background:#fff5f4;color:#b3261a;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.tip{display:flex;gap:9px;background:#f7faff;border:1px solid #dfe9f8;border-radius:12px;padding:11px 13px;font-size:13.5px;color:#31486e;line-height:1.5}
+.tip i{font-style:normal;color:#1558e0;font-weight:800;flex:none}
+.tip b{color:#0a2a66}
+.exp{width:100%;min-height:190px;border:1.5px solid #c5d5f2;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.65;color:#17335e;background:#fbfdff;font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical;outline:none}
+.acts{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.acts .btn{padding:10px 18px}
+.pulse{animation:none}
+footer{text-align:center;font-size:12.5px;color:#6c7f9f;margin-top:22px;line-height:1.8}
+#toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:#0b2f7a;color:#fff;font-size:13.5px;font-weight:600;padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;z-index:99;box-shadow:0 8px 22px rgba(10,42,102,.35);max-width:86vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){
+.hero{grid-template-columns:minmax(0,1fr)}
+.kpis,.stats4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tips{grid-template-columns:minmax(0,1fr)}
+.big{font-size:38px}
+h1{font-size:23px}
+}
+@media (max-width:520px){
+.form{grid-template-columns:minmax(0,1fr)}
+.kpis,.stats4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{padding:16px 14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="brand"><i></i>豆包工作 · 豆有绝活投稿作品</div>
+      <h1>电动车充电时长与电费计算器</h1>
+      <p class="sub">下班回家只剩 30% 的电，要充多久才满、大概花几度电几毛钱、几点该拔插头——选好电池电压和容量，马上算出来。本页由 <b>豆包工作</b> 制作。</p>
+    </div>
+    <div class="topbtns">
+      <button class="btn btn-demo" id="btnDemo" onclick="fillDemo()">填充示例</button>
+      <button class="btn btn-ghost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hcard blue">
+      <div class="hhead">
+        <div class="hlabel">⚡ 预计充满时长</div>
+        <span class="pill" id="heroPill">60% 待充</span>
+      </div>
+      <div class="big" id="heroTime">--</div>
+      <div class="hsub" id="heroSub">--</div>
+      <div class="hnote" id="heroNote">--</div>
+    </div>
+    <div class="hcard yellow">
+      <div class="hlabel" style="color:#5a4a00">💰 本次充电电费</div>
+      <div class="ybig" id="costBig">¥0.00</div>
+      <div class="ysub" id="costSub">--</div>
+      <div class="yrows" id="costRows"></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kl">待充容量</div><div class="kv" id="kRem">--</div><div class="ks" id="kRemS">--</div></div>
+    <div class="kpi"><div class="kl">本次耗电</div><div class="kv" id="kKwh">--</div><div class="ks" id="kKwhS">--</div></div>
+    <div class="kpi"><div class="kl">本次电费</div><div class="kv" id="kCost">--</div><div class="ks" id="kCostS">--</div></div>
+    <div class="kpi"><div class="kl">满充一次约</div><div class="kv" id="kFull">--</div><div class="ks" id="kFullS">--</div></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>1</em>电池与充电器参数</h2>
+      <span class="ctip">先点常用电池，或自己填写电压与容量</span>
+    </div>
+    <div class="presets" id="presets"></div>
+    <div class="form">
+      <div class="field">
+        <label>电池电压<span class="hint">V，常见 48 / 60 / 72</span></label>
+        <input type="number" id="fVolt" min="12" max="120" step="1" inputmode="decimal" onchange="onParam('volt',this.value)">
+      </div>
+      <div class="field">
+        <label>电池容量<span class="hint">Ah</span></label>
+        <input type="number" id="fCap" min="2" max="200" step="1" inputmode="decimal" onchange="onParam('cap',this.value)">
+      </div>
+      <div class="field">
+        <label>当前电量<span class="hint">%</span></label>
+        <div class="socbox">
+          <input type="range" id="fSoc" min="0" max="100" step="1" oninput="onParam('soc',this.value)">
+          <span class="socval" id="socVal">30%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>充电器电流<span class="hint">A，看充电器铭牌</span></label>
+        <input type="number" id="fCur" min="0.5" max="20" step="0.1" inputmode="decimal" onchange="onParam('cur',this.value)">
+      </div>
+      <div class="field">
+        <label>充电效率<span class="hint">%，默认 85</span></label>
+        <input type="number" id="fEff" min="50" max="100" step="1" inputmode="decimal" onchange="onParam('eff',this.value)">
+      </div>
+      <div class="field">
+        <label>电价<span class="hint">元/度（kWh）</span></label>
+        <input type="number" id="fPrice" min="0" max="5" step="0.01" inputmode="decimal" onchange="onParam('price',this.value)">
+      </div>
+    </div>
+    <p class="note">计算规则：待充容量 ÷ 充电电流 × 1.1（恒压涓流段约多 10%）＝ 预计充满时长；本次耗电 ＝ 电压 × 容量 × 待充比例 ÷ 1000 ÷ 充电效率。</p>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>2</em>换个充电器要充多久？</h2>
+      <span class="ctip">同一块电池、同样电量，不同充电电流的时长对比</span>
+    </div>
+    <table class="cmp">
+      <thead><tr><th>充电电流</th><th>预计充满时长</th><th>预计拔电时间</th><th>本次电费</th></tr></thead>
+      <tbody id="cmpBody"></tbody>
+    </table>
+    <p class="note">电费只跟电池电压、容量和电量有关，跟充电器电流无关；电流太大容易发热伤电池，请使用与电池匹配的原装充电器。</p>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>3</em>充电安全提醒</h2>
+      <span class="ctip">按本次测算结果自动提示</span>
+    </div>
+    <div class="warnbox" id="warnBox"></div>
+    <div class="tips" id="tips"></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>4</em>充电记录与花费统计</h2>
+      <span class="ctip">数据只保存在本机浏览器里</span>
+    </div>
+    <div class="acts" style="margin-top:0;margin-bottom:14px">
+      <button class="btn btn-primary" id="btnRecord" onclick="addRecord()">＋ 记录本次充电</button>
+    </div>
+    <div class="stats4">
+      <div class="sbox"><div class="sl">累计充电次数</div><div class="sv" id="sCount">0 次</div></div>
+      <div class="sbox"><div class="sl">累计电费</div><div class="sv" id="sCost">¥0.00</div></div>
+      <div class="sbox"><div class="sl">累计用电量</div><div class="sv" id="sKwh">0.00 kWh</div></div>
+      <div class="sbox"><div class="sl">平均每次电费</div><div class="sv" id="sAvg">¥0.00</div></div>
+    </div>
+    <div class="chart" id="costBars"></div>
+    <div id="recList"></div>
+  </div>
+
+  <div class="card">
+    <div class="ct">
+      <h2><em>5</em>导出充电记录</h2>
+      <span class="ctip">复制发给家人，或下载为 txt 留存</span>
+    </div>
+    <textarea class="exp" id="exportBox" readonly></textarea>
+    <div class="acts">
+      <button class="btn btn-primary" id="btnCopy" onclick="copyReport()">复制记录</button>
+      <button class="btn btn-ghost" id="btnDownload" onclick="downloadReport()">下载 txt</button>
+    </div>
+  </div>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    测算结果按常见铅酸 / 锂电池充电曲线估算，仅供参考，实际以充电器指示灯变绿为准。
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+var LS_KEY = 'w142_diandongche_chongdian_shichang_dianfei_jisuanqi_v1';
+var PRESETS = [{v:48,c:12},{v:48,c:20},{v:48,c:24},{v:60,c:20},{v:60,c:32},{v:72,c:20},{v:72,c:32}];
+var LIMITS = {volt:[12,120], cap:[2,200], soc:[0,100], cur:[0.5,20], eff:[50,100], price:[0,5]};
+var ERRS = {
+  volt:'电池电压需在 12–120V 之间，请重新填写',
+  cap:'电池容量需在 2–200Ah 之间，请重新填写',
+  soc:'当前电量需在 0–100% 之间',
+  cur:'充电器电流需在 0.5–20A 之间，请重新填写',
+  eff:'充电效率需在 50–100% 之间，请重新填写',
+  price:'电价需在 0–5 元/度 之间，请重新填写'
+};
+var TIPS = [
+  '<b>用原装充电器。</b>电压、电流要和电池铭牌一致，混用充电器最容易把电池充鼓。',
+  '<b>不进楼、不入户。</b>不在楼道、楼梯间、门厅和家里卧室充电，选择室外集中充电棚或充电桩。',
+  '<b>不飞线充电。</b>从楼上拉插线板下来风吹雨淋，插头受潮短路风险很高。',
+  '<b>远离可燃物。</b>充电时车和充电器周围别堆纸箱、塑料袋、旧衣物，保持通风散热。',
+  '<b>充满即拔。</b>指示灯变绿后再浮充 1 小时左右即可拔掉，别整夜插着过充。',
+  '<b>异常立即停。</b>电池发烫、鼓包、有异味或充电器烫手，马上断电停止使用并送修。'
+];
+var ST = null;
+var toastTimer = null;
+var copySettled = false;
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function pad2(n){ n = Math.floor(n); return n < 10 ? '0' + n : '' + n; }
+function defaultState(){
+  return {volt:60, cap:20, soc:30, cur:3, eff:85, price:0.6, nextId:1, records:[]};
+}
+function cloneDefault(){ return JSON.parse(JSON.stringify(defaultState())); }
+function toNum(x, fb){
+  var v = parseFloat(x);
+  return isFinite(v) ? v : fb;
+}
+function normalizeState(o){
+  var d = defaultState();
+  if(!o || typeof o !== 'object') return d;
+  var out = d;
+  var keys = ['volt','cap','soc','cur','eff','price'];
+  for(var i = 0; i < keys.length; i++){
+    var k = keys[i];
+    var v = toNum(o[k], d[k]);
+    if(v < LIMITS[k][0] || v > LIMITS[k][1]) v = d[k];
+    out[k] = v;
+  }
+  out.soc = Math.round(out.soc);
+  out.records = [];
+  if(Array.isArray(o.records)){
+    for(var j = 0; j < o.records.length; j++){
+      var r = o.records[j];
+      if(!r || typeof r !== 'object') continue;
+      out.records.push({
+        id: String(r.id || ('r' + (out.records.length + 1))),
+        ts: toNum(r.ts, Date.now()),
+        volt: toNum(r.volt, 60), cap: toNum(r.cap, 20), soc: toNum(r.soc, 30), cur: toNum(r.cur, 3),
+        hours: toNum(r.hours, 0), kwh: toNum(r.kwh, 0), cost: toNum(r.cost, 0)
+      });
+    }
+  }
+  var maxId = 0;
+  for(var m = 0; m < out.records.length; m++){
+    var mm = /^r(\d+)$/.exec(out.records[m].id);
+    if(mm) maxId = Math.max(maxId, parseInt(mm[1], 10));
+  }
+  out.nextId = Math.max(toNum(o.nextId, 1), maxId + 1, out.records.length + 1);
+  return out;
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    return normalizeState(JSON.parse(raw));
+  }catch(e){
+    return defaultState();
+  }
+}
+function saveState(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+function calcCase(volt, cap, soc, cur, eff, price){
+  var ratio = Math.max(0, 1 - soc / 100);
+  var remain = cap * ratio;
+  var hours = cur > 0 ? remain / cur * 1.1 : 0;
+  var kwh = (volt * cap * ratio / 1000) / (eff / 100);
+  var cost = kwh * price;
+  var fullKwh = (volt * cap / 1000) / (eff / 100);
+  var fullCost = fullKwh * price;
+  var fullHours = cur > 0 ? cap / cur * 1.1 : 0;
+  return {
+    remain: remain, hours: hours, mins: Math.round(hours * 60),
+    kwh: kwh, cost: cost, fullKwh: fullKwh, fullCost: fullCost,
+    fullHours: fullHours, fullMins: Math.round(fullHours * 60)
+  };
+}
+function calcNow(){
+  return calcCase(ST.volt, ST.cap, ST.soc, ST.cur, ST.eff, ST.price);
+}
+function unplugAt(c){
+  return new Date(Date.now() + c.hours * 3600 * 1000);
+}
+function fmtDurMin(mins){
+  if(mins <= 0) return '0 分钟';
+  if(mins < 1) return '不到 1 分钟';
+  var h = Math.floor(mins / 60);
+  var m = mins - h * 60;
+  if(h > 0) return h + ' 小时 ' + pad2(m) + ' 分';
+  return m + ' 分钟';
+}
+function fmtMoney(n){ return '¥' + (Math.round(n * 100) / 100).toFixed(2); }
+function fmtWhen(d){
+  var now = new Date();
+  var a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  var diff = Math.round((b - a) / 86400000);
+  var hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  if(diff === 0) return '今天 ' + hm;
+  if(diff === 1) return '明天 ' + hm;
+  if(diff === -1) return '昨天 ' + hm;
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
+}
+function fmtRecDate(ts){
+  var d = new Date(ts);
+  return pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function dateStr(d){
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function dateTimeStr(d){
+  return dateStr(d) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+
+function renderHero(){
+  var c = calcNow();
+  var full = ST.soc >= 100;
+  document.getElementById('heroPill').textContent = full ? '已充满' : (100 - ST.soc) + '% 待充';
+  if(full){
+    document.getElementById('heroTime').innerHTML = '已充满 🔋';
+    document.getElementById('heroSub').textContent = '当前电量 100%，不用再充，拔掉充电器就好';
+    document.getElementById('heroNote').textContent = '把当前电量拉低到 20%–30% 再充，能减少电池记忆效应和过充风险';
+  }else{
+    var h = Math.floor(c.mins / 60), m = c.mins % 60;
+    document.getElementById('heroTime').innerHTML = (h > 0 ? (h + ' 小时<small>' + pad2(m) + ' 分</small>') : (m + ' 分钟'));
+    document.getElementById('heroSub').textContent = '从 ' + ST.soc + '% 充到 100% · 预计 ' + fmtWhen(unplugAt(c)) + ' 拔插头';
+    document.getElementById('heroNote').textContent = ST.volt + 'V ' + ST.cap + 'Ah 电池 · ' + ST.cur + 'A 充电器 · 效率 ' + ST.eff + '%，含恒压涓流约 10% 余量';
+  }
+  document.getElementById('costBig').textContent = fmtMoney(c.cost);
+  document.getElementById('costSub').textContent = full ? '已充满，本次无需充电' : ('充 ' + (100 - ST.soc) + '% 电量 · 约 ' + c.kwh.toFixed(2) + ' 度电');
+  var rows = [
+    ['本次耗电', c.kwh.toFixed(2) + ' kWh'],
+    ['电价', fmtMoney(ST.price) + ' / 度'],
+    ['充电效率', ST.eff + '%'],
+    ['满充一次', c.fullKwh.toFixed(2) + ' kWh · ' + fmtMoney(c.fullCost)]
+  ];
+  var html = '';
+  for(var i = 0; i < rows.length; i++){
+    html += '<div class="yrow"><span>' + rows[i][0] + '</span><b>' + rows[i][1] + '</b></div>';
+  }
+  document.getElementById('costRows').innerHTML = html;
+
+  document.getElementById('kRem').textContent = c.remain.toFixed(1) + ' Ah';
+  document.getElementById('kRemS').textContent = ST.cap + 'Ah 电池还差 ' + (100 - ST.soc) + '%';
+  document.getElementById('kKwh').textContent = c.kwh.toFixed(2) + ' kWh';
+  document.getElementById('kKwhS').textContent = ST.volt + 'V × ' + ST.cap + 'Ah ÷ ' + (ST.eff / 100).toFixed(2) + ' 效率';
+  document.getElementById('kCost').textContent = fmtMoney(c.cost);
+  document.getElementById('kCostS').textContent = '按 ' + fmtMoney(ST.price) + '/度 估算';
+  document.getElementById('kFull').textContent = fmtMoney(c.fullCost);
+  document.getElementById('kFullS').textContent = '满电 ' + c.fullKwh.toFixed(2) + ' kWh · 约 ' + fmtDurMin(c.fullMins);
+}
+
+function renderPresets(){
+  var html = '';
+  for(var i = 0; i < PRESETS.length; i++){
+    var p = PRESETS[i];
+    var on = (Math.abs(p.v - ST.volt) < 0.001 && Math.abs(p.c - ST.cap) < 0.001);
+    html += '<button type="button" class="pchip' + (on ? ' on' : '') + '" data-i="' + i + '" onclick="onPreset(' + i + ')">' + p.v + 'V ' + p.c + 'Ah</button>';
+  }
+  document.getElementById('presets').innerHTML = html;
+}
+
+function renderCompare(){
+  var c = calcNow();
+  var base = [2, 3, 4, 5];
+  var list = [];
+  for(var i = 0; i < base.length; i++) list.push(base[i]);
+  var hasCur = false;
+  for(var k = 0; k < list.length; k++){ if(Math.abs(list[k] - ST.cur) < 0.0001) hasCur = true; }
+  if(!hasCur) list.push(ST.cur);
+  list.sort(function(a, b){ return a - b; });
+  var html = '';
+  for(var j = 0; j < list.length; j++){
+    var cur = list[j];
+    var cc = calcCase(ST.volt, ST.cap, ST.soc, cur, ST.eff, ST.price);
+    var isCur = Math.abs(cur - ST.cur) < 0.0001;
+    var dur = ST.soc >= 100 ? '已充满' : fmtDurMin(cc.mins);
+    var when = ST.soc >= 100 ? '—' : fmtWhen(unplugAt(cc));
+    var costTxt = fmtMoney(cc.cost);
+    var curTxt = cur + 'A' + (isCur ? '（当前）' : '');
+    html += '<tr class="' + (isCur ? 'hl' : '') + '" data-cur="' + cur + '"><td>' + curTxt + '</td><td>' + dur + '</td><td>' + when + '</td><td class="money">' + costTxt + '</td></tr>';
+  }
+  document.getElementById('cmpBody').innerHTML = html;
+}
+
+function renderWarn(){
+  var c = calcNow();
+  var box = [];
+  var full = ST.soc >= 100;
+  if(full){
+    box.push(['info', '🔋', '电池已经满了，不用再充；请拔掉充电器，避免长时间浮充导致电池发热失水。']);
+  }else{
+    var up = unplugAt(c);
+    var hh = up.getHours();
+    var lateNight = (hh >= 23 || hh < 6);
+    if(lateNight){
+      box.push(['bad', '🌙', '预计拔电时间 ' + fmtWhen(up) + ' 在深夜（23:00–06:00）。建议现在先充上、睡前拔掉，或改到白天有人看管时再充，避免整夜无人看管过充。']);
+    }
+    if(c.hours > 8){
+      box.push(['warn', '⏱️', '预计充电 ' + fmtDurMin(c.mins) + '，超过 8 小时。长时间充电请务必在通风的室外充电棚，并设个闹钟按时拔电。']);
+    }
+    if(ST.cur > ST.cap * 0.25){
+      box.push(['warn', '🔌', '充电电流 ' + ST.cur + 'A 相对 ' + ST.cap + 'Ah 电池偏大（超过 0.25C），容易发热伤电池，建议换更小电流的原装充电器。']);
+    }
+    if(ST.cur < 1){
+      box.push(['info', '🐢', '充电电流只有 ' + ST.cur + 'A，充满要 ' + fmtDurMin(c.mins) + '，适合夜间慢充养护电池。']);
+    }
+    if(!lateNight && c.hours <= 8 && ST.cur <= ST.cap * 0.25 && ST.cur >= 1){
+      box.push(['ok', '✅', '按当前参数，预计 ' + fmtDurMin(c.mins) + ' 充满，' + fmtWhen(up) + ' 拔插头，时长和电流都在合理范围；记得放在室外充电点、远离可燃物。']);
+    }
+  }
+  var html = '';
+  for(var i = 0; i < box.length; i++){
+    html += '<div class="wal ' + box[i][0] + '"><i>' + box[i][1] + '</i><div>' + esc(box[i][2]) + '</div></div>';
+  }
+  document.getElementById('warnBox').innerHTML = html;
+}
+
+function statNow(){
+  var n = ST.records.length, kwh = 0, cost = 0;
+  for(var i = 0; i < n; i++){ kwh += ST.records[i].kwh; cost += ST.records[i].cost; }
+  return {count: n, kwh: kwh, cost: cost, avg: n > 0 ? cost / n : 0};
+}
+
+function renderStats(){
+  var s = statNow();
+  document.getElementById('sCount').textContent = s.count + ' 次';
+  document.getElementById('sCost').textContent = fmtMoney(s.cost);
+  document.getElementById('sKwh').textContent = s.kwh.toFixed(2) + ' kWh';
+  document.getElementById('sAvg').textContent = fmtMoney(s.avg);
+}
+
+function renderBars(){
+  var el = document.getElementById('costBars');
+  var recs = ST.records.slice(-8);
+  if(recs.length === 0){
+    el.innerHTML = '<div style="width:100%;text-align:center;color:#7d8fae;font-size:13px;padding:8px 0">还没有充电记录，充完电点一下「记录本次充电」试试</div>';
+    return;
+  }
+  var max = 0;
+  for(var i = 0; i < recs.length; i++){ if(recs[i].cost > max) max = recs[i].cost; }
+  if(max <= 0) max = 1;
+  var html = '';
+  for(var j = 0; j < recs.length; j++){
+    var r = recs[j];
+    var d = new Date(r.ts);
+    var pct = Math.max(8, Math.round(r.cost / max * 100));
+    var isLast = (j === recs.length - 1);
+    html += '<div class="bcol" data-id="' + esc(r.id) + '">';
+    html += '<div class="bval">' + r.cost.toFixed(2) + '</div>';
+    html += '<div class="btrack"><div class="bfill' + (isLast ? ' new' : '') + '" style="height:' + pct + '%"></div></div>';
+    html += '<div class="bdate">' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '</div>';
+    html += '</div>';
+  }
+  el.innerHTML = html;
+}
+
+function renderRecords(){
+  var el = document.getElementById('recList');
+  if(ST.records.length === 0){
+    el.innerHTML = '<div class="emptyl">暂无充电记录。充完电回到这里点「记录本次充电」，累计花费会自动统计。</div>';
+    return;
+  }
+  var html = '';
+  for(var i = ST.records.length - 1; i >= 0; i--){
+    var r = ST.records[i];
+    html += '<div class="rrow" data-id="' + esc(r.id) + '">';
+    html += '<div class="rdate">' + fmtRecDate(r.ts) + '</div>';
+    html += '<div class="rmain"><b>' + r.volt + 'V ' + r.cap + 'Ah · ' + r.soc + '% → 100%</b>';
+    html += '<span>' + r.cur + 'A 充电器 · 约 ' + fmtDurMin(Math.round(r.hours * 60)) + ' · ' + r.kwh.toFixed(2) + ' kWh</span></div>';
+    html += '<div class="ramt">' + fmtMoney(r.cost) + '</div>';
+    html += '<button type="button" class="rdel" onclick="delRecord(\'' + esc(r.id) + '\')">删除</button>';
+    html += '</div>';
+  }
+  el.innerHTML = html;
+}
+
+function buildExport(){
+  var c = calcNow();
+  var s = statNow();
+  var now = new Date();
+  var L = [];
+  L.push('【电动车充电测算】');
+  L.push('生成时间：' + dateTimeStr(now));
+  L.push('电池：' + ST.volt + 'V ' + ST.cap + 'Ah · 充电器 ' + ST.cur + 'A · 充电效率 ' + ST.eff + '% · 电价 ' + fmtMoney(ST.price) + '/kWh');
+  L.push('');
+  L.push('【本次充电】');
+  L.push('当前电量：' + ST.soc + '% → 100%');
+  L.push('待充容量：' + c.remain.toFixed(1) + ' Ah');
+  if(ST.soc >= 100){
+    L.push('状态：电池已充满，无需充电');
+  }else{
+    L.push('预计充满时长：' + fmtDurMin(c.mins) + '（含恒压涓流约 10%）');
+    L.push('预计拔电时间：' + fmtWhen(unplugAt(c)));
+    L.push('本次耗电：' + c.kwh.toFixed(2) + ' kWh');
+    L.push('本次电费：' + fmtMoney(c.cost));
+  }
+  L.push('满充一次约：' + c.fullKwh.toFixed(2) + ' kWh · ' + fmtMoney(c.fullCost) + ' · ' + fmtDurMin(c.fullMins));
+  L.push('');
+  L.push('【充电花费统计】');
+  L.push('累计次数：' + s.count + ' 次');
+  L.push('累计用电：' + s.kwh.toFixed(2) + ' kWh');
+  L.push('累计电费：' + fmtMoney(s.cost));
+  L.push('平均每次：' + fmtMoney(s.avg));
+  L.push('');
+  L.push('【充电记录】');
+  if(ST.records.length === 0){
+    L.push('（暂无记录）');
+  }else{
+    for(var i = ST.records.length - 1; i >= 0; i--){
+      var r = ST.records[i];
+      L.push('- ' + fmtRecDate(r.ts) + ' · ' + r.volt + 'V ' + r.cap + 'Ah · ' + r.soc + '%→100% · ' + r.cur + 'A · ' + fmtDurMin(Math.round(r.hours * 60)) + ' · ' + r.kwh.toFixed(2) + ' kWh · ' + fmtMoney(r.cost));
+    }
+  }
+  L.push('');
+  L.push('【充电安全提醒】');
+  L.push('- 使用原装匹配充电器，不进楼、不入户、不飞线充电');
+  L.push('- 在室外集中充电点充电，远离纸箱等可燃物，保持通风');
+  L.push('- 指示灯变绿后再浮充 1 小时左右即可拔掉，避免整夜过充');
+  L.push('- 电池发烫、鼓包、有异味立即断电停用');
+  return L.join('\n');
+}
+function renderExport(){
+  document.getElementById('exportBox').value = buildExport();
+}
+
+function syncInputs(){
+  document.getElementById('fVolt').value = ST.volt;
+  document.getElementById('fCap').value = ST.cap;
+  document.getElementById('fCur').value = ST.cur;
+  document.getElementById('fEff').value = ST.eff;
+  document.getElementById('fPrice').value = ST.price;
+  document.getElementById('fSoc').value = ST.soc;
+  document.getElementById('socVal').textContent = ST.soc + '%';
+}
+
+function renderAll(){
+  syncInputs();
+  renderHero();
+  renderPresets();
+  renderCompare();
+  renderWarn();
+  renderStats();
+  renderBars();
+  renderRecords();
+  renderExport();
+}
+
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+function onParam(key, raw){
+  var s = String(raw === undefined || raw === null ? '' : raw).trim();
+  var v = parseFloat(s);
+  var lim = LIMITS[key];
+  if(!lim) return;
+  if(s === '' || isNaN(v)){
+    toast(ERRS[key]);
+    syncInputs();
+    return;
+  }
+  if(v < lim[0] || v > lim[1]){
+    toast(ERRS[key]);
+    syncInputs();
+    return;
+  }
+  if(key === 'soc' || key === 'eff') v = Math.round(v);
+  if(key === 'price' || key === 'cur') v = Math.round(v * 100) / 100;
+  ST[key] = v;
+  saveState();
+  renderAll();
+}
+
+function onPreset(i){
+  var p = PRESETS[i];
+  if(!p) return;
+  ST.volt = p.v;
+  ST.cap = p.c;
+  saveState();
+  renderAll();
+  toast('已切换为 ' + p.v + 'V ' + p.c + 'Ah 电池');
+}
+
+function addRecord(){
+  if(ST.soc >= 100){
+    toast('电量已满，无需记录充电');
+    return;
+  }
+  var c = calcNow();
+  var rec = {
+    id: 'r' + ST.nextId,
+    ts: Date.now(),
+    volt: ST.volt, cap: ST.cap, soc: ST.soc, cur: ST.cur,
+    hours: c.hours, kwh: c.kwh, cost: c.cost
+  };
+  ST.nextId++;
+  ST.records.push(rec);
+  if(ST.records.length > 200) ST.records = ST.records.slice(-200);
+  saveState();
+  renderAll();
+  toast('已记录本次充电：' + c.kwh.toFixed(2) + ' kWh · ' + fmtMoney(c.cost));
+}
+
+function delRecord(id){
+  var before = ST.records.length;
+  var out = [];
+  for(var i = 0; i < ST.records.length; i++){
+    if(ST.records[i].id !== id) out.push(ST.records[i]);
+  }
+  if(out.length === before) return;
+  ST.records = out;
+  saveState();
+  renderAll();
+  toast('已删除这条充电记录');
+}
+
+function mockRecord(daysAgo, hh, mm, volt, cap, soc, cur, eff, price){
+  var d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  d.setHours(hh, mm, 0, 0);
+  var c = calcCase(volt, cap, soc, cur, eff, price);
+  return {
+    id: 'r' + ST.nextId++,
+    ts: d.getTime(),
+    volt: volt, cap: cap, soc: soc, cur: cur,
+    hours: c.hours, kwh: c.kwh, cost: c.cost
+  };
+}
+
+function fillDemo(){
+  var d = defaultState();
+  ST = d;
+  ST.nextId = 1;
+  ST.records.push(mockRecord(2, 19, 20, 60, 20, 30, 3, 85, 0.6));
+  ST.records.push(mockRecord(4, 20, 5, 48, 20, 45, 2.5, 85, 0.6));
+  ST.records.push(mockRecord(6, 18, 40, 72, 20, 20, 4, 85, 0.6));
+  saveState();
+  renderAll();
+  toast('已填充示例数据');
+}
+
+function resetAll(){
+  ST = cloneDefault();
+  saveState();
+  renderAll();
+  toast('已恢复默认数据');
+}
+
+function copyText(text, okMsg, failMsg){
+  if(copySettled) return;
+  copySettled = false;
+  function done(ok){
+    if(copySettled) return;
+    copySettled = true;
+    toast(ok ? okMsg : failMsg);
+    setTimeout(function(){ copySettled = false; }, 400);
+  }
+  function fallback(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }catch(e){ done(false); }
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      var p = navigator.clipboard.writeText(text);
+      if(p && p.then){
+        p.then(function(){ done(true); }, function(){ fallback(); });
+        setTimeout(function(){ if(!copySettled) fallback(); }, 600);
+      }else{ fallback(); }
+    }else{ fallback(); }
+  }catch(e){ fallback(); }
+}
+
+function copyReport(){
+  copyText(buildExport(), '已复制充电记录', '复制失败，请手动全选复制');
+}
+
+function downloadReport(){
+  try{
+    var text = buildExport();
+    var blob = new Blob([text], {type: 'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '电动车充电记录_' + dateStr(new Date()) + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
+    toast('已开始下载充电记录');
+  }catch(e){
+    toast('下载失败，请点「复制记录」手动保存');
+  }
+}
+
+function init(){
+  ST = loadState();
+  saveState();
+  var t = document.getElementById('tips');
+  var html = '';
+  for(var i = 0; i < TIPS.length; i++){
+    html += '<div class="tip"><i>' + (i + 1) + '.</i><div>' + TIPS[i] + '</div></div>';
+  }
+  t.innerHTML = html;
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
