@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>换汇渠道比价计算器 · 豆包工作</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --main:#065F46; --main2:#0B7A5C; --deep:#064E3B; --accent:#D97706; --accent2:#F59E0B;
+  --bg:#FFFBEB; --card:#FFFFFF; --ink:#1C1917; --muted:#78716C; --line:#E7E5E4; --soft:#ECFDF5; --warm:#FEF3C7;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#FFF7E0 0%,#FFFBEB 260px,#FFFBEB 100%);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#FDE68A;font-size:12px;padding:4px 12px;border-radius:999px;letter-spacing:.5px}
+.hero{background:linear-gradient(135deg,#064E3B 0%,#065F46 55%,#0B7A5C 100%);border-radius:22px;padding:22px 20px 20px;color:#fff;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(6,78,59,.28)}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.34),rgba(245,158,11,0) 70%);pointer-events:none}
+.hero h1{font-size:26px;line-height:1.3;margin:12px 0 8px;font-weight:800;letter-spacing:.5px}
+.hero p{font-size:13.5px;color:#D1FAE5;line-height:1.7}
+.hero .mine{margin-top:12px;display:inline-block;background:rgba(245,158,11,.18);border:1px solid rgba(253,230,138,.45);color:#FDE68A;font-size:12.5px;padding:5px 12px;border-radius:999px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 14px;margin-top:14px;box-shadow:0 3px 14px rgba(28,25,23,.05)}
+.secHead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.secNum{width:24px;height:24px;border-radius:8px;background:var(--main);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.secHead h2{font-size:17px;font-weight:800;color:var(--deep)}
+.secHead .sub{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.tip{font-size:12.5px;color:var(--muted);line-height:1.65;margin-bottom:10px}
+.heroBox{background:linear-gradient(160deg,#064E3B,#065F46);border-radius:18px;padding:16px;color:#fff;margin-top:14px;box-shadow:0 10px 26px rgba(6,78,59,.24)}
+.heroBox .hLabel{font-size:12px;color:#A7F3D0;letter-spacing:1px;text-align:center}
+.heroBox .hBig{font-size:44px;font-weight:800;text-align:center;line-height:1.25;letter-spacing:-1px;color:#FDE68A;font-variant-numeric:tabular-nums}
+.heroBox .hSub{font-size:13px;color:#D1FAE5;text-align:center;margin-top:2px}
+.heroBox .hMeta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.heroBox .hPill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:3px 11px;font-size:12px;color:#ECFDF5}
+.alert{display:flex;gap:9px;border-radius:14px;padding:11px 12px;margin-top:12px;font-size:13px;line-height:1.65;border:1px solid transparent}
+.alert .ic{flex-shrink:0;font-size:15px;line-height:1.5}
+.alert.info{background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A}
+.alert.ok{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+.alert.warn{background:#FEF3C7;border-color:#FCD34D;color:#78350F}
+.alert.bad{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+.kpiGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:15px;padding:11px 12px;box-shadow:0 2px 8px rgba(28,25,23,.04)}
+.kpi .kL{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.kpi .kV{font-size:20px;font-weight:800;color:var(--deep);margin-top:3px;line-height:1.3;word-break:break-all;font-variant-numeric:tabular-nums}
+.kpi .kS{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.kpi .kV.good{color:#059669}.kpi .kV.warn{color:#B45309}.kpi .kV.bad{color:#DC2626}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 11px;font-size:13px;color:var(--ink);cursor:pointer;font-weight:600;line-height:1.3;display:inline-flex;align-items:center;gap:5px;user-select:none}
+.chip small{font-weight:500;color:var(--muted);font-size:11px}
+.chip.on{background:var(--main);border-color:var(--main);color:#fff}
+.chip.on small{color:#A7F3D0}
+.chip.quick{border-radius:999px;padding:6px 12px;font-weight:600;background:var(--soft);border-color:#A7F3D0;color:var(--deep)}
+.chip.quick.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.fieldRow{display:flex;gap:10px;align-items:flex-end;margin-top:12px;flex-wrap:wrap}
+.field{flex:1;min-width:150px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+input[type=number],input[type=text],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:9px 10px;font-size:15px;color:var(--ink);background:#fff;font-family:inherit;outline:none}
+input[type=number]:focus,input[type=text]:focus,select:focus,textarea:focus{border-color:var(--main2);box-shadow:0 0 0 3px rgba(11,122,92,.12)}
+.unitTag{font-size:12px;color:var(--muted);font-weight:600}
+.ched{border:1px solid var(--line);border-radius:15px;padding:12px;margin-top:10px;background:#FFFDF7}
+.ched.bestEd{border-color:#6EE7B7;background:#F0FDF4}
+.chedHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.chedHead b{font-size:14.5px;color:var(--deep)}
+.chedHead .tg{font-size:11px;background:var(--soft);color:var(--main);border-radius:999px;padding:2px 9px;font-weight:600}
+.chedHead .rk{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--accent)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.g4 .fm label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px;white-space:nowrap}
+.g4 .fm input{padding:7px 6px;font-size:13.5px;border-radius:9px;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.g4{grid-template-columns:1fr 1fr}}
+.chedNote{font-size:11.5px;color:var(--muted);margin-top:7px;line-height:1.55}
+.res{background:#fff;border:1.5px solid var(--line);border-radius:15px;padding:11px 12px;margin-top:9px;position:relative}
+.res.best{border-color:#059669;background:linear-gradient(180deg,#ECFDF5,#fff);box-shadow:0 6px 18px rgba(5,150,105,.14)}
+.resTop{display:flex;align-items:center;gap:8px}
+.resTop .rank{width:26px;height:26px;border-radius:9px;background:#F5F5F4;color:#57534E;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.res.best .rank{background:var(--accent);color:#fff}
+.resTop b{font-size:14.5px}
+.resTop .bt{font-size:11px;background:#059669;color:#fff;border-radius:999px;padding:1px 8px;font-weight:700}
+.resTop .tot{margin-left:auto;font-size:18px;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums}
+.res.best .tot{color:#047857}
+.resMid{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:4px;flex-wrap:wrap}
+.resMid .df{font-weight:700;color:#B45309}
+.res.best .resMid .df{color:#059669}
+.barWrap{height:6px;border-radius:999px;background:#F5F5F4;margin-top:7px;overflow:hidden}
+.bar{height:100%;border-radius:999px;background:linear-gradient(90deg,#F59E0B,#D97706)}
+.res.best .bar{background:linear-gradient(90deg,#10B981,#059669)}
+.tableWrap{overflow-x:auto;margin-top:4px;border:1px solid var(--line);border-radius:13px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:600px}
+th{background:var(--soft);color:var(--deep);font-weight:700;text-align:left;padding:8px 9px;white-space:nowrap}
+td{padding:8px 9px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.bestRow td{background:#F0FDF4;font-weight:700;color:#065F46}
+tr.bestRow td:first-child{color:#D97706}
+.hintBox{background:var(--warm);border:1px dashed #FBBF24;border-radius:13px;padding:10px 12px;font-size:13px;color:#78350F;line-height:1.7;margin-top:10px}
+.hintBox b{color:#92400E}
+.advBox{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.adv{display:flex;gap:9px;align-items:flex-start;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:13px;padding:10px 11px;font-size:13px;line-height:1.65}
+.adv .dot{width:8px;height:8px;border-radius:50%;background:var(--main2);margin-top:7px;flex-shrink:0}
+.adv b{color:var(--deep)}
+.knowGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}
+@media(max-width:520px){.knowGrid{grid-template-columns:1fr}}
+.know{border:1px solid var(--line);border-radius:13px;padding:11px;background:#FFFDF7}
+.know h4{font-size:13.5px;color:var(--deep);margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.know p{font-size:12.5px;color:#57534E;line-height:1.65}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:none;border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--main);color:#fff;box-shadow:0 4px 12px rgba(6,95,70,.22)}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid #A7F3D0;box-shadow:none}
+.btn.amber{background:var(--accent);box-shadow:0 4px 12px rgba(217,119,6,.25)}
+.btn:active{transform:translateY(1px)}
+textarea{font-size:12.5px;line-height:1.65;min-height:170px;resize:vertical;background:#FFFDF7;color:#44403C}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:rgba(28,25,23,.94);color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;max-width:88vw;text-align:center;opacity:0;pointer-events:none;z-index:99;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:20px;line-height:1.8}
+.foot .fl{color:var(--deep);font-weight:700}
+.dotLine{height:1px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 12px);margin:12px 0}
+.inline{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="badge">豆有绝活投稿作品 · 计算器</span>
+    <h1>换汇渠道比价计算器</h1>
+    <p>出境游、交学费、海淘、给亲友汇款——同样换一笔外币，银行现汇、第三方支付、信用卡、银行现钞、机场兑换点最后扣的人民币可能差出好几百。把牌价和费用填进来，一眼看清哪个最省。</p>
+    <span class="mine">本页由 豆包工作 制作 · 每一分手续费都算给你看</span>
+  </div>
+
+  <div class="heroBox">
+    <div class="hLabel">最优渠道实际支出</div>
+    <div class="hBig" id="heroBig">¥7,157.15</div>
+    <div class="hSub" id="heroSub">换 1,000 美元 · 最优渠道：银行现汇</div>
+    <div class="hMeta">
+      <span class="hPill" id="heroPill1">实际汇率 7.1572 元/美元</span>
+      <span class="hPill" id="heroPill2">比最贵省 ¥344.60</span>
+    </div>
+  </div>
+
+  <div class="alert info" id="alertBox">
+    <span class="ic" id="alertIc">💡</span>
+    <div id="alertText"></div>
+  </div>
+
+  <div class="kpiGrid">
+    <div class="kpi"><div class="kL">🏆 最优渠道</div><div class="kV" id="kBest">银行现汇</div><div class="kS" id="kBestS">手机银行购汇</div></div>
+    <div class="kpi"><div class="kL">💸 比次优省</div><div class="kV good" id="kSave">¥21.45</div><div class="kS" id="kSaveS">次优：第三方支付 ¥7,178.60</div></div>
+    <div class="kpi"><div class="kL">🔥 最贵多花</div><div class="kV bad" id="kWorst">¥344.60</div><div class="kS" id="kWorstS">最贵：机场兑换点 ¥7,501.75</div></div>
+    <div class="kpi"><div class="kL">🪙 当前换汇需求</div><div class="kV" id="kAmt">1,000 美元</div><div class="kS" id="kAmtS">参考中间价约 ¥7,150.00</div></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><span class="secNum">1</span><h2>选外币，填金额</h2><span class="sub">参考牌价可改</span></div>
+    <div class="tip">先选要换的外币，再输入金额。参考牌价是示意值（每 100 外币兑人民币），实际请改成手机银行或支付 App 里当天看到的现价。</div>
+    <div class="chips" id="curChips"></div>
+    <div class="fieldRow">
+      <div class="field">
+        <label>要换多少 <span id="curUnitL">美元</span>？</label>
+        <input type="number" id="fAmount" inputmode="decimal" min="1" max="50000000" step="any" value="1000">
+      </div>
+      <div class="field" style="flex:0 0 auto;min-width:auto">
+        <label>参考中间价</label>
+        <div style="padding:9px 12px;background:var(--soft);border-radius:11px;font-size:13.5px;font-weight:700;color:var(--deep)" class="inline" id="refShow">715.00 / 100 美元</div>
+      </div>
+    </div>
+    <div class="chips" id="quickBar" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><span class="secNum">2</span><h2>各渠道牌价与费用</h2><span class="sub">按当天实际改</span></div>
+    <div class="tip">每个渠道都按「牌价 + 手续费率 + 每笔固定费 − 返现优惠」来算真实支出。牌价填“每 100 外币兑人民币”的卖出价；返现或汇率券填成元。</div>
+    <div id="editorBox"></div>
+    <div class="btns">
+      <button class="btn ghost" id="btnResetCh" type="button">↺ 恢复该币种默认费用</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><span class="secNum">3</span><h2>比价结果 · 谁最省</h2><span class="sub">从低到高排序</span></div>
+    <div id="resList"></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><span class="secNum">4</span><h2>比价明细表</h2><span class="sub">横向滑动查看</span></div>
+    <div class="tableWrap">
+      <table>
+        <thead><tr><th>排名</th><th>渠道</th><th>牌价 / 100</th><th>手续费及其他</th><th>实际支出</th><th>实际汇率</th><th>比最优贵</th></tr></thead>
+        <tbody id="tbBody"></tbody>
+      </table>
+    </div>
+    <div class="hintBox" id="hintBox"></div>
+    <div class="advBox" id="advBox">
+      <div class="adv" id="advSm"><span class="dot"></span><div id="advSmT"></div></div>
+      <div class="adv" id="advLg"><span class="dot"></span><div id="advLgT"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><span class="secNum">5</span><h2>换汇计费口径速查</h2><span class="sub">为什么差这么多</span></div>
+    <div class="knowGrid">
+      <div class="know"><h4>🏦 现汇 vs 现钞</h4><p>「现汇」是账户里的外币数字，购汇价更便宜；「现钞」是手里拿到的纸币，银行要承担运钞成本，卖出价通常更贵，有的银行还会收钞汇转换费。能刷卡就尽量换现汇，现金只备应急小额。</p></div>
+      <div class="know"><h4>💳 信用卡的隐藏成本</h4><p>用人民币信用卡在境外消费，如果走的是非美元通道，可能被收 1.5% 左右的货币转换费；用美元卡走美元通道通常免这笔费用。另外信用卡入账汇率一般按卡组织当日汇率，未必比银行牌价差。</p></div>
+      <div class="know"><h4>📱 第三方支付的汇率</h4><p>支付宝、微信的跨境汇款与境外支付汇率通常贴近银行现汇，但会略高一点点，常见“汇率优惠券、满减券”能把差额抹平甚至更省。小额高频用它方便，大额建议先比价。</p></div>
+      <div class="know"><h4>✈️ 机场兑换点与固定费</h4><p>机场柜台汇率通常比银行差 3%–6%，还可能每笔收 20–60 元服务费。固定费用对小额换汇杀伤最大：换 200 美元时多 30 元就是 2% 以上的额外成本。</p></div>
+    </div>
+    <div class="dotLine"></div>
+    <div class="tip" style="margin-bottom:0">小技巧：同一天上午和下午牌价也会波动；购汇前在手机银行 App 对比「现汇卖出价」，先把要用的金额一次换好，比分几次换通常更省固定费用。</div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><span class="secNum">6</span><h2>保存这份比价单</h2><span class="sub">发给同行的人</span></div>
+    <textarea id="reportPre" readonly></textarea>
+    <div class="btns">
+      <button class="btn" id="btnCopy" type="button">📋 复制比价单</button>
+      <button class="btn amber" id="btnExport" type="button">⬇ 导出 txt</button>
+      <button class="btn ghost" id="btnDemo" type="button">✨ 填入示例</button>
+      <button class="btn ghost" id="btnReset" type="button">↺ 全部重置</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="fl">本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+    <div>牌价、手续费率和固定费均为示意口径，实际成交以各银行、支付渠道与卡组织当日为准。</div>
+  </div>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function(){
+"use strict";
+var LS_KEY = 'w214_huanhui_bijia_jisuanqi_v1';
+
+var CUR = {
+  USD:{name:'美元', unit:'美元', ref:715.00, quicks:[200,1000,5000,10000]},
+  JPY:{name:'日元', unit:'日元', ref:4.72, quicks:[20000,100000,500000,1000000]},
+  EUR:{name:'欧元', unit:'欧元', ref:782.00, quicks:[200,1000,5000,10000]},
+  HKD:{name:'港币', unit:'港币', ref:91.80, quicks:[1000,5000,20000,50000]},
+  GBP:{name:'英镑', unit:'英镑', ref:908.00, quicks:[100,500,2000,5000]},
+  THB:{name:'泰铢', unit:'泰铢', ref:20.60, quicks:[5000,20000,100000,200000]},
+  AUD:{name:'澳元', unit:'澳元', ref:468.00, quicks:[200,1000,5000,10000]},
+  SGD:{name:'新加坡元', unit:'新加坡元', ref:533.00, quicks:[200,1000,5000,10000]}
+};
+var CUR_ORDER = ['USD','JPY','EUR','HKD','GBP','THB','AUD','SGD'];
+
+var CHS = [
+  {k:'bank_fx', name:'银行现汇', tag:'手机银行购汇', factor:1.001, feePct:0, fixed:0, rebate:0, note:'按银行现汇卖出价购汇，线上渠道基本 0 手续费，大额首选。'},
+  {k:'third_pay', name:'第三方支付', tag:'支付宝 / 微信跨境', factor:1.004, feePct:0, fixed:0, rebate:0, note:'汇率通常略高于银行现汇，常有汇率优惠券，小额方便。'},
+  {k:'credit', name:'信用卡境外消费', tag:'刷卡 / 绑卡支付', factor:1.006, feePct:1.5, fixed:0, rebate:0, note:'若走非美元通道可能收约 1.5% 货币转换费；美元卡走美元通道一般免收，可把费率改成 0。'},
+  {k:'bank_cash', name:'银行现钞', tag:'网点取现钞', factor:1.009, feePct:0, fixed:0, rebate:0, note:'纸币现钞卖出价通常比现汇贵，部分网点另收钞汇转换费，可填进固定费。'},
+  {k:'airport', name:'机场兑换点', tag:'出发层 / 到达层柜台', factor:1.045, feePct:0, fixed:30, rebate:0, note:'便利但汇率差、常有固定服务费，只建议应急换小额。'}
+];
+var CH_MAP = {};
+CHS.forEach(function(c){ CH_MAP[c.k] = c; });
+
+var LIMITS = {rate:[0.0001, 100000], feePct:[0, 20], fixed:[0, 1000], rebate:[0, 1000000]};
+var FIELD_LABEL = {rate:'牌价', feePct:'手续费率', fixed:'每笔固定费', rebate:'返现优惠'};
+var AMT_MIN = 1, AMT_MAX = 50000000;
+
+function round3(n){ return Math.round(n*1000)/1000; }
+function r2(n){ return Math.round(n*100)/100; }
+
+function defaultsFor(cur){
+  var ref = CUR[cur].ref;
+  var o = {};
+  CHS.forEach(function(c){
+    o[c.k] = {rate: round3(ref * c.factor), feePct: c.feePct, fixed: c.fixed, rebate: c.rebate};
+  });
+  return o;
+}
+function defaultState(){
+  return {v:1, cur:'USD', amount:1000, ch:defaultsFor('USD')};
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return null;
+    var s = JSON.parse(raw);
+    if(!s || s.v !== 1 || !CUR[s.cur] || !(s.amount >= AMT_MIN && s.amount <= AMT_MAX) || !s.ch) return null;
+    CHS.forEach(function(c){
+      if(!s.ch[c.k]) throw new Error('miss');
+      ['rate','feePct','fixed','rebate'].forEach(function(f){
+        var v = Number(s.ch[c.k][f]);
+        if(!isFinite(v) || v < LIMITS[f][0] || v > LIMITS[f][1]) throw new Error('bad');
+        s.ch[c.k][f] = v;
+      });
+    });
+    return s;
+  }catch(e){ return null; }
+}
+var ST = loadState() || defaultState();
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){} }
+
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById('toastBox');
+  t.textContent = msg;
+  t.className = 'toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = 'toast'; }, 2800);
+}
+
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
+}
+function fmtNum(n, d){
+  if(d === undefined) d = 2;
+  return Number(n).toLocaleString('zh-CN', {minimumFractionDigits:d, maximumFractionDigits:d});
+}
+function fmtMoney(n){ return '¥' + fmtNum(r2(n), 2); }
+function fmtAmt(n){
+  var v = r2(n);
+  if(Math.abs(v - Math.round(v)) < 0.005) return fmtNum(Math.round(v), 0);
+  return fmtNum(v, 2);
+}
+function fmtRate(eff){ return eff.toFixed(4); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* 核心计算 */
+function calcChannel(k, amt){
+  var ch = ST.ch[k], def = CH_MAP[k];
+  var base = amt / 100 * ch.rate;
+  var fee = base * ch.feePct / 100;
+  var total = base + fee + ch.fixed - ch.rebate;
+  if(total < 0) total = 0;
+  return {k:k, name:def.name, tag:def.tag, rate:ch.rate, feePct:ch.feePct, fixed:ch.fixed, rebate:ch.rebate,
+          base:base, fee:fee, other:(ch.fixed - ch.rebate), total:total, eff: amt > 0 ? total / amt : 0};
+}
+
+function calcAll(){
+  var amt = ST.amount;
+  var arr = CHS.map(function(c){ return calcChannel(c.k, amt); });
+  arr.sort(function(a,b){ return a.total - b.total; });
+  var best = arr[0], worst = arr[arr.length-1];
+  arr.forEach(function(x, i){
+    x.rank = i + 1;
+    x.diff = x.total - best.total;
+    x.isBest = (i === 0);
+    x.isWorst = (i === arr.length - 1);
+  });
+  return {arr:arr, best:best, second:arr[1], worst:worst,
+          spread: worst.total - best.total,
+          spreadPct: best.total > 0 ? (worst.total - best.total) / best.total * 100 : 0};
+}
+
+function bestAtAmount(amt){
+  var best = null;
+  CHS.forEach(function(c){
+    var x = calcChannel(c.k, amt);
+    if(!best || x.total < best.total) best = x;
+  });
+  return best;
+}
+
+/* 渲染：币种与金额 */
+function renderCurBar(){
+  var box = document.getElementById('curChips');
+  box.innerHTML = CUR_ORDER.map(function(k){
+    return '<div class="chip' + (ST.cur === k ? ' on' : '') + '" id="cc_' + k + '" data-cur="' + k + '">' + CUR[k].name + ' <small>' + CUR[k].ref.toFixed(2) + '</small></div>';
+  }).join('');
+  var c = CUR[ST.cur];
+  document.getElementById('curUnitL').textContent = c.name;
+  document.getElementById('refShow').textContent = fmtNum(c.ref, 2) + ' / 100 ' + c.unit;
+  var qb = document.getElementById('quickBar');
+  qb.innerHTML = c.quicks.map(function(q){
+    return '<div class="chip quick' + (Math.abs(ST.amount - q) < 0.001 ? ' on' : '') + '" id="q_' + q + '" data-quick="' + q + '">' + fmtAmt(q) + ' ' + c.name + '</div>';
+  }).join('');
+  var fa = document.getElementById('fAmount');
+  if(document.activeElement !== fa) fa.value = ST.amount;
+}
+
+/* 渲染：渠道编辑器 */
+function buildEditor(){
+  var box = document.getElementById('editorBox');
+  var html = '';
+  CHS.forEach(function(c){
+    var d = ST.ch[c.k];
+    html += '<div class="ched" id="che_' + c.k + '">'
+      + '<div class="chedHead"><b>' + c.name + '</b><span class="tg">' + c.tag + '</span><span class="rk" id="edrk_' + c.k + '"></span></div>'
+      + '<div class="g4">'
+      + '<div class="fm"><label>牌价 / 100 ' + CUR[ST.cur].unit + '</label><input type="number" id="e_' + c.k + '_rate" data-k="' + c.k + '" data-f="rate" step="0.0001" value="' + d.rate + '"></div>'
+      + '<div class="fm"><label>手续费率 %</label><input type="number" id="e_' + c.k + '_feePct" data-k="' + c.k + '" data-f="feePct" step="0.1" value="' + d.feePct + '"></div>'
+      + '<div class="fm"><label>固定费 ¥</label><input type="number" id="e_' + c.k + '_fixed" data-k="' + c.k + '" data-f="fixed" step="1" value="' + d.fixed + '"></div>'
+      + '<div class="fm"><label>返现优惠 ¥</label><input type="number" id="e_' + c.k + '_rebate" data-k="' + c.k + '" data-f="rebate" step="1" value="' + d.rebate + '"></div>'
+      + '</div>'
+      + '<div class="chedNote">' + c.note + '</div>'
+      + '</div>';
+  });
+  box.innerHTML = html;
+}
+function syncEditor(){
+  CHS.forEach(function(c){
+    var d = ST.ch[c.k];
+    ['rate','feePct','fixed','rebate'].forEach(function(f){
+      var el = document.getElementById('e_' + c.k + '_' + f);
+      if(el && document.activeElement !== el) el.value = d[f];
+    });
+  });
+}
+
+/* 渲染：结果 */
+function renderResults(){
+  var R = calcAll(), best = R.best, second = R.second, worst = R.worst;
+  var c = CUR[ST.cur], unit = c.unit;
+  var amt = ST.amount;
+
+  document.getElementById('heroBig').textContent = fmtMoney(best.total);
+  document.getElementById('heroSub').textContent = '换 ' + fmtAmt(amt) + ' ' + unit + ' · 最优渠道：' + best.name;
+  document.getElementById('heroPill1').textContent = '实际汇率 ' + fmtRate(best.eff) + ' 元/' + unit;
+  document.getElementById('heroPill2').textContent = R.spread >= 0.01 ? ('比最贵省 ' + fmtMoney(R.spread)) : '各渠道支出基本持平';
+
+  /* 结论 */
+  var ic = document.getElementById('alertIc'), box = document.getElementById('alertBox'), txt = document.getElementById('alertText');
+  if(R.spread < 0.01){
+    box.className = 'alert ok'; ic.textContent = '✓';
+    txt.textContent = '换 ' + fmtAmt(amt) + ' ' + unit + '：5 个渠道的实际支出几乎一样，都是 ' + fmtMoney(best.total) + ' 左右，选最方便的就行。';
+  }else if(R.spreadPct >= 3){
+    box.className = 'alert bad'; ic.textContent = '⚠️';
+    txt.textContent = '换 ' + fmtAmt(amt) + ' ' + unit + '：选「' + best.name + '」需 ' + fmtMoney(best.total) + '，最贵的「' + worst.name + '」要 ' + fmtMoney(worst.total) + '，相差 ' + fmtMoney(R.spread) + '（约 ' + R.spreadPct.toFixed(1) + '%）。同样一笔钱，换个渠道就能省下一顿饭，别在机场或柜台直接换。';
+  }else{
+    box.className = 'alert info'; ic.textContent = '💡';
+    txt.textContent = '换 ' + fmtAmt(amt) + ' ' + unit + '：最划算的是「' + best.name + '」，约 ' + fmtMoney(best.total) + '，实际汇率 ' + fmtRate(best.eff) + ' 元/' + unit + '；比最贵的「' + worst.name + '」省 ' + fmtMoney(R.spread) + '。差价不大，也可以结合到账速度和便利程度来选。';
+  }
+
+  /* KPI */
+  document.getElementById('kBest').textContent = best.name;
+  document.getElementById('kBestS').textContent = best.tag + ' · 实际汇率 ' + fmtRate(best.eff);
+  var save2 = (second.total - best.total);
+  document.getElementById('kSave').textContent = save2 >= 0.01 ? fmtMoney(save2) : '¥0.00';
+  document.getElementById('kSaveS').textContent = '次优：' + second.name + ' ' + fmtMoney(second.total);
+  document.getElementById('kWorst').textContent = R.spread >= 0.01 ? fmtMoney(R.spread) : '¥0.00';
+  document.getElementById('kWorstS').textContent = '最贵：' + worst.name + ' ' + fmtMoney(worst.total) + '（多花 ' + (best.total>0 ? (R.spreadPct.toFixed(1)) : '0.0') + '%）';
+  document.getElementById('kAmt').textContent = fmtAmt(amt) + ' ' + unit;
+  document.getElementById('kAmtS').textContent = '参考中间价约 ' + fmtMoney(amt / 100 * c.ref);
+
+  /* 排序卡片 */
+  var html = '';
+  R.arr.forEach(function(x){
+    var w;
+    if(R.spread < 0.01) w = 30;
+    else w = 30 + 70 * ((x.total - best.total) / R.spread);
+    var dfTxt = x.isBest ? '最省 ✓' : ('比最优贵 ' + fmtMoney(x.diff));
+    html += '<div class="res' + (x.isBest ? ' best' : '') + '" id="res_' + x.k + '">'
+      + '<div class="resTop"><span class="rank">' + x.rank + '</span><b>' + x.name + '</b>'
+      + (x.isBest ? '<span class="bt">最省</span>' : '')
+      + '<span class="tot">' + fmtMoney(x.total) + '</span></div>'
+      + '<div class="resMid"><span>牌价 ' + x.rate + ' · 手续费率 ' + x.feePct + '% · 固定费 ¥' + fmtAmt(x.fixed) + ' · 返现 ¥' + fmtAmt(x.rebate) + ' · 实际汇率 ' + fmtRate(x.eff) + '</span><span class="df">' + dfTxt + '</span></div>'
+      + '<div class="barWrap"><div class="bar" style="width:' + w.toFixed(1) + '%"></div></div>'
+      + '</div>';
+  });
+  document.getElementById('resList').innerHTML = html;
+
+  /* 明细表 */
+  var tb = '';
+  R.arr.forEach(function(x){
+    var other = x.total - x.base;
+    var otherTxt = '¥' + fmtNum(r2(other), 2);
+    if(x.feePct > 0) otherTxt = '含费率 ' + x.feePct + '%';
+    tb += '<tr class="' + (x.isBest ? 'bestRow' : '') + '" id="tr_' + x.k + '">'
+      + '<td>' + x.rank + '</td><td>' + x.name + '</td><td>' + x.rate + '</td><td>' + otherTxt + '</td>'
+      + '<td>' + fmtMoney(x.total) + '</td><td>' + fmtRate(x.eff) + '</td>'
+      + '<td>' + (x.isBest ? '—' : fmtMoney(x.diff)) + '</td></tr>';
+  });
+  document.getElementById('tbBody').innerHTML = tb;
+
+  /* 编辑器里标出当前最优 */
+  CHS.forEach(function(ch){
+    var el = document.getElementById('edrk_' + ch.k);
+    var ce = document.getElementById('che_' + ch.k);
+    if(el && ce){
+      var hit = R.arr.filter(function(x){ return x.k === ch.k; })[0];
+      el.textContent = hit ? ('第 ' + hit.rank + ' 名' + (hit.isBest ? ' · 最省' : '')) : '';
+      ce.className = 'ched' + (hit && hit.isBest ? ' bestEd' : '');
+    }
+  });
+
+  /* 提示：固定费影响 */
+  var hb = document.getElementById('hintBox');
+  var fx = CHS.filter(function(ch){ return ST.ch[ch.k].fixed > 0; })[0];
+  if(fx){
+    var fxAmt = ST.ch[fx.k].fixed;
+    var pctSmall = amt > 0 ? fxAmt / Math.max(1, calcChannel(fx.k, amt).base) * 100 : 0;
+    hb.innerHTML = '固定费用提醒：<b>' + fx.name + '</b> 每笔收 ¥' + fmtAmt(fxAmt) + '，在当前 ' + fmtAmt(amt) + ' ' + unit + ' 的金额下约占 ' + pctSmall.toFixed(2) + '% 的成本。换得越少，固定费占比越高；如果只剩小额应急，优先找<b>不收固定费</b>的渠道。';
+  }else{
+    hb.innerHTML = '当前 5 个渠道都没有填固定费。你可以把网点服务费、电汇费、机场柜台服务费填进「固定费 ¥」，小额换汇时它们的影响会被放大。';
+  }
+
+  /* 小额 vs 大额 */
+  var smallAmt = amt * 0.2, largeAmt = amt * 10;
+  var bS = bestAtAmount(smallAmt), bL = bestAtAmount(largeAmt);
+  var baseRef = c.ref / 100;
+  document.getElementById('advSmT').innerHTML = '小额（如 ' + fmtAmt(smallAmt) + ' ' + unit + '，约 ' + fmtMoney(smallAmt * baseRef) + '）：最划算的是 <b>' + bS.name + '</b>，约 ' + fmtMoney(bS.total) + '。小额时固定费影响大，能用零手续费的渠道就别去柜台。';
+  if(bS.k === bL.k){
+    document.getElementById('advLgT').innerHTML = '大额（如 ' + fmtAmt(largeAmt) + ' ' + unit + '，约 ' + fmtMoney(largeAmt * baseRef) + '）：最划算的仍是 <b>' + bL.name + '</b>，约 ' + fmtMoney(bL.total) + '。大小额都是它，可以一次换好。';
+  }else{
+    document.getElementById('advLgT').innerHTML = '大额（如 ' + fmtAmt(largeAmt) + ' ' + unit + '，约 ' + fmtMoney(largeAmt * baseRef) + '）：最划算的是 <b>' + bL.name + '</b>，约 ' + fmtMoney(bL.total) + '。大额时汇率差比固定费更要紧，选牌价低的渠道。';
+  }
+
+  /* 报告 */
+  document.getElementById('reportPre').value = buildReport(R);
+  save();
+}
+
+function buildReport(R){
+  R = R || calcAll();
+  var c = CUR[ST.cur], unit = c.unit, amt = ST.amount;
+  var L = [];
+  L.push('💱 换汇渠道比价单（豆包工作）');
+  L.push('生成日期：' + todayStr());
+  L.push('【换汇需求】' + fmtAmt(amt) + ' ' + unit + '（' + ST.cur + '）');
+  L.push('【参考中间价】' + fmtNum(c.ref, 2) + ' 元 / 100 ' + unit + '（示意值，请以当日实际牌价为准）');
+  L.push('【比价结果（按实际支出从低到高）】');
+  R.arr.forEach(function(x){
+    var tail = x.isBest ? '最省 ✓' : ('比最优贵 ' + fmtMoney(x.diff));
+    var extra = '';
+    if(x.feePct > 0) extra += ' 费率' + x.feePct + '%';
+    if(x.fixed > 0) extra += ' 固定费¥' + fmtAmt(x.fixed);
+    if(x.rebate > 0) extra += ' 返现¥' + fmtAmt(x.rebate);
+    L.push('  ' + x.rank + '. ' + x.name + '｜牌价 ' + x.rate + extra + '｜实际支出 ' + fmtMoney(x.total) + '｜实际汇率 ' + fmtRate(x.eff) + ' 元/' + unit + '｜' + tail);
+  });
+  L.push('【结论】换 ' + fmtAmt(amt) + ' ' + unit + '，最优「' + R.best.name + '」约 ' + fmtMoney(R.best.total) + '，最贵「' + R.worst.name + '」约 ' + fmtMoney(R.worst.total) + '，最大差价 ' + fmtMoney(R.spread) + '（约 ' + R.spreadPct.toFixed(1) + '%）。');
+  L.push('【小额 vs 大额】');
+  var smallAmt = amt * 0.2, largeAmt = amt * 10;
+  var bS = bestAtAmount(smallAmt), bL = bestAtAmount(largeAmt);
+  L.push('  小额 ' + fmtAmt(smallAmt) + ' ' + unit + '：' + bS.name + '（约 ' + fmtMoney(bS.total) + '）');
+  L.push('  大额 ' + fmtAmt(largeAmt) + ' ' + unit + '：' + bL.name + '（约 ' + fmtMoney(bL.total) + '）');
+  L.push('【提醒】牌价与手续费为示意口径，实际以银行、支付渠道及卡组织当日成交为准；购汇前请在官方 App 核对现汇卖出价。');
+  L.push('本比价单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+/* 交互 */
+function switchCur(k){
+  if(k === ST.cur) return;
+  ST.cur = k;
+  ST.amount = CUR[k].quicks[1];
+  ST.ch = defaultsFor(k);
+  save();
+  document.getElementById('fAmount').value = ST.amount;
+  renderCurBar();
+  buildEditor();
+  renderResults();
+  toast('已切换为 ' + CUR[k].name + ' · 参考牌价 ' + fmtNum(CUR[k].ref, 2) + '，请按当日实际牌价修改');
+}
+
+function setAmount(v, silent){
+  var c = CUR[ST.cur];
+  ST.amount = v;
+  document.getElementById('fAmount').value = v;
+  renderCurBar();
+  syncEditor();
+  renderResults();
+  if(!silent) toast('换汇金额已设为 ' + fmtAmt(v) + ' ' + c.name);
+}
+
+document.getElementById('curChips').addEventListener('click', function(e){
+  var el = e.target.closest('[data-cur]');
+  if(el) switchCur(el.getAttribute('data-cur'));
+});
+document.getElementById('quickBar').addEventListener('click', function(e){
+  var el = e.target.closest('[data-quick]');
+  if(el) setAmount(Number(el.getAttribute('data-quick')));
+});
+
+var lastGoodAmt = ST.amount;
+document.getElementById('fAmount').addEventListener('input', function(){
+  var v = parseFloat(this.value);
+  if(isFinite(v) && v >= AMT_MIN && v <= AMT_MAX){
+    ST.amount = v; lastGoodAmt = v;
+    renderCurBar(); syncEditor(); renderResults();
+  }
+});
+document.getElementById('fAmount').addEventListener('change', function(){
+  var v = parseFloat(this.value);
+  if(this.value === '' || !isFinite(v)){
+    toast('请输入要换的外币金额（' + AMT_MIN + '–' + fmtAmt(AMT_MAX) + '）');
+    this.value = lastGoodAmt; ST.amount = lastGoodAmt; renderCurBar(); syncEditor(); renderResults();
+    return;
+  }
+  if(v < AMT_MIN){ v = AMT_MIN; toast('金额太小，已调整为 ' + AMT_MIN + ' ' + CUR[ST.cur].name); }
+  if(v > AMT_MAX){ v = AMT_MAX; toast('金额超出范围，已调整为 ' + fmtAmt(AMT_MAX) + ' ' + CUR[ST.cur].name); }
+  if(v !== ST.amount){ ST.amount = v; this.value = v; renderCurBar(); syncEditor(); renderResults(); }
+  lastGoodAmt = v;
+});
+
+/* 编辑器事件委托 */
+var editorBox = document.getElementById('editorBox');
+editorBox.addEventListener('input', function(e){
+  var t = e.target;
+  if(!t.dataset || !t.dataset.k) return;
+  var k = t.dataset.k, f = t.dataset.f, v = parseFloat(t.value);
+  if(t.value === '' || !isFinite(v)) return;
+  if(v < LIMITS[f][0] || v > LIMITS[f][1]) return;
+  ST.ch[k][f] = v;
+  renderResults();
+});
+editorBox.addEventListener('change', function(e){
+  var t = e.target;
+  if(!t.dataset || !t.dataset.k) return;
+  var k = t.dataset.k, f = t.dataset.f, v = parseFloat(t.value), def = CH_MAP[k];
+  if(t.value === '' || !isFinite(v)){
+    toast('请输入「' + def.name + '」的' + FIELD_LABEL[f] + '，已恢复为 ' + ST.ch[k][f]);
+    t.value = ST.ch[k][f];
+    return;
+  }
+  var lo = LIMITS[f][0], hi = LIMITS[f][1];
+  if(v < lo){ v = lo; toast('输入超出范围，已调整为 ' + lo); t.value = v; }
+  else if(v > hi){ v = hi; toast('输入超出范围，已调整为 ' + hi); t.value = v; }
+  if(ST.ch[k][f] !== v){ ST.ch[k][f] = v; renderResults(); }
+});
+
+document.getElementById('btnResetCh').addEventListener('click', function(){
+  ST.ch = defaultsFor(ST.cur);
+  syncEditor();
+  renderResults();
+  toast('已恢复「' + CUR[ST.cur].name + '」5 个渠道的默认牌价与费用');
+});
+
+/* 复制与导出 */
+function copyText(txt){
+  return new Promise(function(resolve){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ resolve(true); }, function(){ resolve(fallbackCopy(txt)); });
+    }else{
+      resolve(fallbackCopy(txt));
+    }
+  });
+}
+function fallbackCopy(txt){
+  try{
+    var ta = document.getElementById('reportPre');
+    ta.focus(); ta.select();
+    var ok = document.execCommand('copy');
+    return !!ok;
+  }catch(e){ return false; }
+}
+document.getElementById('btnCopy').addEventListener('click', function(){
+  var t = buildReport();
+  copyText(t).then(function(ok){
+    toast(ok ? '比价单已复制 ✓ 可以直接发给同行的人或存进备忘录' : '复制失败，请改用「导出 txt」');
+  });
+});
+document.getElementById('btnExport').addEventListener('click', function(){
+  var t = buildReport();
+  var name = '换汇渠道比价_' + todayStr() + '.txt';
+  try{
+    var blob = new Blob([t], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+    toast('已导出比价单 txt（共 ' + t.length + ' 字）');
+  }catch(e){
+    toast('导出失败，请手动复制上面的比价单');
+  }
+});
+
+/* 示例与重置 */
+function applyDemo(){
+  ST.cur = 'USD';
+  ST.amount = 1000;
+  ST.ch = defaultsFor('USD');
+  ST.ch.third_pay.rebate = 15;
+  ST.ch.credit.rebate = 40;
+  lastGoodAmt = 1000;
+  document.getElementById('fAmount').value = 1000;
+  renderCurBar();
+  syncEditor();
+  renderResults();
+  var R = calcAll();
+  toast('已填充示例：换 1,000 美元 · 第三方支付返现 ¥15、信用卡返现 ¥40 · 最优「' + R.best.name + '」' + fmtMoney(R.best.total) + '，比最贵省 ' + fmtMoney(R.spread));
+}
+function applyReset(){
+  ST = defaultState();
+  lastGoodAmt = ST.amount;
+  document.getElementById('fAmount').value = ST.amount;
+  renderCurBar();
+  buildEditor();
+  renderResults();
+  toast('已恢复默认：美元 1,000 · 5 个渠道默认参考牌价与费用');
+}
+document.getElementById('btnDemo').addEventListener('click', applyDemo);
+document.getElementById('btnReset').addEventListener('click', applyReset);
+
+/* 初始化 */
+renderCurBar();
+buildEditor();
+renderResults();
+window.__w214 = {calcAll:calcAll, calcChannel:calcChannel, ST:ST, defaultState:defaultState, defaultsFor:defaultsFor, CUR:CUR, CHS:CHS};
+})();
+</script>
+</body>
+</html>
