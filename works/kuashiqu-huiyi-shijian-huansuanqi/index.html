@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跨时区会议时间换算器 · 豆包工作</title>
+<style>
+:root{
+  --bg:#0B1220; --bg2:#0F172A; --card:#111C2E; --card2:#0E1A2B; --line:#1E3A5F; --line2:#164E63;
+  --tx:#E2E8F0; --mut:#94A3B8; --ac:#22D3EE; --ac2:#67E8F9; --gold:#FDE68A; --good:#4ADE80; --bad:#F87171;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;font-size:15px}
+.wrap{max-width:560px;margin:0 auto;padding:14px 12px 40px}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:20px 18px 18px;background:linear-gradient(150deg,#0E4A5C 0%,#0B2A3D 45%,#0F172A 100%);border:1px solid #155E75;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.hero:before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.22),rgba(34,211,238,0) 70%);right:-90px;top:-100px}
+.hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(253,230,138,.14),rgba(253,230,138,0) 70%);left:-60px;bottom:-90px}
+.hero>*{position:relative;z-index:1}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);color:#A5F3FC;border-radius:999px;padding:3px 11px;font-size:12px;letter-spacing:.4px}
+.hero h1{font-size:25px;font-weight:800;margin:10px 0 6px;letter-spacing:.3px;color:#F0F9FF}
+.hero p.sub{font-size:13px;color:#9DD3E0;margin-bottom:8px}
+.made{display:inline-block;font-size:12px;color:#FDE68A;background:rgba(0,0,0,.28);border-radius:8px;padding:2px 9px;margin-bottom:12px}
+.heroMain{background:rgba(0,0,0,.26);border:1px solid rgba(34,211,238,.28);border-radius:18px;padding:14px 16px;text-align:center}
+.clockLbl{font-size:12px;color:#A5F3FC;letter-spacing:1px}
+.heroBig{font-size:52px;font-weight:800;color:#FFFFFF;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:2px;margin-top:2px}
+.heroSub{font-size:13px;color:#9DD3E0;margin-top:4px}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 13px;margin-top:12px;font-size:13.5px;border:1px solid transparent}
+.alert .ic{font-size:18px;line-height:1.3;flex:0 0 auto}
+.alert.info{background:#082F49;border-color:#0E7490;color:#A5F3FC}
+.alert.ok{background:#052E16;border-color:#166534;color:#BBF7D0}
+.alert.warn{background:#422006;border-color:#92400E;color:#FDE68A}
+.alert.bad{background:#450A0A;border-color:#991B1B;color:#FECACA}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px}
+.kpi .lbl{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:5px}
+.kpi .val{font-size:22px;font-weight:800;color:#F0F9FF;margin-top:2px;line-height:1.25;font-variant-numeric:tabular-nums}
+.kpi .val.good{color:var(--good)}
+.kpi .val.bad{color:var(--bad)}
+.kpi .val.cy{color:var(--ac2)}
+.kpi .s{font-size:11.5px;color:var(--mut);margin-top:3px;line-height:1.45}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 14px;margin-top:12px}
+.card h2{font-size:16.5px;font-weight:800;color:#F0F9FF;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.card h2 .tag{font-size:11px;font-weight:600;color:var(--ac2);background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.28);border-radius:999px;padding:1px 9px}
+.card .lead{font-size:12.5px;color:var(--mut);margin:6px 0 10px}
+.cityChips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cc{display:flex;align-items:center;justify-content:space-between;gap:6px;border:1.5px solid var(--line);background:var(--card2);color:var(--tx);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;text-align:left}
+.cc .co{font-size:10.5px;font-weight:600;color:var(--mut);margin-left:4px}
+.cc .ck{flex:0 0 auto;width:18px;height:18px;border-radius:6px;border:1.5px solid #3B5A7A;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#0B1220}
+.cc.on{border-color:var(--ac);background:rgba(34,211,238,.10)}
+.cc.on .ck{background:var(--ac);border-color:var(--ac);color:#06222B}
+.cc.on .co{color:#A5F3FC}
+.cc:active{transform:scale(.98)}
+.timeRow{display:flex;align-items:center;gap:10px;margin-top:4px}
+.timeVal{font-size:30px;font-weight:800;color:var(--ac2);font-variant-numeric:tabular-nums;min-width:96px;text-align:center;letter-spacing:1px}
+.rng{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:8px;border-radius:999px;background:linear-gradient(90deg,#155E75,#22D3EE);outline:none}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:#FDE68A;border:3px solid #0B1220;cursor:pointer;box-shadow:0 0 0 2px #22D3EE}
+.rng::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#FDE68A;border:3px solid #0B1220;cursor:pointer}
+.stepBtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.quick{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.qb{border:1.5px solid var(--line);background:var(--card2);color:#A5F3FC;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.qb.on{background:var(--ac);border-color:var(--ac);color:#06222B}
+.qb:active{transform:scale(.97)}
+.btn{border:none;border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--ac);color:#06222B;flex:1 1 auto}
+.btn.ghost{background:transparent;color:#A5F3FC;border:1.5px solid var(--line2)}
+.btn.soft{background:rgba(34,211,238,.14);color:var(--ac2)}
+.btn:active{transform:scale(.98)}
+.durRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+.durRow label{font-size:13.5px;font-weight:700;color:var(--tx)}
+select{font-family:inherit;font-size:13.5px;color:var(--tx);background:var(--card2);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;outline:none}
+.city{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:9px;background:var(--card2)}
+.city:first-child{margin-top:0}
+.city.cf{border-color:#7F1D1D;background:#1C1118}
+.city .cL{flex:0 0 78px;min-width:0}
+.city .cN{font-size:14.5px;font-weight:800;color:#F0F9FF}
+.city .cO{font-size:10.5px;color:var(--mut);margin-top:1px}
+.city .cM{flex:1;min-width:0}
+.city .cT{font-size:24px;font-weight:800;color:#FFFFFF;line-height:1.15;font-variant-numeric:tabular-nums}
+.city .cS{font-size:11.5px;color:var(--mut);margin-top:2px}
+.city .cR{flex:0 0 auto;text-align:right}
+.sb{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.s-work{background:rgba(34,211,238,.18);color:#67E8F9;border:1px solid rgba(34,211,238,.45)}
+.s-ok{background:rgba(148,163,184,.16);color:#CBD5E1;border:1px solid rgba(148,163,184,.35)}
+.s-rest{background:rgba(248,113,113,.16);color:#FCA5A5;border:1px solid rgba(248,113,113,.40)}
+.city .cE{font-size:10.5px;color:var(--mut);margin-top:4px;white-space:nowrap}
+.city.cf .cE{color:#FCA5A5;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px;font-size:11.5px;color:var(--mut)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.lg-w{background:#22D3EE}.lg-o{background:#155E75}.lg-r{background:#1E293B;border:1px solid #334155}.lg-m{background:#0B1220;border:2px solid #FDE68A}
+.ticks{display:flex;margin-left:70px;font-size:10px;color:var(--mut);margin-bottom:3px}
+.ticks span{flex:1;text-align:left}
+.gridRow{display:flex;align-items:center;gap:6px;margin-top:5px}
+.gridRow .gN{flex:0 0 64px;font-size:11.5px;font-weight:700;color:#CBD5E1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cells{flex:1;display:flex;gap:1px;height:18px}
+.cell{flex:1;border-radius:2px;min-width:0}
+.cell.st-work{background:#22D3EE}
+.cell.st-ok{background:#155E75}
+.cell.st-rest{background:#1E293B}
+.cell.mt{outline:2px solid #FDE68A;outline-offset:-1px;position:relative;z-index:1}
+.gold{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;background:var(--card2)}
+.gold:first-child{margin-top:0}
+.gold .gb{flex:1;min-width:0}
+.gold .gt{font-size:14px;font-weight:800;color:#FDE68A}
+.gold .gs{font-size:11.5px;color:var(--mut);margin-top:2px}
+.gold .gbtn{flex:0 0 auto;border:1.5px solid #FDE68A;background:transparent;color:#FDE68A;border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.gold .gbtn:active{transform:scale(.97)}
+.goldEmpty{font-size:12.5px;color:var(--mut);line-height:1.7}
+textarea{width:100%;min-height:210px;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:11px;font-family:inherit;font-size:13px;line-height:1.7;color:var(--tx);background:#0A1524;resize:vertical;outline:none}
+textarea:focus{border-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.note{font-size:11.5px;color:var(--mut);margin-top:10px;line-height:1.65}
+.hint{font-size:11.5px;color:var(--mut);margin-top:3px;line-height:1.5}
+footer{margin-top:18px;text-align:center;font-size:12px;color:var(--mut);line-height:1.8}
+footer b{color:var(--ac2)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0E7490;color:#ECFEFF;padding:10px 16px;border-radius:12px;font-size:13px;max-width:90%;text-align:center;opacity:0;pointer-events:none;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:380px){
+  .hero h1{font-size:21px}
+  .heroBig{font-size:44px}
+  .timeVal{font-size:25px;min-width:82px}
+  .city .cT{font-size:21px}
+  .city .cL{flex-basis:64px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="badge">🌐 豆有绝活投稿作品 · 小工具</span>
+    <h1>跨时区会议时间换算器</h1>
+    <p class="sub">上海、洛杉矶、纽约、墨西哥城、伦敦、柏林、迪拜、新加坡、东京、悉尼…14 个常用城市放到一条时间轴上，拖一下北京时间，所有城市当地时间同步变化，还帮你找多方都能开会的黄金窗口。</p>
+    <span class="made">本页由 豆包工作 制作 · 时差一眼看清，不再约错会</span>
+    <div class="heroMain">
+      <div class="clockLbl">🇨🇳 北京时间（UTC+8）· 今天 <span id="heroDate">12-20 周日</span></div>
+      <div class="heroBig" id="heroBig">09:00</div>
+      <div class="heroSub" id="heroSub">上午 · 当前对比 1 个城市</div>
+    </div>
+  </div>
+
+  <div class="alert info" id="alertBox">
+    <span class="ic" id="alertIc">💡</span>
+    <span id="alertText"></span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">🌍 已选城市</div><div class="val cy" id="kC">1 / 6</div><div class="s" id="kCS">—</div></div>
+    <div class="kpi"><div class="lbl">💼 工作时段城市</div><div class="val" id="kW">0 / 1</div><div class="s" id="kWS">—</div></div>
+    <div class="kpi"><div class="lbl">⚠️ 休息时段冲突</div><div class="val" id="kConf">0 个</div><div class="s" id="kConfS">—</div></div>
+    <div class="kpi"><div class="lbl">⭐ 黄金开会时间</div><div class="val cy" id="kGold">—</div><div class="s" id="kGoldS">—</div></div>
+  </div>
+
+  <div class="card">
+    <h2>一、选择要对比的城市 <span class="tag" id="cityCount">已选 1 / 6</span></h2>
+    <p class="lead">点一下加入或移除，最多同时对比 6 个城市；点选结果会保存在浏览器本地。</p>
+    <div class="cityChips" id="cityChips"></div>
+    <label class="cc" id="wrapDst" style="margin-top:10px;display:flex;cursor:pointer">
+      <span style="flex:1"><span style="font-size:13px;font-weight:700">☀️ 欧美夏令时开关（+1 小时）</span><span class="hint" style="display:block">夏季 3–11 月，洛杉矶、纽约、伦敦、柏林、悉尼会实行夏令时，打开后这些城市自动 +1 小时；其它时间保持关闭。</span></span>
+      <input type="checkbox" id="fDst" style="width:19px;height:19px;accent-color:#22D3EE;margin-top:2px">
+    </label>
+  </div>
+
+  <div class="card">
+    <h2>二、拖动北京时间 <span class="tag">步进 30 分钟</span></h2>
+    <p class="lead">以北京时间为基准，左右拖动滑块（或点下方快捷时段 / ±30 分钟），下面所有城市的时间会同步换算。</p>
+    <div class="timeRow">
+      <input type="range" class="rng" id="fSlider" min="0" max="1410" step="30" value="540">
+      <div class="timeVal" id="kSliderVal">09:00</div>
+    </div>
+    <div class="quick" id="quickBar">
+      <button type="button" class="qb" data-quick="540">09:00 上班</button>
+      <button type="button" class="qb" data-quick="600">10:00</button>
+      <button type="button" class="qb" data-quick="840">14:00</button>
+      <button type="button" class="qb" data-quick="1260">21:00</button>
+      <button type="button" class="qb" data-quick="1320">22:00</button>
+    </div>
+    <div class="stepBtns">
+      <button type="button" class="btn ghost" id="btnPrev">◀ 早 30 分钟</button>
+      <button type="button" class="btn ghost" id="btnNext">晚 30 分钟 ▶</button>
+    </div>
+    <div class="durRow">
+      <label for="fDur">会议时长</label>
+      <select id="fDur">
+        <option value="30">30 分钟</option>
+        <option value="60">60 分钟</option>
+        <option value="90">90 分钟</option>
+        <option value="120">120 分钟</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>三、各城市当地时间 <span class="tag" id="cityListTag">1 个城市</span></h2>
+    <p class="lead">工作时段 9:00–18:00；可接受时段 7:00–22:00；22:00–次日 7:00 为休息时段。会议有任何一分钟落进休息时段就会标红。</p>
+    <div id="cityList"></div>
+  </div>
+
+  <div class="card">
+    <h2>四、24 小时状态时间轴 <span class="tag">每格 30 分钟</span></h2>
+    <p class="lead">每一行是一个城市当地 0:00–24:00 的 48 个半小时格子，亮青 = 工作时段，暗青 = 可接受，深灰 = 休息；黄框标出你选的会议时段。</p>
+    <div class="legend">
+      <span><i class="lg-w"></i>工作时段 9–18</span>
+      <span><i class="lg-o"></i>可接受 7–22</span>
+      <span><i class="lg-r"></i>休息时段</span>
+      <span><i class="lg-m"></i>当前会议时段</span>
+    </div>
+    <div class="ticks"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+    <div id="gridBox"></div>
+  </div>
+
+  <div class="card">
+    <h2>五、黄金开会窗口 <span class="tag">自动推荐</span></h2>
+    <p class="lead">把 0:00–24:00 每 30 分钟试一遍，找出所有已选城市都落在 7:00–22:00 的时段，并优先推荐「同时在工作时段城市最多」的时间，点「套用」就能直接换算。</p>
+    <div id="goldList"></div>
+    <div class="note" id="goldNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>六、会议文案与导出 <span class="tag">可复制 / 导出</span></h2>
+    <p class="lead">自动生成一份邀请文案和各城市时间对照，复制发到群里或粘进日历邀请，再也不用一个个算。</p>
+    <div class="btns">
+      <button type="button" class="btn" id="btnCopy">复制会议文案</button>
+      <button type="button" class="btn ghost" id="btnExport">导出 txt</button>
+    </div>
+    <div class="btns">
+      <button type="button" class="btn soft" id="btnDemo">填充示例</button>
+      <button type="button" class="btn soft" id="btnReset">恢复默认</button>
+    </div>
+    <textarea id="reportPre" readonly></textarea>
+    <div class="note">⚠️ 说明：本工具由 豆包工作 制作，所有城市按固定 UTC 偏移计算，未自动判断各国夏令时起止日期；美欧夏季请打开上方的「夏令时 +1」开关，墨西哥、部分国家夏令时政策也常有调整。最终会议时间请以对方的日历邀请和当地时钟为准。</div>
+  </div>
+
+  <footer>
+    本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+    数据只保存在你自己的浏览器里 · 跨时区会议时间换算器
+  </footer>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY = 'w213_kuashiqu_huiyi_shijian_huansuanqi_v1';
+var MAX_CITIES = 6;
+var CITIES = [
+  {k:'shanghai', n:'上海', off:8, dst:false},
+  {k:'tokyo', n:'东京', off:9, dst:false},
+  {k:'singapore', n:'新加坡', off:8, dst:false},
+  {k:'bangkok', n:'曼谷', off:7, dst:false},
+  {k:'sydney', n:'悉尼', off:10, dst:true},
+  {k:'dubai', n:'迪拜', off:4, dst:false},
+  {k:'moscow', n:'莫斯科', off:3, dst:false},
+  {k:'london', n:'伦敦', off:0, dst:true},
+  {k:'berlin', n:'柏林', off:1, dst:true},
+  {k:'newyork', n:'纽约', off:-5, dst:true},
+  {k:'losangeles', n:'洛杉矶', off:-8, dst:true},
+  {k:'mexico', n:'墨西哥城', off:-6, dst:false},
+  {k:'saopaulo', n:'圣保罗', off:-3, dst:false},
+  {k:'vancouver', n:'温哥华', off:-8, dst:true}
+];
+var DURS = [30, 60, 90, 120];
+var QUICKS = [540, 600, 840, 1260, 1320];
+var WK = ['周日','周一','周二','周三','周四','周五','周六'];
+var DEF = {v:1, baseMin:540, dur:60, cities:['shanghai'], dst:false};
+var ST = null;
+var toastTimer = null;
+
+function $(id){ return document.getElementById(id); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayWk(){ return WK[new Date().getDay()]; }
+function todayMD(){ var d = new Date(); return pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function dateOfShift(shift){
+  var d = new Date();
+  d.setDate(d.getDate() + shift);
+  return pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function fmtHM(min){
+  var m = ((min % 1440) + 1440) % 1440;
+  return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+}
+function fmt12(min){
+  var m = ((min % 1440) + 1440) % 1440;
+  var h = Math.floor(m / 60), mm = m % 60;
+  var ap = h < 12 ? '上午' : '下午';
+  var h12 = h % 12; if(h12 === 0) h12 = 12;
+  return ap + ' ' + h12 + ':' + pad2(mm);
+}
+function fmtOff(off){
+  return 'UTC' + (off >= 0 ? '+' : '-') + Math.abs(off);
+}
+function cityByKey(k){ for(var i=0;i<CITIES.length;i++){ if(CITIES[i].k === k) return CITIES[i]; } return null; }
+function effOff(c){ return c.off + ((ST.dst && c.dst) ? 1 : 0); }
+function offLabel(c){
+  var base = fmtOff(effOff(c));
+  if(ST.dst && c.dst) return base + ' 夏令时';
+  return base;
+}
+function statusOf(m){
+  m = ((m % 1440) + 1440) % 1440;
+  if(m >= 540 && m < 1080) return 'work';
+  if(m >= 420 && m < 1320) return 'ok';
+  return 'rest';
+}
+var ST_NAME = {work:'工作时段', ok:'可接受时段', rest:'休息时段'};
+
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return clone(DEF);
+    var o = JSON.parse(raw);
+    if(!o || o.v !== 1) return clone(DEF);
+    var m = clone(DEF);
+    if(typeof o.baseMin === 'number' && o.baseMin >= 0 && o.baseMin <= 1410) m.baseMin = Math.round(o.baseMin / 30) * 30;
+    if(DURS.indexOf(o.dur) >= 0) m.dur = o.dur;
+    if(Array.isArray(o.cities)){
+      var cs = [];
+      for(var i=0;i<o.cities.length;i++){
+        var k = o.cities[i];
+        if(cityByKey(k) && cs.indexOf(k) < 0 && cs.length < MAX_CITIES) cs.push(k);
+      }
+      if(cs.length) m.cities = cs;
+    }
+    m.dst = !!o.dst;
+    return m;
+  }catch(e){ return clone(DEF); }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+function toast(msg){
+  var t = $('toastBox');
+  t.textContent = msg;
+  t.className = 'toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = 'toast'; }, 2800);
+}
+function esc(s){
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// 计算某城市在给定北京分钟数的当地信息
+function localInfo(c, s){
+  var off = effOff(c);
+  var raw = s + (off - 8) * 60;
+  var dayShift = Math.floor(raw / 1440);
+  var lm = ((raw % 1440) + 1440) % 1440;
+  return {raw:raw, dayShift:dayShift, lm:lm};
+}
+function dayWord(shift){
+  if(shift === -1) return '昨天';
+  if(shift === 0) return '今天';
+  if(shift === 1) return '明天';
+  return (shift > 0 ? '后天' : '前天');
+}
+// 某城市在 s 开始、dur 分钟的会议：返回 {conflict, work, lm, ls, endNext, statusAtStart}
+function evalCity(c, s, dur){
+  var off = effOff(c);
+  var raw = s + (off - 8) * 60;
+  var dayShift = Math.floor(raw / 1440);
+  var ls = ((raw % 1440) + 1440) % 1440;
+  var conflict = (ls < 420) || (ls + dur > 1320);
+  var work = (ls >= 540) && (ls + dur <= 1080);
+  var endAbs = dayShift * 1440 + ls + dur;
+  var endDay = Math.floor(endAbs / 1440);
+  var endM = ((endAbs % 1440) + 1440) % 1440;
+  return {conflict:conflict, work:work, ls:ls, dayShift:dayShift, endNext:(endDay !== dayShift), endM:endM, status:statusOf(ls)};
+}
+
+function evalAll(s, dur){
+  var per = [], conflicts = [], works = [];
+  for(var i=0;i<ST.cities.length;i++){
+    var c = cityByKey(ST.cities[i]);
+    var ev = evalCity(c, s, dur);
+    ev.city = c;
+    per.push(ev);
+    if(ev.conflict) conflicts.push(c.n);
+    if(ev.work) works.push(c.n);
+  }
+  return {per:per, conflicts:conflicts, works:works, n:ST.cities.length};
+}
+
+// 黄金窗口：遍历 0..1410 每 30 分钟
+function goldInfo(){
+  var dur = ST.dur, n = ST.cities.length;
+  var slots = [];
+  for(var s=0; s<=1410; s+=30){
+    var r = evalAll(s, dur);
+    slots.push({s:s, cWork:r.works.length, cAcc:n - r.conflicts.length, conf:r.conflicts.length});
+  }
+  var accSlots = slots.filter(function(x){ return x.conf === 0; });
+  var feasible = accSlots.length > 0;
+  var pool = feasible ? accSlots : slots;
+  var maxWork = 0;
+  for(var i=0;i<pool.length;i++){ if(pool[i].cWork > maxWork) maxWork = pool[i].cWork; }
+  var best = null;
+  for(var b=0;b<accSlots.length;b++){
+    if(!best || accSlots[b].cWork > best.cWork) best = accSlots[b];
+  }
+  var basis = feasible ? accSlots : slots.filter(function(x){ return x.cWork === maxWork; });
+  if(!best) best = basis[0];
+  // 合并连续时段
+  var ranges = [];
+  var cur = null;
+  for(var j=0;j<basis.length;j++){
+    var it = basis[j];
+    if(!cur){ cur = {a:it.s, b:it.s, cnt:it.cWork, slots:[it.s]}; }
+    else if(it.s === cur.b + 30){ cur.b = it.s; cur.slots.push(it.s); if(it.cWork > cur.cnt) cur.cnt = it.cWork; }
+    else { ranges.push(cur); cur = {a:it.s, b:it.s, cnt:it.cWork, slots:[it.s]}; }
+  }
+  if(cur) ranges.push(cur);
+  return {slots:slots, accSlots:accSlots, feasible:feasible, maxWork:maxWork, best:best, ranges:ranges, dur:dur, n:n};
+}
+
+function buildReport(){
+  var dur = ST.dur, n = ST.cities.length, s = ST.baseMin;
+  var r = evalAll(s, dur);
+  var gi = goldInfo();
+  var L = [];
+  L.push('🌏 跨时区会议时间换算（豆包工作）');
+  L.push('生成日期：' + todayStr() + '（' + todayWk() + '）');
+  L.push('北京时间：' + fmtHM(s) + '（' + fmt12(s) + '） · 会议时长 ' + dur + ' 分钟' + (ST.dst ? ' · 已开启欧美夏令时 +1 小时' : ''));
+  L.push('');
+  L.push('【各城市当地时间】');
+  for(var i=0;i<r.per.length;i++){
+    var ev = r.per[i], c = ev.city;
+    L.push('  ' + c.n + '（' + offLabel(c) + '）：' + dayWord(ev.dayShift) + ' ' + dateOfShift(ev.dayShift) + ' ' + fmtHM(ev.ls) + '（' + fmt12(ev.ls) + '）· ' + ST_NAME[ev.status] + (ev.conflict ? ' ⚠️ 会议落在休息时段' : ''));
+  }
+  L.push('');
+  if(r.conflicts.length){
+    L.push('【冲突检查】有冲突：' + r.conflicts.join('、') + ' 当地落在 22:00–7:00 休息时段，建议换时间。');
+  }else{
+    L.push('【冲突检查】没有冲突：所有城市都在 7:00–22:00 内，' + r.works.length + ' / ' + n + ' 个城市在工作时段。');
+  }
+  L.push('');
+  L.push('【黄金会议窗口】');
+  if(gi.feasible){
+    L.push('  最推荐：北京时间 ' + fmtHM(gi.best.s) + '–' + fmtHM(gi.best.s + dur) + '（所有城市可接受，' + gi.best.cWork + ' / ' + n + ' 个城市在工作时段）');
+    var rs = [];
+    for(var k=0;k<gi.ranges.length && k<6;k++){ rs.push(fmtHM(gi.ranges[k].a) + '–' + fmtHM(gi.ranges[k].b + dur)); }
+    L.push('  所有城市可接受的开始时间：' + rs.join('、') + (gi.ranges.length > 6 ? ' 等' : ''));
+  }else{
+    var rs2 = [];
+    for(var k2=0;k2<gi.ranges.length && k2<6;k2++){ rs2.push(fmtHM(gi.ranges[k2].a) + '–' + fmtHM(gi.ranges[k2].b + dur)); }
+    L.push('  没有让所有城市都落在 7:00–22:00 的时段；最多 ' + gi.maxWork + ' 个城市同时在工作：' + rs2.join('、'));
+  }
+  L.push('');
+  L.push('【可直接复制的邀约文案】');
+  var endBj = s + dur;
+  var endTxt = (endBj > 1440 ? '次日 ' : '') + fmtHM(endBj);
+  var parts = [];
+  for(var p=0;p<r.per.length;p++){ parts.push(r.per[p].city.n + ' ' + dayWord(r.per[p].dayShift) + ' ' + fmtHM(r.per[p].ls)); }
+  L.push('  各位好，定于北京时间 ' + dateOfShift(0) + '（' + todayWk() + '）' + fmtHM(s) + '–' + endTxt + ' 开会（' + dur + ' 分钟）。各地当地时间：' + parts.join('，') + '。麻烦确认是否方便，谢谢！');
+  L.push('');
+  L.push('本换算由 豆包工作 生成 · 豆有绝活投稿作品（各城市按固定 UTC 偏移计算，夏令时期间欧美城市实际时间可能再 +1 小时，请以对方日历为准）');
+  return L.join('\n');
+}
+
+function render(){
+  var s = ST.baseMin, dur = ST.dur, n = ST.cities.length;
+  var r = evalAll(s, dur);
+  var gi = goldInfo();
+
+  // hero
+  $('heroDate').textContent = todayMD() + ' ' + todayWk();
+  $('heroBig').textContent = fmtHM(s);
+  var endBj = s + dur;
+  var endBjTxt = (endBj > 1440 ? '次日 ' : '') + fmtHM(endBj);
+  $('heroSub').textContent = fmt12(s) + ' · 会议 ' + fmtHM(s) + '–' + endBjTxt + ' · 当前对比 ' + n + ' 个城市';
+
+  // alert
+  var ab = $('alertBox');
+  var goldTxt = gi.feasible ? ('推荐窗口：北京时间 ' + fmtHM(gi.best.s) + '–' + fmtHM(gi.best.s + dur) + '（' + n + ' 个城市均可接受，' + gi.best.cWork + ' 个在工作时段）。') : '这个会议时长下没有让所有城市都可接受的窗口，试试缩短时长或减少城市。';
+  if(r.conflicts.length){
+    ab.className = 'alert bad';
+    $('alertIc').textContent = '⚠️';
+    $('alertText').textContent = '按北京时间 ' + fmtHM(s) + ' 开 ' + dur + ' 分钟会：' + r.conflicts.join('、') + ' 当地落在 22:00–7:00 休息时段，建议避开。' + goldTxt;
+  }else if(r.works.length === n){
+    ab.className = 'alert ok';
+    $('alertIc').textContent = '✅';
+    $('alertText').textContent = '理想时段：按北京时间 ' + fmtHM(s) + ' 开 ' + dur + ' 分钟会，' + n + ' 个城市全部处在工作时段（9:00–18:00），可以直接约。';
+  }else{
+    ab.className = 'alert info';
+    $('alertIc').textContent = '💡';
+    $('alertText').textContent = '没有冲突：按北京时间 ' + fmtHM(s) + ' 开 ' + dur + ' 分钟会，所有城市都在 7:00–22:00 内；' + r.works.length + ' 个城市在工作时段，' + (n - r.works.length) + ' 个在可接受时段。' + goldTxt;
+  }
+
+  // KPIs
+  var names = ST.cities.map(function(k){ return cityByKey(k).n; });
+  $('kC').textContent = n + ' / ' + MAX_CITIES;
+  $('kCS').textContent = names.join('、');
+  $('kW').textContent = r.works.length + ' / ' + n;
+  $('kW').className = 'val' + (r.works.length === n ? ' good' : ' cy');
+  $('kWS').textContent = r.works.length === n ? '全部城市都在工作时段 ✓' : (r.works.length === 0 ? '当前没有城市在工作时段' : r.works.join('、') + ' 在工作时段');
+  $('kConf').textContent = r.conflicts.length + ' 个';
+  $('kConf').className = 'val' + (r.conflicts.length === 0 ? ' good' : ' bad');
+  $('kConfS').textContent = r.conflicts.length === 0 ? '没有城市落在 22:00–7:00' : r.conflicts.join('、') + ' 在休息时段';
+  $('kGold').textContent = fmtHM(gi.best.s);
+  $('kGoldS').textContent = fmtHM(gi.best.s) + '–' + fmtHM(gi.best.s + dur) + ' · ' + (gi.feasible ? ('所有城市可接受 · ' + gi.best.cWork + ' 城在工作') : '没有全员可接受时段，尽量折中');
+
+  // slider + quick + dur
+  $('fSlider').value = s;
+  $('kSliderVal').textContent = fmtHM(s);
+  var qbs = document.querySelectorAll('[data-quick]');
+  for(var q=0;q<qbs.length;q++){
+    qbs[q].className = 'qb' + (parseInt(qbs[q].getAttribute('data-quick'), 10) === s ? ' on' : '');
+  }
+  $('fDur').value = String(dur);
+  $('fDst').checked = ST.dst;
+  $('wrapDst').className = 'cc' + (ST.dst ? ' on' : '');
+
+  // city chips
+  $('cityCount').textContent = '已选 ' + n + ' / ' + MAX_CITIES;
+  var ch = '';
+  for(var i=0;i<CITIES.length;i++){
+    var c = CITIES[i];
+    var on = ST.cities.indexOf(c.k) >= 0;
+    ch += '<button type="button" class="cc' + (on ? ' on' : '') + '" id="cc_' + c.k + '" data-city="' + c.k + '">' +
+          '<span>' + c.n + '<span class="co">' + offLabel(c) + '</span></span>' +
+          '<span class="ck">' + (on ? '✓' : '') + '</span></button>';
+  }
+  $('cityChips').innerHTML = ch;
+
+  // city cards
+  var cl = '';
+  for(var j=0;j<r.per.length;j++){
+    var ev = r.per[j], c2 = ev.city;
+    var stCls = ev.conflict ? 'rest' : ev.status;
+    cl += '<div class="city' + (ev.conflict ? ' cf' : '') + '" id="city_' + c2.k + '">' +
+          '<div class="cL"><div class="cN">' + c2.n + '</div><div class="cO">' + offLabel(c2) + '</div></div>' +
+          '<div class="cM"><div class="cT">' + fmtHM(ev.ls) + '</div>' +
+          '<div class="cS">' + dayWord(ev.dayShift) + ' ' + dateOfShift(ev.dayShift) + ' · ' + fmt12(ev.ls) + '</div></div>' +
+          '<div class="cR"><span class="sb s-' + stCls + '">' + ST_NAME[ev.status] + '</span>' +
+          '<div class="cE">' + (ev.conflict ? '⚠️ 会议落在休息时段' : ('结束 ' + (ev.endNext ? '次日 ' : '') + fmtHM(ev.endM))) + '</div></div>' +
+          '</div>';
+  }
+  $('cityList').innerHTML = cl;
+  $('cityListTag').textContent = n + ' 个城市';
+
+  // grid 24h
+  var gh = '';
+  for(var g=0;g<ST.cities.length;g++){
+    var cg = cityByKey(ST.cities[g]);
+    gh += '<div class="gridRow"><span class="gN">' + cg.n + ' ' + fmtHM(evalCity(cg, s, dur).ls) + '</span><span class="cells">';
+    for(var ci=0;ci<48;ci++){
+      var slotM = ci * 30;
+      var localM = ((slotM + (effOff(cg) - 8) * 60) % 1440 + 1440) % 1440;
+      var stt = statusOf(localM);
+      var inMeet;
+      if(endBj <= 1440) inMeet = (slotM >= s && slotM < endBj);
+      else inMeet = (slotM >= s || slotM < (endBj - 1440));
+      gh += '<span class="cell st-' + stt + (inMeet ? ' mt' : '') + '" id="cell_' + cg.k + '_' + ci + '"></span>';
+    }
+    gh += '</span></div>';
+  }
+  $('gridBox').innerHTML = gh;
+
+  // gold ranges
+  var gl = '';
+  if(gi.ranges.length === 0){
+    gl = '<div class="goldEmpty">没有找到可用时段。</div>';
+  }else{
+    var show = gi.ranges.slice(0, 4);
+    for(var gr=0;gr<show.length;gr++){
+      var rg = show[gr];
+      var firstSlot = rg.a;
+      var forBest = null;
+      for(var fs=0;fs<rg.slots.length;fs++){
+        var ss = rg.slots[fs];
+        if(forBest === null) forBest = ss;
+        if(gi.feasible){
+          var cw = gi.slots[ss/30].cWork;
+          if(cw === gi.best.cWork){ forBest = ss; break; }
+        }
+      }
+      gl += '<div class="gold" id="gold_' + gr + '">' +
+            '<div class="gb"><div class="gt">北京时间 ' + fmtHM(rg.a) + '–' + fmtHM(rg.b + dur) + ' 之间开始</div>' +
+            '<div class="gs">' + (gi.feasible ? (rg.slots.length + ' 个可选开始点 · ' + (rg.cnt === gi.best.cWork && rg.b === gi.best.s ? '最多 ' : '最多 ') + rg.cnt + ' 城同时在工作时段 · ') : '有城市仍在休息时段 · 最多 ' + rg.cnt + ' 城在工作 · ') + '会议 ' + dur + ' 分钟</div></div>' +
+            '<button type="button" class="gbtn" data-use="' + forBest + '">套用 ' + fmtHM(forBest) + '</button></div>';
+    }
+    if(gi.ranges.length > 4){
+      gl += '<div class="goldEmpty">还有 ' + (gi.ranges.length - 4) + ' 段可用时段，可以缩短会议时长或减少城市后再看。</div>';
+    }
+  }
+  $('goldList').innerHTML = gl;
+  if(gi.feasible){
+    $('goldNote').textContent = '说明：以上时段内，所有已选城市都在 7:00–22:00 的可接受范围内；推荐按钮会优先选「同时在工作时段城市最多」的开始时间（目前最多 ' + gi.best.cWork + ' 个城市同时在工作）。';
+  }else{
+    $('goldNote').textContent = '说明：按当前城市组合和 ' + dur + ' 分钟会议时长，0–24 点里没有让所有城市都落在 7:00–22:00 的时段。上面列出的是「同时在工作时段城市最多」的折中时段（最多 ' + gi.maxWork + ' 个城市在工作），建议缩短会议或减少城市。';
+  }
+
+  $('reportPre').value = buildReport();
+}
+
+function setBase(v, silent){
+  v = ((Math.round(v / 30) * 30) % 1440 + 1440) % 1440;
+  ST.baseMin = v;
+  save();
+  render();
+  if(!silent) toast('已调整到北京时间 ' + fmtHM(v) + '（' + fmt12(v) + '）');
+}
+
+function toggleCity(k){
+  var idx = ST.cities.indexOf(k);
+  var c = cityByKey(k);
+  if(idx >= 0){
+    if(ST.cities.length === 1){ toast('至少保留 1 个城市，想换城市先点别的城市再加进来'); return; }
+    ST.cities.splice(idx, 1);
+    save(); render();
+    toast('已移除：' + c.n + ' · 当前对比 ' + ST.cities.length + ' 个城市');
+  }else{
+    if(ST.cities.length >= MAX_CITIES){ toast('最多同时对比 ' + MAX_CITIES + ' 个城市，先移除一个再添加'); return; }
+    ST.cities.push(k);
+    save(); render();
+    toast('已添加：' + c.n + '（' + offLabel(c) + '）· 当前对比 ' + ST.cities.length + ' 个城市');
+  }
+}
+
+function applyDemo(){
+  ST = clone(DEF);
+  ST.cities = ['shanghai', 'losangeles', 'newyork', 'mexico'];
+  ST.baseMin = 600;
+  ST.dur = 60;
+  ST.dst = false;
+  save();
+  render();
+  toast('已填充示例：北京时间 10:00 · 4 个城市 · 推荐 07:00 开会（4 城均可接受）');
+}
+function resetAll(){
+  ST = clone(DEF);
+  save();
+  render();
+  toast('已恢复默认：只保留上海 · 北京时间 09:00 · 会议 60 分钟 · 夏令时关闭');
+}
+
+function copyText(){
+  var txt = $('reportPre').value;
+  function fallback(){
+    try{
+      var ta = $('reportPre');
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, txt.length);
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      if(ok) toast('会议时间文案已复制 ✓ 可以直接发到群里或粘进日历邀请');
+      else toast('复制失败，请改用「导出 txt」');
+    }catch(e2){
+      toast('复制失败，请改用「导出 txt」');
+    }
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        toast('会议时间文案已复制 ✓ 可以直接发到群里或粘进日历邀请');
+      }, function(){ fallback(); });
+    }else{
+      fallback();
+    }
+  }catch(e){ fallback(); }
+}
+function exportTxt(){
+  var txt = $('reportPre').value;
+  try{
+    var blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '跨时区会议时间_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast('已导出会议时间 txt（共 ' + txt.length + ' 字）');
+  }catch(e){
+    toast('导出失败，请手动复制上面的文字');
+  }
+}
+
+function bindEvents(){
+  var chips = $('cityChips');
+  chips.addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('[data-city]') : null;
+    if(!btn) return;
+    toggleCity(btn.getAttribute('data-city'));
+  });
+  $('fSlider').addEventListener('input', function(){
+    ST.baseMin = parseInt(this.value, 10) || 0;
+    save(); render();
+  });
+  $('fSlider').addEventListener('change', function(){
+    ST.baseMin = parseInt(this.value, 10) || 0;
+    save(); render();
+  });
+  var qbs = document.querySelectorAll('[data-quick]');
+  for(var i=0;i<qbs.length;i++){
+    qbs[i].addEventListener('click', function(){
+      setBase(parseInt(this.getAttribute('data-quick'), 10));
+    });
+  }
+  $('btnPrev').addEventListener('click', function(){ setBase(ST.baseMin - 30); });
+  $('btnNext').addEventListener('click', function(){ setBase(ST.baseMin + 30); });
+  $('fDur').addEventListener('change', function(){
+    var v = parseInt(this.value, 10);
+    if(DURS.indexOf(v) < 0) v = 60;
+    ST.dur = v;
+    save(); render();
+    toast('会议时长已设为 ' + v + ' 分钟');
+  });
+  $('fDst').addEventListener('change', function(){
+    ST.dst = !!this.checked;
+    save(); render();
+    toast(ST.dst ? '已开启欧美夏令时：洛杉矶、纽约、伦敦、柏林、悉尼各 +1 小时' : '已关闭夏令时：按标准时间计算');
+  });
+  $('goldList').addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('[data-use]') : null;
+    if(!btn) return;
+    var v = parseInt(btn.getAttribute('data-use'), 10);
+    ST.baseMin = v;
+    save(); render();
+    toast('已套用推荐时间：北京时间 ' + fmtHM(v) + '–' + fmtHM(v + ST.dur));
+  });
+  $('btnCopy').addEventListener('click', copyText);
+  $('btnExport').addEventListener('click', exportTxt);
+  $('btnDemo').addEventListener('click', applyDemo);
+  $('btnReset').addEventListener('click', resetAll);
+}
+
+function init(){
+  ST = load();
+  bindEvents();
+  render();
+}
+init();
+</script>
+</body>
+</html>
