@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>家用净水器滤芯更换时间轴 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ECFDF5;color:#12352A;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.hero{background:linear-gradient(135deg,#047857 0%,#059669 55%,#10B981 100%);border-radius:22px;padding:20px 18px 18px;color:#fff;position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(4,120,87,.25)}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:rgba(217,119,6,.28)}
+.hero::before{content:"";position:absolute;right:40px;bottom:-60px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.10)}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:999px;font-size:12px;letter-spacing:.5px;position:relative;z-index:1}
+.hero h1{font-size:23px;margin:10px 0 8px;letter-spacing:.5px;position:relative;z-index:1}
+.heroSub{font-size:13px;opacity:.94;position:relative;z-index:1}
+.heroBig{font-size:30px;font-weight:800;margin:14px 0 4px;letter-spacing:.5px;position:relative;z-index:1;color:#FFF7E6;text-shadow:0 2px 0 rgba(0,0,0,.08)}
+.heroPills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;position:relative;z-index:1}
+.pill{background:rgba(255,255,255,.92);color:#065F46;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.amber{background:#FEF3C7;color:#92400E}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.6}
+.alert-warn{background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B}
+.alert-info{background:#FFFBEB;border:1px solid #FCD34D;color:#92400E}
+.alert-ok{background:#ECFDF5;border:1px solid #6EE7B7;color:#065F46}
+.alertIc{font-size:20px;line-height:1.3;flex:0 0 auto}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kpi{background:#fff;border-radius:16px;padding:12px 13px;border:1px solid #D1FAE5;box-shadow:0 2px 8px rgba(4,120,87,.06)}
+.kpiLabel{font-size:11.5px;color:#64748B;letter-spacing:.4px}
+.kpiVal{font-size:23px;font-weight:800;color:#047857;margin:2px 0 2px;letter-spacing:.3px}
+.kpiSub{font-size:11.5px;color:#64748B;line-height:1.45}
+.card{background:#fff;border-radius:20px;padding:16px 15px 15px;margin-top:14px;border:1px solid #D1FAE5;box-shadow:0 4px 14px rgba(4,120,87,.07)}
+.secHead{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.secNo{width:26px;height:26px;border-radius:9px;background:#047857;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.secTitle{font-size:16.5px;font-weight:800;color:#064E3B;letter-spacing:.3px}
+.secDesc{font-size:12.5px;color:#64748B;margin:4px 0 12px;line-height:1.6}
+.typeBox{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ty{display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:13px;border:1.5px solid #D1FAE5;background:#F7FEFB;font-size:13px;font-weight:600;color:#135E48;cursor:pointer;text-align:left;font-family:inherit;line-height:1.35}
+.ty:last-child{grid-column:1 / -1}
+.ty .tyEmoji{font-size:17px}
+.ty.on{background:#047857;border-color:#047857;color:#fff;box-shadow:0 3px 10px rgba(4,120,87,.3)}
+.fl{border-radius:16px;padding:12px 12px 11px;margin-bottom:10px;border:1.5px solid #E2F5EC;background:#FBFFFD}
+.fl:last-child{margin-bottom:0}
+.fl.st-over{border-color:#FCA5A5;background:#FFF8F8}
+.fl.st-soon30{border-color:#FCD34D;background:#FFFDF5}
+.fl.st-soon60{border-color:#A7F3D0;background:#F7FEFB}
+.fl.st-ok{border-color:#D1FAE5}
+.flTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.flName{font-size:14.5px;font-weight:800;color:#064E3B;display:flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.badge{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.b-over{background:#DC2626;color:#fff}
+.b-soon30{background:#D97706;color:#fff}
+.b-soon60{background:#A7F3D0;color:#065F46}
+.b-ok{background:#ECFDF5;color:#047857;border:1px solid #A7F3D0}
+.flMeta{font-size:11.5px;color:#64748B;margin:3px 0 8px}
+.flRow{display:flex;align-items:center;gap:8px}
+.flLab{font-size:12.5px;color:#475569;flex:0 0 auto}
+.dt{flex:1 1 auto;border:1px solid #A7F3D0;border-radius:10px;padding:6px 8px;font-size:13px;font-family:inherit;color:#064E3B;background:#fff;min-width:0}
+.barWrap{display:flex;align-items:center;gap:8px;margin-top:9px}
+.barBg{flex:1 1 auto;height:8px;border-radius:999px;background:#E2F5EC;overflow:hidden}
+.barF{height:100%;border-radius:999px}
+.bf-ok{background:#10B981}
+.bf-soon60{background:#34D399}
+.bf-soon30{background:#F59E0B}
+.bf-over{background:#EF4444}
+.barPct{font-size:11px;color:#64748B;flex:0 0 auto;width:38px;text-align:right}
+.flFoot{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-top:7px;font-size:12.5px;flex-wrap:wrap}
+.flFoot span:first-child{font-weight:800}
+.st-over .flFoot span:first-child{color:#B91C1C}
+.st-soon30 .flFoot span:first-child{color:#B45309}
+.st-over .barPct{color:#B91C1C;font-weight:700}
+.dueTxt{color:#64748B;font-size:11.5px}
+.tlWrap{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.tlRow{display:flex;gap:6px;min-width:max-content}
+.tmcol{width:58px;flex:0 0 auto;border-radius:12px;border:1.5px solid #E2F5EC;background:#F7FEFB;padding:6px 3px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-family:inherit;color:#064E3B}
+.tmcol.cur{border-color:#D97706;background:#FFFBEB}
+.tmcol.sel{border-color:#047857;box-shadow:0 0 0 2px rgba(4,120,87,.22);background:#ECFDF5}
+.tmLab{font-size:10.5px;color:#64748B;font-weight:700;letter-spacing:.2px}
+.tmcol.cur .tmLab{color:#B45309}
+.tmcol.sel .tmLab{color:#047857}
+.tmCnt{font-size:11.5px;font-weight:800;color:#047857;min-height:16px}
+.tmcol:not(.has) .tmCnt{color:#CBD5E1}
+.tmChips{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;min-height:34px;align-content:flex-start}
+.tchip{font-size:9.5px;color:#fff;font-weight:700;padding:1px 4px;border-radius:5px;white-space:nowrap;line-height:1.5}
+.tchip.od{outline:2px solid #DC2626;outline-offset:0}
+.tmDetail{background:#F0FDF7;border:1px dashed #6EE7B7;border-radius:13px;padding:10px 12px;font-size:13px;color:#064E3B;margin-top:10px;line-height:1.6}
+.tmDetail.od{background:#FEF2F2;border-color:#FCA5A5;color:#991B1B}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11.5px;color:#475569}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.ev{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px dashed #D1FAE5;font-size:13px}
+.ev:last-of-type{border-bottom:none}
+.evDate{flex:0 0 auto;width:92px;font-size:12px;color:#475569;font-variant-numeric:tabular-nums}
+.evDate.od{color:#B91C1C;font-weight:800}
+.evName{flex:1 1 auto;font-weight:700;color:#064E3B}
+.evPrice{flex:0 0 auto;font-weight:800;color:#B45309}
+.costSum{background:#F0FDF7;border-radius:13px;padding:10px 12px;font-size:13px;color:#064E3B;margin-top:8px;line-height:1.7}
+.costSum b{color:#047857}
+.empty{font-size:13px;color:#64748B;padding:8px 2px}
+.sig{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #D1FAE5;font-size:13px;color:#1F3D33}
+.sig:last-child{border-bottom:none}
+.sigNo{width:20px;height:20px;border-radius:6px;background:#FEF3C7;color:#92400E;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
+textarea#reportPre{width:100%;min-height:190px;border:1px solid #A7F3D0;border-radius:13px;padding:10px 11px;font-size:12px;line-height:1.65;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#064E3B;background:#F7FEFB;resize:vertical}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.btn{border:none;border-radius:13px;padding:11px 8px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;letter-spacing:.3px}
+.btnMain{background:#047857;color:#fff;box-shadow:0 4px 12px rgba(4,120,87,.28)}
+.btnAmber{background:#D97706;color:#fff;box-shadow:0 4px 12px rgba(217,119,6,.25)}
+.btnSoft{background:#D1FAE5;color:#065F46}
+.btnGhost{background:#fff;color:#047857;border:1.5px solid #A7F3D0}
+.note{font-size:11.5px;color:#64748B;margin-top:10px;line-height:1.65}
+footer{text-align:center;font-size:12px;color:#64748B;margin-top:18px;line-height:1.9}
+footer b{color:#047857}
+#toastBox{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#064E3B;color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;max-width:88%;text-align:center;opacity:0;pointer-events:none;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.25);line-height:1.5}
+#toastBox.on{opacity:1}
+@media (max-width:360px){.heroBig{font-size:25px}.kpiVal{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">豆包工作 · 换芯时间轴</div>
+    <h1>家用净水器滤芯更换时间轴</h1>
+    <div class="heroSub">记不住上次什么时候换的芯？选好机型、填一下上次更换日期，自动排出未来 24 个月的换芯时间轴和预算。</div>
+    <div class="heroBig" id="heroBig">—</div>
+    <div class="heroSub" id="heroSub"></div>
+    <div class="heroPills">
+      <span class="pill" id="heroPill1"></span>
+      <span class="pill amber" id="heroPill2"></span>
+    </div>
+  </div>
+
+  <div class="alert alert-ok" id="alertBox">
+    <span class="alertIc" id="alertIc">✅</span>
+    <span id="alertText"></span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpiLabel">现在要换（已到期 + 30 天内）</div><div class="kpiVal" id="kNow">—</div><div class="kpiSub" id="kNowS"></div></div>
+    <div class="kpi"><div class="kpiLabel">未来 12 个月换芯花费</div><div class="kpiVal" id="kYear">—</div><div class="kpiSub" id="kYearS"></div></div>
+    <div class="kpi"><div class="kpiLabel">平均每月成本</div><div class="kpiVal" id="kMonth">—</div><div class="kpiSub" id="kMonthS"></div></div>
+    <div class="kpi"><div class="kpiLabel">下一根到期</div><div class="kpiVal" id="kNext">—</div><div class="kpiSub" id="kNextS"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">1</div><div class="secTitle">选择你家净水器类型</div></div>
+    <div class="secDesc">不同类型带的滤芯数量和标准寿命不一样；切换类型不会清掉你已经填过的日期。</div>
+    <div class="typeBox" id="typeBox">
+      <button type="button" class="ty" id="ty_ro" data-ty="ro">💧 厨下 RO 反渗透机</button>
+      <button type="button" class="ty" id="ty_uf" data-ty="uf">🚰 厨下超滤机</button>
+      <button type="button" class="ty" id="ty_desk" data-ty="desk">🫖 台式净饮机</button>
+      <button type="button" class="ty" id="ty_tap" data-ty="tap">🚿 龙头净水器</button>
+      <button type="button" class="ty" id="ty_whole" data-ty="whole">🏠 全屋中央净水</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">2</div><div class="secTitle">每根滤芯上次什么时候换的</div></div>
+    <div class="secDesc">按说明书上的更换周期往后推算到期日。改一下日期，状态、时间轴和预算会立刻重算。</div>
+    <div id="listBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">3</div><div class="secTitle">未来 24 个月换芯时间轴</div></div>
+    <div class="secDesc">每格是一个月，右上角数字是当月要换的根数；红框“!”代表已经到期、要尽快换。点任意一格看当月明细。</div>
+    <div class="tlWrap"><div class="tlRow" id="timelineBox"></div></div>
+    <div class="tmDetail" id="tmDetail"></div>
+    <div class="legend" id="legendBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">4</div><div class="secTitle">未来 12 个月要花多少钱</div></div>
+    <div class="secDesc">按各滤芯的参考价逐次列出，帮你看清哪个月要集中换芯、大概要备多少预算。</div>
+    <div id="costBox"></div>
+    <div class="costSum" id="costSum"></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">5</div><div class="secTitle">该换芯了吗？6 个信号自查</div></div>
+    <div class="secDesc">别只看指示灯，出现下面任意一条，就算没到日期也建议提前换。</div>
+    <div id="sigBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">6</div><div class="secTitle">换芯清单（可复制 / 导出）</div></div>
+    <textarea id="reportPre" readonly></textarea>
+    <div class="btns">
+      <button type="button" class="btn btnMain" id="btnCopy">复制清单</button>
+      <button type="button" class="btn btnAmber" id="btnExport">导出 txt</button>
+      <button type="button" class="btn btnSoft" id="btnDemo">一键示例</button>
+      <button type="button" class="btn btnGhost" id="btnReset">恢复默认</button>
+    </div>
+    <div class="note">滤芯寿命和价格为常见参考值，具体以自家机器说明书和滤芯包装标注为准。所有记录只保存在你的浏览器本地（localStorage）。</div>
+  </div>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>换芯时间轴仅作家庭备忘参考，不构成维修或消费建议</footer>
+</div>
+<div id="toastBox"></div>
+
+<script>
+(function(){
+var LS='w226_jingshuiqi_lvxin_shijianzhou_v1';
+var TYPES=[
+ {id:'ro',name:'厨下 RO 反渗透机',emoji:'💧',filters:[
+  {k:'ro_pp',name:'PP 棉',short:'PP棉',life:6,price:50,color:'#047857'},
+  {k:'ro_c1',name:'前置活性炭',short:'前炭',life:12,price:80,color:'#D97706'},
+  {k:'ro_m',name:'RO 反渗透膜',short:'RO膜',life:36,price:400,color:'#2563EB'},
+  {k:'ro_c2',name:'后置活性炭',short:'后炭',life:12,price:70,color:'#7C3AED'}
+ ]},
+ {id:'uf',name:'厨下超滤机',emoji:'🚰',filters:[
+  {k:'uf_pp',name:'PP 棉',short:'PP棉',life:6,price:40,color:'#047857'},
+  {k:'uf_c',name:'活性炭滤芯',short:'活性炭',life:12,price:60,color:'#D97706'},
+  {k:'uf_m',name:'超滤膜',short:'超滤膜',life:24,price:180,color:'#2563EB'}
+ ]},
+ {id:'desk',name:'台式净饮机',emoji:'🫖',filters:[
+  {k:'dk_c',name:'复合滤芯',short:'复合芯',life:12,price:150,color:'#D97706'},
+  {k:'dk_m',name:'RO 膜',short:'RO膜',life:24,price:350,color:'#2563EB'}
+ ]},
+ {id:'tap',name:'龙头净水器',emoji:'🚿',filters:[
+  {k:'tp_c',name:'复合滤芯',short:'复合芯',life:4,price:60,color:'#D97706'}
+ ]},
+ {id:'whole',name:'全屋中央净水',emoji:'🏠',filters:[
+  {k:'wh_pp',name:'前置 PP 棉',short:'PP棉',life:3,price:60,color:'#047857'},
+  {k:'wh_c',name:'中央活性炭',short:'活性炭',life:12,price:280,color:'#D97706'},
+  {k:'wh_m',name:'中央超滤膜',short:'超滤膜',life:36,price:700,color:'#2563EB'}
+ ]}
+];
+var TYPE_MAP={};
+TYPES.forEach(function(t){TYPE_MAP[t.id]=t;});
+var OFF={ro_pp:160,ro_c1:320,ro_m:900,ro_c2:400,uf_pp:100,uf_c:200,uf_m:300,dk_c:200,dk_m:400,tp_c:70,wh_pp:40,wh_c:200,wh_m:500};
+var ALL_KEYS=Object.keys(OFF);
+var ST_LABEL={over:'已到期',soon30:'30 天内',soon60:'60 天内',ok:'正常'};
+var WEEK=['周日','周一','周二','周三','周四','周五','周六'];
+var CHECKS=[
+ '出水明显变小、变慢，接一杯水要等更久',
+ '口感发涩、有氯味或异味，烧开的水也不对劲',
+ '烧水壶底的水垢比以前多，或 TDS 笔读数比刚换芯时明显升高',
+ '滤芯指示灯变红或闪烁，机器提示更换滤芯',
+ '已经超过标称寿命 1–3 个月还没换',
+ '打开滤瓶发现滤芯发黄、发黑或有滑腻感'
+];
+
+function pad2(n){return n<10?'0'+n:''+n;}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function parseDs(s){var p=String(s).split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2]);}
+function fmtDs(ms){var d=new Date(ms);return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate());}
+function addDays(ds,n){return fmtDs(parseDs(ds)+n*86400000);}
+function diffDays(a,b){return Math.round((parseDs(b)-parseDs(a))/86400000);}
+function addMonths(ds,n){var p=String(ds).split('-').map(Number);var y=p[0],m=p[1]-1+n,d=p[2];y+=Math.floor(m/12);m=((m%12)+12)%12;var dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();if(d>dim)d=dim;return y+'-'+pad2(m+1)+'-'+pad2(d);}
+function ymOf(ds){return String(ds).slice(0,7);}
+function fmtMD(ds){var p=String(ds).split('-').map(Number);return p[1]+'月'+p[2]+'日';}
+function fmtYM(ym){var p=String(ym).split('-').map(Number);return p[0]+'年'+p[1]+'月';}
+function weekday(ds){return WEEK[new Date(parseDs(ds)).getUTCDay()];}
+function validDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v))) return false;var ms=parseDs(v);return !isNaN(ms) && fmtDs(ms)===String(v);}
+function typeById(id){return TYPE_MAP[id]||TYPES[0];}
+function sumPrice(rows){var s=0;rows.forEach(function(r){s+=r.f.price;});return s;}
+function namesOf(rows){return rows.map(function(r){return r.f.name;}).join('、');}
+
+function defaultState(){
+ var t=todayStr(),last={};
+ ALL_KEYS.forEach(function(k){last[k]=addDays(t,-OFF[k]);});
+ return {v:1,type:'ro',last:last};
+}
+function demoState(){
+ var t=todayStr();
+ var st=defaultState();
+ st.type='ro';
+ st.last.ro_pp=addDays(t,-185);
+ st.last.ro_c1=addDays(t,-350);
+ st.last.ro_m=addDays(t,-1000);
+ st.last.ro_c2=addDays(t,-340);
+ return st;
+}
+function validState(raw){
+ var t=todayStr(),base=defaultState();
+ var o={v:1,type:'ro',last:{}};
+ if(raw && typeof raw==='object'){
+  if(raw.type && TYPE_MAP[raw.type]) o.type=raw.type;
+  var src=(raw.last && typeof raw.last==='object')?raw.last:{};
+  ALL_KEYS.forEach(function(k){
+   var v=src[k];
+   if(validDate(v) && v<=t) o.last[k]=v; else o.last[k]=base.last[k];
+  });
+ }else{
+  o.last=base.last;
+ }
+ return o;
+}
+
+function evalFilter(f,last,today){
+ var due=addMonths(last,f.life);
+ var remaining=diffDays(today,due);
+ var usedDays=diffDays(last,today);
+ var lifeDays=diffDays(last,due);
+ var pct=lifeDays>0?Math.round(usedDays/lifeDays*100):0;
+ var st=remaining<0?'over':(remaining<=30?'soon30':(remaining<=60?'soon60':'ok'));
+ var nd=due,guard=0;
+ while(diffDays(today,nd)<0 && guard<500){nd=addMonths(nd,f.life);guard++;}
+ return {f:f,last:last,due:due,remaining:remaining,usedDays:usedDays,lifeDays:lifeDays,pct:pct,st:st,nextDue:nd};
+}
+
+function buildTimeline(rows,today){
+ var startYm=ymOf(today);
+ var months=[],idx={},map={};
+ for(var i=0;i<24;i++){var ym=ymOf(addMonths(startYm+'-01',i));months.push(ym);idx[ym]=i;map[ym]=[];}
+ var events=[];
+ rows.forEach(function(r){
+  if(r.st==='over'){
+   map[startYm].push({r:r,ym:startYm,date:today,overdue:true});
+   events.push({r:r,ym:startYm,date:today,overdue:true});
+  }
+  var d=r.nextDue,guard=0;
+  while(idx[ymOf(d)]!==undefined && guard<80){
+   var o={r:r,ym:ymOf(d),date:d,overdue:false};
+   map[ymOf(d)].push(o);events.push(o);
+   d=addMonths(d,r.f.life);guard++;
+  }
+ });
+ events.sort(function(a,b){
+  if(a.ym!==b.ym) return a.ym<b.ym?-1:1;
+  if(a.overdue!==b.overdue) return a.overdue?-1:1;
+  return 0;
+ });
+ var ev12=events.filter(function(e){return idx[e.ym]<12;});
+ var cost12=0;
+ ev12.forEach(function(e){cost12+=e.r.f.price;});
+ return {months:months,idx:idx,map:map,events:events,ev12:ev12,n12:ev12.length,cost12:cost12,avgMonth:Math.round(cost12/12)};
+}
+
+function calc(st,today){
+ today=today||todayStr();
+ var ty=typeById(st.type);
+ var rows=ty.filters.map(function(f){
+  var last=st.last[f.k];
+  if(!validDate(last)||last>today) last=today;
+  return evalFilter(f,last,today);
+ });
+ var over=[],s30=[],s60=[],ok=[];
+ rows.forEach(function(r){
+  if(r.st==='over') over.push(r);
+  else if(r.st==='soon30') s30.push(r);
+  else if(r.st==='soon60') s60.push(r);
+  else ok.push(r);
+ });
+ var costOver=sumPrice(over);
+ var costNow=costOver+sumPrice(s30);
+ var nNow=over.length+s30.length;
+ var tl=buildTimeline(rows,today);
+ var nextRow=null;
+ rows.forEach(function(r){
+  if(r.st==='over') return;
+  if(!nextRow||r.remaining<nextRow.remaining) nextRow=r;
+ });
+ return {t:today,ty:ty,rows:rows,over:over,s30:s30,s60:s60,ok:ok,costOver:costOver,costNow:costNow,nNow:nNow,tl:tl,nextRow:nextRow};
+}
+
+function heroOf(c){
+ var big,sub;
+ if(c.over.length) big=c.over.length+' 根滤芯已到期';
+ else if(c.s30.length) big=c.s30.length+' 根滤芯 30 天内到期';
+ else if(c.s60.length) big=c.s60.length+' 根滤芯 60 天内到期';
+ else big='全部 '+c.rows.length+' 根滤芯都正常';
+ sub=c.ty.name+' · 共 '+c.rows.length+' 根滤芯 · 现在换约 ¥'+c.costNow+' ｜ 未来 12 个月换芯预算 ¥'+c.tl.cost12+'（月均 ¥'+c.tl.avgMonth+'）';
+ return {big:big,sub:sub};
+}
+
+function alertOf(c){
+ if(c.over.length){
+  return {cls:'warn',ic:'⚠️',text:'有 '+c.over.length+' 根滤芯已经到期：'+c.over.map(function(r){return r.f.name+'（已超期 '+(-r.remaining)+' 天）';}).join('、')+'。超期继续用，过滤效果会下降，还可能滋生细菌，建议本周就换，预算约 ¥'+c.costOver+'。'};
+ }
+ if(c.s30.length){
+  return {cls:'info',ic:'⏰',text:'有 '+c.s30.length+' 根滤芯 30 天内到期：'+c.s30.map(function(r){return r.f.name+'（'+fmtMD(r.due)+'，还剩 '+r.remaining+' 天）';}).join('、')+'。可以提前下单备货，连到期的旧芯一起换，约 ¥'+c.costNow+'。'};
+ }
+ if(c.s60.length){
+  return {cls:'info',ic:'🗓️',text:'有 '+c.s60.length+' 根滤芯 60 天内到期：'+c.s60.map(function(r){return r.f.name+'（'+fmtMD(r.due)+'，还剩 '+r.remaining+' 天）';}).join('、')+'。记得到时候提前买好滤芯，别等出水变小了才想起来。'};
+ }
+ var t='所有滤芯都在寿命内：';
+ if(c.nextRow) t+='最近的一根是'+c.nextRow.f.name+'（'+fmtMD(c.nextRow.due)+' 到期，还剩 '+c.nextRow.remaining+' 天），记得提前备货。';
+ else t+='暂时没有待到期滤芯。';
+ return {cls:'ok',ic:'✅',text:t};
+}
+
+function buildReport(c){
+ var L=[];
+ L.push('🌊 家用净水器滤芯更换时间轴（豆包工作）');
+ L.push('生成日期：'+c.t);
+ L.push('净水器类型：'+c.ty.name+'（共 '+c.rows.length+' 根滤芯）');
+ L.push('');
+ L.push('【滤芯状态】');
+ c.rows.forEach(function(r){
+  var tag;
+  if(r.st==='over') tag='⚠️ 已到期（超期 '+(-r.remaining)+' 天）';
+  else if(r.st==='soon30') tag='⏰ 30 天内到期（还剩 '+r.remaining+' 天）';
+  else if(r.st==='soon60') tag='🗓️ 60 天内到期（还剩 '+r.remaining+' 天）';
+  else tag='✅ 正常（还剩 '+r.remaining+' 天）';
+  L.push('  '+r.f.name+' ｜ 上次 '+r.last+' ｜ 寿命 '+r.f.life+' 个月 ｜ 下次到期 '+r.due+' ｜ '+tag+' ｜ 参考价 ¥'+r.f.price);
+ });
+ L.push('');
+ L.push('【现在要换】');
+ if(c.over.length) L.push('  已到期：'+c.over.map(function(r){return r.f.name+' ¥'+r.f.price;}).join('、'));
+ else L.push('  已到期：无');
+ if(c.s30.length) L.push('  30 天内：'+c.s30.map(function(r){return r.f.name+' ¥'+r.f.price;}).join('、'));
+ else L.push('  30 天内：无');
+ L.push('  合计预算：¥'+c.costNow+'（'+c.nNow+' 根）');
+ L.push('');
+ L.push('【未来 12 个月更换计划】');
+ c.tl.ev12.forEach(function(e){
+  L.push('  '+(e.overdue?'现在（已到期）':e.date)+' ｜ '+e.r.f.name+' ｜ ¥'+e.r.f.price);
+ });
+ L.push('  合计：'+c.tl.n12+' 次 ｜ ¥'+c.tl.cost12+' ｜ 月均 ¥'+c.tl.avgMonth);
+ L.push('');
+ L.push('【未来 24 个月时间轴】');
+ var any=false;
+ c.tl.months.forEach(function(ym){
+  var list=c.tl.map[ym]||[];
+  if(!list.length) return;
+  any=true;
+  L.push('  '+fmtYM(ym)+'：'+list.map(function(o){return (o.overdue?'⚠️':'')+o.r.f.name;}).join('、'));
+ });
+ if(!any) L.push('  暂无');
+ L.push('');
+ L.push('【换芯信号自查】');
+ CHECKS.forEach(function(s,i){L.push('  '+(i+1)+'. '+s);});
+ L.push('');
+ L.push('【说明】');
+ L.push('  滤芯寿命和价格为常见参考值，具体以自家机器说明书和滤芯包装标注为准；');
+ L.push('  不同地区水质、用水量差异较大，水质硬或用水多的家庭建议提前 1–2 个月更换。');
+ L.push('本报告由 豆包工作 生成 · 豆有绝活投稿作品');
+ return L.join('\n');
+}
+
+var ST=null;
+var SEL={ym:ymOf(todayStr())};
+var toastTimer=null;
+function $(id){return document.getElementById(id);}
+function toast(msg){
+ var t=$('toastBox');
+ t.textContent=msg;
+ t.className='on';
+ if(toastTimer) clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){t.className='';},2600);
+}
+function save(){try{localStorage.setItem(LS,JSON.stringify(ST));}catch(e){}}
+function load(){
+ try{
+  var raw=localStorage.getItem(LS);
+  if(!raw) return null;
+  return validState(JSON.parse(raw));
+ }catch(e){return null;}
+}
+
+function renderTop(c){
+ var h=heroOf(c);
+ $('heroBig').textContent=h.big;
+ $('heroSub').textContent=h.sub;
+ $('heroPill1').textContent='📅 '+c.t+' '+weekday(c.t);
+ $('heroPill2').textContent='🔧 '+c.ty.name+' · '+c.rows.length+' 根';
+ var a=alertOf(c);
+ $('alertBox').className='alert alert-'+a.cls;
+ $('alertIc').textContent=a.ic;
+ $('alertText').textContent=a.text;
+ $('kNow').textContent='¥'+c.costNow;
+ $('kNowS').textContent=c.nNow>0?('现在要换 '+c.nNow+' 根（已到期 '+c.over.length+' · 30 天内 '+c.s30.length+'）'):'暂时没有要换的滤芯';
+ $('kYear').textContent='¥'+c.tl.cost12;
+ $('kYearS').textContent='未来 12 个月共 '+c.tl.n12+' 次更换';
+ $('kMonth').textContent='¥'+c.tl.avgMonth;
+ $('kMonthS').textContent='未来 12 个月平均每月';
+ if(c.nextRow){
+  $('kNext').textContent=fmtMD(c.nextRow.due);
+  $('kNextS').textContent=c.nextRow.f.name+' · 还剩 '+c.nextRow.remaining+' 天';
+ }else{
+  $('kNext').textContent='—';
+  $('kNextS').textContent='暂无待到期滤芯';
+ }
+}
+
+function renderTypes(){
+ TYPES.forEach(function(t){
+  var el=$('ty_'+t.id);
+  if(el) el.className='ty'+(t.id===ST.type?' on':'');
+ });
+}
+
+function renderList(c){
+ var html='';
+ c.rows.forEach(function(r){
+  var f=r.f;
+  var pctShow=Math.max(0,Math.min(100,r.pct));
+  var remTxt=r.st==='over'?('已超期 '+(-r.remaining)+' 天'):('还剩 '+r.remaining+' 天');
+  html+='<div class="fl st-'+r.st+'" id="fl_'+f.k+'">'
+   +'<div class="flTop"><div class="flName"><span class="dot" style="background:'+f.color+'"></span>'+f.name+'</div><span class="badge b-'+r.st+'" id="badge_'+f.k+'">'+ST_LABEL[r.st]+'</span></div>'
+   +'<div class="flMeta" id="llife_'+f.k+'">寿命 '+f.life+' 个月 · 参考价 ¥'+f.price+'</div>'
+   +'<div class="flRow"><label class="flLab" for="last_'+f.k+'">上次更换</label><input type="date" class="dt" id="last_'+f.k+'" value="'+r.last+'" max="'+c.t+'"></div>'
+   +'<div class="barWrap"><div class="barBg"><div class="barF bf-'+r.st+'" id="bar_'+f.k+'" style="width:'+pctShow+'%"></div></div><span class="barPct" id="pct_'+f.k+'">'+r.pct+'%</span></div>'
+   +'<div class="flFoot"><span id="rem_'+f.k+'">'+remTxt+'</span><span class="dueTxt" id="due_'+f.k+'">下次到期 '+r.due+'</span></div>'
+   +'</div>';
+ });
+ $('listBox').innerHTML=html;
+}
+
+function monthSum(list){var s=0;list.forEach(function(o){s+=o.r.f.price;});return s;}
+
+function renderTimeline(c){
+ if(c.tl.idx[SEL.ym]===undefined) SEL.ym=c.tl.months[0];
+ var html='';
+ c.tl.months.forEach(function(ym,i){
+  var list=c.tl.map[ym]||[];
+  var isCur=(i===0);
+  var isSel=(ym===SEL.ym);
+  var chips=list.map(function(o){
+   return '<span class="tchip'+(o.overdue?' od':'')+'" style="background:'+o.r.f.color+'">'+(o.overdue?'!':'')+o.r.f.short+'</span>';
+  }).join('');
+  html+='<div class="tmcol'+(list.length?' has':'')+(isSel?' sel':'')+(isCur?' cur':'')+'" id="tm_'+ym+'" data-ym="'+ym+'" role="button" tabindex="0">'
+   +'<div class="tmLab">'+(isCur?'本月':ym.slice(2))+'</div>'
+   +'<div class="tmCnt">'+(list.length?(list.length+' 根'):'·')+'</div>'
+   +'<div class="tmChips">'+chips+'</div>'
+   +'</div>';
+ });
+ $('timelineBox').innerHTML=html;
+ var list=c.tl.map[SEL.ym]||[];
+ var detail=$('tmDetail');
+ if(!list.length){
+  detail.className='tmDetail';
+  detail.textContent=fmtYM(SEL.ym)+' · 这个月不用换滤芯。';
+ }else{
+  var od=list.some(function(o){return o.overdue;});
+  detail.className='tmDetail'+(od?' od':'');
+  detail.textContent=fmtYM(SEL.ym)+' · 共 '+list.length+' 项：'+list.map(function(o){
+   return (o.overdue?'⚠ ':'') + o.r.f.name+' ¥'+o.r.f.price + (o.overdue?'（已到期，本月尽快换）':'');
+  }).join('、')+' ｜ 合计 ¥'+monthSum(list);
+ }
+ var leg='';
+ c.ty.filters.forEach(function(f){
+  leg+='<span><span class="dot" style="background:'+f.color+'"></span>'+f.name+'（'+f.life+' 个月 · ¥'+f.price+'）</span>';
+ });
+ $('legendBox').innerHTML=leg;
+}
+
+function renderCost(c){
+ var ev=c.tl.ev12;
+ var box=$('costBox');
+ if(!ev.length){
+  box.innerHTML='<div class="empty">未来 12 个月没有需要更换的滤芯。</div>';
+ }else{
+  var html='';
+  ev.forEach(function(e,i){
+   html+='<div class="ev" id="ev_'+i+'"><span class="evDate'+(e.overdue?' od':'')+'">'+(e.overdue?'现在（已到期）':e.date)+'</span><span class="evName">'+e.r.f.name+'</span><span class="evPrice">¥'+e.r.f.price+'</span></div>';
+  });
+  box.innerHTML=html;
+ }
+ $('costSum').innerHTML='未来 12 个月共 <b>'+c.tl.n12+'</b> 次更换，合计 <b>¥'+c.tl.cost12+'</b>，平均每月约 <b>¥'+c.tl.avgMonth+'</b>。<br>现在（已到期 + 30 天内）要换 <b>'+c.nNow+'</b> 根，预算 <b>¥'+c.costNow+'</b>。';
+}
+
+function renderSig(){
+ var html='';
+ CHECKS.forEach(function(s,i){
+  html+='<div class="sig" id="ck_'+i+'"><span class="sigNo">'+(i+1)+'</span><span>'+s+'</span></div>';
+ });
+ $('sigBox').innerHTML=html;
+}
+
+function renderAll(){
+ var c=calc(ST);
+ renderTop(c);
+ renderTypes();
+ renderList(c);
+ renderTimeline(c);
+ renderCost(c);
+ $('reportPre').value=buildReport(c);
+ return c;
+}
+
+/* 事件 */
+$('typeBox').addEventListener('click',function(e){
+ var node=e.target;
+ var tyId=null;
+ while(node && node!==this){
+  if(node.getAttribute && node.getAttribute('data-ty')){tyId=node.getAttribute('data-ty');break;}
+  node=node.parentNode;
+ }
+ if(!tyId) return;
+ if(tyId===ST.type){toast('现在就是「'+typeById(tyId).name+'」');return;}
+ ST.type=tyId;
+ SEL.ym=ymOf(todayStr());
+ save();
+ var c=renderAll();
+ toast('已切换到「'+c.ty.name+'」：共 '+c.rows.length+' 根滤芯');
+});
+
+$('listBox').addEventListener('change',function(e){
+ var t=e.target;
+ if(!t || !t.id || t.id.indexOf('last_')!==0) return;
+ var k=t.id.slice(5);
+ var today=todayStr();
+ var v=t.value;
+ var msg='';
+ if(!validDate(v)){v=today;t.value=today;msg='日期为空，已按今天计算：';}
+ else if(v>today){v=today;t.value=today;msg='上次更换日期不能晚于今天，已按今天计算：';}
+ ST.last[k]=v;
+ save();
+ var c=renderAll();
+ var row=null;
+ c.rows.forEach(function(r){if(r.f.k===k) row=r;});
+ if(row){
+  var tail='已更新「'+row.f.name+'」：'+(row.st==='over'?('已超期 '+(-row.remaining)+' 天 · 已到期'):('还剩 '+row.remaining+' 天 · '+ST_LABEL[row.st]))+'，下次到期 '+row.due;
+  toast(msg+tail);
+ }
+});
+
+$('timelineBox').addEventListener('click',function(e){
+ var node=e.target;
+ var ym=null;
+ while(node && node!==this){
+  if(node.getAttribute && node.getAttribute('data-ym')){ym=node.getAttribute('data-ym');break;}
+  node=node.parentNode;
+ }
+ if(!ym) return;
+ SEL.ym=ym;
+ var c=calc(ST);
+ renderTimeline(c);
+ var list=c.tl.map[ym]||[];
+ if(list.length) toast('已选中 '+ym+'：'+list.length+' 根滤芯，合计 ¥'+monthSum(list));
+ else toast('已选中 '+ym+'：这个月不用换滤芯');
+});
+
+$('btnDemo').addEventListener('click',function(){
+ ST=demoState();
+ save();
+ SEL.ym=ymOf(todayStr());
+ var c=renderAll();
+ var h=heroOf(c);
+ toast('已填充示例：厨下 RO 机 · '+c.over.length+' 根已到期、'+c.s30.length+' 根 30 天内到期 · 现在换约 ¥'+c.costNow+'（'+h.big+'）');
+});
+
+$('btnReset').addEventListener('click',function(){
+ ST=defaultState();
+ save();
+ SEL.ym=ymOf(todayStr());
+ renderAll();
+ toast('已恢复默认：厨下 RO 反渗透机 · 4 根滤芯按默认日期排期');
+});
+
+$('btnCopy').addEventListener('click',function(){
+ var text=$('reportPre').value;
+ function done(okFlag){toast(okFlag?'换芯清单已复制到剪贴板':'复制失败，请长按文本框手动复制');}
+ if(navigator.clipboard && navigator.clipboard.writeText){
+  try{
+   navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(fallbackCopy(text));});
+  }catch(e){done(fallbackCopy(text));}
+ }else{
+  done(fallbackCopy(text));
+ }
+});
+function fallbackCopy(text){
+ try{
+  var ta=$('reportPre');
+  ta.focus();ta.select();
+  var ok=document.execCommand('copy');
+  window.getSelection && window.getSelection().removeAllRanges && window.getSelection().removeAllRanges();
+  return !!ok;
+ }catch(e){return false;}
+}
+
+$('btnExport').addEventListener('click',function(){
+ try{
+  var text=$('reportPre').value;
+  var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  var name='净水器滤芯更换清单_'+todayStr()+'.txt';
+  a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},500);
+  toast('已导出：'+name);
+ }catch(e){
+  toast('导出失败，请手动复制文本框内容');
+ }
+});
+
+/* 初始化 */
+ST=load()||defaultState();
+if(!ST || !ST.last) ST=defaultState();
+SEL.ym=ymOf(todayStr());
+renderSig();
+renderAll();
+
+window.__w226={
+ LS:LS,TYPES:TYPES,TYPE_MAP:TYPE_MAP,OFF:OFF,ALL_KEYS:ALL_KEYS,ST_LABEL:ST_LABEL,WEEK:WEEK,CHECKS:CHECKS,
+ todayStr:todayStr,addDays:addDays,diffDays:diffDays,addMonths:addMonths,ymOf:ymOf,fmtMD:fmtMD,fmtYM:fmtYM,weekday:weekday,validDate:validDate,typeById:typeById,
+ defaultState:defaultState,demoState:demoState,validState:validState,
+ evalFilter:evalFilter,buildTimeline:buildTimeline,calc:calc,heroOf:heroOf,alertOf:alertOf,buildReport:buildReport,
+ getST:function(){return ST;},save:save,toast:toast
+};
+})();
+</script>
+</body>
+</html>
