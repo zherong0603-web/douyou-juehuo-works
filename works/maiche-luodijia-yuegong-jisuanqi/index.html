@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>买车落地价与月供计算器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#0F766E; --brand2:#115E59; --mint:#F0FDFA; --paper:#F8FEFC;
+  --deep:#134E4A; --ink:#1F2E2C; --muted:#5F7F7B; --line:#CCFBF1; --soft:#D5F5EF;
+  --accent:#F59E0B;
+  --ok:#15803D; --okbg:#F0FDF4; --warn:#B45309; --warnbg:#FFFBEB; --bad:#B91C1C; --badbg:#FEF2F2;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+.top{padding:6px 2px 2px}
+.badge{display:inline-block;background:var(--brand);color:#fff;font-size:12px;font-weight:700;letter-spacing:1px;padding:4px 10px;border-radius:999px}
+h1{font-size:26px;line-height:1.28;color:var(--deep);margin:10px 0 8px;letter-spacing:.5px}
+.sub{font-size:13.5px;color:var(--muted)}
+.sub b{color:var(--brand2)}
+.hero{background:linear-gradient(140deg,#0F766E,#134E4A);color:#fff;border-radius:20px;padding:16px 16px 14px;margin-top:14px;box-shadow:0 8px 20px rgba(15,118,110,.22)}
+.hero .hlab{font-size:12px;opacity:.85;letter-spacing:.5px}
+.hero .hbig{font-size:38px;font-weight:800;line-height:1.18;margin-top:2px;letter-spacing:.5px}
+.hero .hsub{font-size:12.5px;opacity:.92;margin-top:6px;line-height:1.6}
+.chip2{display:inline-block;background:rgba(255,255,255,.16);border-radius:7px;padding:1px 7px;margin-right:4px;font-size:11.5px}
+.alert{display:flex;gap:9px;align-items:flex-start;border-radius:14px;padding:11px 12px;margin-top:12px;font-size:13.5px;border:1px solid transparent}
+.alert span{font-size:16px;line-height:1.3;flex:0 0 auto}
+.alert.ok{background:var(--okbg);border-color:#BBF7D0;color:#14532D}
+.alert.warn{background:var(--warnbg);border-color:#FDE68A;color:#78350F}
+.alert.bad{background:var(--badbg);border-color:#FECACA;color:#7F1D1D}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.card .k{font-size:11.5px;color:var(--muted);letter-spacing:.4px}
+.card .v{font-size:20px;font-weight:800;color:var(--deep);line-height:1.3;margin-top:2px}
+.card .s{font-size:11.5px;color:var(--muted);margin-top:1px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px;box-shadow:0 3px 10px rgba(19,78,74,.05)}
+.panel h2{font-size:16px;color:var(--deep);margin-bottom:10px;letter-spacing:.3px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)}
+.fld input,.fld select{border:1px solid var(--line);border-radius:10px;padding:8px 9px;font-size:15px;font-weight:700;color:var(--deep);background:#fff;font-family:inherit;outline:none;width:100%;-moz-appearance:textfield}
+.fld select{font-weight:600;font-size:13.5px}
+.fld input:focus,.fld select:focus{border-color:var(--brand)}
+.hint{font-size:11.5px;color:var(--muted);margin-top:7px;line-height:1.55}
+.seg{display:flex;gap:7px;margin-top:4px}
+.seg button{flex:1;border:1px solid var(--line);background:#fff;color:var(--muted);font-family:inherit;font-size:13px;font-weight:700;padding:8px 6px;border-radius:10px;cursor:pointer}
+.seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.brow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px}
+.brow .blab{flex:0 0 62px;color:var(--muted)}
+.brow .btrack{flex:1;height:12px;background:var(--mint);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.brow .btrack i{display:block;height:100%;background:var(--brand);border-radius:999px}
+.brow .btrack i.b2{background:#14B8A6}.brow .btrack i.b3{background:#5EEAD4}.brow .btrack i.b4{background:#F59E0B}
+.brow .bval{flex:0 0 auto;font-weight:700;color:var(--deep);font-size:12px;text-align:right;min-width:110px}
+.lrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.lrow:last-child{border-bottom:none}
+.lrow span{color:var(--muted)}
+.lrow b{color:var(--deep);font-size:14.5px;text-align:right;white-space:nowrap}
+.lrow b.big{font-size:18px;color:var(--brand2)}
+.lrow b.pos{color:var(--brand2)}
+.cmp{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+.cmp th,.cmp td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}
+.cmp th{color:var(--muted);font-weight:600;font-size:11.5px;white-space:nowrap}
+.cmp td:first-child,.cmp th:first-child{text-align:left;white-space:nowrap}
+.cmp td b{color:var(--deep)}
+.cmp tr.on td{background:var(--mint)}
+.flatbox{margin-top:11px;background:var(--mint);border:1px dashed #5EEAD4;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#115E59;line-height:1.65}
+.flatbox b{color:var(--brand2)}
+.rtrack{position:relative;height:14px;background:var(--mint);border:1px solid var(--line);border-radius:999px;margin-top:10px;overflow:hidden}
+.rtrack i{display:block;height:100%;background:var(--brand);border-radius:999px}
+.rtrack i.warn{background:#F59E0B}.rtrack i.bad{background:#DC2626}
+.rtrack em{position:absolute;top:-2px;bottom:-2px;left:35%;width:2px;background:#94A3B8}
+.rnote{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+pre#reportPre{background:#F8FEFC;border:1px solid var(--line);border-radius:12px;padding:11px;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word;color:#1F3B38;max-height:360px;overflow:auto}
+.btn{border:1px solid var(--line);background:#fff;color:var(--deep);font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:11px;cursor:pointer;font-family:inherit;line-height:1.2}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:active{background:var(--brand2)}
+.btn.demo{background:#E6FFFA;border-color:#5EEAD4;color:var(--brand2)}
+.btn.ghost{color:var(--muted);font-weight:500}
+.btnrow{display:flex;gap:9px;margin-top:11px;flex-wrap:wrap}
+.btnrow .btn{flex:1;white-space:nowrap}
+.btnrow.big{margin-top:14px}
+footer{text-align:center;font-size:12px;color:var(--muted);margin-top:22px;padding-top:14px;border-top:1px dashed var(--line)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#134E4A;color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;max-width:86vw;opacity:0;pointer-events:none;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.22);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.warn{background:#B45309}
+.toast.ok{background:#166534}
+@media (max-width:400px){h1{font-size:22px}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .hbig{font-size:32px}.lrow b{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="badge">🚗 豆有绝活 · 计算器</div>
+    <h1>买车落地价<br>与月供计算器</h1>
+    <p class="sub">指导价不等于落地价，年费率不等于年利率。把优惠、购置税、保险、上牌、服务费全加进去算出落地总价，再算清首付、月供、总利息、真实年化和每月养车。<b>本页由 豆包工作 制作。</b></p>
+  </header>
+
+  <section class="hero">
+    <div class="hlab">落地总价 · 把车开回家一共要花的钱</div>
+    <div id="heroTotal" class="hbig">¥0.00</div>
+    <div id="heroSub" class="hsub">先填上指导价和优惠，下面会实时更新</div>
+  </section>
+
+  <div id="alertBox" class="alert warn"><span id="alertIc">💡</span><div id="alertText"></div></div>
+
+  <div class="cards">
+    <div class="card"><div class="k">🚘 裸车成交价</div><div class="v" id="kCar">¥0.00</div><div class="s" id="kCarS">指导价 − 优惠</div></div>
+    <div class="card"><div class="k">🧾 购置税</div><div class="v" id="kTax">¥0.00</div><div class="s" id="kTaxS">燃油车 10%</div></div>
+    <div class="card"><div class="k">🛡️ 保险合计</div><div class="v" id="kIns">¥0.00</div><div class="s" id="kInsS">交强险 ＋ 商业险</div></div>
+    <div class="card"><div class="k">📎 其他费用</div><div class="v" id="kOther">¥0.00</div><div class="s" id="kOtherS">车船税 ＋ 上牌 ＋ 装潢 ＋ 服务费</div></div>
+    <div class="card"><div class="k">💵 首付现金</div><div class="v" id="kDown">¥0.00</div><div class="s" id="kDownS">落地价 − 贷款额</div></div>
+    <div class="card"><div class="k">📅 每月月供</div><div class="v" id="kMonthly">¥0.00</div><div class="s" id="kMonthlyS">等额本息 · 36 期</div></div>
+    <div class="card"><div class="k">💸 贷款总利息</div><div class="v" id="kInt">¥0.00</div><div class="s" id="kIntS">等额本息 · 比全款多花</div></div>
+    <div class="card"><div class="k">📊 每月总支出</div><div class="v" id="kMonthCost">¥0.00</div><div class="s" id="kMonthCostS">月供 ＋ 养车 · 占收入 0%</div></div>
+  </div>
+
+  <section class="panel">
+    <h2>① 裸车价与车辆类型</h2>
+    <div class="grid2">
+      <label class="fld">厂家指导价（元）<input type="number" id="fGuide" min="0" max="9999900" step="100" inputmode="decimal"></label>
+      <label class="fld">现金优惠（元）<input type="number" id="fDiscount" min="0" max="9999900" step="100" inputmode="decimal"></label>
+    </div>
+    <div class="seg" id="typeSeg">
+      <button type="button" data-type="fuel" id="btnFuel">⛽ 燃油车</button>
+      <button type="button" data-type="ev" id="btnEv">🔋 新能源车</button>
+    </div>
+    <div class="hint" id="typeHint">购置税＝含税成交价 ÷ 1.13 × 10%；新能源车 2026–2027 年购置税减半（按 5% 计，每辆减税不超过 1.5 万元）。</div>
+  </section>
+
+  <section class="panel">
+    <h2>② 落地费用明细</h2>
+    <div class="grid3">
+      <label class="fld">商业险（元/年）<input type="number" id="fInsurance" min="0" max="99999" step="100" inputmode="decimal"></label>
+      <label class="fld">交强险（元）<input type="number" id="fCompulsory" min="0" max="99999" step="10" inputmode="decimal"></label>
+      <label class="fld">车船税（元）<input type="number" id="fVessel" min="0" max="99999" step="10" inputmode="decimal"></label>
+      <label class="fld">上牌费（元）<input type="number" id="fPlate" min="0" max="99999" step="10" inputmode="decimal"></label>
+      <label class="fld">装潢 / 精品（元）<input type="number" id="fDecor" min="0" max="999999" step="100" inputmode="decimal"></label>
+      <label class="fld">金融服务费 / 杂费（元）<input type="number" id="fService" min="0" max="999999" step="100" inputmode="decimal"></label>
+    </div>
+    <div id="barList" style="margin-top:10px">
+      <div class="brow"><span class="blab">裸车价</span><div class="btrack"><i class="b1" data-bbar="car" style="width:0%"></i></div><span class="bval" id="bvCar">¥0 · 0%</span></div>
+      <div class="brow"><span class="blab">购置税</span><div class="btrack"><i class="b2" data-bbar="tax" style="width:0%"></i></div><span class="bval" id="bvTax">¥0 · 0%</span></div>
+      <div class="brow"><span class="blab">保险</span><div class="btrack"><i class="b3" data-bbar="ins" style="width:0%"></i></div><span class="bval" id="bvIns">¥0 · 0%</span></div>
+      <div class="brow"><span class="blab">其他</span><div class="btrack"><i class="b4" data-bbar="other" style="width:0%"></i></div><span class="bval" id="bvOther">¥0 · 0%</span></div>
+    </div>
+    <div class="hint" id="landNote">落地总价 ＝ 裸车成交价 ＋ 购置税 ＋ 交强险 ＋ 商业险 ＋ 车船税 ＋ 上牌费 ＋ 装潢 ＋ 服务费。</div>
+  </section>
+
+  <section class="panel">
+    <h2>③ 贷款方案：首付、月供与真实年化</h2>
+    <div class="grid3">
+      <label class="fld">首付比例（%）<input type="number" id="fDownPct" min="0" max="100" step="5" inputmode="decimal"></label>
+      <label class="fld">贷款期数<select id="fTerm"><option value="12">12 期</option><option value="24">24 期</option><option value="36">36 期</option><option value="48">48 期</option><option value="60">60 期</option></select></label>
+      <label class="fld">年利率（%）<input type="number" id="fRate" min="0" max="30" step="0.05" inputmode="decimal"></label>
+    </div>
+    <div class="lrow" style="margin-top:6px"><span>贷款金额（成交价 ×（1 − 首付比例））</span><b id="loanAmt">¥0.00</b></div>
+    <div class="lrow"><span>首付现金（落地价 − 贷款额）</span><b id="downCash">¥0.00</b></div>
+    <div class="lrow"><span>等额本息 · 每月月供</span><b id="mEm" class="big">¥0.00</b></div>
+    <div class="lrow"><span>等额本息 · 总利息</span><b id="intEm">¥0.00</b></div>
+    <div class="lrow"><span>等额本金 · 首月月供 / 末月月供</span><b id="mEmp">¥0.00 / ¥0.00</b></div>
+    <div class="lrow"><span>等额本金 · 总利息</span><b id="intEmp">¥0.00</b></div>
+    <div class="lrow"><span>贷款总还款（本金 ＋ 利息）</span><b id="totalRepay">¥0.00</b></div>
+    <table class="cmp">
+      <thead><tr><th>还款方式</th><th>首月月供</th><th>末月月供</th><th>总利息</th></tr></thead>
+      <tbody>
+        <tr id="rowEm"><td>等额本息</td><td id="cEm1">¥0.00</td><td id="cEmN">¥0.00</td><td id="cEmI">¥0.00</td></tr>
+        <tr id="rowEmp"><td>等额本金</td><td id="cEmp1">¥0.00</td><td id="cEmpN">¥0.00</td><td id="cEmpI">¥0.00</td></tr>
+      </tbody>
+    </table>
+    <div class="hint">等额本息每月还款一样多，好记；等额本金首月压力大、逐月递减，总利息更少。</div>
+    <label class="fld" style="margin-top:11px">销售说的「年费率」（%，选填）<input type="number" id="fFlat" min="0" max="30" step="0.1" inputmode="decimal"></label>
+    <div id="flatBox" class="flatbox">销售说的「年费率」不是真实年利率：填上年费率，自动换算成真实年化，识破「低费率」话术。</div>
+  </section>
+
+  <section class="panel">
+    <h2>④ 每月养车与收入占比</h2>
+    <div class="grid2">
+      <label class="fld">每月油费 / 电费（元）<input type="number" id="fFuel" min="0" max="99999" step="50" inputmode="decimal"></label>
+      <label class="fld">每月停车费（元）<input type="number" id="fPark" min="0" max="99999" step="50" inputmode="decimal"></label>
+      <label class="fld">每年保养费（元）<input type="number" id="fMaint" min="0" max="999999" step="100" inputmode="decimal"></label>
+      <label class="fld">月收入（元）<input type="number" id="fIncome" min="0" max="9999999" step="1000" inputmode="decimal"></label>
+    </div>
+    <div class="lrow" style="margin-top:8px"><span>每月养车（油电 ＋ 停车 ＋ 保养均摊 ＋ 保险均摊）</span><b id="carMonth">¥0.00</b></div>
+    <div class="lrow"><span>每月总支出（月供 ＋ 养车）</span><b id="allMonth" class="big">¥0.00</b></div>
+    <div class="lrow"><span>占月收入比例</span><b id="ratioTxt">0%</b></div>
+    <div class="rtrack"><i id="ratioBar" style="width:0%"></i><em></em></div>
+    <div class="rnote"><span>0%</span><span>35% 舒适线</span><span>50% 警戒线</span></div>
+    <div class="hint" id="ratioNote">经验参考：月供加养车不超过月收入 35% 比较从容，超过 50% 日子会紧。</div>
+  </section>
+
+  <section class="panel">
+    <h2>⑤ 购车预算分析（可复制发给家人或销售）</h2>
+    <pre id="reportPre"></pre>
+    <div class="btnrow"><button id="btnCopy" class="btn primary">📋 复制分析</button><button id="btnExport" class="btn">⬇️ 导出 txt</button></div>
+  </section>
+
+  <div class="btnrow big"><button id="btnDemo" class="btn demo">✨ 一键填充示例</button><button id="btnReset" class="btn ghost">重置</button></div>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+<div id="toastBox" class="toast"></div>
+
+<script>
+var LS_KEY = 'w200_maiche_luodijia_yuegong_jisuanqi_v1';
+var TERMS = [12, 24, 36, 48, 60];
+
+function todayStr() {
+  var d = new Date();
+  var m = String(d.getMonth() + 1); if (m.length < 2) m = '0' + m;
+  var dd = String(d.getDate()); if (dd.length < 2) dd = '0' + dd;
+  return d.getFullYear() + '-' + m + '-' + dd;
+}
+function round2(n) { return Math.round((n + (n >= 0 ? 1 : -1) * Math.abs(n) * Number.EPSILON) * 100) / 100; }
+function fmtN(n) {
+  n = round2(Number(n) || 0);
+  var neg = n < 0; n = Math.abs(n);
+  var s = n.toFixed(2);
+  var parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + parts[0] + '.' + parts[1];
+}
+function money(n) { return '¥' + fmtN(n); }
+function clampNum(v, lo, hi) {
+  v = Number(v); if (!isFinite(v)) v = lo; if (v < lo) v = lo; if (v > hi) v = hi; return v;
+}
+function q(id) { return document.getElementById(id); }
+
+function defaultST() {
+  return {
+    v: 1, date: todayStr(),
+    car: { guide: 0, discount: 0, type: 'fuel' },
+    item: { insurance: 0, compulsory: 0, vessel: 0, plate: 0, decor: 0, service: 0 },
+    loan: { downPct: 30, term: 36, rate: 3.6, flat: 0 },
+    use: { fuel: 0, park: 0, maint: 0, income: 0 }
+  };
+}
+var ST = defaultST();
+
+var FIELDS = [
+  ['car.guide', 'fGuide', 0, 9999900],
+  ['car.discount', 'fDiscount', 0, 9999900],
+  ['item.insurance', 'fInsurance', 0, 99999],
+  ['item.compulsory', 'fCompulsory', 0, 99999],
+  ['item.vessel', 'fVessel', 0, 99999],
+  ['item.plate', 'fPlate', 0, 99999],
+  ['item.decor', 'fDecor', 0, 999999],
+  ['item.service', 'fService', 0, 999999],
+  ['loan.downPct', 'fDownPct', 0, 100],
+  ['loan.rate', 'fRate', 0, 30],
+  ['loan.flat', 'fFlat', 0, 30],
+  ['use.fuel', 'fFuel', 0, 99999],
+  ['use.park', 'fPark', 0, 99999],
+  ['use.maint', 'fMaint', 0, 999999],
+  ['use.income', 'fIncome', 0, 9999999]
+];
+function getPath(path) { var a = path.split('.'); return ST[a[0]][a[1]]; }
+function setPath(path, val) { var a = path.split('.'); ST[a[0]][a[1]] = val; }
+
+function load() {
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (!o || typeof o !== 'object') return;
+    var d = defaultST();
+    ST.date = (typeof o.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.date)) ? o.date : d.date;
+    FIELDS.forEach(function (f) {
+      var a = f[0].split('.');
+      var src = o[a[0]] && typeof o[a[0]] === 'object' ? o[a[0]] : {};
+      ST[a[0]][a[1]] = clampNum(src[a[1]], f[2], f[3]);
+    });
+    ST.car.type = (o.car && o.car.type === 'ev') ? 'ev' : 'fuel';
+    var t = o.loan && Number(o.loan.term);
+    ST.loan.term = TERMS.indexOf(t) >= 0 ? t : 36;
+  } catch (e) {}
+}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {} }
+
+function emi(L, i, n) {
+  if (n <= 0) return 0;
+  if (i === 0) return L / n;
+  var p = Math.pow(1 + i, n);
+  return L * i * p / (p - 1);
+}
+function realAPR(L, flatPct, n) {
+  // 表面年费率 → 表面月供 → 用现金流反推月 IRR，再年化
+  if (L <= 0 || flatPct <= 0 || n <= 0) return 0;
+  var fm = (L + L * flatPct / 100 * n / 12) / n;
+  function f(r) {
+    if (r === 0) return fm * n - L;
+    return fm * (1 - Math.pow(1 + r, -n)) / r - L;
+  }
+  var lo = 0, hi = 1;
+  for (var k = 0; k < 120; k++) {
+    var mid = (lo + hi) / 2;
+    if (f(mid) > 0) lo = mid; else hi = mid;
+  }
+  var r = (lo + hi) / 2;
+  return (Math.pow(1 + r, 12) - 1) * 100;
+}
+
+function calc() {
+  var c = ST.car, it = ST.item, ln = ST.loan, u = ST.use;
+  var carPrice = round2(Math.max(0, c.guide - c.discount));
+  var taxRate = c.type === 'ev' ? 0.05 : 0.10;
+  var taxFull10 = round2(carPrice / 1.13 * 0.10);
+  var taxRaw = carPrice / 1.13 * taxRate;
+  var taxCap = c.type === 'ev' ? 15000 : Infinity;
+  var tax = round2(Math.min(taxRaw, taxCap));
+  var taxCut = c.type === 'ev' ? round2(taxFull10 - tax) : 0;
+  var ins = round2(it.compulsory + it.insurance);
+  var other = round2(it.vessel + it.plate + it.decor + it.service);
+  var total = round2(carPrice + tax + ins + other);
+  var downPct = ln.downPct, n = ln.term, rate = ln.rate, flat = ln.flat;
+  var L = round2(carPrice * (1 - downPct / 100));
+  var downCash = round2(total - L);
+  var i = rate / 100 / 12;
+  var m1 = emi(L, i, n);
+  var intEm = m1 * n - L;
+  var pr = n > 0 ? L / n : 0;
+  var empFirst = pr + L * i;
+  var empLast = pr + pr * i;
+  var intEmp = L * i * (n + 1) / 2;
+  var flatInt = L * flat / 100 * n / 12;
+  var flatM = n > 0 ? (L + flatInt) / n : 0;
+  var apr = realAPR(L, flat, n);
+  var insM = ins / 12, maintM = u.maint / 12;
+  var carMonth = u.fuel + u.park + maintM + insM;
+  var allMonth = carMonth + m1;
+  var ratio = u.income > 0 ? allMonth / u.income * 100 : 0;
+  return {
+    carPrice: carPrice, taxRate: taxRate, tax: tax, taxCut: taxCut, ins: ins, other: other, total: total,
+    L: L, downPct: downPct, n: n, rate: rate, flat: flat, downCash: downCash,
+    m1: m1, intEm: intEm, empFirst: empFirst, empLast: empLast, intEmp: intEmp,
+    flatInt: flatInt, flatM: flatM, apr: apr,
+    insM: insM, maintM: maintM, carMonth: carMonth, allMonth: allMonth, ratio: ratio
+  };
+}
+function pct1(x) { return (Math.round(x * 10) / 10).toFixed(1); }
+
+function renderInputs() {
+  FIELDS.forEach(function (f) { var el = q(f[1]); var s = String(getPath(f[0])); if (el.value !== s) el.value = s; });
+  if (q('fTerm').value !== String(ST.loan.term)) q('fTerm').value = String(ST.loan.term);
+  var isEv = ST.car.type === 'ev';
+  q('btnFuel').className = isEv ? '' : 'on';
+  q('btnEv').className = isEv ? 'on' : '';
+}
+
+function renderAll() {
+  var r = calc();
+  renderInputs();
+  // hero
+  q('heroTotal').textContent = money(r.total);
+  q('heroSub').innerHTML = '<span class="chip2">裸车 ' + money(r.carPrice) + '</span><span class="chip2">税险费 ' + money(round2(r.total - r.carPrice)) + '</span><br>首付 ' + r.downPct + '% 即 ' + money(r.downCash) + '，贷款 ' + money(r.L) + ' 分 ' + r.n + ' 期，月供 ' + money(r.m1) + (r.L > 0 ? ' · 比全款多花 ' + money(r.intEm) : '');
+  // cards
+  q('kCar').textContent = money(r.carPrice);
+  q('kCarS').textContent = '指导价 ' + money(ST.car.guide) + ' − 优惠 ' + money(ST.car.discount);
+  q('kTax').textContent = money(r.tax);
+  q('kTaxS').textContent = ST.car.type === 'ev' ? ('新能源减半 5%' + (r.taxCut > 0 ? ' · 减税 ' + money(r.taxCut) : '')) : '燃油车 10%（含税价÷1.13）';
+  q('kIns').textContent = money(r.ins);
+  q('kInsS').textContent = '交强险 ' + money(ST.item.compulsory) + ' ＋ 商业险 ' + money(ST.item.insurance);
+  q('kOther').textContent = money(r.other);
+  q('kOtherS').textContent = '车船税 ' + money(ST.item.vessel) + ' ＋ 上牌 ' + money(ST.item.plate) + ' ＋ 装潢 ' + money(ST.item.decor) + ' ＋ 服务费 ' + money(ST.item.service);
+  q('kDown').textContent = money(r.downCash);
+  q('kDownS').textContent = r.L > 0 ? ('落地价 − 贷款 ' + money(r.L)) : (r.total > 0 ? '全款购车' : '落地价 − 贷款额');
+  q('kMonthly').textContent = money(r.m1);
+  q('kMonthlyS').textContent = '等额本息 · ' + r.n + ' 期 · 年利率 ' + r.rate + '%';
+  q('kInt').textContent = money(r.intEm);
+  q('kIntS').textContent = '等额本息 · 本息合计 ' + money(r.m1 * r.n);
+  q('kMonthCost').textContent = money(r.allMonth);
+  q('kMonthCostS').textContent = '月供 ＋ 养车 ' + money(r.carMonth) + ' · 占收入 ' + pct1(r.ratio) + '%';
+
+  // bars
+  var share = function (v) { return r.total > 0 ? v / r.total * 100 : 0; };
+  var parts = [['car', r.carPrice], ['tax', r.tax], ['ins', r.ins], ['other', r.other]];
+  parts.forEach(function (p) {
+    var w = share(p[1]);
+    document.querySelector('[data-bbar="' + p[0] + '"]').style.width = pct1(w) + '%';
+    q('bv' + p[0].charAt(0).toUpperCase() + p[0].slice(1)).textContent = money(p[1]) + ' · ' + pct1(w) + '%';
+  });
+
+  // loan rows
+  q('loanAmt').textContent = money(r.L);
+  q('downCash').textContent = money(r.downCash);
+  q('mEm').textContent = money(r.m1);
+  q('intEm').textContent = money(r.intEm);
+  q('mEmp').textContent = money(r.empFirst) + ' / ' + money(r.empLast);
+  q('intEmp').textContent = money(r.intEmp);
+  q('totalRepay').textContent = money(r.m1 * r.n);
+  q('cEm1').textContent = money(r.m1);
+  q('cEmN').textContent = money(r.m1);
+  q('cEmI').textContent = money(r.intEm);
+  q('cEmp1').textContent = money(r.empFirst);
+  q('cEmpN').textContent = money(r.empLast);
+  q('cEmpI').textContent = money(r.intEmp);
+  q('rowEm').className = 'on';
+
+  // flat rate box
+  var fb = q('flatBox');
+  if (ST.car.guide <= 0 || r.carPrice <= 0) {
+    fb.innerHTML = '销售说的「<b>年费率</b>」不是真实年利率：填上车价和年费率，自动换算成真实年化，识破「低费率」话术。';
+  } else if (r.L <= 0) {
+    fb.innerHTML = '首付 100%，不需要贷款，也就没有费率换算问题。';
+  } else if (r.flat <= 0) {
+    fb.innerHTML = '销售说的「<b>年费率</b>」不是真实年利率：填上年费率，自动换算成真实年化，识破「低费率」话术。';
+  } else {
+    var diff = round2(r.apr - r.flat);
+    fb.innerHTML = '销售口中的「年费率 ' + r.flat + '%」：表面总利息 ' + money(r.flatInt) + '，表面月供 ' + money(r.flatM) + '；按真实占用本金折算，<b>年化约 ' + r.apr.toFixed(2) + '%</b>（比表面费率高 ' + diff.toFixed(2) + ' 个百分点）' + (diff >= 1.5 ? '——低费率话术就是这么来的。' : '，这次还算实在。') + ' 对照：同样贷款按年利率 ' + r.rate + '% 等额本息，月供 ' + money(r.m1) + '。';
+  }
+
+  // monthly cost
+  q('carMonth').textContent = money(r.carMonth);
+  q('allMonth').textContent = money(r.allMonth);
+  q('ratioTxt').textContent = pct1(r.ratio) + '%';
+  var rb = q('ratioBar');
+  rb.style.width = pct1(Math.min(100, r.ratio)) + '%';
+  rb.className = r.ratio > 50 ? 'bad' : (r.ratio > 35 ? 'warn' : '');
+  var note;
+  if (ST.use.income <= 0) note = '填上月收入，可以算出月供加养车占收入的比例，帮你判断压力大不大。';
+  else if (r.ratio > 50) note = '超过 50% 警戒线：车会把生活开支挤得很紧，建议砍预算、加首付或延长分期。';
+  else if (r.ratio > 35) note = '超过 35% 舒适线：日子会有点紧，建议砍掉装潢或选便宜一档的配置。';
+  else note = '在 35% 舒适线以内 ✓ 每月车费占收入 ' + pct1(r.ratio) + '%，比较从容。';
+  q('ratioNote').textContent = note;
+
+  // alert
+  renderAlert(r);
+  q('reportPre').textContent = buildReport(r);
+  save();
+}
+
+function renderAlert(r) {
+  var box = q('alertBox'), mode = 'warn', ic = '💡', msg = '';
+  if (ST.car.guide <= 0) {
+    mode = 'warn'; ic = '💡';
+    msg = '先填上车辆指导价和优惠：下面会实时算出落地总价、购置税、月供、总利息和每月总支出。';
+  } else if (r.carPrice <= 0) {
+    mode = 'warn'; ic = '⚠️';
+    msg = '优惠比指导价还高，裸车成交价已按 ¥0 计算，请核对一下数字。';
+  } else if (ST.use.income <= 0) {
+    mode = 'warn'; ic = '👤';
+    msg = '这辆车落地约 ' + money(r.total) + '，首付 ' + money(r.downCash) + '，月供 ' + money(r.m1) + '。再填上月收入，就能看出月供加养车占收入的比例、压力大不大。';
+  } else if (r.ratio > 50) {
+    mode = 'bad'; ic = '🚨';
+    msg = '每月月供加养车约 ' + money(r.allMonth) + '，占月收入 ' + pct1(r.ratio) + '%：超过 50% 警戒线，车会明显挤压生活开支，建议降低预算、提高首付或拉长期数再算一遍。';
+  } else if (r.ratio > 35) {
+    mode = 'warn'; ic = '⚠️';
+    msg = '每月月供加养车约 ' + money(r.allMonth) + '，占月收入 ' + pct1(r.ratio) + '%，超过了 35% 的舒适线：日子会有点紧，建议砍掉装潢或选便宜一档的配置。';
+  } else {
+    mode = 'ok'; ic = '✅';
+    msg = '这辆车落地约 ' + money(r.total) + '：首付 ' + money(r.downCash) + '，贷款 ' + money(r.L) + ' 分 ' + r.n + ' 期，月供 ' + money(r.m1) + '；加上每月养车 ' + money(r.carMonth) + '，每月合计约 ' + money(r.allMonth) + '，占月收入 ' + pct1(r.ratio) + '%，在舒适线（35%）以内 ✓';
+  }
+  box.className = 'alert ' + mode;
+  q('alertIc').textContent = ic;
+  q('alertText').textContent = msg;
+}
+
+function buildReport(r) {
+  var L = [];
+  L.push('🧮 买车落地价与月供测算（豆包工作）');
+  L.push('测算日期：' + ST.date);
+  L.push('');
+  L.push('【车辆与裸车价】');
+  L.push('车辆类型：' + (ST.car.type === 'ev' ? '新能源车（购置税减半 5%，减税上限 1.5 万元）' : '燃油车（购置税 10%）'));
+  L.push('厂家指导价 ' + money(ST.car.guide) + ' − 现金优惠 ' + money(ST.car.discount) + ' = 裸车成交价 ' + money(r.carPrice));
+  L.push('');
+  L.push('【落地费用明细】');
+  L.push('购置税 ' + money(r.tax) + (ST.car.type === 'ev' ? '（已减税 ' + money(r.taxCut) + '）' : ''));
+  L.push('交强险 ' + money(ST.item.compulsory) + ' ｜ 商业险 ' + money(ST.item.insurance) + ' ｜ 车船税 ' + money(ST.item.vessel));
+  L.push('上牌费 ' + money(ST.item.plate) + ' ｜ 装潢/精品 ' + money(ST.item.decor) + ' ｜ 金融服务费/杂费 ' + money(ST.item.service));
+  L.push('落地总价：' + money(r.total));
+  L.push('其中：裸车占 ' + pct1(r.total > 0 ? r.carPrice / r.total * 100 : 0) + '%，购置税占 ' + pct1(r.total > 0 ? r.tax / r.total * 100 : 0) + '%，保险占 ' + pct1(r.total > 0 ? r.ins / r.total * 100 : 0) + '%，其他占 ' + pct1(r.total > 0 ? r.other / r.total * 100 : 0) + '%');
+  L.push('');
+  L.push('【贷款方案】');
+  L.push('首付比例 ' + r.downPct + '%，贷款金额 ' + money(r.L) + '，' + r.n + ' 期，年利率 ' + r.rate + '%');
+  L.push('首付现金（落地价 − 贷款额）：' + money(r.downCash));
+  L.push('等额本息：月供 ' + money(r.m1) + '，总利息 ' + money(r.intEm) + '，本息合计 ' + money(r.m1 * r.n));
+  L.push('等额本金：首月 ' + money(r.empFirst) + '，末月 ' + money(r.empLast) + '，总利息 ' + money(r.intEmp));
+  L.push('等额本息比全款多花：' + money(r.intEm) + '（等额本金多花 ' + money(r.intEmp) + '）');
+  if (r.L > 0 && r.flat > 0) {
+    L.push('年费率换算：销售口径年费率 ' + r.flat + '% → 表面总利息 ' + money(r.flatInt) + '、表面月供 ' + money(r.flatM) + ' → 真实年化约 ' + r.apr.toFixed(2) + '%');
+  }
+  L.push('');
+  L.push('【每月用车与收入占比】');
+  L.push('每月养车：油电 ' + money(ST.use.fuel) + ' ＋ 停车 ' + money(ST.use.park) + ' ＋ 保养均摊 ' + money(r.maintM) + ' ＋ 保险均摊 ' + money(r.insM) + ' = ' + money(r.carMonth));
+  L.push('每月总支出：月供 ' + money(r.m1) + ' ＋ 养车 ' + money(r.carMonth) + ' = ' + money(r.allMonth));
+  L.push('占月收入 ' + money(ST.use.income) + ' 的 ' + pct1(r.ratio) + '%（35% 舒适线，50% 警戒线）');
+  L.push('');
+  L.push('【结论】');
+  if (ST.car.guide <= 0) L.push('还没有填写车辆价格。');
+  else if (ST.use.income <= 0) L.push('落地约 ' + money(r.total) + '，月供 ' + money(r.m1) + '；补填月收入后可判断压力。');
+  else if (r.ratio > 50) L.push('月供加养车占月收入 ' + pct1(r.ratio) + '%，已超警戒线，建议降低预算或提高首付。');
+  else if (r.ratio > 35) L.push('月供加养车占月收入 ' + pct1(r.ratio) + '%，略超舒适线，建议砍掉非必要费用。');
+  else L.push('月供加养车占月收入 ' + pct1(r.ratio) + '%，在舒适线以内，预算可行 ✓');
+  L.push('');
+  L.push('本报告由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+var toastTimer = null;
+function toast(msg, type) {
+  var t = q('toastBox');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.className = 'toast'; }, 2800);
+}
+function legacyCopy(text) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return !!ok;
+  } catch (e) { return false; }
+}
+function copyText(text, done) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(legacyCopy(text)); });
+  } else {
+    done(legacyCopy(text));
+  }
+}
+
+function exportTxt() {
+  try {
+    var text = q('reportPre').textContent;
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '买车预算_' + ST.date + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+    toast('已导出购车预算 txt（共 ' + text.length + ' 字）', 'ok');
+  } catch (e) {
+    toast('导出失败，请改用「复制分析」', 'warn');
+  }
+}
+
+function fillDemo() {
+  ST = defaultST();
+  ST.date = '2026-12-20';
+  ST.car = { guide: 149800, discount: 20000, type: 'fuel' };
+  ST.item = { insurance: 4800, compulsory: 950, vessel: 420, plate: 500, decor: 2000, service: 1500 };
+  ST.loan = { downPct: 30, term: 36, rate: 3.6, flat: 3 };
+  ST.use = { fuel: 800, park: 600, maint: 2400, income: 15000 };
+  renderAll();
+  toast('已填充示例：燃油车 · 落地 ¥151,456.73 · 月供 ¥2,666.41（36 期）· 每月养车 ¥2,079.17 · 占月收入 31.6%', 'ok');
+}
+function resetAll() {
+  ST = defaultST();
+  renderAll();
+  toast('已恢复默认：价格、费用与贷款参数已重置', 'ok');
+}
+
+function bind() {
+  FIELDS.forEach(function (f) {
+    q(f[1]).addEventListener('change', function () {
+      var raw = String(q(f[1]).value).replace(/^\s+|\s+$/g, '');
+      var v = raw === '' ? 0 : Number(raw);
+      var c = clampNum(v, f[2], f[3]);
+      if (raw !== '' && !isFinite(v)) c = 0;
+      c = round2(c);
+      var clamped = raw !== '' && (Number(raw) !== c || !isFinite(Number(raw)));
+      setPath(f[0], c);
+      if (clamped) toast('输入超出范围，已调整为 ' + c, 'warn');
+      renderAll();
+    });
+  });
+  q('fTerm').addEventListener('change', function () {
+    var t = parseInt(q('fTerm').value, 10);
+    if (TERMS.indexOf(t) < 0) t = 36;
+    ST.loan.term = t;
+    renderAll();
+  });
+  q('typeSeg').addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-type]') : null;
+    if (!b) return;
+    ST.car.type = b.getAttribute('data-type') === 'ev' ? 'ev' : 'fuel';
+    renderAll();
+  });
+  q('btnCopy').addEventListener('click', function () {
+    var text = q('reportPre').textContent;
+    copyText(text, function (ok) {
+      if (ok) toast('购车预算分析已复制 ✓ 可以直接发给家人或销售对照', 'ok');
+      else toast('复制失败，请改用「导出 txt」', 'warn');
+    });
+  });
+  q('btnExport').addEventListener('click', exportTxt);
+  q('btnDemo').addEventListener('click', fillDemo);
+  q('btnReset').addEventListener('click', resetAll);
+}
+
+load();
+bind();
+renderAll();
+</script>
+</body>
+</html>
