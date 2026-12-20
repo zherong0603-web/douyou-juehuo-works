@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>租房隔音自查清单 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#EEF2FF;color:#1E1B4B;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.hero{background:linear-gradient(135deg,#312E81 0%,#4338CA 55%,#6366F1 100%);border-radius:22px;padding:20px 18px 18px;color:#fff;position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(67,56,202,.28)}
+.hero::after{content:"";position:absolute;right:-44px;top:-44px;width:176px;height:176px;border-radius:50%;background:rgba(251,113,133,.42)}
+.hero::before{content:"";position:absolute;right:50px;bottom:-66px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12)}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.36);padding:3px 10px;border-radius:999px;font-size:12px;letter-spacing:.5px;position:relative;z-index:1}
+.hero h1{font-size:23px;margin:10px 0 8px;letter-spacing:.5px;position:relative;z-index:1}
+.heroSub{font-size:13px;opacity:.95;position:relative;z-index:1}
+.heroBig{font-size:29px;font-weight:800;margin:14px 0 4px;letter-spacing:.4px;position:relative;z-index:1;color:#FFE4E6;text-shadow:0 2px 0 rgba(0,0,0,.1)}
+.heroPills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;position:relative;z-index:1}
+.pill{background:rgba(255,255,255,.94);color:#3730A3;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.coral{background:#FFE4E6;color:#9F1239}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.65}
+.alert-warn{background:#FFF1F2;border:1px solid #FDA4AF;color:#9F1239}
+.alert-info{background:#EEF2FF;border:1px solid #A5B4FC;color:#3730A3}
+.alert-ok{background:#F0FDF4;border:1px solid #86EFAC;color:#166534}
+.alertIc{font-size:20px;line-height:1.3;flex:0 0 auto}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kpi{background:#fff;border-radius:16px;padding:12px 13px;border:1px solid #E0E7FF;box-shadow:0 2px 8px rgba(67,56,202,.06)}
+.kpiLabel{font-size:11.5px;color:#6B7280;letter-spacing:.3px}
+.kpiVal{font-size:23px;font-weight:800;color:#4338CA;margin:2px 0 2px;letter-spacing:.2px}
+.kpiVal.coral{color:#E11D48}
+.kpiSub{font-size:11.5px;color:#6B7280;line-height:1.45}
+.card{background:#fff;border-radius:20px;padding:16px 15px 15px;margin-top:14px;border:1px solid #E0E7FF;box-shadow:0 4px 14px rgba(67,56,202,.07)}
+.secHead{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.secNo{width:26px;height:26px;border-radius:9px;background:#4338CA;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.secTitle{font-size:16.5px;font-weight:800;color:#312E81;letter-spacing:.3px}
+.secDesc{font-size:12.5px;color:#6B7280;margin:4px 0 12px;line-height:1.6}
+.it{border-radius:16px;padding:11px 12px 11px;margin-bottom:10px;border:1.5px solid #E0E7FF;background:#FAFBFF}
+.it:last-child{margin-bottom:0}
+.it.v-mild{border-color:#FCD34D;background:#FFFDF5}
+.it.v-bad{border-color:#FDA4AF;background:#FFF7F8}
+.it.v-ok{border-color:#A7F3D0;background:#F7FEFB}
+.itTop{display:flex;align-items:center;gap:8px}
+.itName{font-size:14.5px;font-weight:800;color:#312E81;flex:1 1 auto;display:flex;align-items:center;gap:6px}
+.itWt{font-size:11px;font-weight:800;color:#6366F1;background:#EEF2FF;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.itDed{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;background:#E0E7FF;color:#3730A3}
+.itDed.d-bad{background:#E11D48;color:#fff}
+.itDed.d-mild{background:#D97706;color:#fff}
+.itDed.d-ok{background:#DCFCE7;color:#166534}
+.itCheck{font-size:12.5px;color:#4B5563;margin:5px 0 8px;line-height:1.6}
+.optRow{display:flex;gap:7px}
+.opt{flex:1 1 0;padding:8px 4px;border-radius:11px;border:1.5px solid #E0E7FF;background:#fff;font-size:13px;font-weight:700;color:#4B5563;cursor:pointer;font-family:inherit;line-height:1.3}
+.opt.o-ok.on{background:#16A34A;border-color:#16A34A;color:#fff}
+.opt.o-mild.on{background:#D97706;border-color:#D97706;color:#fff}
+.opt.o-bad.on{background:#E11D48;border-color:#E11D48;color:#fff}
+.adv{margin-top:8px;border-radius:11px;background:#EEF2FF;padding:8px 10px;font-size:12.5px;color:#3730A3;line-height:1.6}
+.adv.hide{display:none}
+.adv b{color:#312E81}
+.advRow{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.pf{border:1.5px solid #A5B4FC;background:#fff;color:#4338CA;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+.pf.on{background:#4338CA;border-color:#4338CA;color:#fff}
+.advNote{font-size:11.5px;color:#6B7280}
+.scoreWrap{display:flex;align-items:center;gap:12px}
+.scoreNum{font-size:34px;font-weight:800;color:#4338CA;line-height:1.1;letter-spacing:.5px;min-width:96px}
+.scoreNum.s-a{color:#16A34A}
+.scoreNum.s-b{color:#0D9488}
+.scoreNum.s-c{color:#D97706}
+.scoreNum.s-d{color:#E11D48}
+.scoreSide{flex:1 1 auto;min-width:0}
+.scoreTrack{height:12px;border-radius:999px;background:#E0E7FF;overflow:hidden}
+.scoreFill{height:100%;border-radius:999px;background:#4338CA}
+.scoreFill.s-a{background:#16A34A}
+.scoreFill.s-b{background:#0D9488}
+.scoreFill.s-c{background:#F59E0B}
+.scoreFill.s-d{background:#E11D48}
+.scoreRate{font-size:12px;color:#6B7280;margin-top:5px}
+.lab{font-size:12.5px;font-weight:800;color:#3730A3;margin:14px 0 7px;display:flex;align-items:center;gap:6px}
+.lab:first-child{margin-top:0}
+.lab small{font-weight:500;color:#6B7280;font-size:11.5px}
+.fx{display:flex;gap:8px;align-items:flex-start;padding:9px 2px;border-bottom:1px dashed #E0E7FF;font-size:13px}
+.fx:last-child{border-bottom:none}
+.fxRank{width:22px;height:22px;border-radius:7px;background:#4338CA;color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
+.fxMain{flex:1 1 auto;min-width:0}
+.fxName{font-weight:800;color:#312E81;font-size:13.5px}
+.fxSub{font-size:11.5px;color:#6B7280;margin-top:2px;line-height:1.55}
+.fxCost{flex:0 0 auto;text-align:right;font-size:13px;font-weight:800;color:#4338CA;white-space:nowrap}
+.fxCost small{display:block;font-weight:500;font-size:11px;color:#6B7280}
+.fb{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px}
+.fb.free{background:#DCFCE7;color:#166534}
+.fb.need{background:#FFE4E6;color:#9F1239}
+.sumBox{background:#EEF2FF;border-radius:13px;padding:10px 12px;font-size:13px;color:#312E81;margin-top:8px;line-height:1.7}
+.sumBox b{color:#4338CA}
+.empty{font-size:12.5px;color:#6B7280;padding:8px 2px;line-height:1.6}
+.budRow{display:flex;align-items:center;gap:8px;margin-top:4px}
+.budRow label{font-size:12.5px;color:#4B5563;flex:0 0 auto}
+.budIn{flex:0 0 120px;border:1.5px solid #C7D2FE;border-radius:11px;padding:8px 10px;font-size:14px;font-weight:800;font-family:inherit;color:#312E81;background:#fff;text-align:center}
+.budIn:focus{outline:none;border-color:#4338CA}
+.rt{display:flex;gap:8px;align-items:baseline;padding:7px 2px;border-bottom:1px dashed #E0E7FF;font-size:13px}
+.rt:last-child{border-bottom:none}
+.rtNo{width:20px;flex:0 0 auto;font-weight:800;color:#4338CA;font-size:12px}
+.rtName{flex:1 1 auto;font-weight:700;color:#312E81}
+.rtCost{flex:0 0 auto;font-weight:800;color:#4338CA;font-size:12.5px}
+.tip{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #E0E7FF;font-size:13px;color:#1E1B4B}
+.tip:last-child{border-bottom:none}
+.tipNo{width:20px;height:20px;border-radius:6px;background:#FFE4E6;color:#9F1239;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
+textarea#reportPre{width:100%;min-height:190px;border:1px solid #C7D2FE;border-radius:13px;padding:10px 11px;font-size:12px;line-height:1.65;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#1E1B4B;background:#FAFBFF;resize:vertical}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.btn{border:none;border-radius:13px;padding:11px 8px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;letter-spacing:.3px}
+.btnMain{background:#4338CA;color:#fff;box-shadow:0 4px 12px rgba(67,56,202,.28)}
+.btnCoral{background:#E11D48;color:#fff;box-shadow:0 4px 12px rgba(225,29,72,.25)}
+.btnSoft{background:#E0E7FF;color:#3730A3}
+.btnGhost{background:#fff;color:#E11D48;border:1.5px solid #FDA4AF}
+.note{font-size:11.5px;color:#6B7280;margin-top:10px;line-height:1.65}
+footer{text-align:center;font-size:12px;color:#6B7280;margin-top:18px;line-height:1.9}
+footer b{color:#4338CA}
+#toastBox{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#312E81;color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;max-width:88%;text-align:center;opacity:0;pointer-events:none;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.25);line-height:1.5}
+#toastBox.on{opacity:1}
+@media (max-width:360px){.heroBig{font-size:24px}.kpiVal{font-size:20px}.scoreNum{font-size:29px;min-width:82px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">豆包工作 · 隔音自查</div>
+    <h1>租房隔音自查清单</h1>
+    <div class="heroSub">楼上脚步、马路车流、邻居电视声……到底是哪里漏的声音？12 项逐条自查，得到隔音体检分和按预算排的改善路线。</div>
+    <div class="heroBig" id="heroBig">—</div>
+    <div class="heroSub" id="heroSub"></div>
+    <div class="heroPills">
+      <span class="pill" id="heroPill1"></span>
+      <span class="pill coral" id="heroPill2"></span>
+    </div>
+  </div>
+
+  <div class="alert alert-info" id="alertBox">
+    <span class="alertIc" id="alertIc">📝</span>
+    <span id="alertText"></span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpiLabel">隔音体检分（满分 100）</div><div class="kpiVal" id="kScore">—</div><div class="kpiSub" id="kScoreS"></div></div>
+    <div class="kpi"><div class="kpiLabel">严重项</div><div class="kpiVal coral" id="kBad">—</div><div class="kpiSub" id="kBadS"></div></div>
+    <div class="kpi"><div class="kpiLabel">改善计划花费</div><div class="kpiVal" id="kBudget">—</div><div class="kpiSub" id="kBudgetS"></div></div>
+    <div class="kpi"><div class="kpiLabel">预算内推荐组合</div><div class="kpiVal" id="kRoute">—</div><div class="kpiSub" id="kRouteS"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">1</div><div class="secTitle">12 项隔音自查</div></div>
+    <div class="secDesc">按实际情况选「没问题 / 轻微 / 严重」，再点一次可取消。选完轻微或严重，会给出对应的改善办法、参考花费和「加入改善计划」按钮。</div>
+    <div id="listBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">2</div><div class="secTitle">隔音体检分 &amp; 改善预算</div></div>
+    <div class="secDesc">满分 100：每项按权重扣分，严重扣满分、轻微扣一半。改善计划按「每百元能拿回多少分」的性价比从高到低排。</div>
+    <div class="scoreWrap">
+      <div class="scoreNum" id="scoreNum">—</div>
+      <div class="scoreSide">
+        <div class="scoreTrack"><div class="scoreFill" id="scoreBar" style="width:0%"></div></div>
+        <div class="scoreRate" id="scoreRate">还没开始自查</div>
+      </div>
+    </div>
+
+    <div class="lab">🧰 我的改善计划 <small>按性价比排序</small></div>
+    <div id="fixList"></div>
+    <div class="sumBox" id="fixSum"></div>
+
+    <div class="lab">🧭 按预算排的改善路线</div>
+    <div class="budRow">
+      <label for="e_budget">我的预算（元）</label>
+      <input type="number" class="budIn" id="e_budget" min="0" max="20000" step="50" value="200">
+    </div>
+    <div id="routeBox" style="margin-top:8px"></div>
+    <div class="sumBox" id="routeSum"></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">3</div><div class="secTitle">看房 &amp; 退租提醒</div></div>
+    <div class="secDesc">签约前照着听一遍，退租时照着恢复，能少交很多“学费”。</div>
+    <div id="tipBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">4</div><div class="secTitle">隔音自查报告（可复制 / 导出）</div></div>
+    <textarea id="reportPre" readonly></textarea>
+    <div class="btns">
+      <button type="button" class="btn btnMain" id="btnCopy">复制报告</button>
+      <button type="button" class="btn btnCoral" id="btnExport">导出 txt</button>
+      <button type="button" class="btn btnSoft" id="btnDemo">一键示例</button>
+      <button type="button" class="btn btnGhost" id="btnReset">清空重来</button>
+    </div>
+    <div class="note">所有数据只保存在你的浏览器本地（localStorage）。隔音改善效果因房型和噪音源不同会有差异，价格仅供参考。</div>
+  </div>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>隔音自查与花费仅作租房备忘参考，不构成装修或法律建议</footer>
+</div>
+<div id="toastBox"></div>
+
+<script>
+(function(){
+var LS='w228_zufang_geyin_zicha_v1';
+var ITEMS=[
+ {id:'win',emoji:'🪟',name:'窗户玻璃',w:14,check:'单层玻璃或老式推拉窗，关上窗还能清楚听到马路车流、公交进站声',fixName:'加装一层隔音窗',fix:'加装一层隔音窗（厂家上门测量）',low:800,high:2000,free:false,note:'可以先做密封条 + 隔音窗帘过渡，再和房东商量换窗'},
+ {id:'seal',emoji:'🧵',name:'窗框密封条',w:10,check:'窗框四周漏风，手放在缝隙能感到风，密封条老化、脱落或根本没装',fixName:'门窗密封条（D 型/毛条）',fix:'门窗密封条（D 型胶条 / 毛条）',low:20,high:40,free:true,note:'量好缝隙宽度再买，自己贴 10 分钟搞定'},
+ {id:'door',emoji:'🚪',name:'入户门 / 卧室门缝',w:9,check:'关上门还能听清走廊说话、邻居关门声，门底有一条透光的缝',fixName:'门底挡风密封条',fix:'门底挡风密封条 + 门框密封贴',low:20,high:50,free:true,note:'选可裁剪款，退租撕掉不留胶'},
+ {id:'wall',emoji:'🧱',name:'分户墙 / 隔墙',w:12,check:'隔壁电视声、说话声能听清内容，敲墙声音发空',fixName:'墙面隔音毡 + 吸音板',fix:'墙面隔音毡 + 吸音棉板（靠墙摆放或粘贴）',low:300,high:800,free:false,note:'优先做床头背景墙一面，和房东商量好再动手'},
+ {id:'achole',emoji:'❄️',name:'空调孔',w:6,check:'空调管道穿墙孔没堵严，凑近能感到风，还能听到外面车声',fixName:'空调孔密封胶泥',fix:'空调孔密封胶泥 + 装饰盖',low:10,high:25,free:true,note:'便宜的“隐形漏音口”，十分钟能堵好'},
+ {id:'vent',emoji:'🌀',name:'排风口 / 烟道',w:5,check:'卫生间排风、厨房烟道串音串味，能听到邻居说话或闻到油烟味',fixName:'止逆阀 + 密封条',fix:'烟道止逆阀 + 排风口密封条',low:30,high:80,free:false,note:'需要拆吊顶或请师傅上门'},
+ {id:'foot',emoji:'👣',name:'楼上脚步声',w:12,check:'楼上走路、拖鞋声、孩子跑跳声明显，晚上尤其影响入睡',fixName:'白噪音机 / 降噪耳塞',fix:'白噪音机 + 睡眠降噪耳塞（短期过渡）',low:100,high:300,free:true,note:'治标：和楼上沟通铺地垫才是治本'},
+ {id:'drag',emoji:'🪑',name:'楼上挪桌椅 / 重物声',w:6,check:'楼上拖椅子、重物落地声刺耳，偶尔还有弹珠声',fixName:'桌椅脚套（送楼上）',fix:'买桌椅脚套 / 地垫送给楼上，礼貌沟通',low:10,high:30,free:true,note:'成本最低、效果最直接'},
+ {id:'pipe',emoji:'🚿',name:'水管流水声',w:8,check:'楼上冲水、排水时墙体里的水管哗哗响，深夜特别明显',fixName:'明管隔音棉包裹',fix:'明管包隔音棉 + 扎带固定',low:40,high:100,free:true,note:'只适合明装管道，暗管没法处理'},
+ {id:'balc',emoji:'🏙️',name:'阳台推拉门',w:7,check:'阳台推拉门关不严、密封毛条磨平，马路噪音主要从这里进来',fixName:'推拉门密封毛条',fix:'推拉门密封毛条 + 门缝挡风条',low:30,high:60,free:true,note:'推拉门是很多临街房的漏音大户'},
+ {id:'appl',emoji:'🧊',name:'家电外机 / 冰箱低频声',w:5,check:'空调外机、冰箱压缩机有持续嗡嗡的低频声，夜里安静时更明显',fixName:'减震垫 + 调整位置',fix:'减震垫 + 调整外机 / 冰箱位置',low:20,high:60,free:true,note:'低频声传得远，减震垫能改善共振'},
+ {id:'curtain',emoji:'🪟',name:'窗帘太薄',w:6,check:'只有薄纱帘或卷帘，遮光一般，也挡不住窗户方向传进来的声音',fixName:'加厚隔音窗帘',fix:'加厚绒面隔音窗帘（带褶皱的）',low:150,high:300,free:true,note:'租房首选：不打孔，搬家能带走'}
+];
+var ITEM_MAP={};
+ITEMS.forEach(function(it,i){
+ it.idx=i;
+ it.value=Math.round(it.w/((it.low+it.high)/2)*100);
+ ITEM_MAP[it.id]=it;
+});
+var ANS_TXT={ok:'没问题',mild:'轻微',bad:'严重'};
+var RATINGS=[
+ {min:85,name:'优秀',cls:'a'},
+ {min:70,name:'良好',cls:'b'},
+ {min:50,name:'一般',cls:'c'},
+ {min:0,name:'差',cls:'d'}
+];
+var TIPS=[
+ '看房选晚上 8–10 点或周末去：这时候楼上脚步、邻居电视和马路车流最容易听出来',
+ '关窗听一次、开窗听一次，再用手摸窗缝和门缝有没有风，判断是密封问题还是玻璃太薄',
+ '站在分户墙边和卫生间里安静听 1 分钟：能听到隔壁说话内容，说明隔墙太薄',
+ '租房前问清楚能不能自己加装密封条、窗帘、隔音棉，最好写进合同或留聊天记录',
+ '需打孔、粘贴或拆改的项目先征得房东同意；退租时约定“自行加装的材料可拆除并恢复原状”',
+ '先做免打孔、能带走的项目（密封条、窗帘、隔音棉），再考虑需要房东同意的大项目'
+];
+var WEEK=['周日','周一','周二','周三','周四','周五','周六'];
+
+function pad2(n){return n<10?'0'+n:''+n;}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function weekday(ds){var p=ds.split('-').map(Number);return WEEK[new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay()];}
+function $(id){return document.getElementById(id);}
+function toInt(v,lo,hi){
+ if(v===''||v===null||v===undefined) return null;
+ var n=Number(v);
+ if(isNaN(n)||Math.floor(n)!==n||n<lo||n>hi) return null;
+ return n;
+}
+function dedOf(it,ans){return ans==='bad'?it.w:(ans==='mild'?Math.round(it.w/2):0);}
+function ratingOf(score){
+ if(score===null||score===undefined) return {name:'未自查',cls:'none'};
+ for(var i=0;i<RATINGS.length;i++){if(score>=RATINGS[i].min) return RATINGS[i];}
+ return RATINGS[RATINGS.length-1];
+}
+function defaultState(){return {v:1,ans:{},plan:{},budget:200};}
+function demoState(){
+ var ans={win:'bad',seal:'bad',door:'mild',wall:'mild',achole:'ok',vent:'ok',foot:'bad',drag:'mild',pipe:'mild',balc:'bad',appl:'ok',curtain:'mild'};
+ var plan={seal:true,door:true,foot:true,pipe:true,balc:true,curtain:true,drag:true};
+ return {v:1,ans:ans,plan:plan,budget:200};
+}
+function validState(raw){
+ var o=defaultState();
+ if(!raw||typeof raw!=='object') return o;
+ var srcAns=(raw.ans&&typeof raw.ans==='object')?raw.ans:{};
+ var srcPlan=(raw.plan&&typeof raw.plan==='object')?raw.plan:{};
+ ITEMS.forEach(function(it){
+  var a=srcAns[it.id];
+  if(a==='ok'||a==='mild'||a==='bad'){
+   o.ans[it.id]=a;
+   if(a!=='ok'&&srcPlan[it.id]) o.plan[it.id]=true;
+  }
+ });
+ var b=toInt(raw.budget,0,20000);
+ if(b!==null) o.budget=b;
+ return o;
+}
+
+function calc(st){
+ st=st||ST;
+ var items=ITEMS.map(function(it){
+  var a=st.ans[it.id]||null;
+  return {it:it,ans:a,ded:dedOf(it,a)};
+ });
+ var checked=[],bad=[],mild=[],ok=[],none=[];
+ items.forEach(function(r){
+  if(r.ans==='bad') bad.push(r); else if(r.ans==='mild') mild.push(r); else if(r.ans==='ok') ok.push(r); else none.push(r);
+  if(r.ans) checked.push(r);
+ });
+ var dedTotal=0;
+ items.forEach(function(r){dedTotal+=r.ded;});
+ var score=checked.length?Math.max(0,100-dedTotal):null;
+ var rating=ratingOf(score);
+ function byValue(a,b){return (b.it.value-a.it.value)||(b.it.w-a.it.w)||(a.it.idx-b.it.idx);}
+ var problems=bad.concat(mild).sort(byValue);
+ /* 改善计划：按性价比排序 */
+ var planItems=items.filter(function(r){return st.plan[r.it.id]&&(r.ans==='mild'||r.ans==='bad');}).sort(byValue);
+ var planLow=0,planHigh=0,planFree=0,planSaved=0,cumLow=0,cumHigh=0;
+ planItems.forEach(function(r){
+  cumLow+=r.it.low;cumHigh+=r.it.high;
+  r.cumLow=cumLow;r.cumHigh=cumHigh;
+  planLow+=r.it.low;planHigh+=r.it.high;
+  if(r.it.free) planFree++;
+  planSaved+=r.ded;
+ });
+ var scoreAfter=(score!==null)?Math.min(100,score+planSaved):null;
+ /* 预算路线：对问题项按性价比贪心 */
+ var budget=st.budget,rem=budget,route=[],routeHigh=0,routeDed=0;
+ problems.forEach(function(r){
+  if(r.it.low<=rem){rem-=r.it.low;route.push(r);routeHigh+=r.it.high;routeDed+=r.ded;}
+ });
+ var routeLow=0;
+ route.forEach(function(r){routeLow+=r.it.low;});
+ return {t:todayStr(),st:st,items:items,checked:checked,bad:bad,mild:mild,ok:ok,none:none,dedTotal:dedTotal,score:score,rating:rating,
+  problems:problems,planItems:planItems,planLow:planLow,planHigh:planHigh,planFree:planFree,planSaved:planSaved,scoreAfter:scoreAfter,
+  budget:budget,route:route,routeLow:routeLow,routeHigh:routeHigh,routeDed:routeDed,rem:rem};
+}
+
+function heroOf(c){
+ if(c.score===null) return {big:'还没开始自查',sub:'12 项隔音薄弱点逐项选一遍，马上得到隔音体检分、改善预算和按预算排的改善路线。'};
+ return {
+  big:'隔音体检 '+c.score+' 分 · '+c.rating.name,
+  sub:'已自查 '+c.checked.length+' / 12 项：没问题 '+c.ok.length+' · 轻微 '+c.mild.length+' · 严重 '+c.bad.length+(c.problems.length?' ｜ 最该先处理：「'+c.problems[0].it.name+'」':'')
+ };
+}
+function alertOf(c){
+ if(c.score===null){
+  return {cls:'info',ic:'📝',text:'还没开始自查：把下面 12 项按实际情况选「没问题 / 轻微 / 严重」，就能得到隔音体检分和改善路线。'};
+ }
+ if(c.bad.length){
+  var top=c.problems[0];
+  return {cls:'warn',ic:'⚠️',text:'隔音体检 '+c.score+' 分（'+c.rating.name+'）：有 '+c.bad.length+' 项严重、'+c.mild.length+' 项轻微。最该先处理的是「'+top.it.name+'」：'+top.it.fixName+'，参考 ¥'+top.it.low+'–'+top.it.high+'（'+(top.it.free?'免打孔':'需房东同意')+'）。'};
+ }
+ if(c.mild.length){
+  var t2=c.problems[0];
+  return {cls:'info',ic:'💡',text:'隔音体检 '+c.score+' 分（'+c.rating.name+'）：没有严重项，有 '+c.mild.length+' 项轻微。优先处理「'+t2.it.name+'」：'+t2.it.fixName+'，参考 ¥'+t2.it.low+'–'+t2.it.high+'（'+(t2.it.free?'免打孔':'需房东同意')+'）。'};
+ }
+ return {cls:'ok',ic:'✅',text:'隔音体检 100 分（优秀）：12 项全部没问题，这套房子的隔音底子不错。平时随手关门关窗，睡前开一点白噪音会更安稳。'};
+}
+
+function buildReport(c){
+ var L=[],st=c.st;
+ L.push('🎧 租房隔音自查报告（豆包工作）');
+ L.push('生成日期：'+c.t);
+ L.push('隔音体检分：'+(c.score===null?'—':c.score)+' / 100（'+c.rating.name+'）');
+ L.push('已自查：'+c.checked.length+' / 12 项 ｜ 严重 '+c.bad.length+' 项 · 轻微 '+c.mild.length+' 项 · 没问题 '+c.ok.length+' 项'+(c.none.length?(' · 未自查 '+c.none.length+' 项'):''));
+ L.push('');
+ L.push('【自查明细】');
+ c.items.forEach(function(r,i){
+  var head='  '+(i+1)+'. '+r.it.name+' ｜ ';
+  if(!r.ans){ L.push(head+'未自查 ｜ '+r.it.check); return; }
+  if(r.ans==='ok'){ L.push(head+'没问题（不扣分）｜ '+r.it.check); return; }
+  L.push(head+ANS_TXT[r.ans]+'（−'+r.ded+' 分）｜ '+r.it.check);
+  L.push('     改善：'+r.it.fix+' · ¥'+r.it.low+'–'+r.it.high+' · '+(r.it.free?'免打孔':'需房东同意')+'（'+r.it.note+'）');
+ });
+ L.push('');
+ L.push('【改善计划（按性价比排序）】');
+ if(!c.planItems.length){
+  L.push('  还没有勾选改善项目。');
+ }else{
+  c.planItems.forEach(function(r,i){
+   L.push('  '+(i+1)+'. '+r.it.fixName+' ｜ ¥'+r.it.low+'–'+r.it.high+' ｜ '+(r.it.free?'免打孔':'需房东同意')+' ｜ 性价比 '+r.it.value+' 分/百元 ｜ 累计 ¥'+r.cumLow+'–'+r.cumHigh);
+  });
+  L.push('  合计：'+c.planItems.length+' 项 ｜ ¥'+c.planLow+'–'+c.planHigh+' ｜ 免打孔 '+c.planFree+' 项 ｜ 全部做好预计体检分 '+(c.score===null?'—':c.score+' → '+c.scoreAfter));
+ }
+ L.push('');
+ L.push('【按预算 ¥'+c.budget+' 的改善路线】');
+ if(!c.problems.length){
+  L.push('  没有需要改善的项目：先把自查清单勾完。');
+ }else if(!c.route.length){
+  var chp=c.problems.slice().sort(function(a,b){return a.it.low-b.it.low||a.it.idx-b.it.idx;})[0].it;
+  L.push('  预算内没有合适的项目：最便宜的一项是「'+chp.fixName+'」¥'+chp.low+' 起，可以适当提高预算。');
+ }else{
+  c.route.forEach(function(r,i){
+   L.push('  '+(i+1)+'. '+r.it.fixName+' ¥'+r.it.low+'–'+r.it.high+' · '+(r.it.free?'免打孔':'需房东同意'));
+  });
+  L.push('  合计：'+c.route.length+' 项 ｜ ¥'+c.routeLow+'–'+c.routeHigh+' ｜ 剩余预算约 ¥'+c.rem+' ｜ 最多可拿回 '+c.routeDed+' 分');
+ }
+ L.push('');
+ L.push('【看房 & 退租提醒】');
+ TIPS.forEach(function(s,i){L.push('  '+(i+1)+'. '+s);});
+ L.push('');
+ L.push('【说明】');
+ L.push('  隔音改善效果因房型和噪音源不同会有差异，价格仅供参考；');
+ L.push('  需打孔、粘贴或拆改的项目，先征得房东同意再动手，退租前恢复原状。');
+ L.push('本报告由 豆包工作 生成 · 豆有绝活投稿作品');
+ return L.join('\n');
+}
+
+var ST=null;
+var toastTimer=null;
+function toast(msg){
+ var t=$('toastBox');
+ t.textContent=msg;
+ t.className='on';
+ if(toastTimer) clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){t.className='';},2600);
+}
+function save(){try{localStorage.setItem(LS,JSON.stringify(ST));}catch(e){}}
+function load(){
+ try{
+  var raw=localStorage.getItem(LS);
+  if(!raw) return null;
+  return validState(JSON.parse(raw));
+ }catch(e){return null;}
+}
+
+function renderTop(c){
+ var h=heroOf(c);
+ $('heroBig').textContent=h.big;
+ $('heroSub').textContent=h.sub;
+ $('heroPill1').textContent='📅 '+c.t+' '+weekday(c.t);
+ $('heroPill2').textContent='已自查 '+c.checked.length+'/12';
+ var a=alertOf(c);
+ $('alertBox').className='alert alert-'+a.cls;
+ $('alertIc').textContent=a.ic;
+ $('alertText').textContent=a.text;
+ $('kScore').textContent=c.score===null?'—':(c.score+' 分');
+ $('kScoreS').textContent=c.score===null?'共 12 项，已自查 0 项':('隔音评级：'+c.rating.name+' · 已自查 '+c.checked.length+'/12');
+ $('kBad').textContent=c.score===null?'—':(c.bad.length+' 项');
+ $('kBadS').textContent=c.score===null?'还没自查':('轻微 '+c.mild.length+' 项');
+ $('kBudget').textContent=c.planItems.length?('¥'+c.planLow+'–'+c.planHigh):'¥0';
+ $('kBudgetS').textContent='已选 '+c.planItems.length+' 项 · 免打孔 '+c.planFree+' 项';
+ if(!c.problems.length){
+  $('kRoute').textContent='—';
+  $('kRouteS').textContent='没有需要改善的项目';
+ }else if(!c.route.length){
+  $('kRoute').textContent='0 项';
+  $('kRouteS').textContent='预算 ¥'+c.budget+' 内没有合适项目';
+ }else{
+  $('kRoute').textContent=c.route.length+' 项';
+  $('kRouteS').textContent='预算 ¥'+c.budget+' 内 · 约 ¥'+c.routeLow+'–'+c.routeHigh;
+ }
+}
+
+function renderList(c){
+ var html='';
+ c.items.forEach(function(r){
+  var it=r.it, ans=r.ans;
+  var dedTxt, dedCls;
+  if(!ans){dedTxt='未自查';dedCls='';}
+  else if(ans==='ok'){dedTxt='不扣分';dedCls='d-ok';}
+  else {dedTxt='−'+r.ded+' 分';dedCls=(ans==='bad'?'d-bad':'d-mild');}
+  html+='<div class="it v-'+(ans||'none')+'" id="it_'+it.id+'">'
+   +'<div class="itTop"><div class="itName">'+it.emoji+' '+it.name+'</div><span class="itWt" id="wt_'+it.id+'">权重 '+it.w+'</span><span class="itDed '+dedCls+'" id="ded_'+it.id+'">'+dedTxt+'</span></div>'
+   +'<div class="itCheck">'+it.check+'</div>'
+   +'<div class="optRow">'
+   +'<button type="button" class="opt o-ok'+(ans==='ok'?' on':'')+'" id="b_'+it.id+'_ok" data-id="'+it.id+'" data-v="ok">没问题</button>'
+   +'<button type="button" class="opt o-mild'+(ans==='mild'?' on':'')+'" id="b_'+it.id+'_mild" data-id="'+it.id+'" data-v="mild">轻微</button>'
+   +'<button type="button" class="opt o-bad'+(ans==='bad'?' on':'')+'" id="b_'+it.id+'_bad" data-id="'+it.id+'" data-v="bad">严重</button>'
+   +'</div>';
+  if(ans==='mild'||ans==='bad'){
+   var inPlan=!!c.st.plan[it.id];
+   html+='<div class="adv" id="adv_'+it.id+'"><b>改善：'+it.fixName+'</b> · ¥'+it.low+'–'+it.high+' · '+(it.free?'免打孔':'需房东同意')+'<br>'+it.note
+    +'<div class="advRow"><button type="button" class="pf'+(inPlan?' on':'')+'" id="pf_'+it.id+'" data-plan="'+it.id+'">'+(inPlan?'✓ 已加入改善计划':'＋ 加入改善计划')+'</button><span class="advNote">性价比 '+it.value+' 分/百元</span></div></div>';
+  }else{
+   html+='<div class="adv hide" id="adv_'+it.id+'"></div>';
+  }
+  html+='</div>';
+ });
+ $('listBox').innerHTML=html;
+}
+
+function renderScore(c){
+ var rateTxt;
+ if(c.score===null){rateTxt='还没开始自查';}
+ else{rateTxt='隔音评级：'+c.rating.name+'（满分 100，已扣 '+c.dedTotal+' 分）';}
+ $('scoreNum').textContent=c.score===null?'—':(c.score+' 分');
+ $('scoreNum').className='scoreNum'+(c.score===null?'':' s-'+c.rating.cls);
+ $('scoreBar').style.width=(c.score===null?0:c.score)+'%';
+ $('scoreBar').className='scoreFill'+(c.score===null?'':' s-'+c.rating.cls);
+ $('scoreRate').textContent=rateTxt;
+
+ /* 改善计划 */
+ var fl='';
+ if(!c.planItems.length){
+  fl='<div class="empty">还没有勾选改善项目：在上面选「轻微 / 严重」后，点「加入改善计划」。</div>';
+ }else{
+  c.planItems.forEach(function(r,i){
+   fl+='<div class="fx" id="fx_'+r.it.id+'"><div class="fxRank">'+(i+1)+'</div><div class="fxMain"><div class="fxName">'+r.it.fixName+'<span class="fb '+(r.it.free?'free':'need')+'">'+(r.it.free?'免打孔':'需房东同意')+'</span></div><div class="fxSub">性价比 '+r.it.value+' 分/百元 · 针对「'+r.it.name+'」· 累计 ¥'+r.cumLow+'–'+r.cumHigh+'</div></div><div class="fxCost">¥'+r.it.low+'–'+r.it.high+'<small>'+r.it.low+' 起</small></div></div>';
+  });
+ }
+ $('fixList').innerHTML=fl;
+ var fs='已选 <b>'+c.planItems.length+'</b> 项：合计约 <b>¥'+c.planLow+'–'+c.planHigh+'</b> ｜ 免打孔 <b>'+c.planFree+'</b> 项';
+ if(c.planItems.length){
+  fs+='<br>按当前自查结果，这些项目全部做好，体检分预计从 <b>'+(c.score===null?'—':c.score)+'</b> 提到 <b>'+c.scoreAfter+'</b>（最多拿回 '+c.planSaved+' 分）';
+ }else{
+  fs+='<br>勾选项目后，这里会显示合计花费和预计能提升的分数';
+ }
+ $('fixSum').innerHTML=fs;
+
+ /* 预算路线 */
+ var rb='';
+ if(!c.problems.length){
+  rb='<div class="empty">没有需要改善的项目：先把上面的自查清单勾完。</div>';
+ }else if(!c.route.length){
+  var cheapest=c.problems.slice().sort(function(a,b){return a.it.low-b.it.low||a.it.idx-b.it.idx;})[0].it;
+  rb='<div class="empty">预算 ¥'+c.budget+' 内没有合适项目：最便宜的一项是「'+cheapest.fixName+'」¥'+cheapest.low+' 起，可以适当提高预算。</div>';
+ }else{
+  c.route.forEach(function(r,i){
+   rb+='<div class="rt" id="rt_'+r.it.id+'"><span class="rtNo">'+(i+1)+'</span><span class="rtName">'+r.it.fixName+'<span class="fb '+(r.it.free?'free':'need')+'">'+(r.it.free?'免打孔':'需房东同意')+'</span></span><span class="rtCost">¥'+r.it.low+'–'+r.it.high+'</span></div>';
+  });
+ }
+ $('routeBox').innerHTML=rb;
+ if(!c.problems.length){
+  $('routeSum').innerHTML='预算 <b>¥'+c.budget+'</b> ｜ 暂无推荐项目';
+ }else if(!c.route.length){
+  $('routeSum').innerHTML='预算 <b>¥'+c.budget+'</b> ｜ 暂无预算内可做的项目';
+ }else{
+  $('routeSum').innerHTML='共 <b>'+c.route.length+'</b> 项：合计约 <b>¥'+c.routeLow+'–'+c.routeHigh+'</b>，剩余预算约 <b>¥'+c.rem+'</b> ｜ 最多可拿回 <b>'+c.routeDed+'</b> 分';
+ }
+}
+
+function renderTips(){
+ var html='';
+ TIPS.forEach(function(s,i){
+  html+='<div class="tip" id="tip_'+i+'"><span class="tipNo">'+(i+1)+'</span><span>'+s+'</span></div>';
+ });
+ $('tipBox').innerHTML=html;
+}
+
+function renderAll(){
+ var c=calc(ST);
+ renderTop(c);
+ renderList(c);
+ renderScore(c);
+ $('e_budget').value=ST.budget;
+ $('reportPre').value=buildReport(c);
+ return c;
+}
+
+/* 事件 */
+$('listBox').addEventListener('click',function(e){
+ var node=e.target;
+ var id=null,val=null,planId=null;
+ while(node && node!==this){
+  if(node.getAttribute){
+   if(node.getAttribute('data-plan')){planId=node.getAttribute('data-plan');break;}
+   if(node.getAttribute('data-id')){id=node.getAttribute('data-id');val=node.getAttribute('data-v');break;}
+  }
+  node=node.parentNode;
+ }
+ if(planId){
+  var it=ITEM_MAP[planId];
+  var a=ST.ans[planId];
+  if(!it||(a!=='mild'&&a!=='bad')){toast('先选「轻微」或「严重」，才能加入改善计划');return;}
+  if(ST.plan[planId]){delete ST.plan[planId];save();renderAll();toast('已移出改善计划：'+it.fixName);}
+  else{ST.plan[planId]=true;save();var c0=renderAll();toast('已加入改善计划：'+it.fixName+'（¥'+it.low+'–'+it.high+'）· 当前计划 '+c0.planItems.length+' 项');}
+  return;
+ }
+ if(!id||!val) return;
+ var item=ITEM_MAP[id];
+ if(!item) return;
+ var cur=ST.ans[id]||null;
+ if(cur===val){
+  delete ST.ans[id];
+  if(ST.plan[id]) delete ST.plan[id];
+  save();renderAll();
+  toast('已取消「'+item.name+'」的自查结果');
+  return;
+ }
+ ST.ans[id]=val;
+ if(val==='ok'){ if(ST.plan[id]) delete ST.plan[id]; }
+ save();
+ renderAll();
+ if(val==='ok') toast('「'+item.name+'」：没问题，不扣分');
+ else if(val==='mild') toast('「'+item.name+'」：轻微，扣 '+Math.round(item.w/2)+' 分');
+ else toast('「'+item.name+'」：严重，扣 '+item.w+' 分');
+});
+
+$('e_budget').addEventListener('change',function(e){
+ var v=toInt(e.target.value,0,20000);
+ if(v===null){
+  e.target.value=ST.budget;
+  toast('预算请输入 0–20000 的整数，已恢复为 ¥'+ST.budget);
+  return;
+ }
+ ST.budget=v;
+ save();renderAll();
+ var c=calc(ST);
+ toast('已更新改善预算：¥'+v+(c.problems.length?(' · 预算内推荐 '+c.route.length+' 项，约 ¥'+c.routeLow+'–'+c.routeHigh):''));
+});
+
+$('btnDemo').addEventListener('click',function(){
+ ST=demoState();
+ save();
+ var c=renderAll();
+ toast('已填充示例：临街老小区一居室 · 体检分 '+c.score+' 分（'+c.rating.name+'）· 严重 '+c.bad.length+' 项、轻微 '+c.mild.length+' 项');
+});
+
+$('btnReset').addEventListener('click',function(){
+ ST=defaultState();
+ save();
+ renderAll();
+ toast('已清空全部自查结果和改善计划，回到初始状态');
+});
+
+$('btnCopy').addEventListener('click',function(){
+ var text=$('reportPre').value;
+ function done(okFlag){toast(okFlag?'隔音自查报告已复制到剪贴板':'复制失败，请长按文本框手动复制');}
+ if(navigator.clipboard && navigator.clipboard.writeText){
+  try{
+   navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(fallbackCopy());});
+  }catch(e){done(fallbackCopy());}
+ }else{
+  done(fallbackCopy());
+ }
+});
+function fallbackCopy(){
+ try{
+  var ta=$('reportPre');
+  ta.focus();ta.select();
+  var ok=document.execCommand('copy');
+  window.getSelection && window.getSelection().removeAllRanges && window.getSelection().removeAllRanges();
+  return !!ok;
+ }catch(e){return false;}
+}
+
+$('btnExport').addEventListener('click',function(){
+ try{
+  var text=$('reportPre').value;
+  var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  var name='租房隔音自查报告_'+todayStr()+'.txt';
+  a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},500);
+  toast('已导出：'+name);
+ }catch(e){
+  toast('导出失败，请手动复制文本框内容');
+ }
+});
+
+/* 初始化 */
+ST=load()||defaultState();
+if(!ST || !ST.ans) ST=defaultState();
+renderTips();
+renderAll();
+
+window.__w228={
+ LS:LS,ITEMS:ITEMS,ITEM_MAP:ITEM_MAP,ANS_TXT:ANS_TXT,RATINGS:RATINGS,TIPS:TIPS,
+ todayStr:todayStr,weekday:weekday,toInt:toInt,dedOf:dedOf,ratingOf:ratingOf,
+ defaultState:defaultState,demoState:demoState,validState:validState,
+ calc:calc,heroOf:heroOf,alertOf:alertOf,buildReport:buildReport,
+ getST:function(){return ST;},save:save,toast:toast
+};
+})();
+</script>
+</body>
+</html>
