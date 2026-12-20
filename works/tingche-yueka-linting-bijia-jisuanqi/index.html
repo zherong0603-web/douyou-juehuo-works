@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>停车月卡与临停费用比价计算器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;background:#F8FAFC;color:#0F172A;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+.hero{background:linear-gradient(135deg,#0F172A 0%,#1E293B 55%,#334155 100%);border-radius:20px;padding:24px 22px 22px;color:#F8FAFC;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(15,23,42,.22)}
+.hero:before{content:"";position:absolute;right:-50px;top:-50px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(250,204,21,.30),rgba(250,204,21,0) 70%)}
+.hero:after{content:"P";position:absolute;right:22px;bottom:-16px;font-size:120px;font-weight:900;color:rgba(250,204,21,.14);line-height:1}
+.badge{display:inline-block;background:rgba(250,204,21,.18);color:#FACC15;border:1px solid rgba(250,204,21,.45);font-size:12px;padding:3px 10px;border-radius:999px;letter-spacing:.5px;font-weight:700}
+.hero h1{font-size:24px;font-weight:800;margin:12px 0 4px;letter-spacing:.5px}
+.hero .sub{font-size:13px;color:#CBD5E1;margin-bottom:16px}
+.hero .lab{font-size:12px;color:#94A3B8;letter-spacing:.5px}
+.heroBig{font-size:44px;font-weight:900;color:#FACC15;line-height:1.1;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.heroSub{font-size:13px;color:#E2E8F0;margin-top:8px;position:relative;z-index:2}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:2}
+.pill{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;font-size:12.5px;color:#F1F5F9}
+.pill b{color:#FACC15}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:13.5px;border:1px solid}
+.alert .ic{font-size:17px;line-height:1.3}
+.alert.ok{background:#F0FDF4;border-color:#BBF7D0;color:#14532D}
+.alert.info{background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A}
+.alert.warn{background:#FEFCE8;border-color:#FDE68A;color:#713F12}
+.alert.bad{background:#FEF2F2;border-color:#FECACA;color:#7F1D1D}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.kpi{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:12px 10px;text-align:center;box-shadow:0 2px 6px rgba(15,23,42,.04)}
+.kpi .kl{font-size:11.5px;color:#64748B;letter-spacing:.3px}
+.kpi .kv{font-size:19px;font-weight:800;color:#1E293B;margin:3px 0 1px;font-variant-numeric:tabular-nums;word-break:break-all}
+.kpi .kv.hl{color:#CA8A04}
+.kpi .ks{font-size:11px;color:#94A3B8;line-height:1.35}
+.sec{margin-top:22px}
+.secH{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.secH h2{font-size:16.5px;font-weight:800;color:#1E293B}
+.secH .n{width:22px;height:22px;border-radius:7px;background:#1E293B;color:#FACC15;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.secH .t{font-size:12px;color:#94A3B8;margin-left:auto}
+.res{background:#fff;border:1.5px solid #E2E8F0;border-radius:16px;padding:14px 14px 12px;margin-bottom:10px;position:relative}
+.res.best{border-color:#FACC15;background:linear-gradient(180deg,#FFFBEB 0%,#fff 46%);box-shadow:0 4px 16px rgba(250,204,21,.16)}
+.resTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rank{width:24px;height:24px;border-radius:8px;background:#1E293B;color:#FACC15;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.res.best .rank{background:#FACC15;color:#1E293B}
+.rname{font-size:15.5px;font-weight:800;color:#0F172A}
+.rbadge{margin-left:auto;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.rbadge.card{background:#DCFCE7;color:#166534}
+.rbadge.lint{background:#E0F2FE;color:#075985}
+.rbadge.tie{background:#F1F5F9;color:#475569}
+.resNums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.rn{background:#F8FAFC;border:1px solid #EEF2F6;border-radius:10px;padding:8px 9px}
+.rnl{font-size:11px;color:#64748B}
+.rnv{font-size:16px;font-weight:800;color:#1E293B;font-variant-numeric:tabular-nums;line-height:1.35}
+.rnd{font-size:14.5px;font-weight:800;line-height:1.5;font-variant-numeric:tabular-nums}
+.rnd.good{color:#15803D}
+.rnd.bad{color:#0369A1}
+.bar{height:8px;border-radius:999px;background:#EEF2F6;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FACC15,#F59E0B)}
+.res.lintc .bar i{background:linear-gradient(90deg,#38BDF8,#0284C7)}
+.rnote{font-size:12px;color:#64748B;margin-top:7px;line-height:1.55}
+.rnote b{color:#1E293B}
+.ed{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:13px 13px 6px;margin-bottom:10px}
+.edh{font-size:14px;font-weight:800;color:#1E293B;display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.edh .dot{width:9px;height:9px;border-radius:50%;background:#FACC15;flex:none}
+.edh small{font-weight:500;color:#94A3B8;font-size:11.5px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px 10px;margin-bottom:8px}
+.fld{display:flex;flex-direction:column;gap:3px}
+.fld.wide{grid-column:1/-1}
+.fld label{font-size:11.5px;color:#64748B;line-height:1.35}
+.fld input,.fld select{width:100%;border:1px solid #CBD5E1;border-radius:9px;padding:8px 9px;font-size:15px;font-weight:700;color:#0F172A;background:#F8FAFC;font-variant-numeric:tabular-nums;outline:none;font-family:inherit}
+.fld input:focus,.fld select:focus{border-color:#CA8A04;background:#fff;box-shadow:0 0 0 3px rgba(250,204,21,.25)}
+.fld select{font-weight:600}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:12.5px;border:1px solid #E2E8F0}
+th,td{padding:8px 7px;text-align:right;border-bottom:1px solid #EEF2F6;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{background:#F1F5F9;color:#475569;font-weight:700;font-size:11.5px}
+td:first-child,th:first-child{text-align:left;padding-left:11px;font-weight:700;color:#1E293B}
+tr.bestRow td{background:#FFFBEB}
+.tbWrap{overflow-x:auto;border-radius:14px;border:1px solid #E2E8F0}
+.tbWrap table{border:none;border-radius:0}
+.hints{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:12px 14px;font-size:13px;color:#334155}
+.hints li{margin:5px 0 5px 16px;line-height:1.6}
+.hints li b{color:#1E293B}
+.adv{background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:12px 14px;font-size:13.5px;color:#422006;line-height:1.7}
+.adv p{margin:4px 0}
+.adv b{color:#854D0E}
+.rep{width:100%;min-height:230px;border:1px solid #CBD5E1;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.65;font-family:"SF Mono",Menlo,Consolas,monospace;color:#1E293B;background:#F8FAFC;resize:vertical;outline:none}
+.btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+button{font-family:inherit;font-size:14px;font-weight:700;border-radius:11px;padding:11px 16px;border:1px solid transparent;cursor:pointer;line-height:1.2}
+.btnP{background:#1E293B;color:#FACC15;flex:1;min-width:130px}
+.btnP:active{background:#0F172A}
+.btnS{background:#fff;color:#1E293B;border-color:#CBD5E1;flex:1;min-width:110px}
+.btnS.hot{background:#FACC15;border-color:#FACC15;color:#1E293B}
+.btnG{background:#fff;color:#64748B;border-color:#E2E8F0}
+.foot{margin-top:26px;text-align:center;font-size:12px;color:#94A3B8;line-height:1.8}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#0F172A;color:#F8FAFC;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;max-width:86vw;text-align:center;z-index:99;box-shadow:0 10px 26px rgba(15,23,42,.35)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.note{font-size:12px;color:#94A3B8;margin-top:8px;line-height:1.6}
+@media (max-width:560px){
+ .kpis{grid-template-columns:repeat(2,1fr)}
+ .heroBig{font-size:38px}
+ .resNums{grid-template-columns:repeat(3,1fr)}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .hero h1{font-size:21px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="badge">豆包工作 · 停车费精算</span>
+    <h1>停车月卡 vs 临停 比价计算器</h1>
+    <div class="sub">小区、公司、常去商圈三处分开算：月卡还是临停划算、每月停几天才回本、一年能省多少</div>
+    <div class="lab">每月最优组合支出</div>
+    <div class="heroBig" id="heroBig">¥1,290.00</div>
+    <div class="heroSub" id="heroSub"></div>
+    <div class="pills">
+      <span class="pill" id="heroPill1"></span>
+      <span class="pill" id="heroPill2"></span>
+    </div>
+  </div>
+
+  <div class="alert" id="alertBox"><span class="ic" id="alertIc">✅</span><span id="alertText"></span></div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kl">最优组合月支出</div><div class="kv" id="kMonth">¥0</div><div class="ks" id="kMonthS">三处停车点合计</div></div>
+    <div class="kpi"><div class="kl">一年停车总支出</div><div class="kv" id="kYear">¥0</div><div class="ks" id="kYearS">按 12 个月估算</div></div>
+    <div class="kpi"><div class="kl">一年最多能省</div><div class="kv hl" id="kSave">¥0</div><div class="ks" id="kSaveS">相比三处全临停</div></div>
+    <div class="kpi"><div class="kl">建议办月卡</div><div class="kv" id="kCard">0 处</div><div class="ks" id="kCardS">共 3 处停车点</div></div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">1</span><h2>三处停车点比价卡片</h2><span class="t">按「每月能省 / 多花」从大到小排</span></div>
+    <div id="resList"></div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">2</span><h2>调整参数（改完自动重算）</h2><span class="t">按你家 / 公司实际收费填</span></div>
+    <div id="editorBox"></div>
+    <div class="note">怎么算的：临停月支出 = 每日临停成本 × 每月停放天数；每日成本 = 单价 × 每天小时数（超过每日封顶按封顶算）＋ 夜间另收费；按月卡月支出 = 月卡价 ＋ 管理费。回本线 = 月卡月支出 ÷ 每日临停成本。</div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">3</span><h2>明细表</h2><span class="t">三处一览</span></div>
+    <div class="tbWrap"><table>
+      <thead><tr><th>停车点</th><th>计费</th><th>临停单价</th><th>每日封顶</th><th>月停放</th><th>临停日成本</th><th>临停月支出</th><th>月卡含管理费</th><th>差额 / 月</th><th>结论</th></tr></thead>
+      <tbody id="tbBody"></tbody>
+    </table></div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">4</span><h2>回本线速查</h2><span class="t">每月停不满这些就别办月卡</span></div>
+    <ul class="hints" id="hintList"></ul>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">5</span><h2>省钱建议</h2></div>
+    <div class="adv" id="advBox"></div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">6</span><h2>比价单（可复制 / 导出）</h2></div>
+    <textarea class="rep" id="reportPre" readonly></textarea>
+    <div class="btns">
+      <button class="btnP" id="btnCopy" type="button">复制比价单</button>
+      <button class="btnS" id="btnExport" type="button">导出 txt</button>
+      <button class="btnS hot" id="btnDemo" type="button">一键示例</button>
+      <button class="btnG" id="btnReset" type="button">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    数据只保存在你的浏览器本地（localStorage）；收费以各停车场实际规则为准，结果仅供估算参考。
+  </div>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function(){
+var LS_KEY = 'w217_tingche_yueka_linting_v1';
+var LIMITS = {rate:[0.5,200], cap:[0,500], days:[1,31], hours:[0.5,24], night:[0,200], card:[0,5000], cardFee:[0,1000]};
+var FIELDS = [
+  {f:'rate', label:'临停单价（元/小时；按次时填 元/次）', step:'0.5', unit:'元'},
+  {f:'cap', label:'每日封顶（元，0 = 不封顶）', step:'5', unit:'元'},
+  {f:'days', label:'每月停放天数（1–31）', step:'1', unit:'天'},
+  {f:'hours', label:'每天停放小时数（按次计费时不算）', step:'0.5', unit:'小时'},
+  {f:'night', label:'夜间另收费（元/次，0 = 无）', step:'1', unit:'元'},
+  {f:'card', label:'月卡价格（元/月）', step:'10', unit:'元'},
+  {f:'cardFee', label:'月卡另收管理费（元/月）', step:'5', unit:'元'}
+];
+function defaultState(){
+  return {v:1, spots:[
+    {id:'s1', name:'小区地下车位', mode:'hour', rate:5, cap:20, days:30, hours:12, night:0, card:450, cardFee:0},
+    {id:'s2', name:'公司楼下停车场', mode:'hour', rate:10, cap:60, days:22, hours:9, night:0, card:600, cardFee:0},
+    {id:'s3', name:'周末商圈/路边', mode:'hour', rate:10, cap:80, days:6, hours:4, night:0, card:300, cardFee:0}
+  ]};
+}
+function demoState(){
+  var d = defaultState();
+  d.spots[0].card = 380;
+  d.spots[1].hours = 10;
+  d.spots[2].card = 220;
+  return d;
+}
+
+var ST = load();
+
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    var o = JSON.parse(raw);
+    if(!o || !o.spots || o.spots.length !== 3) return defaultState();
+    var d = defaultState();
+    for(var i=0;i<3;i++){
+      var s = o.spots[i] || {};
+      var t = d.spots[i];
+      t.name = (typeof s.name === 'string' && s.name.length) ? s.name.slice(0,12) : t.name;
+      t.mode = (s.mode === 'times') ? 'times' : 'hour';
+      ['rate','cap','days','hours','night','card','cardFee'].forEach(function(k){
+        var v = Number(s[k]);
+        if(isFinite(v)) t[k] = Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], v));
+      });
+    }
+    return d;
+  }catch(e){ return defaultState(); }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+
+function r2(n){ return Math.round(n*100)/100; }
+function fmt(n){
+  var v = r2(n);
+  var neg = v < 0; v = Math.abs(v);
+  var s = v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  return (neg ? '-¥' : '¥') + s;
+}
+function fmtN(n){
+  if(Math.abs(n - Math.round(n)) < 0.005) return String(Math.round(n));
+  return String(r2(n));
+}
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + p2(d.getMonth()+1) + '-' + p2(d.getDate());
+}
+function p2(n){ return n < 10 ? '0'+n : ''+n; }
+
+function calcSpot(s){
+  var dayBase = (s.mode === 'times') ? s.rate : s.rate * s.hours;
+  var capped = (s.cap > 0 && dayBase > s.cap);
+  var day = capped ? s.cap : dayBase;
+  var daily = day + s.night;
+  var lint = daily * s.days;
+  var card = s.card + s.cardFee;
+  var diff = lint - card;
+  var rec = diff > 0.005 ? 'card' : (diff < -0.005 ? 'lint' : 'tie');
+  var beDays = daily > 0 ? card / daily : 0;
+  var beHours = (s.mode === 'hour' && s.rate > 0) ? card / s.rate : 0;
+  return {s:s, dayBase:dayBase, capped:capped, day:day, daily:daily, lint:r2(lint), card:r2(card), diff:r2(diff), rec:rec, beDays:beDays, beHours:beHours};
+}
+
+function calcAll(){
+  var rows = ST.spots.map(calcSpot);
+  var opt = 0, allLint = 0, allCard = 0, saveY = 0, nCard = 0, nLint = 0, nTie = 0;
+  rows.forEach(function(c){
+    opt += Math.min(c.lint, c.card);
+    allLint += c.lint;
+    allCard += c.card;
+    if(c.diff > 0) saveY += c.diff * 12;
+    if(c.rec === 'card') nCard++;
+    else if(c.rec === 'lint') nLint++;
+    else nTie++;
+  });
+  return {rows:rows, opt:r2(opt), allLint:r2(allLint), allCard:r2(allCard), saveY:r2(saveY), nCard:nCard, nLint:nLint, nTie:nTie};
+}
+function sortedRows(){
+  return calcAll().rows.slice().sort(function(a,b){
+    return Math.abs(b.diff) - Math.abs(a.diff);
+  });
+}
+function recText(c){
+  if(c.rec === 'card') return '办月卡更省';
+  if(c.rec === 'lint') return '按次临停更划算';
+  return '两者差不多';
+}
+
+function renderHero(){
+  var a = calcAll();
+  document.getElementById('heroBig').textContent = fmt(a.opt);
+  var parts = sortedRows().map(function(c){
+    var plan = c.rec === 'card' ? '办月卡' : (c.rec === 'lint' ? '按次临停' : '随便');
+    return c.s.name + ' ' + plan;
+  });
+  document.getElementById('heroSub').textContent = '每月最优组合：' + parts.join(' · ') + ' → 一年 ' + fmt(a.opt * 12);
+  document.getElementById('heroPill1').innerHTML = '全部临停 <b>' + fmt(a.allLint) + '</b>/月';
+  document.getElementById('heroPill2').innerHTML = '全部月卡 <b>' + fmt(a.allCard) + '</b>/月';
+}
+
+function renderAlert(){
+  var a = calcAll();
+  var box = document.getElementById('alertBox');
+  var ic = document.getElementById('alertIc');
+  var tx = document.getElementById('alertText');
+  box.className = 'alert info';
+  if(a.nCard === 3){
+    box.className = 'alert ok'; ic.textContent = '✅';
+    tx.textContent = '三处停车点都建议办月卡：按你填的停放频率，办月卡比全部临停每月省 ' + fmt(a.allLint - a.allCard) + '（一年 ' + fmt((a.allLint - a.allCard) * 12) + '）。';
+  }else if(a.nLint === 3){
+    box.className = 'alert info'; ic.textContent = 'ℹ️';
+    tx.textContent = '三处都是按次临停更划算，月卡先别办；如果之后停放变得频繁，记得回来看看回本线。';
+  }else if(a.nLint > 0 && a.nCard > 0){
+    box.className = 'alert info'; ic.textContent = 'ℹ️';
+    var lintNames = a.rows.filter(function(c){ return c.rec === 'lint'; }).map(function(c){ return '「' + c.s.name + '」'; }).join('、');
+    tx.textContent = lintNames + ' 按次临停更划算，别白办月卡；月卡划算的 ' + a.nCard + ' 处每月能省 ' + fmt(a.saveY / 12) + '（一年 ' + fmt(a.saveY) + '）。';
+  }else{
+    box.className = 'alert info'; ic.textContent = 'ℹ️';
+    tx.textContent = '已按你填的参数算出：每月最优组合支出 ' + fmt(a.opt) + '，相比全部临停一年最多省 ' + fmt(a.saveY) + '。';
+  }
+}
+
+function renderKpi(){
+  var a = calcAll();
+  document.getElementById('kMonth').textContent = fmt(a.opt);
+  document.getElementById('kMonthS').textContent = '三处停车点 · 每月';
+  document.getElementById('kYear').textContent = fmt(a.opt * 12);
+  document.getElementById('kYearS').textContent = '按 12 个月估算';
+  document.getElementById('kSave').textContent = fmt(a.saveY);
+  document.getElementById('kSaveS').textContent = '相比三处全临停';
+  document.getElementById('kCard').textContent = a.nCard + ' 处';
+  document.getElementById('kCardS').textContent = a.nLint > 0 ? ('另有 ' + a.nLint + ' 处建议继续临停') : (a.nTie > 0 ? ('另有 ' + a.nTie + ' 处两者持平') : '三处都建议办月卡');
+}
+
+function renderCards(){
+  var rows = sortedRows();
+  var html = '';
+  rows.forEach(function(c, i){
+    var s = c.s;
+    var mx = Math.max(c.lint, c.card, 1);
+    var w = 8 + 92 * (Math.abs(c.diff) / mx);
+    if(w > 100) w = 100;
+    var cls = 'res' + (i === 0 ? ' best' : '') + (c.rec === 'lint' ? ' lintc' : '');
+    var diffHtml, badgeCls, badgeTx;
+    if(c.rec === 'card'){
+      badgeCls = 'card'; badgeTx = '办月卡更省';
+      diffHtml = '<div class="rnd good">每月省 ' + fmt(c.diff) + '</div>';
+    }else if(c.rec === 'lint'){
+      badgeCls = 'lint'; badgeTx = '按次临停更划算';
+      diffHtml = '<div class="rnd bad">临停省 ' + fmt(-c.diff) + '</div>';
+    }else{
+      badgeCls = 'tie'; badgeTx = '两者差不多';
+      diffHtml = '<div class="rnd">基本持平</div>';
+    }
+    var beTxt = '回本线：每月停满 <b>' + fmtN(Math.ceil(c.beDays * 10) / 10) + ' 天</b>（按每天 ' + (s.mode === 'times' ? '1 次' : fmtN(s.hours) + ' 小时') + ' 算' + (s.mode === 'hour' ? '，约 ' + fmtN(Math.ceil(c.beHours)) + ' 小时/月' : '') + '）就回本，你每月停 ' + fmtN(s.days) + ' ' + (s.mode === 'times' ? '次' : '天');
+    var dailyTxt = s.mode === 'times'
+      ? '临停 ¥' + fmtN(s.rate) + '/次' + (s.cap > 0 && s.rate > s.cap ? '（封顶 ¥' + fmtN(s.cap) + '）' : '') + (s.night > 0 ? ' + 夜间 ¥' + fmtN(s.night) : '') + ' → 每日 ' + fmt(c.daily)
+      : '临停 ¥' + fmtN(s.rate) + '/小时 × ' + fmtN(s.hours) + ' 小时 = ¥' + fmtN(c.dayBase) + (c.capped ? '，超过每日封顶 ¥' + fmtN(s.cap) + ' 按封顶算' : '') + (s.night > 0 ? ' + 夜间 ¥' + fmtN(s.night) : '') + ' → 每日 ' + fmt(c.daily);
+    html += '<div class="' + cls + '" id="res_' + s.id + '">'
+      + '<div class="resTop"><span class="rank">' + (i+1) + '</span><span class="rname" id="rn_' + s.id + '">' + esc(s.name) + '</span><span class="rbadge ' + badgeCls + '">' + badgeTx + '</span></div>'
+      + '<div class="resNums">'
+      + '<div class="rn"><div class="rnl">月卡月支出</div><div class="rnv">' + fmt(c.card) + '</div></div>'
+      + '<div class="rn"><div class="rnl">临停月支出</div><div class="rnv">' + fmt(c.lint) + '</div></div>'
+      + '<div class="rn"><div class="rnl">每月差额</div>' + diffHtml + '</div>'
+      + '</div>'
+      + '<div class="bar"><i style="width:' + w.toFixed(1) + '%"></i></div>'
+      + '<div class="rnote">' + dailyTxt + '。' + beTxt + '。</div>'
+      + '</div>';
+  });
+  document.getElementById('resList').innerHTML = html;
+}
+
+function renderTable(){
+  var rows = sortedRows();
+  var html = '';
+  rows.forEach(function(c, i){
+    var s = c.s;
+    var diffTx = c.rec === 'card' ? ('省 ' + fmt(c.diff)) : (c.rec === 'lint' ? ('多花 ' + fmt(-c.diff)) : '持平');
+    html += '<tr class="' + (i === 0 ? 'bestRow' : '') + '" id="tr_' + s.id + '">'
+      + '<td>' + esc(s.name) + '</td>'
+      + '<td>' + (s.mode === 'times' ? '按次' : '按小时') + '</td>'
+      + '<td>' + fmt(s.rate) + '</td>'
+      + '<td>' + (s.cap > 0 ? fmt(s.cap) : '不封顶') + '</td>'
+      + '<td>' + fmtN(s.days) + (s.mode === 'times' ? ' 次' : ' 天') + (s.mode === 'times' ? '' : ' × ' + fmtN(s.hours) + 'h') + '</td>'
+      + '<td>' + fmt(c.daily) + '</td>'
+      + '<td>' + fmt(c.lint) + '</td>'
+      + '<td>' + fmt(c.card) + '</td>'
+      + '<td>' + diffTx + '</td>'
+      + '<td>' + recText(c) + '</td>'
+      + '</tr>';
+  });
+  document.getElementById('tbBody').innerHTML = html;
+}
+
+function renderHints(){
+  var rows = sortedRows();
+  var html = '';
+  rows.forEach(function(c){
+    var s = c.s;
+    var be = Math.ceil(c.beDays * 10) / 10;
+    var txt = '<b>' + esc(s.name) + '</b>：月卡 ' + fmt(c.card) + ' ÷ 每日临停 ' + fmt(c.daily) + ' = 每月停满 <b>' + fmtN(be) + ' 天</b>（约 ' + fmtN(Math.ceil(c.beDays)) + ' 天）才回本';
+    if(s.mode === 'hour'){
+      txt += '；换算成小时，每月大约停满 ' + fmtN(Math.ceil(c.beHours)) + ' 小时' + (c.capped ? '（有每日封顶，停得越久越划算）' : '');
+    }
+    txt += '。你现在每月停 ' + fmtN(s.days) + ' ' + (s.mode === 'times' ? '次' : '天') + '，' + (c.diff > 0.005 ? '已过回本线，办月卡每月省 ' + fmt(c.diff) : (c.diff < -0.005 ? '还没到回本线，按次临停每月省 ' + fmt(-c.diff) : '刚好踩线')) + '。';
+    html += '<li>' + txt + '</li>';
+  });
+  html += '<li><b>通行经验</b>：一个月按 30 天算，如果你每天都要停、每天只停几小时，封顶价往往决定临停贵不贵；先问清楚有没有「每日封顶」和「夜间按次」再填。</li>';
+  document.getElementById('hintList').innerHTML = html;
+}
+
+function renderAdv(){
+  var a = calcAll();
+  var html = '';
+  var cardRows = a.rows.filter(function(c){ return c.rec === 'card'; });
+  var lintRows = a.rows.filter(function(c){ return c.rec === 'lint'; });
+  if(cardRows.length){
+    html += '<p>✅ <b>建议办月卡</b>：' + cardRows.map(function(c){ return '「' + esc(c.s.name) + '」每月省 ' + fmt(c.diff); }).join('、') + '，合计每月省 ' + fmt(cardRows.reduce(function(t,c){ return t + c.diff; }, 0)) + '（一年 ' + fmt(cardRows.reduce(function(t,c){ return t + c.diff; }, 0) * 12) + '）。</p>';
+  }
+  if(lintRows.length){
+    html += '<p>💡 <b>先别办月卡</b>：' + lintRows.map(function(c){ return '「' + esc(c.s.name) + '」临停每月 ' + fmt(c.lint) + '，比月卡 ' + fmt(c.card) + ' 便宜 ' + fmt(-c.diff); }).join('；') + '。等每月多停到回本线以上再考虑办卡。</p>';
+  }
+  if(!cardRows.length && !lintRows.length){
+    html += '<p>💡 三处都基本持平，可按「固定车位、进出方便、免找车位」这些体验因素来选。</p>';
+  }
+  html += '<p>📌 <b>谈月卡时</b>：物业或车场推年付 9 折、半年付优惠时，用「每月省的钱 × 12」对比最多值多少，别被折扣带跑。</p>';
+  html += '<p>📌 <b>停得少的月份</b>：出差、休假少停超过回本线时，可问能否暂停或转租；有的小区按月卡可办理「停卡顺延」。</p>';
+  html += '<p>📌 <b>临停三问</b>：有没有每日封顶？夜间是否另计费？超过 24 小时怎么算？填进上面的参数里更准。</p>';
+  document.getElementById('advBox').innerHTML = html;
+}
+
+function buildReport(){
+  var a = calcAll();
+  var L = [];
+  L.push('🅿️ 停车月卡与临停比价单（豆包工作）');
+  L.push('生成日期：' + todayStr());
+  L.push('');
+  L.push('【总览】3 处停车点');
+  L.push('  最优组合月支出：' + fmt(a.opt) + '（一年 ' + fmt(a.opt * 12) + '）');
+  L.push('  全部按次临停：' + fmt(a.allLint) + '/月 ｜ 全部办月卡：' + fmt(a.allCard) + '/月');
+  L.push('  相比全部临停，一年最多可省：' + fmt(a.saveY));
+  L.push('');
+  L.push('【逐点比价】');
+  sortedRows().forEach(function(c, i){
+    var s = c.s;
+    L.push('  ' + (i+1) + '. ' + s.name + ' —— ' + recText(c));
+    if(s.mode === 'times'){
+      L.push('     临停：¥' + fmtN(s.rate) + '/次' + (s.night > 0 ? ' + 夜间 ¥' + fmtN(s.night) : '') + ' → 每日 ' + fmt(c.daily) + ' × ' + fmtN(s.days) + ' 次 = ' + fmt(c.lint) + '/月');
+    }else{
+      L.push('     临停：¥' + fmtN(s.rate) + '/小时 × ' + fmtN(s.hours) + ' 小时 = ¥' + fmtN(c.dayBase) + (c.capped ? '（超过每日封顶 ¥' + fmtN(s.cap) + '，按封顶算）' : '') + (s.night > 0 ? ' + 夜间 ¥' + fmtN(s.night) : '') + ' → 每日 ' + fmt(c.daily) + ' × ' + fmtN(s.days) + ' 天 = ' + fmt(c.lint) + '/月');
+    }
+    L.push('     月卡：¥' + fmtN(s.card) + (s.cardFee > 0 ? ' + 管理费 ¥' + fmtN(s.cardFee) : '') + ' = ' + fmt(c.card) + '/月');
+    if(c.rec === 'card') L.push('     结论：办月卡每月省 ' + fmt(c.diff) + '（一年 ' + fmt(c.diff * 12) + '）✓ 回本线：每月停满 ' + fmtN(Math.ceil(c.beDays * 10) / 10) + ' 天');
+    else if(c.rec === 'lint') L.push('     结论：按次临停每月省 ' + fmt(-c.diff) + '（一年 ' + fmt(-c.diff * 12) + '）· 回本线：每月要停满 ' + fmtN(Math.ceil(c.beDays * 10) / 10) + ' 天才该办卡');
+    else L.push('     结论：两者基本持平 · 回本线：每月停满 ' + fmtN(Math.ceil(c.beDays * 10) / 10) + ' 天');
+  });
+  L.push('');
+  L.push('【省钱建议】');
+  var cardRows = a.rows.filter(function(c){ return c.rec === 'card'; });
+  var lintRows = a.rows.filter(function(c){ return c.rec === 'lint'; });
+  if(cardRows.length) L.push('  · 建议办月卡：' + cardRows.map(function(c){ return c.s.name + '（每月省 ' + fmt(c.diff) + '）'; }).join('、'));
+  if(lintRows.length) L.push('  · 继续临停：' + lintRows.map(function(c){ return c.s.name + '（临停比月卡便宜 ' + fmt(-c.diff) + '/月）'; }).join('、'));
+  if(!cardRows.length && !lintRows.length) L.push('  · 三处基本持平，按固定车位与进出方便来选');
+  L.push('  · 年付 / 半年付优惠：用「每月省的钱 × 12」衡量最多值得付多少');
+  L.push('');
+  L.push('【提醒】');
+  L.push('  · 以上按你填写的单价、封顶和停放天数估算，具体以各停车场实际收费规则为准');
+  L.push('  · 临停前先问清：每日封顶、夜间是否另计费、跨天如何计费');
+  L.push('');
+  L.push('本比价单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+function renderReport(){
+  document.getElementById('reportPre').value = buildReport();
+}
+
+function renderAll(){
+  renderHero();
+  renderAlert();
+  renderKpi();
+  renderCards();
+  renderTable();
+  renderHints();
+  renderAdv();
+  renderReport();
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ---------- 参数编辑器 ---------- */
+function spotById(id){
+  for(var i=0;i<ST.spots.length;i++){ if(ST.spots[i].id === id) return ST.spots[i]; }
+  return null;
+}
+function buildEditor(){
+  var html = '';
+  ST.spots.forEach(function(s, i){
+    html += '<div class="ed">'
+      + '<div class="edh"><span class="dot"></span><span id="edh_' + s.id + '">' + (i+1) + ' · ' + esc(s.name) + '</span><small>改完自动重算</small></div>'
+      + '<div class="grid">'
+      + '<div class="fld wide"><label>停车点名称（最多 12 个字）</label><input id="e_' + s.id + '_name" type="text" maxlength="12" value="' + esc(s.name) + '"></div>'
+      + '<div class="fld"><label>临停怎么计费</label><select id="e_' + s.id + '_mode">'
+      + '<option value="hour"' + (s.mode === 'hour' ? ' selected' : '') + '>按小时（元/小时）</option>'
+      + '<option value="times"' + (s.mode === 'times' ? ' selected' : '') + '>按次（元/次，不计小时）</option>'
+      + '</select></div>';
+    FIELDS.forEach(function(f){
+      html += '<div class="fld"><label>' + f.label + '</label><input id="e_' + s.id + '_' + f.f + '" type="number" inputmode="decimal" step="' + f.step + '" value="' + s[f.f] + '"></div>';
+    });
+    html += '</div></div>';
+  });
+  document.getElementById('editorBox').innerHTML = html;
+}
+
+function onEditorChange(e){
+  var t = e.target;
+  if(!t || !t.id || t.id.indexOf('e_') !== 0) return;
+  var parts = t.id.split('_');
+  var sid = parts[1];
+  var field = parts.slice(2).join('_');
+  var s = spotById(sid);
+  if(!s) return;
+  if(field === 'name'){
+    var v = String(t.value || '').trim();
+    if(!v){ t.value = s.name; toast('停车点名称不能为空，已恢复为「' + s.name + '」'); return; }
+    if(v.length > 12){ v = v.slice(0,12); toast('名称最多 12 个字，已截取为「' + v + '」'); }
+    s.name = v; t.value = v;
+    document.getElementById('edh_' + sid).textContent = (ST.spots.indexOf(s) + 1) + ' · ' + v;
+    save(); renderAll(); return;
+  }
+  if(field === 'mode'){
+    s.mode = (t.value === 'times') ? 'times' : 'hour';
+    toast('「' + s.name + '」改为' + (s.mode === 'times' ? '按次计费（每月停放天数按次算）' : '按小时计费（每月停放天数 × 每天小时数）'));
+    save(); renderAll(); return;
+  }
+  if(LIMITS[field]){
+    var num = parseFloat(t.value);
+    if(!isFinite(num)){
+      t.value = s[field];
+      toast('请输入「' + s.name + '」的数字，已恢复为 ' + fmtN(s[field]));
+      return;
+    }
+    var lo = LIMITS[field][0], hi = LIMITS[field][1];
+    if(num < lo || num > hi){
+      num = Math.min(hi, Math.max(lo, num));
+      t.value = num;
+      toast('输入超出范围，已调整为 ' + fmtN(num));
+    }
+    if(s[field] === num) return;
+    s[field] = num;
+    save(); renderAll(); return;
+  }
+}
+
+/* ---------- 提示 & 操作 ---------- */
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toastBox');
+  el.textContent = msg;
+  el.className = 'toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = 'toast'; }, 2600);
+}
+
+function doCopy(){
+  var txt = document.getElementById('reportPre').value;
+  function fallback(){
+    try{
+      var ta = document.getElementById('reportPre');
+      ta.focus(); ta.select();
+      var ok = document.execCommand('copy');
+      ta.setSelectionRange(0,0); ta.blur();
+      toast(ok ? '比价结论已复制 ✓ 可以发给家人或存进备忘录' : '复制失败，请改用「导出 txt」');
+    }catch(e){ toast('复制失败，请改用「导出 txt」'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{
+      navigator.clipboard.writeText(txt).then(function(){ toast('比价结论已复制 ✓ 可以发给家人或存进备忘录'); }, fallback);
+    }catch(e){ fallback(); }
+  }else{ fallback(); }
+}
+
+function doExport(){
+  try{
+    var txt = document.getElementById('reportPre').value;
+    var name = '停车月卡与临停比价_' + todayStr() + '.txt';
+    var blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 200);
+    toast('已导出比价单 txt（共 ' + txt.length + ' 字）');
+  }catch(e){ toast('导出失败，请手动复制上面的比价单'); }
+}
+
+function doDemo(){
+  ST = demoState();
+  save(); buildEditor(); renderAll();
+  var a = calcAll();
+  toast('已填充示例：小区月卡降到 ¥380 · 公司每天停 10 小时 · 商圈月卡 ¥220 → 三处都建议办月卡，一年最多省 ' + fmt(a.saveY));
+}
+function doReset(){
+  ST = defaultState();
+  save(); buildEditor(); renderAll();
+  toast('已恢复默认：小区/公司/商圈三处示例参数');
+}
+
+/* ---------- 初始化 ---------- */
+buildEditor();
+renderAll();
+document.getElementById('editorBox').addEventListener('change', onEditorChange);
+document.getElementById('editorBox').addEventListener('input', function(e){
+  var t = e.target;
+  if(t && t.id && /^e_s\d+_name$/.test(t.id)) onEditorChange(e);
+});
+document.getElementById('btnCopy').addEventListener('click', doCopy);
+document.getElementById('btnExport').addEventListener('click', doExport);
+document.getElementById('btnDemo').addEventListener('click', doDemo);
+document.getElementById('btnReset').addEventListener('click', doReset);
+
+window.__w217 = {
+  calcSpot: calcSpot, calcAll: calcAll, sortedRows: sortedRows, buildReport: buildReport,
+  defaultState: defaultState, demoState: demoState, fmt: fmt, fmtN: fmtN, todayStr: todayStr,
+  FIELDS: FIELDS, LIMITS: LIMITS, getST: function(){ return ST; }
+};
+})();
+</script>
+</body>
+</html>
