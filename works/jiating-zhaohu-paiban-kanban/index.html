@@ -45,20 +45,20 @@ button{font-family:inherit;cursor:pointer}
 .btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
 .btn.pri:hover{background:#1D4ED8}
 .btn.dark{background:var(--deep);border-color:var(--deep);color:#fff}
-.grid{display:grid;grid-template-columns:76px repeat(7,minmax(0,1fr));gap:6px;margin-top:12px;min-width:0}
-.gh{display:none}
-.dh{background:#F8FAFF;border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:12px;color:var(--deep)}
-.dh b{display:block;font-size:13px}
-.dh span{display:block;font-size:10px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:58px repeat(7,minmax(0,1fr));gap:5px;margin-top:12px;min-width:0}
+.gh{min-height:1px}
+.dh{background:#F8FAFF;border:1px solid var(--line);border-radius:10px;padding:5px 1px;text-align:center;font-size:12px;color:var(--deep);min-width:0}
+.dh b{display:block;font-size:12px}
+.dh span{display:block;font-size:9px;color:var(--muted);white-space:nowrap}
 .dh.today{background:#1E40AF;border-color:#1E40AF;color:#fff}
 .dh.today span{color:#DBEAFE}
-.sh{background:#F8FAFF;border:1px solid var(--line);border-radius:10px;padding:5px 6px;font-size:12px;color:var(--deep);display:flex;flex-direction:column;justify-content:center}
-.sh b{font-size:13px}
-.sh span{font-size:10px;color:var(--muted)}
-.slot{border:1px solid var(--line);border-left:4px solid #93C5FD;background:#fff;border-radius:10px;padding:6px 4px;text-align:left;min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:1px;overflow:hidden}
+.sh{background:#F8FAFF;border:1px solid var(--line);border-radius:10px;padding:4px 3px;font-size:12px;color:var(--deep);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.sh b{font-size:12px}
+.sh span{font-size:8px;color:var(--muted);line-height:1.3}
+.slot{border:1px solid var(--line);border-left:3px solid #93C5FD;background:#fff;border-radius:10px;padding:5px 2px 5px 4px;text-align:left;min-height:52px;display:flex;flex-direction:column;justify-content:center;gap:1px;overflow:hidden;min-width:0}
 .slot:hover{background:#F8FAFF}
-.slot b{font-size:12px;color:var(--deep);line-height:1.25;word-break:break-all}
-.slot span{font-size:9px;color:var(--muted);line-height:1.25}
+.slot b{font-size:11px;color:var(--deep);line-height:1.25;word-break:break-all}
+.slot span{font-size:8px;color:var(--muted);line-height:1.25}
 .slot.helper{background:#F8FAFF}
 .slot.today{box-shadow:inset 0 0 0 2px #1E40AF}
 .slot.empty{border:1px dashed #93C5FD;border-left:1px dashed #93C5FD;background:#F8FAFF;color:var(--muted)}
@@ -242,9 +242,9 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin-top:22px;line-
 <script>
 var LS = 'w196_jiating_zhaohu_paiban_kanban_v1';
 var SHIFTS = [
-  {k:0, name:'早班', time:'06:00-12:00', d:'早餐·服药·陪护'},
-  {k:1, name:'午班', time:'12:00-18:00', d:'午餐·午休·康复'},
-  {k:2, name:'晚班', time:'18:00-22:00', d:'晚餐·洗漱·睡前药'}
+  {k:0, name:'早班', time:'06:00-12:00', d:'服药·陪护'},
+  {k:1, name:'午班', time:'12:00-18:00', d:'午餐·康复'},
+  {k:2, name:'晚班', time:'18:00-22:00', d:'晚餐·洗漱'}
 ];
 var DAYN = ['周一','周二','周三','周四','周五','周六','周日'];
 var CATKEYS = ['meal','helper','med','traffic','other'];
@@ -318,7 +318,7 @@ function renderWeek(){
   q('weekLabel').textContent = fmd(ws) + '（周一）— ' + fmd(dates[6]) + '（周日）';
   var html = '<div class="gh"></div>';
   for(i=0;i<7;i++){
-    html += '<div class="dh' + (dates[i]===t ? ' today' : '') + '"><b>' + DAYN[i] + '</b><span>' + fmd(dates[i]) + (dates[i]===t ? ' · 今天' : '') + '</span></div>';
+    html += '<div class="dh' + (dates[i]===t ? ' today' : '') + '"><b>' + DAYN[i] + '</b><span>' + fmd(dates[i]) + (dates[i]===t ? '<br>今天' : '') + '</span></div>';
   }
   for(k=0;k<3;k++){
     html += '<div class="sh"><b>' + SHIFTS[k].name + '</b><span>' + SHIFTS[k].time + '</span></div>';
@@ -326,7 +326,7 @@ function renderWeek(){
       var key = dates[i] + '|' + k, cid = ST.shifts[key] || '', cg = cgById(cid);
       var tcls = dates[i]===t ? ' today' : '';
       if(cg && cid){
-        html += '<button type="button" class="slot' + (cg.type==='helper' ? ' helper' : '') + tcls + '" data-slot="' + key + '" style="border-left-color:' + colorOf(cg) + '"><b>' + esc(cg.name) + '</b><span>' + SHIFTS[k].name + ' · ' + SHIFTS[k].d + '</span></button>';
+        html += '<button type="button" class="slot' + (cg.type==='helper' ? ' helper' : '') + tcls + '" data-slot="' + key + '" style="border-left-color:' + colorOf(cg) + '"><b>' + esc(cg.name) + '</b><span>' + SHIFTS[k].d + '</span></button>';
       }else{
         html += '<button type="button" class="slot empty' + tcls + '" data-slot="' + key + '"><b>＋ 缺人</b><span>点此排班</span></button>';
       }
