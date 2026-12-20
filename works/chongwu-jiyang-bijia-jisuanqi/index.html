@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宠物寄养比价计算器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#FFF7ED;color:#43210B;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.hero{background:linear-gradient(135deg,#EA580C 0%,#F97316 52%,#FB923C 100%);border-radius:22px;padding:20px 18px 18px;color:#fff;position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(234,88,12,.28)}
+.hero::after{content:"";position:absolute;right:-42px;top:-42px;width:170px;height:170px;border-radius:50%;background:rgba(13,148,136,.38)}
+.hero::before{content:"";position:absolute;right:46px;bottom:-64px;width:136px;height:136px;border-radius:50%;background:rgba(255,255,255,.13)}
+.badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.38);padding:3px 10px;border-radius:999px;font-size:12px;letter-spacing:.5px;position:relative;z-index:1}
+.hero h1{font-size:23px;margin:10px 0 8px;letter-spacing:.5px;position:relative;z-index:1}
+.heroSub{font-size:13px;opacity:.95;position:relative;z-index:1}
+.heroBig{font-size:28px;font-weight:800;margin:14px 0 4px;letter-spacing:.4px;position:relative;z-index:1;color:#FFFBEB;text-shadow:0 2px 0 rgba(0,0,0,.08)}
+.heroPills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;position:relative;z-index:1}
+.pill{background:rgba(255,255,255,.94);color:#9A3412;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.teal{background:#CCFBF1;color:#115E59}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.65}
+.alert-info{background:#F0FDFA;border:1px solid #5EEAD4;color:#115E59}
+.alert-ok{background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412}
+.alertIc{font-size:20px;line-height:1.3;flex:0 0 auto}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kpi{background:#fff;border-radius:16px;padding:12px 13px;border:1px solid #FFEDD5;box-shadow:0 2px 8px rgba(234,88,12,.06)}
+.kpiLabel{font-size:11.5px;color:#78716C;letter-spacing:.3px}
+.kpiVal{font-size:23px;font-weight:800;color:#EA580C;margin:2px 0 2px;letter-spacing:.2px}
+.kpiVal.teal{color:#0D9488}
+.kpiSub{font-size:11.5px;color:#78716C;line-height:1.45}
+.card{background:#fff;border-radius:20px;padding:16px 15px 15px;margin-top:14px;border:1px solid #FFEDD5;box-shadow:0 4px 14px rgba(234,88,12,.07)}
+.secHead{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.secNo{width:26px;height:26px;border-radius:9px;background:#F97316;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.secTitle{font-size:16.5px;font-weight:800;color:#7C2D12;letter-spacing:.3px}
+.secDesc{font-size:12.5px;color:#78716C;margin:4px 0 12px;line-height:1.6}
+.lab{font-size:12.5px;font-weight:700;color:#9A3412;margin:12px 0 6px}
+.lab:first-child{margin-top:0}
+.segRow{display:flex;gap:8px;flex-wrap:wrap}
+.seg{flex:1 1 0;min-width:78px;display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 6px;border-radius:13px;border:1.5px solid #FFEDD5;background:#FFFBF5;font-size:13px;font-weight:700;color:#9A3412;cursor:pointer;font-family:inherit;line-height:1.3}
+.seg.on{background:#F97316;border-color:#F97316;color:#fff;box-shadow:0 3px 10px rgba(249,115,22,.3)}
+.seg.tealOn.on{background:#0D9488;border-color:#0D9488;box-shadow:0 3px 10px rgba(13,148,136,.3)}
+.numRow{display:flex;gap:10px}
+.numBox{flex:1 1 0}
+.numBox label{display:block;font-size:12px;color:#78716C;margin-bottom:4px}
+.numIn{width:100%;border:1.5px solid #FED7AA;border-radius:12px;padding:9px 10px;font-size:15px;font-weight:800;font-family:inherit;color:#7C2D12;background:#FFFBF5;text-align:center}
+.numIn:focus{outline:none;border-color:#F97316;background:#fff}
+.tgRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tg{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:13px;border:1.5px solid #FFEDD5;background:#FFFBF5;cursor:pointer;font-family:inherit;text-align:left;color:#9A3412;font-size:12.5px;font-weight:700;line-height:1.35}
+.tg .box{width:20px;height:20px;border-radius:6px;border:2px solid #FDBA74;background:#fff;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;font-weight:800}
+.tg.on{border-color:#0D9488;background:#F0FDFA;color:#115E59}
+.tg.on .box{background:#0D9488;border-color:#0D9488}
+.tg small{display:block;font-weight:500;font-size:11px;color:#78716C}
+.tg.dis{opacity:.55}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pre{border:1.5px dashed #FDBA74;background:#FFFBF5;color:#9A3412;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.pre:active{background:#FFEDD5}
+.plan{border-radius:18px;border:1.5px solid #FFEDD5;background:#FFFDFA;padding:12px 13px;margin-bottom:10px;position:relative}
+.plan:last-child{margin-bottom:0}
+.plan.best{border-color:#0D9488;background:#F0FDFA;box-shadow:0 5px 16px rgba(13,148,136,.15)}
+.plTop{display:flex;align-items:center;gap:9px}
+.plRank{width:24px;height:24px;border-radius:8px;background:#FFEDD5;color:#9A3412;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.plan.best .plRank{background:#0D9488;color:#fff}
+.plName{font-size:15px;font-weight:800;color:#7C2D12;flex:1 1 auto}
+.plan.best .plName{color:#115E59}
+.plTag{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:#FFEDD5;color:#9A3412;white-space:nowrap}
+.plan.best .plTag{background:#0D9488;color:#fff}
+.plTagline{font-size:11.5px;color:#78716C;margin:3px 0 8px}
+.plBrk{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.bi{font-size:11px;background:#fff;border:1px solid #FFEDD5;border-radius:7px;padding:2px 6px;color:#57534E;white-space:nowrap}
+.bi.neg{color:#B91C1C;border-color:#FECACA;background:#FEF2F2}
+.plan.best .bi{border-color:#99F6E4}
+.plFoot{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.plTotal{font-size:25px;font-weight:800;color:#EA580C;letter-spacing:.2px}
+.plan.best .plTotal{color:#0F766E}
+.plAvg{font-size:12px;color:#78716C}
+.plDiff{margin-left:auto;font-size:12px;font-weight:800;color:#B45309;background:#FFEDD5;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.plan.best .plDiff{background:#0D9488;color:#fff}
+.plNote{font-size:11.5px;color:#78716C;margin-top:6px}
+.rule{font-size:11.5px;color:#78716C;margin-top:10px;line-height:1.6;background:#FFFBF5;border-radius:11px;padding:8px 10px}
+.sig{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #FFEDD5;font-size:13px;color:#43210B}
+.sig:last-child{border-bottom:none}
+.sigNo{width:20px;height:20px;border-radius:6px;background:#CCFBF1;color:#115E59;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
+textarea#reportPre{width:100%;min-height:190px;border:1px solid #FED7AA;border-radius:13px;padding:10px 11px;font-size:12px;line-height:1.65;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#43210B;background:#FFFBF5;resize:vertical}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.btn{border:none;border-radius:13px;padding:11px 8px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;letter-spacing:.3px}
+.btnMain{background:#F97316;color:#fff;box-shadow:0 4px 12px rgba(249,115,22,.28)}
+.btnTeal{background:#0D9488;color:#fff;box-shadow:0 4px 12px rgba(13,148,136,.25)}
+.btnSoft{background:#FFEDD5;color:#9A3412}
+.btnGhost{background:#fff;color:#0D9488;border:1.5px solid #99F6E4}
+.note{font-size:11.5px;color:#78716C;margin-top:10px;line-height:1.65}
+footer{text-align:center;font-size:12px;color:#78716C;margin-top:18px;line-height:1.9}
+footer b{color:#EA580C}
+#toastBox{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#7C2D12;color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;max-width:88%;text-align:center;opacity:0;pointer-events:none;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.25);line-height:1.5}
+#toastBox.on{opacity:1}
+@media (max-width:360px){.heroBig{font-size:23px}.kpiVal{font-size:20px}.plTotal{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">豆包工作 · 寄养比价</div>
+    <h1>宠物寄养比价计算器</h1>
+    <div class="heroSub">过年、出差、出去玩，猫狗托付给谁更划算？填一下天数、体型和附加需求，四种方案的真实总价一次算清。</div>
+    <div class="heroBig" id="heroBig">—</div>
+    <div class="heroSub" id="heroSub"></div>
+    <div class="heroPills">
+      <span class="pill" id="heroPill1"></span>
+      <span class="pill teal" id="heroPill2"></span>
+    </div>
+  </div>
+
+  <div class="alert alert-info" id="alertBox">
+    <span class="alertIc" id="alertIc">🔑</span>
+    <span id="alertText"></span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpiLabel">最省方案</div><div class="kpiVal teal" id="kBest">—</div><div class="kpiSub" id="kBestS"></div></div>
+    <div class="kpi"><div class="kpiLabel">比最贵的方案省</div><div class="kpiVal" id="kSave">—</div><div class="kpiSub" id="kSaveS"></div></div>
+    <div class="kpi"><div class="kpiLabel">寄养店标准间</div><div class="kpiVal" id="kStd">—</div><div class="kpiSub" id="kStdS"></div></div>
+    <div class="kpi"><div class="kpiLabel">寄养天数</div><div class="kpiVal" id="kDays">—</div><div class="kpiSub" id="kDaysS"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">1</div><div class="secTitle">填一下寄养需求</div></div>
+    <div class="secDesc">改任何一个条件，下面的价格、排名和结论都会实时重算。</div>
+
+    <div class="lab">宠物类型</div>
+    <div class="segRow">
+      <button type="button" class="seg tealOn" id="pet_cat" data-pet="cat">🐱 猫</button>
+      <button type="button" class="seg tealOn" id="pet_small" data-pet="small">🐶 小型犬</button>
+      <button type="button" class="seg tealOn" id="pet_big" data-pet="big">🐕 中大型犬</button>
+    </div>
+
+    <div class="lab">寄养天数 &amp; 其中节假日天数</div>
+    <div class="numRow">
+      <div class="numBox"><label for="e_days">寄养总天数（1–60）</label><input type="number" class="numIn" id="e_days" min="1" max="60" step="1" value="7"></div>
+      <div class="numBox"><label for="e_holDays">其中节假日（0–总天数）</label><input type="number" class="numIn" id="e_holDays" min="0" max="60" step="1" value="3"></div>
+    </div>
+
+    <div class="lab">上门喂养：每天来几次</div>
+    <div class="segRow">
+      <button type="button" class="seg tealOn" id="vis_1">1 次/天</button>
+      <button type="button" class="seg tealOn" id="vis_2">2 次/天</button>
+    </div>
+
+    <div class="lab">附加需求（点一下开 / 关）</div>
+    <div class="tgRow">
+      <button type="button" class="tg" id="tg_walk"><span class="box">✓</span><span>单独遛狗<small>寄养店 +¥30/天 · 上门 +¥15/次</small></span></button>
+      <button type="button" class="tg" id="tg_med"><span class="box">✓</span><span>喂药服务<small>寄养店 +¥20/天 · 上门 +¥10/次</small></span></button>
+      <button type="button" class="tg" id="tg_pickup"><span class="box">✓</span><span>上门接送<small>寄养店往返 +¥80</small></span></button>
+      <button type="button" class="tg" id="tg_ownFood"><span class="box">✓</span><span>自带主粮<small>寄养店每天抵扣 ¥10</small></span></button>
+    </div>
+
+    <div class="presets">
+      <button type="button" class="pre" id="pre_c1">春节回老家 · 中大型犬 10 天</button>
+      <button type="button" class="pre" id="pre_c2">周末出差 · 猫 3 天</button>
+      <button type="button" class="pre" id="pre_c3">出境游 · 小型犬 14 天</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">2</div><div class="secTitle">四种方案比价（从低到高）</div></div>
+    <div class="secDesc">寄养店满 7 天 95 折、满 14 天 9 折（只对住宿费）；节假日按 1.5 倍日价计；豪华间含每天遛狗。</div>
+    <div id="planList"></div>
+    <div class="rule">说明：寄养店 = 住宿费 + 节假日加价 − 长期折扣 + 附加项 − 自带粮抵扣；上门喂养 = 单次价 × 每天次数 × 天数，用家里的粮；朋友代养 = 心意红包 × 天数，不自带粮再加粮钱补贴。价格为常见市场参考，以实际报价为准。</div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">3</div><div class="secTitle">假期寄养 6 条注意事项</div></div>
+    <div class="secDesc">不管选哪种方案，出门前照着清单核对一遍，能少踩很多坑。</div>
+    <div id="chkBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><div class="secNo">4</div><div class="secTitle">寄养比价报告（可复制 / 导出）</div></div>
+    <textarea id="reportPre" readonly></textarea>
+    <div class="btns">
+      <button type="button" class="btn btnMain" id="btnCopy">复制报告</button>
+      <button type="button" class="btn btnTeal" id="btnExport">导出 txt</button>
+      <button type="button" class="btn btnSoft" id="btnDemo">一键示例</button>
+      <button type="button" class="btn btnGhost" id="btnReset">恢复默认</button>
+    </div>
+    <div class="note">所有数据只保存在你的浏览器本地（localStorage）。比价结果仅作家庭决策参考，不构成消费建议。</div>
+  </div>
+
+  <footer>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>宠物寄养比价仅作备忘参考，实际价格以门店或喂养师报价为准</footer>
+</div>
+<div id="toastBox"></div>
+
+<script>
+(function(){
+var LS='w227_chongwu_jiyang_bijia_v1';
+var HOL_RATE=0.5;
+var ADD={walk:30,med:20,pickup:80,foodDisc:10,homeWalk:15,homeMed:10,homeHol:15};
+var PET={
+ cat:{k:'cat',name:'猫',emoji:'🐱',std:60,vip:100,home:55,friend:15,foodSub:10},
+ small:{k:'small',name:'小型犬（≤10kg）',emoji:'🐶',std:80,vip:130,home:65,friend:20,foodSub:15},
+ big:{k:'big',name:'中大型犬（>10kg）',emoji:'🐕',std:120,vip:190,home:85,friend:30,foodSub:25}
+};
+var PET_KEYS=['cat','small','big'];
+var PLAN_ORDER=['std','vip','home','friend'];
+var PLANS={
+ std:{k:'std',name:'寄养店 · 标准间',short:'标准间',emoji:'🏨',tagline:'有人照看，适合大多数猫狗',tip:'提前确认疫苗要求、签书面协议，约定每天发一次视频。'},
+ vip:{k:'vip',name:'寄养店 · 豪华间',short:'豪华间',emoji:'🌟',tagline:'空间大、含每天遛狗',tip:'价格更高，确认“含遛狗”和单独活动时间是否写进协议。'},
+ home:{k:'home',name:'上门喂养',short:'上门喂养',emoji:'🔑',tagline:'家里环境不变，应激最小',tip:'建议装个摄像头、留好钥匙和应急联系人，让喂养师每天发视频或照片。'},
+ friend:{k:'friend',name:'朋友/亲戚代养',short:'朋友代养',emoji:'🏠',tagline:'最有人情味，但要欠人情',tip:'记得带足主粮、猫砂/尿垫和常用药，写一张喂养说明，接回时别忘了带点伴手礼。'}
+};
+var CHECKS=[
+ '提前确认疫苗：多数寄养店要求猫三联/狂犬疫苗在有效期内，且接种满 7 天以上',
+ '签书面寄养协议：写清寄养周期、费用明细、超期怎么算、生病送医的授权与费用承担',
+ '带齐物品：常用粮（多带 2 天量）、常用药、牵引绳或猫砂、带主人气味的旧衣物或玩具',
+ '留应急联系人和附近宠物医院；写明喂药剂量、忌口和过敏史',
+ '约定每天视频或照片探视，留意进食、排便和精神状态',
+ '接回当天检查体重、皮肤、耳朵和精神状态，有问题当场沟通并留记录'
+];
+var PRESETS={
+ c1:{pet:'big',days:10,holDays:5,visits:2,walk:true,med:true,pickup:true,ownFood:false},
+ c2:{pet:'cat',days:3,holDays:0,visits:1,walk:false,med:false,pickup:false,ownFood:true},
+ c3:{pet:'small',days:14,holDays:0,visits:2,walk:true,med:false,pickup:true,ownFood:false}
+};
+var WEEK=['周日','周一','周二','周三','周四','周五','周六'];
+
+function pad2(n){return n<10?'0'+n:''+n;}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function weekday(ds){var p=ds.split('-').map(Number);return WEEK[new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay()];}
+function $(id){return document.getElementById(id);}
+function todayNum(x){return x;}
+function toInt(v,lo,hi,def){
+ var n=Number(v);
+ if(v===''||v===null||v===undefined||isNaN(n)) return null;
+ if(Math.floor(n)!==n) return null;
+ if(n<lo||n>hi) return null;
+ return n;
+}
+function defaultState(){return {v:1,pet:'small',days:7,holDays:3,visits:1,walk:false,med:false,pickup:false,ownFood:true};}
+function demoState(){var s=PRESETS.c1;return {v:1,pet:s.pet,days:s.days,holDays:s.holDays,visits:s.visits,walk:s.walk,med:s.med,pickup:s.pickup,ownFood:s.ownFood};}
+function presetState(k){var s=PRESETS[k];return {v:1,pet:s.pet,days:s.days,holDays:s.holDays,visits:s.visits,walk:s.walk,med:s.med,pickup:s.pickup,ownFood:s.ownFood};}
+function validState(raw){
+ var b=defaultState(), o={v:1,pet:'small',days:7,holDays:3,visits:1,walk:false,med:false,pickup:false,ownFood:true};
+ if(raw && typeof raw==='object'){
+  if(PET[raw.pet]) o.pet=raw.pet;
+  var d=toInt(raw.days,1,60); if(d!==null) o.days=d;
+  var h=toInt(raw.holDays,0,60);
+  if(h===null) h=Math.min(o.holDays,o.days);
+  o.holDays=Math.min(h,o.days);
+  o.visits=raw.visits===2?2:1;
+  o.walk=!!raw.walk; o.med=!!raw.med; o.pickup=!!raw.pickup;
+  o.ownFood=raw.ownFood===undefined?true:!!raw.ownFood;
+  if(o.pet==='cat') o.walk=false;
+ }else{
+  o.pet=b.pet;o.days=b.days;o.holDays=b.holDays;o.visits=b.visits;o.walk=b.walk;o.med=b.med;o.pickup=b.pickup;o.ownFood=b.ownFood;
+ }
+ return o;
+}
+function discountRate(days){return days>=14?0.9:(days>=7?0.95:1);}
+function discountTxt(rate){return rate===0.9?'满 14 天 9 折':(rate===0.95?'满 7 天 95 折':'');}
+
+function calc(st){
+ var p=PET[st.pet]||PET.small;
+ var days=st.days, hol=st.holDays, dog=st.pet!=='cat';
+ var rate=discountRate(days), rateTxt=discountTxt(rate);
+ var out={};
+ function push(k,total,items,note){
+  var base=PLANS[k];
+  out[k]={k:k,name:base.name,short:base.short,emoji:base.emoji,tagline:base.tagline,tip:base.tip,total:Math.round(total),avg:Math.round(Math.round(total)/days),items:items,note:note||'',_i:PLAN_ORDER.indexOf(k)};
+ }
+ /* 标准间 */
+ (function(){
+  var room=p.std*days;
+  var h=Math.round(p.std*HOL_RATE*hol);
+  var sub=Math.round((room+h)*rate), disc=sub-(room+h);
+  var items=[{n:'住宿',d:'¥'+p.std+'×'+days+'天',a:room}];
+  if(h) items.push({n:'节假日加价',d:'¥'+p.std+'×50%×'+hol+'天',a:h});
+  if(disc) items.push({n:'长期折扣',d:rateTxt,a:disc});
+  var walk=dog&&st.walk?ADD.walk*days:0; if(walk) items.push({n:'单独遛狗',d:'¥30×'+days+'天',a:walk});
+  var med=st.med?ADD.med*days:0; if(med) items.push({n:'喂药',d:'¥20×'+days+'天',a:med});
+  var pick=st.pickup?ADD.pickup:0; if(pick) items.push({n:'接送',d:'往返 1 次',a:pick});
+  var food=st.ownFood?-ADD.foodDisc*days:0; if(food) items.push({n:'自带粮抵扣',d:'−¥10×'+days+'天',a:food});
+  push('std',room+h+disc+walk+med+pick+food,items,st.ownFood?'':'未自带主粮，按店里的粮食计');
+ })();
+ /* 豪华间 */
+ (function(){
+  var room=p.vip*days;
+  var h=Math.round(p.vip*HOL_RATE*hol);
+  var sub=Math.round((room+h)*rate), disc=sub-(room+h);
+  var items=[{n:'住宿',d:'¥'+p.vip+'×'+days+'天',a:room}];
+  if(h) items.push({n:'节假日加价',d:'¥'+p.vip+'×50%×'+hol+'天',a:h});
+  if(disc) items.push({n:'长期折扣',d:rateTxt,a:disc});
+  var med=st.med?ADD.med*days:0; if(med) items.push({n:'喂药',d:'¥20×'+days+'天',a:med});
+  var pick=st.pickup?ADD.pickup:0; if(pick) items.push({n:'接送',d:'往返 1 次',a:pick});
+  var food=st.ownFood?-ADD.foodDisc*days:0; if(food) items.push({n:'自带粮抵扣',d:'−¥10×'+days+'天',a:food});
+  var notes=[];
+  if(dog&&st.walk) notes.push('豪华间含每天遛狗，不另收遛狗费');
+  if(!st.ownFood) notes.push('未自带主粮，按店里的粮食计');
+  push('vip',room+h+disc+med+pick+food,items,notes.join('；'));
+ })();
+ /* 上门喂养 */
+ (function(){
+  var v=st.visits;
+  var base=p.home*v*days;
+  var h=ADD.homeHol*v*hol;
+  var items=[{n:'上门喂养',d:'¥'+p.home+'×'+v+'次×'+days+'天',a:base}];
+  if(h) items.push({n:'节假日加价',d:'¥15×'+v+'次×'+hol+'天',a:h});
+  var walk=dog&&st.walk?ADD.homeWalk*v*days:0; if(walk) items.push({n:'陪同遛狗',d:'¥15×'+v+'次×'+days+'天',a:walk});
+  var med=st.med?ADD.homeMed*v*days:0; if(med) items.push({n:'喂药',d:'¥10×'+v+'次×'+days+'天',a:med});
+  push('home',base+h+walk+med,items,'用家里的粮和水，不涉及自带粮抵扣');
+ })();
+ /* 朋友代养 */
+ (function(){
+  var gift=p.friend*days;
+  var items=[{n:'心意红包',d:'¥'+p.friend+'×'+days+'天',a:gift}];
+  var food=0;
+  if(!st.ownFood){food=p.foodSub*days;items.push({n:'粮钱补贴',d:'¥'+p.foodSub+'×'+days+'天',a:food});}
+  push('friend',gift+food,items,st.ownFood?'自带主粮，不用另给粮钱':'未自带主粮，按每天 ¥'+p.foodSub+' 补贴粮钱');
+ })();
+ var plans=PLAN_ORDER.map(function(k){return out[k];});
+ plans.sort(function(a,b){return a.total-b.total||a._i-b._i;});
+ var best=plans[0], worst=plans[plans.length-1];
+ plans.forEach(function(pl,i){
+  pl.rank=i+1;
+  pl.diff=pl.total-best.total;
+  pl.pct=best.total>0?Math.round(pl.diff/best.total*100):0;
+ });
+ var saving=worst.total-best.total;
+ var pct=best.total>0?Math.round(saving/best.total*100):0;
+ return {t:todayStr(),st:st,p:p,dog:dog,rate:rate,rateTxt:rateTxt,plans:plans,byKey:out,best:best,worst:worst,saving:saving,pct:pct};
+}
+
+function heroOf(c){
+ return {
+  big:'最省：'+c.best.short+' ¥'+c.best.total,
+  sub:c.st.days+' 天 · '+c.p.name+' · 节假日 '+c.st.holDays+' 天 · 最贵「'+c.worst.short+'」¥'+c.worst.total+'，相差 ¥'+c.saving
+ };
+}
+function alertOf(c){
+ var k=c.best.k;
+ var cls=(k==='friend'||k==='home')?'info':'ok';
+ var ic=k==='friend'?'🏠':(k==='home'?'🔑':'🏨');
+ return {cls:cls,ic:ic,text:'最省的是「'+c.best.name+'」：约 ¥'+c.best.total+'（日均 ¥'+c.best.avg+'），比最贵的「'+c.worst.name+'」省 ¥'+c.saving+'（'+c.pct+'%）。'+c.best.tip};
+}
+function signedMoney(a){return a<0?('−¥'+(-a)):('+¥'+a);}
+function itemLine(it){return it.n+' '+it.d+' = '+(it.a<0?('−¥'+(-it.a)):('¥'+it.a));}
+function chipTxt(it,i){
+ if(it.a<0) return it.n+' −¥'+(-it.a);
+ return it.n+' '+(i===0?'¥':'+¥')+it.a;
+}
+
+function buildReport(c){
+ var st=c.st,p=c.p,L=[];
+ L.push('🐾 宠物寄养比价报告（豆包工作）');
+ L.push('生成日期：'+c.t);
+ L.push('宠物：'+p.name+' ｜ 寄养 '+st.days+' 天（其中节假日 '+st.holDays+' 天）｜ 上门频次：每天 '+st.visits+' 次');
+ L.push('附加需求：单独遛狗 '+(c.dog?(st.walk?'是':'否'):'不适用（猫）')+' ｜ 喂药 '+(st.med?'是':'否')+' ｜ 接送 '+(st.pickup?'是':'否')+' ｜ 自带主粮 '+(st.ownFood?'是':'否'));
+ L.push('');
+ L.push('【方案比价（从低到高）】');
+ c.plans.forEach(function(pl,i){
+  L.push('  '+(i+1)+'. '+pl.name+' ｜ ¥'+pl.total+' ｜ 日均 ¥'+pl.avg+' ｜ '+(i===0?'最省':('+¥'+pl.diff+'（+'+pl.pct+'%）')));
+  L.push('     明细：'+pl.items.map(itemLine).join(' ｜ '));
+  if(pl.note) L.push('     备注：'+pl.note);
+ });
+ L.push('');
+ L.push('【结论】');
+ L.push('  最省方案：'+c.best.name+' ¥'+c.best.total+'（日均 ¥'+c.best.avg+'）');
+ L.push('  比最贵方案「'+c.worst.name+'」¥'+c.worst.total+' 省 ¥'+c.saving+'（约 '+c.pct+'%）');
+ L.push('  建议：'+c.best.tip);
+ L.push('');
+ L.push('【假期寄养注意事项】');
+ CHECKS.forEach(function(s,i){L.push('  '+(i+1)+'. '+s);});
+ L.push('');
+ L.push('【说明】');
+ L.push('  价格为常见市场参考区间，不同城市、门店和个人报价差异较大，以实际报价为准；');
+ L.push('  节假日（春节、国庆等）通常加价 30%–100%，下单前一定问清楚计费方式。');
+ L.push('本报告由 豆包工作 生成 · 豆有绝活投稿作品');
+ return L.join('\n');
+}
+
+var ST=null;
+var activePre=null;
+var toastTimer=null;
+function toast(msg){
+ var t=$('toastBox');
+ t.textContent=msg;
+ t.className='on';
+ if(toastTimer) clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){t.className='';},2600);
+}
+function save(){try{localStorage.setItem(LS,JSON.stringify(ST));}catch(e){}}
+function load(){
+ try{
+  var raw=localStorage.getItem(LS);
+  if(!raw) return null;
+  return validState(JSON.parse(raw));
+ }catch(e){return null;}
+}
+
+function renderTop(c){
+ var h=heroOf(c);
+ $('heroBig').textContent=h.big;
+ $('heroSub').textContent=h.sub;
+ $('heroPill1').textContent='📅 '+c.t+' '+weekday(c.t);
+ $('heroPill2').textContent='🐾 '+c.p.name+' · '+c.st.days+' 天';
+ var a=alertOf(c);
+ $('alertBox').className='alert alert-'+a.cls;
+ $('alertIc').textContent=a.ic;
+ $('alertText').textContent=a.text;
+ $('kBest').textContent=c.best.short;
+ $('kBestS').textContent='约 ¥'+c.best.total+' · 日均 ¥'+c.best.avg;
+ $('kSave').textContent='¥'+c.saving;
+ $('kSaveS').textContent='比最贵的「'+c.worst.short+'」省这么多';
+ $('kStd').textContent='¥'+c.byKey.std.total;
+ $('kStdS').textContent='标准间 · 日均 ¥'+c.byKey.std.avg+' · 比最省贵 ¥'+c.byKey.std.diff;
+ $('kDays').textContent=c.st.days+' 天';
+ $('kDaysS').textContent='其中节假日 '+c.st.holDays+' 天';
+}
+
+function renderInputs(c){
+ var st=c.st;
+ PET_KEYS.forEach(function(k){$('pet_'+k).className='seg tealOn'+(st.pet===k?' on':'');});
+ $('e_days').value=st.days;
+ $('e_holDays').value=st.holDays;
+ $('vis_1').className='seg tealOn'+(st.visits===1?' on':'');
+ $('vis_2').className='seg tealOn'+(st.visits===2?' on':'');
+ $('tg_walk').className='tg'+(st.walk?' on':'')+(c.dog?'':' dis');
+ $('tg_med').className='tg'+(st.med?' on':'');
+ $('tg_pickup').className='tg'+(st.pickup?' on':'');
+ $('tg_ownFood').className='tg'+(st.ownFood?' on':'');
+ ['c1','c2','c3'].forEach(function(k){$('pre_'+k).className='pre'+(activePre===k?' on':'');});
+}
+
+function renderPlans(c){
+ var html='';
+ c.plans.forEach(function(pl){
+  var chips=pl.items.map(function(it,i){
+   return '<span class="bi'+(it.a<0?' neg':'')+'">'+chipTxt(it,i)+'</span>';
+  }).join('');
+  var diffTxt=pl.rank===1?'最省':('+¥'+pl.diff+'（+'+pl.pct+'%）');
+  html+='<div class="plan'+(pl.rank===1?' best':'')+'" id="pl_'+pl.k+'">'
+   +'<div class="plTop"><div class="plRank">'+pl.rank+'</div><div class="plName">'+pl.emoji+' '+pl.name+'</div><span class="plTag">'+diffTxt+'</span></div>'
+   +'<div class="plTagline">'+pl.tagline+(pl.rank===1?' · 综合最划算':'')+'</div>'
+   +'<div class="plBrk">'+chips+'</div>'
+   +'<div class="plFoot"><span class="plTotal">¥'+pl.total+'</span><span class="plAvg">日均 ¥'+pl.avg+' · '+c.st.days+' 天</span></div>'
+   +(pl.note?('<div class="plNote">📌 '+pl.note+'</div>'):'')
+   +'</div>';
+ });
+ $('planList').innerHTML=html;
+}
+
+function renderChecks(){
+ var html='';
+ CHECKS.forEach(function(s,i){
+  html+='<div class="sig" id="ck_'+i+'"><span class="sigNo">'+(i+1)+'</span><span>'+s+'</span></div>';
+ });
+ $('chkBox').innerHTML=html;
+}
+
+function renderAll(){
+ var c=calc(ST);
+ renderTop(c);
+ renderInputs(c);
+ renderPlans(c);
+ $('reportPre').value=buildReport(c);
+ return c;
+}
+
+/* 事件 */
+$('pet_cat').addEventListener('click',function(){setPet('cat');});
+$('pet_small').addEventListener('click',function(){setPet('small');});
+$('pet_big').addEventListener('click',function(){setPet('big');});
+function setPet(k){
+ var wasWalk=ST.walk;
+ if(ST.pet===k){toast('现在就是「'+PET[k].name+'」');return;}
+ ST.pet=k;
+ activePre=null;
+ var extra='';
+ if(k==='cat'&&ST.walk){ST.walk=false;extra='；猫咪不用遛狗，已取消单独遛狗';}
+ save();
+ var c=renderAll();
+ toast('已切换宠物：「'+c.p.name+'」'+extra);
+}
+$('vis_1').addEventListener('click',function(){setVisits(1);});
+$('vis_2').addEventListener('click',function(){setVisits(2);});
+function setVisits(v){
+ if(ST.visits===v){toast('上门喂养已经是每天 '+v+' 次');return;}
+ ST.visits=v;activePre=null;save();renderAll();
+ toast('上门喂养频次：每天 '+v+' 次');
+}
+$('e_days').addEventListener('change',function(e){
+ var v=toInt(e.target.value,1,60);
+ if(v===null){
+  e.target.value=ST.days;
+  toast('寄养天数请输入 1–60 的整数，已恢复为 '+ST.days+' 天');
+  return;
+ }
+ ST.days=v;activePre=null;
+ var extra='';
+ if(ST.holDays>v){ST.holDays=v;extra='，节假日天数同步调整为 '+v+' 天';}
+ save();renderAll();
+ toast('已更新寄养天数：'+v+' 天'+extra);
+});
+$('e_holDays').addEventListener('change',function(e){
+ var v=toInt(e.target.value,0,60);
+ if(v===null){
+  e.target.value=ST.holDays;
+  toast('节假日天数请输入 0–60 的整数，已恢复为 '+ST.holDays+' 天');
+  return;
+ }
+ if(v>ST.days){
+  ST.holDays=ST.days;activePre=null;save();renderAll();
+  toast('节假日天数不能超过寄养总天数，已调整为 '+ST.days+' 天');
+  return;
+ }
+ ST.holDays=v;activePre=null;save();renderAll();
+ toast('已更新节假日天数：'+v+' 天');
+});
+function bindToggle(id,key,onMsg,offMsg){
+ $(id).addEventListener('click',function(){
+  if(key==='walk' && ST.pet==='cat'){toast('猫咪不用单独遛狗，这项不适用');return;}
+  ST[key]=!ST[key];
+  activePre=null;save();renderAll();
+  toast(ST[key]?onMsg:offMsg);
+ });
+}
+bindToggle('tg_walk','walk','已勾选单独遛狗：寄养店 +¥30/天，上门 +¥15/次','已取消单独遛狗');
+bindToggle('tg_med','med','已勾选喂药服务：寄养店 +¥20/天，上门 +¥10/次','已取消喂药服务');
+bindToggle('tg_pickup','pickup','已勾选上门接送：寄养店往返 +¥80','已取消上门接送');
+bindToggle('tg_ownFood','ownFood','已勾选自带主粮：寄养店每天抵扣 ¥10','已取消自带主粮：寄养店按店里的粮算，朋友代养要加粮钱补贴');
+
+['c1','c2','c3'].forEach(function(k){
+ $('pre_'+k).addEventListener('click',function(){
+  ST=presetState(k);
+  activePre=k;
+  save();
+  var c=renderAll();
+  var names={c1:'春节回老家 · 中大型犬 10 天',c2:'周末出差 · 猫 3 天',c3:'出境游 · 小型犬 14 天'};
+  toast('已套用场景「'+names[k]+'」：最省「'+c.best.short+'」约 ¥'+c.best.total+'，最贵 ¥'+c.worst.total);
+ });
+});
+
+$('btnDemo').addEventListener('click',function(){
+ ST=demoState();
+ activePre=null;
+ save();
+ var c=renderAll();
+ toast('已填充示例：中大型犬 · 寄养 '+ST.days+' 天（节假日 '+ST.holDays+' 天）· 最省「'+c.best.short+'」约 ¥'+c.best.total+'，最贵「'+c.worst.short+'」¥'+c.worst.total);
+});
+
+$('btnReset').addEventListener('click',function(){
+ ST=defaultState();
+ activePre=null;
+ save();
+ renderAll();
+ toast('已恢复默认：小型犬 · 7 天 · 节假日 3 天 · 不带额外服务');
+});
+
+$('btnCopy').addEventListener('click',function(){
+ var text=$('reportPre').value;
+ function done(okFlag){toast(okFlag?'比价报告已复制到剪贴板':'复制失败，请长按文本框手动复制');}
+ if(navigator.clipboard && navigator.clipboard.writeText){
+  try{
+   navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(fallbackCopy());});
+  }catch(e){done(fallbackCopy());}
+ }else{
+  done(fallbackCopy());
+ }
+});
+function fallbackCopy(){
+ try{
+  var ta=$('reportPre');
+  ta.focus();ta.select();
+  var ok=document.execCommand('copy');
+  window.getSelection && window.getSelection().removeAllRanges && window.getSelection().removeAllRanges();
+  return !!ok;
+ }catch(e){return false;}
+}
+
+$('btnExport').addEventListener('click',function(){
+ try{
+  var text=$('reportPre').value;
+  var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  var name='宠物寄养比价报告_'+todayStr()+'.txt';
+  a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},500);
+  toast('已导出：'+name);
+ }catch(e){
+  toast('导出失败，请手动复制文本框内容');
+ }
+});
+
+/* 初始化 */
+ST=load()||defaultState();
+if(!ST || !ST.pet) ST=defaultState();
+renderChecks();
+renderAll();
+
+window.__w227={
+ LS:LS,PET:PET,PET_KEYS:PET_KEYS,PLANS:PLANS,PLAN_ORDER:PLAN_ORDER,ADD:ADD,HOL_RATE:HOL_RATE,CHECKS:CHECKS,PRESETS:PRESETS,
+ todayStr:todayStr,weekday:weekday,toInt:toInt,discountRate:discountRate,discountTxt:discountTxt,
+ defaultState:defaultState,demoState:demoState,presetState:presetState,validState:validState,
+ calc:calc,heroOf:heroOf,alertOf:alertOf,buildReport:buildReport,itemLine:itemLine,chipTxt:chipTxt,
+ getST:function(){return ST;},save:save,toast:toast
+};
+})();
+</script>
+</body>
+</html>
