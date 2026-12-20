@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>防晒霜用量与补涂小工具 · 豆包工作</title>
+<style>
+  * { -webkit-tap-highlight-color: transparent; }
+  :root {
+    --blue: #38BDF8;
+    --blue-d: #0369A1;
+    --deep: #0C4A6E;
+    --yellow: #FDE047;
+    --yellow-d: #CA8A04;
+    --bg: #FEFCE8;
+    --ink: #1E293B;
+    --muted: #64748B;
+    --line: #BAE6FD;
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(180deg, #FEF9C3 0%, #FEFCE8 240px, #FEFCE8 100%);
+    color: var(--ink);
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative; overflow: hidden;
+    border-radius: 22px; padding: 22px 20px 20px; color: var(--deep);
+    background: linear-gradient(135deg, #FEF08A 0%, #FDE047 42%, #7DD3FC 122%);
+    box-shadow: 0 10px 28px rgba(56, 189, 248, .3);
+  }
+  .hero .d1, .hero .d2 { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .38); }
+  .hero .d1 { width: 190px; height: 190px; right: -60px; top: -70px; }
+  .hero .d2 { width: 120px; height: 120px; left: -40px; bottom: -50px; background: rgba(255, 255, 255, .26); }
+  .hero .badge {
+    display: inline-block; position: relative;
+    background: rgba(255, 255, 255, .62); border: 1px solid rgba(255, 255, 255, .95);
+    border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; color: #075985;
+  }
+  .hero h1 { position: relative; margin: 12px 0 6px; font-size: 24px; line-height: 1.3; letter-spacing: .5px; color: #0C4A6E; }
+  .hero .sub { position: relative; font-size: 13px; line-height: 1.65; color: #164E63; }
+  .heroBig { position: relative; font-size: 44px; font-weight: 800; letter-spacing: .5px; margin-top: 14px; line-height: 1.15; color: #0C4A6E; }
+  .heroSub { position: relative; font-size: 12.5px; line-height: 1.65; color: #164E63; margin-top: 6px; }
+  .pills { position: relative; margin-top: 10px; }
+  .pill {
+    display: inline-block; font-size: 12.5px; font-weight: 800;
+    background: rgba(255, 255, 255, .62); border: 1px solid rgba(12, 74, 110, .15);
+    border-radius: 999px; padding: 5px 13px; margin: 4px 6px 0 0; color: #0C4A6E;
+  }
+
+  /* ===== ALERT ===== */
+  .alert {
+    display: flex; gap: 10px; align-items: flex-start;
+    border-radius: 16px; padding: 13px 14px; margin-top: 14px;
+    background: #fff; font-size: 13.5px; line-height: 1.6;
+    box-shadow: 0 3px 12px rgba(2, 132, 199, .08);
+    border-left: 5px solid var(--blue);
+  }
+  .alert .ic { font-size: 18px; line-height: 1.3; flex-shrink: 0; }
+  .alert-info { border-left-color: var(--blue); background: #F0F9FF; }
+  .alert-warn { border-left-color: #F97316; background: #FFF7ED; }
+  .alert-ok { border-left-color: #10B981; background: #ECFDF5; }
+
+  /* ===== KPI ===== */
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .kpi { background: #fff; border-radius: 16px; padding: 12px 14px; box-shadow: 0 3px 12px rgba(2, 132, 199, .08); border: 1px solid #FEF08A; }
+  .kpi .v { font-size: 23px; font-weight: 800; color: var(--blue-d); line-height: 1.25; }
+  .kpi .s { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+  /* ===== CARD ===== */
+  .card { background: #fff; border-radius: 18px; padding: 16px 15px; margin-top: 14px; box-shadow: 0 3px 14px rgba(2, 132, 199, .09); }
+  .secH { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: var(--deep); margin: 0 0 12px; }
+  .secH .num { width: 24px; height: 24px; border-radius: 8px; background: #0EA5E9; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .secH .tip { margin-left: auto; font-size: 11.5px; font-weight: 700; color: #854D0E; background: #FEF9C3; border-radius: 999px; padding: 2px 9px; }
+  .subLabel { font-size: 12px; font-weight: 700; color: var(--blue-d); margin: 12px 0 6px; }
+
+  /* ===== PRESETS ===== */
+  .preGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .pre {
+    border: 1.5px solid var(--line); background: #F0F9FF; border-radius: 12px;
+    padding: 8px 10px; cursor: pointer; text-align: left; font-family: inherit; line-height: 1.4;
+  }
+  .pre b { display: block; font-size: 12.5px; color: var(--deep); }
+  .pre span { font-size: 11px; color: var(--muted); }
+  .pre.on { border-color: #0EA5E9; background: #E0F2FE; box-shadow: 0 0 0 2px rgba(56, 189, 248, .25); }
+
+  /* ===== FORM ===== */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .fld label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+  .fld input, .fld select {
+    width: 100%; box-sizing: border-box;
+    border: 1.5px solid var(--line); border-radius: 11px;
+    padding: 9px 10px; font-size: 15px; font-weight: 700; color: var(--deep);
+    background: #F8FCFF; outline: none; font-family: inherit;
+  }
+  .fld input:focus, .fld select:focus { border-color: #0EA5E9; background: #fff; }
+  .chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .chip {
+    border-radius: 999px; padding: 7px 13px; font-size: 12.5px; font-weight: 800;
+    border: 1.5px solid var(--line); background: #F0F9FF; color: var(--blue-d);
+  }
+  .chip.fixed { background: #E0F2FE; }
+  .chip.toggle { cursor: pointer; background: #fff; color: #64748B; }
+  .chip.toggle.on { background: #0EA5E9; border-color: #0EA5E9; color: #fff; }
+  .hint { font-size: 11.5px; color: var(--muted); line-height: 1.65; margin-top: 10px; }
+
+  /* ===== PLAN LIST ===== */
+  .rt {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px;
+    border-radius: 12px; background: #F0F9FF; border: 1.5px solid var(--line);
+  }
+  .rt.first { background: #FEF9C3; border-color: var(--yellow); }
+  .rt .tm { font-size: 17px; font-weight: 800; color: var(--blue-d); min-width: 74px; flex-shrink: 0; }
+  .rt.first .tm { color: #854D0E; }
+  .rt .lb { flex: 1; font-size: 12.5px; font-weight: 700; color: #1E293B; line-height: 1.45; }
+  .rt .ds { font-size: 12px; font-weight: 800; color: #0EA5E9; white-space: nowrap; }
+  .note { font-size: 12.5px; line-height: 1.65; color: #334155; background: #F0F9FF; border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+  .note b { color: var(--blue-d); }
+
+  /* ===== CHECK ===== */
+  .progressTxt { font-size: 12.5px; font-weight: 800; color: var(--blue-d); margin-bottom: 4px; }
+  .bar { height: 8px; background: #E0F2FE; border-radius: 999px; overflow: hidden; margin: 4px 0 10px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #38BDF8, #FACC15); border-radius: 999px; }
+  .ck {
+    display: flex; gap: 10px; align-items: center; cursor: pointer;
+    padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
+    background: #F8FAFC; border: 1.5px solid #E2E8F0;
+  }
+  .ck.on { background: #E0F2FE; border-color: #38BDF8; }
+  .ck .box {
+    width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+    border: 1.5px solid #94A3B8; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: #fff;
+  }
+  .ck.on .box { background: #0EA5E9; border-color: #0EA5E9; }
+  .ck .tm2 { font-size: 15px; font-weight: 800; color: var(--blue-d); min-width: 74px; flex-shrink: 0; }
+  .ck .t { font-size: 13px; line-height: 1.5; color: #1E293B; flex: 1; }
+  .ck.on .t { color: #64748B; text-decoration: line-through; }
+
+  /* ===== TIPS ===== */
+  .tips { margin: 0; padding-left: 18px; }
+  .tips li { font-size: 12.5px; color: #334155; line-height: 1.75; margin-bottom: 5px; }
+
+  /* ===== REPORT ===== */
+  textarea#reportPre {
+    width: 100%; box-sizing: border-box; min-height: 300px;
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 12px;
+    font-family: ui-monospace, Menlo, Consolas, "PingFang SC", monospace;
+    font-size: 12px; line-height: 1.7; color: #0F172A; background: #FFFEF5;
+    resize: vertical; outline: none;
+  }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .btns button {
+    border: none; border-radius: 13px; padding: 13px 8px; font-size: 14.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit; letter-spacing: .5px;
+  }
+  .btnP { background: linear-gradient(135deg, #38BDF8, #0369A1); color: #fff; box-shadow: 0 4px 12px rgba(56, 189, 248, .3); }
+  .btnS { background: #E0F2FE; color: var(--blue-d); }
+  .btnO { background: linear-gradient(135deg, #FDE047, #FACC15); color: #713F12; box-shadow: 0 4px 12px rgba(250, 204, 21, .35); }
+  .btnG { background: #F1F5F9; color: #475569; }
+  .btns button:active { opacity: .82; }
+
+  footer { text-align: center; font-size: 12px; color: var(--muted); padding: 20px 0 10px; line-height: 1.9; }
+  footer b { color: var(--blue-d); }
+
+  #toastBox {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+    max-width: 88vw; background: #0F172A; color: #fff;
+    padding: 10px 16px; border-radius: 12px; font-size: 13px; line-height: 1.5;
+    opacity: 0; pointer-events: none; z-index: 99; box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+    text-align: center;
+  }
+  #toastBox.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="d1"></div>
+    <div class="d2"></div>
+    <span class="badge">豆包工作 · 防晒别涂个寂寞</span>
+    <h1>防晒霜用量与补涂小工具</h1>
+    <div class="sub">一支 SPF50 涂一次管不了一整天。选好产品和今天的场景，自动算出每次涂多少、隔多久补一次、一整天要用几克、一瓶能用多久，再配一张补涂打卡表。</div>
+    <div class="heroBig" id="heroBig">每天 2.6 g</div>
+    <div class="heroSub" id="heroSub">正在按你的设置计算…</div>
+    <div class="pills">
+      <span class="pill" id="heroPill1">SPF50+ · PA++++ · 防水</span>
+      <span class="pill" id="heroPill2">每天 ¥7.28</span>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert alert-info" id="alertBox">
+    <span class="ic" id="alertIc">💡</span>
+    <span id="alertText">正在计算今天的用量方案…</span>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="v" id="kDose">1.3 g</div>
+      <div class="s" id="kDoseS">每次用量</div>
+    </div>
+    <div class="kpi">
+      <div class="v" id="kTimes">1 次</div>
+      <div class="s" id="kTimesS">今天需要补涂</div>
+    </div>
+    <div class="kpi">
+      <div class="v" id="kDays">23.1 天</div>
+      <div class="s" id="kDaysS">一瓶能用多久</div>
+    </div>
+    <div class="kpi">
+      <div class="v" id="kCost">¥7.28</div>
+      <div class="s" id="kCostS">每天花费</div>
+    </div>
+  </div>
+
+  <!-- 1. 产品与场景 -->
+  <div class="card">
+    <div class="secH"><span class="num">1</span>我的防晒霜与今天的安排<span class="tip">改一下自动重算</span></div>
+
+    <div class="subLabel">常见产品一键套用（示例参数，请按手里实物标签改）</div>
+    <div class="preGrid">
+      <button type="button" class="pre" id="pre_p1"><b>安耐晒小金瓶</b><span>60 ml · ¥168 · SPF50+ 防水</span></button>
+      <button type="button" class="pre" id="pre_p2"><b>怡思丁水感</b><span>50 ml · ¥99 · SPF50 非防水</span></button>
+      <button type="button" class="pre" id="pre_p3"><b>薇诺娜清透</b><span>50 g · ¥128 · SPF48 非防水</span></button>
+      <button type="button" class="pre" id="pre_p4"><b>蜜丝婷小黄帽</b><span>40 ml · ¥59 · SPF50+ 防水</span></button>
+    </div>
+
+    <div class="fld">
+      <label>产品名称（最多 16 字）</label>
+      <input type="text" id="e_name" maxlength="40" placeholder="例如：安耐晒小金瓶">
+    </div>
+
+    <div class="grid2" style="margin-top:10px">
+      <div class="fld">
+        <label>SPF</label>
+        <select id="e_spf">
+          <option value="15">SPF15</option>
+          <option value="30">SPF30</option>
+          <option value="48">SPF48</option>
+          <option value="50">SPF50</option>
+          <option value="50+">SPF50+</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>PA（防 UVA）</label>
+        <select id="e_pa">
+          <option value="PA+">PA+</option>
+          <option value="PA++">PA++</option>
+          <option value="PA+++">PA+++</option>
+          <option value="PA++++">PA++++</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-top:10px">
+      <div class="fld">
+        <label>容量 (ml/g)</label>
+        <input type="number" inputmode="decimal" step="1" id="e_size" data-kind="size" data-label="容量">
+      </div>
+      <div class="fld">
+        <label>价格 (元)</label>
+        <input type="number" inputmode="decimal" step="0.1" id="e_price" data-kind="price" data-label="价格">
+      </div>
+      <div class="fld">
+        <label>是否防水</label>
+        <select id="e_wp">
+          <option value="是">是（防水型）</option>
+          <option value="否">否（普通型）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:10px">
+      <div class="fld">
+        <label>今天的场景</label>
+        <select id="e_scene">
+          <option value="commute">通勤（室内为主）</option>
+          <option value="daily">日常户外</option>
+          <option value="sport">运动出汗</option>
+          <option value="swim">游泳 / 海边</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>肤质</label>
+        <select id="e_skin">
+          <option value="normal">普通</option>
+          <option value="oily">油皮</option>
+          <option value="dry">干皮</option>
+          <option value="sensitive">敏感肌</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:10px">
+      <div class="fld">
+        <label>出门时间</label>
+        <input type="time" id="e_out">
+      </div>
+      <div class="fld">
+        <label>今天在户外共待多久（小时）</label>
+        <input type="number" inputmode="decimal" step="0.5" id="e_outH" data-kind="outH" data-label="今天户外时长">
+      </div>
+    </div>
+
+    <div class="chips">
+      <span class="chip fixed">脸部 0.9 g · 必涂</span>
+      <span class="chip toggle on" id="chip_neck">+ 脖子 &amp; 耳朵 0.4 g</span>
+    </div>
+    <div class="hint">估算口径：全脸每次约一元硬币大小 ≈ 0.9 g，脖子 + 耳朵约 0.4 g；按 1 g ≈ 1 ml 折算用量。补涂次数 = 户外时长 ÷ 补涂间隔（向上取整后减掉首涂）。涂得太少，SPF 会直接打折。</div>
+  </div>
+
+  <!-- 2. 用量与补涂安排 -->
+  <div class="card">
+    <div class="secH"><span class="num">2</span>今天的用量与补涂安排</div>
+    <div id="planList"></div>
+    <div class="note" id="sceneNote"></div>
+    <div class="note" id="skinBox"></div>
+    <div class="hint">SPF 不叠加：同时涂 SPF30 和 SPF50 不等于 SPF80，只按最高那支算。补涂前如果脸上有汗或油，先用纸巾轻按再补。</div>
+  </div>
+
+  <!-- 3. 补涂打卡 -->
+  <div class="card">
+    <div class="secH"><span class="num">3</span>今天的补涂打卡表<span class="tip">点一下打勾</span></div>
+    <div class="progressTxt" id="ckProg">已打卡 0 / 2</div>
+    <div class="bar"><i id="ckBarI"></i></div>
+    <div id="ckList"></div>
+  </div>
+
+  <!-- 4. 防晒避坑速查 -->
+  <div class="card">
+    <div class="secH"><span class="num">4</span>防晒避坑速查</div>
+    <ul class="tips" id="tipList"></ul>
+  </div>
+
+  <!-- 5. 方案文本 -->
+  <div class="card">
+    <div class="secH"><span class="num">5</span>用量方案文本（可复制 / 导出）</div>
+    <textarea id="reportPre" readonly spellcheck="false"></textarea>
+  </div>
+
+  <div class="btns">
+    <button class="btnP" id="btnCopy">复制方案</button>
+    <button class="btnS" id="btnExport">导出 txt</button>
+    <button class="btnO" id="btnDemo">一键示例</button>
+    <button class="btnG" id="btnReset">恢复默认</button>
+  </div>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    数据只保存在你的浏览器本地（localStorage）· 用量为通用估算，敏感肌或皮肤问题请咨询皮肤科医生，产品参数以实物标签为准
+  </footer>
+</div>
+
+<div id="toastBox"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var LS_KEY = 'w222_fangshaishuang_yongliang_butu_v1';
+
+  var SPFS = ['15', '30', '48', '50', '50+'];
+  var PA_LIST = ['PA+', 'PA++', 'PA+++', 'PA++++'];
+
+  var SCENES = {
+    commute: { name: '通勤（室内为主）', tip: '通勤室内：上下班路上涂一次即可；工位靠窗（UVA 能穿透玻璃）建议午后 13:00 前后补一次。' },
+    daily:   { name: '日常户外', tip: '日常户外：每 2 小时补一次；戴帽子、墨镜能帮你挡住一半以上的紫外线。' },
+    sport:   { name: '运动出汗', tip: '运动出汗：尽量选防水型，出汗多时先用纸巾轻按吸汗再补涂；户外运动建议每 60–80 分钟一次。' },
+    swim:    { name: '游泳 / 海边', tip: '游泳 / 海边：选防水型，出水后擦干立刻补涂，不论时间到没到；海边紫外线经水面反射更强。' }
+  };
+
+  var SKIN_NAMES = { normal: '普通', oily: '油皮', dry: '干皮', sensitive: '敏感肌' };
+  var SKIN_TIPS = {
+    normal: '普通肤质：按常规用量和间隔即可。',
+    oily: '油皮：选清爽 / 控油型，出汗多时补涂前先用纸巾按压吸油。',
+    dry: '干皮：涂防晒前先做好保湿，选带保湿成分的乳液型。',
+    sensitive: '敏感肌：优先选标注「敏感肌适用」的产品，先在耳后或手腕内侧小面积试用。'
+  };
+
+  var PRESETS = [
+    { id: 'p1', name: '安耐晒小金瓶（示例）', size: 60, price: 168, spf: '50+', pa: 'PA++++', wp: true },
+    { id: 'p2', name: '怡思丁水感（示例）', size: 50, price: 99, spf: '50', pa: 'PA+++', wp: false },
+    { id: 'p3', name: '薇诺娜清透（示例）', size: 50, price: 128, spf: '48', pa: 'PA+++', wp: false },
+    { id: 'p4', name: '蜜丝婷小黄帽（示例）', size: 40, price: 59, spf: '50+', pa: 'PA++++', wp: true }
+  ];
+
+  var LIMITS = {
+    size: { min: 10, max: 200, step: 1 },
+    price: { min: 0, max: 3000, step: 0.1 },
+    outH: { min: 0.5, max: 14, step: 0.5 }
+  };
+
+  var TIPS = [
+    '用量：全脸约一元硬币大小（≈0.9 g），脸 + 脖子约两指长；涂得太少，SPF 会直接打折。',
+    '补涂：日常户外每 2 小时补一次；出汗、游泳后及时补；室内靠窗位（UVA 能穿透玻璃）建议午后补一次。',
+    'SPF 不叠加：叠涂 SPF30 + SPF50 不等于 SPF80，只按最高那支算。',
+    '遮挡优先：10:00–16:00 紫外线最强，帽子、墨镜、防晒衣比只涂霜更稳。',
+    '开封后保质期：建议 6–12 个月内用完（看瓶身 PAO 标识），过期后防晒力会下降。',
+    '敏感肌：优先选标注「敏感肌适用」的产品，先在耳后或手腕内侧小面积试用。'
+  ];
+
+  function defaultState(){
+    return {
+      v: 1, name: '安耐晒小金瓶（示例）', spf: '50+', pa: 'PA++++',
+      size: 60, price: 168, wp: true,
+      scene: 'daily', skin: 'normal', out: '08:30', outH: 3.5, neck: true,
+      chk: [false, false]
+    };
+  }
+
+  function demoState(){
+    return {
+      v: 1, name: '蜜丝婷小黄帽（示例）', spf: '50+', pa: 'PA++++',
+      size: 40, price: 59, wp: true,
+      scene: 'sport', skin: 'oily', out: '09:00', outH: 4, neck: true,
+      chk: [true, true, false]
+    };
+  }
+
+  var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+  function loadState(){
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && o.v === 1 && typeof o.name === 'string' && SPFS.indexOf(o.spf) >= 0 && PA_LIST.indexOf(o.pa) >= 0 &&
+            typeof o.size === 'number' && typeof o.price === 'number' && typeof o.wp === 'boolean' &&
+            SCENES[o.scene] && SKIN_TIPS[o.skin] && typeof o.out === 'string' && TIME_RE.test(o.out) &&
+            typeof o.outH === 'number' && typeof o.neck === 'boolean' && Array.isArray(o.chk)) {
+          return o;
+        }
+      }
+    } catch (e) {}
+    return defaultState();
+  }
+
+  var ST = loadState();
+
+  function save(){
+    try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+  }
+
+  function getST(){ return ST; }
+
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
+
+  function num(v, d){
+    var s = Number(v).toFixed(d);
+    if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return s;
+  }
+
+  function fmtInterval(m){
+    if (m % 60 === 0) return (m / 60) + ' 小时';
+    return m + ' 分钟';
+  }
+
+  function parseMin(s){
+    var a = String(s).split(':');
+    return Number(a[0]) * 60 + Number(a[1]);
+  }
+
+  function fmtTime(m){
+    var d = Math.floor(m / 1440);
+    var mm = ((m % 1440) + 1440) % 1440;
+    var s = p2(Math.floor(mm / 60)) + ':' + p2(mm % 60);
+    return d > 0 ? '次日 ' + s : s;
+  }
+
+  function $ (id){ return document.getElementById(id); }
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('toastBox');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- 核心计算 ---------- */
+  function calc(st){
+    var spfNum = parseFloat(st.spf);
+    var paRank = PA_LIST.indexOf(st.pa) + 1;
+    var sc = SCENES[st.scene] || SCENES.daily;
+
+    var interval;
+    if (st.scene === 'commute') interval = 240;
+    else if (st.scene === 'daily') interval = 120;
+    else if (st.scene === 'sport') interval = st.wp ? 80 : 60;
+    else interval = st.wp ? 80 : 40;
+    var intervalTxt = fmtInterval(interval);
+
+    var dose = 0.9 + (st.neck ? 0.4 : 0);
+    var doseDesc = st.neck ? '一元硬币 + 两指长' : '一元硬币大小';
+
+    var outMin = parseMin(st.out);
+    var outHMin = Math.round(st.outH * 60);
+    var reapplies = Math.max(0, Math.ceil(outHMin / interval) - 1);
+    var apps = 1 + reapplies;
+
+    var points = [];
+    points.push({ i: 0, min: outMin, time: fmtTime(outMin), label: '首涂（出门前 15 分钟）', kind: 'first' });
+    for (var k = 1; k <= reapplies; k++) {
+      var m = outMin + k * interval;
+      points.push({ i: k, min: m, time: fmtTime(m), label: '第 ' + k + ' 次补涂', kind: 're' });
+    }
+
+    var dailyTotal = Math.round(dose * apps * 10) / 10;
+    var rawDays = st.size / dailyTotal;
+    var daysTxt = num(rawDays, 1);
+    var cost = st.price * dailyTotal / st.size;
+    var monthCost = Math.round(cost * 30 * 100 + 1e-6) / 100;
+    var summerCost = Math.round(cost * 90 * 100 + 1e-6) / 100;
+
+    var start = outMin, end = outMin + outHMin;
+    var ov = Math.min(end, 16 * 60) - Math.max(start, 10 * 60);
+    if (ov < 0) ov = 0;
+    var ovH = ov / 60;
+
+    var base = '按「' + sc.name + '」场景每 ' + intervalTxt + '补涂一次，今天需补涂 ' + reapplies + ' 次、全天用量约 ' + num(dailyTotal, 1) + ' g，一瓶 ' + num(st.size, 1) + ' ml 约能用 ' + daysTxt + ' 天（每天 ¥' + cost.toFixed(2) + '）。';
+    var tail = ov > 0
+      ? '户外时段有 ' + ovH.toFixed(1) + ' 小时落在 10:00–16:00 紫外线最强时段，尽量走阴凉、戴帽子墨镜，补涂别偷懒。'
+      : '户外时段避开了 10:00–16:00 的紫外线最强时段，仍要按间隔补涂、别偷懒。';
+
+    var alert;
+    if ((st.scene === 'sport' || st.scene === 'swim') && (spfNum < 50 || !st.wp || paRank < 4)) {
+      alert = { level: 'warn', text: '「' + sc.name + '」建议用防水型 + SPF50+ + PA++++；当前是 SPF' + st.spf + ' · ' + st.pa + (st.wp ? ' · 防水' : ' · 非防水') + '，出汗或下水后防晒膜容易脱落，补涂要更勤或换一支。' + base };
+    } else if (st.scene !== 'commute' && spfNum < 30) {
+      alert = { level: 'warn', text: 'SPF' + st.spf + ' 对「' + sc.name + '」来说偏低，户外至少 SPF30 · PA+++；这支更适合通勤、阴天或室内靠窗位。' + base };
+    } else {
+      alert = { level: 'info', text: base + tail };
+    }
+
+    return {
+      spfNum: spfNum, paRank: paRank,
+      sceneName: sc.name, sceneTip: sc.tip,
+      skinName: SKIN_NAMES[st.skin] || '', skinTip: SKIN_TIPS[st.skin] || '',
+      interval: interval, intervalTxt: intervalTxt,
+      dose: dose, doseDesc: doseDesc,
+      outMin: outMin, outHMin: outHMin,
+      reapplies: reapplies, apps: apps, points: points,
+      dailyTotal: dailyTotal, rawDays: rawDays, daysTxt: daysTxt,
+      cost: cost, monthCost: monthCost, summerCost: summerCost,
+      ovH: ovH, alert: alert
+    };
+  }
+
+  function buildReport(st){
+    var c = calc(st);
+    var L = [];
+    L.push('🧴 防晒霜用量与补涂方案（豆包工作）');
+    L.push('生成日期：' + todayStr());
+    L.push('');
+    L.push('【产品】' + st.name + ' ｜ SPF' + st.spf + ' · ' + st.pa + ' ｜ 防水：' + (st.wp ? '是' : '否') + ' ｜ ' + num(st.size, 1) + ' ml · ¥' + num(st.price, 2));
+    L.push('【今日场景】' + c.sceneName + '（每 ' + c.intervalTxt + '补一次）｜ 出门 ' + st.out + ' ｜ 户外 ' + num(st.outH, 1) + ' 小时 ｜ 肤质：' + c.skinName);
+    L.push('【每次用量】' + num(c.dose, 1) + ' g（' + (st.neck ? '脸部 0.9 g + 脖子耳朵 0.4 g' : '仅脸部 0.9 g') + ' ≈ ' + c.doseDesc + '）');
+    L.push('【补涂安排】首涂 1 次 + 补涂 ' + c.reapplies + ' 次，共 ' + c.apps + ' 次（每 ' + c.intervalTxt + '一次）');
+    for (var i = 0; i < c.points.length; i++) {
+      L.push('  ' + (i + 1) + '. ' + c.points[i].time + ' ' + c.points[i].label);
+    }
+    L.push('【用量与花费】按 1 g ≈ 1 ml 估算');
+    L.push('  全天用量：' + num(c.dailyTotal, 1) + ' ml');
+    L.push('  一瓶 ' + num(st.size, 1) + ' ml 约能用：' + c.daysTxt + ' 天');
+    L.push('  每天花费：¥' + c.cost.toFixed(2) + ' ｜ 一个月（30 天）：¥' + c.monthCost.toFixed(2) + ' ｜ 90 天夏天：¥' + c.summerCost.toFixed(2));
+    L.push('');
+    var ck = 0;
+    for (var k = 0; k < c.points.length; k++) if (st.chk[k]) ck++;
+    L.push('【补涂打卡】' + ck + ' / ' + c.points.length);
+    for (var j = 0; j < c.points.length; j++) {
+      L.push('  ' + (st.chk[j] ? '☑' : '☐') + ' ' + (j + 1) + '. ' + c.points[j].time + ' ' + c.points[j].label);
+    }
+    L.push('');
+    L.push('【防晒避坑速查】');
+    for (var t = 0; t < TIPS.length; t++) L.push('  · ' + TIPS[t]);
+    L.push('【场景提示】' + c.sceneTip);
+    L.push('【肤质提示】' + c.skinTip);
+    L.push('');
+    L.push('【提醒】');
+    L.push('  ' + c.alert.text);
+    L.push('');
+    L.push('本方案由 豆包工作 生成 · 豆有绝活投稿作品');
+    return L.join('\n');
+  }
+
+  /* ---------- 渲染 ---------- */
+  function syncChk(len){
+    if (!Array.isArray(ST.chk)) ST.chk = [];
+    var changed = false;
+    while (ST.chk.length < len) { ST.chk.push(false); changed = true; }
+    if (ST.chk.length > len) { ST.chk = ST.chk.slice(0, len); changed = true; }
+    if (changed) save();
+  }
+
+  function inVal(kind, v){
+    if (kind === 'size') return String(Math.round(Number(v)));
+    if (kind === 'price') return num(v, 2);
+    if (kind === 'outH') return num(v, 1);
+    return String(v);
+  }
+
+  function showVal(kind, v){
+    if (kind === 'size') return num(v, 2) + ' ml';
+    if (kind === 'price') return '¥' + num(v, 2);
+    if (kind === 'outH') return num(v, 2) + ' 小时';
+    return String(v);
+  }
+
+  function showRange(kind){
+    var L = LIMITS[kind];
+    if (kind === 'price') return '0 ~ 3000';
+    return L.min + ' ~ ' + L.max;
+  }
+
+  function syncForm(){
+    $('e_name').value = ST.name;
+    $('e_spf').value = ST.spf;
+    $('e_pa').value = ST.pa;
+    $('e_size').value = inVal('size', ST.size);
+    $('e_price').value = inVal('price', ST.price);
+    $('e_wp').value = ST.wp ? '是' : '否';
+    $('e_scene').value = ST.scene;
+    $('e_skin').value = ST.skin;
+    $('e_out').value = ST.out;
+    $('e_outH').value = inVal('outH', ST.outH);
+    var neck = $('chip_neck');
+    if (ST.neck) neck.classList.add('on'); else neck.classList.remove('on');
+  }
+
+  function renderPresets(){
+    for (var i = 0; i < PRESETS.length; i++) {
+      var p = PRESETS[i];
+      var el = $('pre_' + p.id);
+      if (!el) continue;
+      var on = (ST.name === p.name && ST.spf === p.spf && ST.pa === p.pa && ST.size === p.size && ST.price === p.price && ST.wp === p.wp);
+      if (on) el.classList.add('on'); else el.classList.remove('on');
+    }
+  }
+
+  function renderPlan(c){
+    var box = $('planList');
+    box.innerHTML = '';
+    for (var i = 0; i < c.points.length; i++) {
+      var pt = c.points[i];
+      var d = document.createElement('div');
+      d.className = 'rt' + (pt.kind === 'first' ? ' first' : '');
+      d.id = 'rt_' + i;
+      var tm = document.createElement('div');
+      tm.className = 'tm';
+      tm.textContent = pt.time;
+      var lb = document.createElement('div');
+      lb.className = 'lb';
+      lb.textContent = pt.label;
+      var ds = document.createElement('div');
+      ds.className = 'ds';
+      ds.textContent = num(c.dose, 1) + ' g';
+      d.appendChild(tm);
+      d.appendChild(lb);
+      d.appendChild(ds);
+      box.appendChild(d);
+    }
+    $('sceneNote').innerHTML = '<b>场景提示</b> · ' + c.sceneTip;
+    $('skinBox').innerHTML = '<b>肤质提示</b> · ' + c.skinTip;
+  }
+
+  function renderCk(c){
+    var n = 0;
+    for (var i = 0; i < c.points.length; i++) if (ST.chk[i]) n++;
+    $('ckProg').textContent = '已打卡 ' + n + ' / ' + c.points.length;
+    $('ckBarI').style.width = Math.round(n / c.points.length * 100) + '%';
+    var box = $('ckList');
+    box.innerHTML = '';
+    for (var j = 0; j < c.points.length; j++) {
+      (function(idx){
+        var pt = c.points[idx];
+        var d = document.createElement('div');
+        d.className = 'ck' + (ST.chk[idx] ? ' on' : '');
+        d.id = 'ck_' + idx;
+        d.setAttribute('data-ck', String(idx));
+        var b = document.createElement('span');
+        b.className = 'box';
+        b.textContent = ST.chk[idx] ? '✓' : '';
+        var tm = document.createElement('span');
+        tm.className = 'tm2';
+        tm.textContent = pt.time;
+        var t = document.createElement('span');
+        t.className = 't';
+        t.textContent = pt.label;
+        d.appendChild(b);
+        d.appendChild(tm);
+        d.appendChild(t);
+        d.addEventListener('click', function(){
+          ST.chk[idx] = !ST.chk[idx];
+          save();
+          var cc = calc(ST);
+          renderCk(cc);
+          $('reportPre').value = buildReport(ST);
+          var m = 0;
+          for (var q = 0; q < cc.points.length; q++) if (ST.chk[q]) m++;
+          if (ST.chk[idx]) toast('已打卡：' + pt.time + ' ' + pt.label + ' ✓ 共 ' + m + ' / ' + cc.points.length + ' 次');
+          else toast('已取消打卡：' + pt.time + ' ' + pt.label + ' · 共 ' + m + ' / ' + cc.points.length + ' 次');
+        });
+        box.appendChild(d);
+      })(j);
+    }
+  }
+
+  function renderAll(){
+    var c = calc(ST);
+    syncChk(c.points.length);
+    c = calc(ST);
+
+    $('heroBig').textContent = '每天 ' + num(c.dailyTotal, 1) + ' g';
+    $('heroSub').textContent = '首涂 1 次 + 补涂 ' + c.reapplies + ' 次 · 每次 ' + num(c.dose, 1) + ' g（' + c.doseDesc + '）· ' + c.sceneName + '每 ' + c.intervalTxt + '补一次 · 一瓶 ' + num(ST.size, 1) + ' ml 约用 ' + c.daysTxt + ' 天';
+    $('heroPill1').textContent = 'SPF' + ST.spf + ' · ' + ST.pa + ' · ' + (ST.wp ? '防水' : '非防水');
+    $('heroPill2').textContent = '每天 ¥' + c.cost.toFixed(2);
+
+    var ab = $('alertBox');
+    ab.className = 'alert alert-' + c.alert.level;
+    $('alertIc').textContent = c.alert.level === 'warn' ? '⚠️' : (c.alert.level === 'ok' ? '✅' : '💡');
+    $('alertText').textContent = c.alert.text;
+
+    $('kDose').textContent = num(c.dose, 1) + ' g';
+    $('kDoseS').textContent = ST.neck ? '脸 0.9 g + 脖子耳朵 0.4 g' : '仅脸部 0.9 g';
+    $('kTimes').textContent = c.reapplies + ' 次';
+    $('kTimesS').textContent = '每 ' + c.intervalTxt + '补一次 · 共涂 ' + c.apps + ' 次';
+    $('kDays').textContent = c.daysTxt + ' 天';
+    $('kDaysS').textContent = num(ST.size, 1) + ' ml ÷ 每天 ' + num(c.dailyTotal, 1) + ' ml';
+    $('kCost').textContent = '¥' + c.cost.toFixed(2);
+    $('kCostS').textContent = '一个月 ¥' + c.monthCost.toFixed(2) + ' · 一瓶 ¥' + num(ST.price, 2);
+
+    var neckEl = $('chip_neck');
+    if (ST.neck) neckEl.classList.add('on'); else neckEl.classList.remove('on');
+    renderPresets();
+    renderPlan(c);
+    renderCk(c);
+    $('reportPre').value = buildReport(ST);
+  }
+
+  /* ---------- 事件 ---------- */
+  function onNumChange(ev){
+    var el = ev.target;
+    var kind = el.dataset.kind;
+    var label = el.dataset.label;
+    var old = ST[kind];
+    var raw = String(el.value).trim();
+    var v = Number(raw);
+    if (raw === '' || !isFinite(v)) {
+      el.value = inVal(kind, old);
+      toast('请输入「' + label + '」的数字，已恢复为 ' + showVal(kind, old));
+      return;
+    }
+    var L = LIMITS[kind];
+    var msg = '';
+    var clamped = Math.min(L.max, Math.max(L.min, v));
+    var rounded = Math.round(clamped / L.step) * L.step;
+    rounded = Number(rounded.toFixed(2));
+    if (rounded === 0) rounded = 0;
+    if (v < L.min || v > L.max) {
+      msg = label + ' 超出范围（' + showRange(kind) + '），已调整为 ' + showVal(kind, rounded);
+    } else if (Math.abs(rounded - v) > 0.0001) {
+      msg = label + ' 按 ' + L.step + ' 一档取整，已调整为 ' + showVal(kind, rounded);
+    }
+    ST[kind] = rounded;
+    el.value = inVal(kind, rounded);
+    save();
+    renderAll();
+    if (msg) toast(msg);
+    else toast(label + ' 已更新为 ' + showVal(kind, rounded));
+  }
+
+  function onNameChange(ev){
+    var el = ev.target;
+    var raw = String(el.value).trim();
+    var msg = '';
+    if (!raw) {
+      el.value = ST.name;
+      toast('产品名称不能为空，已恢复为「' + ST.name + '」');
+      return;
+    }
+    if (raw.length > 16) {
+      raw = raw.slice(0, 16);
+      msg = '产品名称最多 16 个字，已截取为「' + raw + '」';
+    }
+    ST.name = raw;
+    el.value = raw;
+    save();
+    renderAll();
+    toast(msg || ('产品名称已改为「' + raw + '」'));
+  }
+
+  function onSpfChange(ev){
+    var el = ev.target;
+    var v = el.value;
+    if (SPFS.indexOf(v) < 0) {
+      el.value = ST.spf;
+      toast('无效的 SPF 选项，已保持 SPF' + ST.spf);
+      return;
+    }
+    ST.spf = v;
+    save();
+    renderAll();
+    var c = calc(ST);
+    toast('SPF 已改为 SPF' + v + (c.spfNum < 30 && ST.scene !== 'commute' ? ' · 户外偏低，建议至少 SPF30' : ''));
+  }
+
+  function onPaChange(ev){
+    var v = ev.target.value;
+    if (PA_LIST.indexOf(v) < 0) { ev.target.value = ST.pa; return; }
+    ST.pa = v;
+    save();
+    renderAll();
+    toast('PA 已改为 ' + v + (v === 'PA++++' ? ' · 防 UVA 最强档' : ''));
+  }
+
+  function onSceneChange(ev){
+    var v = ev.target.value;
+    if (!SCENES[v]) { ev.target.value = ST.scene; return; }
+    ST.scene = v;
+    save();
+    renderAll();
+    var c = calc(ST);
+    toast('场景已改为「' + SCENES[v].name + '」· 每 ' + c.intervalTxt + '补涂一次');
+  }
+
+  function onSkinChange(ev){
+    var v = ev.target.value;
+    if (!SKIN_TIPS[v]) { ev.target.value = ST.skin; return; }
+    ST.skin = v;
+    save();
+    renderAll();
+    toast('肤质已改为「' + SKIN_NAMES[v] + '」· 已更新肤质提示');
+  }
+
+  function onWpChange(ev){
+    var v = ev.target.value === '是';
+    ST.wp = v;
+    save();
+    renderAll();
+    toast('防水：' + (v ? '是 · 更适合运动 / 游泳' : '否 · 出汗或下水后要更勤补涂'));
+  }
+
+  function onOutChange(ev){
+    var el = ev.target;
+    var v = String(el.value || '').trim();
+    if (!TIME_RE.test(v)) {
+      el.value = ST.out;
+      toast('请选择有效的出门时间，已恢复为 ' + ST.out);
+      return;
+    }
+    ST.out = v;
+    save();
+    renderAll();
+    var c = calc(ST);
+    toast('出门时间已改为 ' + v + ' · 首涂 ' + v + '，之后每 ' + c.intervalTxt + '补一次');
+  }
+
+  function onNeck(){
+    ST.neck = !ST.neck;
+    save();
+    renderAll();
+    var c = calc(ST);
+    if (ST.neck) toast('已计入「脖子 + 耳朵 0.4 g」· 每次 ' + num(c.dose, 1) + ' g');
+    else toast('已去掉「脖子 + 耳朵 0.4 g」· 每次 ' + num(c.dose, 1) + ' g');
+  }
+
+  function applyPreset(p){
+    ST.name = p.name;
+    ST.spf = p.spf;
+    ST.pa = p.pa;
+    ST.size = p.size;
+    ST.price = p.price;
+    ST.wp = p.wp;
+    save();
+    syncForm();
+    renderAll();
+    toast('已套用「' + p.name + '」：' + p.size + ' ml · ¥' + p.price + ' · SPF' + p.spf + ' · ' + p.pa + (p.wp ? ' · 防水' : ' · 非防水'));
+  }
+
+  function fallbackCopy(txt){
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.top = '-999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? '用量方案已复制到剪贴板' : '复制失败，请长按文本框全选复制');
+  }
+
+  function copyReport(){
+    var txt = buildReport(ST);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function(){
+        toast('用量方案已复制到剪贴板');
+      }).catch(function(){
+        fallbackCopy(txt);
+      });
+    } else {
+      fallbackCopy(txt);
+    }
+  }
+
+  function exportTxt(){
+    var txt = buildReport(ST);
+    var name = '防晒霜用量与补涂方案_' + todayStr() + '.txt';
+    var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e) {} }, 800);
+    toast('已导出：' + name);
+  }
+
+  function doDemo(){
+    ST = demoState();
+    save();
+    syncForm();
+    renderAll();
+    var c = calc(ST);
+    toast('已填充示例：' + ST.name + ' ' + ST.size + ' ml · ' + c.sceneName + ' ' + num(ST.outH, 1) + ' 小时 → 补涂 ' + c.reapplies + ' 次 · 全天 ' + num(c.dailyTotal, 1) + ' g · 一瓶用 ' + c.daysTxt + ' 天（每天 ¥' + c.cost.toFixed(2) + '）');
+  }
+
+  function doReset(){
+    ST = defaultState();
+    save();
+    syncForm();
+    renderAll();
+    toast('已恢复默认：安耐晒小金瓶（示例）· 日常户外 3.5 小时 · 08:30 出门');
+  }
+
+  function renderTips(){
+    var ul = $('tipList');
+    ul.innerHTML = '';
+    for (var i = 0; i < TIPS.length; i++) {
+      var li = document.createElement('li');
+      li.id = 'tip_' + i;
+      li.textContent = TIPS[i];
+      ul.appendChild(li);
+    }
+  }
+
+  function bind(){
+    $('e_name').addEventListener('change', onNameChange);
+    $('e_spf').addEventListener('change', onSpfChange);
+    $('e_pa').addEventListener('change', onPaChange);
+    $('e_wp').addEventListener('change', onWpChange);
+    $('e_scene').addEventListener('change', onSceneChange);
+    $('e_skin').addEventListener('change', onSkinChange);
+    $('e_out').addEventListener('change', onOutChange);
+    var nums = document.querySelectorAll('input[data-kind]');
+    for (var i = 0; i < nums.length; i++) nums[i].addEventListener('change', onNumChange);
+    $('chip_neck').addEventListener('click', onNeck);
+    for (var j = 0; j < PRESETS.length; j++) {
+      (function(p){
+        $('pre_' + p.id).addEventListener('click', function(){ applyPreset(p); });
+      })(PRESETS[j]);
+    }
+    $('btnCopy').addEventListener('click', copyReport);
+    $('btnExport').addEventListener('click', exportTxt);
+    $('btnDemo').addEventListener('click', doDemo);
+    $('btnReset').addEventListener('click', doReset);
+  }
+
+  renderTips();
+  bind();
+  syncForm();
+  renderAll();
+
+  window.__w222 = {
+    calc: calc,
+    buildReport: buildReport,
+    fmtInterval: fmtInterval,
+    fmtTime: fmtTime,
+    parseMin: parseMin,
+    num: num,
+    inVal: inVal,
+    showVal: showVal,
+    todayStr: todayStr,
+    defaultState: defaultState,
+    demoState: demoState,
+    getST: getST,
+    save: save,
+    SPFS: SPFS,
+    PA_LIST: PA_LIST,
+    SCENES: SCENES,
+    SKIN_NAMES: SKIN_NAMES,
+    SKIN_TIPS: SKIN_TIPS,
+    PRESETS: PRESETS,
+    LIMITS: LIMITS,
+    TIPS: TIPS
+  };
+})();
+</script>
+</body>
+</html>
