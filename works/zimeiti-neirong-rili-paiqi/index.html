@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自媒体内容日历排期工作台 · 豆包工作</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --main:#DB2777; --main2:#EC4899; --deep:#831843; --deep2:#9D174D; --accent:#F59E0B;
+  --bg:#FDF2F8; --card:#FFFFFF; --ink:#3B0A2A; --muted:#9D6B85; --line:#FBCFE8; --soft:#FCE7F3;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#FCE7F3 0%,#FDF2F8 300px,#FDF2F8 100%);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:16px 14px 44px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:12px;padding:4px 12px;border-radius:999px;letter-spacing:.5px}
+.hero{background:linear-gradient(135deg,#831843 0%,#BE185D 50%,#EC4899 100%);border-radius:24px;padding:22px 20px 20px;color:#fff;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(190,24,93,.28)}
+.hero:before{content:"";position:absolute;right:-50px;top:-50px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(253,230,138,.4),rgba(253,230,138,0) 70%)}
+.hero:after{content:"";position:absolute;left:30%;bottom:-70px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%)}
+.hero h1{font-size:26px;line-height:1.3;margin:12px 0 8px;font-weight:800;letter-spacing:.5px;position:relative}
+.hero p{font-size:13.5px;color:#FCE7F3;line-height:1.7;position:relative}
+.hero .mine{margin-top:12px;display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#FDE68A;font-size:12.5px;padding:5px 12px;border-radius:999px;position:relative}
+.heroToday{margin-top:14px;background:rgba(0,0,0,.18);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;position:relative;flex-wrap:wrap}
+.heroToday .hd{font-size:12px;color:#FBCFE8;letter-spacing:1px}
+.heroToday .hBig{font-size:26px;font-weight:800;color:#FDE68A;line-height:1.3}
+.heroToday .hs{font-size:12.5px;color:#FCE7F3;flex:1;min-width:160px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 14px;margin-top:14px;box-shadow:0 3px 14px rgba(131,24,67,.06)}
+.secHead{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.secNum{width:24px;height:24px;border-radius:8px;background:var(--main);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.secHead h2{font-size:17px;font-weight:800;color:var(--deep)}
+.secHead .sub{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.tip{font-size:12.5px;color:var(--muted);line-height:1.65;margin-bottom:10px}
+.alert{display:flex;gap:9px;border-radius:14px;padding:11px 12px;margin-top:12px;font-size:13px;line-height:1.65;border:1px solid transparent}
+.alert .ic{flex-shrink:0;font-size:15px;line-height:1.5}
+.alert.info{background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A}
+.alert.ok{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+.alert.warn{background:#FFF7ED;border-color:#FDBA74;color:#9A3412}
+.alert.bad{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+.kpiGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+@media(max-width:560px){.kpiGrid{grid-template-columns:1fr 1fr}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 11px;box-shadow:0 2px 8px rgba(131,24,67,.05)}
+.kpi .kL{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.kpi .kV{font-size:24px;font-weight:800;color:var(--deep);margin-top:2px;line-height:1.3;font-variant-numeric:tabular-nums}
+.kpi .kS{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.kpi .kV.pink{color:var(--main)}.kpi .kV.green{color:#059669}.kpi .kV.amber{color:#D97706}
+.calBar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.calBar .lbl{font-size:17px;font-weight:800;color:var(--deep);margin-right:auto}
+.navBtn{border:1.5px solid var(--line);background:#fff;color:var(--deep);border-radius:10px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.navBtn:active{transform:translateY(1px)}
+.navBtn.solid{background:var(--main);border-color:var(--main);color:#fff}
+.wdRow{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:5px}
+.wd{text-align:center;font-size:11.5px;color:var(--muted);font-weight:700;padding:3px 0}
+.wd.we{color:var(--main)}
+.calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cell{min-height:74px;border:1.5px solid var(--line);border-radius:12px;padding:4px 4px 3px;background:#fff;cursor:pointer;position:relative;overflow:hidden}
+.cell.out{background:#FFF9FC;opacity:.55}
+.cell.today{border-color:var(--accent);box-shadow:0 0 0 2px rgba(245,158,11,.22)}
+.cell.sel{border-color:var(--main);background:#FDF2F8;box-shadow:0 0 0 2px rgba(219,39,119,.22)}
+.cell .dnum{font-size:12px;font-weight:800;color:var(--ink);line-height:1.2;display:flex;align-items:center;gap:3px}
+.cell.today .dnum{color:#B45309}
+.cell.today .dnum:after{content:"今天";font-size:8px;background:var(--accent);color:#fff;border-radius:4px;padding:0 3px;font-weight:700;line-height:1.5}
+.cell .dots{display:flex;gap:2px;margin:2px 0 1px;flex-wrap:wrap}
+.cell .dots i{width:5px;height:5px;border-radius:50%;display:block}
+.cell .ct{font-size:9.5px;line-height:1.35;color:#6B2148;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#FDF2F8;border-radius:4px;padding:0 2px;margin-top:1px}
+.cell .more{font-size:9px;color:var(--muted);line-height:1.3}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{width:8px;height:8px;border-radius:50%;display:block}
+.selBar{margin-top:10px;background:var(--soft);border-radius:11px;padding:8px 11px;font-size:12.5px;color:var(--deep);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.selBar b{color:var(--main)}
+.miniBtn{border:none;background:#fff;color:var(--deep);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid var(--line)}
+.formGrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:9px}
+@media(max-width:620px){.formGrid{grid-template-columns:1fr 1fr}}
+.formGrid .full{grid-column:1 / -1}
+.fm label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:700}
+input[type=text],input[type=date],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:9px 10px;font-size:14px;color:var(--ink);background:#fff;font-family:inherit;outline:none}
+input[type=text]:focus,input[type=date]:focus,select:focus,textarea:focus{border-color:var(--main2);box-shadow:0 0 0 3px rgba(236,72,153,.12)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:none;border-radius:12px;padding:10px 15px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--main);color:#fff;box-shadow:0 4px 12px rgba(219,39,119,.24)}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--line);box-shadow:none}
+.btn.amber{background:var(--accent);box-shadow:0 4px 12px rgba(245,158,11,.25)}
+.btn:active{transform:translateY(1px)}
+.filterLabel{font-size:12px;color:var(--muted);font-weight:700;margin:8px 0 5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--ink);cursor:pointer;font-weight:600;line-height:1.35;display:inline-flex;align-items:center;gap:4px;user-select:none}
+.chip.on{background:var(--main);border-color:var(--main);color:#fff}
+.badgeP{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;line-height:1.6;white-space:nowrap}
+.pl-小红书{background:#FEE2E2;color:#B91C1C}
+.pl-抖音{background:#E7E5E4;color:#1C1917}
+.pl-视频号{background:#D1FAE5;color:#047857}
+.pl-公众号{background:#DBEAFE;color:#1D4ED8}
+.pl-其他{background:#EDE9FE;color:#6D28D9}
+.dot-小红书{background:#EF4444}.dot-抖音{background:#1C1917}.dot-视频号{background:#10B981}.dot-公众号{background:#3B82F6}.dot-其他{background:#8B5CF6}
+.it{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:10px 11px;margin-top:8px;background:#fff}
+.it.done{background:#F0FDF4;border-color:#BBF7D0}
+.it .mid{flex:1;min-width:0}
+.it .ti{font-size:14px;font-weight:700;color:var(--ink);line-height:1.45;word-break:break-all}
+.it.done .ti{text-decoration:line-through;color:#6B7280}
+.it .meta{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.6;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.it .note{font-size:12px;color:#7C2D5C;background:#FDF2F8;border-radius:8px;padding:3px 8px;margin-top:5px;line-height:1.55;word-break:break-all}
+.it .side{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex-shrink:0}
+.stBtn{border:none;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:1.5}
+.st0{background:#F3E8FF;color:#7E22CE}.st1{background:#DBEAFE;color:#1D4ED8}.st2{background:#FEF3C7;color:#B45309}.st3{background:#FFEDD5;color:#C2410C}.st4{background:#FCE7F3;color:#BE185D}.st5{background:#D1FAE5;color:#047857}
+.iconBtn{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:8px;padding:2px 7px;font-size:11.5px;cursor:pointer;font-family:inherit;line-height:1.6}
+.iconBtn:hover{color:var(--deep);border-color:var(--main2)}
+.iconBtn.del:hover{color:#DC2626;border-color:#FCA5A5}
+.emptyBox{text-align:center;padding:22px 10px;color:var(--muted);font-size:13px;line-height:1.8}
+.emptyBox b{display:block;font-size:15px;color:var(--deep);margin-bottom:4px}
+.boardRow{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12.5px}
+.boardRow .bl{width:58px;color:#6B2148;font-weight:700;flex-shrink:0;white-space:nowrap}
+.boardRow .bt{flex:1;height:9px;border-radius:999px;background:#FDF2F8;overflow:hidden;display:block}
+.boardRow .bf{height:100%;border-radius:999px;display:block;min-width:0}
+.boardRow .bn{width:42px;text-align:right;font-weight:700;color:var(--deep);font-variant-numeric:tabular-nums;flex-shrink:0;white-space:nowrap}
+.boardCols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:620px){.boardCols{grid-template-columns:1fr}}
+.boardTitle{font-size:13px;font-weight:800;color:var(--deep);margin-bottom:2px;display:flex;align-items:center;gap:5px}
+textarea{font-size:12.5px;line-height:1.65;min-height:190px;resize:vertical;background:#FFF9FC;color:#4A1533}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:rgba(59,10,42,.95);color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;max-width:88vw;text-align:center;opacity:0;pointer-events:none;z-index:99;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:20px;line-height:1.8}
+.foot .fl{color:var(--deep);font-weight:700}
+.dotLine{height:1px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 12px);margin:12px 0}
+.editing{background:#FFFBEB;border:1.5px dashed #FBBF24;border-radius:12px;padding:7px 10px;font-size:12.5px;color:#92400E;margin-bottom:9px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="badge">豆有绝活投稿作品 · 工作台</span>
+    <h1>自媒体内容日历排期工作台</h1>
+    <p>选题记得到处都是，发到哪一步却全靠脑子记。把每个选题的平台、内容类型、发布时间、制作进度放进一张月历和一份看板里，排到哪天就显示在哪天，打开就知道今天该做什么。</p>
+    <div class="heroToday">
+      <div>
+        <div class="hd">今天</div>
+        <div class="hBig" id="heroTodayBig">12-20 周日</div>
+      </div>
+      <div class="hs" id="heroTodaySub">今天要发 0 条 · 本周已排 0 条</div>
+    </div>
+    <span class="mine" style="margin-top:12px">本页由 豆包工作 制作 · 一个人也能稳定周更</span>
+  </div>
+
+  <div class="kpiGrid">
+    <div class="kpi"><div class="kL">🗓 本月计划</div><div class="kV pink" id="kPlan">0</div><div class="kS" id="kPlanS">篇选题</div></div>
+    <div class="kpi"><div class="kL">✅ 本月已发</div><div class="kV green" id="kDone">0</div><div class="kS" id="kDoneS">完成率 0%</div></div>
+    <div class="kpi"><div class="kL">🎬 制作中</div><div class="kV amber" id="kDoing">0</div><div class="kS" id="kDoingS">灵感 · 脚本 · 拍摄 · 剪辑</div></div>
+    <div class="kpi"><div class="kL">📤 待发布</div><div class="kV" id="kTodo">0</div><div class="kS" id="kTodoS">排好期等着发</div></div>
+  </div>
+
+  <div class="alert info" id="alertBox">
+    <span class="ic" id="alertIc">💡</span>
+    <div id="alertText"></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><span class="secNum">1</span><h2>内容月历</h2><span class="sub">点任意一天排选题</span></div>
+    <div class="calBar">
+      <div class="lbl" id="lblMonth">2026 年 12 月</div>
+      <button class="navBtn" id="btnPrevMonth" type="button">‹ 上月</button>
+      <button class="navBtn" id="btnThisMonth" type="button">回到本月</button>
+      <button class="navBtn solid" id="btnNextMonth" type="button">下月 ›</button>
+    </div>
+    <div class="wdRow">
+      <div class="wd">一</div><div class="wd">二</div><div class="wd">三</div><div class="wd">四</div><div class="wd">五</div><div class="wd we">六</div><div class="wd we">日</div>
+    </div>
+    <div class="calGrid" id="calGrid"></div>
+    <div class="legend">
+      <span><i class="dot-小红书"></i>小红书</span>
+      <span><i class="dot-抖音"></i>抖音</span>
+      <span><i class="dot-视频号"></i>视频号</span>
+      <span><i class="dot-公众号"></i>公众号</span>
+      <span><i class="dot-其他"></i>其他</span>
+      <span style="margin-left:auto">已发选题显示为灰色</span>
+    </div>
+    <div class="selBar" id="selBar" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><span class="secNum">2</span><h2>本月数据看板</h2><span class="sub" id="boardScope">全部平台 · 本月</span></div>
+    <div class="boardCols">
+      <div>
+        <div class="boardTitle">🎯 按制作进度</div>
+        <div id="statusBoard"></div>
+      </div>
+      <div>
+        <div class="boardTitle">📮 按平台分布</div>
+        <div id="platBoard"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><span class="secNum">3</span><h2>添加 / 编辑选题</h2><span class="sub">写完就排上日历</span></div>
+    <div class="editing" id="editBanner" style="display:none"></div>
+    <div class="formGrid">
+      <div class="fm full"><label>选题标题（最多 30 字）</label><input type="text" id="fTitle" maxlength="40" placeholder="比如：冬季通勤穿搭 3 套"></div>
+      <div class="fm"><label>发布平台</label>
+        <select id="fPlat"><option>小红书</option><option>抖音</option><option>视频号</option><option>公众号</option><option>其他</option></select>
+      </div>
+      <div class="fm"><label>内容类型</label>
+        <select id="fType"><option>图文</option><option>口播</option><option>教程</option><option>测评</option><option>日常</option><option>vlog</option><option>其他</option></select>
+      </div>
+      <div class="fm"><label>计划发布日期</label><input type="date" id="fDate"></div>
+      <div class="fm"><label>当前进度</label>
+        <select id="fStatus"><option>灵感</option><option>脚本</option><option>拍摄</option><option>剪辑</option><option>待发</option><option>已发</option></select>
+      </div>
+      <div class="fm full"><label>备注（可选：话题、脚本要点、合作方）</label><input type="text" id="fNote" maxlength="60" placeholder="比如：带话题 #冬季通勤 #打工人早餐"></div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="btnAdd" type="button">＋ 添加到日历</button>
+      <button class="btn ghost" id="btnCancelEdit" type="button" style="display:none">取消编辑</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><span class="secNum">4</span><h2>全部选题进度</h2><span class="sub" id="listCount">共 0 条</span></div>
+    <div class="filterLabel">按平台筛选</div>
+    <div class="chips" id="platFilter"></div>
+    <div class="filterLabel">按进度筛选</div>
+    <div class="chips" id="statusFilter"></div>
+    <div id="listBox" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <div class="secHead"><span class="secNum">5</span><h2>本周排期 · 复制与导出</h2><span class="sub">发到群里或存备忘录</span></div>
+    <textarea id="reportPre" readonly></textarea>
+    <div class="btns">
+      <button class="btn" id="btnCopy" type="button">📋 复制本周排期</button>
+      <button class="btn amber" id="btnExport" type="button">⬇ 导出 txt</button>
+      <button class="btn ghost" id="btnDemo" type="button">✨ 填入示例排期</button>
+      <button class="btn ghost" id="btnReset" type="button">🗑 清空全部</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="fl">本页由 豆包工作 制作 · 豆有绝活投稿作品</div>
+    <div>选题、排期与进度保存在你自己的浏览器本地，换设备或清缓存不会同步。</div>
+  </div>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function(){
+"use strict";
+var LS_KEY = 'w215_zimeiti_neirong_rili_paiqi_v1';
+var PLATS = ['小红书','抖音','视频号','公众号','其他'];
+var PCOLOR = {'小红书':'#EF4444','抖音':'#1C1917','视频号':'#10B981','公众号':'#3B82F6','其他':'#8B5CF6'};
+var TYPES = ['图文','口播','教程','测评','日常','vlog','其他'];
+var STATUSES = ['灵感','脚本','拍摄','剪辑','待发','已发'];
+var WD = ['一','二','三','四','五','六','日'];
+var WD_FULL = ['周日','周一','周二','周三','周四','周五','周六'];
+
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function fmtDate(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function parseDate(s){
+  var p = String(s).split('-');
+  return new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+}
+function todayStr(){ return fmtDate(new Date()); }
+function addDays(dateStr, n){
+  var d = parseDate(dateStr);
+  d.setDate(d.getDate() + n);
+  return fmtDate(d);
+}
+function ymOf(dateStr){ return String(dateStr).slice(0,7); }
+function mmdd(dateStr){ return String(dateStr).slice(5); }
+function wkOf(dateStr){ return WD_FULL[parseDate(dateStr).getDay()]; }
+function curYM(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth()+1); }
+function shiftYM(ym, delta){
+  var y = Number(ym.slice(0,4)), m = Number(ym.slice(5,7)) + delta;
+  while(m < 1){ m += 12; y--; }
+  while(m > 12){ m -= 12; y++; }
+  return y + '-' + pad2(m);
+}
+function ymLabel(ym){ return Number(ym.slice(0,4)) + ' 年 ' + Number(ym.slice(5,7)) + ' 月'; }
+function weekRange(dateStr){
+  var d = parseDate(dateStr);
+  var off = (d.getDay() + 6) % 7;
+  var mon = addDays(dateStr, -off);
+  var arr = [];
+  for(var i = 0; i < 7; i++) arr.push(addDays(mon, i));
+  return arr;
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function emptyState(){
+  return {v:1, ym:curYM(), plat:'全部', status:'全部', selDate:null, seq:1, items:[]};
+}
+function normalize(s){
+  if(!s || s.v !== 1 || !Array.isArray(s.items) || !/^\d{4}-\d{2}$/.test(s.ym || '')) return null;
+  s.plat = s.plat || '全部'; s.status = s.status || '全部';
+  s.seq = Number(s.seq) || 1;
+  if(PLATS.indexOf(s.plat) < 0) s.plat = '全部';
+  if(s.status !== '全部' && STATUSES.indexOf(s.status) < 0) s.status = '全部';
+  var okAll = true;
+  s.items = s.items.filter(function(it){
+    if(!it || !it.id || !it.title || !it.date) return false;
+    if(PLATS.indexOf(it.plat) < 0) it.plat = '其他';
+    if(STATUSES.indexOf(it.status) < 0) it.status = '灵感';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(it.date)) return false;
+    it.note = it.note || '';
+    return true;
+  });
+  return s;
+}
+var ST;
+try{
+  var raw = localStorage.getItem(LS_KEY);
+  ST = raw ? normalize(JSON.parse(raw)) : null;
+}catch(e){ ST = null; }
+if(!ST) ST = emptyState();
+
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){} }
+
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById('toastBox');
+  t.textContent = msg;
+  t.className = 'toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = 'toast'; }, 2900);
+}
+
+/* ---------- 计算 ---------- */
+function scopeItems(){
+  return ST.items.filter(function(it){ return ymOf(it.date) === ST.ym; });
+}
+function todayItems(){ return ST.items.filter(function(it){ return it.date === todayStr(); }); }
+function overdueItems(){
+  var t = todayStr();
+  return ST.items.filter(function(it){ return it.date < t && it.status !== '已发'; });
+}
+function stats(){
+  var sc = scopeItems();
+  var done = sc.filter(function(it){ return it.status === '已发'; }).length;
+  var doing = sc.filter(function(it){ return ['灵感','脚本','拍摄','剪辑'].indexOf(it.status) >= 0; }).length;
+  var todo = sc.filter(function(it){ return it.status === '待发'; }).length;
+  return {total:sc.length, done:done, doing:doing, todo:todo, items:sc};
+}
+
+/* ---------- 渲染 ---------- */
+function renderHero(){
+  var t = todayStr();
+  var week = weekRange(t);
+  var weekCnt = ST.items.filter(function(it){ return week.indexOf(it.date) >= 0; }).length;
+  var ti = todayItems();
+  document.getElementById('heroTodayBig').textContent = mmdd(t) + ' ' + wkOf(t);
+  var pubToday = ti.filter(function(it){ return it.status === '已发'; }).length;
+  var txt = '今天排了 ' + ti.length + ' 条';
+  if(ti.length > 0) txt += '（已发 ' + pubToday + ' 条）';
+  txt += ' · 本周已排 ' + weekCnt + ' 条';
+  document.getElementById('heroTodaySub').textContent = txt;
+}
+
+function renderKPIs(){
+  var s = stats();
+  document.getElementById('kPlan').textContent = s.total;
+  document.getElementById('kPlanS').textContent = ymLabel(ST.ym) + ' · 篇选题';
+  document.getElementById('kDone').textContent = s.done;
+  var rate = s.total > 0 ? Math.round(s.done / s.total * 100) : 0;
+  document.getElementById('kDoneS').textContent = '完成率 ' + rate + '%';
+  document.getElementById('kDoing').textContent = s.doing;
+  var sc = s.items;
+  var parts = ['灵感','脚本','拍摄','剪辑'].map(function(st){
+    return st + ' ' + sc.filter(function(it){ return it.status === st; }).length;
+  });
+  document.getElementById('kDoingS').textContent = parts.join(' · ');
+  document.getElementById('kTodo').textContent = s.todo;
+  var t = todayStr();
+  var dueToday = ST.items.filter(function(it){ return it.date === t && it.status !== '已发'; }).length;
+  document.getElementById('kTodoS').textContent = '今天要发 ' + dueToday + ' 条';
+}
+
+function renderAlert(s){
+  var box = document.getElementById('alertBox'), ic = document.getElementById('alertIc'), tx = document.getElementById('alertText');
+  var od = overdueItems();
+  var t = todayStr();
+  var ti = todayItems().slice().sort(function(a,b){ return STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status); });
+  if(od.length > 0){
+    box.className = 'alert warn'; ic.textContent = '⏰';
+    var names = od.slice(0,3).map(function(it){ return mmdd(it.date) + '「' + it.title + '」(' + it.status + ')'; }).join('、');
+    tx.textContent = '有 ' + od.length + ' 条选题已过计划日期但还没发布：' + names + (od.length > 3 ? ' 等' : '') + '。建议点进列表把它改成「待发」尽快发，或改到一个更现实的日期。';
+    return;
+  }
+  if(ti.length > 0){
+    box.className = 'alert ok'; ic.textContent = '🚀';
+    var allReady = ti.every(function(it){ return it.status === '待发' || it.status === '已发'; });
+    var firstReady = ti.filter(function(it){ return it.status === '待发'; })[0];
+    var firstDoing = ti.filter(function(it){ return ['灵感','脚本','拍摄','剪辑'].indexOf(it.status) >= 0; })[0];
+    var msg = '今天（' + mmdd(t) + ' ' + wkOf(t) + '）排了 ' + ti.length + ' 条：' + ti.map(function(it){ return '「' + it.title + '」' + it.status; }).join('、') + '。';
+    if(firstReady) msg += '「' + firstReady.title + '」已经待发，挑发布时间发出去，发完把进度点到「已发」就行。';
+    else if(allReady) msg += '今天要发的都已经发完啦 ✓';
+    else if(firstDoing) msg += '还有 ' + firstDoing.status + ' 中的选题，抓紧在发布前剪完。';
+    tx.textContent = msg;
+    return;
+  }
+  // 没有今天排期
+  var now = new Date();
+  var nowH = now.getHours();
+  var next = ST.items.filter(function(it){ return it.date >= t && it.status !== '已发'; }).sort(function(a,b){
+    if(a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status);
+  })[0];
+  var passed = ST.items.filter(function(it){ return it.date < t && it.status === '已发'; }).length;
+  box.className = 'alert info'; ic.textContent = '💡';
+  if(next){
+    var d = next.date === t ? '今天' : (mmdd(next.date) + ' ' + wkOf(next.date));
+    tx.textContent = '今天没有排期。下一个待发选题是 ' + d + ' 的「' + next.title + '」（' + next.plat + ' · ' + next.status + '）。如果状态还停在灵感或脚本，现在就去推进一格；也可以从下面「全部选题进度」里挑一条没排期的补到今天。';
+  }else{
+    tx.textContent = '今天没有排期，也没有排到未来的选题。点月历上的任意一天，把脑子里的灵感写成一条『' + (nowH >= 18 ? '今晚' : '今天') + '』的选题吧：标题 + 平台 + 发布日期就够了。';
+  }
+}
+
+function renderCalendar(){
+  var y = Number(ST.ym.slice(0,4)), m = Number(ST.ym.slice(5,7));
+  document.getElementById('lblMonth').textContent = ymLabel(ST.ym);
+  var first = new Date(y, m-1, 1);
+  var off = (first.getDay() + 6) % 7;
+  var t = todayStr();
+  var html = '';
+  for(var i = 0; i < 42; i++){
+    var d = new Date(y, m-1, 1 - off + i);
+    var ds = fmtDate(d);
+    var out = d.getMonth() !== m-1;
+    var list = ST.items.filter(function(it){ return it.date === ds; }).sort(function(a,b){ return a.id < b.id ? -1 : 1; });
+    var dots = '';
+    var seen = {};
+    list.forEach(function(it){
+      if(!seen[it.plat]){ seen[it.plat] = 1; dots += '<i class="dot-' + it.plat + '" style="' + (it.status === '已发' ? 'opacity:.35' : '') + '"></i>'; }
+    });
+    var titles = '';
+    list.slice(0,2).forEach(function(it){
+      titles += '<div class="ct" style="' + (it.status === '已发' ? 'text-decoration:line-through;opacity:.6' : '') + '">' + esc(it.title) + '</div>';
+    });
+    if(list.length > 2) titles += '<div class="more">+' + (list.length - 2) + ' 条</div>';
+    var cls = 'cell' + (out ? ' out' : '') + (ds === t ? ' today' : '') + (ST.selDate === ds ? ' sel' : '');
+    html += '<div class="' + cls + '" id="cell_' + i + '" data-date="' + ds + '">'
+      + '<div class="dnum">' + d.getDate() + '</div>'
+      + (dots ? '<div class="dots">' + dots + '</div>' : '')
+      + titles + '</div>';
+  }
+  document.getElementById('calGrid').innerHTML = html;
+  var sb = document.getElementById('selBar');
+  if(ST.selDate){
+    var dateItems = ST.items.filter(function(it){ return it.date === ST.selDate; });
+    sb.style.display = 'flex';
+    sb.innerHTML = '<span>已选中 <b>' + mmdd(ST.selDate) + ' ' + wkOf(ST.selDate) + '</b>，下方列表只看这天的 ' + dateItems.length + ' 条选题，添加表单也已自动填好日期。</span><button class="miniBtn" id="btnClearSel" type="button">查看全部日期 ×</button>';
+  }else{
+    sb.style.display = 'none';
+    sb.innerHTML = '';
+  }
+}
+
+function renderBoard(s){
+  var maxSt = 1;
+  STATUSES.forEach(function(st){ maxSt = Math.max(maxSt, s.items.filter(function(it){ return it.status === st; }).length); });
+  var h1 = '';
+  STATUSES.forEach(function(st){
+    var n = s.items.filter(function(it){ return it.status === st; }).length;
+    var w = n === 0 ? 0 : Math.max(5, Math.round(n / maxSt * 100));
+    var colors = ['#A855F7','#3B82F6','#F59E0B','#FB923C','#EC4899','#10B981'];
+    h1 += '<div class="boardRow" id="stRow_' + st + '"><span class="bl">' + st + '</span><span class="bt"><span class="bf" id="stBar_' + st + '" style="width:' + w + '%;background:' + colors[STATUSES.indexOf(st)] + '"></span></span><span class="bn" id="stCnt_' + st + '">' + n + ' 条</span></div>';
+  });
+  document.getElementById('statusBoard').innerHTML = h1 || '<div class="tip">本月还没有选题。</div>';
+  var maxP = 1;
+  var pc = {};
+  PLATS.forEach(function(p){ pc[p] = 0; });
+  s.items.forEach(function(it){ pc[it.plat] = (pc[it.plat] || 0) + 1; });
+  PLATS.forEach(function(p){ maxP = Math.max(maxP, pc[p]); });
+  var h2 = '';
+  PLATS.forEach(function(p){
+    var n = pc[p];
+    var w = n === 0 ? 0 : Math.max(5, Math.round(n / maxP * 100));
+    h2 += '<div class="boardRow" id="plRow_' + p + '"><span class="bl">' + p + '</span><span class="bt"><span class="bf" id="plBar_' + p + '" style="width:' + w + '%;background:' + PCOLOR[p] + '"></span></span><span class="bn" id="plCnt_' + p + '">' + n + ' 篇</span></div>';
+  });
+  document.getElementById('platBoard').innerHTML = h2;
+  document.getElementById('boardScope').textContent = ymLabel(ST.ym) + ' · 全部平台';
+}
+
+function renderFilters(){
+  var pf = document.getElementById('platFilter');
+  var hp = ['全部'].concat(PLATS).map(function(p){
+    return '<div class="chip' + (ST.plat === p ? ' on' : '') + '" id="pf_' + p + '" data-fplat="' + p + '">' + p + '</div>';
+  }).join('');
+  pf.innerHTML = hp;
+  var sf = document.getElementById('statusFilter');
+  var hs = ['全部'].concat(STATUSES).map(function(st){
+    return '<div class="chip' + (ST.status === st ? ' on' : '') + '" id="sf_' + st + '" data-fstatus="' + st + '">' + st + '</div>';
+  }).join('');
+  sf.innerHTML = hs;
+}
+
+function filteredItems(){
+  return ST.items.filter(function(it){
+    if(ST.plat !== '全部' && it.plat !== ST.plat) return false;
+    if(ST.status !== '全部' && it.status !== ST.status) return false;
+    if(ST.selDate && it.date !== ST.selDate) return false;
+    return true;
+  }).sort(function(a, b){
+    if(a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return a.id < b.id ? -1 : 1;
+  });
+}
+
+function renderList(){
+  var arr = filteredItems();
+  document.getElementById('listCount').textContent = '共 ' + arr.length + ' 条';
+  var box = document.getElementById('listBox');
+  if(arr.length === 0){
+    var why = (ST.plat !== '全部' || ST.status !== '全部' || ST.selDate) ? '当前筛选条件下没有选题，试试切回「全部」或者点上面的「查看全部日期」。' : '还没有任何选题。在上面写下第一条想法：标题、平台、发布日期，30 秒就能排上日历。';
+    box.innerHTML = '<div class="emptyBox" id="listEmpty"><b>这里空空的</b>' + why + '</div>';
+    document.getElementById('reportPre').value = buildReport();
+    return;
+  }
+  var t = todayStr();
+  var html = '';
+  arr.forEach(function(it){
+    var si = STATUSES.indexOf(it.status);
+    var late = it.date < t && it.status !== '已发';
+    html += '<div class="it' + (it.status === '已发' ? ' done' : '') + '" id="it_' + it.id + '">'
+      + '<div class="mid">'
+      + '<div class="ti">' + esc(it.title) + '</div>'
+      + '<div class="meta"><span class="badgeP pl-' + it.plat + '">' + it.plat + '</span><span>' + it.type + '</span><span>📅 ' + mmdd(it.date) + ' ' + wkOf(it.date) + (it.date === t ? ' · 今天' : '') + '</span>' + (late ? '<span style="color:#DC2626;font-weight:700">已过期</span>' : '') + '</div>'
+      + (it.note ? '<div class="note">📝 ' + esc(it.note) + '</div>' : '')
+      + '</div>'
+      + '<div class="side">'
+      + '<button class="stBtn st' + si + '" id="stBtn_' + it.id + '" data-cycle="' + it.id + '" type="button" title="点一下推进到下一个进度">' + it.status + ' ↻</button>'
+      + '<div style="display:flex;gap:4px"><button class="iconBtn" data-edit="' + it.id + '" type="button">编辑</button><button class="iconBtn del" data-del="' + it.id + '" type="button">删除</button></div>'
+      + '</div>'
+      + '</div>';
+  });
+  box.innerHTML = html;
+  document.getElementById('reportPre').value = buildReport();
+}
+
+function renderForm(){
+  var banner = document.getElementById('editBanner');
+  if(editingId){
+    var it = ST.items.filter(function(x){ return x.id === editingId; })[0];
+    if(it){
+      banner.style.display = 'block';
+      banner.textContent = '正在编辑：「' + it.title + '」（' + mmdd(it.date) + '）。改完后点「保存修改」。';
+      document.getElementById('btnAdd').textContent = '✓ 保存修改';
+      document.getElementById('btnCancelEdit').style.display = 'inline-block';
+      return;
+    }
+    editingId = null;
+  }
+  banner.style.display = 'none';
+  document.getElementById('btnAdd').textContent = '＋ 添加到日历';
+  document.getElementById('btnCancelEdit').style.display = 'none';
+}
+
+function renderAll(){
+  renderHero();
+  var s = stats();
+  renderKPIs();
+  renderAlert(s);
+  renderCalendar();
+  renderBoard(s);
+  renderFilters();
+  renderList();
+  renderForm();
+  save();
+}
+
+/* ---------- 报告 ---------- */
+function buildReport(){
+  var L = [];
+  var t = todayStr();
+  var week = weekRange(t);
+  L.push('📅 自媒体内容排期（豆包工作）');
+  L.push('生成日期：' + t + '（' + wkOf(t) + '）');
+  L.push('【今日待办】');
+  var ti = todayItems();
+  if(ti.length === 0) L.push('  今天没有排期');
+  ti.forEach(function(it){
+    L.push('  ' + mmdd(it.date) + ' ｜ ' + it.plat + ' ｜ ' + it.type + ' ｜ ' + it.status + ' ｜ ' + it.title + (it.note ? '（' + it.note + '）' : ''));
+  });
+  L.push('【本周排期 ' + mmdd(week[0]) + ' 至 ' + mmdd(week[6]) + '】');
+  var wi = ST.items.filter(function(it){ return week.indexOf(it.date) >= 0; }).sort(function(a,b){
+    if(a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return a.id < b.id ? -1 : 1;
+  });
+  if(wi.length === 0) L.push('  本周还没有排期');
+  wi.forEach(function(it){
+    L.push('  ' + mmdd(it.date) + ' ' + wkOf(it.date) + ' ｜ ' + it.plat + ' ｜ ' + it.type + ' ｜ ' + it.status + ' ｜ ' + it.title);
+  });
+  L.push('【全部选题进度】共 ' + ST.items.length + ' 条');
+  STATUSES.forEach(function(st){
+    var n = ST.items.filter(function(it){ return it.status === st; }).length;
+    if(n > 0) L.push('  ' + st + '：' + n + ' 条');
+  });
+  L.push('【平台分布】');
+  PLATS.forEach(function(p){
+    var n = ST.items.filter(function(it){ return it.plat === p; }).length;
+    if(n > 0) L.push('  ' + p + '：' + n + ' 条');
+  });
+  L.push('【未发布清单（按日期）】');
+  var un = ST.items.filter(function(it){ return it.status !== '已发'; }).sort(function(a,b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+  if(un.length === 0) L.push('  全部已发布 ✓');
+  un.forEach(function(it){
+    var late = it.date < t ? '【已过期】' : '';
+    L.push('  ○ ' + mmdd(it.date) + ' ' + wkOf(it.date) + ' ｜ ' + it.plat + ' ｜ ' + it.status + ' ｜ ' + it.title + late);
+  });
+  L.push('本周排期由 豆包工作 生成 · 豆有绝活投稿作品（数据保存在浏览器本地，换设备不同步）');
+  return L.join('\n');
+}
+
+/* ---------- 交互 ---------- */
+function findItem(id){
+  for(var i = 0; i < ST.items.length; i++) if(ST.items[i].id === id) return ST.items[i];
+  return null;
+}
+
+function addItem(){
+  var ti = document.getElementById('fTitle').value.trim();
+  var plat = document.getElementById('fPlat').value;
+  var type = document.getElementById('fType').value;
+  var date = document.getElementById('fDate').value;
+  var status = document.getElementById('fStatus').value;
+  var note = document.getElementById('fNote').value.trim();
+  if(!ti){ toast('先写下选题标题，比如「冬季通勤穿搭 3 套」'); return; }
+  if(ti.length > 30){ toast('标题最多 30 个字，精简一下再添加'); return; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('选一个计划发布日期'); return; }
+  if(note.length > 60){ toast('备注最多 60 个字'); return; }
+  if(editingId){
+    var it = findItem(editingId);
+    if(it){
+      it.title = ti; it.plat = plat; it.type = type; it.date = date; it.status = status; it.note = note;
+      editingId = null;
+      document.getElementById('fTitle').value = '';
+      document.getElementById('fNote').value = '';
+      renderAll();
+      toast('已保存修改：「' + ti + '」· ' + mmdd(date) + ' ' + plat + ' · ' + status);
+    }
+    return;
+  }
+  var dup = ST.items.filter(function(x){ return x.title === ti && x.date === date; })[0];
+  if(dup){ toast('这一天已经有同名选题「' + ti + '」了，换个标题或日期吧'); return; }
+  if(ST.items.length >= 300){ toast('选题数量已达上限 300 条，先清理一些已发的旧选题'); return; }
+  var id = 'i' + (ST.seq++);
+  ST.items.push({id:id, title:ti, plat:plat, type:type, date:date, status:status, note:note});
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fNote').value = '';
+  if(ymOf(date) !== ST.ym){ ST.ym = ymOf(date); }
+  renderAll();
+  toast('已排期：「' + ti + '」· ' + mmdd(date) + ' ' + wkOf(date) + ' · ' + plat + ' · ' + status);
+}
+
+function cycleStatus(id){
+  var it = findItem(id);
+  if(!it) return;
+  var i = STATUSES.indexOf(it.status);
+  it.status = STATUSES[(i + 1) % STATUSES.length];
+  if(it.status === '已发') ST.status = '全部';
+  renderAll();
+  toast('「' + it.title + '」进度已改为 ' + it.status + (it.status === '已发' ? ' 🎉 发布完成' : ''));
+}
+
+function startEdit(id){
+  var it = findItem(id);
+  if(!it) return;
+  editingId = id;
+  document.getElementById('fTitle').value = it.title;
+  document.getElementById('fPlat').value = it.plat;
+  document.getElementById('fType').value = it.type;
+  document.getElementById('fDate').value = it.date;
+  document.getElementById('fStatus').value = it.status;
+  document.getElementById('fNote').value = it.note || '';
+  renderForm();
+  toast('正在编辑：「' + it.title + '」，改完点「保存修改」');
+}
+
+function delItem(id){
+  var it = findItem(id);
+  if(!it) return;
+  ST.items = ST.items.filter(function(x){ return x.id !== id; });
+  if(editingId === id) editingId = null;
+  renderAll();
+  toast('已删除选题：「' + it.title + '」');
+}
+
+document.getElementById('calGrid').addEventListener('click', function(e){
+  var cell = e.target.closest('[data-date]');
+  if(!cell) return;
+  var ds = cell.getAttribute('data-date');
+  if(ST.selDate === ds){
+    ST.selDate = null;
+    toast('已取消日期筛选，查看全部选题');
+  }else{
+    ST.selDate = ds;
+    document.getElementById('fDate').value = ds;
+    toast('已选中 ' + mmdd(ds) + ' ' + wkOf(ds) + '：表单日期已填好，下方列表只看这天的选题');
+  }
+  renderCalendar();
+  renderList();
+  save();
+});
+document.getElementById('selBar').addEventListener('click', function(e){
+  if(e.target && e.target.id === 'btnClearSel'){
+    ST.selDate = null;
+    renderCalendar(); renderList(); save();
+    toast('已切回全部日期');
+  }
+});
+document.getElementById('btnPrevMonth').addEventListener('click', function(){
+  ST.ym = shiftYM(ST.ym, -1);
+  renderAll();
+  toast('已切换到 ' + ymLabel(ST.ym));
+});
+document.getElementById('btnNextMonth').addEventListener('click', function(){
+  ST.ym = shiftYM(ST.ym, 1);
+  renderAll();
+  toast('已切换到 ' + ymLabel(ST.ym));
+});
+document.getElementById('btnThisMonth').addEventListener('click', function(){
+  ST.ym = curYM();
+  renderAll();
+  toast('已回到本月：' + ymLabel(ST.ym));
+});
+document.getElementById('btnAdd').addEventListener('click', addItem);
+document.getElementById('btnCancelEdit').addEventListener('click', function(){
+  editingId = null;
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fNote').value = '';
+  document.getElementById('fDate').value = ST.selDate || todayStr();
+  renderForm();
+  toast('已取消编辑，表单已清空');
+});
+document.getElementById('platFilter').addEventListener('click', function(e){
+  var el = e.target.closest('[data-fplat]');
+  if(!el) return;
+  ST.plat = el.getAttribute('data-fplat');
+  renderFilters(); renderList(); save();
+  toast('平台筛选：' + ST.plat);
+});
+document.getElementById('statusFilter').addEventListener('click', function(e){
+  var el = e.target.closest('[data-fstatus]');
+  if(!el) return;
+  ST.status = el.getAttribute('data-fstatus');
+  renderFilters(); renderList(); save();
+  toast('进度筛选：' + ST.status);
+});
+document.getElementById('listBox').addEventListener('click', function(e){
+  var cy = e.target.closest('[data-cycle]');
+  if(cy){ cycleStatus(cy.getAttribute('data-cycle')); return; }
+  var ed = e.target.closest('[data-edit]');
+  if(ed){ startEdit(ed.getAttribute('data-edit')); return; }
+  var dl = e.target.closest('[data-del]');
+  if(dl){ delItem(dl.getAttribute('data-del')); }
+});
+
+/* ---------- 示例 / 清空 ---------- */
+function makeDemo(){
+  var t = todayStr();
+  var defs = [
+    ['冬季通勤穿搭 3 套', '小红书', '图文', 0, '待发', '#通勤穿搭 #冬季外套'],
+    ['打工人早餐 5 分钟搞定', '抖音', '口播', 1, '剪辑', '开场 3 秒抓人，结尾引导收藏'],
+    ['年终复盘模板分享', '公众号', '图文', 3, '脚本', '配可下载的自查表'],
+    ['上海周末一个人去哪', '小红书', '图文', 5, '灵感', ''],
+    ['通勤电费 vs 油费实测', '抖音', '测评', -2, '已发', '评论区置顶计算器链接'],
+    ['新手剪视频 3 个快捷键', '视频号', '教程', -5, '已发', ''],
+    ['双十二买完后悔的 3 样', '小红书', '测评', 8, '拍摄', '趁快递还在拍开箱'],
+    ['年底存钱计划', '视频号', '口播', 10, '灵感', ''],
+    ['一周排期模板公开', '公众号', '图文', 2, '待发', '文末放工作台截图']
+  ];
+  ST.items = defs.map(function(x, i){
+    return {id:'i' + (i+1), title:x[0], plat:x[1], type:x[2], date:addDays(t, x[3]), status:x[4], note:x[5]};
+  });
+  ST.seq = defs.length + 1;
+  ST.ym = curYM();
+  ST.plat = '全部'; ST.status = '全部'; ST.selDate = null;
+  editingId = null;
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fNote').value = '';
+  document.getElementById('fDate').value = t;
+  renderAll();
+  var s = stats();
+  toast('已填充示例：' + ST.items.length + ' 条选题 · 本月已发 ' + s.done + ' 篇 · 今天要发 ' + todayItems().filter(function(it){ return it.status !== '已发'; }).length + ' 条');
+}
+
+/* ---------- 复制与导出 ---------- */
+function copyText(txt){
+  return new Promise(function(resolve){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ resolve(true); }, function(){ resolve(fallbackCopy()); });
+    }else resolve(fallbackCopy());
+  });
+}
+function fallbackCopy(){
+  try{
+    var ta = document.getElementById('reportPre');
+    ta.focus(); ta.select();
+    return !!document.execCommand('copy');
+  }catch(e){ return false; }
+}
+document.getElementById('btnCopy').addEventListener('click', function(){
+  var t = buildReport();
+  copyText(t).then(function(ok){
+    toast(ok ? '本周排期已复制 ✓ 可以直接发到团队群或粘进备忘录' : '复制失败，请改用「导出 txt」');
+  });
+});
+document.getElementById('btnExport').addEventListener('click', function(){
+  var t = buildReport();
+  var name = '自媒体内容排期_' + todayStr() + '.txt';
+  try{
+    var blob = new Blob([t], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+    toast('已导出排期 txt（共 ' + t.length + ' 字）');
+  }catch(e){
+    toast('导出失败，请手动复制上面的排期内容');
+  }
+});
+
+document.getElementById('btnDemo').addEventListener('click', makeDemo);
+document.getElementById('btnReset').addEventListener('click', function(){
+  ST = emptyState();
+  editingId = null;
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fNote').value = '';
+  document.getElementById('fDate').value = todayStr();
+  renderAll();
+  toast('已清空全部选题与筛选，可以从一个灵感开始重新排期');
+});
+
+var editingId = null;
+document.getElementById('fDate').value = ST.selDate || todayStr();
+renderAll();
+
+window.__w215 = {ST:ST, STATUSES:STATUSES, PLATS:PLATS, addDays:addDays, todayStr:todayStr, stats:stats, buildReport:buildReport, weekRange:weekRange};
+})();
+</script>
+</body>
+</html>
