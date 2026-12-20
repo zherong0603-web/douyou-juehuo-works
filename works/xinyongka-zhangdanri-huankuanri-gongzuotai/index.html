@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>信用卡账单日与还款日工作台 · 豆包工作</title>
+<style>
+:root{
+  --ink:#1F2937; --ink2:#111827; --gold:#F59E0B; --goldD:#B45309; --goldL:#FCD34D;
+  --bg:#F9FAFB; --card:#FFFFFF; --line:#E5E7EB; --sub:#6B7280;
+  --red:#DC2626; --redB:#FEF2F2; --redL:#FECACA;
+  --green:#059669; --greenB:#ECFDF5; --greenL:#A7F3D0;
+  --amber:#D97706; --amberB:#FFFBEB; --amberL:#FDE68A;
+  --blue:#2563EB;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.55}
+.wrap{max-width:780px;margin:0 auto;padding:14px 12px 40px}
+.hero{background:linear-gradient(135deg,#0B1220 0%,#1F2937 55%,#3A2C0E 100%);color:#fff;border-radius:22px;padding:22px 20px 20px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.42) 0%,rgba(245,158,11,0) 70%)}
+.hero:after{content:"";position:absolute;left:-40px;bottom:-80px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.20) 0%,rgba(245,158,11,0) 70%)}
+.hero>*{position:relative;z-index:1}
+.brand{display:inline-flex;align-items:center;gap:6px;background:rgba(245,158,11,.16);color:var(--goldL);border:1px solid rgba(245,158,11,.5);font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;letter-spacing:.5px}
+.brand i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block}
+h1{font-size:25px;line-height:1.25;margin:12px 0 4px;letter-spacing:.5px}
+.sub{font-size:13px;color:rgba(255,255,255,.75);margin:0 0 14px}
+.heroBig{font-size:23px;font-weight:800;color:var(--goldL);line-height:1.3;margin-top:6px}
+.heroSub{font-size:13px;color:rgba(255,255,255,.86);margin-top:6px;line-height:1.6}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);color:#fff;font-size:12px;padding:5px 11px;border-radius:999px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:13px 15px;border-radius:16px;margin-top:14px;font-size:14px;line-height:1.62;border:1px solid}
+.alert .ic{font-size:18px;line-height:1.3;flex:none}
+.alert.warn{background:var(--redB);border-color:var(--redL);color:#991B1B}
+.alert.info{background:var(--amberB);border-color:var(--amberL);color:#92400E}
+.alert.ok{background:var(--greenB);border-color:var(--greenL);color:#065F46}
+.kgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:640px){.kgrid{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px;min-width:0}
+.kpi .kl{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:4px}
+.kpi .kv{font-size:21px;font-weight:800;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .ks{font-size:12px;color:var(--sub);margin-top:2px;line-height:1.4}
+.kpi .kv.gold{color:var(--goldD)}
+.kpi .kv.red{color:var(--red)}
+.kpi .kv.green{color:var(--green)}
+.kpi .kv.amber{color:var(--amber)}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 15px 15px;margin-top:14px;box-shadow:0 2px 10px rgba(17,24,39,.035)}
+.secT{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin:0 0 10px;color:var(--ink2)}
+.secT .no{width:22px;height:22px;border-radius:7px;background:var(--ink2);color:var(--goldL);font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.secT .cnt{margin-left:auto;font-size:12px;font-weight:600;color:var(--sub)}
+.secSub{font-size:12.5px;color:var(--sub);margin:-4px 0 12px;line-height:1.6}
+/* 卡片墙 */
+.ccard{border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:12px;background:#fff}
+.ccard:last-child{margin-bottom:0}
+.ccard.st-over{border-color:var(--redL);background:linear-gradient(180deg,#FFF5F5 0%,#fff 42%)}
+.ccard.st-soon{border-color:var(--amberL);background:linear-gradient(180deg,#FFFBEB 0%,#fff 42%)}
+.cc-main{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cc-bank{display:flex;align-items:center;gap:9px;min-width:0}
+.cc-logo{width:36px;height:36px;border-radius:10px;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;flex:none}
+.cc-bankname{font-weight:800;font-size:15px;color:var(--ink2);line-height:1.3}
+.cc-cname{font-size:12.5px;color:var(--sub);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.cc-limit{text-align:right;flex:none}
+.cc-limit span{display:block;font-size:11px;color:var(--sub)}
+.cc-limit b{font-size:16px;color:var(--ink2)}
+.cc-dates{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px}
+@media(min-width:560px){.cc-dates{grid-template-columns:repeat(4,1fr)}}
+.cc-date{background:#F9FAFB;border:1px solid #F1F2F4;border-radius:10px;padding:6px 8px}
+.cc-date span{display:block;font-size:11px;color:var(--sub)}
+.cc-date b{font-size:13px;color:var(--ink)}
+.ccbar{height:7px;border-radius:99px;background:#EEF0F3;margin-top:10px;overflow:hidden}
+.ccbar i{display:block;height:100%;border-radius:99px}
+.ccbar i.good{background:#10B981}.ccbar i.mid{background:var(--gold)}.ccbar i.high{background:#F97316}.ccbar i.danger{background:var(--red)}
+.cc-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(min-width:560px){.cc-row{grid-template-columns:1fr 1fr 1fr}}
+.cc-in{display:block;background:#F9FAFB;border:1px solid var(--line);border-radius:10px;padding:5px 9px 6px}
+.cc-in span{display:block;font-size:11px;color:var(--sub)}
+.cc-in input{width:100%;border:none;background:transparent;font-size:15px;font-weight:700;color:var(--ink2);outline:none;padding:0;font-family:inherit}
+.cc-min{background:#F9FAFB;border:1px solid var(--line);border-radius:10px;padding:6px 9px}
+.cc-min span{display:block;font-size:11px;color:var(--sub)}
+.cc-min b{font-size:14px;color:var(--ink2)}
+.cc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.cc-badge{font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid}
+.cc-badge.b-over{background:var(--redB);border-color:var(--redL);color:#B91C1C}
+.cc-badge.b-soon{background:var(--amberB);border-color:var(--amberL);color:#92400E}
+.cc-badge.b-ok{background:var(--greenB);border-color:var(--greenL);color:#047857}
+.cc-badge.b-paid{background:#F3F4F6;border-color:#E5E7EB;color:#4B5563}
+.cc-note{font-size:12px;color:var(--goldD);font-weight:600}
+.cc-fee{font-size:12px;line-height:1.45;flex:1 1 100%;order:5}
+.cc-fee.ok{color:#047857}
+.cc-fee.warn{color:#B45309;font-weight:600}
+.cc-del{margin-left:auto;border:1px solid var(--line);background:#fff;color:#6B7280;font-size:12px;padding:4px 10px;border-radius:8px;cursor:pointer;font-family:inherit}
+.cc-del:hover{border-color:var(--redL);color:var(--red);background:var(--redB)}
+.empty{border:1px dashed #D1D5DB;border-radius:14px;padding:22px 14px;text-align:center;color:var(--sub);font-size:13.5px;line-height:1.7}
+.empty b{color:var(--ink);display:block;font-size:15px;margin-bottom:4px}
+/* 表单 */
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+@media(min-width:620px){.form{grid-template-columns:repeat(4,1fr)}}
+.fld{display:block;min-width:0}
+.fld.wide{grid-column:span 2}
+.fld span{display:block;font-size:12px;color:var(--sub);margin-bottom:3px}
+.fld input,.fld select{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 9px;font-size:14px;color:var(--ink2);background:#fff;outline:none;font-family:inherit;height:38px}
+.fld input:focus,.fld select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,158,11,.16)}
+.fld small{display:block;font-size:11px;color:#9CA3AF;margin-top:2px}
+.btn{border:none;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.3}
+.btn.gold{background:linear-gradient(135deg,#F59E0B,#D97706);color:#1F2937}
+.btn.dark{background:var(--ink2);color:#fff}
+.btn.line{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.line:hover{border-color:#D1D5DB}
+.btn.redline{background:#fff;border:1px solid var(--redL);color:#B91C1C}
+.btn.row{width:100%;margin-top:10px}
+.btn2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn2 .btn{width:100%}
+/* 日历 */
+.calSum{font-size:13px;color:var(--sub);margin-bottom:9px;line-height:1.6}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.dcell{border:1px solid var(--line);border-radius:11px;padding:6px 3px 5px;background:#fff;text-align:center;cursor:pointer;user-select:none}
+.dcell:hover{border-color:#D1D5DB}
+.dcell.today{border-color:var(--gold);background:#FFFDF5}
+.dcell.has-ev{background:#FFFDF7}
+.dcell.has-due{background:#FFF6F6;border-color:#FECACA}
+.dcell.today.has-due{background:#FFEDED;border-color:#FCA5A5}
+.dcell.sel{outline:2px solid var(--ink2);outline-offset:1px}
+.dcW{font-size:10.5px;color:var(--sub);line-height:1.2}
+.dcN{font-size:17px;font-weight:800;color:var(--ink2);line-height:1.25}
+.dcM{font-size:10px;color:#9CA3AF;line-height:1.2}
+.dcD{height:9px;line-height:9px;margin-top:2px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 1.5px;vertical-align:middle}
+.dot.b{background:var(--gold)}
+.dot.d{background:var(--red)}
+.dot.n{background:#E5E7EB}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);margin:9px 0 8px;flex-wrap:wrap;align-items:center}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.calDetail{margin-top:10px;background:#F9FAFB;border:1px solid var(--line);border-radius:13px;padding:11px 13px;font-size:13.5px}
+.cdT{font-weight:800;color:var(--ink2);margin-bottom:4px}
+.cdEmpty{color:var(--sub);font-size:13px}
+.cdRow{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px dashed #E5E7EB}
+.cdRow:first-of-type{border-top:none}
+.cdTag{flex:none;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.cdTag.tb{background:#FEF3C7;color:#92400E}
+.cdTag.td{background:#FEE2E2;color:#B91C1C}
+.cdTag.tw{background:#E5E7EB;color:#4B5563}
+.cdTag.tk{background:#D1FAE5;color:#047857}
+.cdRow b{font-size:13.5px;color:var(--ink2)}
+.cdS{font-size:12.5px;color:var(--sub);line-height:1.5;margin-top:1px}
+/* 小贴士 */
+.tips{display:grid;gap:8px}
+.tip{display:flex;gap:9px;align-items:flex-start;background:#F9FAFB;border:1px solid #F1F2F4;border-radius:12px;padding:9px 11px;font-size:13.5px;line-height:1.6}
+.tip .n{flex:none;width:21px;height:21px;border-radius:50%;background:var(--ink2);color:var(--goldL);font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+/* 报告 */
+.report{width:100%;min-height:320px;border:1px solid var(--line);border-radius:13px;background:#F9FAFB;padding:12px;font-size:13px;line-height:1.65;color:var(--ink);font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;resize:vertical;outline:none;white-space:pre}
+footer{text-align:center;color:#9CA3AF;font-size:12.5px;line-height:1.8;margin-top:22px;padding:0 10px}
+footer b{color:var(--sub)}
+#toastBox{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);max-width:88vw;background:rgba(17,24,39,.94);color:#fff;font-size:13.5px;line-height:1.5;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+#toastBox.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="brand"><i></i>豆包工作 · 账单管理工作台</span>
+    <h1>信用卡账单日与还款日工作台</h1>
+    <p class="sub">几张卡的账单日、还款日、本期应还、额度使用率摊在一屏里，哪天该还哪张卡一眼看清。</p>
+    <div class="heroBig" id="heroBig">加载中…</div>
+    <div class="heroSub" id="heroSub"></div>
+    <div class="pills"><span class="pill" id="heroPill1"></span><span class="pill" id="heroPill2"></span></div>
+  </header>
+
+  <div class="alert info" id="alertBox"><span class="ic" id="alertIc">📝</span><span id="alertText"></span></div>
+
+  <div class="kgrid">
+    <div class="kpi"><div class="kl">💴 本期应还合计</div><div class="kv" id="kTotal">¥0</div><div class="ks" id="kTotalS">—</div></div>
+    <div class="kpi"><div class="kl">⏳ 最近还款</div><div class="kv" id="kNext">—</div><div class="ks" id="kNextS">—</div></div>
+    <div class="kpi"><div class="kl">📊 总额度使用率</div><div class="kv" id="kRatio">—</div><div class="ks" id="kRatioS">—</div></div>
+    <div class="kpi"><div class="kl">🗓️ 30 天内提醒</div><div class="kv" id="kEvents">0 笔</div><div class="ks" id="kEventsS">—</div></div>
+  </div>
+
+  <section class="sec">
+    <h2 class="secT"><span class="no">1</span>我的信用卡<span class="cnt" id="cardCount"></span></h2>
+    <div class="secSub">本期应还和已用额度可以直接在卡片里改，改完自动重算；还清后把「本期应还」改成 0 即可。</div>
+    <div id="cardsBox"></div>
+  </section>
+
+  <section class="sec">
+    <h2 class="secT"><span class="no">2</span>添加一张卡</h2>
+    <div class="secSub">账单日和还款日填每月几号（1–28 号）；年费填 0 表示无年费。</div>
+    <div class="form">
+      <label class="fld"><span>发卡银行</span><select id="f_bank"></select></label>
+      <label class="fld"><span>卡名</span><input id="f_name" type="text" maxlength="16" placeholder="如 Young 卡"></label>
+      <label class="fld"><span>尾号（4 位）</span><input id="f_last" type="text" inputmode="numeric" maxlength="4" placeholder="如 3721"></label>
+      <label class="fld"><span>总额度（元）</span><input id="f_limit" type="number" min="1" step="100" value="20000"></label>
+      <label class="fld"><span>账单日（每月几号）</span><input id="f_bill" type="number" min="1" max="28" step="1" value="5"></label>
+      <label class="fld"><span>还款日（每月几号）</span><input id="f_due" type="number" min="1" max="28" step="1" value="23"></label>
+      <label class="fld"><span>本期应还（元）</span><input id="f_amt" type="number" min="0" step="1" value="0"></label>
+      <label class="fld"><span>已用额度（元）</span><input id="f_used" type="number" min="0" step="1" value="0"></label>
+      <label class="fld"><span>年费（元/年）</span><input id="f_fee" type="number" min="0" step="10" value="0"></label>
+      <label class="fld"><span>免年费需刷卡（次）</span><input id="f_need" type="number" min="0" step="1" value="6"></label>
+      <label class="fld"><span>今年已刷（次）</span><input id="f_swipe" type="number" min="0" step="1" value="0"></label>
+    </div>
+    <button class="btn gold row" id="btnAdd">＋ 添加这张卡</button>
+  </section>
+
+  <section class="sec">
+    <h2 class="secT"><span class="no">3</span>未来 30 天出账 / 还款日历</h2>
+    <div class="calSum" id="calSum"></div>
+    <div class="legend"><span><i style="background:#F59E0B"></i>出账日</span><span><i style="background:#DC2626"></i>还款日</span><span><i style="background:#fff;border:1.5px solid #F59E0B"></i>今天</span><span>点日期看当天明细</span></div>
+    <div class="dgrid" id="dgrid"></div>
+    <div class="calDetail" id="calDetail"></div>
+  </section>
+
+  <section class="sec">
+    <h2 class="secT"><span class="no">4</span>用卡与还款提醒</h2>
+    <div class="tips" id="tipBox"></div>
+  </section>
+
+  <section class="sec">
+    <h2 class="secT"><span class="no">5</span>账单小结（可复制 / 导出）</h2>
+    <div class="secSub">把小结复制到备忘录、发给家人，或导出成 txt 存到手机里。</div>
+    <textarea class="report" id="reportPre" readonly></textarea>
+    <div class="btn2">
+      <button class="btn dark" id="btnCopy">复制小结</button>
+      <button class="btn gold" id="btnExport">导出 txt</button>
+    </div>
+    <div class="btn2">
+      <button class="btn line" id="btnDemo">一键示例</button>
+      <button class="btn redline" id="btnReset">清空重来</button>
+    </div>
+  </section>
+
+  <footer>
+    <b>本页由 豆包工作 制作 · 豆有绝活投稿作品</b><br>
+    数据只保存在你的浏览器本地（localStorage），仅供个人记账参考；账单金额、还款规则以各发卡行实际账单为准。
+  </footer>
+</div>
+<div id="toastBox"></div>
+
+<script>
+(function(){
+"use strict";
+var LS='w229_xinyongka_zhangdanri_v1';
+var WEEK=['周日','周一','周二','周三','周四','周五','周六'];
+var BANKS=['招商银行','工商银行','建设银行','农业银行','中国银行','交通银行','中信银行','广发银行','浦发银行','民生银行','平安银行','兴业银行','光大银行','华夏银行','其他银行'];
+var LOGO_COLORS=['#F59E0B','#2563EB','#DC2626','#059669','#7C3AED','#DB2777','#0D9488','#EA580C'];
+var MIN_RATE=0.10;
+var CHECKS=[
+ '还款日当天到账才算还款成功：跨行转账、自动扣款建议提前 1–2 天操作，给到账留出时间。',
+ '最低还款不影响征信，但没还的部分会从消费入账日起按日息约 0.05% 计息，能全额尽量全额。',
+ '自动还款绑定的储蓄卡余额要够：扣款失败很常见，最好在还款日前一天看一眼余额。',
+ '额度使用率长期超过 70%，银行会觉得你资金紧张，不利于提额，也可能影响房贷、车贷审批。',
+ '大部分年费可以靠「刷满 N 次」免除，把免年费刷卡次数记在日历里，年底前记得刷够。',
+ '账单日次日消费免息期最长：想买大件又不急着用，可以等账单日过后一两天再刷。',
+ '每年可以免费查 2 次个人征信报告，确认没有莫名其妙的逾期记录，也不要有太多「贷款审批」查询。'
+];
+var DEFAULT_FORM={bill:5,due:23,limit:20000,amt:0,used:0,fee:0,need:6,swipe:0};
+var PRESET=[
+ {id:'c1',bank:'招商银行',name:'Young 卡',last4:'3721',limit:30000,billDay:5,dueDay:23,billAmt:3280,used:8600,fee:300,need:6,swipe:4},
+ {id:'c2',bank:'交通银行',name:'沃尔玛联名卡',last4:'8826',limit:20000,billDay:12,dueDay:1,billAmt:0,used:5200,fee:0,need:0,swipe:0},
+ {id:'c3',bank:'广发银行',name:'多利白金卡',last4:'1150',limit:15000,billDay:18,dueDay:8,billAmt:4650,used:12800,fee:480,need:12,swipe:12},
+ {id:'c4',bank:'中信银行',name:'颜卡',last4:'6604',limit:10000,billDay:25,dueDay:15,billAmt:1280,used:3100,fee:200,need:5,swipe:5}
+];
+
+/* ---------- 基础工具 ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function pad2(n){return n<10?'0'+n:''+n;}
+function ymd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function parseDs(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function todayD(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
+function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+function diffDays(a,b){return Math.round((b.getTime()-a.getTime())/86400000);}
+function weekday(d){return WEEK[d.getDay()];}
+function fmtMD(d){return (d.getMonth()+1)+'月'+d.getDate()+'日';}
+function fmtMDW(d){return (d.getMonth()+1)+'月'+d.getDate()+'日 '+weekday(d);}
+function fmtYMD(d){return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';}
+function money(n){
+  n=Math.round(Number(n)||0);
+  var neg=n<0; n=Math.abs(n);
+  var s=String(n), out='';
+  while(s.length>3){ out=','+s.slice(-3)+out; s=s.slice(0,-3); }
+  return (neg?'-¥':'¥')+s+out;
+}
+function pct1(x){return (Math.round(x*1000)/10).toFixed(1)+'%';}
+function toInt(v,dflt,mn,mx){
+  v=Number(v); if(!isFinite(v)||v==='') v=dflt; v=Math.round(v);
+  if(v<mn) v=mn; if(v>mx) v=mx; return v;
+}
+function lastOcc(day, ref){
+  var c=new Date(ref.getFullYear(), ref.getMonth(), day);
+  if(c.getTime()>ref.getTime()) c=new Date(ref.getFullYear(), ref.getMonth()-1, day);
+  return c;
+}
+function nextOccStrict(day, ref){
+  var c=new Date(ref.getFullYear(), ref.getMonth(), day);
+  if(c.getTime()<=ref.getTime()) c=new Date(ref.getFullYear(), ref.getMonth()+1, day);
+  return c;
+}
+
+/* ---------- 状态 ---------- */
+function defaultState(){return {v:1,cards:[]};}
+function demoState(){return validState({v:1,cards:JSON.parse(JSON.stringify(PRESET))});}
+function validCard(c){
+  if(!c || typeof c!=='object') return null;
+  var bank=String(c.bank||'').trim()||'信用卡';
+  var name=String(c.name||'').trim()||'未命名卡';
+  var last4=String(c.last4==null?'':c.last4).replace(/\D/g,'').slice(0,4);
+  while(last4.length<4) last4+='0';
+  var limit=toInt(c.limit,10000,1,100000000);
+  return {
+    id:String(c.id||('c'+Math.random().toString(36).slice(2,8))),
+    bank:bank.slice(0,12), name:name.slice(0,16), last4:last4,
+    limit:limit,
+    billDay:toInt(c.billDay,5,1,28), dueDay:toInt(c.dueDay,23,1,28),
+    billAmt:toInt(c.billAmt,0,0,limit*10),
+    used:toInt(c.used,0,0,limit),
+    fee:toInt(c.fee,0,0,100000), need:toInt(c.need,0,0,999), swipe:toInt(c.swipe,0,0,999)
+  };
+}
+function validState(o){
+  var out={v:1,cards:[]};
+  if(!o || typeof o!=='object') return out;
+  var arr=Array.isArray(o.cards)?o.cards:[];
+  var seen={};
+  for(var i=0;i<arr.length && out.cards.length<12;i++){
+    var c=validCard(arr[i]);
+    if(!c) continue;
+    if(seen[c.id]) c.id=c.id+'_'+i;
+    seen[c.id]=1; out.cards.push(c);
+  }
+  return out;
+}
+function getST(){
+  try{
+    var raw=localStorage.getItem(LS);
+    if(!raw) return defaultState();
+    return validState(JSON.parse(raw));
+  }catch(e){ return defaultState(); }
+}
+function save(st){ try{ localStorage.setItem(LS,JSON.stringify(st)); }catch(e){} }
+var ST=getST();
+var selDate=null;
+var toastTimer=null;
+function toast(msg){
+  var box=$('toastBox'); box.textContent=msg; box.className='show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ box.className=''; },2600);
+}
+
+/* ---------- 计算 ---------- */
+function evalCard(c, today){
+  var lastBill=lastOcc(c.billDay, today);
+  var due=nextOccStrict(c.dueDay, lastBill);
+  var free=diffDays(lastBill, due);
+  var st, daysLeft, overdueDays=0;
+  var nextBill=nextOccStrict(c.billDay, today);
+  if(today.getTime()<due.getTime()){
+    daysLeft=diffDays(today, due);
+    if(c.billAmt<=0) st='paid'; else if(daysLeft<=3) st='soon'; else st='ok';
+  }else if(today.getTime()===due.getTime()){
+    daysLeft=0;
+    if(c.billAmt<=0) st='paid'; else st='soon';
+  }else{
+    if(c.billAmt>0){
+      st='over'; overdueDays=diffDays(due, today); daysLeft=-overdueDays;
+    }else{
+      nextBill=nextOccStrict(c.billDay, today);
+      due=nextOccStrict(c.dueDay, nextBill);
+      daysLeft=diffDays(today, due);
+      st='paid';
+    }
+  }
+  var ratio=c.limit>0 ? c.used/c.limit : 0;
+  var rl, rc;
+  if(ratio<0.3){ rl='健康'; rc='good'; }
+  else if(ratio<0.7){ rl='适中'; rc='mid'; }
+  else if(ratio<0.9){ rl='偏高'; rc='high'; }
+  else { rl='危险'; rc='danger'; }
+  var minPay=Math.round(c.billAmt*MIN_RATE);
+  var feeTxt, feeCls;
+  if(c.fee<=0){ feeTxt='无年费'; feeCls='ok'; }
+  else if(c.need<=0 || c.swipe>=c.need){ feeTxt='年费 '+money(c.fee)+'/年 · 已刷 '+c.swipe+'/'+c.need+' 次，可免年费'; feeCls='ok'; }
+  else { feeTxt='年费 '+money(c.fee)+'/年 · 还差 '+(c.need-c.swipe)+' 次刷卡才免（已刷 '+c.swipe+'/'+c.need+' 次）'; feeCls='warn'; }
+  return {c:c, lastBill:lastBill, due:due, free:free, st:st, daysLeft:daysLeft, overdueDays:overdueDays,
+    ratio:ratio, rl:rl, rc:rc, minPay:minPay, feeTxt:feeTxt, feeCls:feeCls,
+    todayIsBill:(today.getDate()===c.billDay)};
+}
+
+function calc(ST, today){
+  today=today||todayD();
+  var rows=ST.cards.map(function(c,i){ var e=evalCard(c,today); e.idx=i; return e; });
+  var sumAmt=0, sumMin=0, sumLimit=0, sumUsed=0, over=[], soon=[], paidN=0, okN=0;
+  rows.forEach(function(r){
+    sumAmt+=r.c.billAmt; sumMin+=r.minPay; sumLimit+=r.c.limit; sumUsed+=r.c.used;
+    if(r.st==='over') over.push(r);
+    else if(r.st==='soon') soon.push(r);
+    else if(r.st==='paid') paidN++;
+    else okN++;
+  });
+  var ratio=sumLimit>0 ? sumUsed/sumLimit : 0;
+  var rl, rc;
+  if(ratio<0.3){ rl='健康'; rc='good'; }
+  else if(ratio<0.7){ rl='适中'; rc='mid'; }
+  else if(ratio<0.9){ rl='偏高'; rc='high'; }
+  else { rl='危险'; rc='danger'; }
+  var up=rows.filter(function(r){return r.st!=='over';}).sort(function(a,b){
+    var pa=(a.st==='paid')?1:0, pb=(b.st==='paid')?1:0;
+    if(pa!==pb) return pa-pb;
+    if(a.daysLeft!==b.daysLeft) return a.daysLeft-b.daysLeft;
+    return a.idx-b.idx;
+  });
+  var nextRow=up.length?up[0]:null;
+  var cells=[], evCount=0, billCnt=0, dueCnt=0;
+  for(var k=0;k<30;k++){
+    var d=addDays(today,k);
+    var bills=[], dues=[];
+    rows.forEach(function(r){
+      if(d.getDate()===r.c.billDay){ bills.push(r); billCnt++; evCount++; }
+      if(d.getDate()===r.c.dueDay){ dues.push(r); dueCnt++; evCount++; }
+    });
+    cells.push({d:d, ds:ymd(d), k:k, bills:bills, dues:dues});
+  }
+  return {today:today, rows:rows, sumAmt:sumAmt, sumMin:sumMin, sumLimit:sumLimit, sumUsed:sumUsed,
+    ratio:ratio, rl:rl, rc:rc, over:over, soon:soon, paidN:paidN, okN:okN, nextRow:nextRow,
+    cells:cells, evCount:evCount, billCnt:billCnt, dueCnt:dueCnt};
+}
+
+/* ---------- 文案 ---------- */
+function badgeOf(r){
+  if(r.st==='over') return {cls:'b-over', txt:'🔴 已超期 '+r.overdueDays+' 天 · 本应 '+fmtMDW(r.due)+' 还款'};
+  if(r.st==='soon') return {cls:'b-soon', txt:(r.daysLeft===0?'🔴 今天到期 · '+fmtMDW(r.due):'🟠 还有 '+r.daysLeft+' 天 · '+fmtMDW(r.due)+'到期')};
+  if(r.st==='paid') return {cls:'b-paid', txt:'⚪ 本期已还清 · 下次 '+fmtMDW(r.due)+'（还有 '+r.daysLeft+' 天）'};
+  return {cls:'b-ok', txt:'🟢 还有 '+r.daysLeft+' 天 · '+fmtMDW(r.due)+'到期'};
+}
+
+function heroOf(res){
+  var p1='📅 今天 '+fmtMDW(res.today);
+  if(!res.rows.length){
+    return {big:'还没有添加信用卡', sub:'把手里常用的 2–5 张卡加进来，哪天出账、哪天该还、额度用了多少，一眼看清。', p1:'💳 豆包工作 · 账单管理工作台', p2:p1};
+  }
+  var p2='共 '+res.rows.length+' 张卡 · 本期应还 '+money(res.sumAmt);
+  if(res.over.length){
+    var o=res.over[0];
+    var sub=o.c.bank+' · '+o.c.name+'（尾号 '+o.c.last4+'）已超期 '+o.overdueDays+' 天，本期 '+money(o.c.billAmt);
+    if(res.soon.length) sub+='；'+res.soon[0].c.bank+' · '+res.soon[0].c.name+' 还有 '+res.soon[0].daysLeft+' 天到期';
+    else if(res.nextRow) sub+='；最近一笔 '+res.nextRow.c.bank+' · '+res.nextRow.c.name+' 还有 '+res.nextRow.daysLeft+' 天';
+    if(res.over.length>1) sub+='；另有 '+(res.over.length-1)+' 张卡也已超期';
+    return {big:'有 '+res.over.length+' 张卡已逾期', sub:sub, p1:p1, p2:p2};
+  }
+  var n=res.nextRow;
+  if(n){
+    var big='最近还款：'+n.c.bank+' · '+n.c.name+' · '+(n.daysLeft===0?'今天到期':'还有 '+n.daysLeft+' 天');
+    var sub2=(n.st==='paid'?'本期已还清 · ':'本期应还 '+money(n.c.billAmt)+' · ')+fmtMDW(n.due)+' 还款 · 本期应还合计 '+money(res.sumAmt);
+    return {big:big, sub:sub2, p1:p1, p2:p2};
+  }
+  return {big:'共 '+res.rows.length+' 张卡', sub:'本期应还合计 '+money(res.sumAmt), p1:p1, p2:p2};
+}
+
+function alertOf(res){
+  if(!res.rows.length){
+    return {type:'info', ic:'📝', text:'还没有添加信用卡：把每张卡的账单日、还款日、本期应还和已用额度填进来，就能看到每张卡还有几天到期、额度用了多少，以及未来 30 天的出账与还款日历。'};
+  }
+  if(res.over.length){
+    var names=res.over.map(function(r){return r.c.bank+' · '+r.c.name+'（尾号 '+r.c.last4+'）本期 '+money(r.c.billAmt)+' 已超期 '+r.overdueDays+' 天';}).join('；');
+    var t='有 '+res.over.length+' 张卡已过还款日：'+names+'。先尽快全额还上，再打银行客服确认到账；逾期可能产生违约金和利息，还可能上征信。';
+    if(res.soon.length){
+      var s=res.soon[0];
+      t+=' 另外 '+s.c.bank+' · '+s.c.name+'（尾号 '+s.c.last4+'）'+(s.daysLeft===0?'今天到期':'还有 '+s.daysLeft+' 天到期')+'，本期 '+money(s.c.billAmt)+'，别漏了。';
+    }
+    return {type:'warn', ic:'⚠️', text:t};
+  }
+  if(res.soon.length){
+    var s2=res.soon[0];
+    var t2=s2.c.bank+' · '+s2.c.name+'（尾号 '+s2.c.last4+'）'+(s2.daysLeft===0?'今天到期':'还有 '+s2.daysLeft+' 天到期')+'（'+fmtMDW(s2.due)+'），本期应还 '+money(s2.c.billAmt)+'，最低还款 '+money(s2.minPay)+'。建议今天就还，或确认自动还款的储蓄卡余额充足。';
+    if(res.soon.length>1) t2+=' 另有 '+(res.soon.length-1)+' 张卡也在 3 天内到期。';
+    if(res.ratio>0.7) t2+=' 另外总额度使用率已达 '+pct1(res.ratio)+'，偏高，尽量先还一部分。';
+    return {type:'warn', ic:'⏰', text:t2};
+  }
+  if(res.ratio>0.7){
+    return {type:'info', ic:'📈', text:'当前没有逾期和 3 天内到期的卡，但总额度使用率 '+pct1(res.ratio)+'（'+money(res.sumUsed)+' / '+money(res.sumLimit)+'），偏高。银行通常把超过 70% 视为资金紧张，想提额或办贷款前尽量先还掉一部分。'};
+  }
+  var nr=res.nextRow;
+  return {type:'ok', ic:'✅', text:'当前没有逾期和 3 天内到期的卡：未来 30 天有 '+res.evCount+' 笔出账/还款提醒，最近一笔是 '+(nr?(nr.c.bank+' · '+nr.c.name+' '+fmtMDW(nr.due)+'（'+(nr.daysLeft===0?'今天':'还有 '+nr.daysLeft+' 天')+'）'):'—')+'。总额度使用率 '+pct1(res.ratio)+'，状态'+res.rl+'，保持住。'};
+}
+
+function buildReport(res){
+  var L=[];
+  L.push('💳 信用卡账单日与还款日工作台（豆包工作）');
+  L.push('生成日期：'+fmtYMD(res.today)+' '+weekday(res.today));
+  L.push('');
+  if(!res.rows.length){
+    L.push('【总览】还没有添加信用卡。');
+    L.push('');
+    L.push('本报告由 豆包工作 生成 · 豆有绝活投稿作品');
+    return L.join('\n');
+  }
+  L.push('【总览】'+res.rows.length+' 张卡 · 本期应还合计 '+money(res.sumAmt)+' · 最低还款合计 '+money(res.sumMin));
+  L.push('总额度 '+money(res.sumLimit)+' · 已用 '+money(res.sumUsed)+' · 使用率 '+pct1(res.ratio)+'（'+res.rl+'）');
+  L.push('已逾期 '+res.over.length+' 张 · 3 天内到期 '+res.soon.length+' 张 · 正常 '+res.okN+' 张 · 本期已还清 '+res.paidN+' 张');
+  L.push('');
+  L.push('【卡片明细】');
+  res.rows.forEach(function(r,i){
+    var c=r.c;
+    L.push((i+1)+'. '+c.bank+' · '+c.name+'（尾号 '+c.last4+'）');
+    L.push('   额度 '+money(c.limit)+' · 已用 '+money(c.used)+'（'+pct1(r.ratio)+' '+r.rl+'）');
+    L.push('   账单日 每月'+c.billDay+'日 · 还款日 每月'+c.dueDay+'日 · 最长免息期 '+r.free+' 天');
+    var stTxt;
+    if(r.st==='over') stTxt='已超期 '+r.overdueDays+' 天（本应 '+fmtMD(r.due)+' 还款）';
+    else if(r.st==='soon') stTxt=(r.daysLeft===0?'今天到期':'还有 '+r.daysLeft+' 天到期')+'（'+fmtMD(r.due)+'）';
+    else if(r.st==='paid') stTxt='本期已还清 · 下次还款日 '+fmtMD(r.due)+'（还有 '+r.daysLeft+' 天）';
+    else stTxt='还有 '+r.daysLeft+' 天到期（'+fmtMD(r.due)+'）';
+    L.push('   本期应还 '+money(c.billAmt)+' · 最低还款 '+money(r.minPay)+' · '+stTxt);
+    L.push('   '+r.feeTxt);
+  });
+  L.push('');
+  L.push('【未来 30 天出账 / 还款日历】');
+  var any=false;
+  res.cells.forEach(function(cell){
+    cell.bills.forEach(function(r){
+      any=true;
+      L.push('- '+fmtMDW(cell.d)+'  出账  '+r.c.bank+' · '+r.c.name+'（尾号 '+r.c.last4+'）');
+    });
+    cell.dues.forEach(function(r){
+      any=true;
+      var tail;
+      if(r.st==='over' && cell.k>0) tail='下期还款日 · 本期 '+money(r.c.billAmt)+' 已超期 '+r.overdueDays+' 天，先处理本期';
+      else if(cell.k===0) tail='今天到期 · 本期应还 '+money(r.c.billAmt);
+      else if(r.st==='paid') tail='本期已还清，无需操作';
+      else tail='还有 '+cell.k+' 天 · 本期应还 '+money(r.c.billAmt)+' · 最低还款 '+money(r.minPay);
+      L.push('- '+fmtMDW(cell.d)+'  还款  '+r.c.bank+' · '+r.c.name+'（尾号 '+r.c.last4+'）· '+tail);
+    });
+  });
+  if(!any) L.push('- 未来 30 天没有出账或还款安排');
+  L.push('');
+  L.push('【提醒】'+alertOf(res).text);
+  L.push('');
+  L.push('【用卡与还款提醒】');
+  CHECKS.forEach(function(t,i){ L.push((i+1)+'. '+t); });
+  L.push('');
+  L.push('本报告由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+
+/* ---------- 渲染 ---------- */
+function renderTop(res){
+  var h=heroOf(res);
+  $('heroBig').textContent=h.big;
+  $('heroSub').textContent=h.sub;
+  $('heroPill1').textContent=h.p1;
+  $('heroPill2').textContent=h.p2;
+  var a=alertOf(res);
+  $('alertBox').className='alert '+a.type;
+  $('alertIc').textContent=a.ic;
+  $('alertText').textContent=a.text;
+  $('kTotal').textContent=money(res.sumAmt);
+  $('kTotalS').textContent=res.rows.length?('最低还款合计 '+money(res.sumMin)):'—';
+  if(!res.rows.length){
+    $('kNext').textContent='—'; $('kNext').className='kv'; $('kNextS').textContent='还没有卡片';
+    $('kRatio').textContent='—'; $('kRatio').className='kv'; $('kRatioS').textContent='—';
+    $('kEvents').textContent='0 笔'; $('kEvents').className='kv'; $('kEventsS').textContent='—';
+  }else{
+    if(res.over.length){
+      var o=res.over[0];
+      $('kNext').textContent='逾期 '+o.overdueDays+' 天'; $('kNext').className='kv red';
+      $('kNextS').textContent=o.c.bank+' · '+o.c.name;
+    }else if(res.nextRow){
+      var n=res.nextRow;
+      $('kNext').textContent=(n.daysLeft===0?'今天':n.daysLeft+' 天后'); $('kNext').className='kv '+(n.daysLeft<=3?'amber':'gold');
+      $('kNextS').textContent=n.c.bank+' · '+n.c.name+' · '+fmtMD(n.due);
+    }
+    $('kRatio').textContent=pct1(res.ratio); $('kRatio').className='kv '+(res.rc==='good'?'green':(res.rc==='mid'?'amber':'red'));
+    $('kRatioS').textContent=money(res.sumUsed)+' / '+money(res.sumLimit)+' · '+res.rl;
+    $('kEvents').textContent=res.evCount+' 笔'; $('kEvents').className='kv';
+    $('kEventsS').textContent='出账 '+res.billCnt+' 笔 · 还款 '+res.dueCnt+' 笔';
+  }
+}
+
+function renderCards(res){
+  $('cardCount').textContent=res.rows.length?('共 '+res.rows.length+' 张'):'';
+  var box=$('cardsBox');
+  if(!res.rows.length){
+    box.innerHTML='<div class="empty"><b>还没有信用卡</b>在下面「添加一张卡」里填好信息，或点页面底部的「一键示例」先看看效果。</div>';
+    return;
+  }
+  var html='';
+  res.rows.forEach(function(r,i){
+    var c=r.c;
+    var col=LOGO_COLORS[i%LOGO_COLORS.length];
+    var b=badgeOf(r);
+    var pctW=Math.round(r.ratio*1000)/10;
+    html+='<article class="ccard st-'+r.st+'" id="cd_'+i+'">';
+    html+='<div class="cc-main"><div class="cc-bank"><span class="cc-logo" style="background:'+col+'">'+esc(c.bank.slice(0,1))+'</span><div style="min-width:0"><div class="cc-bankname">'+esc(c.bank)+'</div><div class="cc-cname">'+esc(c.name)+' · 尾号 '+c.last4+'</div></div></div>';
+    html+='<div class="cc-limit"><span>总额度</span><b>'+money(c.limit)+'</b></div></div>';
+    html+='<div class="cc-dates">';
+    html+='<div class="cc-date"><span>账单日</span><b>每月 '+c.billDay+' 日</b></div>';
+    html+='<div class="cc-date"><span>还款日</span><b>每月 '+c.dueDay+' 日</b></div>';
+    html+='<div class="cc-date"><span>最长免息期</span><b id="fr_'+i+'">'+r.free+' 天</b></div>';
+    html+='<div class="cc-date"><span>额度使用率</span><b id="rt_'+i+'">'+pct1(r.ratio)+' · '+r.rl+'</b></div>';
+    html+='</div>';
+    html+='<div class="ccbar"><i id="rb_'+i+'" class="'+r.rc+'" style="width:'+pctW+'%"></i></div>';
+    html+='<div class="cc-row">';
+    html+='<label class="cc-in"><span>本期应还（元）</span><input id="in_amt_'+i+'" type="number" min="0" step="1" value="'+c.billAmt+'"></label>';
+    html+='<label class="cc-in"><span>已用额度（元）</span><input id="in_used_'+i+'" type="number" min="0" step="1" value="'+c.used+'"></label>';
+    html+='<div class="cc-min"><span>最低还款（10%）</span><b id="mn_'+i+'">'+money(r.minPay)+'</b></div>';
+    html+='</div>';
+    html+='<div class="cc-foot"><span class="cc-badge '+b.cls+'" id="bd_'+i+'">'+b.txt+'</span>';
+    if(r.todayIsBill) html+='<span class="cc-note">📅 今天是账单日</span>';
+    html+='<button class="cc-del" id="del_'+i+'" data-del="'+i+'" type="button">删除</button>';
+    html+='<span class="cc-fee '+r.feeCls+'" id="an_'+i+'">'+esc(r.feeTxt)+'</span></div>';
+    html+='</article>';
+  });
+  box.innerHTML=html;
+}
+
+function renderCal(res){
+  var sumBox=$('calSum'), grid=$('dgrid'), det=$('calDetail');
+  if(!res.cells.length){ return; }
+  var end=res.cells[res.cells.length-1].d;
+  sumBox.textContent='未来 30 天（'+fmtMD(res.today)+' — '+fmtMD(end)+'）：共 '+res.evCount+' 笔，其中出账 '+res.billCnt+' 笔、还款 '+res.dueCnt+' 笔。点日期看当天明细。';
+  var sel=selDate;
+  var ok=false;
+  if(sel){ res.cells.forEach(function(c){ if(c.ds===sel) ok=true; }); }
+  if(!ok){
+    var first=null;
+    res.cells.forEach(function(c){ if(!first && (c.bills.length||c.dues.length)) first=c; });
+    sel=first?first.ds:res.cells[0].ds;
+  }
+  selDate=sel;
+  var html='';
+  res.cells.forEach(function(c){
+    var cls='dcell';
+    if(c.k===0) cls+=' today';
+    if(c.dues.length) cls+=' has-due';
+    if(c.bills.length||c.dues.length) cls+=' has-ev';
+    if(c.ds===sel) cls+=' sel';
+    var dots='';
+    if(c.bills.length) dots+='<span class="dot b"></span>';
+    if(c.dues.length) dots+='<span class="dot d"></span>';
+    if(!dots) dots='<span class="dot n"></span>';
+    html+='<div class="'+cls+'" id="dc_'+c.ds+'" data-ds="'+c.ds+'">';
+    html+='<div class="dcW">'+(c.k===0?'今天':weekday(c.d))+'</div>';
+    html+='<div class="dcN">'+c.d.getDate()+'</div>';
+    html+='<div class="dcM">'+(c.d.getMonth()+1)+'月</div>';
+    html+='<div class="dcD">'+dots+'</div></div>';
+  });
+  grid.innerHTML=html;
+  var cell=null;
+  res.cells.forEach(function(c){ if(c.ds===sel) cell=c; });
+  if(!cell) cell=res.cells[0];
+  var h='<div class="cdT">'+fmtMDW(cell.d)+' <span style="font-weight:600;color:#6B7280;font-size:12.5px">'+(cell.k===0?'（今天）':'（还有 '+cell.k+' 天）')+'</span></div>';
+  if(!cell.bills.length && !cell.dues.length){
+    h+='<div class="cdEmpty">这一天没有出账或还款安排。</div>';
+  }
+  cell.bills.forEach(function(r){
+    h+='<div class="cdRow"><span class="cdTag tb">出账</span><div><b>'+esc(r.c.bank)+' · '+esc(r.c.name)+'（尾号 '+r.c.last4+'）</b><div class="cdS">今天是账单日，本期账单会在这天出来；账单日次日消费免息期最长（这张卡最长免息期 '+r.free+' 天）。</div></div></div>';
+  });
+  cell.dues.forEach(function(r){
+    if(r.st==='over' && cell.k>0){
+      h+='<div class="cdRow"><span class="cdTag tw">下期</span><div><b>'+esc(r.c.bank)+' · '+esc(r.c.name)+'（尾号 '+r.c.last4+'）</b><div class="cdS">下期还款日；本期 '+money(r.c.billAmt)+' 已超期 '+r.overdueDays+' 天，先处理本期。</div></div></div>';
+      return;
+    }
+    var lab, cls;
+    if(cell.k===0){ lab='今天到期'; cls='td'; }
+    else { lab='还有 '+cell.k+' 天'; cls='td'; }
+    var sub;
+    if(r.st==='paid') sub='本期已还清，无需操作。';
+    else sub='本期应还 '+money(r.c.billAmt)+' · 最低还款 '+money(r.minPay)+'。';
+    h+='<div class="cdRow"><span class="cdTag '+cls+'">'+lab+'</span><div><b>'+esc(r.c.bank)+' · '+esc(r.c.name)+'（尾号 '+r.c.last4+'）</b><div class="cdS">'+sub+'</div></div></div>';
+  });
+  det.innerHTML=h;
+}
+
+function renderTips(){
+  var html='';
+  CHECKS.forEach(function(t,i){
+    html+='<div class="tip"><span class="n">'+(i+1)+'</span><span>'+esc(t)+'</span></div>';
+  });
+  $('tipBox').innerHTML=html;
+}
+
+function renderReport(res){
+  $('reportPre').value=buildReport(res);
+}
+
+function renderAll(){
+  var res=calc(ST);
+  renderTop(res);
+  renderCards(res);
+  renderCal(res);
+  renderReport(res);
+}
+
+/* ---------- 交互 ---------- */
+function initBankOptions(){
+  var s=$('f_bank');
+  s.innerHTML=BANKS.map(function(b){return '<option value="'+esc(b)+'">'+esc(b)+'</option>';}).join('');
+}
+
+function resetForm(){
+  $('f_bank').value=BANKS[0];
+  $('f_name').value='';
+  $('f_last').value='';
+  $('f_limit').value=DEFAULT_FORM.limit;
+  $('f_bill').value=DEFAULT_FORM.bill;
+  $('f_due').value=DEFAULT_FORM.due;
+  $('f_amt').value=DEFAULT_FORM.amt;
+  $('f_used').value=DEFAULT_FORM.used;
+  $('f_fee').value=DEFAULT_FORM.fee;
+  $('f_need').value=DEFAULT_FORM.need;
+  $('f_swipe').value=DEFAULT_FORM.swipe;
+}
+
+function onAdd(){
+  if(ST.cards.length>=12){ toast('最多管理 12 张卡，先删掉不用的再添加'); return; }
+  var bank=$('f_bank').value||BANKS[0];
+  var name=($('f_name').value||'').trim();
+  var last4=($('f_last').value||'').replace(/\D/g,'');
+  var limit=Number($('f_limit').value);
+  var bill=Number($('f_bill').value);
+  var due=Number($('f_due').value);
+  var amt=Number($('f_amt').value);
+  var used=Number($('f_used').value);
+  var fee=Number($('f_fee').value);
+  var need=Number($('f_need').value);
+  var swipe=Number($('f_swipe').value);
+  if(!name){ toast('请填写卡名，比如「Young 卡」「车主卡」'); return; }
+  if(!/^\d{4}$/.test(last4)){ toast('请填写卡号后 4 位（4 位数字），方便区分同银行的多张卡'); return; }
+  if(!isFinite(limit)||limit<1){ toast('总额度要大于 0'); return; }
+  limit=Math.round(limit);
+  if(!isFinite(bill)||bill<1||bill>28||Math.round(bill)!==bill){ toast('账单日请填 1–28 之间的整数'); return; }
+  if(!isFinite(due)||due<1||due>28||Math.round(due)!==due){ toast('还款日请填 1–28 之间的整数'); return; }
+  if(!isFinite(amt)||amt<0){ amt=0; } amt=Math.round(amt);
+  if(!isFinite(used)||used<0){ used=0; } used=Math.round(used);
+  if(used>limit){ toast('已用额度不能大于总额度 '+money(limit)+'，已按总额度计算'); used=limit; }
+  if(!isFinite(fee)||fee<0){ fee=0; } fee=Math.round(fee);
+  if(!isFinite(need)||need<0){ need=0; } need=Math.round(need);
+  if(!isFinite(swipe)||swipe<0){ swipe=0; } swipe=Math.round(swipe);
+  var card={id:'c'+Date.now().toString(36)+Math.floor(Math.random()*1000),bank:bank,name:name.slice(0,16),last4:last4,limit:limit,billDay:Math.round(bill),dueDay:Math.round(due),billAmt:amt,used:used,fee:fee,need:need,swipe:swipe};
+  ST.cards.push(card);
+  save(ST);
+  var e=evalCard(card, todayD());
+  renderAll();
+  resetForm();
+  var tail;
+  if(e.st==='over') tail='已超期 '+e.overdueDays+' 天，注意尽快处理';
+  else if(e.st==='soon') tail=(e.daysLeft===0?'今天到期':'还有 '+e.daysLeft+' 天到期')+'（'+fmtMD(e.due)+'）';
+  else if(e.st==='paid') tail='本期已还清，下次还款日 '+fmtMD(e.due);
+  else tail='还有 '+e.daysLeft+' 天到期（'+fmtMD(e.due)+'）';
+  toast('已添加「'+card.bank+' · '+card.name+'」：'+tail);
+}
+
+function onCardClick(e){
+  var t=e.target;
+  while(t && t!==document){
+    if(t.getAttribute && t.getAttribute('data-del')!==null){
+      var i=Number(t.getAttribute('data-del'));
+      var c=ST.cards[i];
+      if(!c) return;
+      ST.cards.splice(i,1);
+      save(ST); renderAll();
+      toast('已删除「'+c.bank+' · '+c.name+'（尾号 '+c.last4+'）」，剩余 '+ST.cards.length+' 张卡');
+      return;
+    }
+    t=t.parentNode;
+  }
+}
+
+function onCardChange(e){
+  var t=e.target;
+  if(!t || !t.id) return;
+  var m=t.id.match(/^in_(amt|used)_(\d+)$/);
+  if(!m) return;
+  var idx=Number(m[2]);
+  var c=ST.cards[idx];
+  if(!c) return;
+  var v=Number(t.value);
+  if(!isFinite(v)||v<0) v=0;
+  v=Math.round(v);
+  var clamped=false;
+  if(m[1]==='amt'){
+    c.billAmt=v;
+  }else{
+    if(v>c.limit){ v=c.limit; clamped=true; }
+    c.used=v;
+  }
+  save(ST);
+  var e2=evalCard(c, todayD());
+  renderAll();
+  if(m[1]==='amt'){
+    var tail;
+    if(e2.st==='over') tail='已超期 '+e2.overdueDays+' 天';
+    else if(e2.st==='paid') tail='本期已还清';
+    else if(e2.st==='soon') tail=(e2.daysLeft===0?'今天到期':'还有 '+e2.daysLeft+' 天到期')+'（'+fmtMD(e2.due)+'）';
+    else tail='还有 '+e2.daysLeft+' 天到期（'+fmtMD(e2.due)+'）';
+    toast('已更新「'+c.bank+' · '+c.name+'」本期应还：'+money(c.billAmt)+'，'+tail);
+  }else{
+    var pre='';
+    if(clamped) pre='已用额度不能大于总额度 '+money(c.limit)+'，已按总额度计算：';
+    toast(pre+'「'+c.bank+' · '+c.name+'」已用额度 '+money(c.used)+'（使用率 '+pct1(e2.ratio)+' · '+e2.rl+'）');
+  }
+}
+
+function onGridClick(e){
+  var t=e.target;
+  while(t && t!==document){
+    if(t.getAttribute && t.getAttribute('data-ds')){
+      selDate=t.getAttribute('data-ds');
+      renderCal(calc(ST));
+      return;
+    }
+    t=t.parentNode;
+  }
+}
+
+function copyText(txt, okMsg, failMsg){
+  function fallback(){
+    try{
+      var ta=$('reportPre');
+      ta.focus(); ta.select();
+      var ok=document.execCommand('copy');
+      if(ok) toast(okMsg); else toast(failMsg);
+    }catch(err){ toast(failMsg); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast(okMsg); }, fallback);
+  }else{ fallback(); }
+}
+
+function onExport(){
+  try{
+    var txt=$('reportPre').value;
+    var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url;
+    a.download='信用卡账单日与还款日小结_'+ymd(todayD())+'.txt';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(e){} },400);
+    toast('已导出为 txt 文件，去「下载」里找找');
+  }catch(err){ toast('导出失败，可以手动全选文本框复制'); }
+}
+
+function onDemo(){
+  ST=demoState(); selDate=null; save(ST);
+  renderAll();
+  var res=calc(ST);
+  toast('已填充示例：4 张卡 · 本期应还 '+money(res.sumAmt)+' · 1 张已逾期、1 张 3 天内到期');
+}
+
+function onReset(){
+  ST=defaultState(); selDate=null; save(ST);
+  renderAll();
+  toast('已清空，重新开始记录你的信用卡');
+}
+
+function bind(){
+  $('btnAdd').addEventListener('click', onAdd);
+  $('cardsBox').addEventListener('click', onCardClick);
+  $('cardsBox').addEventListener('change', onCardChange);
+  $('dgrid').addEventListener('click', onGridClick);
+  $('btnCopy').addEventListener('click', function(){
+    copyText($('reportPre').value, '账单小结已复制到剪贴板', '复制失败，请长按文本框手动复制');
+  });
+  $('btnExport').addEventListener('click', onExport);
+  $('btnDemo').addEventListener('click', onDemo);
+  $('btnReset').addEventListener('click', onReset);
+}
+
+function init(){
+  initBankOptions();
+  resetForm();
+  renderTips();
+  bind();
+  renderAll();
+}
+
+window.__w229={
+  LS:LS, BANKS:BANKS, CHECKS:CHECKS, MIN_RATE:MIN_RATE, PRESET:PRESET,
+  ymd:ymd, todayD:todayD, addDays:addDays, diffDays:diffDays, weekday:weekday,
+  fmtMD:fmtMD, fmtMDW:fmtMDW, money:money, pct1:pct1, toInt:toInt,
+  lastOcc:lastOcc, nextOccStrict:nextOccStrict,
+  defaultState:defaultState, demoState:demoState, validCard:validCard, validState:validState,
+  evalCard:evalCard, calc:calc, heroOf:heroOf, alertOf:alertOf, buildReport:buildReport,
+  getST:getST, save:save, toast:toast, renderAll:renderAll
+};
+
+init();
+})();
+</script>
+</body>
+</html>
