@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>手机套餐比价计算器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#F5F3FF;color:#1E1B4B;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:16px 16px 44px}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:24px 22px 22px;background:linear-gradient(135deg,#5B21B6 0%,#6D28D9 42%,#10B981 100%);color:#fff;box-shadow:0 16px 36px rgba(109,40,217,.28)}
+.hero:before{content:"";position:absolute;right:-70px;top:-80px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.13)}
+.hero:after{content:"";position:absolute;left:-50px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:rgba(16,185,129,.25)}
+.hero>*{position:relative;z-index:1}
+.badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.3px}
+.hero h1{font-size:27px;line-height:1.28;margin:12px 0 8px;font-weight:800;letter-spacing:.3px}
+.lead{font-size:13.5px;opacity:.94;max-width:600px}
+.heroBig{font-size:44px;font-weight:900;line-height:1.15;margin-top:16px;letter-spacing:.5px;text-shadow:0 2px 10px rgba(0,0,0,.15)}
+.heroSub{font-size:13px;opacity:.96;margin-top:6px;max-width:640px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{background:rgba(255,255,255,.94);color:#4C1D95;padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.pill.mint{background:#D1FAE5;color:#065F46}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:18px;padding:13px 15px;margin-top:14px;font-size:13.5px;border:1.5px solid transparent}
+.alert-ic{font-size:19px;line-height:1.2;flex:none}
+.alert-info{background:#EEF2FF;border-color:#C7D2FE;color:#312E81}
+.alert-warn{background:#FEF3C7;border-color:#FCD34D;color:#78350F}
+.alert-ok{background:#ECFDF5;border-color:#6EE7B7;color:#065F46}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kpi{background:#fff;border-radius:16px;padding:12px 14px;border:1px solid #EDE9FE;box-shadow:0 5px 14px rgba(76,29,149,.07)}
+.kpi b{font-size:22px;font-weight:900;color:#6D28D9;display:block;line-height:1.25}
+.kpi span{font-size:11.5px;color:#6B7280;display:block;margin-top:3px;line-height:1.45}
+.kpi.mint b{color:#047857}
+.card{background:#fff;border-radius:20px;padding:18px 18px 16px;margin-top:16px;box-shadow:0 6px 18px rgba(76,29,149,.07);border:1px solid #EDE9FE}
+.sec-h{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.sec-num{width:27px;height:27px;border-radius:9px;background:#6D28D9;color:#fff;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sec-h h2{font-size:17.5px;font-weight:800;color:#2E1065;letter-spacing:.2px}
+.sec-tip{font-size:12.5px;color:#6B7280;margin:-4px 0 12px;line-height:1.6}
+.pres{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.pre{text-align:left;border:1.5px solid #DDD6FE;background:#FAF8FF;border-radius:14px;padding:9px 11px;cursor:pointer;font-family:inherit;display:block;width:100%}
+.pre.on{border-color:#6D28D9;background:#F5F3FF;box-shadow:0 0 0 2px rgba(109,40,217,.16)}
+.pre b{display:block;font-size:13.5px;color:#4C1D95;font-weight:800}
+.pre span{display:block;font-size:11px;color:#6B7280;margin-top:2px;line-height:1.45}
+.sub-h{font-size:13px;font-weight:800;color:#5B21B6;margin:12px 0 8px;display:flex;align-items:center;gap:6px}
+.sub-h:before{content:"";width:4px;height:14px;border-radius:3px;background:#10B981;display:inline-block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:12.5px;color:#5B21B6;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.rng{font-weight:500;color:#9CA3AF;font-size:10.5px;white-space:nowrap}
+.fld input{width:100%;height:44px;border:1.5px solid #DDD6FE;border-radius:12px;padding:0 12px;font-size:16px;font-weight:800;color:#1E1B4B;background:#FAF8FF;outline:none;-webkit-appearance:none;appearance:none;font-family:inherit}
+.fld input:focus{border-color:#6D28D9;background:#fff;box-shadow:0 0 0 3px rgba(109,40,217,.14)}
+.useBox{margin-top:14px;padding:13px 14px;border-radius:16px;background:#FAF8FF;border:1px solid #EDE9FE}
+.useBox h3{font-size:13px;font-weight:800;color:#4C1D95;margin-bottom:2px}
+.bar{margin-top:10px}
+.bar-h{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:700;color:#4C1D95}
+.bar-h em{font-style:normal;font-size:11.5px;color:#6B7280;font-weight:600}
+.bar-t{height:10px;border-radius:99px;background:#EDE9FE;overflow:hidden;margin-top:5px}
+.bar-f{height:100%;border-radius:99px;background:linear-gradient(90deg,#6D28D9,#10B981)}
+.bar-f.over{background:linear-gradient(90deg,#F59E0B,#DC2626)}
+.advice{margin-top:14px;padding:13px 14px;border-radius:16px;background:linear-gradient(135deg,#F5F3FF 0%,#ECFDF5 100%);border:1.5px dashed #A78BFA}
+.advice .ad-h{font-size:12px;font-weight:800;color:#6D28D9;letter-spacing:.5px;margin-bottom:4px}
+.advice p{font-size:14px;font-weight:700;color:#1E1B4B;line-height:1.7}
+.plan{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;border:1.5px solid #EDE9FE;background:#FAF8FF;margin-top:8px;cursor:pointer}
+.plan:active{transform:scale(.99)}
+.plan.best{border-color:#10B981;background:linear-gradient(135deg,#ECFDF5,#F0FDF4);box-shadow:0 5px 14px rgba(16,185,129,.16)}
+.pRank{width:27px;height:27px;border-radius:50%;background:#EDE9FE;color:#6D28D9;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.plan.best .pRank{background:#10B981;color:#fff}
+.pInfo{flex:1;min-width:0}
+.pName{font-weight:800;font-size:14.5px;color:#1E1B4B}
+.pBadge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#10B981;color:#fff;font-size:11px;font-weight:700;vertical-align:1.5px}
+.pTier{font-size:12px;color:#6B7280;margin-top:2px;line-height:1.45}
+.pCost{text-align:right;flex:none}
+.pCost b{display:block;font-size:16.5px;color:#6D28D9;font-weight:900}
+.plan.best .pCost b{color:#047857}
+.pCost span{font-size:11px;color:#6B7280;white-space:nowrap}
+.footnote{font-size:11.5px;color:#9CA3AF;margin-top:10px;line-height:1.6}
+.cklist{display:flex;flex-direction:column;gap:8px}
+.ckItem{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:13px;background:#FAF8FF;border:1px solid #EDE9FE;font-size:13px;line-height:1.6}
+.ckItem i{flex:none;width:22px;height:22px;border-radius:50%;background:#D1FAE5;color:#047857;font-style:normal;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.ckItem b{color:#2E1065}
+.rep{width:100%;min-height:320px;border:1.5px solid #DDD6FE;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.75;background:#FAF8FF;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;color:#312E81;resize:vertical}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btn{height:46px;border:none;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;letter-spacing:.3px}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:#6D28D9;color:#fff;box-shadow:0 6px 14px rgba(109,40,217,.28)}
+.btn.mint{background:#10B981;color:#fff;box-shadow:0 6px 14px rgba(16,185,129,.26)}
+.btn.soft{background:#EDE9FE;color:#5B21B6}
+.btn.warm{background:#FEF3C7;color:#92400E}
+footer{text-align:center;font-size:12px;color:#8B83B8;margin-top:26px;line-height:1.8}
+footer b{color:#6D28D9}
+#toastBox{position:fixed;left:50%;bottom:26px;transform:translate(-50%,24px);max-width:88vw;background:rgba(30,27,75,.95);color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;line-height:1.55;box-shadow:0 12px 28px rgba(0,0,0,.26);opacity:0;pointer-events:none;z-index:99;text-align:center;font-weight:600}
+#toastBox.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:420px){
+.heroBig{font-size:38px}
+.hero h1{font-size:24px}
+.grid2{gap:9px 10px}
+.kpi b{font-size:20px}
+.pCost b{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="badge">豆包工作 · 话费别再多交冤枉钱</span>
+    <h1>手机套餐比价计算器</h1>
+    <p class="lead">套餐贵不贵，不是看多少 G，而是看你一个月到底用了多少。填上现在的月租和实际用量，自动算出超套费、真实月花费，再拿 7 档常见套餐逐档比价。</p>
+    <div class="heroBig" id="heroBig">每月 ¥29.00</div>
+    <div class="heroSub" id="heroSub"></div>
+    <div class="pills">
+      <span class="pill" id="heroPill1"></span>
+      <span class="pill mint" id="heroPill2"></span>
+    </div>
+  </header>
+
+  <div class="alert alert-info" id="alertBox">
+    <span class="alert-ic" id="alertIc">💡</span>
+    <span id="alertText"></span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><b id="kActual">¥0.00</b><span id="kActualS"></span></div>
+    <div class="kpi"><b id="kOver">¥0.00</b><span id="kOverS"></span></div>
+    <div class="kpi mint"><b id="kBest">—</b><span id="kBestS"></span></div>
+    <div class="kpi mint"><b id="kSave">¥0.00</b><span id="kSaveS"></span></div>
+  </div>
+
+  <section class="card">
+    <div class="sec-h"><span class="sec-num">1</span><h2>我的套餐与每月用量</h2></div>
+    <p class="sec-tip">先选一个和你最像的示例，或直接改成你自己的套餐。套外单价按你套餐的实际资费填（不知道就保留默认的 ¥5/GB、¥0.15/分钟）。</p>
+    <div class="pres" id="presBox">
+      <button class="pre" id="pre_c1" type="button"><b>超套上班族</b><span>59 元 · 20 GB + 200 分钟 · 每月用 35 GB + 120 分钟</span></button>
+      <button class="pre" id="pre_c2" type="button"><b>轻度备用机</b><span>39 元 · 20 GB + 100 分钟 · 每月只用了 3 GB + 20 分钟</span></button>
+      <button class="pre" id="pre_c3" type="button"><b>重度冲浪党</b><span>129 元 · 100 GB + 500 分钟 · 每月用 180 GB + 700 分钟</span></button>
+      <button class="pre" id="pre_c4" type="button"><b>刚好够用</b><span>39 元 · 50 GB + 200 分钟 · 每月用 38 GB + 150 分钟</span></button>
+    </div>
+
+    <div class="sub-h">现在用的套餐</div>
+    <div class="grid2">
+      <div class="fld"><label for="e_fee">月租 <span class="rng">8 ~ 599 元</span></label><input id="e_fee" type="number" inputmode="decimal" step="1" min="8" max="599"></div>
+      <div class="fld"><label for="e_gb">含流量 <span class="rng">0 ~ 500 GB</span></label><input id="e_gb" type="number" inputmode="decimal" step="1" min="0" max="500"></div>
+      <div class="fld"><label for="e_mins">含通话 <span class="rng">0 ~ 3000 分钟</span></label><input id="e_mins" type="number" inputmode="numeric" step="1" min="0" max="3000"></div>
+      <div class="fld"><label for="e_pGb">套外流量单价 <span class="rng">1 ~ 30 元/GB</span></label><input id="e_pGb" type="number" inputmode="decimal" step="0.5" min="1" max="30"></div>
+      <div class="fld"><label for="e_pMin">套外通话单价 <span class="rng">0.05 ~ 1 元/分钟</span></label><input id="e_pMin" type="number" inputmode="decimal" step="0.05" min="0.05" max="1"></div>
+    </div>
+
+    <div class="sub-h">每月实际用量（看运营商 App 的月账单）</div>
+    <div class="grid2">
+      <div class="fld"><label for="e_uGb">实际用流量 <span class="rng">0 ~ 500 GB</span></label><input id="e_uGb" type="number" inputmode="decimal" step="0.5" min="0" max="500"></div>
+      <div class="fld"><label for="e_uMin">实际打电话 <span class="rng">0 ~ 3000 分钟</span></label><input id="e_uMin" type="number" inputmode="numeric" step="1" min="0" max="3000"></div>
+    </div>
+
+    <div class="useBox">
+      <h3>套餐利用率</h3>
+      <div class="bar">
+        <div class="bar-h"><span id="gbUse">流量 —</span><em>超过 100% 就是超套</em></div>
+        <div class="bar-t"><div class="bar-f" id="barGb" style="width:0%"></div></div>
+      </div>
+      <div class="bar">
+        <div class="bar-h"><span id="minUse">通话 —</span><em>超过 100% 就是超套</em></div>
+        <div class="bar-t"><div class="bar-f" id="barMin" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="advice" id="adviceBox">
+      <div class="ad-h">省话费结论</div>
+      <p id="adviceText"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-h"><span class="sec-num">2</span><h2>7 档参考套餐比价</h2></div>
+    <p class="sec-tip">按你填的「实际用量」和「套外单价」，给每一档算出一个预估月总价并自动排序。点任意一行，可以把它设成「我的当前套餐」再算一遍。</p>
+    <div id="planList"></div>
+    <p class="footnote">参考档位为常见公开档位示意（月租、含流量与分钟数为典型值），实际在售套餐、优惠期与合约规则以运营商官方为准；比价只算月租 + 套外，不含购机补贴、宽带融合等情况。</p>
+  </section>
+
+  <section class="card">
+    <div class="sec-h"><span class="sec-num">3</span><h2>换套餐前，先确认这 4 件事</h2></div>
+    <div class="cklist" id="chkBox"></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-h"><span class="sec-num">4</span><h2>比价报告（可复制 / 导出）</h2></div>
+    <textarea class="rep" id="reportPre" readonly></textarea>
+    <div class="btns">
+      <button class="btn primary" id="btnCopy" type="button">复制报告</button>
+      <button class="btn mint" id="btnExport" type="button">导出 txt</button>
+      <button class="btn warm" id="btnDemo" type="button">一键示例</button>
+      <button class="btn soft" id="btnReset" type="button">恢复默认</button>
+    </div>
+  </section>
+
+  <footer>
+    <div>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</div>
+    <div>数据只保存在你的浏览器本地（localStorage）· 资费以运营商官方为准</div>
+  </footer>
+</div>
+<div id="toastBox"></div>
+
+<script>
+(function(){
+  'use strict';
+  var LS_KEY = 'w223_shouji_taocan_bijia_v1';
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- 参考套餐档位 ---------- */
+  var LADDER = [
+    {id:'t8',   name:'保号 8 元档',  fee:8,   gb:0.5, mins:30,   note:'只接电话、收验证码'},
+    {id:'t19',  name:'19 元档',     fee:19,  gb:5,   mins:100,  note:'老人机 / 备用机'},
+    {id:'t29',  name:'29 元档',     fee:29,  gb:30,  mins:100,  note:'通勤刷手机常用'},
+    {id:'t39',  name:'39 元档',     fee:39,  gb:50,  mins:200,  note:'每天刷视频也够'},
+    {id:'t59',  name:'59 元档',     fee:59,  gb:100, mins:300,  note:'主力卡主流档'},
+    {id:'t79',  name:'79 元档',     fee:79,  gb:150, mins:500,  note:'重度使用 + 工作电话'},
+    {id:'t129', name:'129 元档',    fee:129, gb:300, mins:1000, note:'重度 + 副卡共享'}
+  ];
+
+  /* ---------- 输入限制：[下限, 上限, 步长] ---------- */
+  var LIMITS = {
+    fee:[8,599,1], gb:[0,500,1], mins:[0,3000,1],
+    pGb:[1,30,0.5], pMin:[0.05,1,0.05],
+    uGb:[0,500,0.5], uMin:[0,3000,1]
+  };
+  var KEYS = ['fee','gb','mins','pGb','pMin','uGb','uMin'];
+  var LABELS = {
+    fee:'月租', gb:'含流量', mins:'含通话', pGb:'套外流量单价', pMin:'套外通话单价', uGb:'实际流量', uMin:'实际通话'
+  };
+
+  var PRESETS = [
+    {id:'c1', name:'超套上班族', desc:'59 元 · 20 GB + 200 分钟 · 每月用 35 GB + 120 分钟', st:{fee:59, gb:20, mins:200, pGb:5, pMin:0.15, uGb:35, uMin:120}},
+    {id:'c2', name:'轻度备用机', desc:'39 元 · 20 GB + 100 分钟 · 每月只用了 3 GB + 20 分钟', st:{fee:39, gb:20, mins:100, pGb:5, pMin:0.15, uGb:3, uMin:20}},
+    {id:'c3', name:'重度冲浪党', desc:'129 元 · 100 GB + 500 分钟 · 每月用 180 GB + 700 分钟', st:{fee:129, gb:100, mins:500, pGb:5, pMin:0.15, uGb:180, uMin:700}},
+    {id:'c4', name:'刚好够用', desc:'39 元 · 50 GB + 200 分钟 · 每月用 38 GB + 150 分钟', st:{fee:39, gb:50, mins:200, pGb:5, pMin:0.15, uGb:38, uMin:150}}
+  ];
+
+  var CHECKS = [
+    ['合约是否到期', '有合约期的话，提前解约可能要付违约金，先问清剩余月数再动。'],
+    ['有没有绑定宽带 / 副卡 / 亲情号', '降档可能连带取消宽带优惠、副卡共享或亲情号，换之前问客服确认。'],
+    ['携号转网资格', '发短信「CXXZ#姓名#证件号」到当前运营商客服号码，先查自己能不能转。'],
+    ['新套餐的生效时间与首月折算', '多数套餐次月生效、首月按天折算，别在月底重复办理两份。']
+  ];
+
+  /* ---------- 小工具 ---------- */
+  function round2(x){ return Math.round(x * 100 + 1e-6) / 100; }
+  function fn(v){ return String(parseFloat(Number(v).toFixed(2))); }
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+  function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function thou(x){ return Number(x).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  function showVal(key, v){
+    if (key === 'fee') return '¥' + fn(v);
+    if (key === 'gb' || key === 'uGb') return fn(v) + ' GB';
+    if (key === 'mins' || key === 'uMin') return fn(v) + ' 分钟';
+    if (key === 'pGb') return '¥' + fn(v) + '/GB';
+    return '¥' + fn(v) + '/分钟';
+  }
+  function inVal(key, v){ return String(parseFloat(Number(v).toFixed(3))); }
+  function money(x){ return '¥' + Number(x).toFixed(2); }
+
+  /* ---------- 状态 ---------- */
+  function defaultState(){ return {v:1, fee:29, gb:30, mins:100, pGb:5, pMin:0.15, uGb:8, uMin:60}; }
+  function demoState(){ var s = PRESETS[0].st; return {v:1, fee:s.fee, gb:s.gb, mins:s.mins, pGb:s.pGb, pMin:s.pMin, uGb:s.uGb, uMin:s.uMin}; }
+
+  function getST(){
+    var base = defaultState();
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (!raw) return base;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return base;
+      KEYS.forEach(function(k){
+        var v = o[k];
+        if (typeof v === 'number' && isFinite(v) && v >= LIMITS[k][0] && v <= LIMITS[k][1]) base[k] = v;
+      });
+    } catch (e) {}
+    return base;
+  }
+  function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {} }
+
+  var ST = getST();
+
+  /* ---------- 计算 ---------- */
+  function adviceOf(st, c){
+    var b = c.best, t = b.tier;
+    if (c.saving >= 5) {
+      if (t.fee < st.fee) {
+        return '降档：把套餐降到「' + t.name + '」（' + t.fee + ' 元 · ' + fn(t.gb) + ' GB + ' + fn(t.mins) + ' 分钟），按你每月 ' + fn(st.uGb) + ' GB + ' + fn(st.uMin) + ' 分钟的用量，每月约省 ¥' + c.saving.toFixed(2) + '，一年约省 ¥' + thou(c.saveYear) + '。换之前先确认合约到期、没有宽带 / 副卡绑定。';
+      }
+      if (t.fee > st.fee) {
+        return '升档：现在的 ' + fn(st.fee) + ' 元档不够用，每月要交 ¥' + c.overCost.toFixed(2) + ' 超套费；换成「' + t.name + '」每月反而省 ¥' + c.saving.toFixed(2) + '，一年省 ¥' + thou(c.saveYear) + '。';
+      }
+      return '平档换：换成「' + t.name + '」，每月约省 ¥' + c.saving.toFixed(2) + '，一年约省 ¥' + thou(c.saveYear) + '。';
+    }
+    if (c.saving > 0) {
+      return '差价不大：参考档位里最省的是「' + t.name + '」（约 ¥' + b.cost.toFixed(2) + '/月），只比现在省 ¥' + c.saving.toFixed(2) + '，省心可以不动。';
+    }
+    return '你现在的套餐（¥' + c.actual.toFixed(2) + '/月）不比 7 档参考套餐贵（最省的是「' + t.name + '」约 ¥' + b.cost.toFixed(2) + '/月），不用换。';
+  }
+
+  function alertOf(st, c){
+    var b = c.best;
+    var tailSave = c.saving > 0 ? ('换成「' + b.tier.name + '」每月约省 ¥' + c.saving.toFixed(2) + '。') : '';
+    if (c.overGb > 0 || c.overMin > 0) {
+      var parts = [];
+      if (c.overGb > 0) parts.push('流量超 ' + fn(c.overGb) + ' GB（套外费 ¥' + c.overFeeGb.toFixed(2) + '）');
+      if (c.overMin > 0) parts.push('通话超 ' + fn(c.overMin) + ' 分钟（套外费 ¥' + c.overFeeMin.toFixed(2) + '）');
+      return {level:'warn', ic:'⚠️', text:'本月超套了：' + parts.join('、') + '，实际月花费 ¥' + c.actual.toFixed(2) + '。' + tailSave};
+    }
+    var gbWaste = st.gb > 0 && c.gbPct < 50;
+    var minWaste = st.mins > 0 && c.minPct < 50;
+    if (gbWaste || minWaste) {
+      var wp = [];
+      if (gbWaste) wp.push('流量只用了 ' + c.gbPct + '%（' + fn(st.uGb) + ' / ' + fn(st.gb) + ' GB）');
+      if (minWaste) wp.push('通话只用了 ' + c.minPct + '%（' + fn(st.uMin) + ' / ' + fn(st.mins) + ' 分钟）');
+      return {level:'info', ic:'💡', text:'套餐有浪费：' + wp.join('、') + '。按你的用量，最省的参考档位是「' + b.tier.name + '」（约 ¥' + b.cost.toFixed(2) + '/月）' + (c.saving > 0 ? '，每月可省 ¥' + c.saving.toFixed(2) + '。' : '，和现在的 ¥' + c.actual.toFixed(2) + ' 持平或更贵，先不用换。')};
+    }
+    return {level:'ok', ic:'✅', text:'用量和套餐基本匹配：流量用了 ' + c.gbPct + '%、通话用了 ' + c.minPct + '%，没有超套，月花费 ¥' + c.actual.toFixed(2) + '。' + (c.saving > 0 ? '参考档位里「' + b.tier.name + '」约 ¥' + b.cost.toFixed(2) + '，每月还能省 ¥' + c.saving.toFixed(2) + '。' : '参考档位里最省的「' + b.tier.name + '」和现在持平，保持即可。')};
+  }
+
+  function calc(st){
+    var overGb = Math.max(0, st.uGb - st.gb);
+    var overMin = Math.max(0, st.uMin - st.mins);
+    var overFeeGb = round2(overGb * st.pGb);
+    var overFeeMin = round2(overMin * st.pMin);
+    var overCost = round2(overFeeGb + overFeeMin);
+    var actual = round2(st.fee + overCost);
+    var unusedGb = Math.max(0, st.gb - st.uGb);
+    var unusedMin = Math.max(0, st.mins - st.uMin);
+    var gbPct = st.gb > 0 ? Math.round(st.uGb / st.gb * 100) : (st.uGb > 0 ? 100 : 0);
+    var minPct = st.mins > 0 ? Math.round(st.uMin / st.mins * 100) : (st.uMin > 0 ? 100 : 0);
+    var plans = LADDER.map(function(t){
+      var og = Math.max(0, st.uGb - t.gb);
+      var om = Math.max(0, st.uMin - t.mins);
+      var cost = round2(t.fee + og * st.pGb + om * st.pMin);
+      return {tier:t, cost:cost, overGb:og, overMin:om};
+    });
+    var sorted = plans.slice().sort(function(a, b){ return a.cost - b.cost || a.tier.fee - b.tier.fee; });
+    var best = sorted[0];
+    var saving = round2(actual - best.cost);
+    var saveYear = round2(saving * 12);
+    var c = {
+      overGb:overGb, overMin:overMin, overFeeGb:overFeeGb, overFeeMin:overFeeMin, overCost:overCost,
+      actual:actual, unusedGb:unusedGb, unusedMin:unusedMin, gbPct:gbPct, minPct:minPct,
+      plans:plans, sorted:sorted, best:best, saving:saving, saveYear:saveYear
+    };
+    c.alert = alertOf(st, c);
+    c.advice = adviceOf(st, c);
+    return c;
+  }
+
+  /* ---------- 文本 ---------- */
+  function buildReport(st, c){
+    if (!st) { st = ST; c = calc(st); }
+    var lines = [];
+    lines.push('📱 手机套餐比价报告（豆包工作）');
+    lines.push('生成日期：' + todayStr());
+    lines.push('');
+    lines.push('【当前套餐】月租 ¥' + fn(st.fee) + ' ｜ 含 ' + fn(st.gb) + ' GB + ' + fn(st.mins) + ' 分钟');
+    lines.push('【套外资费】流量 ¥' + fn(st.pGb) + '/GB ｜ 通话 ¥' + fn(st.pMin) + '/分钟');
+    lines.push('【每月实际用量】流量 ' + fn(st.uGb) + ' GB ｜ 通话 ' + fn(st.uMin) + ' 分钟');
+    lines.push('【本月账单测算】');
+    lines.push('  套餐月租：¥' + Number(st.fee).toFixed(2));
+    lines.push('  套外流量费：' + fn(c.overGb) + ' GB × ¥' + fn(st.pGb) + ' = ¥' + c.overFeeGb.toFixed(2));
+    lines.push('  套外通话费：' + fn(c.overMin) + ' 分钟 × ¥' + fn(st.pMin) + ' = ¥' + c.overFeeMin.toFixed(2));
+    lines.push('  实际月花费：¥' + c.actual.toFixed(2));
+    lines.push('  套餐利用率：流量 ' + c.gbPct + '% ｜ 通话 ' + c.minPct + '%');
+    lines.push('【7 档参考套餐比价（按你的用量预估）】');
+    c.sorted.forEach(function(p, i){
+      var diff = round2(c.actual - p.cost);
+      var diffTxt = diff > 0.004 ? ('比现在省 ¥' + diff.toFixed(2)) : (diff < -0.004 ? ('比现在多 ¥' + (-diff).toFixed(2)) : '与现在持平');
+      lines.push('  ' + (i + 1) + '. ' + p.tier.name + ' ｜ ' + fn(p.tier.gb) + ' GB + ' + fn(p.tier.mins) + ' 分钟 ｜ 预估 ¥' + p.cost.toFixed(2) + ' ｜ ' + diffTxt + (i === 0 ? ' ← 最省' : ''));
+    });
+    lines.push('【结论】');
+    lines.push('  ' + c.advice);
+    lines.push('【提醒】');
+    lines.push('  ' + c.alert.text);
+    lines.push('【换套餐前先确认】');
+    CHECKS.forEach(function(it){ lines.push('  · ' + it[0] + '：' + it[1]); });
+    lines.push('参考价为常见档位示意，实际资费以运营商官方为准。');
+    lines.push('本报告由 豆包工作 生成 · 豆有绝活投稿作品');
+    return lines.join('\n');
+  }
+
+  /* ---------- 渲染 ---------- */
+  function sameAs(s){
+    for (var i = 0; i < KEYS.length; i++) { if (Math.abs(ST[KEYS[i]] - s[KEYS[i]]) > 1e-9) return false; }
+    return true;
+  }
+
+  function renderPresets(){
+    PRESETS.forEach(function(p){
+      var el = $('pre_' + p.id);
+      el.className = 'pre' + (sameAs(p.st) ? ' on' : '');
+    });
+  }
+
+  function renderPlans(c){
+    var html = '';
+    c.sorted.forEach(function(p, i){
+      var diff = round2(c.actual - p.cost);
+      var diffTxt = diff > 0.004 ? ('比现在省 ¥' + diff.toFixed(2)) : (diff < -0.004 ? ('比现在多 ¥' + (-diff).toFixed(2)) : '与现在持平');
+      html += '<div class="plan' + (i === 0 ? ' best' : '') + '" id="pl_' + p.tier.id + '" data-tier="' + p.tier.id + '">' +
+        '<div class="pRank">' + (i + 1) + '</div>' +
+        '<div class="pInfo"><div class="pName">' + p.tier.name + (i === 0 ? '<span class="pBadge">最省</span>' : '') + '</div>' +
+        '<div class="pTier">月租 ¥' + p.tier.fee + ' · 含 ' + fn(p.tier.gb) + ' GB + ' + fn(p.tier.mins) + ' 分钟 · ' + p.tier.note + '</div></div>' +
+        '<div class="pCost"><b>¥' + p.cost.toFixed(2) + '</b><span>' + diffTxt + '</span></div>' +
+        '</div>';
+    });
+    $('planList').innerHTML = html;
+  }
+
+  function renderChecks(){
+    var html = '';
+    CHECKS.forEach(function(it, i){
+      html += '<div class="ckItem" id="ck_' + i + '"><i>' + (i + 1) + '</i><div><b>' + it[0] + '</b>：' + it[1] + '</div></div>';
+    });
+    $('chkBox').innerHTML = html;
+  }
+
+  function syncForm(){
+    KEYS.forEach(function(k){
+      var el = $('e_' + k);
+      if (el) el.value = inVal(k, ST[k]);
+    });
+  }
+
+  function renderAll(){
+    var c = calc(ST);
+
+    /* 顶栏 */
+    $('heroBig').textContent = '每月 ¥' + c.actual.toFixed(2);
+    $('heroSub').textContent = fn(ST.fee) + ' 元套餐 + 套外 ¥' + c.overCost.toFixed(2) + ' · 按你每月 ' + fn(ST.uGb) + ' GB + ' + fn(ST.uMin) + ' 分钟算，最省的是「' + c.best.tier.name + '」' + (c.saving > 0 ? ('，每月省 ¥' + c.saving.toFixed(2) + ' · 一年 ¥' + thou(c.saveYear)) : '，和现在持平或更贵');
+    $('heroPill1').textContent = '含 ' + fn(ST.gb) + ' GB + ' + fn(ST.mins) + ' 分钟';
+    $('heroPill2').textContent = '每月省 ¥' + (c.saving > 0 ? c.saving.toFixed(2) : '0.00');
+
+    /* 提醒 */
+    $('alertBox').className = 'alert alert-' + c.alert.level;
+    $('alertIc').textContent = c.alert.ic;
+    $('alertText').textContent = c.alert.text;
+
+    /* KPI */
+    $('kActual').textContent = '¥' + c.actual.toFixed(2);
+    $('kActualS').textContent = '当前套餐 ¥' + fn(ST.fee) + ' + 套外 ¥' + c.overCost.toFixed(2);
+    $('kOver').textContent = '¥' + c.overCost.toFixed(2);
+    if (c.overGb > 0 && c.overMin > 0) $('kOverS').textContent = '流量超 ' + fn(c.overGb) + ' GB + 通话超 ' + fn(c.overMin) + ' 分钟';
+    else if (c.overGb > 0) $('kOverS').textContent = '流量超 ' + fn(c.overGb) + ' GB · 通话未超';
+    else if (c.overMin > 0) $('kOverS').textContent = '通话超 ' + fn(c.overMin) + ' 分钟 · 流量未超';
+    else $('kOverS').textContent = '没有超套，流量通话都在套餐内';
+    $('kBest').textContent = c.best.tier.name;
+    $('kBestS').textContent = fn(c.best.tier.gb) + ' GB + ' + fn(c.best.tier.mins) + ' 分钟 · 预估 ¥' + c.best.cost.toFixed(2);
+    $('kSave').textContent = '¥' + (c.saving > 0 ? c.saving.toFixed(2) : '0.00');
+    $('kSaveS').textContent = c.saving > 0 ? ('每月 · 一年 ¥' + thou(c.saveYear)) : '当前套餐已很划算';
+
+    /* 利用率 */
+    $('gbUse').textContent = '流量 ' + fn(ST.uGb) + ' / ' + fn(ST.gb) + ' GB（' + c.gbPct + '%）';
+    $('minUse').textContent = '通话 ' + fn(ST.uMin) + ' / ' + fn(ST.mins) + ' 分钟（' + c.minPct + '%）';
+    var gbW = ST.gb > 0 ? Math.min(100, Math.round(ST.uGb / ST.gb * 100)) : (ST.uGb > 0 ? 100 : 0);
+    var minW = ST.mins > 0 ? Math.min(100, Math.round(ST.uMin / ST.mins * 100)) : (ST.uMin > 0 ? 100 : 0);
+    $('barGb').style.width = gbW + '%';
+    $('barGb').className = 'bar-f' + (c.overGb > 0 ? ' over' : '');
+    $('barMin').style.width = minW + '%';
+    $('barMin').className = 'bar-f' + (c.overMin > 0 ? ' over' : '');
+
+    /* 结论、比价、报告 */
+    $('adviceText').textContent = c.advice;
+    renderPlans(c);
+    renderPresets();
+    $('reportPre').value = buildReport(ST, c);
+  }
+
+  /* ---------- 提示条 ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('toastBox');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- 输入绑定 ---------- */
+  function bindNum(key){
+    var el = $('e_' + key);
+    el.addEventListener('change', function(){
+      var raw = el.value.trim();
+      var old = ST[key];
+      var label = LABELS[key];
+      if (raw === '' || isNaN(Number(raw))) {
+        el.value = inVal(key, old);
+        toast('请输入「' + label + '」的数字，已恢复为 ' + showVal(key, old));
+        return;
+      }
+      var v = Number(raw);
+      var L = LIMITS[key];
+      if (v < L[0] || v > L[1]) {
+        v = v < L[0] ? L[0] : L[1];
+        ST[key] = v; save(); syncForm(); renderAll();
+        toast(label + ' 超出范围（' + L[0] + ' ~ ' + L[1] + '），已调整为 ' + showVal(key, v));
+        return;
+      }
+      var r = parseFloat((Math.round(v / L[2]) * L[2]).toFixed(3));
+      if (r !== v) {
+        ST[key] = r; save(); syncForm(); renderAll();
+        toast(label + ' 按 ' + L[2] + ' 一档取整，已调整为 ' + showVal(key, r));
+        return;
+      }
+      if (v === old) { el.value = inVal(key, v); return; }
+      ST[key] = v; save(); renderAll();
+      el.value = inVal(key, v);
+      toast(label + ' 已更新为 ' + showVal(key, v));
+    });
+  }
+  KEYS.forEach(bindNum);
+
+  /* ---------- 预设 / 示例 / 重置 ---------- */
+  function applyState(src){
+    KEYS.forEach(function(k){ ST[k] = src[k]; });
+    save(); syncForm(); renderAll();
+  }
+
+  PRESETS.forEach(function(p){
+    var el = $('pre_' + p.id);
+    el.addEventListener('click', function(){
+      applyState(p.st);
+      toast('已套用「' + p.name + '」：' + p.desc);
+    });
+  });
+
+  $('btnDemo').addEventListener('click', function(){
+    applyState(demoState());
+    toast('已填充示例：59 元档（20 GB + 200 分钟）· 每月用 35 GB + 120 分钟 → 超套 ¥75.00，月花费 ¥134.00；最省 39 元档，每月省 ¥95.00');
+  });
+
+  $('btnReset').addEventListener('click', function(){
+    applyState(defaultState());
+    toast('已恢复默认：29 元档（30 GB + 100 分钟）· 每月用 8 GB + 60 分钟');
+  });
+
+  /* ---------- 点击套餐行设为当前套餐 ---------- */
+  $('planList').addEventListener('click', function(e){
+    var node = e.target;
+    var row = null;
+    while (node && node !== this) {
+      if (node.getAttribute && node.getAttribute('data-tier')) { row = node; break; }
+      node = node.parentNode;
+    }
+    if (!row) return;
+    var id = row.getAttribute('data-tier');
+    var t = null;
+    LADDER.forEach(function(x){ if (x.id === id) t = x; });
+    if (!t) return;
+    ST.fee = t.fee; ST.gb = t.gb; ST.mins = t.mins;
+    save(); syncForm(); renderAll();
+    toast('已把「' + t.name + '」设为当前套餐：月租 ¥' + t.fee + ' · ' + fn(t.gb) + ' GB + ' + fn(t.mins) + ' 分钟');
+  });
+
+  /* ---------- 复制 / 导出 ---------- */
+  function copiedToast(){ toast('比价报告已复制到剪贴板'); }
+  $('btnCopy').addEventListener('click', function(){
+    var text = $('reportPre').value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(copiedToast, function(){ fallbackCopy(); });
+    } else {
+      fallbackCopy();
+    }
+  });
+  function fallbackCopy(){
+    var ta = $('reportPre');
+    ta.focus(); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (ok) copiedToast(); else toast('复制失败，请长按报告文本框手动全选复制');
+  }
+
+  $('btnExport').addEventListener('click', function(){
+    var name = '手机套餐比价报告_' + todayStr() + '.txt';
+    var blob = new Blob([$('reportPre').value], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    if (URL.revokeObjectURL) setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+    toast('已导出：' + name);
+  });
+
+  /* ---------- 初始化 ---------- */
+  renderChecks();
+  syncForm();
+  renderAll();
+  save();
+
+  window.__w223 = {
+    calc: calc, alertOf: alertOf, adviceOf: adviceOf, buildReport: buildReport,
+    todayStr: todayStr, defaultState: defaultState, demoState: demoState, getST: getST, save: save,
+    showVal: showVal, inVal: inVal, round2: round2, thou: thou, money: money,
+    LADDER: LADDER, LIMITS: LIMITS, PRESETS: PRESETS, CHECKS: CHECKS, KEYS: KEYS
+  };
+})();
+</script>
+</body>
+</html>
