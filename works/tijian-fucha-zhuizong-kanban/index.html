@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>体检异常项复查追踪看板 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;background:#F5F3FF;color:#1E1B4B;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+.hero{background:linear-gradient(135deg,#312E81 0%,#4338CA 55%,#4F46E5 100%);border-radius:20px;padding:24px 22px 22px;color:#EEF2FF;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(49,46,129,.25)}
+.hero:before{content:"";position:absolute;right:-55px;top:-55px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.35),rgba(52,211,153,0) 70%)}
+.hero:after{content:"+";position:absolute;right:26px;bottom:-30px;font-size:150px;font-weight:900;color:rgba(255,255,255,.10);line-height:1}
+.badge{display:inline-block;background:rgba(52,211,153,.18);color:#6EE7B7;border:1px solid rgba(52,211,153,.5);font-size:12px;padding:3px 10px;border-radius:999px;letter-spacing:.5px;font-weight:700}
+.hero h1{font-size:24px;font-weight:800;margin:12px 0 4px;letter-spacing:.5px}
+.hero .sub{font-size:13px;color:#C7D2FE;margin-bottom:16px}
+.hero .lab{font-size:12px;color:#A5B4FC;letter-spacing:.5px}
+.heroBig{font-size:40px;font-weight:900;color:#6EE7B7;line-height:1.15;letter-spacing:-.5px}
+.heroSub{font-size:13px;color:#E0E7FF;margin-top:8px;position:relative;z-index:2;line-height:1.65}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:2}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.20);border-radius:999px;padding:5px 12px;font-size:12.5px;color:#F5F3FF}
+.pill b{color:#6EE7B7}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:13.5px;border:1px solid}
+.alert .ic{font-size:17px;line-height:1.3}
+.alert.ok{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+.alert.info{background:#EEF2FF;border-color:#C7D2FE;color:#312E81}
+.alert.warn{background:#FFFBEB;border-color:#FDE68A;color:#78350F}
+.alert.bad{background:#FEF2F2;border-color:#FECACA;color:#7F1D1D}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.kpi{background:#fff;border:1px solid #E0E7FF;border-radius:14px;padding:12px 10px;text-align:center;box-shadow:0 2px 6px rgba(49,46,129,.05)}
+.kpi .kl{font-size:11.5px;color:#6366F1;letter-spacing:.3px}
+.kpi .kv{font-size:21px;font-weight:800;color:#312E81;margin:3px 0 1px;font-variant-numeric:tabular-nums}
+.kpi .kv.red{color:#DC2626}
+.kpi .kv.amb{color:#D97706}
+.kpi .kv.grn{color:#059669}
+.kpi .ks{font-size:11px;color:#94A3B8;line-height:1.35}
+.sec{margin-top:22px}
+.secH{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.secH h2{font-size:16.5px;font-weight:800;color:#312E81}
+.secH .n{width:22px;height:22px;border-radius:7px;background:#4F46E5;color:#fff;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.secH .t{font-size:12px;color:#818CF8;margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:#fff;border:1.5px solid #E0E7FF;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;color:#4338CA;cursor:pointer;user-select:none;line-height:1.3}
+.chip.on{background:#4F46E5;border-color:#4F46E5;color:#fff}
+.chip .cnt{font-weight:600;opacity:.75;font-size:11.5px;margin-left:3px}
+.chip.tpl{background:#F0FDFA;border-color:#99F6E4;color:#0F766E;font-weight:600}
+.fBar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.listCount{font-size:12px;color:#6366F1;margin:9px 0 8px}
+.card{background:#fff;border:1.5px solid #E0E7FF;border-left:5px solid #A5B4FC;border-radius:14px;padding:12px 13px;margin-bottom:10px;position:relative}
+.card.st-overdue{border-left-color:#DC2626;background:linear-gradient(180deg,#FEF2F2 0%,#fff 55%)}
+.card.st-soon{border-left-color:#F59E0B;background:linear-gradient(180deg,#FFFBEB 0%,#fff 55%)}
+.card.st-ok{border-left-color:#818CF8}
+.card.st-normal{border-left-color:#34D399;background:linear-gradient(180deg,#ECFDF5 0%,#fff 60%);opacity:.94}
+.cTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cName{font-size:15.5px;font-weight:800;color:#1E1B4B}
+.sb{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.sb.overdue{background:#FEE2E2;color:#B91C1C}
+.sb.soon{background:#FEF3C7;color:#B45309}
+.sb.ok{background:#E0E7FF;color:#4338CA}
+.sb.normal{background:#D1FAE5;color:#047857}
+.cDue{margin-left:auto;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.cDue.overdue{color:#B91C1C}
+.cDue.soon{color:#B45309}
+.cDue.ok{color:#4338CA}
+.cDue.normal{color:#047857}
+.cMeta{font-size:12.5px;color:#475569;margin-top:6px;line-height:1.6}
+.cMeta b{color:#1E1B4B}
+.hist{margin-top:8px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:7px 9px;font-size:12px;color:#475569;line-height:1.65}
+.hist .ht{font-weight:700;color:#4338CA;font-size:11.5px;margin-bottom:2px}
+.hist .v-good{color:#047857;font-weight:700}
+.hist .v-flat{color:#4338CA;font-weight:700}
+.hist .v-bad{color:#B91C1C;font-weight:700}
+.hist .v-normal{color:#047857;font-weight:700}
+.cBtns{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.mini{font-family:inherit;font-size:12.5px;font-weight:700;border-radius:9px;padding:7px 11px;border:1px solid #C7D2FE;background:#EEF2FF;color:#3730A3;cursor:pointer;line-height:1.2}
+.mini.red{background:#FEF2F2;border-color:#FECACA;color:#B91C1C}
+.mini.grn{background:#ECFDF5;border-color:#A7F3D0;color:#047857}
+.rf{margin-top:10px;background:#F5F3FF;border:1.5px dashed #A5B4FC;border-radius:12px;padding:10px 10px 4px}
+.rf .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 9px;margin-bottom:8px}
+.fld{display:flex;flex-direction:column;gap:3px}
+.fld.wide{grid-column:1/-1}
+.fld label{font-size:11.5px;color:#6366F1;line-height:1.35}
+.fld input,.fld select{width:100%;border:1px solid #C7D2FE;border-radius:9px;padding:8px 9px;font-size:14.5px;font-weight:700;color:#1E1B4B;background:#fff;outline:none;font-family:inherit}
+.fld input:focus,.fld select:focus{border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.18)}
+.fld select{font-weight:600}
+.fld input[type=date]{font-size:13.5px}
+.rfBtns{display:flex;gap:8px;margin-bottom:8px}
+.empty{background:#fff;border:1.5px dashed #C7D2FE;border-radius:14px;padding:22px 16px;text-align:center;font-size:13.5px;color:#6366F1;line-height:1.8}
+.box{background:#fff;border:1px solid #E0E7FF;border-radius:16px;padding:13px 13px 10px}
+.rep{width:100%;min-height:230px;border:1px solid #C7D2FE;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.65;font-family:"SF Mono",Menlo,Consolas,monospace;color:#1E1B4B;background:#fff;resize:vertical;outline:none}
+.btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.bP{background:#4F46E5;color:#fff;flex:1;min-width:130px;font-family:inherit;font-size:14px;font-weight:700;border-radius:11px;padding:11px 16px;border:1px solid transparent;cursor:pointer;line-height:1.2}
+.bS{background:#fff;color:#3730A3;border:1px solid #C7D2FE;flex:1;min-width:110px;font-family:inherit;font-size:14px;font-weight:700;border-radius:11px;padding:11px 16px;cursor:pointer;line-height:1.2}
+.bS.hot{background:#34D399;border-color:#34D399;color:#064E3B}
+.bG{background:#fff;color:#64748B;border:1px solid #E2E8F0;font-family:inherit;font-size:14px;font-weight:700;border-radius:11px;padding:11px 16px;cursor:pointer;line-height:1.2}
+.tips{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;padding:12px 14px;font-size:13px;color:#065F46;line-height:1.75}
+.tips p{margin:3px 0}
+.tips b{color:#047857}
+.foot{margin-top:26px;text-align:center;font-size:12px;color:#818CF8;line-height:1.8}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1E1B4B;color:#F5F3FF;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;max-width:86vw;text-align:center;z-index:99;box-shadow:0 10px 26px rgba(30,27,75,.35)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.note{font-size:12px;color:#818CF8;margin-top:8px;line-height:1.6}
+@media (max-width:560px){
+ .kpis{grid-template-columns:repeat(2,1fr)}
+ .heroBig{font-size:32px}
+ .hero h1{font-size:21px}
+ .rf .grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="badge">豆包工作 · 体检复查不漏项</span>
+    <h1>体检异常项复查追踪看板</h1>
+    <div class="sub">结节、息肉、脂肪肝、尿酸高……医生说的「3 到 6 个月复查」，让看板替你记住</div>
+    <div class="lab">最要紧的一项复查</div>
+    <div class="heroBig" id="heroBig">还没有记录</div>
+    <div class="heroSub" id="heroSub"></div>
+    <div class="pills">
+      <span class="pill" id="heroPill1"></span>
+      <span class="pill" id="heroPill2"></span>
+    </div>
+  </div>
+
+  <div class="alert" id="alertBox"><span class="ic" id="alertIc">ℹ️</span><span id="alertText"></span></div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kl">异常项总数</div><div class="kv" id="kTotal">0</div><div class="ks" id="kTotalS">在追踪 0 项</div></div>
+    <div class="kpi"><div class="kl">已逾期</div><div class="kv red" id="kOver">0</div><div class="ks" id="kOverS">别拖，尽快约</div></div>
+    <div class="kpi"><div class="kl">30 天内到期</div><div class="kv amb" id="kSoon">0</div><div class="ks" id="kSoonS">提前挂号</div></div>
+    <div class="kpi"><div class="kl">已恢复正常</div><div class="kv grn" id="kNormal">0</div><div class="ks" id="kNormalS">已结案</div></div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">1</span><h2>复查日程</h2><span class="t">逾期最前 · 按到期日排</span></div>
+    <div class="fBar" id="fBar"></div>
+    <div class="listCount" id="listCount"></div>
+    <div id="listBox"></div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">2</span><h2>录入新的异常项</h2><span class="t">照体检报告填，30 秒</span></div>
+    <div class="box">
+      <div class="chips" id="tplBar" style="margin-bottom:12px"></div>
+      <div class="grid2" style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px 10px">
+        <div class="fld"><label>异常项名称（最多 16 个字）</label><input id="fName" type="text" maxlength="16" placeholder="如：甲状腺结节"></div>
+        <div class="fld"><label>当时数值 / 描述（最多 24 个字）</label><input id="fValue" type="text" maxlength="24" placeholder="如：3mm，边界清"></div>
+        <div class="fld"><label>检查日期</label><input id="fDate" type="date"></div>
+        <div class="fld"><label>医生建议多久复查（月，1–36）</label><input id="fMonths" type="number" inputmode="numeric" step="1" min="1" max="36" value="6"></div>
+      </div>
+      <div class="note" id="fPreview"></div>
+      <div class="btns" style="margin-top:10px;margin-bottom:6px">
+        <button class="bP" id="btnAdd" type="button">＋ 添加到看板</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">3</span><h2>复查提醒小贴士</h2></div>
+    <div class="tips">
+      <p>🩺 <b>「3–6 个月复查」怎么选</b>：首次发现的结节或轻度异常，通常按医生写的间隔复查一次；连续两次稳定，医生可能会把间隔拉长到 12 个月——按每次复查后医生新的说法更新即可。</p>
+      <p>📅 <b>提前 1–2 周挂号</b>：看板里「30 天内到期」的项，就可以打开医院公众号或 App 预约了；热门的超声号常常要提前一周。</p>
+      <p>📂 <b>带着旧报告去</b>：复查时把上次的报告单和看板里的「复查记录」一起给医生看，对比变化比单看一次结果有用得多。</p>
+      <p>⚠️ 本看板只帮你记住复查时间、整理记录，不替代医生诊断；具体复查项目和间隔请听临床医生的。</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">4</span><h2>看板文本（可复制 / 导出）</h2></div>
+    <textarea class="rep" id="reportPre" readonly></textarea>
+    <div class="btns">
+      <button class="bP" id="btnCopy" type="button">复制看板</button>
+      <button class="bS" id="btnExport" type="button">导出 txt</button>
+      <button class="bS hot" id="btnDemo" type="button">一键示例</button>
+      <button class="bG" id="btnReset" type="button">清空看板</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    数据只保存在你的浏览器本地（localStorage），不会上传；换设备不同步。
+  </div>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function(){
+var LS_KEY = 'w218_tijian_fucha_zhuizong_v1';
+var FILTERS = [
+  {k:'全部', label:'全部'},
+  {k:'overdue', label:'已逾期'},
+  {k:'soon', label:'30 天内'},
+  {k:'ok', label:'还早'},
+  {k:'normal', label:'已恢复正常'}
+];
+var TPLS = [
+  {name:'甲状腺结节', value:'3mm，边界清', months:6},
+  {name:'肺结节', value:'5mm 磨玻璃', months:6},
+  {name:'乳腺结节', value:'BI-RADS 3 类', months:6},
+  {name:'脂肪肝', value:'轻度', months:3},
+  {name:'尿酸偏高', value:'486 μmol/L', months:3},
+  {name:'血脂偏高', value:'甘油三酯 2.4', months:3},
+  {name:'胆囊息肉', value:'0.4cm', months:12},
+  {name:'幽门螺杆菌', value:'阳性', months:3},
+  {name:'肝囊肿', value:'1.2cm', months:12},
+  {name:'肾结石', value:'3mm', months:6}
+];
+var VERDICTS = ['好转','稳定','加重','正常'];
+var VERDICT_CLS = {'好转':'v-good','稳定':'v-flat','加重':'v-bad','正常':'v-normal'};
+
+function p2(n){ return n < 10 ? '0'+n : ''+n; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth()+1) + '-' + p2(d.getDate()); }
+function parseDate(s){
+  if(!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  var p = s.split('-');
+  var d = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+  if(d.getFullYear() !== Number(p[0]) || d.getMonth() !== Number(p[1])-1 || d.getDate() !== Number(p[2])) return null;
+  return d;
+}
+function fmtDate(d){ return d.getFullYear() + '-' + p2(d.getMonth()+1) + '-' + p2(d.getDate()); }
+function addMonths(s, n){
+  var d = parseDate(s);
+  if(!d) return s;
+  var y = d.getFullYear(), m = d.getMonth() + n, day = d.getDate();
+  var ty = y + Math.floor(m / 12); var tm = ((m % 12) + 12) % 12;
+  var last = new Date(ty, tm + 1, 0).getDate();
+  if(day > last) day = last;
+  return fmtDate(new Date(ty, tm, day));
+}
+function diffDays(a, b){
+  var da = parseDate(a), db = parseDate(b);
+  if(!da || !db) return 0;
+  return Math.round((db.getTime() - da.getTime()) / 86400000);
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function defaultState(){ return {v:1, seq:0, filter:'全部', items:[]}; }
+function demoState(){
+  var t = todayStr();
+  var dueSoon = shiftDate(t, 12), dueOver = shiftDate(t, -20), dueOk = shiftDate(t, 70);
+  var c1 = addMonths(dueSoon, -6), c2 = addMonths(dueOver, -3), c3 = addMonths(dueOk, -6);
+  var c4 = addMonths(t, -12), c4b = addMonths(t, -1);
+  return {v:1, seq:4, filter:'全部', items:[
+    {id:'t1', name:'肺结节', value:'5mm 磨玻璃', date:c1, months:6, next:addMonths(c1, 6), state:'active',
+     history:[{date:addMonths(c1, -6), value:'未见结节', verdict:'稳定'},{date:c1, value:'5mm 磨玻璃', verdict:'稳定'}]},
+    {id:'t2', name:'尿酸偏高', value:'486 μmol/L', date:c2, months:3, next:addMonths(c2, 3), state:'active',
+     history:[{date:c2, value:'486 μmol/L', verdict:'稳定'}]},
+    {id:'t3', name:'血脂偏高', value:'甘油三酯 2.4', date:c3, months:6, next:addMonths(c3, 6), state:'active',
+     history:[{date:c3, value:'甘油三酯 2.4', verdict:'稳定'}]},
+    {id:'t4', name:'胆囊息肉', value:'0.4cm', date:c4, months:12, next:addMonths(c4, 12), state:'normal',
+     history:[{date:c4, value:'0.4cm', verdict:'稳定'},{date:c4b, value:'未见明显息肉', verdict:'正常'}]}
+  ]};
+}
+function shiftDate(s, days){
+  var d = parseDate(s);
+  if(!d) return s;
+  d.setDate(d.getDate() + days);
+  return fmtDate(d);
+}
+
+var ST = load();
+var openRec = null;
+
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    var o = JSON.parse(raw);
+    if(!o || !Array.isArray(o.items)) return defaultState();
+    var st = defaultState(); st.seq = Number(o.seq) || 0;
+    if(FILTERS.some(function(f){ return f.k === o.filter; })) st.filter = o.filter;
+    o.items.slice(0,50).forEach(function(it){
+      if(!it || !it.name || !parseDate(it.date)) return;
+      var months = Number(it.months); if(!(months >= 1 && months <= 36)) months = 6;
+      var state = (it.state === 'normal') ? 'normal' : 'active';
+      var next = parseDate(it.next) ? it.next : addMonths(it.date, months);
+      var hist = [];
+      if(Array.isArray(it.history)){
+        it.history.slice(-30).forEach(function(h){
+          if(h && parseDate(h.date) && VERDICTS.indexOf(h.verdict) >= 0) hist.push({date:h.date, value:String(h.value||'').slice(0,24), verdict:h.verdict});
+        });
+      }
+      st.items.push({id:String(it.id||('t'+(++st.seq))), name:String(it.name).slice(0,16), value:String(it.value||'').slice(0,24), date:it.date, months:months, next:next, state:state, history:hist});
+    });
+    return st;
+  }catch(e){ return defaultState(); }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+function findItem(id){
+  for(var i=0;i<ST.items.length;i++){ if(ST.items[i].id === id) return ST.items[i]; }
+  return null;
+}
+function statusOf(it){
+  if(it.state === 'normal') return {st:'normal', label:'已恢复正常', days:0, dueTx:'已结案'};
+  var d = diffDays(todayStr(), it.next);
+  if(d < 0) return {st:'overdue', label:'已逾期', days:d, dueTx:'已逾期 ' + (-d) + ' 天'};
+  if(d <= 30) return {st:'soon', label:'30 天内到期', days:d, dueTx:(d === 0 ? '今天到期' : '还有 ' + d + ' 天')};
+  return {st:'ok', label:'还早', days:d, dueTx:'还有 ' + d + ' 天'};
+}
+function stats(){
+  var s = {total:ST.items.length, overdue:0, soon:0, ok:0, normal:0, active:0, maxOver:0, minSoon:null};
+  ST.items.forEach(function(it){
+    var st = statusOf(it);
+    s[st.st]++;
+    if(st.st !== 'normal') s.active++;
+    if(st.st === 'overdue' && (-st.days) > s.maxOver) s.maxOver = -st.days;
+    if(st.st === 'soon' && (s.minSoon === null || st.days < s.minSoon)) s.minSoon = st.days;
+  });
+  return s;
+}
+function sortItems(){
+  var order = {overdue:0, soon:1, ok:2, normal:3};
+  return ST.items.slice().sort(function(a,b){
+    var sa = statusOf(a), sb = statusOf(b);
+    if(order[sa.st] !== order[sb.st]) return order[sa.st] - order[sb.st];
+    if(sa.st === 'normal') return a.name < b.name ? -1 : 1;
+    if(a.next !== b.next) return a.next < b.next ? -1 : 1;
+    return a.id < b.id ? -1 : 1;
+  });
+}
+function filtered(){
+  return sortItems().filter(function(it){
+    if(ST.filter === '全部') return true;
+    return statusOf(it).st === ST.filter;
+  });
+}
+
+/* ---------- 渲染 ---------- */
+function renderHero(){
+  var s = stats();
+  var sorted = sortItems().filter(function(it){ return it.state !== 'normal'; });
+  var big = document.getElementById('heroBig');
+  var sub = document.getElementById('heroSub');
+  if(!sorted.length){
+    if(s.total === 0){
+      big.textContent = '还没有记录';
+      sub.textContent = '把体检报告上医生建议复查的项目加进来：填名称、数值、间隔，看板自动算出下次到期日，逾期和快到期会提醒你。';
+    }else{
+      big.textContent = '全部结案 ✓';
+      sub.textContent = '看板里 ' + s.total + ' 项异常都已在复查后恢复正常，继续保持；如医生建议仍要定期看，可随时重新开启。';
+    }
+  }else{
+    var first = sorted[0], st = statusOf(first);
+    big.textContent = st.dueTx;
+    sub.textContent = '「' + first.name + '」' + first.value + ' · 上次 ' + first.date + ' · 建议每 ' + first.months + ' 个月复查 · 到期日 ' + first.next;
+  }
+  document.getElementById('heroPill1').innerHTML = '共 <b>' + s.total + '</b> 项异常 · 追踪中 <b>' + s.active + '</b> 项';
+  document.getElementById('heroPill2').innerHTML = '已逾期 <b>' + s.overdue + '</b> · 30 天内 <b>' + s.soon + '</b> · 已恢复 <b>' + s.normal + '</b>';
+}
+
+function renderAlert(){
+  var s = stats();
+  var box = document.getElementById('alertBox'), ic = document.getElementById('alertIc'), tx = document.getElementById('alertText');
+  box.className = 'alert info';
+  if(s.total === 0){
+    ic.textContent = 'ℹ️';
+    tx.textContent = '看板还是空的：从下面的「常见异常模板」点一项，或自己填写报告里的异常项，把「医生说几个月后复查」变成一条看得见的日程。';
+  }else if(s.overdue > 0){
+    box.className = 'alert bad'; ic.textContent = '🔴';
+    var names = sortItems().filter(function(it){ return statusOf(it).st === 'overdue'; }).map(function(it){ return '「' + it.name + '」（逾期 ' + (-statusOf(it).days) + ' 天）'; }).join('、');
+    tx.textContent = '有 ' + s.overdue + ' 项复查已逾期：' + names + '，逾期最久 ' + s.maxOver + ' 天。这周就打开医院 App 挂号吧，别拖成「明年再说」。';
+  }else if(s.soon > 0){
+    box.className = 'alert warn'; ic.textContent = '🟠';
+    var ns = sortItems().filter(function(it){ return statusOf(it).st === 'soon'; }).map(function(it){ return '「' + it.name + '」（' + statusOf(it).dueTx + '）'; }).join('、');
+    tx.textContent = '未来 30 天内有 ' + s.soon + ' 项到期：' + ns + '，最近一项' + (s.minSoon === 0 ? '今天到期' : ('还有 ' + s.minSoon + ' 天')) + '，现在就可以预约挂号了。';
+  }else if(s.active > 0){
+    box.className = 'alert ok'; ic.textContent = '✅';
+    var nx = sortItems().filter(function(it){ return it.state !== 'normal'; })[0];
+    tx.textContent = '暂无逾期和 30 天内到期的复查项。下一项「' + nx.name + '」在 ' + nx.next + '（还有 ' + diffDays(todayStr(), nx.next) + ' 天），提前一周挂个号就行。';
+  }else{
+    box.className = 'alert ok'; ic.textContent = '✅';
+    tx.textContent = '看板里的 ' + s.total + ' 项异常都已复查并恢复正常 ✓ 不用再设提醒，好好吃饭睡觉。';
+  }
+}
+
+function renderKpi(){
+  var s = stats();
+  document.getElementById('kTotal').textContent = s.total;
+  document.getElementById('kTotalS').textContent = '追踪中 ' + s.active + ' 项';
+  document.getElementById('kOver').textContent = s.overdue;
+  document.getElementById('kOverS').textContent = s.overdue > 0 ? ('逾期最久 ' + s.maxOver + ' 天') : '没有逾期';
+  document.getElementById('kSoon').textContent = s.soon;
+  document.getElementById('kSoonS').textContent = s.soon > 0 ? (s.minSoon === 0 ? '有一项今天到期' : ('最近一项 ' + s.minSoon + ' 天后')) : '30 天内无到期';
+  document.getElementById('kNormal').textContent = s.normal;
+  document.getElementById('kNormalS').textContent = s.total > 0 ? ('占 ' + Math.round(s.normal / s.total * 100) + '% · 已结案') : '已结案';
+}
+
+function renderFilters(){
+  var s = stats();
+  var cnt = {'全部':s.total, 'overdue':s.overdue, 'soon':s.soon, 'ok':s.ok, 'normal':s.normal};
+  document.getElementById('fBar').innerHTML = FILTERS.map(function(f){
+    return '<span class="chip' + (ST.filter === f.k ? ' on' : '') + '" id="f_' + f.k + '" data-filter="' + f.k + '">' + f.label + '<span class="cnt">' + cnt[f.k] + '</span></span>';
+  }).join('');
+}
+
+function renderList(){
+  var list = filtered();
+  var s = stats();
+  document.getElementById('listCount').textContent = '显示 ' + list.length + ' / ' + s.total + ' 项' + (ST.filter === '全部' ? '' : '（筛选：' + labelOf(ST.filter) + '）');
+  var box = document.getElementById('listBox');
+  if(!list.length){
+    box.innerHTML = '<div class="empty">' + (s.total === 0
+      ? '看板里还没有异常项。<br>点开「常见异常模板」里的甲状腺结节、脂肪肝，或在上方自己填写。'
+      : '这个筛选条件下没有项目，换个筛选看看。') + '</div>';
+    return;
+  }
+  var html = '';
+  list.forEach(function(it){
+    var st = statusOf(it);
+    var histHtml = '';
+    if(it.history && it.history.length){
+      histHtml = '<div class="hist"><div class="ht">复查记录（' + it.history.length + ' 次）</div>' + it.history.map(function(h){
+        return h.date + ' · <span class="' + (VERDICT_CLS[h.verdict] || '') + '">' + h.verdict + '</span>' + (h.value ? ' · ' + esc(h.value) : '');
+      }).join('<br>') + '</div>';
+    }
+    var rf = '';
+    if(openRec === it.id){
+      rf = '<div class="rf" id="rf_' + it.id + '">'
+        + '<div class="grid">'
+        + '<div class="fld"><label>这次复查的日期</label><input id="rdate_' + it.id + '" type="date" value="' + todayStr() + '"></div>'
+        + '<div class="fld"><label>复查结论</label><select id="rverdict_' + it.id + '">' + VERDICTS.map(function(v){ return '<option value="' + v + '">' + v + '</option>'; }).join('') + '</select></div>'
+        + '<div class="fld wide"><label>这次复查的数值 / 描述（最多 24 个字）</label><input id="rvalue_' + it.id + '" type="text" maxlength="24" placeholder="如：3mm，稳定；或 未见明显异常"></div>'
+        + '</div>'
+        + '<div class="rfBtns"><button class="mini grn" id="rsave_' + it.id + '" type="button">✓ 保存复查记录</button><button class="mini" id="rcancel_' + it.id + '" type="button">取消</button></div>'
+        + '<div class="note" style="margin:0 0 6px">选「正常」会结案不再提醒；选「加重」下次复查自动缩短为一半间隔（至少 1 个月）；其他结论按原间隔顺延。</div>'
+        + '</div>';
+    }
+    var btns = '';
+    if(it.state === 'normal'){
+      btns = '<button class="mini" data-act="reopen" data-id="' + it.id + '" type="button">重新开启追踪</button>'
+        + '<button class="mini red" data-act="del" data-id="' + it.id + '" type="button">删除</button>';
+    }else{
+      btns = '<button class="mini grn" data-act="rec" data-id="' + it.id + '" type="button">' + (openRec === it.id ? '收起复查记录' : '＋ 记录复查') + '</button>'
+        + '<button class="mini red" data-act="del" data-id="' + it.id + '" type="button">删除</button>';
+    }
+    html += '<div class="card st-' + st.st + '" id="it_' + it.id + '">'
+      + '<div class="cTop"><span class="cName">' + esc(it.name) + '</span><span class="sb ' + st.st + '" id="sb_' + it.id + '">' + st.label + '</span><span class="cDue ' + st.st + '" id="cd_' + it.id + '">' + st.dueTx + '</span></div>'
+      + '<div class="cMeta">上次检查 <b>' + it.date + '</b> · 数值 <b>' + esc(it.value || '—') + '</b> · 复查间隔 <b>每 ' + it.months + ' 个月</b>' + (it.state === 'normal' ? ' · 已复查正常结案' : ' · 下次到期 <b>' + it.next + '</b>') + '</div>'
+      + histHtml
+      + '<div class="cBtns">' + btns + '</div>'
+      + rf
+      + '</div>';
+  });
+  box.innerHTML = html;
+}
+function labelOf(k){
+  for(var i=0;i<FILTERS.length;i++){ if(FILTERS[i].k === k) return FILTERS[i].label; }
+  return k;
+}
+
+function renderTpls(){
+  document.getElementById('tplBar').innerHTML = '<span style="font-size:12px;color:#6366F1;align-self:center;margin-right:2px">常见模板：</span>' + TPLS.map(function(t, i){
+    return '<span class="chip tpl" id="tpl_' + i + '" data-tpl="' + i + '">＋ ' + t.name + '</span>';
+  }).join('');
+}
+
+function renderPreview(){
+  var d = document.getElementById('fDate').value;
+  var m = parseInt(document.getElementById('fMonths').value, 10);
+  var el = document.getElementById('fPreview');
+  if(!parseDate(d)){ el.textContent = '选一个检查日期，这里会自动算出下次复查的到期日。'; return; }
+  if(!(m >= 1 && m <= 36)){ el.textContent = '复查间隔请填 1 到 36 之间的月数（常见：结节 6 个月、脂肪肝/尿酸 3 个月、息肉 12 个月）。'; return; }
+  var nx = addMonths(d, m);
+  var dd = diffDays(todayStr(), nx);
+  var rel = dd < 0 ? ('已逾期 ' + (-dd) + ' 天') : (dd === 0 ? '今天到期' : ('还有 ' + dd + ' 天'));
+  el.textContent = '下次复查到期日：' + nx + '（' + rel + '）';
+}
+
+function buildReport(){
+  var s = stats();
+  var L = [];
+  L.push('🩺 体检异常项复查追踪看板（豆包工作）');
+  L.push('生成日期：' + todayStr());
+  L.push('');
+  L.push('【总览】共 ' + s.total + ' 项异常 · 追踪中 ' + s.active + ' 项 · 已逾期 ' + s.overdue + ' 项 · 30 天内到期 ' + s.soon + ' 项 · 已恢复正常 ' + s.normal + ' 项');
+  L.push('');
+  if(!ST.items.length){
+    L.push('【复查日程】暂无异常项，看板是空的。');
+  }else{
+    var active = sortItems().filter(function(it){ return it.state !== 'normal'; });
+    L.push('【复查日程（按到期日）】' + (active.length ? '' : ' 无'));
+    active.forEach(function(it, i){
+      var st = statusOf(it);
+      L.push('  ' + (i+1) + '. ' + it.name + '｜上次 ' + it.date + '｜数值 ' + (it.value || '—') + '｜每 ' + it.months + ' 个月复查｜下次到期 ' + it.next + '（' + st.dueTx + '）');
+    });
+    L.push('');
+    var normals = sortItems().filter(function(it){ return it.state === 'normal'; });
+    L.push('【已恢复正常 / 已结案】' + (normals.length ? '' : ' 无'));
+    normals.forEach(function(it){
+      var last = it.history.length ? it.history[it.history.length - 1] : null;
+      L.push('  ✓ ' + it.name + '（原数值 ' + (it.value || '—') + '）' + (last ? '｜' + last.date + ' 复查：' + last.verdict + (last.value ? ' · ' + last.value : '') : ''));
+    });
+    L.push('');
+    L.push('【复查记录】');
+    var anyHist = false;
+    sortItems().forEach(function(it){
+      if(it.history && it.history.length){
+        anyHist = true;
+        it.history.forEach(function(h){ L.push('  · ' + h.date + '｜' + it.name + '｜' + h.verdict + (h.value ? '｜' + h.value : '')); });
+      }
+    });
+    if(!anyHist) L.push('  暂无');
+  }
+  L.push('');
+  L.push('【提醒】');
+  L.push('  · 逾期项优先挂号；30 天内到期的项提前 1–2 周预约超声 / 抽血');
+  L.push('  · 复查时带上上次报告，把本看板的「复查记录」给医生看，对比变化更有意义');
+  L.push('  · 本看板只帮你记住复查时间、整理记录，不替代医生诊断');
+  L.push('');
+  L.push('本看板由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function renderReport(){ document.getElementById('reportPre').value = buildReport(); }
+
+function renderAll(){
+  renderHero();
+  renderAlert();
+  renderKpi();
+  renderFilters();
+  renderList();
+  renderReport();
+}
+
+/* ---------- 交互 ---------- */
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toastBox');
+  el.textContent = msg;
+  el.className = 'toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = 'toast'; }, 2800);
+}
+
+function addItem(name, value, date, months, silent){
+  if(!name){ toast('先写下异常项名称，比如「甲状腺结节」'); return false; }
+  if(name.length > 16){ toast('名称最多 16 个字，精简一下'); return false; }
+  if(value.length > 24){ toast('数值 / 描述最多 24 个字，精简一下'); return false; }
+  if(!parseDate(date)){ toast('选一个有效的检查日期'); return false; }
+  if(!(months >= 1 && months <= 36)){ toast('复查间隔请填 1 到 36 之间的月数'); return false; }
+  for(var i=0;i<ST.items.length;i++){
+    if(ST.items[i].state !== 'normal' && ST.items[i].name === name){ toast('看板里已经有「' + name + '」了，直接给它记录复查就好'); return false; }
+  }
+  if(ST.items.length >= 50){ toast('看板最多放 50 项，已经够多啦'); return false; }
+  var id = 't' + (++ST.seq);
+  var next = addMonths(date, months);
+  ST.items.push({id:id, name:name, value:value, date:date, months:months, next:next, state:'active', history:[]});
+  save();
+  if(!silent){
+    toast('已添加：「' + name + '」· 每 ' + months + ' 个月复查 · 下次到期 ' + next);
+  }
+  return true;
+}
+
+function onAdd(){
+  var name = document.getElementById('fName').value.trim().slice(0,16);
+  var value = document.getElementById('fValue').value.trim().slice(0,24);
+  var date = document.getElementById('fDate').value;
+  var months = parseInt(document.getElementById('fMonths').value, 10);
+  if(onAddCheck(name, value, date, months)){
+    if(addItem(name, value, date, months, false)){
+      document.getElementById('fName').value = '';
+      document.getElementById('fValue').value = '';
+      document.getElementById('fMonths').value = '6';
+      renderAll();
+    }
+  }
+}
+function onAddCheck(name, value, date, months){
+  if(!name){ toast('先写下异常项名称，比如「甲状腺结节」'); return false; }
+  if(name.length > 16){ toast('名称最多 16 个字，精简一下'); return false; }
+  if(value.length > 24){ toast('数值 / 描述最多 24 个字，精简一下'); return false; }
+  if(!parseDate(date)){ toast('选一个有效的检查日期'); return false; }
+  if(!(months >= 1 && months <= 36)){ toast('复查间隔请填 1 到 36 之间的月数'); return false; }
+  return true;
+}
+
+function onTpl(i){
+  var t = TPLS[i];
+  if(!t) return;
+  var today = todayStr();
+  if(addItem(t.name, t.value, today, t.months, true)){
+    renderAll();
+    toast('已添加模板：' + t.name + '（每 ' + t.months + ' 个月复查，下次到期 ' + addMonths(today, t.months) + '）');
+  }
+}
+
+function openRecheck(id){
+  var it = findItem(id);
+  if(!it) return;
+  openRec = (openRec === id) ? null : id;
+  renderList();
+  if(openRec){
+    var inp = document.getElementById('rvalue_' + id);
+    if(inp) inp.focus();
+    toast('给「' + it.name + '」记录这次复查');
+  }
+}
+function cancelRecheck(id){
+  openRec = null; renderList();
+}
+function saveRecheck(id){
+  var it = findItem(id);
+  if(!it) return;
+  var rd = document.getElementById('rdate_' + id).value;
+  var rv = document.getElementById('rvalue_' + id).value.trim();
+  var verdict = document.getElementById('rverdict_' + id).value;
+  if(!parseDate(rd)){ toast('选一个有效的复查日期'); return; }
+  if(diffDays(it.date, rd) < 0){ toast('复查日期不能早于上次检查日期（' + it.date + '）'); return; }
+  if(!rv){ toast('填一下这次复查的数值或结论，比如「3mm，稳定」'); return; }
+  if(rv.length > 24){ toast('数值 / 描述最多 24 个字'); return; }
+  if(VERDICTS.indexOf(verdict) < 0) verdict = '稳定';
+  it.history.push({date:rd, value:rv, verdict:verdict});
+  if(it.history.length > 30) it.history = it.history.slice(-30);
+  it.date = rd; it.value = rv;
+  openRec = null;
+  if(verdict === '正常'){
+    it.state = 'normal';
+    save(); renderAll();
+    toast('已记录复查：「' + it.name + '」正常 → 已结案，不用再复查 ✓');
+    return;
+  }
+  if(verdict === '加重'){
+    var half = Math.max(1, Math.round(it.months / 2));
+    it.next = addMonths(rd, half);
+    save(); renderAll();
+    toast('已记录复查：「' + it.name + '」加重 → 下次复查已缩短到 ' + it.next + '（每 ' + half + ' 个月）');
+    return;
+  }
+  it.next = addMonths(rd, it.months);
+  save(); renderAll();
+  var dd = diffDays(todayStr(), it.next);
+  toast('已记录复查：「' + it.name + '」' + verdict + ' → 下次复查 ' + it.next + '（还有 ' + dd + ' 天）');
+}
+function reopenItem(id){
+  var it = findItem(id);
+  if(!it) return;
+  it.state = 'active';
+  it.next = addMonths(todayStr(), it.months);
+  save(); renderAll();
+  toast('已重新开启：「' + it.name + '」，下次复查 ' + it.next);
+}
+function delItem(id){
+  var it = findItem(id);
+  if(!it) return;
+  ST.items = ST.items.filter(function(x){ return x.id !== id; });
+  if(openRec === id) openRec = null;
+  save(); renderAll();
+  toast('已删除：「' + it.name + '」');
+}
+
+function doCopy(){
+  var txt = document.getElementById('reportPre').value;
+  function fallback(){
+    try{
+      var ta = document.getElementById('reportPre');
+      ta.focus(); ta.select();
+      var ok = document.execCommand('copy');
+      ta.setSelectionRange(0,0); ta.blur();
+      toast(ok ? '看板已复制 ✓ 可以直接发给家人或存进备忘录' : '复制失败，请改用「导出 txt」');
+    }catch(e){ toast('复制失败，请改用「导出 txt」'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{
+      navigator.clipboard.writeText(txt).then(function(){ toast('看板已复制 ✓ 可以直接发给家人或存进备忘录'); }, fallback);
+    }catch(e){ fallback(); }
+  }else{ fallback(); }
+}
+function doExport(){
+  try{
+    var txt = document.getElementById('reportPre').value;
+    var name = '体检异常项复查看板_' + todayStr() + '.txt';
+    var blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 200);
+    toast('已导出看板 txt（共 ' + txt.length + ' 字）');
+  }catch(e){ toast('导出失败，请手动复制上面的看板文本'); }
+}
+function doDemo(){
+  ST = demoState();
+  openRec = null;
+  save(); renderAll();
+  var s = stats();
+  toast('已填充示例：4 项异常 · 尿酸逾期 20 天 · 肺结节 12 天后到期 · 胆囊息肉已恢复正常');
+}
+function doReset(){
+  ST = defaultState();
+  openRec = null;
+  save(); renderAll();
+  toast('已清空看板，可以重新录入体检报告上的异常项');
+}
+
+/* ---------- 初始化 ---------- */
+document.getElementById('fDate').value = todayStr();
+renderTpls();
+renderAll();
+renderPreview();
+
+document.getElementById('fBar').addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('[data-filter]') : null;
+  if(!t) return;
+  ST.filter = t.getAttribute('data-filter');
+  save(); renderFilters(); renderList();
+  toast('筛选：' + labelOf(ST.filter));
+});
+document.getElementById('listBox').addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('[data-act]') : null;
+  if(t){
+    var act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
+    if(act === 'rec') openRecheck(id);
+    else if(act === 'reopen') reopenItem(id);
+    else if(act === 'del') delItem(id);
+    return;
+  }
+  if(e.target && e.target.id){
+    var id2 = e.target.id;
+    if(id2.indexOf('rsave_') === 0) saveRecheck(id2.slice(6));
+    else if(id2.indexOf('rcancel_') === 0) cancelRecheck(id2.slice(8));
+  }
+});
+document.getElementById('tplBar').addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('[data-tpl]') : null;
+  if(!t) return;
+  onTpl(parseInt(t.getAttribute('data-tpl'), 10));
+});
+document.getElementById('btnAdd').addEventListener('click', onAdd);
+document.getElementById('fDate').addEventListener('change', renderPreview);
+document.getElementById('fMonths').addEventListener('input', renderPreview);
+document.getElementById('fMonths').addEventListener('change', renderPreview);
+document.getElementById('btnCopy').addEventListener('click', doCopy);
+document.getElementById('btnExport').addEventListener('click', doExport);
+document.getElementById('btnDemo').addEventListener('click', doDemo);
+document.getElementById('btnReset').addEventListener('click', doReset);
+
+window.__w218 = {
+  getST: function(){ return ST; }, stats: stats, statusOf: statusOf, sortItems: sortItems, filtered: filtered,
+  buildReport: buildReport, addMonths: addMonths, diffDays: diffDays, shiftDate: shiftDate, todayStr: todayStr,
+  defaultState: defaultState, demoState: demoState, TPLS: TPLS, VERDICTS: VERDICTS,
+  openRecId: function(){ return openRec; }
+};
+})();
+</script>
+</body>
+</html>
