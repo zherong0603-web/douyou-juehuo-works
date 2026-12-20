@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>验光单解读与配镜参数工作台 · 豆包工作</title>
+<style>
+  * { -webkit-tap-highlight-color: transparent; }
+  :root {
+    --main: #0EA5E9;
+    --main-d: #0369A1;
+    --dark: #0C4A6E;
+    --coral: #FB7185;
+    --coral-d: #E11D48;
+    --bg: #F0F9FF;
+    --ink: #1E293B;
+    --muted: #64748B;
+    --line: #BAE6FD;
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(180deg, #E0F2FE 0%, #F0F9FF 220px, #F0F9FF 100%);
+    color: var(--ink);
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    padding: 22px 20px 20px;
+    color: #fff;
+    background: linear-gradient(135deg, #075985 0%, #0EA5E9 55%, #FB7185 125%);
+    box-shadow: 0 10px 28px rgba(3, 105, 161, .28);
+  }
+  .hero .d1, .hero .d2 { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .12); }
+  .hero .d1 { width: 190px; height: 190px; right: -60px; top: -70px; }
+  .hero .d2 { width: 120px; height: 120px; left: -40px; bottom: -50px; background: rgba(255, 255, 255, .09); }
+  .hero .badge {
+    display: inline-block; position: relative;
+    background: rgba(255, 255, 255, .22);
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 600;
+  }
+  .hero h1 { position: relative; margin: 12px 0 6px; font-size: 24px; line-height: 1.3; letter-spacing: .5px; }
+  .hero .sub { position: relative; font-size: 13px; line-height: 1.65; opacity: .94; }
+  .heroBig { position: relative; font-size: 46px; font-weight: 800; letter-spacing: 1px; margin-top: 14px; line-height: 1.15; }
+  .heroSub { position: relative; font-size: 13px; line-height: 1.6; opacity: .95; margin-top: 6px; }
+  .pills { position: relative; margin-top: 10px; }
+  .pill {
+    display: inline-block; font-size: 12.5px; font-weight: 700;
+    background: rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .4);
+    border-radius: 999px; padding: 5px 13px; margin: 4px 6px 0 0;
+  }
+
+  /* ===== ALERT ===== */
+  .alert {
+    display: flex; gap: 10px; align-items: flex-start;
+    border-radius: 16px; padding: 13px 14px; margin-top: 14px;
+    background: #fff; font-size: 13.5px; line-height: 1.6;
+    box-shadow: 0 3px 12px rgba(2, 132, 199, .08);
+    border-left: 5px solid var(--main);
+  }
+  .alert .ic { font-size: 18px; line-height: 1.3; flex-shrink: 0; }
+  .alert-info { border-left-color: #0EA5E9; background: #F0F9FF; }
+  .alert-warn { border-left-color: #F59E0B; background: #FFFBEB; }
+  .alert-ok { border-left-color: #10B981; background: #ECFDF5; }
+
+  /* ===== KPI ===== */
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .kpi {
+    background: #fff; border-radius: 16px; padding: 12px 14px;
+    box-shadow: 0 3px 12px rgba(2, 132, 199, .08);
+    border: 1px solid #E0F2FE;
+  }
+  .kpi .v { font-size: 23px; font-weight: 800; color: var(--main-d); line-height: 1.25; }
+  .kpi .s { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+  /* ===== CARD / SECTION ===== */
+  .card {
+    background: #fff; border-radius: 18px; padding: 16px 15px;
+    margin-top: 14px; box-shadow: 0 3px 14px rgba(2, 132, 199, .09);
+  }
+  .secH { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: var(--dark); margin: 0 0 12px; }
+  .secH .num {
+    width: 24px; height: 24px; border-radius: 8px; background: var(--main); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0;
+  }
+  .secH .tip { margin-left: auto; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+
+  /* ===== FORM ===== */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .fld label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+  .fld input, .fld select {
+    width: 100%; box-sizing: border-box;
+    border: 1.5px solid var(--line); border-radius: 11px;
+    padding: 9px 10px; font-size: 15px; font-weight: 700; color: var(--dark);
+    background: #F8FCFF; outline: none; font-family: inherit;
+  }
+  .fld input:focus, .fld select:focus { border-color: var(--main); background: #fff; }
+  .eyeTag {
+    display: inline-block; font-size: 11px; font-weight: 800; color: #fff;
+    background: var(--main); border-radius: 6px; padding: 1px 6px; margin-right: 4px; vertical-align: 1px;
+  }
+  .eyeTag.l { background: var(--coral); }
+  .subLabel { font-size: 12px; font-weight: 700; color: var(--main-d); margin: 12px 0 6px; display: flex; align-items: center; }
+  .hint { font-size: 11.5px; color: var(--muted); line-height: 1.65; margin-top: 10px; }
+  .preview {
+    margin-top: 12px; background: #F0F9FF; border: 1px dashed #7DD3FC;
+    border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.8; color: var(--dark);
+  }
+  .preview b { color: var(--main-d); }
+
+  /* ===== INDEX TABLE ===== */
+  .idxrow {
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+    background: #F8FAFC; border: 1.5px solid #E2E8F0;
+  }
+  .idxrow.rec { background: #E0F2FE; border-color: var(--main); }
+  .ihead { display: flex; align-items: center; gap: 8px; }
+  .ix { font-size: 18px; font-weight: 800; color: var(--main-d); }
+  .ip { margin-left: auto; font-size: 12.5px; font-weight: 800; color: var(--coral-d); white-space: nowrap; }
+  .recTag {
+    font-size: 10.5px; font-weight: 800; color: #fff; background: var(--main);
+    border-radius: 6px; padding: 2px 7px;
+  }
+  .ir { font-size: 12px; color: #475569; margin-top: 4px; line-height: 1.5; }
+  .frameBox {
+    margin-top: 10px; background: #FFF1F2; border-radius: 12px; padding: 10px 12px;
+    font-size: 12.5px; line-height: 1.7; color: #9F1239;
+  }
+  ul.reasons { margin: 10px 0 0; padding-left: 18px; }
+  ul.reasons li { font-size: 12.5px; color: #334155; line-height: 1.7; margin-bottom: 2px; }
+
+  /* ===== CHECKLIST ===== */
+  .bar { height: 8px; background: #E0F2FE; border-radius: 999px; overflow: hidden; margin: 4px 0 10px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #0EA5E9, #FB7185); border-radius: 999px; }
+  .progressTxt { font-size: 12.5px; font-weight: 700; color: var(--main-d); margin-bottom: 4px; }
+  .ck {
+    display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
+    padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
+    background: #F8FAFC; border: 1.5px solid #E2E8F0;
+  }
+  .ck.on { background: #E0F2FE; border-color: #38BDF8; }
+  .ck .box {
+    width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0; margin-top: 1px;
+    border: 1.5px solid #94A3B8; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: #fff;
+  }
+  .ck.on .box { background: var(--main); border-color: var(--main); }
+  .ck .t { font-size: 13px; line-height: 1.55; color: #1E293B; }
+  .ck.on .t { color: #64748B; text-decoration: line-through; }
+
+  /* ===== TIPS ===== */
+  .tips { margin: 0; padding-left: 18px; }
+  .tips li { font-size: 12.5px; color: #334155; line-height: 1.75; margin-bottom: 4px; }
+
+  /* ===== REPORT ===== */
+  textarea#reportPre {
+    width: 100%; box-sizing: border-box; min-height: 300px;
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 12px;
+    font-family: ui-monospace, Menlo, Consolas, "PingFang SC", monospace;
+    font-size: 12px; line-height: 1.7; color: #0F172A; background: #F8FCFF;
+    resize: vertical; outline: none;
+  }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .btns button {
+    border: none; border-radius: 13px; padding: 13px 8px; font-size: 14.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit; letter-spacing: .5px;
+  }
+  .btnP { background: linear-gradient(135deg, #0EA5E9, #0369A1); color: #fff; box-shadow: 0 4px 12px rgba(14, 165, 233, .3); }
+  .btnS { background: #E0F2FE; color: #0369A1; }
+  .btnO { background: linear-gradient(135deg, #FB7185, #E11D48); color: #fff; box-shadow: 0 4px 12px rgba(251, 113, 133, .3); }
+  .btnG { background: #F1F5F9; color: #475569; }
+  .btns button:active { opacity: .82; }
+
+  footer { text-align: center; font-size: 12px; color: var(--muted); padding: 20px 0 10px; line-height: 1.9; }
+  footer b { color: var(--main-d); }
+
+  #toastBox {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+    max-width: 88vw; background: #0F172A; color: #fff;
+    padding: 10px 16px; border-radius: 12px; font-size: 13px; line-height: 1.5;
+    opacity: 0; pointer-events: none; z-index: 99; box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+    text-align: center;
+  }
+  #toastBox.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="d1"></div>
+    <div class="d2"></div>
+    <span class="badge">豆包工作 · 验光单不再看不懂</span>
+    <h1>验光单解读与配镜参数工作台</h1>
+    <div class="sub">把验光单上的球镜、柱镜、轴位、瞳距填进来——自动翻译成「多少度、多少散光」，推荐镜片折射率与参考价位，再生成一张能直接发给配镜客服的参数卡。</div>
+    <div class="heroBig" id="heroBig">350 / 300 度</div>
+    <div class="heroSub" id="heroSub">右眼、左眼与瞳距信息</div>
+    <div class="pills">
+      <span class="pill" id="heroPill1">推荐 1.60 折射率</span>
+      <span class="pill" id="heroPill2">参考价 ¥180–400</span>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert alert-info" id="alertBox">
+    <span class="ic" id="alertIc">💡</span>
+    <span id="alertText">正在读取验光单…</span>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="v" id="kIndex">1.60</div>
+      <div class="s" id="kIndexS">推荐折射率</div>
+    </div>
+    <div class="kpi">
+      <div class="v" id="kPrice">¥180–400</div>
+      <div class="s" id="kPriceS">一副（2 片）参考价</div>
+    </div>
+    <div class="kpi">
+      <div class="v" id="kFrameW">≤ 52 mm</div>
+      <div class="s" id="kFrameWS">单镜片宽度 · 全框</div>
+    </div>
+    <div class="kpi">
+      <div class="v" id="kCheck">0 / 8</div>
+      <div class="s" id="kCheckS">配镜前逐项核对</div>
+    </div>
+  </div>
+
+  <!-- 1. 验光单录入 -->
+  <div class="card">
+    <div class="secH"><span class="num">1</span>我的验光单<span class="tip">改数字自动重算</span></div>
+
+    <div class="subLabel"><span class="eyeTag">右</span>右眼 R</div>
+    <div class="grid3">
+      <div class="fld">
+        <label>球镜 SPH</label>
+        <input type="number" inputmode="decimal" step="0.25" id="eR_sph" data-key="r.sph" data-kind="sph" data-label="右眼球镜">
+      </div>
+      <div class="fld">
+        <label>柱镜 CYL</label>
+        <input type="number" inputmode="decimal" step="0.25" id="eR_cyl" data-key="r.cyl" data-kind="cyl" data-label="右眼柱镜">
+      </div>
+      <div class="fld">
+        <label>轴位 AXIS</label>
+        <input type="number" inputmode="numeric" step="1" id="eR_axis" data-key="r.axis" data-kind="axis" data-label="右眼轴位">
+      </div>
+    </div>
+
+    <div class="subLabel"><span class="eyeTag l">左</span>左眼 L</div>
+    <div class="grid3">
+      <div class="fld">
+        <label>球镜 SPH</label>
+        <input type="number" inputmode="decimal" step="0.25" id="eL_sph" data-key="l.sph" data-kind="sph" data-label="左眼球镜">
+      </div>
+      <div class="fld">
+        <label>柱镜 CYL</label>
+        <input type="number" inputmode="decimal" step="0.25" id="eL_cyl" data-key="l.cyl" data-kind="cyl" data-label="左眼柱镜">
+      </div>
+      <div class="fld">
+        <label>轴位 AXIS</label>
+        <input type="number" inputmode="numeric" step="1" id="eL_axis" data-key="l.axis" data-kind="axis" data-label="左眼轴位">
+      </div>
+    </div>
+
+    <div class="subLabel">瞳距与镜框</div>
+    <div class="grid3">
+      <div class="fld">
+        <label>总瞳距 PD (mm)</label>
+        <input type="number" inputmode="decimal" step="0.5" id="e_pd" data-key="pd" data-kind="pd" data-label="总瞳距">
+      </div>
+      <div class="fld">
+        <label>右眼单眼 (选填)</label>
+        <input type="number" inputmode="decimal" step="0.5" id="e_pdR" data-key="pdR" data-kind="mono" data-label="右眼单眼瞳距" placeholder="如 32.5">
+      </div>
+      <div class="fld">
+        <label>左眼单眼 (选填)</label>
+        <input type="number" inputmode="decimal" step="0.5" id="e_pdL" data-key="pdL" data-kind="mono" data-label="左眼单眼瞳距" placeholder="如 31.5">
+      </div>
+    </div>
+
+    <div style="margin-top:10px" class="grid2">
+      <div class="fld">
+        <label>镜框类型</label>
+        <select id="e_frame">
+          <option value="全框">全框（最稳、最百搭）</option>
+          <option value="半框">半框（轻、上沿开槽）</option>
+          <option value="无框">无框（最轻、打孔受力）</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>填写小抄</label>
+        <div style="font-size:12px;color:#64748B;line-height:1.55;padding-top:2px">近视为负 <b>-3.50</b>=350 度<br>远视为正 <b>+2.00</b>=200 度</div>
+      </div>
+    </div>
+
+    <div class="preview" id="fPreview"></div>
+    <div class="hint">读单提示：球镜（SPH）负数为近视、正数为远视；柱镜（CYL）是散光，一般记为负数；轴位（AXIS）范围 1–180，写 0 的按 180 记；瞳距（PD）单位 mm，单眼瞳距之和应等于总瞳距。球镜按 0.25 一档，瞳距按 0.5 一档。</div>
+  </div>
+
+  <!-- 2. 镜片与镜框建议 -->
+  <div class="card">
+    <div class="secH"><span class="num">2</span>镜片与镜框建议<span class="tip">折射率不是越高越好</span></div>
+
+    <div class="idxrow" id="idx_156">
+      <div class="ihead"><span class="ix">1.56</span><span class="ip">¥80–200 / 副</span><span class="recTag" style="display:none">推荐</span></div>
+      <div class="ir">适合 300 度以内，镜片略厚但价格便宜，日常备用镜够用</div>
+    </div>
+    <div class="idxrow" id="idx_160">
+      <div class="ihead"><span class="ix">1.60</span><span class="ip">¥180–400 / 副</span><span class="recTag" style="display:none">推荐</span></div>
+      <div class="ir">性价比最高，300–500 度最常用，比 1.56 更薄更韧</div>
+    </div>
+    <div class="idxrow" id="idx_167">
+      <div class="ihead"><span class="ix">1.67</span><span class="ip">¥300–700 / 副</span><span class="recTag" style="display:none">推荐</span></div>
+      <div class="ir">500–700 度、散光 200 度以上或选半框/无框时更合适，边缘明显更薄</div>
+    </div>
+    <div class="idxrow" id="idx_174">
+      <div class="ihead"><span class="ix">1.74</span><span class="ip">¥500–1200 / 副</span><span class="recTag" style="display:none">推荐</span></div>
+      <div class="ir">700 度以上超薄片，价格高、阿贝数偏低，度数不高不必上</div>
+    </div>
+
+    <ul class="reasons" id="reasonList"></ul>
+    <div class="frameBox" id="frameBox"></div>
+    <div class="hint">以上价位为普通非球面镜片的常见区间，仅供参考；防蓝光、变色、抗疲劳、渐进多焦点等功能片另加价，以门店或店铺报价为准。</div>
+  </div>
+
+  <!-- 3. 配镜前检查清单 -->
+  <div class="card">
+    <div class="secH"><span class="num">3</span>配镜前检查清单<span class="tip">点一下打勾</span></div>
+    <div class="progressTxt" id="ckProg">已确认 0 / 8</div>
+    <div class="bar"><i id="ckBarI"></i></div>
+    <div id="ckList"></div>
+  </div>
+
+  <!-- 4. 网上配镜避坑速查 -->
+  <div class="card">
+    <div class="secH"><span class="num">4</span>网上配镜避坑速查</div>
+    <ul class="tips">
+      <li><b>验光单有效期</b>：一般 6–12 个月，看远处变模糊、摘镜头痛、旧镜戴久了累，先重新验光再配镜。</li>
+      <li><b>电脑验光单不能直接配镜</b>：那只是初筛数据，要综合验光（插片试戴、看红绿视标）后的最终处方。</li>
+      <li><b>看符号</b>：球镜负数 = 近视、正数 = 远视；柱镜 = 散光，多为负数；轴位写 0 的按 180 记。</li>
+      <li><b>折射率别盲目追高</b>：300 度以内 1.56 / 1.60 就够；1.67 / 1.74 只是更薄，价格翻倍。</li>
+      <li><b>镜框越大边缘越厚</b>：高度数优先选小框、全框、窄边，戴着更轻、边缘更薄。</li>
+      <li><b>收到先核对</b>：度数、散光轴位、瞳距是否与参数卡一致；戴 10 分钟头晕、看地面变形，及时回店复测。</li>
+    </ul>
+  </div>
+
+  <!-- 5. 参数卡 -->
+  <div class="card">
+    <div class="secH"><span class="num">5</span>配镜参数卡（可复制 / 导出）</div>
+    <textarea id="reportPre" readonly spellcheck="false"></textarea>
+  </div>
+
+  <div class="btns">
+    <button class="btnP" id="btnCopy">复制参数卡</button>
+    <button class="btnS" id="btnExport">导出 txt</button>
+    <button class="btnO" id="btnDemo">一键示例</button>
+    <button class="btnG" id="btnReset">恢复默认</button>
+  </div>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    数据只保存在你的浏览器本地（localStorage）· 结果仅作配镜参考，验光与处方以医院或正规眼镜店的最终验光单为准
+  </footer>
+</div>
+
+<div id="toastBox"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var LS_KEY = 'w220_yanpeijing_guangdan_peizhi_v1';
+
+  var ITEMS = [
+    '验光单是 1 年内的，近期度数有变化（看远模糊、摘镜头痛）已重新验光',
+    '有综合验光（插片试戴）后的最终处方，不是只拿电脑验光单去配',
+    '球镜、柱镜、轴位、瞳距四项齐全，轴位在 1–180 之间（写 0 按 180 记）',
+    '瞳距已复核：单眼瞳距之和与总瞳距对得上（差值不超过 2 mm）',
+    '镜框类型与度数匹配：高度数优先全框小框，尽量避开无框',
+    '镜片折射率与度数匹配，没有为「越薄越好」多花冤枉钱',
+    '下单前把参数卡发给客服，要求按原单逐项回读确认后再加工',
+    '收货后核对度数 / 轴位 / 瞳距，试戴 10 分钟无头晕、无视物变形'
+  ];
+
+  var FRAMES = ['全框', '半框', '无框'];
+
+  var FRAME_NOTE = {
+    '全框': '全框：镜片边缘被镜圈包住，最稳、最百搭，任何度数都能选；高度数优先选小框窄边，边缘更薄更轻。',
+    '半框': '半框：上半圈开槽固定镜片、下半圈露边，更轻更斯文；度数偏高时下半边缘更明显，建议至少 1.60。',
+    '无框': '无框：最轻最通透，但镜片靠打孔螺丝受力，度数高或散光高容易崩边；建议 1.67 起步并定期检查螺丝。'
+  };
+
+  var INDEX_ORDER = ['1.56', '1.60', '1.67', '1.74'];
+  var INDEX_INFO = {
+    '1.56': { low: 80,  high: 200,  note: '适合 300 度以内，镜片略厚但够用' },
+    '1.60': { low: 180, high: 400,  note: '性价比最高，300–500 度常用' },
+    '1.67': { low: 300, high: 700,  note: '500–700 度或散光较高，更薄更轻' },
+    '1.74': { low: 500, high: 1200, note: '700 度以上超薄片' }
+  };
+
+  var LIMITS = {
+    sph:  { min: -20, max: 20,  step: 0.25 },
+    cyl:  { min: -8,  max: 0,   step: 0.25 },
+    axis: { min: 0,   max: 180, step: 1 },
+    pd:   { min: 40,  max: 80,  step: 0.5 },
+    mono: { min: 20,  max: 45,  step: 0.5 }
+  };
+
+  var TIPS = [
+    '验光单一般 6–12 个月有效，度数有变化（看远处模糊、摘镜头痛）先重新验光再配镜。',
+    '电脑验光单只是初筛，不能直接拿去配镜；要综合验光（插片试戴）后的最终处方。',
+    '球镜负数 = 近视、正数 = 远视；柱镜（散光）通常记为负数；轴位写 0 的按 180 记。',
+    '折射率不是越高越好：300 度以内选 1.56 / 1.60 就够，1.67 / 1.74 只是更薄、更贵。',
+    '镜框越大，镜片边缘越厚、越重；高度数优先选小框、全框、窄边。',
+    '收到眼镜先核对度数、散光轴位和瞳距；戴 10 分钟头晕、视物变形，及时回店复测。'
+  ];
+
+  function defaultState(){
+    return {
+      v: 1,
+      r: { sph: -3.5, cyl: -0.75, axis: 180 },
+      l: { sph: -3.0, cyl: -0.5, axis: 175 },
+      pd: 63, pdR: '', pdL: '',
+      frame: '全框',
+      chk: [false, false, false, false, false, false, false, false]
+    };
+  }
+
+  function demoState(){
+    return {
+      v: 1,
+      r: { sph: -5.25, cyl: -1.0, axis: 180 },
+      l: { sph: -5.0, cyl: -0.75, axis: 170 },
+      pd: 64, pdR: 32.5, pdL: 31.5,
+      frame: '半框',
+      chk: [true, true, true, true, false, false, true, false]
+    };
+  }
+
+  var ST = loadState();
+
+  function loadState(){
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && o.v === 1 && o.r && o.l && typeof o.pd === 'number' && Array.isArray(o.chk) && o.chk.length === ITEMS.length && FRAMES.indexOf(o.frame) >= 0) {
+          return o;
+        }
+      }
+    } catch (e) {}
+    return defaultState();
+  }
+
+  function save(){
+    try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+  }
+
+  function getST(){ return ST; }
+
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
+
+  function fmtS(v){
+    var x = Number(v);
+    if (Math.abs(x) < 0.005) return '0.00';
+    return (x > 0 ? '+' : '-') + Math.abs(x).toFixed(2);
+  }
+
+  function axisShow(cyl, axis){
+    if (Math.abs(Number(cyl)) >= 0.01 && Number(axis) === 0) return 180;
+    return Math.round(Number(axis));
+  }
+
+  function inVal(kind, v){
+    if (v === '' || v === null || v === undefined) return '';
+    if (kind === 'sph' || kind === 'cyl') {
+      var x = Number(v);
+      if (Math.abs(x) < 0.005) x = 0;
+      return x.toFixed(2);
+    }
+    if (kind === 'axis') return String(Math.round(Number(v)));
+    return Number(v).toFixed(1);
+  }
+
+  function showVal(kind, v){
+    if (v === '' || v === null || v === undefined) return '—';
+    if (kind === 'sph' || kind === 'cyl') return fmtS(v);
+    if (kind === 'axis') return String(Math.round(Number(v)));
+    return Number(v).toFixed(1) + ' mm';
+  }
+
+  function showRange(kind){
+    var L = LIMITS[kind];
+    if (kind === 'sph') return '-20.00 ~ +20.00';
+    if (kind === 'cyl') return '-8.00 ~ 0';
+    if (kind === 'axis') return '0 ~ 180';
+    return L.min + ' ~ ' + L.max + ' mm';
+  }
+
+  function degLabel(sph, cyl, axis){
+    var s = Math.abs(Number(sph)), c = Math.abs(Number(cyl));
+    var parts = [];
+    if (s < 0.01) parts.push('平光');
+    else parts.push(Math.round(s * 100) + ' 度' + (sph < 0 ? '近视' : '远视'));
+    if (c >= 0.01) parts.push(Math.round(c * 100) + ' 度散光（轴位 ' + axisShow(cyl, axis) + '）');
+    return parts.join(' + ');
+  }
+
+  function idxRank(k){ return INDEX_ORDER.indexOf(k); }
+
+  function calc(st){
+    var r = st.r, l = st.l;
+    var rP = Math.abs(r.sph) + Math.abs(r.cyl);
+    var lP = Math.abs(l.sph) + Math.abs(l.cyl);
+    var P = Math.max(rP, lP);
+    var maxCyl = Math.max(Math.abs(r.cyl), Math.abs(l.cyl));
+    var seR = r.sph + r.cyl / 2;
+    var seL = l.sph + l.cyl / 2;
+    var reasons = [];
+
+    var idx = P <= 3 ? '1.56' : P <= 5 ? '1.60' : P <= 7 ? '1.67' : '1.74';
+    reasons.push('单眼最高联合光度 ' + P.toFixed(2) + ' D（|球镜| + |柱镜| 取两眼较大值）→ 基础档位 ' + idx);
+
+    if (st.frame === '半框') {
+      var b1 = idx;
+      if (idxRank('1.60') > idxRank(idx)) idx = '1.60';
+      reasons.push('半框需要开槽固定镜片，最低建议 1.60，更耐磕碰' + (b1 !== idx ? '（已从 ' + b1 + ' 上调到 ' + idx + '）' : ''));
+    }
+    if (st.frame === '无框') {
+      var b2 = idx;
+      if (idxRank('1.67') > idxRank(idx)) idx = '1.67';
+      reasons.push('无框没有镜圈保护，最低建议 1.67，降低崩边风险' + (b2 !== idx ? '（已从 ' + b2 + ' 上调到 ' + idx + '）' : ''));
+    }
+    if (maxCyl >= 2) {
+      var b3 = idx;
+      if (idxRank('1.67') > idxRank(idx)) idx = '1.67';
+      reasons.push('散光 ' + Math.round(maxCyl * 100) + ' 度（≥ 200 度），建议 1.67 起步，边缘更薄、成像更稳' + (b3 !== idx ? '（已从 ' + b3 + ' 上调到 ' + idx + '）' : ''));
+    }
+    if (P <= 3 && maxCyl < 2 && st.frame === '全框') {
+      reasons.push('度数不深，1.56 / 1.60 都够用，不必为「越薄越好」多花钱');
+    }
+
+    var info = INDEX_INFO[idx];
+    var frameW = Math.round(st.pd / 2 + 20) - (P > 5 ? 4 : 0);
+    if (P > 5) reasons.push('度数偏高（联合光度 > 5.00 D），单镜片宽上限已收窄 4 mm，小框能让边缘更薄更轻');
+    else reasons.push('按瞳距 ' + st.pd.toFixed(1) + ' mm 推算：单镜片宽建议 ≤ ' + frameW + ' mm（镜框总宽约为单镜片宽×2 + 鼻梁 16–18 mm）');
+
+    var rText = degLabel(r.sph, r.cyl, r.axis);
+    var lText = degLabel(l.sph, l.cyl, l.axis);
+
+    var pdR = (st.pdR === '' || st.pdR === null || st.pdR === undefined) ? null : Number(st.pdR);
+    var pdL = (st.pdL === '' || st.pdL === null || st.pdL === undefined) ? null : Number(st.pdL);
+    var sum = (pdR !== null && pdL !== null) ? Math.round((pdR + pdL) * 10) / 10 : null;
+    var diff = sum !== null ? Math.abs(sum - st.pd) : 0;
+
+    var alert;
+    if (sum !== null && diff > 2) {
+      alert = { level: 'warn', text: '单眼瞳距之和 ' + sum.toFixed(1) + ' mm 与总瞳距 ' + st.pd.toFixed(1) + ' mm 相差 ' + diff.toFixed(1) + ' mm（超过 2 mm）。建议重新核对瞳距，或确认哪一组是最新数据；瞳距偏差偏大容易看久了眼胀。' };
+    } else if (st.frame === '无框' && P > 5) {
+      alert = { level: 'warn', text: '当前最高联合光度 ' + P.toFixed(2) + ' D，不建议做无框：镜片边缘厚、打孔处容易崩。改成全框或半框，并把单镜片宽控制在 ' + frameW + ' mm 以内更稳。' };
+    } else {
+      var pre = '';
+      if (maxCyl >= 2) pre = '散光 ' + Math.round(maxCyl * 100) + ' 度偏高，建议 1.67 起步并核对轴位；';
+      else if (sum !== null && diff > 0.5) pre = '单眼瞳距之和 ' + sum.toFixed(1) + ' mm 与总瞳距 ' + st.pd.toFixed(1) + ' mm 有 ' + diff.toFixed(1) + ' mm 的小出入，属可接受范围；';
+      alert = { level: 'info', text: pre + '右眼 ' + rText + ' · 左眼 ' + lText + '，推荐 ' + idx + ' 折射率（参考价 ¥' + info.low + '–' + info.high + '/副），单镜片宽建议 ≤ ' + frameW + ' mm。' };
+    }
+
+    return {
+      rText: rText, lText: lText,
+      seR: seR, seL: seL,
+      P: P, maxCyl: maxCyl,
+      idx: idx, info: info,
+      low: info.low, high: info.high,
+      frameW: frameW,
+      reasons: reasons,
+      pdSum: sum, pdDiff: diff,
+      alert: alert
+    };
+  }
+
+  function buildReport(st){
+    var c = calc(st);
+    var lines = [];
+    lines.push('👓 验光单解读与配镜参数卡（豆包工作）');
+    lines.push('生成日期：' + todayStr());
+    lines.push('');
+    lines.push('【验光数据】');
+    lines.push('右眼：球镜 ' + fmtS(st.r.sph) + ' ｜ 柱镜 ' + fmtS(st.r.cyl) + ' ｜ 轴位 ' + axisShow(st.r.cyl, st.r.axis) + ' → ' + c.rText);
+    lines.push('左眼：球镜 ' + fmtS(st.l.sph) + ' ｜ 柱镜 ' + fmtS(st.l.cyl) + ' ｜ 轴位 ' + axisShow(st.l.cyl, st.l.axis) + ' → ' + c.lText);
+    var pdLine = '瞳距：' + st.pd.toFixed(1) + ' mm';
+    if (c.pdSum !== null) pdLine += '（单眼：右 ' + Number(st.pdR).toFixed(1) + ' / 左 ' + Number(st.pdL).toFixed(1) + '，之和 ' + c.pdSum.toFixed(1) + ' mm）';
+    else pdLine += '（单眼瞳距未填）';
+    lines.push(pdLine);
+    lines.push('等效球镜：右眼 ' + fmtS(c.seR) + ' D ｜ 左眼 ' + fmtS(c.seL) + ' D');
+    lines.push('');
+    lines.push('【镜片建议】');
+    lines.push('推荐折射率：' + c.idx + '（' + c.info.note + '）');
+    lines.push('参考价位：¥' + c.info.low + '–' + c.info.high + ' / 副（普通非球面 2 片；防蓝光 / 变色 / 抗疲劳等功能另加价，以门店报价为准）');
+    lines.push('理由：');
+    for (var i = 0; i < c.reasons.length; i++) lines.push('  · ' + c.reasons[i]);
+    lines.push('');
+    lines.push('【镜框建议】');
+    lines.push('当前镜框类型：' + st.frame + ' ｜ 建议单镜片宽度 ≤ ' + c.frameW + ' mm');
+    lines.push(FRAME_NOTE[st.frame]);
+    lines.push('');
+    lines.push('【给配镜客服的话】');
+    lines.push('按此验光单配镜：右眼 ' + fmtS(st.r.sph) + '/' + fmtS(st.r.cyl) + '×' + axisShow(st.r.cyl, st.r.axis) + '，左眼 ' + fmtS(st.l.sph) + '/' + fmtS(st.l.cyl) + '×' + axisShow(st.l.cyl, st.l.axis) + '，瞳距 ' + st.pd.toFixed(1) + ' mm，镜片 ' + c.idx + ' 非球面。请按原单逐项回读确认后再加工。');
+    lines.push('');
+    var n = 0;
+    for (var k = 0; k < st.chk.length; k++) if (st.chk[k]) n++;
+    lines.push('【配镜前检查清单】' + n + ' / ' + ITEMS.length);
+    for (var j = 0; j < ITEMS.length; j++) {
+      lines.push('  ' + (st.chk[j] ? '☑' : '☐') + ' ' + (j + 1) + '. ' + ITEMS[j]);
+    }
+    lines.push('');
+    lines.push('【网上配镜避坑】');
+    for (var t = 0; t < TIPS.length; t++) lines.push('  · ' + TIPS[t]);
+    lines.push('');
+    lines.push('【提醒】');
+    lines.push('  ' + c.alert.text);
+    lines.push('');
+    lines.push('本参数卡由 豆包工作 生成 · 豆有绝活投稿作品');
+    return lines.join('\n');
+  }
+
+  /* ---------- helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+
+  function getPath(o, p){
+    var a = p.split('.');
+    return a.length === 2 ? o[a[0]][a[1]] : o[p];
+  }
+  function setPath(o, p, v){
+    var a = p.split('.');
+    if (a.length === 2) o[a[0]][a[1]] = v; else o[p] = v;
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('toastBox');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- render ---------- */
+  function syncForm(){
+    $('eR_sph').value = inVal('sph', ST.r.sph);
+    $('eR_cyl').value = inVal('cyl', ST.r.cyl);
+    $('eR_axis').value = inVal('axis', ST.r.axis);
+    $('eL_sph').value = inVal('sph', ST.l.sph);
+    $('eL_cyl').value = inVal('cyl', ST.l.cyl);
+    $('eL_axis').value = inVal('axis', ST.l.axis);
+    $('e_pd').value = inVal('pd', ST.pd);
+    $('e_pdR').value = inVal('mono', ST.pdR);
+    $('e_pdL').value = inVal('mono', ST.pdL);
+    $('e_frame').value = ST.frame;
+  }
+
+  function renderResult(){
+    var c = calc(ST);
+    var r = ST.r, l = ST.l;
+
+    $('heroBig').textContent = Math.round(Math.abs(r.sph) * 100) + ' / ' + Math.round(Math.abs(l.sph) * 100) + ' 度';
+    $('heroSub').textContent = '右眼 ' + c.rText + ' · 左眼 ' + c.lText + ' · 瞳距 ' + ST.pd.toFixed(1) + ' mm';
+    $('heroPill1').textContent = '推荐 ' + c.idx + ' 折射率';
+    $('heroPill2').textContent = '参考价 ¥' + c.info.low + '–' + c.info.high;
+
+    var ab = $('alertBox');
+    ab.className = 'alert alert-' + c.alert.level;
+    $('alertIc').textContent = c.alert.level === 'warn' ? '⚠️' : (c.alert.level === 'ok' ? '✅' : '💡');
+    $('alertText').textContent = c.alert.text;
+
+    $('kIndex').textContent = c.idx;
+    $('kIndexS').textContent = c.info.note;
+    $('kPrice').textContent = '¥' + c.info.low + '–' + c.info.high;
+    $('kPriceS').textContent = '一副（2 片）参考价';
+    $('kFrameW').textContent = '≤ ' + c.frameW + ' mm';
+    $('kFrameWS').textContent = '单镜片宽度 · ' + ST.frame;
+    var cn = 0;
+    for (var i = 0; i < ST.chk.length; i++) if (ST.chk[i]) cn++;
+    $('kCheck').textContent = cn + ' / ' + ITEMS.length;
+    $('kCheckS').textContent = '配镜前逐项核对';
+
+    for (var k = 0; k < INDEX_ORDER.length; k++) {
+      var key = INDEX_ORDER[k];
+      var row = $('idx_' + key.replace('.', ''));
+      if (!row) continue;
+      var isRec = (key === c.idx);
+      if (isRec) row.classList.add('rec'); else row.classList.remove('rec');
+      var tag = row.querySelector('.recTag');
+      if (tag) tag.style.display = isRec ? 'inline-block' : 'none';
+    }
+
+    var ul = $('reasonList');
+    ul.innerHTML = '';
+    for (var j = 0; j < c.reasons.length; j++) {
+      var li = document.createElement('li');
+      li.textContent = c.reasons[j];
+      ul.appendChild(li);
+    }
+
+    $('frameBox').textContent = FRAME_NOTE[ST.frame] + ' 建议单镜片宽度 ≤ ' + c.frameW + ' mm。';
+
+    $('fPreview').innerHTML =
+      '<b>右眼</b> ' + fmtS(r.sph) + ' / ' + fmtS(r.cyl) + ' × ' + axisShow(r.cyl, r.axis) + ' → ' + c.rText + '<br>' +
+      '<b>左眼</b> ' + fmtS(l.sph) + ' / ' + fmtS(l.cyl) + ' × ' + axisShow(l.cyl, l.axis) + ' → ' + c.lText + '<br>' +
+      '<b>瞳距</b> ' + ST.pd.toFixed(1) + ' mm' +
+      (c.pdSum !== null ? '（单眼之和 ' + c.pdSum.toFixed(1) + ' mm' + (c.pdDiff > 2 ? '，与总瞳距差 ' + c.pdDiff.toFixed(1) + ' mm ⚠️' : (c.pdDiff > 0.5 ? '，基本吻合（差 ' + c.pdDiff.toFixed(1) + ' mm）' : '，与总瞳距一致 ✓')) + '）' : '（未填单眼瞳距）') +
+      '<br><b>等效球镜</b> 右 ' + fmtS(c.seR) + ' D / 左 ' + fmtS(c.seL) + ' D · 最高联合光度 ' + c.P.toFixed(2) + ' D';
+
+    $('reportPre').value = buildReport(ST);
+  }
+
+  function renderChk(){
+    var n = 0;
+    for (var i = 0; i < ST.chk.length; i++) if (ST.chk[i]) n++;
+    $('ckProg').textContent = '已确认 ' + n + ' / ' + ITEMS.length;
+    $('ckBarI').style.width = Math.round(n / ITEMS.length * 100) + '%';
+
+    var box = $('ckList');
+    box.innerHTML = '';
+    for (var j = 0; j < ITEMS.length; j++) {
+      (function(idx){
+        var d = document.createElement('div');
+        d.className = 'ck' + (ST.chk[idx] ? ' on' : '');
+        d.id = 'ck_' + idx;
+        d.setAttribute('data-ck', String(idx));
+        var b = document.createElement('span');
+        b.className = 'box';
+        b.textContent = ST.chk[idx] ? '✓' : '';
+        var t = document.createElement('span');
+        t.className = 't';
+        t.textContent = (idx + 1) + '. ' + ITEMS[idx];
+        d.appendChild(b);
+        d.appendChild(t);
+        d.addEventListener('click', function(){
+          ST.chk[idx] = !ST.chk[idx];
+          save();
+          var m = 0;
+          for (var q = 0; q < ST.chk.length; q++) if (ST.chk[q]) m++;
+          renderChk();
+          renderResult();
+          if (m === ITEMS.length) toast('清单全部确认完成 ' + m + ' / ' + ITEMS.length + '，可以下单了 ✓');
+          else toast((ST.chk[idx] ? '已勾选 ' : '已取消 ') + (idx + 1) + '. · 清单完成 ' + m + ' / ' + ITEMS.length);
+        });
+        box.appendChild(d);
+      })(j);
+    }
+  }
+
+  function renderAll(){
+    syncForm();
+    renderResult();
+    renderChk();
+  }
+
+  /* ---------- events ---------- */
+  function onNumChange(ev){
+    var el = ev.target;
+    var key = el.dataset.key;
+    var kind = el.dataset.kind;
+    var label = el.dataset.label;
+    var old = getPath(ST, key);
+    var raw = String(el.value).trim();
+    var optional = (key === 'pdR' || key === 'pdL');
+
+    if (optional && raw === '') {
+      setPath(ST, key, '');
+      save();
+      renderResult();
+      return;
+    }
+
+    if (kind === 'axis' && raw === '') {
+      var eye = key.charAt(0);
+      var cyl = ST[eye].cyl;
+      if (Math.abs(cyl) >= 0.01) {
+        setPath(ST, key, 180);
+        el.value = '180';
+        save();
+        renderResult();
+        toast(label + ' 不能为空（该眼有散光），已默认 180');
+      } else {
+        setPath(ST, key, 0);
+        el.value = '0';
+        save();
+        renderResult();
+      }
+      return;
+    }
+
+    var v = Number(raw);
+    if (raw === '' || !isFinite(v)) {
+      el.value = inVal(kind, old);
+      toast('请输入「' + label + '」的数字，已恢复为 ' + showVal(kind, old));
+      return;
+    }
+
+    var L = LIMITS[kind];
+    var nv = v;
+    var msg = '';
+    if (kind === 'cyl' && nv > 0) {
+      nv = -nv;
+      msg = '柱镜一般记为负值，已把 +' + Math.abs(v).toFixed(2) + ' 转为 ' + fmtS(nv);
+    }
+
+    var clamped = Math.min(L.max, Math.max(L.min, nv));
+    var rounded = Math.round(clamped / L.step) * L.step;
+    if (kind === 'axis') rounded = Math.round(clamped);
+    rounded = Number(rounded.toFixed(2));
+    if (rounded === 0) rounded = 0;
+
+    if (!msg) {
+      if (nv < L.min || nv > L.max) {
+        msg = label + ' 超出范围（' + showRange(kind) + '），已调整为 ' + showVal(kind, rounded);
+      } else if (Math.abs(rounded - nv) > 0.0001) {
+        msg = label + ' 按 ' + L.step + ' 一档取整，已调整为 ' + showVal(kind, rounded);
+      }
+    }
+
+    setPath(ST, key, rounded);
+    el.value = inVal(kind, rounded);
+    save();
+    renderResult();
+    if (msg) toast(msg);
+    else toast(label + ' 已更新为 ' + showVal(kind, rounded));
+  }
+
+  function onFrameChange(ev){
+    var v = ev.target.value;
+    if (FRAMES.indexOf(v) < 0) { ev.target.value = ST.frame; return; }
+    ST.frame = v;
+    save();
+    renderResult();
+    var c = calc(ST);
+    toast('镜框类型已改为「' + v + '」· 当前建议 ' + c.idx + ' 折射率、单镜片宽 ≤ ' + c.frameW + ' mm');
+  }
+
+  function fallbackCopy(txt){
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.top = '-999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? '参数卡已复制到剪贴板' : '复制失败，请长按文本框全选复制');
+  }
+
+  function copyReport(){
+    var txt = buildReport(ST);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function(){
+        toast('参数卡已复制到剪贴板');
+      }).catch(function(){
+        fallbackCopy(txt);
+      });
+    } else {
+      fallbackCopy(txt);
+    }
+  }
+
+  function exportTxt(){
+    var txt = buildReport(ST);
+    var name = '验光单配镜参数卡_' + todayStr() + '.txt';
+    var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e) {} }, 800);
+    toast('已导出：' + name);
+  }
+
+  function doDemo(){
+    ST = demoState();
+    save();
+    syncForm();
+    renderResult();
+    renderChk();
+    var c = calc(ST);
+    toast('已填充示例：右眼 525 度 + 100 度散光 · 左眼 500 度 + 75 度散光 · 瞳距 64 → 推荐 ' + c.idx + ' 折射率（¥' + c.info.low + '–' + c.info.high + '）');
+  }
+
+  function doReset(){
+    ST = defaultState();
+    save();
+    syncForm();
+    renderResult();
+    renderChk();
+    toast('已恢复默认：右眼 350 度 + 75 度散光 · 左眼 300 度 + 50 度散光 · 瞳距 63 · 全框');
+  }
+
+  function bind(){
+    var inputs = document.querySelectorAll('input[data-key]');
+    for (var i = 0; i < inputs.length; i++) {
+      inputs[i].addEventListener('change', onNumChange);
+    }
+    $('e_frame').addEventListener('change', onFrameChange);
+    $('btnCopy').addEventListener('click', copyReport);
+    $('btnExport').addEventListener('click', exportTxt);
+    $('btnDemo').addEventListener('click', doDemo);
+    $('btnReset').addEventListener('click', doReset);
+  }
+
+  bind();
+  renderAll();
+
+  window.__w220 = {
+    calc: calc,
+    buildReport: buildReport,
+    degLabel: degLabel,
+    axisShow: axisShow,
+    fmtS: fmtS,
+    inVal: inVal,
+    showVal: showVal,
+    todayStr: todayStr,
+    defaultState: defaultState,
+    demoState: demoState,
+    getST: getST,
+    save: save,
+    ITEMS: ITEMS,
+    FRAMES: FRAMES,
+    FRAME_NOTE: FRAME_NOTE,
+    INDEX_INFO: INDEX_INFO,
+    INDEX_ORDER: INDEX_ORDER,
+    LIMITS: LIMITS,
+    TIPS: TIPS
+  };
+})();
+</script>
+</body>
+</html>
