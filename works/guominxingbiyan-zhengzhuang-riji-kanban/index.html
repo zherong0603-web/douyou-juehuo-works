@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>过敏性鼻炎症状日记看板 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#ECFEFF;color:#164E63;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:16px 16px 44px}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:24px 22px 22px;background:linear-gradient(135deg,#0E7490 0%,#0891B2 48%,#F472B6 100%);color:#fff;box-shadow:0 16px 36px rgba(8,145,178,.26)}
+.hero:before{content:"";position:absolute;right:-70px;top:-80px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero:after{content:"";position:absolute;left:-60px;bottom:-100px;width:220px;height:220px;border-radius:50%;background:rgba(244,114,182,.3)}
+.hero>*{position:relative;z-index:1}
+.badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.38);padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.3px}
+.hero h1{font-size:27px;line-height:1.28;margin:12px 0 8px;font-weight:800;letter-spacing:.3px}
+.lead{font-size:13.5px;opacity:.95;max-width:620px}
+.heroBig{font-size:38px;font-weight:900;line-height:1.15;margin-top:16px;letter-spacing:.5px;text-shadow:0 2px 10px rgba(0,0,0,.14)}
+.heroSub{font-size:13px;opacity:.96;margin-top:6px;max-width:660px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{background:rgba(255,255,255,.95);color:#0E7490;padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.pill.pink{background:#FCE7F3;color:#BE185D}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:18px;padding:13px 15px;margin-top:14px;font-size:13.5px;border:1.5px solid transparent}
+.alert-ic{font-size:19px;line-height:1.2;flex:none}
+.alert-info{background:#E0F2FE;border-color:#7DD3FC;color:#075985}
+.alert-warn{background:#FEF3C7;border-color:#FCD34D;color:#78350F}
+.alert-ok{background:#D1FAE5;border-color:#6EE7B7;color:#065F46}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kpi{background:#fff;border-radius:16px;padding:12px 14px;border:1px solid #CFFAFE;box-shadow:0 5px 14px rgba(8,145,178,.07)}
+.kpi b{font-size:22px;font-weight:900;color:#0E7490;display:block;line-height:1.25}
+.kpi span{font-size:11.5px;color:#5E8C99;display:block;margin-top:3px;line-height:1.45}
+.kpi.pink b{color:#DB2777}
+.card{background:#fff;border-radius:20px;padding:18px 18px 16px;margin-top:16px;box-shadow:0 6px 18px rgba(8,145,178,.07);border:1px solid #CFFAFE}
+.sec-h{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.sec-num{width:27px;height:27px;border-radius:9px;background:#0891B2;color:#fff;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sec-h h2{font-size:17.5px;font-weight:800;color:#155E75;letter-spacing:.2px}
+.sec-tip{font-size:12.5px;color:#5E8C99;margin:-4px 0 12px;line-height:1.6}
+.sub-h{font-size:13px;font-weight:800;color:#155E75;margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+.sub-h:before{content:"";width:4px;height:14px;border-radius:3px;background:#F472B6;display:inline-block}
+.sub-h em{font-style:normal;font-weight:600;color:#7BA8B5;font-size:11.5px}
+.symRow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.symName{width:96px;flex:none;font-weight:800;font-size:14px;color:#155E75;line-height:1.3}
+.opts{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.opt{height:44px;border:1.5px solid #A5F3FC;border-radius:12px;background:#F0FDFF;font-weight:800;font-size:14px;color:#155E75;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:0}
+.opt small{font-size:10px;font-weight:700;color:#6794A0}
+.opt.on{background:#0891B2;border-color:#0891B2;color:#fff;box-shadow:0 4px 10px rgba(8,145,178,.28)}
+.opt.on small{color:rgba(255,255,255,.88)}
+.todaySum{margin-top:14px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#ECFEFF,#FDF2F8);border:1.5px dashed #67E8F9;flex-wrap:wrap}
+.sumNum{font-size:36px;font-weight:900;color:#0E7490;line-height:1.1}
+.tc-good{color:#059669}
+.tc-mild{color:#D97706}
+.tc-mid{color:#EA580C}
+.tc-severe{color:#DC2626}
+.tc-none{color:#94A3B8}
+.lvBadge{display:inline-block;padding:2px 11px;border-radius:99px;font-size:12.5px;font-weight:800}
+.lv-good{background:#D1FAE5;color:#047857}
+.lv-mild{background:#FEF3C7;color:#B45309}
+.lv-mid{background:#FFEDD5;color:#C2410C}
+.lv-severe{background:#FEE2E2;color:#B91C1C}
+.lv-none{background:#E2E8F0;color:#64748B}
+.todayScale{font-size:12px;color:#3F7F8F;flex-basis:100%;line-height:1.55}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:40px;border-radius:12px;border:1.5px solid #A5F3FC;background:#F0FDFF;color:#155E75;font-weight:800;font-size:13.5px;padding:0 14px;cursor:pointer;font-family:inherit}
+.chip.on{background:#0891B2;border-color:#0891B2;color:#fff;box-shadow:0 4px 10px rgba(8,145,178,.24)}
+.chip.pink{border-color:#FBCFE8;background:#FDF2F8;color:#9D174D}
+.chip.pink.on{background:#F472B6;border-color:#F472B6;color:#fff;box-shadow:0 4px 10px rgba(244,114,182,.28)}
+.smallBtn{margin-top:14px;height:40px;border-radius:12px;border:1.5px solid #BAE6FD;background:#F0F9FF;color:#0369A1;font-weight:800;font-size:13px;padding:0 16px;cursor:pointer;font-family:inherit}
+.chart{display:flex;gap:3px;align-items:stretch;margin-top:6px;padding:10px 6px 6px;border-radius:14px;background:linear-gradient(180deg,#F0FDFF,#ECFEFF);border:1px solid #CFFAFE}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;cursor:pointer;border-radius:9px;padding:3px 0 2px}
+.col.sel{background:#CFFAFE;box-shadow:inset 0 0 0 1.5px #0891B2}
+.colScore{font-size:11px;font-weight:800;color:#0E7490;height:16px;line-height:16px}
+.col.none .colScore{color:#A5C7D1}
+.colTrack{height:96px;width:100%;display:flex;align-items:flex-end;justify-content:center;margin-top:2px}
+.colBar{width:66%;max-width:22px;border-radius:6px 6px 3px 3px;background:#0891B2}
+.colBar.lv-good{background:#10B981}
+.colBar.lv-mild{background:#F59E0B}
+.colBar.lv-mid{background:#F97316}
+.colBar.lv-severe{background:#DC2626}
+.col.none .colBar{background:transparent;border:1.5px dashed #BAE6FD;border-radius:5px}
+.colDay{font-size:10.5px;font-weight:700;color:#3F7F8F;margin-top:4px;white-space:nowrap}
+.col.sel .colDay{color:#0E7490}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:11.5px;color:#3F7F8F;font-weight:700}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:0}
+.dayDetail{margin-top:12px;border-radius:16px;padding:12px 14px;background:#F0FDFF;border:1.5px solid #A5F3FC}
+.ddTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+#ddDate{font-weight:900;font-size:15px;color:#155E75}
+.ddNum{margin-left:auto;font-weight:900;font-size:19px;color:#0E7490}
+.ddRow{display:flex;gap:8px;font-size:13px;line-height:1.65;margin-top:3px}
+.ddRow span{flex:none;width:38px;color:#5E8C99;font-weight:700}
+.ddRow p{flex:1;color:#164E63;font-weight:600}
+.tips{display:flex;flex-direction:column;gap:8px}
+.tip{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:13px;background:#F0FDFF;border:1px solid #CFFAFE;font-size:13px;line-height:1.65}
+.tip i{flex:none;width:24px;height:24px;border-radius:8px;background:#CFFAFE;color:#0E7490;font-style:normal;font-weight:900;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.tip b{color:#155E75}
+.note{font-size:11.5px;color:#7BA8B5;margin-top:10px;line-height:1.6}
+.rep{width:100%;min-height:320px;border:1.5px solid #A5F3FC;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.75;background:#F0FDFF;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;color:#155E75;resize:vertical}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btn{height:46px;border:none;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;letter-spacing:.3px}
+.btn:active{transform:scale(.98)}
+.btn.cyan{background:#0891B2;color:#fff;box-shadow:0 6px 14px rgba(8,145,178,.28)}
+.btn.pink{background:#F472B6;color:#fff;box-shadow:0 6px 14px rgba(244,114,182,.28)}
+.btn.soft{background:#CFFAFE;color:#155E75}
+.btn.warm{background:#FCE7F3;color:#9D174D}
+footer{text-align:center;font-size:12px;color:#7BA8B5;margin-top:26px;line-height:1.8}
+footer b{color:#0891B2}
+#toastBox{position:fixed;left:50%;bottom:26px;transform:translate(-50%,24px);max-width:88vw;background:rgba(12,54,66,.95);color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;line-height:1.55;box-shadow:0 12px 28px rgba(0,0,0,.26);opacity:0;pointer-events:none;z-index:99;text-align:center;font-weight:600}
+#toastBox.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:420px){
+.hero h1{font-size:23px}
+.heroBig{font-size:31px}
+.symName{width:84px;font-size:13.5px}
+.opt{height:42px;font-size:13.5px}
+.kpi b{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="badge">豆包工作 · 过敏日记看板</span>
+    <h1>过敏性鼻炎症状日记看板</h1>
+    <p class="lead">“今天鼻子怎么又堵了？”每天花 30 秒给鼻塞、流涕、打喷嚏、眼痒各打 0–3 分，勾上用药与诱因，自动汇总总分与控制等级，画出近 14 天趋势，帮你找出规律。</p>
+    <div class="heroBig" id="heroBig">今天还没记录</div>
+    <div class="heroSub" id="heroSub"></div>
+    <div class="pills">
+      <span class="pill" id="heroPill1"></span>
+      <span class="pill pink" id="heroPill2"></span>
+    </div>
+  </header>
+
+  <div class="alert alert-info" id="alertBox">
+    <span class="alert-ic" id="alertIc">📝</span>
+    <span id="alertText"></span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><b id="kAvg">—</b><span id="kAvgS"></span></div>
+    <div class="kpi"><b id="kBest">—</b><span id="kBestS"></span></div>
+    <div class="kpi pink"><b id="kStreak">0 天</b><span id="kStreakS"></span></div>
+    <div class="kpi pink"><b id="kTrig">—</b><span id="kTrigS"></span></div>
+  </div>
+
+  <section class="card">
+    <div class="sec-h"><span class="sec-num">1</span><h2>今天的症状与用药</h2></div>
+    <p class="sec-tip">每一项按今天的感觉选：<b>0 无</b> · <b>1 轻微</b> · <b>2 明显</b> · <b>3 严重</b>。点选即自动保存，再点一次可取消该项。</p>
+    <div id="symBox">
+      <div class="symRow"><div class="symName">👃 鼻塞</div>
+        <div class="opts"><button class="opt" id="sym_0_0" type="button">0<small>无</small></button><button class="opt" id="sym_0_1" type="button">1<small>轻微</small></button><button class="opt" id="sym_0_2" type="button">2<small>明显</small></button><button class="opt" id="sym_0_3" type="button">3<small>严重</small></button></div></div>
+      <div class="symRow"><div class="symName">💧 流涕</div>
+        <div class="opts"><button class="opt" id="sym_1_0" type="button">0<small>无</small></button><button class="opt" id="sym_1_1" type="button">1<small>轻微</small></button><button class="opt" id="sym_1_2" type="button">2<small>明显</small></button><button class="opt" id="sym_1_3" type="button">3<small>严重</small></button></div></div>
+      <div class="symRow"><div class="symName">🤧 打喷嚏</div>
+        <div class="opts"><button class="opt" id="sym_2_0" type="button">0<small>无</small></button><button class="opt" id="sym_2_1" type="button">1<small>轻微</small></button><button class="opt" id="sym_2_2" type="button">2<small>明显</small></button><button class="opt" id="sym_2_3" type="button">3<small>严重</small></button></div></div>
+      <div class="symRow"><div class="symName">👁️ 眼痒</div>
+        <div class="opts"><button class="opt" id="sym_3_0" type="button">0<small>无</small></button><button class="opt" id="sym_3_1" type="button">1<small>轻微</small></button><button class="opt" id="sym_3_2" type="button">2<small>明显</small></button><button class="opt" id="sym_3_3" type="button">3<small>严重</small></button></div></div>
+    </div>
+
+    <div class="todaySum">
+      <div class="sumNum" id="todayTotal">— 分</div>
+      <span class="lvBadge lv-none" id="todayLevel">未记录</span>
+      <div class="todayScale" id="todayScale"></div>
+    </div>
+
+    <div class="sub-h">今天用药打卡 <em>没用药就不用点</em></div>
+    <div class="chips">
+      <button class="chip" id="med_spray" type="button">鼻喷激素</button>
+      <button class="chip" id="med_anti" type="button">口服抗组胺</button>
+      <button class="chip" id="med_rinse" type="button">生理盐水洗鼻</button>
+    </div>
+
+    <div class="sub-h">今天可能的诱因 <em>可多选</em></div>
+    <div class="chips">
+      <button class="chip pink" id="trig_pollen" type="button">花粉</button>
+      <button class="chip pink" id="trig_mite" type="button">尘螨</button>
+      <button class="chip pink" id="trig_cold" type="button">冷空气</button>
+      <button class="chip pink" id="trig_dust" type="button">粉尘</button>
+      <button class="chip pink" id="trig_pet" type="button">宠物</button>
+      <button class="chip pink" id="trig_late" type="button">熬夜</button>
+    </div>
+
+    <button class="smallBtn" id="btnClearToday" type="button">清空今日记录</button>
+  </section>
+
+  <section class="card">
+    <div class="sec-h"><span class="sec-num">2</span><h2>近 14 天趋势</h2></div>
+    <p class="sec-tip">每根柱子是一天的症状总分（0–12），颜色越暖表示越重。点任意一根柱子，看那天的明细。</p>
+    <div class="chart" id="chartBox"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:#10B981"></i>控制良好 0–2</span>
+      <span><i class="dot" style="background:#F59E0B"></i>轻度 3–6</span>
+      <span><i class="dot" style="background:#F97316"></i>中度 7–9</span>
+      <span><i class="dot" style="background:#DC2626"></i>重度 10–12</span>
+      <span><i class="dot" style="background:#fff;border:1.5px dashed #7DD3FC"></i>未记录</span>
+    </div>
+    <div class="dayDetail" id="dayDetail">
+      <div class="ddTop"><b id="ddDate"></b><span class="lvBadge lv-none" id="ddLevel">未记录</span><span class="ddNum" id="ddTotal">—</span></div>
+      <div class="ddRow"><span>症状</span><p id="ddSyms"></p></div>
+      <div class="ddRow"><span>用药</span><p id="ddMeds"></p></div>
+      <div class="ddRow"><span>诱因</span><p id="ddTrigs"></p></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-h"><span class="sec-num">3</span><h2>用药与护理提示</h2></div>
+    <div class="tips" id="tipList"></div>
+    <p class="note">本看板是自我记录工具，不构成医疗建议；具体用药与剂量请遵医嘱或药师指导。</p>
+  </section>
+
+  <section class="card">
+    <div class="sec-h"><span class="sec-num">4</span><h2>记录文本（可复制 / 导出）</h2></div>
+    <textarea class="rep" id="reportPre" readonly></textarea>
+    <div class="btns">
+      <button class="btn cyan" id="btnCopy" type="button">复制记录</button>
+      <button class="btn pink" id="btnExport" type="button">导出 txt</button>
+      <button class="btn warm" id="btnDemo" type="button">一键示例 7 天</button>
+      <button class="btn soft" id="btnClearAll" type="button">清空全部记录</button>
+    </div>
+  </section>
+
+  <footer>
+    <div>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</div>
+    <div>记录只保存在你的浏览器本地（localStorage）· 看板不构成医疗建议</div>
+  </footer>
+</div>
+<div id="toastBox"></div>
+
+<script>
+(function(){
+  'use strict';
+  var LS_KEY = 'w225_guominxingbiyan_riji_v1';
+  var $ = function(id){ return document.getElementById(id); };
+
+  var WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
+  var SYM_LV = ['无','轻微','明显','严重'];
+  var SYMS = [
+    {id:'nose', name:'鼻塞'},
+    {id:'run', name:'流涕'},
+    {id:'sneeze', name:'打喷嚏'},
+    {id:'eye', name:'眼痒'}
+  ];
+  var MEDS = [
+    {id:'spray', name:'鼻喷激素'},
+    {id:'anti', name:'口服抗组胺'},
+    {id:'rinse', name:'生理盐水洗鼻'}
+  ];
+  var TRIG = [
+    {id:'pollen', name:'花粉'},
+    {id:'mite', name:'尘螨'},
+    {id:'cold', name:'冷空气'},
+    {id:'dust', name:'粉尘'},
+    {id:'pet', name:'宠物'},
+    {id:'late', name:'熬夜'}
+  ];
+  var TIPS = [
+    '鼻喷激素：每天固定时间喷、连续用 1–2 周才明显起效，别用两天没效就停；喷头朝鼻腔外侧壁（朝向同侧眼角），不要对着鼻中隔。',
+    '口服抗组胺：按说明书或医嘱服用，部分人会犯困，开车或操作机器前留意。',
+    '生理盐水洗鼻：早晚各一次，能冲掉过敏原和鼻腔分泌物；洗鼻器用完要清洗晾干。',
+    '看趋势别只看一天：连续记录 2 周，才能看出是不是花粉、尘螨或冷空气在作怪。',
+    '换季前 1–2 周开始规律用药（遵医嘱），比发作后再用药更省事；外出戴口罩、回家洗脸换外套。',
+    '出现这些情况及时就医：单侧流脓鼻涕、嗅觉明显下降、面部胀痛或发热，可能不是单纯的过敏性鼻炎。'
+  ];
+
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+  function fmtDate(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayStr(){ return fmtDate(new Date()); }
+  function parseDate(s){ var p = s.split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+  function addDays(dateStr, delta){ var d = parseDate(dateStr); d.setDate(d.getDate() + delta); return fmtDate(d); }
+  function weekday(dateStr){ return WEEK[parseDate(dateStr).getDay()]; }
+  function mmdd(dateStr){ return dateStr.slice(5); }
+  function isDateStr(s){ return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+
+  function medName(id){ for (var i = 0; i < MEDS.length; i++) { if (MEDS[i].id === id) return MEDS[i].name; } return id; }
+  function trigName(id){ for (var i = 0; i < TRIG.length; i++) { if (TRIG[i].id === id) return TRIG[i].name; } return id; }
+
+  function levelOf(score){
+    if (score <= 2) return {id:'good', name:'控制良好', cls:'good'};
+    if (score <= 6) return {id:'mild', name:'轻度', cls:'mild'};
+    if (score <= 9) return {id:'mid', name:'中度', cls:'mid'};
+    return {id:'severe', name:'重度', cls:'severe'};
+  }
+
+  function recTotal(r){
+    var t = 0;
+    if (!r || !r.s) return 0;
+    for (var i = 0; i < 4; i++) { if (typeof r.s[i] === 'number') t += r.s[i]; }
+    return t;
+  }
+
+  /* ---------- 状态 ---------- */
+  function cleanRec(o){
+    var s = [null, null, null, null];
+    if (o && Array.isArray(o.s)) {
+      for (var i = 0; i < 4; i++) {
+        var v = o.s[i];
+        if (typeof v === 'number' && Math.floor(v) === v && v >= 0 && v <= 3) s[i] = v;
+      }
+    }
+    var meds = [], trig = [];
+    if (o && Array.isArray(o.meds)) o.meds.forEach(function(id){ if (medName(id) !== id && meds.indexOf(id) < 0) meds.push(id); });
+    if (o && Array.isArray(o.trig)) o.trig.forEach(function(id){ if (trigName(id) !== id && trig.indexOf(id) < 0) trig.push(id); });
+    return {s:s, meds:meds, trig:trig};
+  }
+
+  function validState(o){
+    var st = {v:1, recs:{}};
+    if (!o || typeof o !== 'object' || !o.recs || typeof o.recs !== 'object') return st;
+    var keys = Object.keys(o.recs).filter(isDateStr).sort();
+    if (keys.length > 90) keys = keys.slice(keys.length - 90);
+    keys.forEach(function(k){
+      var r = cleanRec(o.recs[k]);
+      if (r.s.every(function(x){ return x === null; }) && !r.meds.length && !r.trig.length) return;
+      st.recs[k] = r;
+    });
+    return st;
+  }
+
+  function getST(){
+    try { var raw = localStorage.getItem(LS_KEY); if (raw) return validState(JSON.parse(raw)); } catch (e) {}
+    return {v:1, recs:{}};
+  }
+  function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {} }
+
+  function demoState(){
+    function mk(s, meds, trig){ return {s:s, meds:meds, trig:trig}; }
+    var t = todayStr();
+    var recs = {};
+    recs[addDays(t, -6)] = mk([2,2,1,0], ['rinse'], ['cold','late']);
+    recs[addDays(t, -5)] = mk([3,2,2,1], ['anti','rinse'], ['cold','late']);
+    recs[addDays(t, -4)] = mk([1,1,0,0], ['spray','rinse'], ['cold']);
+    recs[addDays(t, -3)] = mk([2,1,2,0], ['spray','rinse'], ['pet']);
+    recs[addDays(t, -2)] = mk([1,0,1,0], ['spray'], []);
+    recs[addDays(t, -1)] = mk([2,2,1,1], ['spray','anti'], ['pollen','cold']);
+    recs[t] = mk([1,1,1,0], ['spray','rinse'], ['pollen','cold']);
+    return {v:1, recs:recs};
+  }
+
+  var ST = getST();
+  var SEL = {date: todayStr()};
+
+  function sortedDates(){ return Object.keys(ST.recs).sort(); }
+
+  /* ---------- 统计 ---------- */
+  function stats(){
+    var today = todayStr();
+    var dates = sortedDates();
+    var w7 = [], w14 = [], i;
+    for (i = 6; i >= 0; i--) w7.push(addDays(today, -i));
+    for (i = 13; i >= 0; i--) w14.push(addDays(today, -i));
+
+    var s7 = w7.filter(function(d){ return !!ST.recs[d]; });
+    var avg = null;
+    if (s7.length) {
+      var sum = 0;
+      s7.forEach(function(d){ sum += recTotal(ST.recs[d]); });
+      avg = Math.round(sum / s7.length * 10) / 10;
+    }
+
+    var best = null;
+    w14.forEach(function(d){
+      var r = ST.recs[d];
+      if (!r) return;
+      var t = recTotal(r);
+      if (!best || t <= best.total) best = {date:d, total:t};
+    });
+
+    var streak = 0, cur = ST.recs[today] ? today : addDays(today, -1);
+    while (ST.recs[cur]) { streak++; cur = addDays(cur, -1); }
+
+    var longest = 0, run = 0, prev = null;
+    dates.forEach(function(d){
+      if (prev && addDays(prev, 1) === d) run++; else run = 1;
+      if (run > longest) longest = run;
+      prev = d;
+    });
+
+    var tcount = {};
+    TRIG.forEach(function(t){ tcount[t.id] = 0; });
+    w14.forEach(function(d){
+      var r = ST.recs[d];
+      if (r) r.trig.forEach(function(id){ if (tcount[id] !== undefined) tcount[id]++; });
+    });
+    var topTrig = null, topN = 0;
+    TRIG.forEach(function(t){ if (tcount[t.id] > topN) { topN = tcount[t.id]; topTrig = t; } });
+
+    return {recCount: dates.length, dates: dates, w7: w7, w14: w14, avg: avg, avgN: s7.length, best: best, streak: streak, longest: longest, topTrig: topTrig, topN: topN, tcount: tcount};
+  }
+
+  function alertOf(todayRec){
+    if (!todayRec) return {level:'info', ic:'📝', text:'今天还没记录：给 4 项症状各打 0–3 分，再勾上用药和诱因，就能生成今天的记录。'};
+    var total = recTotal(todayRec);
+    var lv = levelOf(total);
+    var tNames = todayRec.trig.map(trigName).join('、');
+    if (total >= 7) {
+      return {level:'warn', ic:'⚠️', text:'今天症状偏重（' + total + ' 分 · ' + lv.name + '）：按医嘱用药，鼻喷激素要连续用才起效；症状突然加重或伴发热、面部胀痛请及时就医。' + (tNames ? ('今天勾选的诱因：' + tNames + '，尽量避开。') : '')};
+    }
+    if (total >= 3) {
+      return {level:'info', ic:'💡', text:'今天' + lv.name + '（' + total + ' 分）' + (tNames ? ('：避开已勾选的诱因（' + tNames + '）') : '：留意今天的诱因，记下来更容易找到规律') + '，生理盐水洗鼻能帮忙冲掉过敏原。'};
+    }
+    return {level:'ok', ic:'✅', text:'今天控制良好（' + total + ' 分）：继续保持用药和环境管理，别自行停药。'};
+  }
+
+  /* ---------- 文本 ---------- */
+  function buildReport(){
+    var st = stats();
+    var today = todayStr();
+    var r = ST.recs[today];
+    var out = [];
+    out.push('🌿 过敏性鼻炎症状日记（豆包工作）');
+    out.push('生成日期：' + today);
+    out.push('记录天数：' + st.recCount + ' 天' + (st.recCount ? ('（最近一次：' + st.dates[st.dates.length - 1] + '）') : '（还没有记录）'));
+    out.push('');
+    out.push('【近 7 天概览】');
+    out.push('  平均分：' + (st.avg === null ? '—（近 7 天暂无记录）' : st.avg.toFixed(1) + ' 分（' + st.avgN + ' 条记录）'));
+    out.push('  最佳一天：' + (st.best ? mmdd(st.best.date) + ' ' + weekday(st.best.date) + '（' + st.best.total + ' 分 · ' + levelOf(st.best.total).name + '）' : '暂无记录'));
+    out.push('  连续记录：' + st.streak + ' 天（最长 ' + st.longest + ' 天）');
+    out.push('  最常诱因：' + (st.topTrig ? st.topTrig.name + '（近 14 天 ' + st.topN + ' 次）' : '暂无'));
+    out.push('');
+    out.push('【今日记录 ' + today + ' ' + weekday(today) + '】');
+    if (r) {
+      var t = recTotal(r);
+      out.push('  总分：' + t + ' 分 · ' + levelOf(t).name);
+      out.push('  症状：' + SYMS.map(function(sy, i){ return sy.name + ' ' + (r.s[i] === null ? '—' : r.s[i]); }).join(' ｜ '));
+      out.push('  用药：' + (r.meds.length ? r.meds.map(medName).join('、') : '未打卡'));
+      out.push('  诱因：' + (r.trig.length ? r.trig.map(trigName).join('、') : '未勾选'));
+    } else {
+      out.push('  今天还没有记录');
+    }
+    out.push('');
+    out.push('【近 14 天每日记录】');
+    var any = false;
+    st.w14.forEach(function(d){
+      var rr = ST.recs[d];
+      if (!rr) return;
+      any = true;
+      var tt = recTotal(rr);
+      out.push('  ' + mmdd(d) + ' ' + weekday(d) + ' ｜ ' + tt + ' 分 · ' + levelOf(tt).name + ' ｜ ' + SYMS.map(function(sy, i){ return sy.name + (rr.s[i] === null ? '—' : rr.s[i]); }).join(' ') + ' ｜ 用药：' + (rr.meds.length ? rr.meds.map(medName).join('、') : '未打卡') + ' ｜ 诱因：' + (rr.trig.length ? rr.trig.map(trigName).join('、') : '无'));
+    });
+    if (!any) out.push('  暂无记录');
+    out.push('');
+    out.push('【用药与护理提示】');
+    TIPS.forEach(function(tip, i){ out.push('  ' + (i + 1) + '. ' + tip); });
+    out.push('本看板是自我记录工具，不构成医疗建议，用药请遵医嘱。');
+    out.push('本记录由 豆包工作 生成 · 豆有绝活投稿作品');
+    return out.join('\n');
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderToday(){
+    var today = todayStr();
+    var r = ST.recs[today] || null;
+    var i, v;
+    for (i = 0; i < 4; i++) {
+      for (v = 0; v < 4; v++) {
+        var el = $('sym_' + i + '_' + v);
+        el.className = 'opt' + (r && r.s[i] === v ? ' on' : '');
+      }
+    }
+    MEDS.forEach(function(m){ $('med_' + m.id).className = 'chip' + (r && r.meds.indexOf(m.id) >= 0 ? ' on' : ''); });
+    TRIG.forEach(function(t){ $('trig_' + t.id).className = 'chip pink' + (r && r.trig.indexOf(t.id) >= 0 ? ' on' : ''); });
+
+    if (r) {
+      var total = recTotal(r);
+      var lv = levelOf(total);
+      $('todayTotal').textContent = total + ' 分';
+      $('todayTotal').className = 'sumNum tc-' + lv.cls;
+      $('todayLevel').textContent = lv.name;
+      $('todayLevel').className = 'lvBadge lv-' + lv.cls;
+      $('todayScale').textContent = '总分 ' + total + ' / 12 ｜ ' + SYMS.map(function(sy, k){ return sy.name + ' ' + (r.s[k] === null ? '—' : r.s[k]); }).join(' · ');
+    } else {
+      $('todayTotal').textContent = '— 分';
+      $('todayTotal').className = 'sumNum tc-none';
+      $('todayLevel').textContent = '未记录';
+      $('todayLevel').className = 'lvBadge lv-none';
+      $('todayScale').textContent = '还没打分：点上面 4 项症状的 0–3 分按钮，就开始今天的记录。';
+    }
+  }
+
+  function renderChart(st){
+    var today = todayStr();
+    if (st.w14.indexOf(SEL.date) < 0) SEL.date = today;
+    var html = '';
+    st.w14.forEach(function(d){
+      var r = ST.recs[d];
+      var isToday = d === today;
+      var label = isToday ? '今天' : d.slice(8);
+      var selCls = SEL.date === d ? ' sel' : '';
+      if (r) {
+        var t = recTotal(r);
+        var lv = levelOf(t);
+        var h = Math.max(6, Math.round(t / 12 * 100));
+        html += '<div class="col' + selCls + '" id="col_' + d + '" data-date="' + d + '">' +
+          '<div class="colScore">' + t + '</div>' +
+          '<div class="colTrack"><div class="colBar lv-' + lv.cls + '" style="height:' + h + '%"></div></div>' +
+          '<div class="colDay">' + label + '</div></div>';
+      } else {
+        html += '<div class="col none' + selCls + '" id="col_' + d + '" data-date="' + d + '">' +
+          '<div class="colScore">·</div>' +
+          '<div class="colTrack"><div class="colBar" style="height:4%"></div></div>' +
+          '<div class="colDay">' + label + '</div></div>';
+      }
+    });
+    $('chartBox').innerHTML = html;
+  }
+
+  function renderDayDetail(){
+    var d = SEL.date;
+    var r = ST.recs[d];
+    var isToday = d === todayStr();
+    $('ddDate').textContent = d + ' ' + weekday(d) + (isToday ? '（今天）' : '');
+    if (!r) {
+      $('ddTotal').textContent = '—';
+      $('ddTotal').className = 'ddNum tc-none';
+      $('ddLevel').textContent = '未记录';
+      $('ddLevel').className = 'lvBadge lv-none';
+      $('ddSyms').textContent = '这一天没有记录。';
+      $('ddMeds').textContent = '无记录';
+      $('ddTrigs').textContent = '无记录';
+      return;
+    }
+    var t = recTotal(r);
+    var lv = levelOf(t);
+    $('ddTotal').textContent = t + ' 分';
+    $('ddTotal').className = 'ddNum tc-' + lv.cls;
+    $('ddLevel').textContent = lv.name;
+    $('ddLevel').className = 'lvBadge lv-' + lv.cls;
+    $('ddSyms').textContent = SYMS.map(function(sy, i){ return sy.name + ' ' + (r.s[i] === null ? '—' : r.s[i] + '（' + SYM_LV[r.s[i]] + '）'); }).join(' · ');
+    $('ddMeds').textContent = r.meds.length ? r.meds.map(medName).join('、') : '未打卡';
+    $('ddTrigs').textContent = r.trig.length ? r.trig.map(trigName).join('、') : '未勾选';
+  }
+
+  function renderKpis(st){
+    $('kAvg').textContent = st.avg === null ? '—' : st.avg.toFixed(1) + ' 分';
+    $('kAvgS').textContent = st.avgN ? ('近 7 天共 ' + st.avgN + ' 条记录') : '近 7 天暂无记录';
+    $('kBest').textContent = st.best ? (st.best.total + ' 分') : '—';
+    $('kBestS').textContent = st.best ? (mmdd(st.best.date) + ' ' + weekday(st.best.date) + ' · ' + levelOf(st.best.total).name) : '暂无记录';
+    $('kStreak').textContent = st.streak + ' 天';
+    $('kStreakS').textContent = st.recCount ? ('最长连续 ' + st.longest + ' 天') : '从今天开始记第一条';
+    $('kTrig').textContent = st.topTrig ? st.topTrig.name : '—';
+    $('kTrigS').textContent = st.topTrig ? ('近 14 天出现 ' + st.topN + ' 次') : '还没有勾选诱因';
+  }
+
+  function renderTips(){
+    var html = '';
+    TIPS.forEach(function(tip, i){
+      html += '<div class="tip" id="tip_' + i + '"><i>' + (i + 1) + '</i><div>' + tip + '</div></div>';
+    });
+    $('tipList').innerHTML = html;
+  }
+
+  function renderAll(){
+    var st = stats();
+    var today = todayStr();
+    var r = ST.recs[today] || null;
+
+    /* 顶栏 */
+    if (r) {
+      var tt = recTotal(r);
+      var lv = levelOf(tt);
+      $('heroBig').textContent = '今日 ' + tt + ' 分 · ' + lv.name;
+      $('heroSub').textContent = SYMS.map(function(sy, i){ return sy.name + ' ' + (r.s[i] === null ? '—' : r.s[i]); }).join(' · ') +
+        ' ｜ 已用药：' + (r.meds.length ? r.meds.map(medName).join('、') : '未打卡') +
+        ' ｜ 诱因：' + (r.trig.length ? r.trig.map(trigName).join('、') : '未勾选');
+    } else {
+      $('heroBig').textContent = '今天还没记录';
+      $('heroSub').textContent = '给今天的 4 项症状打个分，30 秒记完；连续记 2 周，就能看出是花粉、尘螨还是冷空气在作怪。';
+    }
+    $('heroPill1').textContent = today + ' ' + weekday(today);
+    $('heroPill2').textContent = '已连续记录 ' + st.streak + ' 天';
+
+    /* 提示 */
+    var al = alertOf(r);
+    $('alertBox').className = 'alert alert-' + al.level;
+    $('alertIc').textContent = al.ic;
+    $('alertText').textContent = al.text;
+
+    renderKpis(st);
+    renderToday();
+    renderChart(st);
+    renderDayDetail();
+    $('reportPre').value = buildReport();
+  }
+
+  /* ---------- 提示条 ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('toastBox');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- 今日记录操作 ---------- */
+  function ensureToday(){
+    var t = todayStr();
+    if (!ST.recs[t]) ST.recs[t] = {s:[null, null, null, null], meds:[], trig:[]};
+    return ST.recs[t];
+  }
+  function pruneToday(){
+    var t = todayStr();
+    var r = ST.recs[t];
+    if (!r) return;
+    if (r.s.every(function(x){ return x === null; }) && !r.meds.length && !r.trig.length) delete ST.recs[t];
+  }
+
+  function setSym(i, v){
+    var r = ensureToday();
+    var old = r.s[i];
+    if (old === v) {
+      r.s[i] = null;
+      pruneToday();
+      save(); renderAll();
+      if (!ST.recs[todayStr()]) toast('已取消「' + SYMS[i].name + '」打分，今天回到未记录状态');
+      else toast('已取消「' + SYMS[i].name + '」打分 · 今日总分 ' + recTotal(ST.recs[todayStr()]) + ' 分');
+      return;
+    }
+    r.s[i] = v;
+    save(); renderAll();
+    var t = recTotal(r);
+    toast('已记录：' + SYMS[i].name + ' ' + v + '（' + SYM_LV[v] + '）· 今日总分 ' + t + ' 分 · ' + levelOf(t).name);
+  }
+
+  function toggleMed(id){
+    var r = ensureToday();
+    var idx = r.meds.indexOf(id);
+    if (idx >= 0) {
+      r.meds.splice(idx, 1);
+      pruneToday();
+      save(); renderAll();
+      toast('已取消用药打卡：' + medName(id));
+    } else {
+      r.meds.push(id);
+      save(); renderAll();
+      toast('用药已打卡：' + medName(id));
+    }
+  }
+
+  function toggleTrig(id){
+    var r = ensureToday();
+    var idx = r.trig.indexOf(id);
+    if (idx >= 0) {
+      r.trig.splice(idx, 1);
+      pruneToday();
+      save(); renderAll();
+      toast('诱因已移除：' + trigName(id));
+    } else {
+      r.trig.push(id);
+      save(); renderAll();
+      toast('诱因已添加：' + trigName(id));
+    }
+  }
+
+  var i, v;
+  for (i = 0; i < 4; i++) {
+    (function(idx){
+      for (var vv = 0; vv < 4; vv++) {
+        (function(val){
+          $('sym_' + idx + '_' + val).addEventListener('click', function(){ setSym(idx, val); });
+        })(vv);
+      }
+    })(i);
+  }
+  MEDS.forEach(function(m){ $('med_' + m.id).addEventListener('click', function(){ toggleMed(m.id); }); });
+  TRIG.forEach(function(t){ $('trig_' + t.id).addEventListener('click', function(){ toggleTrig(t.id); }); });
+
+  $('btnClearToday').addEventListener('click', function(){
+    var t = todayStr();
+    if (!ST.recs[t]) { toast('今天本来就没有记录'); return; }
+    delete ST.recs[t];
+    SEL.date = t;
+    save(); renderAll();
+    toast('已清空今日记录，今天回到未记录状态');
+  });
+
+  /* ---------- 柱子点击 ---------- */
+  $('chartBox').addEventListener('click', function(e){
+    var node = e.target;
+    while (node && node !== this) {
+      if (node.getAttribute && node.getAttribute('data-date')) {
+        var d = node.getAttribute('data-date');
+        SEL.date = d;
+        renderAll();
+        var r = ST.recs[d];
+        toast(r ? ('已选中 ' + mmdd(d) + '：' + recTotal(r) + ' 分 · ' + levelOf(recTotal(r)).name) : ('已选中 ' + mmdd(d) + '：这一天没有记录'));
+        return;
+      }
+      node = node.parentNode;
+    }
+  });
+
+  /* ---------- 示例 / 清空 ---------- */
+  $('btnDemo').addEventListener('click', function(){
+    var d = demoState();
+    ST.recs = d.recs;
+    SEL.date = todayStr();
+    save(); renderAll();
+    toast('已填充示例：近 7 天记录（' + mmdd(addDays(todayStr(), -6)) + ' ~ ' + mmdd(todayStr()) + '）· 今日 3 分 · 轻度 · 近 7 天均分 4.4 分');
+  });
+
+  $('btnClearAll').addEventListener('click', function(){
+    var n = sortedDates().length;
+    ST.recs = {};
+    SEL.date = todayStr();
+    save(); renderAll();
+    if (n) toast('已清空全部记录（' + n + ' 天）');
+    else toast('本来就没有任何记录');
+  });
+
+  /* ---------- 复制 / 导出 ---------- */
+  function copiedToast(){ toast('症状日记已复制到剪贴板'); }
+  $('btnCopy').addEventListener('click', function(){
+    var text = $('reportPre').value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(copiedToast, function(){ fallbackCopy(); });
+    } else {
+      fallbackCopy();
+    }
+  });
+  function fallbackCopy(){
+    var ta = $('reportPre');
+    ta.focus(); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (ok) copiedToast(); else toast('复制失败，请长按记录文本框手动全选复制');
+  }
+
+  $('btnExport').addEventListener('click', function(){
+    var name = '过敏性鼻炎症状日记_' + todayStr() + '.txt';
+    var blob = new Blob([$('reportPre').value], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    if (URL.revokeObjectURL) setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+    toast('已导出：' + name);
+  });
+
+  /* ---------- 初始化 ---------- */
+  renderTips();
+  renderAll();
+  save();
+
+  window.__w225 = {
+    stats: stats, levelOf: levelOf, recTotal: recTotal, alertOf: alertOf, buildReport: buildReport,
+    todayStr: todayStr, addDays: addDays, weekday: weekday, mmdd: mmdd, getST: getST, save: save,
+    validState: validState, cleanRec: cleanRec, demoState: demoState,
+    SYMS: SYMS, MEDS: MEDS, TRIG: TRIG, TIPS: TIPS, SYM_LV: SYM_LV, WEEK: WEEK
+  };
+})();
+</script>
+</body>
+</html>
