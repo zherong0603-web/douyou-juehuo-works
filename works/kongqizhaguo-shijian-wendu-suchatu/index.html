@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>空气炸锅时间温度速查图解 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#FEF2F2;color:#3B1D1D;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:16px 16px 44px}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:24px 22px 22px;background:linear-gradient(135deg,#DC2626 0%,#EF4444 45%,#FBBF24 100%);color:#fff;box-shadow:0 16px 36px rgba(220,38,38,.26)}
+.hero:before{content:"";position:absolute;right:-70px;top:-80px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.15)}
+.hero:after{content:"";position:absolute;left:-60px;bottom:-100px;width:220px;height:220px;border-radius:50%;background:rgba(251,191,36,.35)}
+.hero>*{position:relative;z-index:1}
+.badge{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.3px}
+.hero h1{font-size:27px;line-height:1.28;margin:12px 0 8px;font-weight:800;letter-spacing:.3px}
+.lead{font-size:13.5px;opacity:.95;max-width:620px}
+.heroBig{font-size:38px;font-weight:900;line-height:1.15;margin-top:16px;letter-spacing:.5px;text-shadow:0 2px 10px rgba(0,0,0,.14)}
+.heroSub{font-size:13px;opacity:.96;margin-top:6px;max-width:640px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{background:rgba(255,255,255,.95);color:#B91C1C;padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.pill.yel{background:#FEF3C7;color:#92400E}
+.card{background:#fff;border-radius:20px;padding:18px 18px 16px;margin-top:16px;box-shadow:0 6px 18px rgba(185,28,28,.07);border:1px solid #FEE2E2}
+.sec-h{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.sec-num{width:27px;height:27px;border-radius:9px;background:#EF4444;color:#fff;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sec-h h2{font-size:17.5px;font-weight:800;color:#7F1D1D;letter-spacing:.2px}
+.sec-tip{font-size:12.5px;color:#78716C;margin:-4px 0 12px;line-height:1.6}
+.searchRow{display:flex;gap:8px}
+#e_search{flex:1;height:46px;border:1.5px solid #FECACA;border-radius:14px;padding:0 14px;font-size:15.5px;font-weight:700;color:#3B1D1D;background:#FFFBFB;outline:none;font-family:inherit;-webkit-appearance:none;appearance:none}
+#e_search:focus{border-color:#EF4444;background:#fff;box-shadow:0 0 0 3px rgba(239,68,68,.14)}
+#e_search::placeholder{color:#C4A7A7;font-weight:500}
+#e_sort{height:46px;border:1.5px solid #FECACA;border-radius:14px;padding:0 8px;font-size:13px;font-weight:700;color:#7F1D1D;background:#FFFBFB;outline:none;font-family:inherit}
+.cats{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.cat{border:1.5px solid #FECACA;background:#FFFBFB;color:#7F1D1D;border-radius:99px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.4}
+.cat.on{background:#EF4444;border-color:#EF4444;color:#fff;box-shadow:0 4px 10px rgba(239,68,68,.28)}
+.resRow{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12.5px;color:#78716C}
+.resRow b{color:#B91C1C;font-size:13.5px}
+.detail{margin-top:12px;border-radius:18px;padding:16px 16px 14px;background:linear-gradient(160deg,#FFF7ED 0%,#FEF2F2 60%,#FFFBEB 100%);border:1.5px solid #FDE68A}
+.detail.hide{display:none}
+.dTop{display:flex;align-items:center;gap:10px}
+.dEmoji{font-size:40px;line-height:1;flex:none}
+.dName{font-size:21px;font-weight:900;color:#7F1D1D;line-height:1.25}
+.dCat{display:inline-block;margin-top:3px;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:800;color:#fff;background:#EF4444}
+.dCat.cat-veg{background:#16A34A}
+.dCat.cat-staple{background:#D97706}
+.dCat.cat-frozen{background:#2563EB}
+.dCat.cat-dessert{background:#DB2777}
+.dNums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.dNum{background:#fff;border-radius:14px;padding:9px 12px;border:1px solid #FDE68A;text-align:center}
+.dNum b{display:block;font-size:24px;font-weight:900;color:#DC2626;line-height:1.2}
+.dNum span{font-size:11.5px;color:#78716C;font-weight:600}
+.dNum.yel b{color:#B45309}
+.tlWrap{margin-top:12px}
+.tl-h{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:#92400E;gap:6px}
+.tl-h span:nth-child(2){color:#B91C1C}
+.tl{position:relative;height:12px;border-radius:99px;background:#FEE2E2;margin-top:5px}
+.tl-f{height:100%;border-radius:99px;background:linear-gradient(90deg,#FBBF24,#EF4444);width:0%}
+.tl-m{position:absolute;top:-4px;width:4px;height:20px;border-radius:3px;background:#7F1D1D;left:0}
+.dInfo{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.dInfo div{background:rgba(255,255,255,.75);border-radius:11px;padding:7px 11px;line-height:1.6}
+.dInfo b{color:#B91C1C}
+.foodList{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.food{position:relative;background:#FFFBFB;border:1.5px solid #FEE2E2;border-radius:16px;padding:11px 10px 10px;cursor:pointer;text-align:center;min-height:132px}
+.food.cat-meat{border-top:4px solid #EF4444}
+.food.cat-veg{border-top:4px solid #22C55E}
+.food.cat-staple{border-top:4px solid #F59E0B}
+.food.cat-frozen{border-top:4px solid #3B82F6}
+.food.cat-dessert{border-top:4px solid #EC4899}
+.food.sel{border-color:#EF4444;background:#FFF1F2;box-shadow:0 0 0 2.5px rgba(239,68,68,.22)}
+.food:active{transform:scale(.985)}
+.fEmoji{font-size:30px;line-height:1.1}
+.fName{font-size:14.5px;font-weight:800;color:#431407;margin-top:3px;line-height:1.3}
+.fMeta{display:flex;justify-content:center;align-items:baseline;gap:6px;margin-top:4px}
+.fMeta b{font-size:17px;font-weight:900;color:#DC2626}
+.fMeta span{font-size:12px;font-weight:700;color:#78716C}
+.fFlip{font-size:11px;color:#92400E;margin-top:3px;font-weight:600;line-height:1.4}
+.star{position:absolute;right:6px;top:5px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,.85);color:#D6C4C4;font-size:17px;line-height:1;cursor:pointer;font-family:inherit;padding:0}
+.star.on{color:#F59E0B}
+.favTag{position:absolute;left:7px;top:8px;font-size:10px;font-weight:800;color:#B45309;background:#FEF3C7;border-radius:6px;padding:1px 5px;line-height:1.4}
+.empty{grid-column:1 / -1;text-align:center;padding:26px 10px;color:#78716C;font-size:13.5px;background:#FFFBFB;border:1.5px dashed #FECACA;border-radius:16px;line-height:1.7}
+.empty b{color:#B91C1C}
+.rules{display:flex;flex-direction:column;gap:8px}
+.rule{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:13px;background:#FFFBFB;border:1px solid #FEE2E2;font-size:13px;line-height:1.65}
+.rule i{flex:none;width:24px;height:24px;border-radius:8px;background:#FEF3C7;color:#B45309;font-style:normal;font-weight:900;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.rule b{color:#7F1D1D}
+.rep{width:100%;min-height:320px;border:1.5px solid #FECACA;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.75;background:#FFFBFB;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;color:#7F1D1D;resize:vertical}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btn{height:46px;border:none;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;letter-spacing:.3px}
+.btn:active{transform:scale(.98)}
+.btn.red{background:#EF4444;color:#fff;box-shadow:0 6px 14px rgba(239,68,68,.28)}
+.btn.yel{background:#FBBF24;color:#78350F;box-shadow:0 6px 14px rgba(251,191,36,.3)}
+.btn.soft{background:#FEE2E2;color:#991B1B}
+.btn.warm{background:#FEF3C7;color:#92400E}
+footer{text-align:center;font-size:12px;color:#B08C8C;margin-top:26px;line-height:1.8}
+footer b{color:#DC2626}
+#toastBox{position:fixed;left:50%;bottom:26px;transform:translate(-50%,24px);max-width:88vw;background:rgba(67,20,7,.95);color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;line-height:1.55;box-shadow:0 12px 28px rgba(0,0,0,.26);opacity:0;pointer-events:none;z-index:99;text-align:center;font-weight:600}
+#toastBox.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:420px){
+.hero h1{font-size:23px}
+.heroBig{font-size:31px}
+#e_sort{max-width:112px}
+.dName{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="badge">豆包工作 · 空气炸锅不翻车速查</span>
+    <h1>空气炸锅时间温度速查图解</h1>
+    <p class="lead">空气炸锅不是“万物 200 度 20 分钟”。34 种常见食材按肉类、蔬菜、主食、半成品、甜点分好类，每张卡片写清温度、时间、翻面时间点和关键技巧，点开就能照着做。</p>
+    <div class="heroBig" id="heroBig">34 种食材 · 照着设就行</div>
+    <div class="heroSub" id="heroSub">选类别或搜食材名，点卡片看温度、时间、翻面时间点和关键技巧；星标收藏常做的，自动置顶。</div>
+    <div class="pills">
+      <span class="pill" id="heroPill1">🔥 温度 × 时间 一图看懂</span>
+      <span class="pill yel" id="heroPill2">⭐ 收藏常做食材 · 自动置顶</span>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="sec-h"><span class="sec-num">1</span><h2>找食材：搜索 / 筛选 / 排序</h2></div>
+    <div class="searchRow">
+      <input id="e_search" type="search" placeholder="搜食材：鸡翅、红薯、蛋挞、薯条…" autocomplete="off">
+      <select id="e_sort" aria-label="排序方式">
+        <option value="default">推荐排序</option>
+        <option value="timeAsc">耗时：短 → 长</option>
+        <option value="timeDesc">耗时：长 → 短</option>
+      </select>
+    </div>
+    <div class="cats" id="catBox">
+      <button class="cat on" id="cat_all" type="button">全部 34</button>
+      <button class="cat" id="cat_meat" type="button">肉类 10</button>
+      <button class="cat" id="cat_veg" type="button">蔬菜 9</button>
+      <button class="cat" id="cat_staple" type="button">主食 4</button>
+      <button class="cat" id="cat_frozen" type="button">半成品 7</button>
+      <button class="cat" id="cat_dessert" type="button">甜点 4</button>
+    </div>
+    <div class="resRow"><span id="resCount">共 34 种食材</span><span>点卡片展开图解 · 点右上角 ★ 收藏</span></div>
+
+    <div class="detail" id="detailBox">
+      <div class="dTop">
+        <div class="dEmoji" id="dEmoji">🍗</div>
+        <div>
+          <div class="dName" id="dName">鸡翅中</div>
+          <span class="dCat cat-meat" id="dCat">肉类</span>
+        </div>
+      </div>
+      <div class="dNums">
+        <div class="dNum"><b id="dTemp">180℃</b><span>设定温度</span></div>
+        <div class="dNum yel"><b id="dMin">18 分钟</b><span>总时长</span></div>
+      </div>
+      <div class="tlWrap" id="tlWrap">
+        <div class="tl-h"><span>0 分钟</span><span id="tlMid">第 9 分钟翻面</span><span id="tlEnd">18 分钟出锅</span></div>
+        <div class="tl"><div class="tl-f" id="dBarF"></div><div class="tl-m" id="dBarM"></div></div>
+      </div>
+      <div class="dInfo">
+        <div><b>翻面：</b><span id="dFlip">第 9 分钟翻面</span> ｜ <b>预热：</b><span id="dPre">不用预热</span></div>
+        <div><b>份量参考：</b><span id="dSize"></span></div>
+        <div><b>关键技巧：</b><span id="dTips"></span></div>
+      </div>
+    </div>
+
+    <div class="foodList" id="foodList"></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-h"><span class="sec-num">2</span><h2>新手 6 条不翻车铁律</h2></div>
+    <div class="rules" id="ruleList"></div>
+  </section>
+
+  <section class="card">
+    <div class="sec-h"><span class="sec-num">3</span><h2>速查表（可复制 / 导出）</h2></div>
+    <textarea class="rep" id="reportPre" readonly></textarea>
+    <div class="btns">
+      <button class="btn red" id="btnCopy" type="button">复制速查表</button>
+      <button class="btn yel" id="btnExport" type="button">导出 txt</button>
+      <button class="btn warm" id="btnDemo" type="button">一键示例</button>
+      <button class="btn soft" id="btnReset" type="button">重置</button>
+    </div>
+  </section>
+
+  <footer>
+    <div>本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品</div>
+    <div>温度时间为常见家用空气炸锅（约 4–5 L）参考值 · 收藏与筛选只保存在浏览器本地</div>
+  </footer>
+</div>
+<div id="toastBox"></div>
+
+<script>
+(function(){
+  'use strict';
+  var LS_KEY = 'w224_kongqizhaguo_sudi_v1';
+  var $ = function(id){ return document.getElementById(id); };
+
+  var CATS = [
+    {id:'all', name:'全部'},
+    {id:'meat', name:'肉类'},
+    {id:'veg', name:'蔬菜'},
+    {id:'staple', name:'主食'},
+    {id:'frozen', name:'半成品'},
+    {id:'dessert', name:'甜点'}
+  ];
+  var CAT_MAP = {};
+  CATS.forEach(function(c){ CAT_MAP[c.id] = c; });
+  var CAT_ORDER = ['meat','veg','staple','frozen','dessert'];
+
+  /* f: id, name, emoji, cat, temp(℃), min(分钟), flip(翻面分钟,0=不翻), pre(建议预热), size, tips */
+  var FOODS = [
+    {id:'m1', name:'鸡翅中', emoji:'🍗', cat:'meat', temp:180, min:18, flip:9, pre:false, size:'8–10 个（平铺一层）', tips:'两面各划两刀，用奥尔良腌料或生抽蚝油腌 2 小时以上；中途翻面一次，最后 3 分钟调到 200℃ 上色。'},
+    {id:'m2', name:'鸡腿（琵琶腿）', emoji:'🍗', cat:'meat', temp:180, min:25, flip:13, pre:false, size:'4 个（约 500 g）', tips:'厚处划两刀腌透；怕干可先用锡纸包住烤 15 分钟，再拆开上色 10 分钟。'},
+    {id:'m3', name:'鸡胸肉', emoji:'🍗', cat:'meat', temp:180, min:15, flip:8, pre:false, size:'1–2 块（约 250 g）', tips:'拍成 2 cm 厚、腌 30 分钟；出锅静置 5 分钟再切，肉汁不流失。'},
+    {id:'m4', name:'五花肉片', emoji:'🥓', cat:'meat', temp:190, min:12, flip:6, pre:false, size:'200 g 薄片', tips:'腌好后平铺不重叠；垫一张烘焙纸接油，最后 2 分钟逼出油脂更香。'},
+    {id:'m5', name:'牛排（2 cm 厚）', emoji:'🥩', cat:'meat', temp:200, min:10, flip:5, pre:true, size:'1 块西冷 / 眼肉', tips:'提前回温 20 分钟、厨房纸吸干水分；全熟约 12 分钟，厚切务必中途翻面。'},
+    {id:'m6', name:'三文鱼排', emoji:'🐟', cat:'meat', temp:180, min:10, flip:0, pre:false, size:'1–2 块', tips:'表面抹薄油、撒黑胡椒和盐；不用翻面，鱼皮朝下更脆。'},
+    {id:'m7', name:'羊肉串', emoji:'🍢', cat:'meat', temp:200, min:10, flip:5, pre:false, size:'8–10 串', tips:'肥瘦相间穿串；最后撒孜然辣椒面再烤 1 分钟。'},
+    {id:'m8', name:'排骨', emoji:'🍖', cat:'meat', temp:190, min:22, flip:11, pre:true, size:'500 g 小排', tips:'先焯水或腌 4 小时；用锡纸包住烤 15 分钟，再打开收汁 7 分钟。'},
+    {id:'m9', name:'培根', emoji:'🥓', cat:'meat', temp:180, min:8, flip:0, pre:false, size:'4–5 片', tips:'平铺不重叠；喜欢脆的加 2 分钟，油脂多不用另外刷油。'},
+    {id:'m10', name:'鲜虾（带壳）', emoji:'🦐', cat:'meat', temp:190, min:8, flip:4, pre:false, size:'10–12 只', tips:'沥干水分、薄薄刷油；虾壳变红、虾身卷曲就是熟了，别烤过头。'},
+
+    {id:'v1', name:'红薯', emoji:'🍠', cat:'veg', temp:200, min:35, flip:18, pre:true, size:'2–3 个中等（250 g/个）', tips:'洗净擦干、叉几个小孔；个头偏小减 5 分钟，流蜜的关键是“烤够时间”。'},
+    {id:'v2', name:'土豆块（薯角）', emoji:'🥔', cat:'veg', temp:200, min:18, flip:9, pre:false, size:'2 个中等切块', tips:'切 2 cm 块、泡水去淀粉、擦干后拌油盐黑胡椒；不擦干会发软。'},
+    {id:'v3', name:'西兰花', emoji:'🥦', cat:'veg', temp:180, min:10, flip:5, pre:false, size:'1 颗切小朵', tips:'掰小朵洗净沥干、拌一勺油；出锅再撒盐，烤前放盐容易出水。'},
+    {id:'v4', name:'口蘑', emoji:'🍄', cat:'veg', temp:180, min:10, flip:5, pre:false, size:'8–10 个', tips:'去蒂、伞面朝上，中间放一点蒜蓉黄油更香；会自己出汁，别切太小。'},
+    {id:'v5', name:'玉米', emoji:'🌽', cat:'veg', temp:190, min:15, flip:8, pre:false, size:'2 根切段', tips:'先水煮 3 分钟再烤更嫩；表面刷一层薄油。'},
+    {id:'v6', name:'彩椒时蔬', emoji:'🫑', cat:'veg', temp:180, min:10, flip:5, pre:false, size:'2 个切块', tips:'和洋葱、口蘑混着做“烤时蔬”；别切太薄，2 cm 左右最好。'},
+    {id:'v7', name:'烤茄子', emoji:'🍆', cat:'veg', temp:190, min:20, flip:0, pre:false, size:'1 根对半切开', tips:'对半切开刷油，先烤 15 分钟，铺上蒜蓉肉末再烤 5 分钟。'},
+    {id:'v8', name:'豆腐块', emoji:'🧊', cat:'veg', temp:200, min:15, flip:8, pre:false, size:'老豆腐 1 块切块', tips:'用老豆腐、吸干水分、薄油；中途翻面防粘，表面金黄最好吃。'},
+    {id:'v9', name:'南瓜块', emoji:'🎃', cat:'veg', temp:190, min:15, flip:8, pre:false, size:'300 g 切块', tips:'带皮切 2 cm 块，拌橄榄油；贝贝南瓜更粉糯，减 3 分钟。'},
+
+    {id:'s1', name:'吐司 / 面包片', emoji:'🍞', cat:'staple', temp:170, min:5, flip:3, pre:false, size:'2 片', tips:'表面抹黄油或蒜蓉酱；时间很短，最后 1 分钟多看一眼，上色就停。'},
+    {id:'s2', name:'馒头片', emoji:'🍞', cat:'staple', temp:180, min:8, flip:4, pre:false, size:'2 个切片', tips:'裹一层蛋液更香软；直接烤更脆，表面刷点油防干。'},
+    {id:'s3', name:'板栗', emoji:'🌰', cat:'staple', temp:180, min:18, flip:9, pre:true, size:'250 g 开口板栗', tips:'板栗划十字口（不开口会爆）、刷油；中途翻面，趁热更好剥。'},
+    {id:'s4', name:'花生米', emoji:'🥜', cat:'staple', temp:170, min:12, flip:6, pre:false, size:'150 g', tips:'盐水泡 10 分钟沥干；中途翻两次，放凉以后才会更脆。'},
+
+    {id:'f1', name:'冷冻薯条', emoji:'🍟', cat:'frozen', temp:200, min:15, flip:7, pre:false, size:'200 g 平铺', tips:'不用解冻、不要叠放；喜欢软一点用 190℃ 烤 12 分钟。'},
+    {id:'f2', name:'鸡米花', emoji:'🍗', cat:'frozen', temp:200, min:12, flip:6, pre:false, size:'200 g', tips:'不用解冻、薄薄铺一层；中途抖散一次受热更均匀。'},
+    {id:'f3', name:'鸡块', emoji:'🍟', cat:'frozen', temp:200, min:12, flip:6, pre:false, size:'8–10 块', tips:'不用解冻、平铺不叠放；中途翻面，最后 2 分钟看颜色。'},
+    {id:'f4', name:'春卷', emoji:'🥟', cat:'frozen', temp:190, min:10, flip:5, pre:true, size:'6–8 个', tips:'表面刷薄油；不要叠放，中途翻面更酥。'},
+    {id:'f5', name:'烤肠', emoji:'🌭', cat:'frozen', temp:180, min:10, flip:5, pre:false, size:'4–6 根', tips:'划花刀；冷冻状态加 2 分钟，出锅前刷一点蜂蜜水更亮。'},
+    {id:'f6', name:'冷冻披萨', emoji:'🍕', cat:'frozen', temp:180, min:10, flip:0, pre:false, size:'6 寸 1 个', tips:'不用解冻；饼底垫锡纸防焦，芝士融化拉丝即可。'},
+    {id:'f7', name:'煎饺', emoji:'🥟', cat:'frozen', temp:190, min:12, flip:6, pre:false, size:'10–12 个', tips:'表面刷油、平铺；中途翻面，皮更脆。'},
+
+    {id:'d1', name:'蛋挞', emoji:'🥧', cat:'dessert', temp:190, min:12, flip:0, pre:true, size:'6–8 个', tips:'挞液倒八分满；比烤箱快，提前 180℃ 预热 3 分钟更酥。'},
+    {id:'d2', name:'烤香蕉', emoji:'🍌', cat:'dessert', temp:180, min:8, flip:4, pre:false, size:'2 根切片', tips:'切 0.5 cm 厚片、刷一点点油；撒肉桂粉更好吃。'},
+    {id:'d3', name:'苹果脆片', emoji:'🍎', cat:'dessert', temp:170, min:15, flip:8, pre:false, size:'1 个切薄片', tips:'越薄越脆；中途翻面，最后 3 分钟盯着别焦。'},
+    {id:'d4', name:'纸杯小蛋糕', emoji:'🧁', cat:'dessert', temp:170, min:15, flip:0, pre:true, size:'4 个纸杯', tips:'面糊装八分满；竹签插入没有湿面糊就熟了。'}
+  ];
+
+  var RULES = [
+    ['别塞满', '食材平铺一层、留出风道，装到 2/3 就够；叠着放等于变成“蒸”，不脆还慢。'],
+    ['先吸干水分', '肉类、豆腐下锅前用厨房纸吸干，表面越干越脆；蔬菜洗完一定沥干再拌油。'],
+    ['薄薄喷层油', '多数蔬菜和半成品刷或喷一层薄油，上色更均匀；是“薄油”不是“倒油”。'],
+    ['中途翻面或抖散', '翻面时间点见每种食材详情；薯条、鸡米花中途抖散一次，受热更均匀。'],
+    ['出锅静置 2–3 分钟', '肉类静置锁汁；炸物静置一下更脆，刚出锅就吃反而容易回软。'],
+    ['易焦食材降温', '面包、蛋挞、坚果、水果片这类最后 2–3 分钟要盯着，必要时降到 160℃。']
+  ];
+
+  var DEFAULT_ST = {v:1, fav:[], sel:'m1', cat:'all', q:'', sort:'default'};
+
+  function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+  function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+
+  function byId(id){ for (var i = 0; i < FOODS.length; i++) { if (FOODS[i].id === id) return FOODS[i]; } return null; }
+  function flipTxt(f){ return f.flip > 0 ? ('第 ' + f.flip + ' 分钟翻面') : '不用翻面'; }
+  function preTxt(f){ return f.pre ? '建议预热' : '不用预热'; }
+
+  function validState(o){
+    var s = {v:1, fav:[], sel:'m1', cat:'all', q:'', sort:'default'};
+    if (!o || typeof o !== 'object') return s;
+    if (Array.isArray(o.fav)) { o.fav.forEach(function(id){ if (byId(id) && s.fav.indexOf(id) < 0) s.fav.push(id); }); }
+    if (byId(o.sel)) s.sel = o.sel;
+    if (o.cat && (o.cat === 'all' || CAT_MAP[o.cat])) s.cat = o.cat;
+    if (typeof o.q === 'string') s.q = o.q.slice(0, 30);
+    if (o.sort === 'timeAsc' || o.sort === 'timeDesc' || o.sort === 'default') s.sort = o.sort;
+    return s;
+  }
+  function getST(){
+    try { var raw = localStorage.getItem(LS_KEY); if (raw) return validState(JSON.parse(raw)); } catch (e) {}
+    return validState(null);
+  }
+  function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {} }
+
+  var ST = getST();
+
+  /* ---------- 筛选 + 排序 ---------- */
+  function visible(){
+    var q = ST.q.trim().toLowerCase();
+    var list = FOODS.filter(function(f){
+      if (ST.cat !== 'all' && f.cat !== ST.cat) return false;
+      if (!q) return true;
+      if (f.name.toLowerCase().indexOf(q) >= 0) return true;
+      if (f.tips.toLowerCase().indexOf(q) >= 0) return true;
+      if (CAT_MAP[f.cat].name.indexOf(q) >= 0) return true;
+      return false;
+    });
+    list.sort(function(a, b){
+      var fa = ST.fav.indexOf(a.id) >= 0 ? 0 : 1;
+      var fb = ST.fav.indexOf(b.id) >= 0 ? 0 : 1;
+      if (fa !== fb) return fa - fb;
+      if (ST.sort === 'timeAsc') return a.min - b.min || a.temp - b.temp || FOODS.indexOf(a) - FOODS.indexOf(b);
+      if (ST.sort === 'timeDesc') return b.min - a.min || b.temp - a.temp || FOODS.indexOf(a) - FOODS.indexOf(b);
+      return FOODS.indexOf(a) - FOODS.indexOf(b);
+    });
+    return list;
+  }
+
+  /* ---------- 文本 ---------- */
+  function buildReport(){
+    var out = [];
+    out.push('🍟 空气炸锅时间温度速查表（豆包工作）');
+    out.push('生成日期：' + todayStr());
+    out.push('共 ' + FOODS.length + ' 种食材 ｜ 已收藏 ' + ST.fav.length + ' 种' + (ST.fav.length ? ('（' + ST.fav.map(function(id){ return byId(id).name; }).join('、') + '）') : ''));
+    out.push('※ 温度时间为常见家用空气炸锅（约 4–5 L）参考值，功率不同请 ±5℃ / ±2 分钟微调。');
+    CAT_ORDER.forEach(function(cid){
+      var list = FOODS.filter(function(f){ return f.cat === cid; });
+      out.push('');
+      out.push('【' + CAT_MAP[cid].name + ' · ' + list.length + ' 种】');
+      list.slice().sort(function(a, b){
+        return (ST.fav.indexOf(b.id) >= 0 ? 1 : 0) - (ST.fav.indexOf(a.id) >= 0 ? 1 : 0);
+      }).forEach(function(f){
+        out.push('  ' + (ST.fav.indexOf(f.id) >= 0 ? '★ ' : '· ') + f.name + ' ｜ ' + f.temp + '℃ · ' + f.min + ' 分钟 ｜ ' + flipTxt(f) + ' ｜ ' + preTxt(f));
+        out.push('     份量：' + f.size + ' ｜ 技巧：' + f.tips);
+      });
+    });
+    out.push('');
+    out.push('【新手 6 条不翻车铁律】');
+    RULES.forEach(function(r, i){ out.push('  ' + (i + 1) + '. ' + r[0] + '：' + r[1]); });
+    out.push('本表由 豆包工作 生成 · 豆有绝活投稿作品');
+    return out.join('\n');
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderCats(){
+    $('cat_all').textContent = '全部 ' + FOODS.length;
+    CAT_ORDER.forEach(function(cid){
+      var n = FOODS.filter(function(f){ return f.cat === cid; }).length;
+      $('cat_' + cid).textContent = CAT_MAP[cid].name + ' ' + n;
+    });
+    ['all'].concat(CAT_ORDER).forEach(function(cid){
+      $('cat_' + cid).className = 'cat' + (ST.cat === cid ? ' on' : '');
+    });
+  }
+
+  function renderDetail(f){
+    var box = $('detailBox');
+    if (!f) { box.className = 'detail hide'; return; }
+    box.className = 'detail';
+    $('dEmoji').textContent = f.emoji;
+    $('dName').textContent = f.name;
+    $('dCat').textContent = CAT_MAP[f.cat].name;
+    $('dCat').className = 'dCat cat-' + f.cat;
+    $('dTemp').textContent = f.temp + '℃';
+    $('dMin').textContent = f.min + ' 分钟';
+    $('dFlip').textContent = flipTxt(f);
+    $('dPre').textContent = f.pre ? '建议预热 3 分钟' : '不用预热';
+    $('dSize').textContent = f.size;
+    $('dTips').textContent = f.tips;
+    $('tlMid').textContent = f.flip > 0 ? ('第 ' + f.flip + ' 分钟翻面') : '不用翻面';
+    $('tlEnd').textContent = f.min + ' 分钟出锅';
+    var pct = f.flip > 0 ? Math.round(f.flip / f.min * 100) : 100;
+    $('dBarF').style.width = (f.flip > 0 ? pct : 100) + '%';
+    $('dBarM').style.left = (f.flip > 0 ? pct : 0) + '%';
+    $('dBarM').style.display = f.flip > 0 ? 'block' : 'none';
+  }
+
+  function renderList(list){
+    var html = '';
+    list.forEach(function(f){
+      var fav = ST.fav.indexOf(f.id) >= 0;
+      html += '<div class="food cat-' + f.cat + (ST.sel === f.id ? ' sel' : '') + '" id="fd_' + f.id + '" data-id="' + f.id + '">' +
+        (fav ? '<span class="favTag">常做</span>' : '') +
+        '<button class="star' + (fav ? ' on' : '') + '" id="star_' + f.id + '" data-star="' + f.id + '" type="button" aria-label="收藏">' + (fav ? '★' : '☆') + '</button>' +
+        '<div class="fEmoji">' + f.emoji + '</div>' +
+        '<div class="fName">' + f.name + '</div>' +
+        '<div class="fMeta"><b>' + f.temp + '℃</b><span>' + f.min + ' 分钟</span></div>' +
+        '<div class="fFlip">' + flipTxt(f) + '</div>' +
+        '</div>';
+    });
+    $('foodList').innerHTML = html;
+  }
+
+  function renderRules(){
+    var html = '';
+    RULES.forEach(function(r, i){
+      html += '<div class="rule" id="rule_' + i + '"><i>' + (i + 1) + '</i><div><b>' + r[0] + '</b>：' + r[1] + '</div></div>';
+    });
+    $('ruleList').innerHTML = html;
+  }
+
+  function renderAll(){
+    var list = visible();
+    var q = ST.q.trim();
+    if (list.length === 0) {
+      renderDetail(null);
+      renderList([]);
+      $('foodList').innerHTML = '<div class="empty" id="emptyBox">没有找到「<b>' + escHtml(q) + '</b>」相关的食材。<br>换个关键词试试，比如「鸡」「薯」「蛋」，或者点上面的「全部」重新看 34 种食材。</div>';
+    } else {
+      var cur = list.filter(function(f){ return f.id === ST.sel; })[0];
+      if (!cur) { cur = list[0]; ST.sel = cur.id; save(); }
+      renderDetail(cur);
+      renderList(list);
+    }
+    /* 结果统计 */
+    var rc = '共 ' + FOODS.length + ' 种食材';
+    if (q || ST.cat !== 'all') {
+      rc = '找到 ' + list.length + ' 种食材';
+      if (ST.cat !== 'all') rc += ' · ' + CAT_MAP[ST.cat].name;
+      if (q) rc += ' · 关键词「' + escHtml(q) + '」';
+    }
+    $('resCount').textContent = rc;
+    renderCats();
+    $('reportPre').value = buildReport();
+  }
+
+  function escHtml(s){
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* ---------- 提示条 ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('toastBox');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- 交互 ---------- */
+  function selectFood(id){
+    var f = byId(id);
+    if (!f) return;
+    ST.sel = id; save(); renderAll();
+    toast('已展开「' + f.name + '」：' + f.temp + '℃ · ' + f.min + ' 分钟 · ' + flipTxt(f));
+  }
+
+  function toggleFav(id){
+    var f = byId(id);
+    if (!f) return;
+    var i = ST.fav.indexOf(id);
+    if (i >= 0) { ST.fav.splice(i, 1); save(); renderAll(); toast('已取消收藏「' + f.name + '」'); }
+    else { ST.fav.push(id); save(); renderAll(); toast('已收藏「' + f.name + '」· 已置顶显示'); }
+  }
+
+  $('foodList').addEventListener('click', function(e){
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute('data-star')) { toggleFav(t.getAttribute('data-star')); return; }
+    var node = t;
+    while (node && node !== this) {
+      if (node.getAttribute && node.getAttribute('data-id')) { selectFood(node.getAttribute('data-id')); return; }
+      node = node.parentNode;
+    }
+  });
+
+  ['all'].concat(CAT_ORDER).forEach(function(cid){
+    $('cat_' + cid).addEventListener('click', function(){
+      ST.cat = cid; save(); renderAll();
+      if (cid === 'all') toast('已显示全部 ' + FOODS.length + ' 种食材');
+      else toast('已筛选「' + CAT_MAP[cid].name + '」：共 ' + FOODS.filter(function(f){ return f.cat === cid; }).length + ' 种食材');
+    });
+  });
+
+  $('e_search').addEventListener('input', function(){
+    ST.q = $('e_search').value.slice(0, 30);
+    save(); renderAll();
+  });
+
+  $('e_sort').addEventListener('change', function(){
+    var v = $('e_sort').value;
+    if (v !== 'timeAsc' && v !== 'timeDesc') v = 'default';
+    $('e_sort').value = v;
+    ST.sort = v; save(); renderAll();
+    if (v === 'timeAsc') toast('已按耗时从短到长排序');
+    else if (v === 'timeDesc') toast('已按耗时从长到短排序');
+    else toast('已恢复推荐排序');
+  });
+
+  $('btnDemo').addEventListener('click', function(){
+    ST.fav = ['m1', 'v1', 'd1'];
+    ST.sel = 'm1';
+    ST.cat = 'all';
+    ST.q = '';
+    ST.sort = 'default';
+    $('e_search').value = '';
+    $('e_sort').value = 'default';
+    save(); renderAll();
+    toast('已填充示例：收藏「鸡翅中」「红薯」「蛋挞」→ 置顶显示，并展开「鸡翅中」：180℃ · 18 分钟');
+  });
+
+  $('btnReset').addEventListener('click', function(){
+    ST.fav = [];
+    ST.sel = 'm1';
+    ST.cat = 'all';
+    ST.q = '';
+    ST.sort = 'default';
+    $('e_search').value = '';
+    $('e_sort').value = 'default';
+    save(); renderAll();
+    toast('已重置：清空收藏与筛选，回到全部 ' + FOODS.length + ' 种食材');
+  });
+
+  /* ---------- 复制 / 导出 ---------- */
+  function copiedToast(){ toast('速查表已复制到剪贴板'); }
+  $('btnCopy').addEventListener('click', function(){
+    var text = $('reportPre').value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(copiedToast, function(){ fallbackCopy(); });
+    } else {
+      fallbackCopy();
+    }
+  });
+  function fallbackCopy(){
+    var ta = $('reportPre');
+    ta.focus(); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (ok) copiedToast(); else toast('复制失败，请长按速查表文本框手动全选复制');
+  }
+
+  $('btnExport').addEventListener('click', function(){
+    var name = '空气炸锅时间温度速查表_' + todayStr() + '.txt';
+    var blob = new Blob([$('reportPre').value], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    if (URL.revokeObjectURL) setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+    toast('已导出：' + name);
+  });
+
+  /* ---------- 初始化 ---------- */
+  renderRules();
+  $('e_search').value = ST.q;
+  $('e_sort').value = ST.sort;
+  renderAll();
+  save();
+
+  window.__w224 = {
+    FOODS: FOODS, CATS: CATS, CAT_ORDER: CAT_ORDER, CAT_MAP: CAT_MAP, RULES: RULES,
+    visible: visible, byId: byId, flipTxt: flipTxt, preTxt: preTxt, buildReport: buildReport,
+    todayStr: todayStr, getST: getST, save: save, validState: validState
+  };
+})();
+</script>
+</body>
+</html>
