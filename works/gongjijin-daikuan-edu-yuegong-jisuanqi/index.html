@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公积金贷款额度与月供计算器 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#D97706; --brand2:#B45309; --cream:#FFFBEB; --paper:#FFFDF6;
+  --deep:#78350F; --ink:#452A10; --muted:#9A7B52; --line:#FDE68A; --soft:#FEF3C7;
+  --ok:#15803D; --okbg:#F0FDF4; --warn:#B45309; --warnbg:#FFFBEB; --bad:#B91C1C; --badbg:#FEF2F2;
+}
+html{font-size:16px}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+.top{padding:6px 2px 4px}
+.badge{display:inline-block;background:var(--brand);color:#fff;font-size:12px;font-weight:700;letter-spacing:1px;padding:4px 10px;border-radius:999px}
+h1{font-size:26px;line-height:1.28;color:var(--deep);margin:10px 0 8px;letter-spacing:.5px}
+.sub{font-size:13.5px;color:var(--muted)}
+.sub b{color:var(--brand2)}
+.hero{background:linear-gradient(135deg,#FEF3C7,#FFFFFF);border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin-top:14px;box-shadow:0 4px 14px rgba(217,119,6,.09)}
+.herolab{font-size:12.5px;color:var(--muted);letter-spacing:.5px}
+.herototal{font-size:34px;font-weight:900;color:var(--deep);line-height:1.2;letter-spacing:-.5px;margin-top:2px}
+.herosub{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.55}
+.herosub b{color:var(--brand2)}
+.alert{display:flex;gap:9px;align-items:flex-start;border-radius:14px;padding:11px 12px;margin-top:12px;font-size:13.5px;border:1px solid transparent}
+.alert span{font-size:16px;line-height:1.3;flex:0 0 auto}
+.alert.ok{background:var(--okbg);border-color:#BBF7D0;color:#14532D}
+.alert.warn{background:var(--warnbg);border-color:#FDE68A;color:#78350F}
+.alert.bad{background:var(--badbg);border-color:#FECACA;color:#7F1D1D}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.card .k{font-size:11.5px;color:var(--muted);letter-spacing:.5px}
+.card .v{font-size:20px;font-weight:800;color:var(--deep);line-height:1.3;margin-top:2px}
+.card .s{font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px;box-shadow:0 3px 10px rgba(120,53,15,.04)}
+.panel h2{font-size:16px;color:var(--deep);margin-bottom:10px;letter-spacing:.3px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.fgrid label,.frow label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.fgrid input,.frow input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--ink);background:#fff;font-family:inherit;outline:none;width:100%}
+.fgrid input:focus,.frow input:focus{border-color:var(--brand)}
+.frow{margin-top:9px}
+.seg{display:flex;gap:8px;margin-bottom:9px}
+.segbtn{flex:1;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:13px;font-weight:700;padding:8px 10px;border-radius:11px;cursor:pointer;font-family:inherit}
+.segbtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.cap{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;background:#FFFEF9;display:flex;align-items:center;gap:8px}
+.cap:last-child{margin-bottom:0}
+.cap .cbody{flex:1;min-width:0}
+.cap .cname{font-size:13px;font-weight:700;color:var(--deep)}
+.cap .cnote{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.cap .cval{font-size:14.5px;font-weight:800;color:var(--ink);white-space:nowrap}
+.cap .ctag{display:none;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--brand);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.cap.bind{background:var(--cream);border-color:var(--brand);border-width:1.5px}
+.cap.bind .ctag{display:inline-block}
+.cap.bind .cval{color:var(--brand2)}
+.cap.nil .cval{color:var(--muted);font-weight:600}
+.rows{border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 11px;border-bottom:1px solid #FEF3C7;font-size:13px;background:#fff}
+.row:last-child{border-bottom:none}
+.row span{color:var(--muted);flex:0 0 auto}
+.row b{font-weight:800;color:var(--deep);text-align:right;word-break:break-word}
+.row.hl{background:var(--cream)}
+.row.hl b{color:var(--brand2)}
+.row.sub b{font-weight:600;color:var(--ink)}
+.savenote,.rationote{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:9px}
+.barwrap{height:8px;border-radius:999px;background:#FEF3C7;margin-top:7px;overflow:hidden}
+.barwrap i{display:block;height:100%;background:var(--brand);border-radius:999px}
+.barwrap.ok i{background:#22C55E}
+.barwrap.warn i{background:#F59E0B}
+.btn{border:1px solid var(--line);background:#fff;color:var(--deep);font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:11px;cursor:pointer;font-family:inherit;line-height:1.2}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:active{background:var(--brand2)}
+.btn.demo{background:#FEF3C7;border-color:#FCD34D;color:var(--brand2)}
+.btn.ghost{color:var(--muted);font-weight:500}
+.btnrow{display:flex;gap:9px;margin-top:11px;flex-wrap:wrap}
+.btnrow .btn{flex:1;white-space:nowrap}
+.btnrow.big{margin-top:14px}
+pre#reportPre{white-space:pre-wrap;word-break:break-word;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:12.5px;line-height:1.65;color:var(--ink);background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:11px 12px;max-height:360px;overflow:auto}
+.disc{font-size:12px;color:var(--muted);background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;margin-top:14px;line-height:1.6}
+footer{text-align:center;font-size:12px;color:var(--muted);margin-top:22px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:rgba(120,53,15,.94);color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;max-width:86%;text-align:center;opacity:0;pointer-events:none;z-index:99;line-height:1.45}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:380px){.fgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="badge">🏦 豆有绝活 · 计算器</div>
+    <h1>公积金贷款<br>额度与月供计算器</h1>
+    <p class="sub">第一次用公积金贷款买房，不知道自己能贷多少、每月要还多少、月缴存额能冲掉多少月供？把余额、还贷能力、最高限额、房价首付四道关放一起取最小值，一眼看清卡在哪一条。<b>本页由 豆包工作 制作。</b></p>
+  </header>
+
+  <section class="hero">
+    <div class="herolab">💰 按现在条件，公积金可贷额度约</div>
+    <div id="heroTotal" class="herototal">¥0.00</div>
+    <div id="heroSub" class="herosub">填上房屋总价、账户余额和缴存基数，自动算出能贷多少、每月还多少</div>
+  </section>
+
+  <div id="alertBox" class="alert warn"><span id="alertIc">⚠️</span><div id="alertText"></div></div>
+
+  <div class="cards">
+    <div class="card"><div class="k">🏠 首付现金</div><div class="v" id="kDown">¥0.00</div><div class="s" id="kDownS">先填房屋总价</div></div>
+    <div class="card"><div class="k">📆 等额本息月供</div><div class="v" id="kPay">¥0.00</div><div class="s" id="kPayS">先填贷款信息</div></div>
+    <div class="card"><div class="k">📊 贷款总利息</div><div class="v" id="kInt">¥0.00</div><div class="s" id="kIntS">先填贷款信息</div></div>
+    <div class="card"><div class="k">💸 比商贷省利息</div><div class="v" id="kSave">¥0.00</div><div class="s" id="kSaveS">先填贷款信息</div></div>
+    <div class="card"><div class="k">👛 每月现金支出</div><div class="v" id="kCash">¥0.00</div><div class="s" id="kCashS">月供 − 月缴存额</div></div>
+    <div class="card"><div class="k">⚖️ 月供占缴存基数</div><div class="v" id="kRatio">0.0%</div><div class="s" id="kRatioS">填上缴存基数可看占比</div></div>
+  </div>
+
+  <section class="panel">
+    <h2>① 房子和公积金账户</h2>
+    <div class="fgrid">
+      <label>房屋总价（元）<input type="number" id="fPrice" min="0" max="99999900" step="10000" inputmode="decimal" placeholder="比如 3000000"></label>
+      <label>首付比例（%）<input type="number" id="fDownPct" min="0" max="100" step="1" inputmode="decimal"></label>
+      <label>公积金账户余额（元）<input type="number" id="fBalance" min="0" max="9999990" step="1000" inputmode="decimal" placeholder="比如 80000"></label>
+      <label>月缴存额（元 / 月，个人 + 单位）<input type="number" id="fMonthly" min="0" max="99999" step="100" inputmode="decimal" placeholder="比如 2400"></label>
+      <label>缴存基数（元 / 月）<input type="number" id="fBase" min="0" max="999999" step="500" inputmode="decimal" placeholder="比如 15000"></label>
+      <label>账户余额倍数（倍）<input type="number" id="fMult" min="1" max="40" step="1" inputmode="decimal"></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>② 贷款参数</h2>
+    <div class="seg"><button type="button" id="btnPersonal" class="segbtn">个人最高限额 60 万</button><button type="button" id="btnFamily" class="segbtn">家庭最高限额 120 万</button></div>
+    <div class="fgrid">
+      <label>最高限额（元，可按当地政策改）<input type="number" id="fCap" min="0" max="9999900" step="10000" inputmode="decimal"></label>
+      <label>贷款年限（年）<input type="number" id="fYears" min="1" max="30" step="1" inputmode="decimal"></label>
+      <label>公积金年利率（%）<input type="number" id="fRate" min="0" max="30" step="0.05" inputmode="decimal"></label>
+      <label>商贷年利率（%，用来对比）<input type="number" id="fBizRate" min="0" max="30" step="0.05" inputmode="decimal"></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>③ 额度四道关（取最小值）</h2>
+    <div id="capList"></div>
+  </section>
+
+  <section class="panel">
+    <h2>④ 月供明细与商贷对比</h2>
+    <div class="rows">
+      <div class="row hl"><span>公积金可贷额度</span><b id="loanAmt">¥0.00</b></div>
+      <div class="row sub"><span>期限与利率</span><b id="loanInfo">—</b></div>
+      <div class="row"><span>等额本息月供</span><b id="mEm">¥0.00</b></div>
+      <div class="row"><span>贷款总利息</span><b id="intEm">¥0.00</b></div>
+      <div class="row"><span>还款总额（本金 + 利息）</span><b id="totalEm">¥0.00</b></div>
+      <div class="row"><span>首付现金（房价 − 可贷额度）</span><b id="downCash">¥0.00</b></div>
+      <div class="row"><span>每月现金支出（月供 − 月缴存额）</span><b id="cashOut">¥0.00</b></div>
+      <div class="row sub"><span>月供占缴存基数</span><b id="ratioTxt">0.0%</b></div>
+    </div>
+    <div class="barwrap" id="ratioWrap"><i id="ratioBar" style="width:0%"></i></div>
+    <div id="ratioNote" class="rationote">填上缴存基数，就能看出月供占收入的比例、压力大不大。</div>
+    <div class="rows" style="margin-top:12px">
+      <div class="row"><span>同额度商贷月供</span><b id="mBiz">¥0.00</b></div>
+      <div class="row"><span>同额度商贷总利息</span><b id="intBiz">¥0.00</b></div>
+      <div class="row"><span>公积金每月少还</span><b id="saveM">¥0.00</b></div>
+      <div class="row hl"><span>公积金总共少付利息</span><b id="saveInt">¥0.00</b></div>
+    </div>
+    <div id="saveNote" class="savenote">填完信息后，自动对比同额度同期限的商贷月供和利息。</div>
+  </section>
+
+  <section class="panel">
+    <h2>⑤ 测算报告（可复制发给家人或中介）</h2>
+    <pre id="reportPre"></pre>
+    <div class="btnrow"><button id="btnCopy" class="btn primary">📋 复制测算报告</button><button id="btnExport" class="btn">⬇️ 导出 txt</button></div>
+  </section>
+
+  <div class="btnrow big"><button id="btnDemo" class="btn demo">✨ 一键填充示例</button><button id="btnReset" class="btn ghost">重置</button></div>
+
+  <div class="disc">⚠️ 说明：各城市公积金贷款政策（最高限额、余额倍数、首付比例、利率）不完全一样。本页默认值为示例口径，请按当地公积金中心公布的最新政策修改参数；测算结果仅供参考，以公积金中心和银行最终审批为准。</div>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+<div id="toastBox" class="toast"></div>
+
+<script>
+var LS_KEY = 'w204_gongjijin_daikuan_edu_yuegong_jisuanqi_v1';
+var CAP_PERSONAL = 600000, CAP_FAMILY = 1200000;
+function defaultST() {
+  return { v: 1, price: 0, downPct: 30, balance: 0, monthly: 0, base: 0, mult: 30, years: 30, rate: 2.6, bizRate: 3.5, capType: 'family', cap: CAP_FAMILY };
+}
+var ST = defaultST();
+
+function round2(n) { return Math.round((n + (n >= 0 ? 1 : -1) * Math.abs(n) * Number.EPSILON) * 100) / 100; }
+function fmtN(n) {
+  n = round2(Number(n) || 0);
+  var neg = n < 0; n = Math.abs(n);
+  var parts = n.toFixed(2).split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + parts[0] + '.' + parts[1];
+}
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function clampNum(v, lo, hi) {
+  v = Number(v); if (!isFinite(v)) v = lo; if (v < lo) v = lo; if (v > hi) v = hi; return v;
+}
+function q(id) { return document.getElementById(id); }
+
+function load() {
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (!o || typeof o !== 'object') return;
+    ST.price = clampNum(o.price, 0, 99999900);
+    ST.downPct = clampNum(o.downPct, 0, 100);
+    ST.balance = clampNum(o.balance, 0, 9999990);
+    ST.monthly = clampNum(o.monthly, 0, 99999);
+    ST.base = clampNum(o.base, 0, 999999);
+    ST.mult = clampNum(o.mult, 1, 40);
+    ST.years = clampNum(o.years, 1, 30);
+    ST.rate = clampNum(o.rate, 0, 30);
+    ST.bizRate = clampNum(o.bizRate, 0, 30);
+    ST.capType = (o.capType === 'personal') ? 'personal' : 'family';
+    ST.cap = clampNum(o.cap, 0, 9999900);
+  } catch (e) {}
+}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {} }
+
+function pvOf(pmt, r, n) {
+  if (n <= 0 || pmt <= 0) return 0;
+  if (r <= 0) return pmt * n;
+  return pmt * (1 - Math.pow(1 + r, -n)) / r;
+}
+function pmtOf(P, r, n) {
+  if (n <= 0 || P <= 0) return 0;
+  if (r <= 0) return P / n;
+  return P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+}
+
+function compute() {
+  var price = ST.price, downPct = ST.downPct, balance = ST.balance, monthly = ST.monthly, base = ST.base;
+  var mult = ST.mult, years = ST.years, n = Math.round(years * 12), cap = ST.cap;
+  var r = ST.rate / 100 / 12, rb = ST.bizRate / 100 / 12;
+  var capPrice = price > 0 ? round2(price * (1 - downPct / 100)) : null;
+  var capBal = balance > 0 ? round2(balance * mult) : null;
+  var abilMonthly = base > 0 ? round2(base * 0.4) : 0;
+  var capAbil = base > 0 ? round2(pvOf(abilMonthly, r, n)) : null;
+  var capCap = cap > 0 ? cap : null;
+  var caps = [
+    { key: 'price', name: '房价 × (1 − 首付比例)', val: capPrice, note: price > 0 ? ('¥' + fmtN(price) + ' × ' + round2(100 - downPct) + '%，最多贷房价的 ' + round2(100 - downPct) + '%') : '未填房屋总价，这一关暂不限制' },
+    { key: 'bal', name: '账户余额 × 倍数', val: capBal, note: balance > 0 ? ('¥' + fmtN(balance) + ' × ' + mult + ' 倍') : '未填账户余额，这一关暂不限制' },
+    { key: 'abil', name: '还贷能力（缴存基数 × 40%）', val: capAbil, note: base > 0 ? ('月供不超过 ¥' + fmtN(abilMonthly) + '，按 ' + n + ' 期折算') : '未填缴存基数，这一关暂不限制' },
+    { key: 'cap', name: '最高限额', val: capCap, note: cap > 0 ? ((ST.capType === 'personal' ? '个人' : '家庭') + '最高限额，可按当地政策修改') : '最高限额填了 0，这一关暂不限制' }
+  ];
+  var active = price > 0 ? caps.filter(function (c) { return c.val !== null && isFinite(c.val); }) : [];
+  var minVal = 0, bind = null, loan = 0;
+  if (active.length > 0) {
+    minVal = active[0].val;
+    bind = active[0];
+    active.forEach(function (c) { if (c.val < minVal) { minVal = c.val; bind = c; } });
+    loan = Math.max(0, Math.floor(minVal / 1000) * 1000);
+  }
+  var downCash = price > 0 ? round2(Math.max(0, price - loan)) : 0;
+  var m = 0, intEm = 0, totalEm = 0, mBiz = 0, intBiz = 0, saveInt = 0, diffM = 0;
+  if (loan > 0 && n > 0) {
+    m = round2(pmtOf(loan, r, n));
+    intEm = ST.rate > 0 ? Math.max(0, round2(m * n - loan)) : 0;
+    totalEm = round2(loan + intEm);
+    mBiz = round2(pmtOf(loan, rb, n));
+    intBiz = ST.bizRate > 0 ? Math.max(0, round2(mBiz * n - loan)) : 0;
+    diffM = round2(mBiz - m);
+    saveInt = round2(intBiz - intEm);
+  }
+  var cashOut = Math.max(0, round2(m - monthly));
+  var ratio = base > 0 ? Math.round(m / base * 1000) / 10 : 0;
+  return {
+    price: price, downPct: downPct, balance: balance, monthly: monthly, base: base, mult: mult,
+    years: years, n: n, cap: cap, r: r, caps: caps, activeCount: active.length, bind: bind, loan: loan,
+    downCash: downCash, m: m, intEm: intEm, totalEm: totalEm, mBiz: mBiz, intBiz: intBiz,
+    saveInt: saveInt, diffM: diffM, cashOut: cashOut, ratio: ratio, abilMonthly: abilMonthly
+  };
+}
+
+var toastTimer = null;
+function toast(msg) {
+  var el = q('toastBox');
+  el.textContent = msg;
+  el.className = 'toast show';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.className = 'toast'; }, 2600);
+}
+
+function renderSeg() {
+  q('btnPersonal').className = 'segbtn' + (ST.capType === 'personal' ? ' on' : '');
+  q('btnFamily').className = 'segbtn' + (ST.capType === 'family' ? ' on' : '');
+}
+
+function renderTop() {
+  var c = compute();
+  q('heroTotal').textContent = '¥' + fmtN(c.loan);
+  if (c.loan > 0 && c.bind) {
+    q('heroSub').innerHTML = '四道关取最小值，卡在「<b>' + esc(c.bind.name) + '</b>」 · 首付现金 ¥' + fmtN(c.downCash) + ' · 可贷房价的 ' + (c.price > 0 ? (Math.round(c.loan / c.price * 1000) / 10) : 0) + '%';
+  } else if (c.price > 0 && c.downPct >= 100) {
+    q('heroSub').textContent = '首付比例 100%，房价这一关可贷额度为 ¥0';
+  } else {
+    q('heroSub').textContent = '填上房屋总价、账户余额和缴存基数，自动算出能贷多少、每月还多少';
+  }
+  q('kDown').textContent = '¥' + fmtN(c.downCash);
+  q('kDownS').textContent = c.price > 0 ? (c.downPct + '% 首付下限 ¥' + fmtN(round2(c.price * c.downPct / 100)) + '，额度不够要自己补') : '先填房屋总价';
+  q('kPay').textContent = '¥' + fmtN(c.m);
+  q('kPayS').textContent = c.loan > 0 ? (c.years + ' 年 · ' + c.n + ' 期 · 等额本息') : '先填贷款信息';
+  q('kInt').textContent = '¥' + fmtN(c.intEm);
+  q('kIntS').textContent = c.loan > 0 ? ('还款总额 ¥' + fmtN(c.totalEm)) : '先填贷款信息';
+  q('kSave').textContent = '¥' + fmtN(c.saveInt);
+  q('kSaveS').textContent = c.loan > 0 ? ('商贷 ' + ST.bizRate + '% 月供 ¥' + fmtN(c.mBiz) + '，每月多 ¥' + fmtN(c.diffM)) : '先填贷款信息';
+  q('kCash').textContent = '¥' + fmtN(c.cashOut);
+  if (c.loan <= 0) q('kCashS').textContent = '月供 − 月缴存额';
+  else if (c.monthly <= 0) q('kCashS').textContent = '还没填月缴存额，暂按月供全额';
+  else if (c.m <= c.monthly) q('kCashS').textContent = '月缴存额已覆盖月供，不用另掏现金';
+  else q('kCashS').textContent = '月供 − 月缴存 ¥' + fmtN(c.monthly) + ' 后的现金支出';
+  q('kRatio').textContent = c.ratio.toFixed(1) + '%';
+  q('kRatioS').textContent = c.base > 0 ? ('月供占缴存基数 ¥' + fmtN(c.base) + ' 的 ' + c.ratio.toFixed(1) + '%') : '填上缴存基数可看占比';
+  renderAlert(c);
+}
+
+function renderAlert(c) {
+  var lvl = 'warn', ic = '⚠️', msg = '';
+  if (c.price <= 0) {
+    lvl = 'warn'; ic = '⚠️';
+    msg = '先填上房屋总价、公积金账户余额和缴存基数：下面会实时算出可贷额度、月供、首付现金，以及和商贷比能省多少利息。';
+  } else if (c.downPct >= 100) {
+    lvl = 'warn'; ic = '⚠️';
+    msg = '首付比例填了 100%，房价这一关可贷额度是 ¥0：如果打算全款可以忽略贷款计算，需要贷款就把首付比例调低一些。';
+  } else if (c.loan <= 0) {
+    lvl = 'bad'; ic = '🚨';
+    msg = '按现在填写的信息，公积金可贷额度是 ¥0：检查一下最高限额、账户余额和缴存基数是不是填对了，或者还没填。';
+  } else {
+    var partial = (c.balance <= 0 || c.base <= 0);
+    var txt = '按现在条件可贷约 ¥' + fmtN(c.loan) + '（卡在「' + c.bind.name + '」）：首付现金 ¥' + fmtN(c.downCash) + '，' + c.years + ' 年、年利率 ' + ST.rate + '%，等额本息月供 ¥' + fmtN(c.m) + '，总利息 ¥' + fmtN(c.intEm) + '。';
+    if (c.saveInt >= 0) txt += '比同额度商贷（' + ST.bizRate + '%）每月少还 ¥' + fmtN(c.diffM) + '，总共少付利息 ¥' + fmtN(c.saveInt) + '。';
+    else txt += '公积金利率比商贷还高，总利息反而多 ¥' + fmtN(-c.saveInt) + '，检查一下两个利率是不是填反了。';
+    if (partial) {
+      lvl = 'warn'; ic = '⚠️';
+      msg = '余额或缴存基数还没填全，额度只按已填的条件粗算：' + txt;
+    } else {
+      lvl = 'ok'; ic = '✅';
+      msg = txt;
+    }
+  }
+  q('alertBox').className = 'alert ' + lvl;
+  q('alertIc').textContent = ic;
+  q('alertText').textContent = msg;
+}
+
+function renderCaps() {
+  var c = compute();
+  var html = '';
+  c.caps.forEach(function (cp) {
+    var isBind = c.bind && c.bind.key === cp.key && c.loan > 0;
+    var nil = cp.val === null;
+    html += '<div class="cap' + (isBind ? ' bind' : '') + (nil ? ' nil' : '') + '" data-cap="' + cp.key + '">';
+    html += '<div class="cbody"><span class="cname">' + esc(cp.name) + '</span><em class="cnote">' + esc(cp.note) + '</em></div>';
+    html += '<b class="cval">' + (nil ? '未填' : ('¥' + fmtN(cp.val))) + '</b>';
+    html += '<i class="ctag">卡在这里</i>';
+    html += '</div>';
+  });
+  q('capList').innerHTML = html;
+}
+
+function renderRows() {
+  var c = compute();
+  q('loanAmt').textContent = '¥' + fmtN(c.loan);
+  q('loanInfo').textContent = c.loan > 0 ? (c.years + ' 年（' + c.n + ' 期）· 公积金年利率 ' + ST.rate + '%') : '—';
+  q('mEm').textContent = '¥' + fmtN(c.m);
+  q('intEm').textContent = '¥' + fmtN(c.intEm);
+  q('totalEm').textContent = '¥' + fmtN(c.totalEm);
+  q('downCash').textContent = '¥' + fmtN(c.downCash);
+  q('cashOut').textContent = '¥' + fmtN(c.cashOut);
+  q('ratioTxt').textContent = c.ratio.toFixed(1) + '%';
+  var w = (c.loan > 0 && c.base > 0) ? Math.min(100, c.ratio) : 0;
+  q('ratioBar').style.width = w + '%';
+  var rw = q('ratioWrap');
+  rw.className = 'barwrap' + (w > 45 ? ' warn' : ' ok');
+  if (w === 0) rw.className = 'barwrap';
+  var rn;
+  if (c.base <= 0) rn = '填上缴存基数，就能看出月供占收入的比例、压力大不大。';
+  else if (c.loan <= 0) rn = '填完贷款信息后，这里会显示月供占缴存基数的比例。';
+  else if (c.ratio <= 40) rn = '月供约占缴存基数的 ' + c.ratio.toFixed(1) + '%，在 40% 还贷能力线以内 ✓';
+  else rn = '月供约占缴存基数的 ' + c.ratio.toFixed(1) + '%，超过 40% 还贷能力线，压力偏大。';
+  q('ratioNote').textContent = rn;
+  q('mBiz').textContent = '¥' + fmtN(c.mBiz);
+  q('intBiz').textContent = '¥' + fmtN(c.intBiz);
+  q('saveM').textContent = '¥' + fmtN(c.diffM);
+  q('saveInt').textContent = '¥' + fmtN(c.saveInt);
+  if (c.loan > 0) {
+    if (c.saveInt >= 0) q('saveNote').textContent = '同额度同期限商贷按 ' + ST.bizRate + '% 算：月供 ¥' + fmtN(c.mBiz) + '，总利息 ¥' + fmtN(c.intBiz) + '；公积金月供 ¥' + fmtN(c.m) + '，每月少还 ¥' + fmtN(c.diffM) + '。';
+    else q('saveNote').textContent = '注意：现在填的公积金利率（' + ST.rate + '%）比商贷利率（' + ST.bizRate + '%）还高，总利息反而多 ¥' + fmtN(-c.saveInt) + '，检查一下两个利率是不是填反了。';
+  } else {
+    q('saveNote').textContent = '填完信息后，自动对比同额度同期限的商贷月供和利息。';
+  }
+}
+
+function buildReport() {
+  var c = compute();
+  var L = [];
+  L.push('🏦 公积金贷款额度与月供测算（豆包工作）');
+  L.push('【房屋与缴存】');
+  L.push('房屋总价：¥' + fmtN(c.price) + '　首付比例：' + c.downPct + '%');
+  L.push('公积金账户余额：¥' + fmtN(c.balance) + '　余额倍数：' + c.mult + ' 倍');
+  L.push('月缴存额：¥' + fmtN(c.monthly) + '　缴存基数：' + fmtN(c.base));
+  L.push('');
+  L.push('【额度四道关（取最小值）】');
+  c.caps.forEach(function (cp) {
+    L.push('· ' + cp.name + '：' + (cp.val === null ? '未填（暂不限制）' : ('¥' + fmtN(cp.val))));
+  });
+  L.push('可贷额度：¥' + fmtN(c.loan) + (c.loan > 0 && c.bind ? ('（卡在「' + c.bind.name + '」）') : ''));
+  L.push('');
+  L.push('【月供明细】');
+  L.push('贷款本金：¥' + fmtN(c.loan) + '　期限：' + c.years + ' 年（' + c.n + ' 期）　公积金年利率：' + ST.rate + '%');
+  L.push('等额本息月供：¥' + fmtN(c.m) + '　总利息：¥' + fmtN(c.intEm) + '　还款总额：¥' + fmtN(c.totalEm));
+  L.push('首付现金：¥' + fmtN(c.downCash));
+  L.push('每月现金支出（月供 − 月缴存额）：¥' + fmtN(c.cashOut));
+  L.push('月供占缴存基数：' + c.ratio.toFixed(1) + '%');
+  L.push('');
+  L.push('【与商贷对比】');
+  L.push('同额度同期限商贷（年利率 ' + ST.bizRate + '%）：月供 ¥' + fmtN(c.mBiz) + '　总利息 ¥' + fmtN(c.intBiz));
+  L.push('公积金每月少还：¥' + fmtN(c.diffM) + '　总共少付利息：¥' + fmtN(c.saveInt));
+  L.push('');
+  L.push('说明：各城市公积金政策不同，以上按页面所填参数测算，仅供参考，以公积金中心和银行最终审批为准。');
+  L.push('本报告由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function renderReport() { q('reportPre').textContent = buildReport(); }
+
+function syncInputs() {
+  q('fPrice').value = ST.price > 0 ? String(ST.price) : '';
+  q('fDownPct').value = String(ST.downPct);
+  q('fBalance').value = ST.balance > 0 ? String(ST.balance) : '';
+  q('fMonthly').value = ST.monthly > 0 ? String(ST.monthly) : '';
+  q('fBase').value = ST.base > 0 ? String(ST.base) : '';
+  q('fMult').value = String(ST.mult);
+  q('fCap').value = String(ST.cap);
+  q('fYears').value = String(ST.years);
+  q('fRate').value = String(ST.rate);
+  q('fBizRate').value = String(ST.bizRate);
+  renderSeg();
+}
+function renderAll() {
+  syncInputs();
+  renderCaps();
+  renderRows();
+  renderTop();
+  renderReport();
+}
+function refresh() {
+  save();
+  renderCaps();
+  renderRows();
+  renderTop();
+  renderReport();
+}
+
+function fallbackCopy(text) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    document.body.removeChild(ta);
+    return !!ok;
+  } catch (e) { return false; }
+}
+function copyReport() {
+  var text = buildReport();
+  var fin = function (ok) { toast(ok ? '公积金贷款测算已复制 ✓ 可以直接发给家人或中介对照' : '复制失败，请改用「导出 txt」'); };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { fin(true); }, function () { fin(fallbackCopy(text)); });
+    } else { fin(fallbackCopy(text)); }
+  } catch (e) { fin(fallbackCopy(text)); }
+}
+function exportTxt() {
+  try {
+    var text = buildReport();
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = '公积金贷款测算_' + ST.price + '.txt';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+    toast('已导出公积金测算 txt（共 ' + text.length + ' 字）');
+  } catch (e) { toast('导出失败，请直接复制上方文本'); }
+}
+
+function bindNum(id, key, lo, hi, allowEmpty) {
+  var el = q(id);
+  var h = function () {
+    var raw = el.value;
+    if (raw === '' && allowEmpty) { ST[key] = 0; refresh(); return; }
+    var v = Number(raw);
+    if (!isFinite(v) || raw === '') v = lo;
+    var cv = clampNum(v, lo, hi);
+    if (cv !== v) { toast('输入超出范围，已调整为 ' + cv); el.value = String(cv); }
+    ST[key] = cv;
+    refresh();
+  };
+  el.addEventListener('change', h);
+  if (allowEmpty) el.addEventListener('input', h);
+}
+
+function bind() {
+  bindNum('fPrice', 'price', 0, 99999900, true);
+  bindNum('fDownPct', 'downPct', 0, 100, false);
+  bindNum('fBalance', 'balance', 0, 9999990, true);
+  bindNum('fMonthly', 'monthly', 0, 99999, true);
+  bindNum('fBase', 'base', 0, 999999, true);
+  bindNum('fMult', 'mult', 1, 40, false);
+  bindNum('fCap', 'cap', 0, 9999900, false);
+  bindNum('fYears', 'years', 1, 30, false);
+  bindNum('fRate', 'rate', 0, 30, false);
+  bindNum('fBizRate', 'bizRate', 0, 30, false);
+  q('btnPersonal').addEventListener('click', function () {
+    ST.capType = 'personal'; ST.cap = CAP_PERSONAL; q('fCap').value = String(ST.cap); renderSeg(); refresh();
+  });
+  q('btnFamily').addEventListener('click', function () {
+    ST.capType = 'family'; ST.cap = CAP_FAMILY; q('fCap').value = String(ST.cap); renderSeg(); refresh();
+  });
+  q('btnCopy').addEventListener('click', copyReport);
+  q('btnExport').addEventListener('click', exportTxt);
+  q('btnDemo').addEventListener('click', fillDemo);
+  q('btnReset').addEventListener('click', function () {
+    ST = defaultST(); save(); renderAll(); toast('已恢复默认：房价、缴存与贷款参数已重置');
+  });
+}
+
+function fillDemo() {
+  ST = { v: 1, price: 3000000, downPct: 30, balance: 80000, monthly: 2400, base: 15000, mult: 30, years: 30, rate: 2.6, bizRate: 3.5, capType: 'family', cap: CAP_FAMILY };
+  save(); renderAll();
+  var c = compute();
+  toast('已填充示例：家庭最高限额 · 可贷 ¥' + fmtN(c.loan) + ' · 月供 ¥' + fmtN(c.m) + ' · 首付现金 ¥' + fmtN(c.downCash) + ' · 比商贷省息 ¥' + fmtN(c.saveInt));
+}
+
+load();
+bind();
+renderAll();
+</script>
+</body>
+</html>
