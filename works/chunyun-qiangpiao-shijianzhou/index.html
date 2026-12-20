@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>春运火车票抢票时间轴 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;background:#FEF2F2;color:#450A0A;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+.hero{background:linear-gradient(135deg,#7F1D1D 0%,#B91C1C 50%,#DC2626 100%);border-radius:20px;padding:24px 22px 22px;color:#FEF2F2;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(127,29,29,.28)}
+.hero:before{content:"";position:absolute;right:-55px;top:-55px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.45),rgba(245,158,11,0) 70%)}
+.hero:after{content:"福";position:absolute;right:20px;bottom:-34px;font-size:140px;font-weight:900;color:rgba(245,158,11,.16);line-height:1}
+.badge{display:inline-block;background:rgba(245,158,11,.22);color:#FCD34D;border:1px solid rgba(245,158,11,.55);font-size:12px;padding:3px 10px;border-radius:999px;letter-spacing:.5px;font-weight:700}
+.hero h1{font-size:24px;font-weight:800;margin:12px 0 4px;letter-spacing:.5px}
+.hero .sub{font-size:13px;color:#FECACA;margin-bottom:16px}
+.hero .lab{font-size:12px;color:#FCA5A5;letter-spacing:.5px}
+.heroBig{font-size:44px;font-weight:900;color:#FCD34D;line-height:1.15;letter-spacing:-.5px}
+.heroSub{font-size:13px;color:#FEE2E2;margin-top:8px;position:relative;z-index:2;line-height:1.65}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:2}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-size:12.5px;color:#FEF2F2}
+.pill b{color:#FCD34D}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:13.5px;border:1px solid}
+.alert .ic{font-size:17px;line-height:1.3}
+.alert.ok{background:#F0FDF4;border-color:#BBF7D0;color:#14532D}
+.alert.info{background:#FFFBEB;border-color:#FDE68A;color:#713F12}
+.alert.warn{background:#FFF7ED;border-color:#FDBA74;color:#7C2D12}
+.alert.bad{background:#FEF2F2;border-color:#FCA5A5;color:#7F1D1D}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.kpi{background:#fff;border:1px solid #FECACA;border-radius:14px;padding:12px 10px;text-align:center;box-shadow:0 2px 6px rgba(127,29,29,.05)}
+.kpi .kl{font-size:11.5px;color:#B91C1C;letter-spacing:.3px}
+.kpi .kv{font-size:20px;font-weight:800;color:#7F1D1D;margin:3px 0 1px;font-variant-numeric:tabular-nums;word-break:break-all}
+.kpi .kv.gold{color:#B45309}
+.kpi .ks{font-size:11px;color:#9CA3AF;line-height:1.35}
+.sec{margin-top:22px}
+.secH{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.secH h2{font-size:16.5px;font-weight:800;color:#7F1D1D}
+.secH .n{width:22px;height:22px;border-radius:7px;background:#DC2626;color:#FEF2F2;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.secH .t{font-size:12px;color:#F87171;margin-left:auto}
+.panel{background:#fff;border:1px solid #FECACA;border-radius:16px;padding:13px 13px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px 10px;margin-bottom:10px}
+.fld{display:flex;flex-direction:column;gap:3px}
+.fld label{font-size:11.5px;color:#B91C1C;line-height:1.35}
+.fld input,.fld select{width:100%;border:1px solid #FCA5A5;border-radius:9px;padding:8px 9px;font-size:15px;font-weight:700;color:#450A0A;background:#FFF7F7;outline:none;font-family:inherit}
+.fld input:focus,.fld select:focus{border-color:#DC2626;background:#fff;box-shadow:0 0 0 3px rgba(220,38,38,.18)}
+.fld select{font-weight:600}
+.fld input[type=date]{font-size:13.5px}
+.tl{position:relative;padding-left:26px}
+.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;border-radius:3px;background:linear-gradient(180deg,#FCA5A5,#FDE68A,#FCA5A5)}
+.nd{position:relative;background:#fff;border:1.5px solid #FECACA;border-radius:14px;padding:11px 13px;margin-bottom:10px}
+.nd:before{content:"";position:absolute;left:-24px;top:16px;width:13px;height:13px;border-radius:50%;background:#DC2626;border:3px solid #FEF2F2;box-shadow:0 0 0 1px #FCA5A5}
+.nd.past{opacity:.55;background:#FAFAFA}
+.nd.past:before{background:#9CA3AF;box-shadow:0 0 0 1px #D1D5DB}
+.nd.today{border-color:#DC2626;background:linear-gradient(180deg,#FEF2F2 0%,#fff 60%);box-shadow:0 4px 14px rgba(220,38,38,.14)}
+.nd.today:before{background:#F59E0B;box-shadow:0 0 0 2px #FDE68A}
+.nd.future:before{background:#DC2626;box-shadow:0 0 0 2px #FECACA}
+.nTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nDate{font-size:12.5px;font-weight:800;color:#fff;background:#DC2626;border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nd.past .nDate{background:#9CA3AF}
+.nd.today .nDate{background:#F59E0B;color:#451A03}
+.nTitle{font-size:15px;font-weight:800;color:#450A0A}
+.nCd{margin-left:auto;font-size:12px;font-weight:800;color:#B91C1C;white-space:nowrap}
+.nd.past .nCd{color:#6B7280}
+.nd.today .nCd{color:#B45309}
+.nDesc{font-size:13px;color:#57534E;margin-top:5px;line-height:1.65}
+.nTag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:#FEF3C7;color:#92400E;margin-left:2px}
+.ckList{background:#fff;border:1px solid #FECACA;border-radius:14px;padding:6px 12px}
+.ck{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed #FEE2E2;cursor:pointer;font-size:13.5px;color:#450A0A;line-height:1.55}
+.ck:last-child{border-bottom:none}
+.ck .box{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #FCA5A5;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;margin-top:1px;background:#fff}
+.ck.on .box{background:#DC2626;border-color:#DC2626}
+.ck.on .txt{color:#9CA3AF;text-decoration:line-through}
+.ckBar{height:9px;border-radius:999px;background:#FEE2E2;overflow:hidden;margin:9px 0 4px}
+.ckBar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F59E0B,#DC2626)}
+.ckProg{font-size:12px;color:#B91C1C;font-weight:700;margin-bottom:4px}
+.tbox{background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:12px 14px;font-size:13px;color:#451A03;line-height:1.7}
+.tbox li{margin:4px 0 4px 16px}
+.tbox b{color:#92400E}
+.tbox p{margin:4px 0}
+.rep{width:100%;min-height:230px;border:1px solid #FCA5A5;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.65;font-family:"SF Mono",Menlo,Consolas,monospace;color:#450A0A;background:#fff;resize:vertical;outline:none}
+.btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+button{font-family:inherit;font-size:14px;font-weight:700;border-radius:11px;padding:11px 16px;border:1px solid transparent;cursor:pointer;line-height:1.2}
+.bP{background:#DC2626;color:#fff;flex:1;min-width:130px}
+.bS{background:#fff;color:#991B1B;border-color:#FCA5A5;flex:1;min-width:110px}
+.bS.hot{background:#F59E0B;border-color:#F59E0B;color:#451A03}
+.bG{background:#fff;color:#78716C;border-color:#E7E5E4}
+.foot{margin-top:26px;text-align:center;font-size:12px;color:#F87171;line-height:1.8}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#450A0A;color:#FEF2F2;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;max-width:86vw;text-align:center;z-index:99;box-shadow:0 10px 26px rgba(69,10,10,.35)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.note{font-size:12px;color:#9CA3AF;margin-top:6px;line-height:1.6}
+@media (max-width:560px){
+ .kpis{grid-template-columns:repeat(2,1fr)}
+ .heroBig{font-size:38px}
+ .hero h1{font-size:21px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="badge">豆包工作 · 春运抢票不靠记性</span>
+    <h1>春运火车票抢票时间轴</h1>
+    <div class="sub">填出发日期和车站，自动倒推起售日与开售时刻，把「哪天几点开抢、什么时候捡漏」排成一条时间轴</div>
+    <div class="lab">距离出发</div>
+    <div class="heroBig" id="heroBig">还有 45 天</div>
+    <div class="heroSub" id="heroSub"></div>
+    <div class="pills">
+      <span class="pill" id="heroPill1"></span>
+      <span class="pill" id="heroPill2"></span>
+    </div>
+  </div>
+
+  <div class="alert" id="alertBox"><span class="ic" id="alertIc">ℹ️</span><span id="alertText"></span></div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kl">距出发</div><div class="kv" id="kDepart">0 天</div><div class="ks" id="kDepartS"></div></div>
+    <div class="kpi"><div class="kl">距起售</div><div class="kv gold" id="kStart">0 天</div><div class="ks" id="kStartS"></div></div>
+    <div class="kpi"><div class="kl">下一个关键节点</div><div class="kv" id="kNext">—</div><div class="ks" id="kNextS"></div></div>
+    <div class="kpi"><div class="kl">抢票前检查清单</div><div class="kv" id="kCheck">0 / 6</div><div class="ks" id="kCheckS">逐项确认更稳</div></div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">1</span><h2>我的行程</h2><span class="t">改完自动重排时间轴</span></div>
+    <div class="panel">
+      <div class="grid">
+        <div class="fld"><label>出发日期</label><input id="fDate" type="date"></div>
+        <div class="fld"><label>出发车站（决定起售时刻）</label><select id="fStation"></select></div>
+      </div>
+      <div class="note" id="fPreview"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">2</span><h2>抢票时间轴</h2><span class="t">按时间先后排，灰色为已过节点</span></div>
+    <div class="tl" id="tlList"></div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">3</span><h2>抢票前检查清单</h2><span class="t">点一下打勾</span></div>
+    <div class="ckProg" id="ckProg"></div>
+    <div class="ckBar"><i id="ckBarI" style="width:0%"></i></div>
+    <div class="ckList" id="ckList"></div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">4</span><h2>捡漏与退改速查</h2></div>
+    <div class="tbox">
+      <p>⏰ <b>几个容易捡到票的时间点</b></p>
+      <ul>
+        <li><b>起售 10–30 分钟后</b>：下单没付款的票会回流票池，是最集中的一次捡漏。</li>
+        <li><b>每天 22:00–23:00</b>：夜间退票相对多，睡前刷一轮，候补也保持开启。</li>
+        <li><b>开车前 8 天</b>：此前退票不收退票费，很多人确定行程后在这几天退票。</li>
+        <li><b>开车前 48 小时 / 24 小时</b>：行程突变退票 + 临客加开，最后的机会。</li>
+        <li><b>候补才是主力</b>：多车次、多日期、接受无座/多席别一起提交，兑现顺序按提交时间排。</li>
+      </ul>
+      <p>🎫 <b>退票费阶梯（按 12306 现行规则整理，具体以购票页面为准）</b>：开车前 8 天以上免退票费；48 小时至 8 天 5%；24 至 48 小时 10%；不足 24 小时 20%。改签一般可在开车前办理一次，开车后也可改签当日其他车次。</p>
+      <p>⚠️ 以上为经验整理，起售时刻、预售期与规则请以 12306 官方 App 当日公告为准。</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="secH"><span class="n">5</span><h2>抢票时间轴文本（可复制 / 导出）</h2></div>
+    <textarea class="rep" id="reportPre" readonly></textarea>
+    <div class="btns">
+      <button class="bP" id="btnCopy" type="button">复制时间轴</button>
+      <button class="bS" id="btnExport" type="button">导出 txt</button>
+      <button class="bS hot" id="btnDemo" type="button">一键示例</button>
+      <button class="bG" id="btnReset" type="button">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    数据只保存在你的浏览器本地（localStorage）；预售期按 15 天估算，起售时刻以 12306 当日公告为准。
+  </div>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function(){
+var LS_KEY = 'w219_chunyun_qiangpiao_shijianzhou_v1';
+var STATIONS = [
+  {name:'上海虹桥', time:'13:30'},
+  {name:'上海站', time:'14:30'},
+  {name:'上海南', time:'15:30'},
+  {name:'杭州东', time:'10:30'},
+  {name:'南京南', time:'12:00'},
+  {name:'苏州', time:'16:00'},
+  {name:'合肥南', time:'12:00'},
+  {name:'广州南', time:'10:00'},
+  {name:'深圳北', time:'10:30'},
+  {name:'北京南', time:'12:30'},
+  {name:'北京站', time:'08:00'},
+  {name:'成都东', time:'14:00'},
+  {name:'重庆北', time:'15:00'},
+  {name:'武汉', time:'12:00'},
+  {name:'西安北', time:'11:30'},
+  {name:'长沙南', time:'13:00'},
+  {name:'郑州东', time:'11:00'},
+  {name:'济南西', time:'14:00'},
+  {name:'其他车站', time:'13:00'}
+];
+var CHECKS = [
+  '12306 账号已实名认证，自己和其他乘车人都在「常用联系人」里且核验通过',
+  '已经列好 3–5 个备选车次 + 前后 1 天的日期，直达抢不到就看中转方案',
+  '学生票 / 儿童票 / 优惠资质已核验（适用时才需要）',
+  '候补想好了顺序：多车次 + 多日期 + 接受无座与多个席别',
+  '不迷信第三方「加速包」：官方候补按提交时间排，加速包只是帮你刷新',
+  '起售前 10 分钟的闹钟已设好，支付方式余额充足'
+];
+var PRESALE_DAYS = 15;
+
+function p2(n){ return n < 10 ? '0'+n : ''+n; }
+function pad2(s){ s = String(s); return s.length < 2 ? '0'+s : s; }
+function parseDate(s){
+  if(!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  var p = s.split('-');
+  var d = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+  if(d.getFullYear() !== Number(p[0]) || d.getMonth() !== Number(p[1])-1 || d.getDate() !== Number(p[2])) return null;
+  return d;
+}
+function fmtDate(d){ return d.getFullYear() + '-' + p2(d.getMonth()+1) + '-' + p2(d.getDate()); }
+function todayStr(){ return fmtDate(new Date()); }
+function nowStr(){
+  var d = new Date();
+  return fmtDate(d) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+}
+function shiftDate(s, days){
+  var d = parseDate(s);
+  if(!d) return s;
+  d.setDate(d.getDate() + days);
+  return fmtDate(d);
+}
+function diffDays(a, b){
+  var da = parseDate(a), db = parseDate(b);
+  if(!da || !db) return 0;
+  return Math.round((db.getTime() - da.getTime()) / 86400000);
+}
+var WK = ['周日','周一','周二','周三','周四','周五','周六'];
+function wkOf(s){ var d = parseDate(s); return d ? WK[d.getDay()] : ''; }
+function mdOf(s){ var d = parseDate(s); return d ? p2(d.getMonth()+1) + '-' + p2(d.getDate()) : s; }
+function mdCn(s){ var d = parseDate(s); return d ? (d.getMonth()+1) + ' 月 ' + d.getDate() + ' 日' : s; }
+function addMin(t, m){
+  var p = t.split(':');
+  var tot = (Number(p[0]) * 60 + Number(p[1]) + m) % 1440;
+  return p2(Math.floor(tot / 60)) + ':' + p2(tot % 60);
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function stationOf(name){
+  for(var i=0;i<STATIONS.length;i++){ if(STATIONS[i].name === name) return STATIONS[i]; }
+  return STATIONS[0];
+}
+
+function defaultState(){
+  return {v:1, date: shiftDate(todayStr(), 45), station:'上海虹桥', checks:{}};
+}
+function demoState(){
+  return {v:1, date: shiftDate(todayStr(), 41), station:'上海虹桥', checks:{c0:true, c1:true, c5:true}};
+}
+
+var ST = load();
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    var o = JSON.parse(raw);
+    var d = defaultState();
+    if(o && parseDate(o.date) && diffDays(todayStr(), o.date) >= 0) d.date = o.date;
+    if(o && STATIONS.some(function(x){ return x.name === o.station; })) d.station = o.station;
+    if(o && o.checks && typeof o.checks === 'object'){
+      for(var i=0;i<CHECKS.length;i++){ if(o.checks['c'+i]) d.checks['c'+i] = true; }
+    }
+    return d;
+  }catch(e){ return defaultState(); }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+
+/* ---------- 计算 ---------- */
+function plan(){
+  var D = ST.date;
+  var st = stationOf(ST.station);
+  var startDate = shiftDate(D, -PRESALE_DAYS);
+  var startTime = st.time;
+  var startDT = startDate + ' ' + startTime;
+  var today = todayStr(), now = nowStr();
+  var departDays = diffDays(today, D);
+  var nodes = [
+    {id:'prep', kind:'today', date:today, time:'', title:'现在 · 做准备', tag:'起点',
+     desc:'核对 12306 乘车人核验；把「' + st.name + '」出发的 3–5 个备选车次（含前后 1 天）记下来，设好起售前 10 分钟的闹钟。'},
+    {id:'eve', date:shiftDate(startDate, -1), time:'20:00', title:'起售前一晚 · 最后核对', tag:'',
+     desc:'再确认一遍备选车次和席别优先级：想好「先抢哪趟、抢不到立刻候补哪几趟」；检查支付方式和余额。'},
+    {id:'open', date:startDate, time:startTime, title:'准点起售 · 开抢', tag:'最关键',
+     desc:'提前 5 分钟登录 12306，起售时刻（' + startTime + '）一到立刻刷新提交；直达没抢到别退出，马上进入下一步：提交候补（多车次 + 多日期 + 接受无座）。'},
+    {id:'back30', date:startDate, time:addMin(startTime, 30), title:'起售 30 分钟后 · 回流捡漏', tag:'',
+     desc:'下单未付款的票会在 10–30 分钟内回到票池，这段时间反复刷新，看到余票立刻下单；候补保持开启。'},
+    {id:'night', date:startDate, time:'22:30', title:'当晚 22:30 · 夜间退票小高峰', tag:'',
+     desc:'晚上 22 点到 23 点是一天里退票较多的时候，睡前再刷一轮；候补订单别取消，兑现会按提交时间排。'},
+    {id:'d8', date:shiftDate(D, -8), time:'08:00', title:'开车前 8 天 · 免退票费截止', tag:'捡漏窗口',
+     desc:'开车前 8 天以上退票不收退票费，很多人在这几天确定行程后退票：多刷余票，候补兑现机会也大。'},
+    {id:'h48', date:shiftDate(D, -2), time:'08:00', title:'开车前 48 小时 · 第二波退票', tag:'捡漏窗口',
+     desc:'行程有变的人会在 48 小时前退票（退票费从 5% 升到 10% 的分界），同时留意加开的临客和夜间高铁。'},
+    {id:'h24', date:shiftDate(D, -1), time:'12:00', title:'开车前 24 小时 · 最后捡漏', tag:'',
+     desc:'最后 24 小时仍可能有零星退票和加开临客；同时查好去车站的交通、候车时间，行李里别忘身份证。'}
+  ];
+  nodes.forEach(function(n){
+    if(n.kind === 'today'){ n.st = 'today'; n.cdTx = '就是今天'; n.sortKey = '0_' + today + ' 00:00'; return; }
+    var dt = n.date + ' ' + n.time;
+    n.dt = dt;
+    n.sortKey = '1_' + dt;
+    if(dt <= now){ n.st = 'past'; n.cdTx = '已过'; }
+    else if(n.date === today){ n.st = 'today'; n.cdTx = '就是今天'; }
+    else{ n.st = 'future'; n.cdTx = '还有 ' + diffDays(today, n.date) + ' 天'; }
+  });
+  nodes.sort(function(a, b){ return a.sortKey < b.sortKey ? -1 : (a.sortKey > b.sortKey ? 1 : 0); });
+  var startPassed = startDT <= now;
+  return {D:D, st:st, startDate:startDate, startTime:startTime, startDT:startDT, startPassed:startPassed,
+          departDays:departDays, nodes:nodes, today:today, now:now};
+}
+function nextNode(p){
+  for(var i=0;i<p.nodes.length;i++){ if(p.nodes[i].st !== 'past' && p.nodes[i].kind !== 'today') return p.nodes[i]; }
+  return null;
+}
+function checkCount(){
+  var n = 0;
+  for(var i=0;i<CHECKS.length;i++){ if(ST.checks['c'+i]) n++; }
+  return n;
+}
+
+/* ---------- 渲染 ---------- */
+function renderHero(){
+  var p = plan();
+  document.getElementById('heroBig').textContent = p.departDays === 0 ? '今天出发' : ('还有 ' + p.departDays + ' 天');
+  var sTx = p.startPassed ? (p.startDT + ' 已起售') : (p.startDT + ' 起售');
+  document.getElementById('heroSub').textContent = p.D + '（' + wkOf(p.D) + '）出发 · ' + p.st.name + ' · ' + sTx + '（按 15 天预售期倒推）';
+  document.getElementById('heroPill1').innerHTML = '起售日 <b>' + p.startDate + ' ' + p.startTime + '</b>';
+  document.getElementById('heroPill2').innerHTML = '时间轴 <b>' + p.nodes.length + '</b> 个节点 · 清单 <b>' + checkCount() + ' / ' + CHECKS.length + '</b>';
+}
+
+function renderAlert(){
+  var p = plan();
+  var box = document.getElementById('alertBox'), ic = document.getElementById('alertIc'), tx = document.getElementById('alertText');
+  box.className = 'alert info';
+  if(p.departDays === 0){
+    box.className = 'alert bad'; ic.textContent = '🚄';
+    tx.textContent = '今天出发！出门前再核对：身份证、车次与发车站（别跑错车站）、开车前 5 分钟停止检票；春运人多，提前 40 分钟到站。';
+  }else if(p.startPassed){
+    box.className = 'alert warn'; ic.textContent = '🟠';
+    tx.textContent = '起售日已过（' + p.startDT + '）。还没抢到就尽快提交候补：多车次 + 多日期 + 接受无座；同时盯紧捡漏窗口——今晚 22:30、开车前 8 天、48 小时和 24 小时。';
+  }else if(p.startDate === p.today){
+    box.className = 'alert warn'; ic.textContent = '⏰';
+    tx.textContent = '今天 ' + p.startTime + ' 起售！提前 5 分钟登录 12306 守在购票页，准点刷新；抢不到立刻提交候补。';
+  }else{
+    box.className = 'alert info'; ic.textContent = '📅';
+    tx.textContent = '「' + p.st.name + '」' + p.st.time + ' 起售，起售日是 ' + p.startDate + '（' + wkOf(p.startDate) + '，还有 ' + diffDays(p.today, p.startDate) + ' 天）。现在先把乘车人核验和备选车次准备好，起售前一晚再来核对一遍。';
+  }
+}
+
+function renderKpi(){
+  var p = plan();
+  document.getElementById('kDepart').textContent = p.departDays === 0 ? '今天' : (p.departDays + ' 天');
+  document.getElementById('kDepartS').textContent = p.D + ' ' + wkOf(p.D) + ' 出发';
+  document.getElementById('kStart').textContent = p.startPassed ? '已起售' : (p.startDate === p.today ? '今天' : diffDays(p.today, p.startDate) + ' 天');
+  document.getElementById('kStartS').textContent = '起售 ' + p.startDT;
+  var nn = nextNode(p);
+  if(nn){
+    document.getElementById('kNext').textContent = nn.date === p.today ? '今天' : mdOf(nn.date) + ' ' + nn.time;
+    document.getElementById('kNextS').textContent = nn.title;
+  }else{
+    document.getElementById('kNext').textContent = '—';
+    document.getElementById('kNextS').textContent = '时间轴节点都过了，安心出发';
+  }
+  document.getElementById('kCheck').textContent = checkCount() + ' / ' + CHECKS.length;
+  document.getElementById('kCheckS').textContent = checkCount() === CHECKS.length ? '全部确认，稳了 ✓' : '逐项确认更稳';
+}
+
+function renderTimeline(){
+  var p = plan();
+  var html = '';
+  p.nodes.forEach(function(n){
+    var tag = n.tag ? '<span class="nTag">' + n.tag + '</span>' : '';
+    var dateTx = n.kind === 'today' ? ('今天 ' + mdOf(n.date)) : (mdOf(n.date) + ' ' + wkOf(n.date) + ' ' + n.time);
+    html += '<div class="nd ' + n.st + '" id="nd_' + n.id + '">'
+      + '<div class="nTop"><span class="nDate">' + dateTx + '</span><span class="nTitle">' + esc(n.title) + '</span>' + tag + '<span class="nCd">' + n.cdTx + '</span></div>'
+      + '<div class="nDesc">' + esc(n.desc) + '</div>'
+      + '</div>';
+  });
+  document.getElementById('tlList').innerHTML = html;
+}
+
+function renderChecks(){
+  var html = '';
+  CHECKS.forEach(function(c, i){
+    var on = !!ST.checks['c'+i];
+    html += '<div class="ck' + (on ? ' on' : '') + '" id="ck_' + i + '" data-ck="' + i + '"><span class="box">' + (on ? '✓' : '') + '</span><span class="txt">' + (i+1) + '. ' + esc(c) + '</span></div>';
+  });
+  document.getElementById('ckList').innerHTML = html;
+  var n = checkCount();
+  document.getElementById('ckProg').textContent = '已确认 ' + n + ' / ' + CHECKS.length + ' 项' + (n === CHECKS.length ? ' · 全部准备就绪 ✓' : '');
+  document.getElementById('ckBarI').style.width = (Math.round(n / CHECKS.length * 100)) + '%';
+}
+
+function renderForm(){
+  var dateEl = document.getElementById('fDate');
+  var stEl = document.getElementById('fStation');
+  dateEl.value = ST.date;
+  if(stEl.options.length === 0){
+    stEl.innerHTML = STATIONS.map(function(s){ return '<option value="' + esc(s.name) + '">' + esc(s.name) + '（' + s.time + ' 起售）</option>'; }).join('');
+  }
+  stEl.value = ST.station;
+}
+
+function renderPreview(){
+  var p = plan();
+  var el = document.getElementById('fPreview');
+  if(p.departDays === 0){
+    el.textContent = '出发日就是今天：起售日 ' + p.startDate + ' ' + p.startTime + ' 已过，直接看捡漏与候补节点。';
+  }else if(p.startPassed){
+    el.textContent = '起售日：' + p.startDate + ' ' + p.startTime + '（已起售）· 出发日：' + p.D + ' ' + wkOf(p.D) + ' · 距出发 ' + p.departDays + ' 天';
+  }else{
+    el.textContent = '起售日：' + p.startDate + ' ' + wkOf(p.startDate) + ' ' + p.startTime + '（还有 ' + diffDays(p.today, p.startDate) + ' 天）· 出发日：' + p.D + ' ' + wkOf(p.D) + ' · 距出发 ' + p.departDays + ' 天';
+  }
+}
+
+function buildReport(){
+  var p = plan();
+  var L = [];
+  L.push('🚄 春运火车票抢票时间轴（豆包工作）');
+  L.push('生成日期：' + p.today);
+  L.push('');
+  L.push('【行程】' + p.D + '（' + wkOf(p.D) + '）出发 · 出发车站 ' + p.st.name + '（' + p.startTime + ' 起售）· 距出发 ' + p.departDays + ' 天');
+  L.push('【起售日】' + p.startDT + (p.startPassed ? '（已起售）' : '（还有 ' + diffDays(p.today, p.startDate) + ' 天）') + ' · 按 15 天预售期倒推，起售时刻以 12306 当日公告为准');
+  L.push('');
+  L.push('【抢票时间轴】');
+  p.nodes.forEach(function(n, i){
+    var dateTx = n.kind === 'today' ? ('今天 ' + mdOf(n.date)) : (mdOf(n.date) + ' ' + wkOf(n.date) + ' ' + n.time);
+    L.push('  ' + (i+1) + '. [' + n.cdTx + '] ' + dateTx + ' ' + n.title + (n.tag ? '（' + n.tag + '）' : ''));
+    L.push('     ' + n.desc);
+  });
+  L.push('');
+  L.push('【抢票前检查清单】' + checkCount() + ' / ' + CHECKS.length);
+  CHECKS.forEach(function(c, i){ L.push('  ' + (ST.checks['c'+i] ? '☑' : '☐') + ' ' + (i+1) + '. ' + c); });
+  L.push('');
+  L.push('【捡漏与退改速记】');
+  L.push('  · 起售 10–30 分钟后有未付款回流的票；每晚 22:00–23:00 退票相对多');
+  L.push('  · 开车前 8 天（此前退票免退票费）、48 小时、24 小时是几个退票与加开临客的窗口');
+  L.push('  · 候补按提交时间排队：多车次 + 多日期 + 接受无座，比反复刷新更省力');
+  L.push('  · 退票费阶梯：开车前 8 天以上免；48 小时–8 天 5%；24–48 小时 10%；不足 24 小时 20%');
+  L.push('  · 第三方加速包不提高官方候补优先级，谨慎购买');
+  L.push('');
+  L.push('【提醒】');
+  L.push('  · 本时间轴按 15 天预售期估算，各地车站起售时刻不同，请以 12306 当日公告为准');
+  L.push('  · 起售前 10 分钟设好闹钟，提前登录，抢不到第一时间提交候补');
+  L.push('');
+  L.push('本时间轴由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function renderReport(){ document.getElementById('reportPre').value = buildReport(); }
+
+function renderAll(){
+  renderForm();
+  renderHero();
+  renderAlert();
+  renderKpi();
+  renderTimeline();
+  renderChecks();
+  renderPreview();
+  renderReport();
+}
+
+/* ---------- 交互 ---------- */
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toastBox');
+  el.textContent = msg;
+  el.className = 'toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = 'toast'; }, 2800);
+}
+
+function onDateChange(){
+  var el = document.getElementById('fDate');
+  var v = el.value;
+  if(!parseDate(v)){ el.value = ST.date; toast('请选择有效的出发日期'); return; }
+  var dd = diffDays(todayStr(), v);
+  if(dd < 0){ el.value = ST.date; toast('出发日期不能早于今天（' + todayStr() + '）'); return; }
+  if(dd > 120){ el.value = ST.date; toast('出发日期最多看到 120 天后，先别急'); return; }
+  if(v === ST.date) return;
+  ST.date = v;
+  save(); renderAll();
+  var p = plan();
+  toast('出发日已改为 ' + v + '（' + wkOf(v) + '）· ' + p.st.name + ' 起售日 ' + p.startDate + ' ' + p.startTime);
+}
+function onStationChange(){
+  var el = document.getElementById('fStation');
+  var v = el.value;
+  if(!STATIONS.some(function(x){ return x.name === v; })){ el.value = ST.station; return; }
+  if(v === ST.station) return;
+  ST.station = v;
+  save(); renderAll();
+  var p = plan();
+  toast('出发车站已改为「' + v + '」· 起售时刻 ' + p.st.time + ' · 起售日 ' + p.startDate);
+}
+function toggleCheck(i){
+  ST.checks['c'+i] = !ST.checks['c'+i];
+  if(!ST.checks['c'+i]) delete ST.checks['c'+i];
+  save(); renderChecks(); renderHero(); renderKpi(); renderReport();
+  var n = checkCount();
+  toast(n === CHECKS.length ? '检查清单 ' + n + ' / ' + CHECKS.length + ' 全部确认，稳了 ✓' : '检查清单：' + n + ' / ' + CHECKS.length + ' 已确认');
+}
+
+function doCopy(){
+  var txt = document.getElementById('reportPre').value;
+  function fallback(){
+    try{
+      var ta = document.getElementById('reportPre');
+      ta.focus(); ta.select();
+      var ok = document.execCommand('copy');
+      ta.setSelectionRange(0,0); ta.blur();
+      toast(ok ? '时间轴已复制 ✓ 可以直接发给一起回家的朋友或存进备忘录' : '复制失败，请改用「导出 txt」');
+    }catch(e){ toast('复制失败，请改用「导出 txt」'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{
+      navigator.clipboard.writeText(txt).then(function(){ toast('时间轴已复制 ✓ 可以直接发给一起回家的朋友或存进备忘录'); }, fallback);
+    }catch(e){ fallback(); }
+  }else{ fallback(); }
+}
+function doExport(){
+  try{
+    var txt = document.getElementById('reportPre').value;
+    var name = '春运抢票时间轴_' + todayStr() + '.txt';
+    var blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 200);
+    toast('已导出时间轴 txt（共 ' + txt.length + ' 字）');
+  }catch(e){ toast('导出失败，请手动复制上面的时间轴文本'); }
+}
+function doDemo(){
+  ST = demoState();
+  save(); renderAll();
+  var p = plan();
+  toast('已填充示例：' + mdCn(ST.date) + ' ' + ST.station + '出发 · 起售 ' + p.startDT + '（还有 ' + diffDays(p.today, p.startDate) + ' 天）· 清单完成 ' + checkCount() + ' / ' + CHECKS.length);
+}
+function doReset(){
+  ST = defaultState();
+  save(); renderAll();
+  toast('已恢复默认：出发日按 45 天后估算（' + ST.date + '）· 上海虹桥 13:30 起售');
+}
+
+/* ---------- 初始化 ---------- */
+renderForm();
+renderAll();
+
+document.getElementById('fDate').addEventListener('change', onDateChange);
+document.getElementById('fStation').addEventListener('change', onStationChange);
+document.getElementById('ckList').addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('[data-ck]') : null;
+  if(!t) return;
+  toggleCheck(parseInt(t.getAttribute('data-ck'), 10));
+});
+document.getElementById('btnCopy').addEventListener('click', doCopy);
+document.getElementById('btnExport').addEventListener('click', doExport);
+document.getElementById('btnDemo').addEventListener('click', doDemo);
+document.getElementById('btnReset').addEventListener('click', doReset);
+
+window.__w219 = {
+  plan: plan, nextNode: nextNode, shiftDate: shiftDate, diffDays: diffDays, addMin: addMin,
+  todayStr: todayStr, nowStr: nowStr, wkOf: wkOf, mdOf: mdOf, mdCn: mdCn, buildReport: buildReport,
+  checkCount: checkCount, stationOf: stationOf, getST: function(){ return ST; },
+  STATIONS: STATIONS, CHECKS: CHECKS, defaultState: defaultState, demoState: demoState
+};
+})();
+</script>
+</body>
+</html>
