@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>入职报到第一天检查单 · 豆包工作</title>
+<style>
+:root{
+  --p:#7C3AED; --p2:#A78BFA; --pd:#6D28D9; --d:#4C1D95; --bg:#F5F3FF; --card:#FFFFFF;
+  --line:#DDD6FE; --muted:#6D6487; --ok:#15803D; --okbg:#F0FDF4; --warn:#B45309; --warnbg:#FFFBEB; --info:#1D4ED8; --infobg:#EFF6FF;
+  --shadow:0 6px 18px rgba(124,58,237,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--d);line-height:1.6;font-size:15px}
+.wrap{max-width:560px;margin:0 auto;padding:14px 12px 40px}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:20px 18px 18px;color:#F5F3FF;background:linear-gradient(150deg,#7C3AED 0%,#6D28D9 55%,#4C1D95 100%);box-shadow:var(--shadow)}
+.hero:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.10);right:-80px;top:-90px}
+.hero:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(253,224,71,.12);left:-50px;bottom:-70px}
+.hero>*{position:relative;z-index:1}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);color:#EDE9FE;border-radius:999px;padding:3px 11px;font-size:12px;letter-spacing:.4px}
+.hero h1{font-size:25px;font-weight:800;margin:10px 0 6px;letter-spacing:.3px}
+.hero p.sub{font-size:13px;color:#DDD6FE;margin-bottom:8px}
+.made{display:inline-block;font-size:12px;color:#FDE68A;background:rgba(0,0,0,.18);border-radius:8px;padding:2px 9px;margin-bottom:12px}
+.heroMain{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:18px;padding:14px}
+.ringBox{position:relative;width:118px;height:118px;flex:0 0 118px}
+.ringBox svg{display:block;transform:rotate(-90deg)}
+.ringTxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ringTxt b{font-size:23px;font-weight:800;color:#FFFFFF;line-height:1.1}
+.ringTxt span{font-size:11px;color:#DDD6FE;margin-top:2px}
+.heroBig{font-size:27px;font-weight:800;color:#FFFFFF;line-height:1.25}
+.heroSub{font-size:13px;color:#DDD6FE;margin-top:4px}
+.progressLine{height:9px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden;margin-top:12px}
+.progressLine i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FDE68A,#A7F3D0)}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 13px;margin-top:12px;font-size:13.5px;border:1px solid transparent}
+.alert .ic{font-size:18px;line-height:1.3;flex:0 0 auto}
+.alert.info{background:var(--infobg);border-color:#BFDBFE;color:#1E40AF}
+.alert.ok{background:var(--okbg);border-color:#BBF7D0;color:#166534}
+.alert.warn{background:var(--warnbg);border-color:#FDE68A;color:#92400E}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px;box-shadow:0 2px 8px rgba(124,58,237,.05)}
+.kpi .lbl{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.kpi .val{font-size:21px;font-weight:800;color:var(--d);margin-top:2px;line-height:1.3;word-break:break-word}
+.kpi .val.sm{font-size:16px}
+.kpi .val.good{color:var(--ok)}
+.kpi .s{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 14px;margin-top:12px;box-shadow:0 2px 8px rgba(124,58,237,.05)}
+.card h2{font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.card h2 .tag{font-size:11px;font-weight:600;color:var(--p);background:#EDE9FE;border-radius:999px;padding:2px 9px}
+.card .lead{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+.cats{display:flex;flex-wrap:wrap;gap:7px}
+.cat{border:1.5px solid var(--line);background:#FAF9FF;color:var(--pd);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.cat.on{background:var(--p);border-color:var(--p);color:#fff}
+.cat:active{transform:scale(.97)}
+.phase{margin-top:14px}
+.phase:first-child{margin-top:4px}
+.phHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;background:#F5F3FF;border:1px solid var(--line);border-radius:12px}
+.phHead .phName{font-size:14px;font-weight:800;color:var(--d);display:flex;align-items:center;gap:7px}
+.phHead .phCnt{font-size:12px;font-weight:700;color:var(--p);white-space:nowrap}
+.phTip{font-size:11.5px;color:var(--muted);margin:6px 2px 2px}
+.item{display:flex;align-items:flex-start;gap:10px;padding:10px 11px;border:1.5px solid var(--line);border-radius:12px;margin-top:7px;background:#FFFFFF;cursor:pointer}
+.item input[type=checkbox]{width:19px;height:19px;margin-top:1px;accent-color:var(--p);flex:0 0 auto;cursor:pointer}
+.item .ib{flex:1;min-width:0}
+.item .it{font-size:13.5px;font-weight:700;color:var(--d);line-height:1.5}
+.item .tip{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.55}
+.item .del{flex:0 0 auto;border:none;background:#FCE7F3;color:#BE185D;border-radius:8px;width:24px;height:24px;font-size:12px;cursor:pointer;font-family:inherit;line-height:1}
+.item.on{background:#F7F5FF;border-color:#C4B5FD}
+.item.on .it{color:#8B7FA8;text-decoration:line-through;text-decoration-thickness:1.5px}
+.item.on .tip{color:#A79FC0}
+.tg{display:inline-block;font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:5px;vertical-align:1px;text-decoration:none}
+.t-材料{background:#E0F2FE;color:#0369A1}
+.t-必办{background:#FEF3C7;color:#92400E}
+.t-合同{background:#EDE9FE;color:#6D28D9}
+.t-目标{background:#DCFCE7;color:#166534}
+.t-自定义{background:#FCE7F3;color:#BE185D}
+.addRow{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.addRow select{flex:0 0 108px;width:108px}
+.addRow input[type=text]{flex:1 1 140px;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;font-family:inherit;color:var(--d);outline:none;background:#FAF9FF}
+.addRow input[type=text]:focus{border-color:var(--p)}
+select{font-family:inherit;font-size:13px;color:var(--d);background:#FAF9FF;border:1.5px solid var(--line);border-radius:10px;padding:8px 8px;outline:none;min-width:0}
+textarea{width:100%;min-height:200px;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:11px;font-family:inherit;font-size:13px;line-height:1.7;color:var(--d);background:#FAF9FF;resize:vertical;outline:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{border:none;border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--p);color:#fff;flex:1 1 auto}
+.btn.ghost{background:#fff;color:var(--p);border:1.5px solid var(--line)}
+.btn.soft{background:#EDE9FE;color:var(--pd)}
+.btn.orange{background:#F59E0B;color:#3B1B00}
+.btn:active{transform:scale(.98)}
+.note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.65}
+footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted);line-height:1.8}
+footer b{color:var(--p)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#4C1D95;color:#F5F3FF;padding:10px 16px;border-radius:12px;font-size:13px;max-width:90%;text-align:center;opacity:0;pointer-events:none;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:380px){
+  .hero h1{font-size:21px}
+  .ringBox{width:100px;height:100px;flex-basis:100px}
+  .heroBig{font-size:23px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="badge">📋 豆有绝活投稿作品 · 检查单</span>
+    <h1>入职报到第一天检查单</h1>
+    <p class="sub">入职前 3 天 → 报到当天 → 第一周 → 试用期 30 / 60 / 90 天，34 项逐条打勾，材料带齐、合同看清，不慌不忙。</p>
+    <span class="made">本页由 豆包工作 制作 · 打勾记录只存在你的浏览器</span>
+    <div class="heroMain">
+      <div class="ringBox">
+        <svg width="118" height="118" viewBox="0 0 118 118">
+          <circle cx="59" cy="59" r="52" fill="none" stroke="rgba(255,255,255,.20)" stroke-width="11"></circle>
+          <circle id="heroRing" cx="59" cy="59" r="52" fill="none" stroke="#FDE68A" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+        </svg>
+        <div class="ringTxt"><b id="heroPct">0%</b><span>完成进度</span></div>
+      </div>
+      <div>
+        <div class="heroBig" id="heroBig">0 / 34 项</div>
+        <div class="heroSub" id="heroSub">还没有开始打勾</div>
+      </div>
+    </div>
+    <div class="progressLine"><i id="flowBar" style="width:0%"></i></div>
+  </div>
+
+  <div class="alert info" id="alertBox">
+    <span class="ic" id="alertIc">📋</span>
+    <span id="alertText"></span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">📍 当前阶段</div><div class="val" id="kPhase">—</div><div class="s" id="kPhaseS">—</div></div>
+    <div class="kpi"><div class="lbl">👉 下一步</div><div class="val sm" id="kNext">—</div><div class="s" id="kNextS">—</div></div>
+    <div class="kpi"><div class="lbl">🎒 材料清单</div><div class="val" id="kDocs">0 / 7</div><div class="s" id="kDocsS">身份证、学历证、离职证明等</div></div>
+    <div class="kpi"><div class="lbl">✍️ 劳动合同必看</div><div class="val" id="kContract">0 / 6</div><div class="s" id="kContractS">签合同前逐条读完再打勾</div></div>
+  </div>
+
+  <div class="card">
+    <h2>按阶段查看 <span class="tag">点一下切换</span></h2>
+    <p class="lead">未完成的事项会自动排在每个阶段最前面，已完成的事项沉到下面。</p>
+    <div class="cats" id="catBar">
+      <button type="button" class="cat on" data-cat="全部">全部</button>
+      <button type="button" class="cat" data-cat="入职前">入职前</button>
+      <button type="button" class="cat" data-cat="报到当天">报到当天</button>
+      <button type="button" class="cat" data-cat="第一周">第一周</button>
+      <button type="button" class="cat" data-cat="试用期">试用期</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>逐项检查清单 <span class="tag" id="listCount">共 34 项</span></h2>
+    <p class="lead">点一行就能打勾；带「合同」标签的 6 条是签劳动合同前必须逐条核对的内容。</p>
+    <div id="listBox"></div>
+    <div style="border-top:1px dashed var(--line);margin-top:14px;padding-top:10px">
+      <div style="font-size:13.5px;font-weight:800;color:var(--d)">➕ 添加我自己的事项</div>
+      <div class="hint" style="font-size:11.5px;color:var(--muted);margin-top:3px">比如「带上驾照原件」「问清班车路线」，选好阶段再写内容。</div>
+      <div class="addRow">
+        <select id="fNewPhase">
+          <option value="pre">入职前</option>
+          <option value="day">报到当天</option>
+          <option value="week">第一周</option>
+          <option value="trial">试用期</option>
+        </select>
+        <input type="text" id="fNewText" maxlength="40" placeholder="要补充的事项（30 字以内）">
+        <button type="button" class="btn ghost" id="btnAddItem" style="flex:0 0 auto;padding:8px 14px">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>检查单小结 <span class="tag">可复制 / 导出</span></h2>
+    <p class="lead">生成一份文字版清单，存到备忘录，报到当天照着一条条打勾；也能发给同样要入职的朋友。</p>
+    <div class="btns">
+      <button type="button" class="btn" id="btnCopy">复制检查单</button>
+      <button type="button" class="btn ghost" id="btnExport">导出 txt</button>
+    </div>
+    <div class="btns">
+      <button type="button" class="btn orange" id="btnDemo">填充示例</button>
+      <button type="button" class="btn soft" id="btnReset">重置全部</button>
+    </div>
+    <textarea id="reportPre" readonly></textarea>
+    <div class="note">⚠️ 说明：本检查单由 豆包工作 制作，是通用入职经验整理。不同公司要求的材料、流程和合同条款会有差异，具体以 Offer、公司 HR 通知和劳动合同原文为准；签署任何文件前请完整阅读，遇到不合理条款可以先不签、拍照留证并咨询劳动保障部门。</div>
+  </div>
+
+  <footer>
+    本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+    数据只保存在你自己的浏览器里 · 入职报到第一天检查单
+  </footer>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY = 'w212_ruzhi_baodao_diyitian_jianchadan_v1';
+var RING_C = 326.73;
+var PHASES = [
+  {k:'pre', n:'入职前', label:'入职前 3 天', icon:'🎒', tip:'定好报到时间后就可以开始准备：材料、背调、路线一次理清。'},
+  {k:'day', n:'报到当天', label:'报到当天', icon:'📝', tip:'先看完 6 条合同必看，再交材料、办手续。'},
+  {k:'week', n:'第一周', label:'第一周', icon:'🗓️', tip:'社保增员、个税信息、汇报线，第一周就确认掉。'},
+  {k:'trial', n:'试用期', label:'试用期 30 / 60 / 90 天', icon:'🎯', tip:'每 30 天主动对齐一次，转正不被动。'}
+];
+var ITEMS = [
+  {id:'m1', ph:'pre', tag:'材料', title:'身份证原件 + 复印件 2 份', tip:'正反面印在同一张 A4 上，多备两份，现场复印要排队。'},
+  {id:'m2', ph:'pre', tag:'材料', title:'学历证、学位证原件及复印件', tip:'学信网的学历电子注册备案表也提前打印一份。'},
+  {id:'m3', ph:'pre', tag:'材料', title:'前公司离职证明', tip:'加盖前公司公章；还没拿到就催 HR，入职当天通常必须交。'},
+  {id:'m4', ph:'pre', tag:'材料', title:'一寸 / 两寸证件照 4 张', tip:'白底、蓝底各备几张，电子版也存到手机相册。'},
+  {id:'m5', ph:'pre', tag:'材料', title:'本人银行卡（按公司指定银行）', tip:'提前问 HR 工资卡是哪家银行，部分公司要求本地开户。'},
+  {id:'m6', ph:'pre', tag:'材料', title:'入职体检报告', tip:'按公司指定的医院或项目做，报告一般 1–3 个月有效，别做得太早。'},
+  {id:'m7', ph:'pre', tag:'材料', title:'社保缴费记录与公积金账号', tip:'在随申办或当地人社 App 截个图，确认上家缴到哪个月。'},
+  {id:'m8', ph:'pre', tag:'必办', title:'完成背景调查授权与信息核对', tip:'前公司证明人、入离职时间和薪资流水要能对得上，避免背调卡壳。'},
+  {id:'m9', ph:'pre', tag:'必办', title:'确认报到时间、地址和联系人', tip:'把 Offer 上的报到地址和 HR 电话存进手机，问清要不要早到。'},
+  {id:'m10', ph:'pre', tag:'必办', title:'查好首日通勤路线与着装要求', tip:'算好通勤时间，第一天宁可早到 20 分钟；不确定着装就直接问 HR。'},
+  {id:'c1', ph:'day', tag:'合同', title:'合同期限与试用期时长是否匹配', tip:'合同 3 个月以上不满 1 年，试用期不超过 1 个月；1 年以上不满 3 年不超过 2 个月；3 年以上不超过 6 个月，且试用期只能约定一次。'},
+  {id:'c2', ph:'day', tag:'合同', title:'薪资构成与发放日写清楚', tip:'月薪、绩效占比、年终奖、发薪日、餐补交通补，要写进合同或有书面确认，口头承诺不算数。'},
+  {id:'c3', ph:'day', tag:'合同', title:'社保公积金缴纳基数与起始月', tip:'确认入职当月起缴，是按实际工资还是最低基数缴，直接影响以后医保、生育津贴和贷款。'},
+  {id:'c4', ph:'day', tag:'合同', title:'岗位、职级与工作地点', tip:'写明岗位名称和办公城市；涉及调岗调薪的条款，要看清是否需要双方协商一致。'},
+  {id:'c5', ph:'day', tag:'合同', title:'竞业限制与违约金条款', tip:'竞业限制必须同时约定离职后的经济补偿；服务期违约金只和专项培训费用有关，普通岗位不该有高额违约金。'},
+  {id:'c6', ph:'day', tag:'合同', title:'保密条款与个人信息授权', tip:'正常保密条款可以签；留意有没有让你授权公司使用个人作品、照片之类的额外条款。'},
+  {id:'d1', ph:'day', tag:'必办', title:'提交入职材料并填写入职登记表', tip:'登记表里的紧急联系人、银行卡号填完自己拍照留底。'},
+  {id:'d2', ph:'day', tag:'必办', title:'签劳动合同，自己留存一份盖章原件', tip:'一式两份都要盖章；当场没盖章的话要复印件或电子版。'},
+  {id:'d3', ph:'day', tag:'必办', title:'办理门禁卡、工牌与考勤录入', tip:'问清考勤 App 和补卡规则，第一天就记下打卡时间。'},
+  {id:'d4', ph:'day', tag:'必办', title:'领取电脑并设置邮箱、办公账号', tip:'当场开机检查配置，初始密码第一时间改掉，能开两步验证就开。'},
+  {id:'d5', ph:'day', tag:'必办', title:'和直属领导 15 分钟对齐试用期目标', tip:'问清楚：试用期最重要的 2–3 件事是什么、谁评估、什么时候给反馈。'},
+  {id:'d6', ph:'day', tag:'必办', title:'加入工作群，认识团队对接同事', tip:'记下每个对接人的名字和负责的事，写在手机备忘录里。'},
+  {id:'d7', ph:'day', tag:'必办', title:'问清试用期薪资与转正条件', tip:'试用期工资不得低于转正工资的 80%，也不得低于当地最低工资标准。'},
+  {id:'w1', ph:'week', tag:'必办', title:'确认社保、公积金已增员', tip:'问 HR 增员月份；1–2 个月后在当地人社 App 查缴费记录是否到账。'},
+  {id:'w2', ph:'week', tag:'必办', title:'在个税 App 更新专项附加扣除', tip:'个人所得税 App → 核对任职受雇信息，把专项附加扣除的扣缴义务人改到新公司。'},
+  {id:'w3', ph:'week', tag:'必办', title:'理清汇报线、周会和日报节奏', tip:'弄清楚遇事找谁、开会节奏、周报要写什么，按节奏来。'},
+  {id:'w4', ph:'week', tag:'必办', title:'整理第一周学到的一页笔记', tip:'公司产品、客户、系统账号、常用模板列成一页，后面会反复用到。'},
+  {id:'w5', ph:'week', tag:'必办', title:'第一周结束给领导发一条小结', tip:'三句话：做了什么、遇到什么、下周打算。留下靠谱的第一印象。'},
+  {id:'w6', ph:'week', tag:'必办', title:'核对第一周考勤和打卡记录', tip:'漏打卡、迟到申诉规则当周就问清，别等到月底算工资才发现。'},
+  {id:'t1', ph:'trial', tag:'目标', title:'第 30 天：复盘第一个月并主动要反馈', tip:'对照入职时定的目标，问领导「哪里做得好、哪里要改」，及时调整方向。'},
+  {id:'t2', ph:'trial', tag:'目标', title:'第 60 天：补齐短板，留下可量化成果', tip:'把成果、数据、复盘整理成文档，转正答辩直接用得上。'},
+  {id:'t3', ph:'trial', tag:'目标', title:'第 90 天前：确认转正考核标准和结果', tip:'转正前用邮件或系统书面确认考核标准与结果，口头通过不算数。'},
+  {id:'t4', ph:'trial', tag:'目标', title:'核对社保缴纳基数是否与实际工资一致', tip:'缴费基数低于实际工资时及时问 HR，这会影响医保、公积金贷款和落户。'},
+  {id:'t5', ph:'trial', tag:'目标', title:'转正后：确认年假、调薪与合同留存', tip:'问清年假天数、调薪周期，劳动合同原件和 Offer 一起收进文件夹。'}
+];
+var CATS = ['全部', '入职前', '报到当天', '第一周', '试用期'];
+var DEF = {v:1, cat:'全部', checked:{}, custom:[], seq:1};
+var ST = null;
+var toastTimer = null;
+
+function $(id){ return document.getElementById(id); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function round2(n){ return Math.round(n * 100) / 100; }
+function phByKey(k){ for(var i=0;i<PHASES.length;i++){ if(PHASES[i].k === k) return PHASES[i]; } return PHASES[0]; }
+function phByN(n){ for(var i=0;i<PHASES.length;i++){ if(PHASES[i].n === n) return PHASES[i]; } return null; }
+function phIndex(k){ for(var i=0;i<PHASES.length;i++){ if(PHASES[i].k === k) return i; } return 0; }
+
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return clone(DEF);
+    var o = JSON.parse(raw);
+    if(!o || o.v !== 1) return clone(DEF);
+    var m = clone(DEF);
+    if(CATS.indexOf(o.cat) >= 0) m.cat = o.cat;
+    if(o.checked && typeof o.checked === 'object'){
+      for(var k in o.checked){ if(o.checked[k]) m.checked[k] = true; }
+    }
+    if(Array.isArray(o.custom)){
+      for(var i=0;i<o.custom.length && i<20;i++){
+        var c = o.custom[i];
+        if(c && typeof c.title === 'string' && c.title.trim() && phByKey(c.ph)) {
+          m.custom.push({id:'x' + (m.seq++), ph:c.ph, title:c.title.trim().slice(0, 40)});
+        }
+      }
+    }
+    if(typeof o.seq === 'number') m.seq = Math.max(m.seq, Math.round(o.seq));
+    return m;
+  }catch(e){ return clone(DEF); }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+function toast(msg){
+  var t = $('toastBox');
+  t.textContent = msg;
+  t.className = 'toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = 'toast'; }, 2800);
+}
+
+function allItems(){
+  var arr = ITEMS.map(function(x){ return {id:x.id, ph:x.ph, tag:x.tag, title:x.title, tip:x.tip, custom:false}; });
+  for(var i=0;i<ST.custom.length;i++){
+    arr.push({id:ST.custom[i].id, ph:ST.custom[i].ph, tag:'自定义', title:ST.custom[i].title, tip:'这是我自己的补充事项', custom:true});
+  }
+  return arr;
+}
+function stat(){
+  var items = allItems();
+  var total = items.length, done = 0;
+  for(var i=0;i<total;i++){ if(ST.checked[items[i].id]) done++; }
+  var pct = total > 0 ? Math.min(100, Math.round(done / total * 100)) : 0;
+  var curPhase = null;
+  for(var p=0;p<PHASES.length;p++){
+    var hasLeft = false;
+    for(var j=0;j<total;j++){ if(items[j].ph === PHASES[p].k && !ST.checked[items[j].id]){ hasLeft = true; break; } }
+    if(hasLeft){ curPhase = PHASES[p]; break; }
+  }
+  var next = null;
+  for(var n=0;n<total;n++){ if(!ST.checked[items[n].id]){ next = items[n]; break; } }
+  var docs = items.filter(function(x){ return x.tag === '材料'; });
+  var docsDone = docs.filter(function(x){ return !!ST.checked[x.id]; }).length;
+  var cons = items.filter(function(x){ return x.tag === '合同'; });
+  var consDone = cons.filter(function(x){ return !!ST.checked[x.id]; }).length;
+  return {items:items, total:total, done:done, pct:pct, curPhase:curPhase, next:next, docs:docs, docsDone:docsDone, cons:cons, consDone:consDone};
+}
+
+function buildReport(s){
+  var L = [];
+  L.push('📋 入职报到第一天检查单（豆包工作）');
+  L.push('生成日期：' + todayStr());
+  L.push('');
+  L.push('【总体进度】已完成 ' + s.done + ' / ' + s.total + ' 项（' + s.pct + '%）');
+  if(s.curPhase){
+    var pItems = s.items.filter(function(x){ return x.ph === s.curPhase.k; });
+    var pDone = pItems.filter(function(x){ return !!ST.checked[x.id]; }).length;
+    L.push('当前阶段：' + s.curPhase.label + '（该阶段 ' + pDone + ' / ' + pItems.length + '）');
+  }else{
+    L.push('当前阶段：全部完成 ✓');
+  }
+  L.push('');
+  L.push('【材料清单】已备 ' + s.docsDone + ' / ' + s.docs.length);
+  var left = s.docs.filter(function(x){ return !ST.checked[x.id]; }).map(function(x){ return x.title; });
+  if(left.length === 0) L.push('  全部备齐 ✓');
+  else L.push('  还缺：' + left.join('；'));
+  L.push('【劳动合同必看】已核对 ' + s.consDone + ' / ' + s.cons.length);
+  left = s.cons.filter(function(x){ return !ST.checked[x.id]; }).map(function(x){ return x.title; });
+  if(left.length === 0) L.push('  6 条已全部读完 ✓');
+  else L.push('  还没核对：' + left.join('；'));
+  L.push('');
+  var undone = s.items.filter(function(x){ return !ST.checked[x.id]; });
+  if(undone.length === 0){
+    L.push('【未完成事项】无，全部完成 ✓');
+  }else{
+    L.push('【未完成事项】共 ' + undone.length + ' 项');
+    for(var p=0;p<PHASES.length;p++){
+      var arr = undone.filter(function(x){ return x.ph === PHASES[p].k; });
+      if(arr.length === 0) continue;
+      L.push(' [' + PHASES[p].label + ']');
+      for(var i=0;i<arr.length;i++){ L.push('  ○ [' + arr[i].tag + '] ' + arr[i].title); }
+    }
+  }
+  L.push('');
+  var doneItems = s.items.filter(function(x){ return !!ST.checked[x.id]; });
+  if(doneItems.length){
+    L.push('【已完成事项】共 ' + doneItems.length + ' 项');
+    for(var d=0;d<doneItems.length;d++){ L.push('  ✓ [' + doneItems[d].tag + '] ' + doneItems[d].title); }
+    L.push('');
+  }
+  L.push('本检查单由 豆包工作 生成 · 豆有绝活投稿作品（为通用入职经验整理，具体材料与流程以 Offer 和公司 HR 要求为准，签署任何文件前请仔细阅读原文）');
+  return L.join('\n');
+}
+
+function esc(s){
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function render(){
+  var s = stat();
+  var ring = $('heroRing');
+  ring.setAttribute('stroke-dashoffset', round2(RING_C * (1 - s.pct / 100)).toFixed(2));
+  ring.setAttribute('stroke', (s.done === s.total && s.total > 0) ? '#86EFAC' : '#FDE68A');
+  $('heroPct').textContent = s.pct + '%';
+  $('heroBig').textContent = s.done + ' / ' + s.total + ' 项';
+  if(s.done === s.total && s.total > 0){
+    $('heroSub').textContent = '全部完成 ✓ 入职顺利！';
+  }else if(s.done === 0){
+    $('heroSub').textContent = '还没有开始打勾 · 从「入职前 3 天」开始';
+  }else{
+    $('heroSub').textContent = '完成 ' + s.pct + '% · 当前阶段：' + (s.curPhase ? s.curPhase.label : '—');
+  }
+  $('flowBar').style.width = s.pct + '%';
+
+  var ab = $('alertBox');
+  if(s.total > 0 && s.done === s.total){
+    ab.className = 'alert ok';
+    $('alertIc').textContent = '🎉';
+    $('alertText').textContent = s.total + ' 项全部完成 ✓ 入职手续和试用期关键节点都走完了。记得把劳动合同原件、Offer 和社保缴费记录收好，转正后确认年假和调薪规则。';
+  }else if(s.done === 0){
+    ab.className = 'alert info';
+    $('alertIc').textContent = '📋';
+    $('alertText').textContent = '还没有开始打勾：从「入职前 3 天」开始，先把身份证、学历证、离职证明这些材料按清单备齐，报到当天就不慌了。';
+  }else{
+    var pItems = s.items.filter(function(x){ return x.ph === s.curPhase.k && !ST.checked[x.id]; });
+    var names = pItems.map(function(x){ return x.title; });
+    var shown = names.slice(0, 3).join('；') + (names.length > 3 ? ' 等' : '');
+    ab.className = 'alert warn';
+    $('alertIc').textContent = '⏳';
+    $('alertText').textContent = '已完成 ' + s.done + ' / ' + s.total + ' 项 · 当前阶段「' + s.curPhase.label + '」还剩 ' + pItems.length + ' 项：' + shown + '。下一步「' + s.next.title + '」：' + s.next.tip;
+  }
+
+  if(s.curPhase){
+    var pAll = s.items.filter(function(x){ return x.ph === s.curPhase.k; });
+    var pDone = pAll.filter(function(x){ return !!ST.checked[x.id]; }).length;
+    $('kPhase').textContent = s.curPhase.label;
+    $('kPhaseS').textContent = '该阶段已完成 ' + pDone + ' / ' + pAll.length + ' 项';
+  }else{
+    $('kPhase').textContent = '全部完成';
+    $('kPhaseS').textContent = '所有阶段都打勾了 ✓';
+  }
+  if(s.next){
+    $('kNext').textContent = s.next.title;
+    $('kNextS').textContent = '[' + s.next.tag + '] · ' + phByKey(s.next.ph).label;
+  }else{
+    $('kNext').textContent = '没有待办项';
+    $('kNextS').textContent = '安心入职，记得保存好合同原件';
+  }
+  $('kDocs').textContent = s.docsDone + ' / ' + s.docs.length;
+  $('kDocs').className = 'val' + (s.docsDone === s.docs.length ? ' good' : '');
+  $('kDocsS').textContent = s.docsDone === s.docs.length ? '材料全部备齐 ✓' : ('还缺 ' + (s.docs.length - s.docsDone) + ' 项材料没备齐');
+  $('kContract').textContent = s.consDone + ' / ' + s.cons.length;
+  $('kContract').className = 'val' + (s.consDone === s.cons.length ? ' good' : '');
+  $('kContractS').textContent = s.consDone === s.cons.length ? '6 条合同关键点已全部核对 ✓' : ('还有 ' + (s.cons.length - s.consDone) + ' 条没读，签之前一定看清');
+  $('listCount').textContent = '共 ' + s.total + ' 项';
+
+  var cats = document.querySelectorAll('[data-cat]');
+  for(var c=0;c<cats.length;c++){
+    cats[c].className = 'cat' + (cats[c].getAttribute('data-cat') === ST.cat ? ' on' : '');
+  }
+
+  var h = '';
+  for(var p=0;p<PHASES.length;p++){
+    var ph = PHASES[p];
+    var arr = s.items.filter(function(x){ return x.ph === ph.k; });
+    if(arr.length === 0) continue;
+    var hide = (ST.cat !== '全部' && ST.cat !== ph.n) ? ' style="display:none"' : '';
+    var undone = arr.filter(function(x){ return !ST.checked[x.id]; });
+    var doneArr = arr.filter(function(x){ return !!ST.checked[x.id]; });
+    var ordered = undone.concat(doneArr);
+    h += '<div class="phase" id="ph_' + ph.k + '"' + hide + '>';
+    h += '<div class="phHead"><span class="phName">' + ph.icon + ' ' + ph.n + ' · ' + ph.label + '</span><span class="phCnt">' + doneArr.length + ' / ' + arr.length + '</span></div>';
+    h += '<div class="phTip">' + ph.tip + '</div>';
+    for(var i=0;i<ordered.length;i++){
+      var it = ordered[i];
+      var on = !!ST.checked[it.id];
+      h += '<div class="item' + (on ? ' on' : '') + '" id="it_' + it.id + '" data-row="' + it.id + '">' +
+           '<input type="checkbox" id="chk_' + it.id + '" data-tick="' + it.id + '"' + (on ? ' checked' : '') + '>' +
+           '<div class="ib"><div class="it"><span class="tg t-' + it.tag + '">' + it.tag + '</span>' + esc(it.title) + '</div>' +
+           (it.tip ? '<div class="tip">' + esc(it.tip) + '</div>' : '') + '</div>' +
+           (it.custom ? '<button type="button" class="del" data-del="' + it.id + '" title="删除这条自定义事项">✕</button>' : '') +
+           '</div>';
+    }
+    h += '</div>';
+  }
+  $('listBox').innerHTML = h;
+
+  $('reportPre').value = buildReport(s);
+}
+
+function toggleItem(id, val){
+  if(val) ST.checked[id] = true; else delete ST.checked[id];
+  save();
+  render();
+  var s = stat();
+  if(val && s.done === s.total && s.total > 0){
+    toast('全部 ' + s.total + ' 项完成 ✓ 入职手续都走完了，可以安心开始新工作了');
+  }
+}
+
+function addCustom(){
+  var txt = $('fNewText').value.trim();
+  if(!txt){ toast('先写下要加的事项，比如「带上驾照原件」'); return; }
+  if(txt.length > 30){ toast('事项最多 30 个字，精简一下再添加'); return; }
+  if(ST.custom.length >= 20){ toast('自定义事项最多 20 条，已经够用啦'); return; }
+  var all = allItems();
+  for(var i=0;i<all.length;i++){ if(all[i].title === txt){ toast('清单里已经有这一项了，换一条吧'); return; } }
+  var ph = phByKey($('fNewPhase').value);
+  ST.custom.push({id:'x' + (ST.seq++), ph:ph.k, title:txt});
+  save();
+  $('fNewText').value = '';
+  render();
+  toast('已添加事项：[' + ph.n + '] ' + txt);
+}
+
+function delCustom(id){
+  var idx = -1;
+  for(var i=0;i<ST.custom.length;i++){ if(ST.custom[i].id === id){ idx = i; break; } }
+  if(idx < 0) return;
+  var title = ST.custom[idx].title;
+  ST.custom.splice(idx, 1);
+  delete ST.checked[id];
+  save();
+  render();
+  toast('已删除自定义事项：' + title);
+}
+
+function applyDemo(){
+  ST = clone(DEF);
+  var demoIds = ['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','c1','c2','c3','c4','c5','c6','d1','d2'];
+  for(var i=0;i<demoIds.length;i++){ ST.checked[demoIds[i]] = true; }
+  ST.cat = '全部';
+  save();
+  render();
+  toast('已填充示例：已完成 18 / 34 项 · 当前在「报到当天」 · 下一步「办理门禁卡、工牌与考勤录入」');
+}
+
+function resetAll(){
+  ST = clone(DEF);
+  save();
+  render();
+  toast('已恢复默认：所有打勾、筛选和自定义事项已清空');
+}
+
+function copyText(){
+  var txt = $('reportPre').value;
+  function fallback(){
+    try{
+      var ta = $('reportPre');
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, txt.length);
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      if(ok) toast('检查单已复制 ✓ 可以直接发给同样要入职的朋友对照');
+      else toast('复制失败，请改用「导出 txt」');
+    }catch(e2){
+      toast('复制失败，请改用「导出 txt」');
+    }
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        toast('检查单已复制 ✓ 可以直接发给同样要入职的朋友对照');
+      }, function(){ fallback(); });
+    }else{
+      fallback();
+    }
+  }catch(e){ fallback(); }
+}
+
+function exportTxt(){
+  var txt = $('reportPre').value;
+  try{
+    var blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '入职报到第一天检查单_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast('已导出检查单 txt（共 ' + txt.length + ' 字）');
+  }catch(e){
+    toast('导出失败，请手动复制上面的清单文字');
+  }
+}
+
+function bindEvents(){
+  var cats = document.querySelectorAll('[data-cat]');
+  for(var i=0;i<cats.length;i++){
+    cats[i].addEventListener('click', function(){
+      ST.cat = this.getAttribute('data-cat');
+      save();
+      render();
+    });
+  }
+  var box = $('listBox');
+  box.addEventListener('change', function(e){
+    var t = e.target;
+    if(t && t.getAttribute && t.getAttribute('data-tick')){
+      toggleItem(t.getAttribute('data-tick'), !!t.checked);
+    }
+  });
+  box.addEventListener('click', function(e){
+    var del = e.target.closest ? e.target.closest('[data-del]') : null;
+    if(del){ e.preventDefault(); delCustom(del.getAttribute('data-del')); return; }
+    var row = e.target.closest ? e.target.closest('.item') : null;
+    if(!row) return;
+    if(e.target.tagName === 'INPUT') return;
+    var cb = row.querySelector('input[type=checkbox]');
+    if(cb) cb.click();
+  });
+  $('btnAddItem').addEventListener('click', addCustom);
+  $('fNewText').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); addCustom(); } });
+  $('btnCopy').addEventListener('click', copyText);
+  $('btnExport').addEventListener('click', exportTxt);
+  $('btnDemo').addEventListener('click', applyDemo);
+  $('btnReset').addEventListener('click', resetAll);
+}
+
+function init(){
+  ST = load();
+  bindEvents();
+  render();
+}
+init();
+</script>
+</body>
+</html>
