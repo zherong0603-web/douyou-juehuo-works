@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个税年度汇算补税退税计算器 · 豆包工作</title>
+<style>
+:root{
+  --main:#0D9488; --bg:#F0FDFA; --deep:#134E4A; --soft:#CCFBF1; --line:#99F6E4;
+  --ok:#16A34A; --warn:#D97706; --bad:#DC2626; --muted:#64748B; --text:#122A2A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.6;padding:14px 12px 30px}
+.wrap{max-width:760px;margin:0 auto}
+.hero{background:linear-gradient(135deg,#0D9488 0%,#115E59 100%);color:#fff;border-radius:22px;padding:20px 18px 18px;box-shadow:0 8px 24px rgba(19,78,74,.24)}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:2px 10px;border-radius:999px;font-size:12px;letter-spacing:.5px;margin-bottom:8px}
+.hero h1{margin:0;font-size:21px;line-height:1.35;font-weight:800}
+.hero .byline{margin:6px 0 0;font-size:12.5px;opacity:.88}
+.hero-res{margin-top:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:12px 14px}
+.hero-lab{font-size:13px;opacity:.92;letter-spacing:.5px}
+.hero-amt{font-size:34px;font-weight:800;line-height:1.25;letter-spacing:.5px;margin-top:2px}
+.hero-sub{font-size:12.5px;opacity:.9;margin-top:6px;line-height:1.55}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:16px;padding:12px 13px;margin-top:14px;border:1.5px solid var(--line);background:#fff;font-size:14px;line-height:1.65}
+.alert .ic{font-size:18px;line-height:1.4;flex:0 0 auto}
+.alert .tx{flex:1;min-width:0}
+.alert.info{background:#F0FDFA;border-color:var(--line);color:var(--deep)}
+.alert.warn{background:#FFFBEB;border-color:#FDE68A;color:#92400E}
+.alert.ok{background:#F0FDF4;border-color:#BBF7D0;color:#166534}
+.alert.bad{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.kpi{background:#fff;border-radius:16px;padding:11px 11px 10px;border:1px solid #D5F5EF;box-shadow:0 2px 8px rgba(19,78,74,.05)}
+.kpi .lab{font-size:11.5px;color:var(--muted);letter-spacing:.3px}
+.kpi .val{font-size:17px;font-weight:800;color:var(--deep);margin-top:2px;line-height:1.3;word-break:break-word}
+.kpi .sub{font-size:11.5px;color:#5F7C7A;margin-top:3px;line-height:1.45}
+.card{background:#fff;border-radius:18px;padding:15px 15px 14px;margin-top:14px;border:1px solid #D5F5EF;box-shadow:0 2px 10px rgba(19,78,74,.05)}
+.card h2{margin:0 0 3px;font-size:16px;color:var(--deep);font-weight:800}
+.card .hint{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.field{margin-top:10px}
+.field label.fl{display:block;font-size:12.5px;color:#3F5A58;margin-bottom:4px;font-weight:600}
+input[type="number"],input[type="text"],select{width:100%;border:1.5px solid var(--line);background:#F7FEFD;border-radius:11px;padding:9px 10px;font-size:14.5px;color:var(--text);font-family:inherit;outline:none}
+input[type="number"]:focus,input[type="text"]:focus,select:focus{border-color:var(--main);background:#fff}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--main);color:#fff}
+.btn.primary:active{opacity:.85}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--line)}
+.btn.danger{background:#FEF2F2;color:#B91C1C;border:1.5px solid #FECACA}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+.tbl th{background:#E6FFFB;color:var(--deep);font-weight:700;padding:7px 6px;text-align:left;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.tbl td{padding:7px 6px;border-bottom:1px dashed #D9F3EF;color:#2F4B49}
+.tbl tr.on td{background:#0D9488;color:#fff;font-weight:700}
+.tbl tr.on td:first-child{border-radius:8px 0 0 8px}
+.tbl tr.on td:last-child{border-radius:0 8px 8px 0}
+.tbl .num{text-align:right;white-space:nowrap}
+.detail{margin-top:4px}
+.drow{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px dashed #D9F3EF;font-size:13.5px}
+.drow:last-child{border-bottom:0}
+.drow .dl{color:#4B6664}
+.drow .dv{font-weight:700;color:var(--deep);text-align:right;white-space:nowrap}
+.drow.hl{background:#F0FDFA;border-radius:10px;padding:8px 8px;margin-top:4px;border-bottom:0}
+.drow.hl .dv{font-size:16px}
+.cmp{margin-top:10px}
+.cmp-row{display:flex;align-items:center;gap:8px;margin-top:7px}
+.cmp-lab{flex:0 0 74px;font-size:12.5px;color:#4B6664}
+.cmp-track{flex:1;height:14px;border-radius:999px;background:#E6FFFB;overflow:hidden}
+.cmp-track i{display:block;height:100%;border-radius:999px}
+.cmp-track.paid i{background:#5EEAD4}
+.cmp-track.tax i{background:#0D9488}
+.cmp-val{flex:0 0 96px;text-align:right;font-size:12.5px;font-weight:700;color:var(--deep)}
+.cmp-note{margin:9px 0 0;font-size:13px;color:#2F4B49;background:#F0FDFA;border:1px solid var(--line);border-radius:10px;padding:8px 10px;line-height:1.6}
+.est-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px dashed #D9F3EF}
+.est-row:last-of-type{border-bottom:0}
+.est-name{flex:1 1 150px;min-width:130px;font-size:13.5px;font-weight:600;color:#20403E;line-height:1.45}
+.est-name small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);line-height:1.45}
+.est-ctl{flex:0 0 118px}
+.est-ctl.wide{flex:0 0 170px}
+.est-ctl input,.est-ctl select{padding:7px 8px;font-size:13.5px}
+.est-val{flex:0 0 96px;text-align:right;font-size:13.5px;font-weight:700;color:var(--deep)}
+.est-val small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+.est-sum{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.est-box{flex:1;min-width:150px;background:#F0FDFA;border:1.5px solid var(--line);border-radius:13px;padding:9px 11px}
+.est-box .l{font-size:11.5px;color:var(--muted)}
+.est-box .v{font-size:19px;font-weight:800;color:var(--deep);line-height:1.35}
+.est-box .s{font-size:11.5px;color:#5F7C7A;margin-top:1px}
+.est-tip{margin:10px 0 0;font-size:12.5px;color:#2F4B49;line-height:1.7;background:#F7FEFD;border:1px dashed var(--line);border-radius:11px;padding:9px 11px}
+.report{background:#F7FEFD;border:1.5px dashed var(--line);border-radius:13px;padding:11px 12px;font-size:12.5px;line-height:1.75;white-space:pre-wrap;color:#203B3A;max-height:270px;overflow:auto;margin:0}
+footer{text-align:center;font-size:12px;color:#7A9694;margin-top:20px;line-height:1.8}
+#toastBox{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0F3D3A;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;max-width:88vw;text-align:center;box-shadow:0 6px 20px rgba(15,61,58,.3);opacity:0;pointer-events:none;z-index:99}
+#toastBox.show{opacity:1}
+@media (max-width:600px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid3{grid-template-columns:repeat(2,1fr)}
+  .hero-amt{font-size:29px}
+  .hero h1{font-size:18.5px}
+  .est-ctl{flex:0 0 108px}
+  .est-ctl.wide{flex:0 0 150px}
+  .est-val{flex:0 0 88px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="hero-badge">🧾 豆有绝活投稿作品 · 计算器</span>
+    <h1>个税年度汇算补税退税计算器</h1>
+    <p class="byline">本页由 豆包工作 制作 · 填完收入与扣除，看懂今年是退税还是补税</p>
+    <div class="hero-res">
+      <div class="hero-lab" id="heroLab">先填收入</div>
+      <div class="hero-amt" id="heroAmt">¥0.00</div>
+      <div class="hero-sub" id="heroSub">填上全年综合所得收入，就能算出要退税还是补税</div>
+    </div>
+  </div>
+
+  <div class="alert info" id="alertBox">
+    <div class="ic" id="alertIc">🧮</div>
+    <div class="tx" id="alertText">加载中…</div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lab">应纳税所得额</div><div class="val" id="kTaxable">¥0.00</div><div class="sub" id="kTaxableS">填完收入后自动计算</div></div>
+    <div class="kpi"><div class="lab">适用税率档</div><div class="val" id="kRate">—</div><div class="sub" id="kRateS">—</div></div>
+    <div class="kpi"><div class="lab">应纳个税</div><div class="val" id="kTax">¥0.00</div><div class="sub" id="kTaxS">—</div></div>
+    <div class="kpi"><div class="lab">税后月均</div><div class="val" id="kMonth">¥0.00</div><div class="sub" id="kMonthS">—</div></div>
+  </div>
+
+  <div class="card">
+    <h2>① 填全年收入和已预缴税额</h2>
+    <p class="hint">数字都能在「个人所得税」App 的收入纳税明细和年度汇算预填里查到，按全年（1–12 月）合计填写。</p>
+    <div class="grid2">
+      <div class="field"><label class="fl" for="fIncome">全年综合所得收入（元）</label><input type="number" id="fIncome" min="0" step="1" inputmode="decimal" placeholder="工资薪金、劳务报酬等全年合计"></div>
+      <div class="field"><label class="fl" for="fIns">三险一金（个人缴纳，全年）</label><input type="number" id="fIns" min="0" step="1" inputmode="decimal" placeholder="养老、医疗、失业、公积金个人部分"></div>
+      <div class="field"><label class="fl" for="fSpec">专项附加扣除（全年合计）</label><input type="number" id="fSpec" min="0" step="1" inputmode="decimal" placeholder="可以用下面的估算器算出来"></div>
+      <div class="field"><label class="fl" for="fOther">其他扣除（全年，含个人养老金）</label><input type="number" id="fOther" min="0" step="1" inputmode="decimal" placeholder="个人养老金、商业健康险、税延养老险等"></div>
+      <div class="field"><label class="fl" for="fPaid">已预缴税额（全年）</label><input type="number" id="fPaid" min="0" step="1" inputmode="decimal" placeholder="单位每月代扣代缴的个税合计"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>② 应纳税额怎么算：七级税率表</h2>
+    <p class="hint">应纳税所得额 = 全年收入 − 6 万元减除费用 − 三险一金 − 专项附加扣除 − 其他扣除；再用对应税率和速算扣除数算出应纳个税。当前命中的那一档会高亮。</p>
+    <table class="tbl">
+      <thead><tr><th>级数</th><th>全年应纳税所得额</th><th class="num">税率</th><th class="num">速算扣除数</th></tr></thead>
+      <tbody>
+        <tr id="brk_0" class="brk"><td>1</td><td>不超过 36,000 元</td><td class="num">3%</td><td class="num">0</td></tr>
+        <tr id="brk_1" class="brk"><td>2</td><td>36,000 – 144,000 元</td><td class="num">10%</td><td class="num">2,520</td></tr>
+        <tr id="brk_2" class="brk"><td>3</td><td>144,000 – 300,000 元</td><td class="num">20%</td><td class="num">16,920</td></tr>
+        <tr id="brk_3" class="brk"><td>4</td><td>300,000 – 420,000 元</td><td class="num">25%</td><td class="num">31,920</td></tr>
+        <tr id="brk_4" class="brk"><td>5</td><td>420,000 – 660,000 元</td><td class="num">30%</td><td class="num">52,920</td></tr>
+        <tr id="brk_5" class="brk"><td>6</td><td>660,000 – 960,000 元</td><td class="num">35%</td><td class="num">85,920</td></tr>
+        <tr id="brk_6" class="brk"><td>7</td><td>超过 960,000 元</td><td class="num">45%</td><td class="num">181,920</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>③ 专项附加扣除估算器：看看有没有漏填</h2>
+    <p class="hint">把家里符合条件的情况填进去，自动折算成全年扣除额；算完点「一键填入上面的扣除栏」。住房贷款利息和住房租金只能二选一。</p>
+    <div class="est-row">
+      <div class="est-name">子女教育<small>每个子女 2000 元/月（全年 24,000 元）</small></div>
+      <div class="est-ctl"><input type="number" id="fChild" min="0" max="20" step="1" inputmode="numeric" placeholder="子女数"></div>
+      <div class="est-val" id="estChildVal">¥0.00<small>填子女个数</small></div>
+    </div>
+    <div class="est-row">
+      <div class="est-name">3 岁以下婴幼儿照护<small>每个婴幼儿 2000 元/月（全年 24,000 元）</small></div>
+      <div class="est-ctl"><input type="number" id="fBaby" min="0" max="20" step="1" inputmode="numeric" placeholder="宝宝数"></div>
+      <div class="est-val" id="estBabyVal">¥0.00<small>填宝宝个数</small></div>
+    </div>
+    <div class="est-row">
+      <div class="est-name">继续教育<small>学历教育 400 元/月；职业资格证当年 3600 元</small></div>
+      <div class="est-ctl wide">
+        <select id="fEdu">
+          <option value="0">无</option>
+          <option value="1">学历继续教育 400/月</option>
+          <option value="2">职业资格证 3600/年</option>
+        </select>
+      </div>
+      <div class="est-val" id="estEduVal">¥0.00</div>
+    </div>
+    <div class="est-row">
+      <div class="est-name">大病医疗<small>医保内自付超过 15,000 元的部分，最高扣 80,000 元</small></div>
+      <div class="est-ctl"><input type="number" id="fSick" min="0" step="1" inputmode="decimal" placeholder="自付金额"></div>
+      <div class="est-val" id="estSickVal">¥0.00<small>全年可扣</small></div>
+    </div>
+    <div class="est-row">
+      <div class="est-name">住房贷款利息<small>首套住房贷款 1000 元/月（全年 12,000 元）</small></div>
+      <div class="est-ctl wide">
+        <select id="fLoan">
+          <option value="0">否</option>
+          <option value="1">是（首套 1000/月）</option>
+        </select>
+      </div>
+      <div class="est-val" id="estLoanVal">¥0.00</div>
+    </div>
+    <div class="est-row">
+      <div class="est-name">住房租金<small>直辖市、省会等 1500/月；人口超 100 万城市 1100/月；其他 800/月</small></div>
+      <div class="est-ctl wide">
+        <select id="fRent">
+          <option value="0">无</option>
+          <option value="1500">1500 元/月（直辖市省会）</option>
+          <option value="1100">1100 元/月（人口超百万）</option>
+          <option value="800">800 元/月（其他城市）</option>
+        </select>
+      </div>
+      <div class="est-val" id="estRentVal">¥0.00</div>
+    </div>
+    <div class="est-row">
+      <div class="est-name">赡养老人<small>独生子女 3000 元/月；非独生子女分摊不超过 1500 元/月</small></div>
+      <div class="est-ctl wide">
+        <select id="fElder">
+          <option value="0">无</option>
+          <option value="1">独生子女 3000/月</option>
+          <option value="2">非独生分摊 1500/月</option>
+        </select>
+      </div>
+      <div class="est-val" id="estElderVal">¥0.00</div>
+    </div>
+    <div class="est-row">
+      <div class="est-name">个人养老金<small>每年最高 12000 元，计入「其他扣除」</small></div>
+      <div class="est-ctl"><input type="number" id="fPension" min="0" max="12000" step="1" inputmode="decimal" placeholder="当年存入"></div>
+      <div class="est-val" id="estPensionVal">¥0.00<small>全年可扣</small></div>
+    </div>
+    <div class="est-sum">
+      <div class="est-box"><div class="l">专项附加扣除合计（7 项）</div><div class="v" id="estSpecTotal">¥0.00</div><div class="s" id="estSpecMonth">折合每月 ¥0.00</div></div>
+      <div class="est-box"><div class="l">个人养老金（其他扣除）</div><div class="v" id="estPension">¥0.00</div><div class="s" id="estPensionS">每年最高 12,000 元</div></div>
+    </div>
+    <p class="est-tip" id="estSaveTip">—</p>
+    <p class="est-tip" id="estTips">—</p>
+    <div class="btns">
+      <button type="button" class="btn primary" id="btnApplyEst">一键填入上面的扣除栏</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>④ 测算结果明细</h2>
+    <p class="hint">已预缴比应纳多就是能退税，少就是需要补税。</p>
+    <div class="detail">
+      <div class="drow"><span class="dl">全年综合所得收入</span><span class="dv" id="dIncome">¥0.00</span></div>
+      <div class="drow"><span class="dl">减除费用（起征点 5000 元/月）</span><span class="dv" id="dStd">¥60,000.00</span></div>
+      <div class="drow"><span class="dl">三险一金（个人部分）</span><span class="dv" id="dIns">¥0.00</span></div>
+      <div class="drow"><span class="dl">专项附加扣除</span><span class="dv" id="dSpec">¥0.00</span></div>
+      <div class="drow"><span class="dl">其他扣除</span><span class="dv" id="dOther">¥0.00</span></div>
+      <div class="drow hl"><span class="dl">应纳税所得额</span><span class="dv" id="dTaxable">¥0.00</span></div>
+      <div class="drow"><span class="dl">适用税率 / 速算扣除数</span><span class="dv" id="dRate">—</span></div>
+      <div class="drow"><span class="dl">应纳个人所得税</span><span class="dv" id="dTax">¥0.00</span></div>
+      <div class="drow"><span class="dl">已预缴税额</span><span class="dv" id="dPaid">¥0.00</span></div>
+      <div class="drow hl"><span class="dl">汇算结果（应补为正 / 应退为负）</span><span class="dv" id="dDiff">¥0.00</span></div>
+    </div>
+    <div class="cmp">
+      <div class="cmp-row">
+        <span class="cmp-lab">已预缴</span>
+        <div class="cmp-track paid"><i id="barPaid" style="width:0%"></i></div>
+        <span class="cmp-val" id="barPaidTxt">¥0.00</span>
+      </div>
+      <div class="cmp-row">
+        <span class="cmp-lab">应纳个税</span>
+        <div class="cmp-track tax"><i id="barTax" style="width:0%"></i></div>
+        <span class="cmp-val" id="barTaxTxt">¥0.00</span>
+      </div>
+      <p class="cmp-note" id="cmpNote">填完收入和已预缴后，这里会显示两者的对比。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⑤ 测算报告（可复制 / 导出）</h2>
+    <p class="hint">可以发给配偶一起核对，或者存到备忘录里对照个税 App 的预填结果。</p>
+    <pre class="report" id="reportPre"></pre>
+    <div class="btns">
+      <button type="button" class="btn primary" id="btnCopy">复制测算报告</button>
+      <button type="button" class="btn ghost" id="btnExport">导出 txt</button>
+      <button type="button" class="btn ghost" id="btnDemo">一键填充示例</button>
+      <button type="button" class="btn danger" id="btnReset">重置全部</button>
+    </div>
+  </div>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品<br>测算结果仅供参考，扣除标准与政策以「个人所得税」App 及税务机关最新口径为准 · 数据只保存在你自己的浏览器里</footer>
+</div>
+<div id="toastBox"></div>
+
+<script>
+(function(){
+  var LS_KEY = 'w206_geshui_niandu_huisuan_bushui_tuishui_jisuanqi_v1';
+  var BR = [
+    [0, 36000, 0.03, 0],
+    [36000, 144000, 0.10, 2520],
+    [144000, 300000, 0.20, 16920],
+    [300000, 420000, 0.25, 31920],
+    [420000, 660000, 0.30, 52920],
+    [660000, 960000, 0.35, 85920],
+    [960000, Infinity, 0.45, 181920]
+  ];
+  var MAIN = [
+    {k:'income', id:'fIncome', max:99999999, label:'全年综合所得收入'},
+    {k:'ins',    id:'fIns',    max:9999999,  label:'三险一金'},
+    {k:'spec',   id:'fSpec',   max:9999999,  label:'专项附加扣除'},
+    {k:'other',  id:'fOther',  max:9999999,  label:'其他扣除'},
+    {k:'paid',   id:'fPaid',   max:99999999, label:'已预缴税额'}
+  ];
+  var ST = null;
+
+  function pad2(n){ return n<10 ? '0'+n : ''+n; }
+  function todayStr(){ var d = new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+  function round2(n){
+    var sign = n < 0 ? -1 : 1;
+    return sign * Math.round((Math.abs(n) + Math.abs(n)*Number.EPSILON) * 100) / 100;
+  }
+  function money(n){
+    n = round2(Number(n) || 0);
+    var neg = n < 0;
+    var s = Math.abs(n).toFixed(2);
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-¥' : '¥') + parts.join('.');
+  }
+  function pct(r){ return Math.round(r * 100) + '%'; }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function defaultST(){
+    return {
+      v:1, income:0, ins:0, spec:0, other:0, paid:0,
+      est:{ child:0, baby:0, edu:0, sick:0, loan:0, rent:0, elder:0, pension:0 }
+    };
+  }
+  function load(){
+    ST = defaultST();
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(!raw) return;
+      var o = JSON.parse(raw);
+      if(!o || typeof o !== 'object') return;
+      ['income','ins','spec','other','paid'].forEach(function(k){
+        var v = Number(o[k]);
+        ST[k] = isFinite(v) && v >= 0 ? v : 0;
+      });
+      if(o.est && typeof o.est === 'object'){
+        var e = o.est;
+        ['child','baby','edu','sick','loan','rent','elder','pension'].forEach(function(k){
+          var v = Number(e[k]);
+          ST.est[k] = isFinite(v) && v >= 0 ? v : 0;
+        });
+        if([0,1,2].indexOf(ST.est.edu) < 0) ST.est.edu = 0;
+        if([0,1].indexOf(ST.est.loan) < 0) ST.est.loan = 0;
+        if([0,1500,1100,800].indexOf(ST.est.rent) < 0) ST.est.rent = 0;
+        if([0,1,2].indexOf(ST.est.elder) < 0) ST.est.elder = 0;
+      }
+    }catch(e){}
+  }
+  function save(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+  }
+
+  function compute(){
+    var income = ST.income || 0, ins = ST.ins || 0, spec = ST.spec || 0, other = ST.other || 0, paid = ST.paid || 0;
+    var taxable = round2(Math.max(0, income - 60000 - ins - spec - other));
+    var idx = 0;
+    for(var i=0;i<BR.length;i++){
+      if(taxable <= BR[i][1]){ idx = i; break; }
+    }
+    var rate = BR[idx][2], quick = BR[idx][3];
+    var tax = taxable > 0 ? round2(Math.max(0, taxable * rate - quick)) : 0;
+    var diff = round2(paid - tax);
+    var eff = income > 0 ? Math.round(tax / income * 1000) / 10 : 0;
+    var afterTax = round2(income - ins - tax);
+    var month = round2(afterTax / 12);
+    return {
+      income:income, ins:ins, spec:spec, other:other, paid:paid,
+      taxable:taxable, idx:idx, rate:rate, quick:quick, tax:tax,
+      diff:diff, eff:eff, afterTax:afterTax, month:month, hasIncome: income > 0
+    };
+  }
+
+  function estCalc(){
+    var e = ST.est;
+    var childA = round2((e.child || 0) * 2000 * 12);
+    var babyA = round2((e.baby || 0) * 2000 * 12);
+    var eduA = e.edu === 1 ? 4800 : (e.edu === 2 ? 3600 : 0);
+    var sickRaw = e.sick || 0;
+    var sickA = round2(Math.min(80000, Math.max(0, sickRaw - 15000)));
+    var loanOn = e.loan === 1;
+    var loanA = loanOn ? 12000 : 0;
+    var rentRate = e.rent || 0;
+    var rentBoth = loanOn && rentRate > 0;
+    var rentA = (!loanOn && rentRate > 0) ? round2(rentRate * 12) : 0;
+    var elderA = e.elder === 1 ? 36000 : (e.elder === 2 ? 18000 : 0);
+    var specSum = round2(childA + babyA + eduA + sickA + loanA + rentA + elderA);
+    var pension = round2(Math.min(12000, Math.max(0, e.pension || 0)));
+    return {
+      childA:childA, babyA:babyA, eduA:eduA, sickA:sickA, sickRaw:sickRaw,
+      loanA:loanA, rentA:rentA, rentBoth:rentBoth, elderA:elderA,
+      specSum:specSum, pension:pension
+    };
+  }
+
+  function resultText(C){
+    if(!C.hasIncome) return '还没填收入';
+    if(C.diff > 0) return '预计可退税 ' + money(C.diff);
+    if(C.diff < 0) return '预计需补税 ' + money(-C.diff);
+    return '不退不补';
+  }
+
+  function calcAlert(C){
+    if(!C.hasIncome){
+      return {t:'info', ic:'🧮', s:'先填上全年综合所得收入和已预缴税额：下面会实时算出应纳税所得额、适用税率、应纳个税，以及你到底是能退税还是该补税。'};
+    }
+    var base = '全年应纳税所得额 ' + money(C.taxable) + '，适用 ' + pct(C.rate) + ' 档，应纳个税 ' + money(C.tax) + '，已预缴 ' + money(C.paid) + '。';
+    if(C.tax > 0 && C.paid <= 0){
+      return {t:'warn', ic:'✏️', s:'还没填已预缴税额：按现在填的收入和扣除，应纳个税是 ' + money(C.tax) + '，先把工资条或个税 App 里「已缴税额」填上，才能算出准确的退税或补税金额。' + base};
+    }
+    if(C.diff > 0){
+      return {t:'ok', ic:'🎉', s:'按现在填的数字，年度汇算可退税 ' + money(C.diff) + '：' + base + '记得在个税 App 里提交「申请退税」并确认绑定的是本人银行卡。'};
+    }
+    if(C.diff < 0){
+      var need = -C.diff;
+      if(need <= 400){
+        return {t:'ok', ic:'✅', s:'按现在填的数字，需要补税 ' + money(need) + '：' + base + '补税金额不超过 400 元，按规定可以免于办理汇算，不补也不影响。'};
+      }
+      if(C.income <= 120000){
+        return {t:'ok', ic:'✅', s:'按现在填的数字，需要补税 ' + money(need) + '：' + base + '全年综合所得收入不超过 12 万元，按规定可以免于办理汇算，不补也不影响。'};
+      }
+      return {t:'warn', ic:'💳', s:'按现在填的数字，年度汇算需要补税 ' + money(need) + '：' + base + '可以在个税 App 里直接缴纳，记得在 6 月 30 日前补上，逾期会产生滞纳金。'};
+    }
+    return {t:'ok', ic:'✅', s:'按现在填的数字，不退不补：' + base + '不用申请退税也不用补缴，保存好申报记录就行。'};
+  }
+
+  function renderTop(){
+    var C = compute();
+    var a = calcAlert(C);
+    document.getElementById('alertBox').className = 'alert ' + a.t;
+    document.getElementById('alertIc').textContent = a.ic;
+    document.getElementById('alertText').textContent = a.s;
+
+    if(!C.hasIncome){
+      document.getElementById('heroLab').textContent = '先填收入';
+      document.getElementById('heroAmt').textContent = '¥0.00';
+      document.getElementById('heroSub').textContent = '填上全年综合所得收入，就能算出要退税还是补税';
+      document.getElementById('kTaxable').textContent = '¥0.00';
+      document.getElementById('kTaxableS').textContent = '填完收入后自动计算';
+      document.getElementById('kRate').textContent = '—';
+      document.getElementById('kRateS').textContent = '填完收入后自动计算';
+      document.getElementById('kTax').textContent = '¥0.00';
+      document.getElementById('kTaxS').textContent = '—';
+      document.getElementById('kMonth').textContent = '¥0.00';
+      document.getElementById('kMonthS').textContent = '—';
+    }else{
+      var lab;
+      if(C.diff > 0) lab = '预计可退税';
+      else if(C.diff < 0) lab = '预计需补税';
+      else lab = '不退不补';
+      document.getElementById('heroLab').textContent = lab;
+      document.getElementById('heroAmt').textContent = money(Math.abs(C.diff));
+      document.getElementById('heroSub').textContent = '全年应纳税所得额 ' + money(C.taxable) + ' · 适用 ' + pct(C.rate) + ' 档 · 应纳个税 ' + money(C.tax);
+      document.getElementById('kTaxable').textContent = money(C.taxable);
+      document.getElementById('kTaxableS').textContent = '收入 ' + money(C.income) + ' 扣除各项后';
+      document.getElementById('kRate').textContent = pct(C.rate);
+      document.getElementById('kRateS').textContent = '速算扣除数 ' + money(C.quick);
+      document.getElementById('kTax').textContent = money(C.tax);
+      document.getElementById('kTaxS').textContent = '实际税负 ' + C.eff.toFixed(1) + '%';
+      document.getElementById('kMonth').textContent = money(C.month);
+      document.getElementById('kMonthS').textContent = '全年税后 ' + money(C.afterTax);
+    }
+
+    for(var i=0;i<BR.length;i++){
+      var tr = document.getElementById('brk_' + i);
+      if(!tr) continue;
+      if(C.hasIncome && C.idx === i) tr.className = 'brk on'; else tr.className = 'brk';
+    }
+
+    document.getElementById('dIncome').textContent = money(C.income);
+    document.getElementById('dStd').textContent = '¥60,000.00';
+    document.getElementById('dIns').textContent = money(C.ins);
+    document.getElementById('dSpec').textContent = money(C.spec);
+    document.getElementById('dOther').textContent = money(C.other);
+    document.getElementById('dTaxable').textContent = money(C.taxable);
+    document.getElementById('dRate').textContent = C.hasIncome ? (pct(C.rate) + ' / ' + money(C.quick)) : '—';
+    document.getElementById('dTax').textContent = money(C.tax);
+    document.getElementById('dPaid').textContent = money(C.paid);
+    document.getElementById('dDiff').textContent = money(C.diff);
+
+    var mx = Math.max(C.paid, C.tax, 1);
+    var wp = C.hasIncome ? Math.round(C.paid / mx * 100 + 1e-9) : 0;
+    var wt = C.hasIncome ? Math.round(C.tax / mx * 100 + 1e-9) : 0;
+    document.getElementById('barPaid').style.width = wp + '%';
+    document.getElementById('barTax').style.width = wt + '%';
+    document.getElementById('barPaidTxt').textContent = money(C.paid);
+    document.getElementById('barTaxTxt').textContent = money(C.tax);
+
+    var note;
+    if(!C.hasIncome) note = '填完收入和已预缴后，这里会显示两者的对比。';
+    else if(C.diff > 0) note = '已预缴比应纳多 ' + money(C.diff) + ' → 可以申请退税。';
+    else if(C.diff < 0) note = '已预缴比应纳少 ' + money(-C.diff) + ' → 需要补税。';
+    else note = '已预缴和应纳一样 → 不退不补。';
+    document.getElementById('cmpNote').textContent = note;
+  }
+
+  function renderEst(){
+    var e = estCalc();
+    var C = compute();
+    document.getElementById('estChildVal').innerHTML = money(e.childA) + '<small>' + (ST.est.child > 0 ? (ST.est.child + ' 个子女 · 2000/月/孩') : '填子女个数') + '</small>';
+    document.getElementById('estBabyVal').innerHTML = money(e.babyA) + '<small>' + (ST.est.baby > 0 ? (ST.est.baby + ' 个宝宝 · 2000/月/孩') : '填宝宝个数') + '</small>';
+    document.getElementById('estEduVal').textContent = money(e.eduA);
+    document.getElementById('estSickVal').innerHTML = money(e.sickA) + '<small>' + (e.sickRaw > 15000 ? '超过 15000 部分可扣' : '全年可扣') + '</small>';
+    document.getElementById('estLoanVal').textContent = money(e.loanA);
+    document.getElementById('estRentVal').textContent = money(e.rentA);
+    document.getElementById('estElderVal').textContent = money(e.elderA);
+    document.getElementById('estPensionVal').innerHTML = money(e.pension) + '<small>全年可扣</small>';
+    document.getElementById('estSpecTotal').textContent = money(e.specSum);
+    document.getElementById('estSpecMonth').textContent = '折合每月 ' + money(round2(e.specSum / 12));
+    document.getElementById('estPension').textContent = money(e.pension);
+    document.getElementById('estPensionS').textContent = e.pension >= 12000 ? '已达每年 12,000 元上限' : '每年最高 12,000 元';
+
+    document.getElementById('estSaveTip').textContent = '按当前适用税率 ' + pct(C.rate) + '，每多填 1000 元扣除额，一年少缴 ' + money(round2(1000 * C.rate)) + '；估算的专项附加扣除合计 ' + money(e.specSum) + ' 若全部用上，最多可少缴 ' + money(round2(e.specSum * C.rate)) + '。';
+
+    var tips = [];
+    if(e.rentBoth) tips.push('住房贷款利息和住房租金只能二选一：两项都填了，估算合计里只计入住房贷款利息，租金不算。');
+    if(e.sickRaw > 0 && e.sickA === 0) tips.push('大病医疗自付金额没超过 15,000 元，暂时不能扣除（超过部分才按限额据实扣除）。');
+    if(ST.est.edu === 2) tips.push('职业资格证书按取得当年 3,600 元一次性扣除。');
+    if(ST.est.elder === 2) tips.push('非独生子女赡养老人分摊每月不超过 1,500 元，这里按上限估算。');
+    tips.push('扣除标准为现行常用口径，仅供参考，具体以个税 App 为准。');
+    document.getElementById('estTips').textContent = tips.join(' ');
+  }
+
+  function buildReport(){
+    var C = compute();
+    var e = estCalc();
+    var L = [];
+    L.push('🧾 个税年度汇算补税退税测算（豆包工作）');
+    L.push('测算日期：' + todayStr());
+    L.push('');
+    L.push('【收入与扣除（全年）】');
+    L.push('综合所得收入：' + money(C.income) + '　减除费用：¥60,000.00');
+    L.push('三险一金（个人）：' + money(C.ins) + '　专项附加扣除：' + money(C.spec) + '　其他扣除：' + money(C.other));
+    L.push('应纳税所得额：' + money(C.taxable));
+    L.push('适用税率：' + pct(C.rate) + '　速算扣除数：' + money(C.quick));
+    L.push('应纳个税：' + money(C.tax) + '　已预缴：' + money(C.paid));
+    L.push('测算结果：' + resultText(C));
+    L.push('');
+    L.push('【专项附加扣除估算】');
+    L.push('子女教育：' + money(e.childA) + '　婴幼儿照护：' + money(e.babyA) + '　继续教育：' + money(e.eduA));
+    L.push('大病医疗：' + money(e.sickA) + '　住房贷款利息：' + money(e.loanA) + '　住房租金：' + money(e.rentA) + '　赡养老人：' + money(e.elderA));
+    L.push('专项附加扣除合计：' + money(e.specSum) + ' / 年（折合每月 ' + money(round2(e.specSum / 12)) + '）');
+    L.push('个人养老金（计入其他扣除）：' + money(e.pension));
+    L.push('');
+    L.push('【提示】' + calcAlert(C).s);
+    L.push('本报告由 豆包工作 生成 · 豆有绝活投稿作品（测算结果仅供参考，以个税 App 和税务机关为准）');
+    return L.join('\n');
+  }
+  function renderReport(){
+    document.getElementById('reportPre').textContent = buildReport();
+  }
+
+  function putVal(id, v){
+    document.getElementById(id).value = (Number(v) > 0) ? String(v) : '';
+  }
+  function syncInputs(){
+    putVal('fIncome', ST.income);
+    putVal('fIns', ST.ins);
+    putVal('fSpec', ST.spec);
+    putVal('fOther', ST.other);
+    putVal('fPaid', ST.paid);
+    putVal('fChild', ST.est.child);
+    putVal('fBaby', ST.est.baby);
+    putVal('fSick', ST.est.sick);
+    putVal('fPension', ST.est.pension);
+    document.getElementById('fEdu').value = String(ST.est.edu);
+    document.getElementById('fLoan').value = String(ST.est.loan);
+    document.getElementById('fRent').value = String(ST.est.rent);
+    document.getElementById('fElder').value = String(ST.est.elder);
+  }
+
+  function renderAll(){
+    renderTop();
+    renderEst();
+    renderReport();
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = document.getElementById('toastBox');
+    t.textContent = msg;
+    t.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+  }
+
+  function clampInt(raw, max){
+    var n = Number(raw);
+    if(!isFinite(n) || n < 0) n = 0;
+    n = Math.floor(n);
+    if(n > max) n = max;
+    return n;
+  }
+  function clampNum(raw, max){
+    var n = Number(raw);
+    if(!isFinite(n) || n < 0) n = 0;
+    if(n > max) n = max;
+    return round2(n);
+  }
+
+  function onMainChange(item){
+    var el = document.getElementById(item.id);
+    var raw = el.value.trim();
+    var n = clampNum(raw, item.max);
+    if(raw !== '' && Number(raw) > item.max){
+      toast('输入超出范围，已调整为 ' + item.max);
+    }
+    ST[item.k] = n;
+    el.value = n > 0 ? String(n) : (raw === '' ? '' : '0');
+    save();
+    renderAll();
+  }
+
+  function onEstNum(key, id, max, isInt){
+    var el = document.getElementById(id);
+    var raw = el.value.trim();
+    var n = isInt ? clampInt(raw, max) : clampNum(raw, max);
+    if(raw !== '' && Number(raw) > max){
+      toast('输入超出范围，已调整为 ' + max);
+    }
+    ST.est[key] = n;
+    el.value = n > 0 ? String(n) : (raw === '' ? '' : '0');
+    save();
+    renderAll();
+  }
+
+  function onEstSelect(key, id){
+    var v = Number(document.getElementById(id).value);
+    ST.est[key] = isFinite(v) ? v : 0;
+    save();
+    renderAll();
+  }
+
+  function applyEst(){
+    var e = estCalc();
+    var C = compute();
+    ST.spec = e.specSum;
+    var otherMsg = '';
+    if(e.pension > 0){
+      if(ST.other < e.pension){
+        ST.other = e.pension;
+        otherMsg = ' · 其他扣除按个人养老金 ' + money(e.pension) + ' 计入';
+      }else if(ST.other === e.pension){
+        otherMsg = ' · 其他扣除已包含个人养老金 ' + money(e.pension);
+      }else{
+        otherMsg = ' · 其他扣除保留原来更高的 ' + money(ST.other);
+      }
+    }
+    save();
+    syncInputs();
+    renderAll();
+    var C2 = compute();
+    toast('已填入：专项附加扣除 ' + money(e.specSum) + ' / 年' + otherMsg + ' → ' + resultText(C2));
+  }
+
+  function doCopy(txt, okMsg, failMsg){
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : failMsg);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{
+        navigator.clipboard.writeText(txt).then(function(){ toast(okMsg); }, function(){ fallback(); });
+        return;
+      }catch(e){}
+    }
+    fallback();
+  }
+
+  function exportTxt(){
+    var txt = buildReport();
+    var blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '个税年度汇算测算_' + ST.income + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 500);
+    toast('已导出测算 txt（共 ' + txt.length + ' 字）');
+  }
+
+  function fillDemo(){
+    ST.income = 240000;
+    ST.ins = 38400;
+    ST.spec = 76800;
+    ST.other = 12000;
+    ST.paid = 4800;
+    ST.est = { child:1, baby:0, edu:1, sick:0, loan:1, rent:0, elder:1, pension:12000 };
+    save();
+    syncInputs();
+    renderAll();
+    var C = compute();
+    toast('已填充示例：' + resultText(C) + ' · 应纳税所得额 ' + money(C.taxable) + ' · 应纳个税 ' + money(C.tax) + ' · 已预缴 ' + money(C.paid));
+  }
+
+  function resetAll(){
+    ST = defaultST();
+    save();
+    syncInputs();
+    renderAll();
+    toast('已恢复默认：收入、扣除和估算项已清空');
+  }
+
+  function bind(){
+    MAIN.forEach(function(item){
+      var el = document.getElementById(item.id);
+      var h = function(){ onMainChange(item); };
+      el.addEventListener('input', h);
+      el.addEventListener('change', h);
+    });
+    [['child','fChild',20,true],['baby','fBaby',20,true],['sick','fSick',9999999,false],['pension','fPension',12000,false]].forEach(function(a){
+      var el = document.getElementById(a[1]);
+      var h = function(){ onEstNum(a[0], a[1], a[2], a[3]); };
+      el.addEventListener('input', h);
+      el.addEventListener('change', h);
+    });
+    [['edu','fEdu'],['loan','fLoan'],['rent','fRent'],['elder','fElder']].forEach(function(a){
+      var el = document.getElementById(a[1]);
+      var h = function(){ onEstSelect(a[0], a[1]); };
+      el.addEventListener('change', h);
+      el.addEventListener('input', h);
+    });
+    document.getElementById('btnApplyEst').addEventListener('click', applyEst);
+    document.getElementById('btnCopy').addEventListener('click', function(){
+      doCopy(buildReport(), '个税测算已复制 ✓ 可以直接发给家人或存到备忘录对照', '复制失败，请改用「导出 txt」');
+    });
+    document.getElementById('btnExport').addEventListener('click', exportTxt);
+    document.getElementById('btnDemo').addEventListener('click', fillDemo);
+    document.getElementById('btnReset').addEventListener('click', resetAll);
+  }
+
+  load();
+  syncInputs();
+  bind();
+  renderAll();
+})();
+</script>
+</body>
+</html>
