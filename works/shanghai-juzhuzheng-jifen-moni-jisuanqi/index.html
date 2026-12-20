@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上海居住证积分模拟计算器 · 豆包工作</title>
+<style>
+:root{
+  --p:#0F766E; --p2:#14B8A6; --pd:#0B5C56; --d:#134E4A; --bg:#F0FDFA; --card:#FFFFFF;
+  --line:#CCFBF1; --warn:#B45309; --warnbg:#FFFBEB; --bad:#B91C1C; --badbg:#FEF2F2; --ok:#15803D; --okbg:#F0FDF4;
+  --muted:#5B7C79; --shadow:0 6px 18px rgba(15,118,110,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--d);line-height:1.6;font-size:15px}
+.wrap{max-width:560px;margin:0 auto;padding:14px 12px 40px}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:20px 18px 18px;color:#ECFEFF;background:linear-gradient(150deg,#0F766E 0%,#0D5F59 55%,#134E4A 100%);box-shadow:var(--shadow)}
+.hero:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(45,212,191,.16);right:-70px;top:-90px}
+.hero:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.06);left:-50px;bottom:-70px}
+.hero>*{position:relative;z-index:1}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#CCFBF1;border-radius:999px;padding:3px 11px;font-size:12px;letter-spacing:.4px}
+.hero h1{font-size:24px;font-weight:800;margin:10px 0 6px;letter-spacing:.3px}
+.hero p.sub{font-size:13px;color:#A7F3D0;margin-bottom:8px}
+.made{display:inline-block;font-size:12px;color:#99F6E4;background:rgba(0,0,0,.18);border-radius:8px;padding:2px 9px;margin-bottom:12px}
+.heroMain{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px}
+.ringBox{position:relative;width:118px;height:118px;flex:0 0 118px}
+.ringBox svg{display:block;transform:rotate(-90deg)}
+.ringTxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ringTxt b{font-size:23px;font-weight:800;color:#FFFFFF;line-height:1.1}
+.ringTxt span{font-size:11px;color:#99F6E4;margin-top:2px}
+.heroBig{font-size:27px;font-weight:800;color:#FFFFFF;line-height:1.25}
+.heroSub{font-size:13px;color:#A7F3D0;margin-top:4px}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 13px;margin-top:12px;font-size:13.5px;border:1px solid transparent}
+.alert .ic{font-size:18px;line-height:1.3;flex:0 0 auto}
+.alert.info{background:#ECFEFF;border-color:#A5F3FC;color:#155E75}
+.alert.ok{background:var(--okbg);border-color:#BBF7D0;color:#166534}
+.alert.warn{background:var(--warnbg);border-color:#FDE68A;color:#92400E}
+.alert.bad{background:var(--badbg);border-color:#FECACA;color:#991B1B}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px;box-shadow:0 2px 8px rgba(15,118,110,.05)}
+.kpi .lbl{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.kpi .val{font-size:22px;font-weight:800;color:var(--d);margin-top:2px;line-height:1.25}
+.kpi .val.good{color:var(--ok)}
+.kpi .val.bad{color:var(--bad)}
+.kpi .s{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 14px;margin-top:12px;box-shadow:0 2px 8px rgba(15,118,110,.05)}
+.card h2{font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.card h2 .tag{font-size:11px;font-weight:600;color:var(--p);background:#CCFBF1;border-radius:999px;padding:2px 9px}
+.card .lead{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.frow label{font-size:13.5px;font-weight:600;color:var(--d)}
+.hint{font-size:11.5px;color:var(--muted);margin-top:2px}
+select,input[type=number]{font-family:inherit;font-size:14.5px;color:var(--d);background:#F8FFFE;border:1.5px solid #99F6E4;border-radius:10px;padding:8px 10px;outline:none;min-width:0}
+select:focus,input[type=number]:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(20,184,166,.15)}
+select{width:100%;margin-top:6px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--p) 50%),linear-gradient(135deg,var(--p) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+.num{width:86px;text-align:center;font-weight:700}
+.num-sm{width:74px}
+.inline{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex:0 0 auto;white-space:nowrap}
+.rule{border-top:1px dashed var(--line);margin:12px 0 2px}
+.check{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer;user-select:none;background:#FAFFFE}
+.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--p);flex:0 0 auto}
+.check .ct{font-size:13.5px;font-weight:600;color:var(--d)}
+.check .cd{font-size:11.5px;color:var(--muted);margin-top:1px}
+.check.on{border-color:var(--p2);background:#ECFDF5}
+.bars{margin-top:6px}
+.brow{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12.5px}
+.brow .bl{flex:0 0 74px;color:var(--muted)}
+.brow .bt{flex:1;height:10px;background:#E6FFFA;border-radius:999px;overflow:hidden}
+.brow .bf{height:100%;border-radius:999px;background:linear-gradient(90deg,#14B8A6,#0F766E)}
+.brow .bv{flex:0 0 62px;text-align:right;font-weight:700;color:var(--d);font-variant-numeric:tabular-nums}
+.totalRow{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.totalRow .tl{font-size:13px;color:var(--muted)}
+.totalRow .tv{font-size:22px;font-weight:800;color:var(--p)}
+.sugList{margin-top:8px}
+.sug{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#F0FDFA;border:1px solid var(--line);margin-top:8px}
+.sug .sg{flex:0 0 auto;font-weight:800;font-size:13px;color:#fff;background:var(--p);border-radius:999px;padding:3px 10px;min-width:56px;text-align:center}
+.sug .sb{flex:1;min-width:0}
+.sug .st{font-size:13.5px;font-weight:700;color:var(--d)}
+.sug .sd{font-size:11.5px;color:var(--muted);margin-top:1px}
+.sug .sa{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--ok);text-align:right}
+.sug .sa.no{color:var(--warn)}
+.simChips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1.5px solid #99F6E4;background:#F0FDFA;color:var(--p);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--p);border-color:var(--p);color:#fff}
+.chip:active{transform:scale(.97)}
+.simBox{margin-top:11px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;padding:12px 13px;display:flex;align-items:center;gap:12px}
+.simBox .sv{font-size:24px;font-weight:800;color:var(--p);flex:0 0 auto;line-height:1.2}
+.simBox .ss{font-size:12px;color:#166534;line-height:1.5}
+textarea{width:100%;min-height:190px;margin-top:10px;border:1.5px solid #99F6E4;border-radius:12px;padding:11px;font-family:inherit;font-size:13px;line-height:1.7;color:var(--d);background:#F8FFFE;resize:vertical;outline:none}
+textarea:focus{border-color:var(--p)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{border:none;border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--p);color:#fff;flex:1 1 auto}
+.btn.ghost{background:#fff;color:var(--p);border:1.5px solid #99F6E4}
+.btn.soft{background:#CCFBF1;color:var(--pd)}
+.btn:active{transform:scale(.98)}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--p);font-weight:800;background:#F0FDFA}
+td:first-child{font-weight:700;white-space:nowrap;color:var(--d)}
+td{color:#2A5E5A}
+.note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.65}
+footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted);line-height:1.8}
+footer b{color:var(--p)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#134E4A;color:#ECFEFF;padding:10px 16px;border-radius:12px;font-size:13px;max-width:90%;text-align:center;opacity:0;pointer-events:none;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:380px){
+  .hero h1{font-size:21px}
+  .ringBox{width:100px;height:100px;flex-basis:100px}
+  .heroBig{font-size:23px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="badge">🏅 豆有绝活投稿作品 · 计算器</span>
+    <h1>上海居住证积分模拟计算器</h1>
+    <p class="sub">年龄、学历、职称技能、社保公积金、加分项逐项勾选，实时算出离 120 分还差多少、补哪项最快。</p>
+    <span class="made">本页由 豆包工作 制作 · 算一算心里有底</span>
+    <div class="heroMain">
+      <div class="ringBox">
+        <svg width="118" height="118" viewBox="0 0 118 118">
+          <circle cx="59" cy="59" r="52" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="11"></circle>
+          <circle id="heroRing" cx="59" cy="59" r="52" fill="none" stroke="#5EEAD4" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+        </svg>
+        <div class="ringTxt"><b id="heroPct">0%</b><span>达标进度</span></div>
+      </div>
+      <div>
+        <div class="heroBig" id="heroBig">0 分</div>
+        <div class="heroSub" id="heroSub">标准线 120 分</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert info" id="alertBox">
+    <span class="ic" id="alertIc">💡</span>
+    <span id="alertText"></span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">🧱 基础分（年龄+学历+职称）</div><div class="val" id="kBase">0 分</div><div class="s" id="kBaseS">—</div></div>
+    <div class="kpi"><div class="lbl">📅 年限分（社保+公积金）</div><div class="val" id="kYears">0 分</div><div class="s" id="kYearsS">—</div></div>
+    <div class="kpi"><div class="lbl">➕ 加分项合计</div><div class="val" id="kBonus">0 分</div><div class="s" id="kBonusS">—</div></div>
+    <div class="kpi"><div class="lbl">🎯 距 120 分标准线</div><div class="val" id="kNeed">—</div><div class="s" id="kNeedS">—</div></div>
+  </div>
+
+  <div class="card">
+    <h2>一、基础信息 <span class="tag">基础指标</span></h2>
+    <p class="lead">按自己的真实情况填写，下面的分数和差距会实时变化。</p>
+
+    <div class="frow">
+      <div><label for="fAge">年龄</label><div class="hint">43 周岁及以下 30 分；44 岁起每增 1 岁减 2 分；56–60 周岁 5 分</div></div>
+      <div class="inline"><input class="num" id="fAge" type="number" min="18" max="60" step="1" value="30"><span>岁</span></div>
+    </div>
+
+    <div class="frow"><div><label for="fEdu">最高学历 / 学位</label><div class="hint" id="eduHint">按已取得的最高学历或学位选择</div></div></div>
+    <select id="fEdu"></select>
+
+    <div class="frow"><div><label for="fSkill">专业技术职称 / 技能等级</label><div class="hint">没有就选「暂无」，学历分与职称技能分分别计入</div></div></div>
+    <select id="fSkill"></select>
+  </div>
+
+  <div class="card">
+    <h2>二、年限与加分项 <span class="tag">加分指标</span></h2>
+    <p class="lead">社保和公积金是很多人凑满 120 分的稳定来源，每满 1 年各积 3 分。</p>
+
+    <div class="frow">
+      <div><label for="fSoc">在上海缴纳职工社保</label><div class="hint">每满 1 年 +3 分（0–40 年）</div></div>
+      <div class="inline"><input class="num" id="fSoc" type="number" min="0" max="40" step="1" value="0"><span>年</span></div>
+    </div>
+    <div class="frow">
+      <div><label for="fFund">在上海缴纳住房公积金</label><div class="hint">每满 1 年 +3 分（0–40 年）</div></div>
+      <div class="inline"><input class="num" id="fFund" type="number" min="0" max="40" step="1" value="0"><span>年</span></div>
+    </div>
+
+    <div class="rule"></div>
+
+    <label class="check" id="wrapMajor">
+      <input type="checkbox" id="fMajor">
+      <div><div class="ct">所学专业属于本市紧缺急需专业目录</div><div class="cd">常见口径 +30 分，且一般要求大专及以上学历，以官方目录为准</div></div>
+    </label>
+
+    <div class="frow"><div><label for="fRural">远郊重点区域工作并居住</label><div class="hint">每满 1 年 +5 分，最高 20 分</div></div></div>
+    <select id="fRural">
+      <option value="0">没有 / 不满 1 年（0 分）</option>
+      <option value="1">满 1 年（+5 分）</option>
+      <option value="2">满 2 年（+10 分）</option>
+      <option value="3">满 3 年（+15 分）</option>
+      <option value="4">满 4 年及以上（+20 分）</option>
+    </select>
+
+    <div class="frow"><div><label for="fAward">表彰奖励</label><div class="hint">按最高一项计一次，不重复累加</div></div></div>
+    <select id="fAward"></select>
+
+    <div class="frow">
+      <div><label for="fSpouse">配偶为本市户籍的结婚年限</label><div class="hint">每满 1 年 +4 分，最高 40 分；未婚或配偶非沪籍填 0</div></div>
+      <div class="inline"><input class="num num-sm" id="fSpouse" type="number" min="0" max="10" step="1" value="0"><span>年</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>三、分数构成 <span class="tag">一眼看明白</span></h2>
+    <p class="lead">每一分从哪来，占比条一目了然。</p>
+    <div class="bars" id="barsBox">
+      <div class="brow"><span class="bl">年龄</span><span class="bt"><span class="bf" id="bar_age"></span></span><span class="bv" id="bv_age">0 分</span></div>
+      <div class="brow"><span class="bl">学历</span><span class="bt"><span class="bf" id="bar_edu"></span></span><span class="bv" id="bv_edu">0 分</span></div>
+      <div class="brow"><span class="bl">职称技能</span><span class="bt"><span class="bf" id="bar_skill"></span></span><span class="bv" id="bv_skill">0 分</span></div>
+      <div class="brow"><span class="bl">社保年限</span><span class="bt"><span class="bf" id="bar_soc"></span></span><span class="bv" id="bv_soc">0 分</span></div>
+      <div class="brow"><span class="bl">公积金年限</span><span class="bt"><span class="bf" id="bar_fund"></span></span><span class="bv" id="bv_fund">0 分</span></div>
+      <div class="brow"><span class="bl">加分项</span><span class="bt"><span class="bf" id="bar_bonus"></span></span><span class="bv" id="bv_bonus">0 分</span></div>
+    </div>
+    <div class="totalRow"><span class="tl">估算总分（未含减分项）</span><span class="tv" id="scoreTotal">0 分</span></div>
+    <div class="hint" id="scoreNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>四、差多少分，怎么补 <span class="tag">补分路径</span></h2>
+    <p class="lead" id="sugLead">按你现在填写的情况，下面这些是还能加分的路径。</p>
+    <div class="sugList" id="sugList"></div>
+    <div class="note" id="sugEmpty" style="display:none">🎉 当前估算已经达到 120 分标准线，暂时不需要再补分。记得按时续签居住证、保持社保个税和劳动合同一致。</div>
+  </div>
+
+  <div class="card">
+    <h2>五、方案模拟 <span class="tag">看看补哪项最快</span></h2>
+    <p class="lead">点选下面想做的提升（可多选），看看做完之后总分能不能过线。</p>
+    <div class="simChips" id="simChips">
+      <button type="button" class="chip" data-sim="edu">提升学历</button>
+      <button type="button" class="chip" data-sim="skill">考中级职称 / 技师</button>
+      <button type="button" class="chip" data-sim="soc2">社保再缴 2 年</button>
+      <button type="button" class="chip" data-sim="fund2">公积金再缴 2 年</button>
+      <button type="button" class="chip" data-sim="major">紧缺专业</button>
+    </div>
+    <div class="simBox">
+      <div class="sv" id="kSim">—</div>
+      <div class="ss" id="kSimS">还没有选择模拟方案，点上面的选项试试看。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>六、积分小结 <span class="tag">可复制 / 导出</span></h2>
+    <p class="lead">生成一份文字版小结，发给家人商量或者存到备忘录，办事前对照着核对材料。</p>
+    <div class="btns">
+      <button type="button" class="btn" id="btnCopy">复制小结</button>
+      <button type="button" class="btn ghost" id="btnExport">导出 txt</button>
+    </div>
+    <div class="btns">
+      <button type="button" class="btn soft" id="btnDemo">填充示例</button>
+      <button type="button" class="btn soft" id="btnReset">恢复默认</button>
+    </div>
+    <textarea id="reportPre" readonly></textarea>
+  </div>
+
+  <div class="card">
+    <h2>七、计分口径速记 <span class="tag">对照表</span></h2>
+    <table>
+      <thead><tr><th>指标</th><th>常见计分口径</th></tr></thead>
+      <tbody>
+        <tr><td>年龄</td><td>43 周岁及以下 30 分；44 周岁起每增 1 岁减 2 分；56–60 周岁 5 分</td></tr>
+        <tr><td>教育背景</td><td>大专（高职）50 · 本科无学位 60 · 本科 + 学士学位 90 · 硕士研究生 100 · 博士研究生 110</td></tr>
+        <tr><td>职称技能</td><td>技能四级 / 中级工 30 · 技能三级 / 高级工 60 · 技能二级 / 技师或中级职称 100 · 技能一级 / 高级技师或高级职称 140</td></tr>
+        <tr><td>社保年限</td><td>在本市缴纳职工社保，每满 1 年 +3 分</td></tr>
+        <tr><td>公积金年限</td><td>在本市缴存住房公积金，每满 1 年 +3 分</td></tr>
+        <tr><td>加分项</td><td>紧缺急需专业 +30 · 远郊重点区域 +5/年（最高 20）· 表彰 30 / 50 / 110 · 配偶为沪籍 +4/年（最高 40）</td></tr>
+        <tr><td>标准线</td><td>总积分满 120 分，可申请《上海市居住证》积分通知书</td></tr>
+      </tbody>
+    </table>
+    <div class="note">⚠️ 说明：本工具由 豆包工作 制作，仅用于帮你粗算和梳理思路。积分政策会调整，社保基数、个税一致性、学历学位认证、减分项等细节未全部纳入计算，最终结果以人社部门最新政策和一网通办受理审核为准。</div>
+  </div>
+
+  <footer>
+    本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+    数据只保存在你自己的浏览器里 · 上海居住证积分模拟计算器
+  </footer>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY = 'w211_shanghai_juzhuzheng_jifen_moni_jisuanqi_v1';
+var RING_C = 326.73;
+var LINE = 120;
+var EDU = [
+  {k:'high', n:'高中及以下', s:0},
+  {k:'college', n:'大专（高职）', s:50},
+  {k:'bachelor', n:'本科（无学位）', s:60},
+  {k:'bachelor_deg', n:'本科 + 学士学位', s:90},
+  {k:'master', n:'硕士研究生', s:100},
+  {k:'phd', n:'博士研究生', s:110}
+];
+var SKILL = [
+  {k:'none', n:'暂无', s:0},
+  {k:'lv4', n:'技能四级 / 中级工', s:30},
+  {k:'lv3', n:'技能三级 / 高级工', s:60},
+  {k:'lv2', n:'技能二级 / 技师，或中级职称', s:100},
+  {k:'lv1', n:'技能一级 / 高级技师，或高级职称', s:140}
+];
+var AWARD = [
+  {k:'none', n:'暂无', s:0},
+  {k:'city', n:'市级机关表彰奖励（+30）', s:30},
+  {k:'prov', n:'省部级表彰奖励（+50）', s:50},
+  {k:'nation', n:'国家级表彰奖励（+110）', s:110}
+];
+var DEF = {v:1, age:30, edu:'bachelor', skill:'none', soc:0, fund:0, major:false, rural:0, award:'none', spouse:0, sim:{edu:false, skill:false, soc2:false, fund2:false, major:false}};
+var ST = null;
+var toastTimer = null;
+
+function $(id){ return document.getElementById(id); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function round2(n){ return Math.round(n * 100) / 100; }
+
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return clone(DEF);
+    var o = JSON.parse(raw);
+    if(!o || o.v !== 1) return clone(DEF);
+    var m = clone(DEF);
+    if(typeof o.age === 'number') m.age = Math.min(60, Math.max(18, Math.round(o.age)));
+    if(EDU.some(function(e){ return e.k === o.edu; })) m.edu = o.edu;
+    if(SKILL.some(function(e){ return e.k === o.skill; })) m.skill = o.skill;
+    if(typeof o.soc === 'number') m.soc = Math.min(40, Math.max(0, Math.round(o.soc)));
+    if(typeof o.fund === 'number') m.fund = Math.min(40, Math.max(0, Math.round(o.fund)));
+    m.major = !!o.major;
+    if(typeof o.rural === 'number') m.rural = Math.min(4, Math.max(0, Math.round(o.rural)));
+    if(AWARD.some(function(e){ return e.k === o.award; })) m.award = o.award;
+    if(typeof o.spouse === 'number') m.spouse = Math.min(10, Math.max(0, Math.round(o.spouse)));
+    if(o.sim && typeof o.sim === 'object'){
+      m.sim.edu = !!o.sim.edu; m.sim.skill = !!o.sim.skill; m.sim.soc2 = !!o.sim.soc2;
+      m.sim.fund2 = !!o.sim.fund2; m.sim.major = !!o.sim.major;
+    }
+    return m;
+  }catch(e){ return clone(DEF); }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+}
+function toast(msg){
+  var t = $('toastBox');
+  t.textContent = msg;
+  t.className = 'toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = 'toast'; }, 2600);
+}
+
+function findEdu(k){ for(var i=0;i<EDU.length;i++){ if(EDU[i].k===k) return i; } return 0; }
+function findSkill(k){ for(var i=0;i<SKILL.length;i++){ if(SKILL[i].k===k) return i; } return 0; }
+function findAward(k){ for(var i=0;i<AWARD.length;i++){ if(AWARD[i].k===k) return i; } return 0; }
+
+function agePts(age){
+  if(age < 18) return 0;
+  if(age <= 43) return 30;
+  if(age <= 56) return 5 + (56 - age) * 2;
+  if(age <= 60) return 5;
+  return 0;
+}
+
+function calc(){
+  var ae = EDU[findEdu(ST.edu)];
+  var sk = SKILL[findSkill(ST.skill)];
+  var aw = AWARD[findAward(ST.award)];
+  var aP = agePts(ST.age);
+  var eP = ae.s;
+  var sP = sk.s;
+  var soP = ST.soc * 3;
+  var fP = ST.fund * 3;
+  var mP = ST.major ? 30 : 0;
+  var rP = ST.rural * 5;
+  var awP = aw.s;
+  var spP = ST.spouse * 4;
+  var bonus = mP + rP + awP + spP;
+  var total = aP + eP + sP + soP + fP + bonus;
+  return {aP:aP, eP:eP, sP:sP, soP:soP, fP:fP, mP:mP, rP:rP, awP:awP, spP:spP, bonus:bonus, total:total, eduName:ae.n, skillName:sk.n, awardName:aw.n};
+}
+
+function suggestions(c){
+  var list = [];
+  var ei = findEdu(ST.edu);
+  if(ei < EDU.length - 1){
+    var nxt = EDU[ei + 1];
+    var g = nxt.s - c.eP;
+    var desc = '拿到「' + nxt.n + '」后，学历分从 ' + c.eP + ' 提到 ' + nxt.s + ' 分';
+    if(ei === 0) desc = '先读个大专（高职），学历分从 0 提到 50 分，是低学历最划算的一步';
+    if(nxt.k === 'bachelor_deg') desc = '本科有毕业证没拿到学位的话，补拿学士学位能直接从 60 分到 90 分';
+    list.push({g:g, title:'提升学历：' + EDU[ei].n + ' → ' + nxt.n, desc:desc});
+  }
+  var si = findSkill(ST.skill);
+  if(si < SKILL.length - 1){
+    var ns = SKILL[si + 1];
+    var gs = ns.s - c.sP;
+    list.push({g:gs, title:'考取 / 评定：' + ns.n, desc:'职称技能分从 ' + c.sP + ' 提到 ' + ns.s + ' 分，通常对社保基数也有要求，提前问单位 HR'});
+  }
+  if(ST.soc < 40){
+    list.push({g:3, title:'继续在上海缴社保 1 年', desc:'每满 1 年 +3 分，是门槛最低、最稳的加分方式；多缴 2 年就是 +6 分'});
+  }
+  if(ST.fund < 40){
+    list.push({g:3, title:'继续缴住房公积金 1 年', desc:'每满 1 年 +3 分，和社保年限同步攒，换工作时尽量别断缴'});
+  }
+  if(!ST.major){
+    list.push({g:30, title:'所学专业列入本市紧缺急需专业目录', desc:'常见口径直接 +30 分，先在官方目录里查查自己的专业是否在内'});
+  }
+  if(ST.rural < 4){
+    list.push({g:5, title:'在远郊重点区域工作并居住满 1 年', desc:'每年 +5 分，最高 +20 分，工作地点变动时可以留意'});
+  }
+  if(ST.award === 'none'){
+    list.push({g:30, title:'争取一次市级及以上表彰奖励', desc:'市级 +30、省部级 +50、国家级 +110，按最高一项计'});
+  }
+  if(ST.spouse < 10){
+    list.push({g:4, title:'配偶为本市户籍且结婚每满 1 年', desc:'每满 1 年 +4 分，最高 40 分；已婚的话这是很稳的一项'});
+  }
+  list.sort(function(a,b){ return b.g - a.g; });
+  return list;
+}
+
+function simGains(c){
+  var out = [];
+  if(ST.sim.edu){
+    var target = 90;
+    if(c.eP >= 110) target = 110;
+    else if(c.eP >= 100) target = 110;
+    else if(c.eP >= 90) target = 100;
+    var g = target - c.eP;
+    if(g > 0){
+      var nm = '';
+      for(var i=0;i<EDU.length;i++){ if(EDU[i].s === target) nm = EDU[i].n; }
+      out.push({g:g, label:'学历提升到' + nm + '（+' + g + '）'});
+    }else{
+      out.push({g:0, label:'学历已到博士，无需再提升'});
+    }
+  }
+  if(ST.sim.skill){
+    var t = Math.max(c.sP, 100);
+    var gs = t - c.sP;
+    if(gs > 0) out.push({g:gs, label:'取得中级职称 / 技师（+' + gs + '）'});
+    else out.push({g:0, label:'职称技能已到中级及以上，不重复加分'});
+  }
+  if(ST.sim.soc2){
+    var gso = (ST.soc + 2 <= 40 ? 2 : 40 - ST.soc) * 3;
+    if(gso > 0) out.push({g:gso, label:'社保再多缴 2 年（+' + gso + '）'});
+  }
+  if(ST.sim.fund2){
+    var gf = (ST.fund + 2 <= 40 ? 2 : 40 - ST.fund) * 3;
+    if(gf > 0) out.push({g:gf, label:'公积金再多缴 2 年（+' + gf + '）'});
+  }
+  if(ST.sim.major){
+    if(!ST.major) out.push({g:30, label:'专业列入紧缺急需目录（+30）'});
+    else out.push({g:0, label:'已是紧缺专业，不重复加分'});
+  }
+  return out;
+}
+
+function fillSelects(){
+  var e = $('fEdu'), s = $('fSkill'), a = $('fAward'), h = '';
+  for(var i=0;i<EDU.length;i++){ h += '<option value="' + EDU[i].k + '">' + EDU[i].n + '（' + EDU[i].s + ' 分）</option>'; }
+  e.innerHTML = h; h = '';
+  for(var j=0;j<SKILL.length;j++){ h += '<option value="' + SKILL[j].k + '">' + SKILL[j].n + '（' + SKILL[j].s + ' 分）</option>'; }
+  s.innerHTML = h; h = '';
+  for(var k=0;k<AWARD.length;k++){ h += '<option value="' + AWARD[k].k + '">' + AWARD[k].n + '</option>'; }
+  a.innerHTML = h;
+}
+
+function syncInputs(){
+  $('fAge').value = ST.age;
+  $('fEdu').value = ST.edu;
+  $('fSkill').value = ST.skill;
+  $('fSoc').value = ST.soc;
+  $('fFund').value = ST.fund;
+  $('fMajor').checked = ST.major;
+  $('fRural').value = String(ST.rural);
+  $('fAward').value = ST.award;
+  $('fSpouse').value = ST.spouse;
+  var chips = document.querySelectorAll('[data-sim]');
+  for(var i=0;i<chips.length;i++){
+    var k = chips[i].getAttribute('data-sim');
+    chips[i].className = 'chip' + (ST.sim[k] ? ' on' : '');
+  }
+  $('wrapMajor').className = 'check' + (ST.major ? ' on' : '');
+}
+
+function buildReport(c){
+  var gap = LINE - c.total;
+  var L = [];
+  L.push('🎯 上海居住证积分模拟小结（豆包工作）');
+  L.push('生成日期：' + todayStr());
+  L.push('');
+  L.push('【当前估算总分】' + c.total + ' 分 / 标准线 ' + LINE + ' 分');
+  if(c.total >= LINE) L.push('状态：已达标 ✓（高出标准线 ' + (c.total - LINE) + ' 分）');
+  else L.push('状态：未达标，还差 ' + gap + ' 分');
+  L.push('');
+  L.push('【分数构成】');
+  L.push('  年龄：' + ST.age + ' 周岁 → ' + c.aP + ' 分');
+  L.push('  教育背景：' + c.eduName + ' → ' + c.eP + ' 分');
+  L.push('  职称/技能：' + c.skillName + ' → ' + c.sP + ' 分');
+  L.push('  社保：' + ST.soc + ' 年 → ' + c.soP + ' 分');
+  L.push('  公积金：' + ST.fund + ' 年 → ' + c.fP + ' 分');
+  L.push('  加分项：紧缺专业' + (ST.major ? '是' : '否') + ' · 远郊 ' + ST.rural + ' 年 · 表彰：' + c.awardName + ' · 配偶沪籍 ' + ST.spouse + ' 年 → 共 ' + c.bonus + ' 分');
+  L.push('');
+  if(c.total >= LINE){
+    L.push('【提醒】已过线，重点核对社保、个税、劳动合同主体是否一致，居住证签注和积分续签别过期。');
+  }else{
+    var sg = suggestions(c);
+    L.push('【补分路径（按可加分数从高到低）】');
+    var n = 0;
+    for(var i=0;i<sg.length && n<5;i++){
+      L.push('  +' + sg[i].g + ' 分｜' + sg[i].title + '（加分后 ' + (c.total + sg[i].g) + ' 分，' + ((c.total + sg[i].g) >= LINE ? '达标' : '还差 ' + (LINE - c.total - sg[i].g) + ' 分') + '）');
+      n++;
+    }
+  }
+  var gains = simGains(c);
+  if(gains.length){
+    var sum = 0, parts = [];
+    for(var g=0;g<gains.length;g++){ sum += gains[g].g; parts.push(gains[g].label); }
+    var st = c.total + sum;
+    L.push('');
+    L.push('【模拟方案】' + parts.join(' + '));
+    L.push('  模拟总分：' + st + ' 分（' + (st >= LINE ? '达标，高出 ' + (st - LINE) + ' 分' : '还差 ' + (LINE - st) + ' 分') + '）');
+  }
+  L.push('');
+  L.push('本小结由 豆包工作 生成 · 豆有绝活投稿作品（计分口径为常见政策整理，具体以人社部门最新政策和一网通办受理结果为准）');
+  return L.join('\n');
+}
+
+function render(){
+  var c = calc();
+  var gap = LINE - c.total;
+  var pct = Math.min(100, Math.round(c.total / LINE * 100));
+  var ring = $('heroRing');
+  ring.setAttribute('stroke-dashoffset', round2(RING_C * (1 - pct / 100)).toFixed(2));
+  ring.setAttribute('stroke', c.total >= LINE ? '#86EFAC' : '#5EEAD4');
+  $('heroPct').textContent = pct + '%';
+  $('heroBig').textContent = c.total + ' 分';
+  if(c.total >= LINE){
+    $('heroSub').textContent = '已达标 · 高出标准线 ' + (c.total - LINE) + ' 分';
+  }else{
+    $('heroSub').textContent = '离 120 分标准线还差 ' + gap + ' 分';
+  }
+
+  $('kBase').textContent = (c.aP + c.eP + c.sP) + ' 分';
+  $('kBaseS').textContent = '年龄 ' + c.aP + ' + 学历 ' + c.eP + ' + 职称技能 ' + c.sP;
+  $('kYears').textContent = (c.soP + c.fP) + ' 分';
+  $('kYearsS').textContent = '社保 ' + ST.soc + ' 年 ' + c.soP + ' 分 · 公积金 ' + ST.fund + ' 年 ' + c.fP + ' 分';
+  $('kBonus').textContent = c.bonus + ' 分';
+  $('kBonusS').textContent = '紧缺 ' + c.mP + ' · 远郊 ' + c.rP + ' · 表彰 ' + c.awP + ' · 配偶 ' + c.spP;
+  var need = $('kNeed');
+  if(c.total >= LINE){
+    need.textContent = '已达标';
+    need.className = 'val good';
+    $('kNeedS').textContent = '总分 ' + c.total + ' 分 · 高出 ' + (c.total - LINE) + ' 分';
+  }else{
+    need.textContent = '差 ' + gap + ' 分';
+    need.className = 'val bad';
+    $('kNeedS').textContent = '已得 ' + c.total + ' 分 / 标准线 ' + LINE + ' 分';
+  }
+
+  var ab = $('alertBox');
+  if(c.total >= LINE){
+    ab.className = 'alert ok';
+    $('alertIc').textContent = '🎉';
+    $('alertText').textContent = '当前模拟总分 ' + c.total + ' 分，已超过 120 分标准线 ✓ 记得核对社保、个税、劳动合同主体是否一致，居住证签注和积分续签别过期。';
+  }else if(gap <= 10){
+    ab.className = 'alert warn';
+    $('alertIc').textContent = '⏳';
+    $('alertText').textContent = '只差 ' + gap + ' 分就满 120 分了！继续缴 ' + Math.ceil(gap / 3) + ' 年社保或公积金就能补上，下面「差多少分，怎么补」里还有加更多分的办法。';
+  }else{
+    ab.className = 'alert info';
+    $('alertIc').textContent = '💡';
+    $('alertText').textContent = '当前估算 ' + c.total + ' 分，离 120 分标准线还差 ' + gap + ' 分。先看看下面「差多少分，怎么补」，再点「方案模拟」试试提升学历或评职称后能不能过线。';
+  }
+
+  var arr = [
+    {id:'age', v:c.aP}, {id:'edu', v:c.eP}, {id:'skill', v:c.sP},
+    {id:'soc', v:c.soP}, {id:'fund', v:c.fP}, {id:'bonus', v:c.bonus}
+  ];
+  for(var i=0;i<arr.length;i++){
+    var it = arr[i];
+    var w = c.total > 0 ? Math.round(it.v / c.total * 1000) / 10 : 0;
+    $('bar_' + it.id).style.width = w + '%';
+    $('bv_' + it.id).textContent = it.v + ' 分';
+  }
+  $('scoreTotal').textContent = c.total + ' 分';
+  $('scoreNote').textContent = c.total >= LINE
+    ? '已超过 120 分标准线 ' + (c.total - LINE) + ' 分（不含减分项；如有违法、失信等减分情形会被扣减）。'
+    : '还差 ' + gap + ' 分到 120 分（不含减分项；社保与个税需匹配，具体以受理审核为准）。';
+
+  var sg = suggestions(c);
+  var box = $('sugList');
+  if(c.total >= LINE){
+    box.innerHTML = '';
+    $('sugEmpty').style.display = 'block';
+    $('sugLead').textContent = '已经达标，下面是锦上添花的信息，仅供参考。';
+  }else{
+    $('sugEmpty').style.display = 'none';
+    $('sugLead').textContent = '你现在 ' + c.total + ' 分，还差 ' + gap + ' 分。按可加分数从高到低排列，挑一项最现实的去办：';
+    var h = '';
+    for(var j=0;j<sg.length;j++){
+      var after = c.total + sg[j].g;
+      var ok = after >= LINE;
+      h += '<div class="sug" id="sug_' + j + '"><span class="sg">+' + sg[j].g + ' 分</span>' +
+           '<div class="sb"><div class="st">' + sg[j].title + '</div><div class="sd">' + sg[j].desc + '</div></div>' +
+           '<div class="sa' + (ok ? '' : ' no') + '">' + (ok ? '可达标 ✓' : '还差 ' + (LINE - after) + ' 分') + '</div></div>';
+    }
+    box.innerHTML = h;
+  }
+
+  var gains = simGains(c);
+  if(gains.length === 0){
+    $('kSim').textContent = '—';
+    $('kSimS').textContent = '还没有选择模拟方案，点上面的选项试试看。';
+  }else{
+    var sum = 0, parts = [], anyPos = false;
+    for(var g=0;g<gains.length;g++){ sum += gains[g].g; parts.push(gains[g].label); if(gains[g].g > 0) anyPos = true; }
+    var st = c.total + sum;
+    $('kSim').textContent = st + ' 分';
+    $('kSimS').textContent = parts.join(' + ') + ' → 模拟总分 ' + st + ' 分，' + (st >= LINE ? '达标 ✓（高出 ' + (st - LINE) + ' 分）' : '还差 ' + (LINE - st) + ' 分') + (anyPos ? '' : '（当前选项没有额外加分）');
+  }
+
+  $('reportPre').value = buildReport(c);
+}
+
+function clampNum(id, key, min, max){
+  var el = $(id);
+  var raw = String(el.value).trim();
+  var n = Number(raw);
+  if(raw === '' || isNaN(n)){
+    toast('请输入 ' + min + '–' + max + ' 之间的数字');
+    el.value = ST[key];
+    return;
+  }
+  n = Math.round(n);
+  if(n < min){ n = min; toast('输入超出范围，已调整为 ' + min); }
+  if(n > max){ n = max; toast('输入超出范围，已调整为 ' + max); }
+  el.value = n;
+  if(ST[key] !== n){
+    ST[key] = n;
+    save();
+    render();
+  }else{
+    render();
+  }
+}
+
+function applyDemo(){
+  ST = clone(DEF);
+  ST.age = 31;
+  ST.edu = 'college';
+  ST.skill = 'none';
+  ST.soc = 5;
+  ST.fund = 3;
+  ST.major = false;
+  ST.rural = 0;
+  ST.award = 'none';
+  ST.spouse = 0;
+  ST.sim = {edu:true, skill:false, soc2:false, fund2:false, major:true};
+  save();
+  syncInputs();
+  render();
+  toast('已填充示例：31 岁 · 大专 · 社保 5 年 · 公积金 3 年 → 估算 104 分，离 120 分还差 16 分');
+}
+
+function resetAll(){
+  ST = clone(DEF);
+  save();
+  syncInputs();
+  render();
+  toast('已恢复默认：年龄 30 岁 · 本科 · 社保公积金 0 年 · 模拟已清空');
+}
+
+function copyText(){
+  var txt = $('reportPre').value;
+  function fallback(){
+    try{
+      var ta = $('reportPre');
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, txt.length);
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      if(ok) toast('积分小结已复制 ✓ 可以直接发给家人或存到备忘录');
+      else toast('复制失败，请改用「导出 txt」');
+    }catch(e2){
+      toast('复制失败，请改用「导出 txt」');
+    }
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        toast('积分小结已复制 ✓ 可以直接发给家人或存到备忘录');
+      }, function(){ fallback(); });
+    }else{
+      fallback();
+    }
+  }catch(e){ fallback(); }
+}
+
+function exportTxt(){
+  var txt = $('reportPre').value;
+  try{
+    var blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '上海居住证积分模拟_' + todayStr() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast('已导出积分小结 txt（共 ' + txt.length + ' 字）');
+  }catch(e){
+    toast('导出失败，请手动复制上面的小结文字');
+  }
+}
+
+function bindEvents(){
+  $('fAge').addEventListener('change', function(){ clampNum('fAge', 'age', 18, 60); });
+  $('fSoc').addEventListener('change', function(){ clampNum('fSoc', 'soc', 0, 40); });
+  $('fFund').addEventListener('change', function(){ clampNum('fFund', 'fund', 0, 40); });
+  $('fSpouse').addEventListener('change', function(){ clampNum('fSpouse', 'spouse', 0, 10); });
+
+  $('fEdu').addEventListener('change', function(){
+    ST.edu = this.value; save(); render();
+    var ae = EDU[findEdu(ST.edu)];
+    toast('已选择学历：' + ae.n + '（' + ae.s + ' 分）');
+  });
+  $('fSkill').addEventListener('change', function(){
+    ST.skill = this.value; save(); render();
+    var sk = SKILL[findSkill(ST.skill)];
+    toast('已选择职称/技能：' + sk.n + '（' + sk.s + ' 分）');
+  });
+  $('fAward').addEventListener('change', function(){
+    ST.award = this.value; save(); render();
+  });
+  $('fRural').addEventListener('change', function(){
+    ST.rural = parseInt(this.value, 10) || 0; save(); render();
+  });
+  $('fMajor').addEventListener('change', function(){
+    ST.major = this.checked;
+    $('wrapMajor').className = 'check' + (ST.major ? ' on' : '');
+    save(); render();
+  });
+
+  var chips = document.querySelectorAll('[data-sim]');
+  for(var i=0;i<chips.length;i++){
+    chips[i].addEventListener('click', function(){
+      var k = this.getAttribute('data-sim');
+      ST.sim[k] = !ST.sim[k];
+      this.className = 'chip' + (ST.sim[k] ? ' on' : '');
+      save(); render();
+    });
+  }
+
+  $('btnCopy').addEventListener('click', copyText);
+  $('btnExport').addEventListener('click', exportTxt);
+  $('btnDemo').addEventListener('click', applyDemo);
+  $('btnReset').addEventListener('click', resetAll);
+}
+
+function init(){
+  fillSelects();
+  ST = load();
+  syncInputs();
+  bindEvents();
+  render();
+}
+init();
+</script>
+</body>
+</html>
