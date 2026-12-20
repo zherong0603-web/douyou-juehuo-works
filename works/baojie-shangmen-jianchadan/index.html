@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>请保洁上门准备与验收检查单 · 豆包工作</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#EA580C; --brand2:#C2410C; --cream:#FFF7ED; --paper:#FFFBF6;
+  --deep:#7C2D12; --ink:#3F2414; --muted:#9A6B4F; --line:#FED7AA; --soft:#FFEDD5;
+  --ok:#15803D; --okbg:#F0FDF4; --warn:#B45309; --warnbg:#FFFBEB; --bad:#B91C1C; --badbg:#FEF2F2;
+}
+html{font-size:16px}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+.top{padding:6px 2px 4px}
+.badge{display:inline-block;background:var(--brand);color:#fff;font-size:12px;font-weight:700;letter-spacing:1px;padding:4px 10px;border-radius:999px}
+h1{font-size:26px;line-height:1.28;color:var(--deep);margin:10px 0 8px;letter-spacing:.5px}
+.sub{font-size:13.5px;color:var(--muted)}
+.sub b{color:var(--brand2)}
+.hero{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#FFF1E0,#FFFFFF);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px;box-shadow:0 4px 14px rgba(234,88,12,.08)}
+.ringwrap{position:relative;width:104px;height:104px;flex:0 0 104px}
+.ring{width:104px;height:104px;transform:rotate(-90deg)}
+.rbg{fill:none;stroke:#FFE1C4;stroke-width:9}
+.rfg{fill:none;stroke:var(--brand);stroke-width:9;stroke-linecap:round}
+.ringtxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringtxt b{font-size:23px;color:var(--deep);line-height:1.1}
+.ringtxt span{font-size:11px;color:var(--muted)}
+.heroinfo{flex:1;min-width:0}
+.herotitle{font-size:15px;font-weight:700;color:var(--deep)}
+.herosub{font-size:13px;color:var(--muted);margin-top:3px}
+.dateRow{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12.5px;color:var(--muted)}
+.dateRow input{border:1px solid var(--line);border-radius:9px;padding:5px 8px;font-size:13px;color:var(--ink);background:#fff;font-family:inherit}
+.alert{display:flex;gap:9px;align-items:flex-start;border-radius:14px;padding:11px 12px;margin-top:12px;font-size:13.5px;border:1px solid transparent}
+.alert span{font-size:16px;line-height:1.3;flex:0 0 auto}
+.alert.ok{background:var(--okbg);border-color:#BBF7D0;color:#14532D}
+.alert.warn{background:var(--warnbg);border-color:#FDE68A;color:#78350F}
+.alert.bad{background:var(--badbg);border-color:#FECACA;color:#7F1D1D}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.card .k{font-size:11.5px;color:var(--muted);letter-spacing:.5px}
+.card .v{font-size:21px;font-weight:800;color:var(--deep);line-height:1.3;margin-top:2px}
+.card .s{font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px;box-shadow:0 3px 10px rgba(124,45,18,.04)}
+.panel h2{font-size:16px;color:var(--deep);margin-bottom:10px;letter-spacing:.3px}
+.areabar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--muted);font-size:12.5px;padding:4px 11px;border-radius:999px;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.stage{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;background:#FFFDFA}
+.stage-h{display:flex;align-items:center;gap:8px;padding:9px 11px;background:var(--cream);border-bottom:1px solid var(--line)}
+.stage-h .ic{font-size:17px}
+.stage-h .nm{font-weight:800;color:var(--deep);font-size:14.5px}
+.stage-h .tip{font-size:11.5px;color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-h .cnt{font-size:12px;font-weight:700;color:var(--brand2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.stage-h.done .cnt{color:var(--ok);border-color:#BBF7D0;background:var(--okbg)}
+.item{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-bottom:1px solid #FEF0E0;cursor:pointer}
+.item:last-child{border-bottom:none}
+.item input{width:18px;height:18px;margin-top:2px;accent-color:var(--brand);flex:0 0 auto;cursor:pointer}
+.item .tx{flex:1;font-size:13.5px;color:var(--ink);word-break:break-word}
+.item.on .tx{color:#B08A72;text-decoration:line-through}
+.area{display:inline-block;font-size:10.5px;font-weight:700;color:var(--brand2);background:var(--soft);border-radius:5px;padding:1px 5px;margin-right:5px;vertical-align:1px}
+.item.on .area{opacity:.55}
+.del{flex:0 0 auto;width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:13px;line-height:1;cursor:pointer;font-family:inherit}
+.del:hover{color:var(--bad);border-color:#FECACA}
+.empty{font-size:12.5px;color:var(--muted);padding:10px 11px}
+.addrow{margin-top:4px;border-top:1px dashed var(--line);padding-top:11px}
+.addtitle{font-size:12.5px;color:var(--muted);margin-bottom:7px}
+.addrow input,.addrow select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;color:var(--ink);background:#fff;font-family:inherit;outline:none}
+.addrow input{width:100%}
+.addrow input:focus,.addrow select:focus{border-color:var(--brand)}
+.addsel{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}
+.addsel select{flex:1;min-width:96px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--deep);font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:11px;cursor:pointer;font-family:inherit;line-height:1.2}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:active{background:var(--brand2)}
+.btn.demo{background:#FFF1E0;border-color:#FDBA74;color:var(--brand2)}
+.btn.ghost{color:var(--muted);font-weight:500}
+.btnrow{display:flex;gap:9px;margin-top:11px;flex-wrap:wrap}
+.btnrow .btn{flex:1;white-space:nowrap}
+.btnrow.big{margin-top:14px}
+.feerow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.feerow label{font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.feerow input{border:1px solid var(--line);border-radius:10px;padding:8px 9px;font-size:15px;font-weight:700;color:var(--deep);background:#fff;font-family:inherit;outline:none;width:100%;-moz-appearance:textfield}
+.feerow input:focus{border-color:var(--brand)}
+.feetotal{margin-top:11px;background:var(--cream);border:1px dashed #FDBA74;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.feetotal b{font-size:22px;color:var(--brand2);display:block;line-height:1.25}
+.feetotal span{font-size:12px;color:var(--muted);display:block}
+pre#reportPre{background:#FFFBF6;border:1px solid var(--line);border-radius:12px;padding:11px;font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace;font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word;color:#4A2C18;max-height:340px;overflow:auto}
+footer{text-align:center;font-size:12px;color:var(--muted);margin-top:22px;padding-top:14px;border-top:1px dashed var(--line)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#3F2414;color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;max-width:86vw;opacity:0;pointer-events:none;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.22);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.warn{background:#B45309}
+.toast.ok{background:#166534}
+@media (max-width:400px){h1{font-size:22px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.feerow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="badge">🧹 豆有绝活 · 检查单</div>
+    <h1>请保洁上门<br>准备与验收检查单</h1>
+    <p class="sub">第一次请家政保洁上门，怕漏准备、怕验收看不出问题？把要收拾的、要交代的、要检查的列成一张单子，照着打勾，钱花得明明白白。<b>本页由 豆包工作 制作。</b></p>
+  </header>
+
+  <section class="hero">
+    <div class="ringwrap">
+      <svg viewBox="0 0 100 100" class="ring"><circle class="rbg" cx="50" cy="50" r="44"></circle><circle id="heroRing" class="rfg" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"></circle></svg>
+      <div class="ringtxt"><b id="heroPct">0%</b><span>总进度</span></div>
+    </div>
+    <div class="heroinfo">
+      <div class="herotitle">这次保洁准备好了吗？</div>
+      <div id="heroSub" class="herosub">已完成 0 / 28 项</div>
+      <div class="dateRow"><label for="fDate">上门日期</label><input type="date" id="fDate"></div>
+    </div>
+  </section>
+
+  <div id="alertBox" class="alert warn"><span id="alertIc">⚠️</span><div id="alertText"></div></div>
+
+  <div class="cards">
+    <div class="card"><div class="k">📋 上门前准备</div><div class="v" id="kPrep">0 / 10</div><div class="s" id="kPrepS">还差 10 项</div></div>
+    <div class="card"><div class="k">💬 开工前沟通</div><div class="v" id="kBrief">0 / 6</div><div class="s" id="kBriefS">还差 6 项</div></div>
+    <div class="card"><div class="k">✅ 完工验收</div><div class="v" id="kCheck">0 / 12</div><div class="s" id="kCheckS">还差 12 项</div></div>
+    <div class="card"><div class="k">💰 本次费用</div><div class="v" id="kFee">¥0.00</div><div class="s" id="kFeeS">未填服务时长</div></div>
+  </div>
+
+  <section class="panel">
+    <h2>① 照着打勾（按区域筛选）</h2>
+    <div id="areaBar" class="areabar"></div>
+    <div id="listBox"></div>
+    <div class="addrow">
+      <div class="addtitle">清单里没有的，自己加一项</div>
+      <input id="fNewText" maxlength="40" placeholder="比如：擦一下冰箱顶部和门缝">
+      <div class="addsel">
+        <select id="fNewStage" aria-label="所属阶段">
+          <option value="prep">上门前准备</option>
+          <option value="brief">开工前沟通</option>
+          <option value="check">完工验收</option>
+        </select>
+        <select id="fNewArea" aria-label="所属区域">
+          <option value="全屋">全屋</option>
+          <option value="厨房">厨房</option>
+          <option value="卫生间">卫生间</option>
+          <option value="客厅">客厅</option>
+          <option value="卧室">卧室</option>
+          <option value="阳台">阳台</option>
+        </select>
+        <button id="btnAddItem" class="btn primary">＋ 添加</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>② 本次保洁花了多少</h2>
+    <div class="feerow">
+      <label>保洁费用（元）<input type="number" id="fFee" min="0" max="99999" step="1" inputmode="decimal"></label>
+      <label>服务时长（小时）<input type="number" id="fHours" min="0" max="24" step="0.5" inputmode="decimal"></label>
+      <label>超时 / 加价（元）<input type="number" id="fExtra" min="0" max="99999" step="1" inputmode="decimal"></label>
+    </div>
+    <div class="feetotal"><div><b id="feeTotal">¥0.00</b><span id="feeTotalS">填写费用和时长，自动算出折合每小时多少钱</span></div></div>
+  </section>
+
+  <section class="panel">
+    <h2>③ 检查单文本（可复制发家庭群或发给平台客服）</h2>
+    <pre id="reportPre"></pre>
+    <div class="btnrow"><button id="btnCopy" class="btn primary">📋 复制检查单</button><button id="btnExport" class="btn">⬇️ 导出 txt</button></div>
+  </section>
+
+  <div class="btnrow big"><button id="btnDemo" class="btn demo">✨ 一键填充示例</button><button id="btnReset" class="btn ghost">重置</button></div>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品</footer>
+</div>
+<div id="toastBox" class="toast"></div>
+
+<script>
+var LS_KEY = 'w199_baojie_shangmen_jianchadan_v1';
+var AREAS = ['全屋', '厨房', '卫生间', '客厅', '卧室', '阳台'];
+var STAGES = [
+  { id: 'prep', name: '上门前准备', ic: '📋', tip: '建议上门前一天弄好' },
+  { id: 'brief', name: '开工前沟通', ic: '💬', tip: '保洁进门后 5 分钟交代清' },
+  { id: 'check', name: '完工验收', ic: '✅', tip: '点确认完成前逐项看' }
+];
+var ITEMS = [
+  { id: 'p1', stage: 'prep', area: '全屋', text: '收起现金、首饰、重要证件等贵重物品，锁进抽屉或柜子' },
+  { id: 'p2', stage: 'prep', area: '全屋', text: '把散落在地上的衣物、玩具、数据线收进收纳箱，腾出走动的空间' },
+  { id: 'p3', stage: 'prep', area: '全屋', text: '把当天要用的碗筷衣物和贴身内衣先收好，避免和保洁抹布混在一起' },
+  { id: 'p4', stage: 'prep', area: '卫生间', text: '确认热水器或热水龙头可用，配清洁剂和洗抹布都要用热水' },
+  { id: 'p5', stage: 'prep', area: '全屋', text: '确认有水有电、水龙头出水正常，顺手看一下地漏下水通不通' },
+  { id: 'p6', stage: 'prep', area: '全屋', text: '备好垃圾袋、洗洁精，或提前问清平台是否包抹布等耗材' },
+  { id: 'p7', stage: 'prep', area: '阳台', text: '把晾衣杆上的衣服收下来，阳台杂物归位，方便搬凳子擦高处' },
+  { id: 'p8', stage: 'prep', area: '厨房', text: '台面上的油盐酱醋、锅具、小家电收进橱柜，台面越空擦得越彻底' },
+  { id: 'p9', stage: 'prep', area: '卧室', text: '把床上和飘窗上的杂物挪开，提前想好要不要让保洁顺手换床单' },
+  { id: 'p10', stage: 'prep', area: '全屋', text: '家里有猫狗的话，提前关到单独房间或笼子里，免得应激或跑丢' },
+  { id: 'b1', stage: 'brief', area: '全屋', text: '先说清这次最想解决的 1–3 个重点，比如厨房重油、卫生间水垢' },
+  { id: 'b2', stage: 'brief', area: '全屋', text: '交代哪些材质不能用酸、不能大量沾水：大理石、实木地板、真皮沙发、乳胶漆墙面' },
+  { id: 'b3', stage: 'brief', area: '厨房', text: '确认油烟机表面、灶台缝隙、橱柜门把手、台面挡水条是否都包含' },
+  { id: 'b4', stage: 'brief', area: '卫生间', text: '确认淋浴房玻璃水垢、马桶底座边缘、地漏头发是否在内' },
+  { id: 'b5', stage: 'brief', area: '全屋', text: '确认擦窗、擦玻璃外侧、柜子内部、冰箱内部是否包含，不含就提前说清' },
+  { id: 'b6', stage: 'brief', area: '全屋', text: '问清超出约定时长怎么计费、中途会不会加价、加钟按半小时还是按小时' },
+  { id: 'c1', stage: 'check', area: '厨房', text: '灶台和油烟机表面没有油膜，不锈钢不留水痕' },
+  { id: 'c2', stage: 'check', area: '厨房', text: '水槽边缘、水龙头底座缝隙没有污垢和积水' },
+  { id: 'c3', stage: 'check', area: '厨房', text: '台面、墙砖摸上去不发黏，墙角没有发黄水渍' },
+  { id: 'c4', stage: 'check', area: '卫生间', text: '马桶内外圈、底座边缘、水箱外侧没有黄渍和异味' },
+  { id: 'c5', stage: 'check', area: '卫生间', text: '淋浴房玻璃没水垢和皂渍，地漏头发已清走' },
+  { id: 'c6', stage: 'check', area: '卫生间', text: '镜子无水印、洗手台边缘和玻璃胶处没有霉点' },
+  { id: 'c7', stage: 'check', area: '客厅', text: '茶几、电视柜、沙发缝隙没有浮灰，遥控器和桌面物品归回原位' },
+  { id: 'c8', stage: 'check', area: '卧室', text: '床头板、床头柜、衣柜把手没有灰，床底和踢脚线没有积灰' },
+  { id: 'c9', stage: 'check', area: '阳台', text: '推拉门轨道没有杂物积灰，玻璃内侧没有水痕' },
+  { id: 'c10', stage: 'check', area: '全屋', text: '地板没有水渍脚印，墙角和踢脚线没有灰' },
+  { id: 'c11', stage: 'check', area: '全屋', text: '垃圾已清走、工具收好，家里的东西没有被翻动或损坏' },
+  { id: 'c12', stage: 'check', area: '全屋', text: '对照清单确认没有漏项后，再在平台上点完成并付款' }
+];
+var RING_C = 276.46;
+
+function todayStr() {
+  var d = new Date();
+  var m = String(d.getMonth() + 1); if (m.length < 2) m = '0' + m;
+  var dd = String(d.getDate()); if (dd.length < 2) dd = '0' + dd;
+  return d.getFullYear() + '-' + m + '-' + dd;
+}
+function round2(n) { return Math.round((n + (n >= 0 ? 1 : -1) * Math.abs(n) * Number.EPSILON) * 100) / 100; }
+function fmtN(n) {
+  n = round2(Number(n) || 0);
+  var neg = n < 0; n = Math.abs(n);
+  var s = n.toFixed(2);
+  var parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + parts[0] + '.' + parts[1];
+}
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function clampNum(v, lo, hi) {
+  v = Number(v); if (!isFinite(v)) v = lo; if (v < lo) v = lo; if (v > hi) v = hi; return v;
+}
+function defaultST() {
+  return { v: 1, date: todayStr(), checked: {}, custom: [], fee: { price: 0, hours: 0, extra: 0 }, area: '全部', seq: 1 };
+}
+var ST = defaultST();
+
+function load() {
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (!o || typeof o !== 'object') return;
+    var d = defaultST();
+    ST.date = (typeof o.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.date)) ? o.date : d.date;
+    ST.checked = (o.checked && typeof o.checked === 'object') ? o.checked : {};
+    ST.custom = [];
+    if (Array.isArray(o.custom)) {
+      o.custom.forEach(function (c) {
+        if (c && typeof c.text === 'string' && c.text && typeof c.stage === 'string' && typeof c.area === 'string') {
+          ST.custom.push({ id: String(c.id || ''), stage: c.stage, area: c.area, text: c.text, custom: true });
+        }
+      });
+    }
+    var f = o.fee || {};
+    ST.fee = { price: clampNum(f.price, 0, 99999), hours: clampNum(f.hours, 0, 24), extra: clampNum(f.extra, 0, 99999) };
+    ST.area = (o.area === '全部' || AREAS.indexOf(o.area) >= 0) ? o.area : '全部';
+    ST.seq = Math.max(1, Math.floor(Number(o.seq) || 1));
+  } catch (e) {}
+}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {} }
+function q(id) { return document.getElementById(id); }
+function allItems() { return ITEMS.concat(ST.custom); }
+function stageItems(sid) { return allItems().filter(function (i) { return i.stage === sid; }); }
+function isDone(it) { return !!ST.checked[it.id]; }
+function stat() {
+  var done = 0, total = 0;
+  allItems().forEach(function (it) { total++; if (isDone(it)) done++; });
+  return { done: done, total: total };
+}
+function stageStat(sid) {
+  var arr = stageItems(sid), d = 0;
+  arr.forEach(function (it) { if (isDone(it)) d++; });
+  return { done: d, total: arr.length };
+}
+function feeCalc() {
+  var price = ST.fee.price, extra = ST.fee.extra, hours = ST.fee.hours;
+  var sub = round2(price + extra);
+  var per = hours > 0 ? round2(sub / hours) : 0;
+  return { price: price, extra: extra, hours: hours, sub: sub, per: per };
+}
+function stageName(sid) {
+  for (var i = 0; i < STAGES.length; i++) { if (STAGES[i].id === sid) return STAGES[i].name; }
+  return sid;
+}
+
+function renderTop() {
+  var s = stat();
+  var pct = s.total > 0 ? Math.round(s.done / s.total * 100) : 0;
+  q('heroPct').textContent = pct + '%';
+  q('heroSub').textContent = '已完成 ' + s.done + ' / ' + s.total + ' 项 · 还有 ' + (s.total - s.done) + ' 项没打勾';
+  q('heroRing').style.strokeDashoffset = String(round2(RING_C * (1 - pct / 100)));
+  var p = stageStat('prep'), b = stageStat('brief'), c = stageStat('check');
+  q('kPrep').textContent = p.done + ' / ' + p.total;
+  q('kPrepS').textContent = p.done >= p.total ? '已就绪 ✓' : '还差 ' + (p.total - p.done) + ' 项';
+  q('kBrief').textContent = b.done + ' / ' + b.total;
+  q('kBriefS').textContent = b.done >= b.total ? '已交代 ✓' : '还差 ' + (b.total - b.done) + ' 项';
+  q('kCheck').textContent = c.done + ' / ' + c.total;
+  q('kCheckS').textContent = c.done >= c.total ? '验收完成 ✓' : '还差 ' + (c.total - c.done) + ' 项';
+  var f = feeCalc();
+  q('kFee').textContent = '¥' + fmtN(f.sub);
+  q('kFeeS').textContent = f.hours > 0 ? '折合 ¥' + fmtN(f.per) + '/小时' : '未填服务时长';
+  if (q('fDate').value !== ST.date) q('fDate').value = ST.date;
+}
+
+function previewNames(arr) {
+  var names = arr.slice(0, 2).map(function (it) { return it.text; }).join('；');
+  if (arr.length > 2) names += ' 等';
+  return names;
+}
+
+function renderAlert() {
+  var s = stat();
+  var prepLeft = stageItems('prep').filter(function (it) { return !isDone(it); });
+  var briefLeft = stageItems('brief').filter(function (it) { return !isDone(it); });
+  var checkLeft = stageItems('check').filter(function (it) { return !isDone(it); });
+  var f = feeCalc();
+  var box = q('alertBox');
+  var mode = 'warn', ic = '⚠️', msg = '';
+  if (s.total === 0 || s.done === 0) {
+    mode = 'warn'; ic = '🧹';
+    msg = '还没有打勾：先从「上门前准备」开始，提前一天把家里收拾好、要交代的事想清楚，保洁来了能省不少事。';
+  } else if (prepLeft.length === 0 && briefLeft.length === 0 && checkLeft.length === 0) {
+    mode = 'ok'; ic = '✅';
+    msg = '全部 ' + s.total + ' 项都打勾了 ✓ 准备、沟通、验收一样没漏，这次保洁可以放心确认完成。本次合计 ¥' + fmtN(f.sub) + (f.hours > 0 ? '，折合 ¥' + fmtN(f.per) + '/小时' : '') + '。';
+  } else if (prepLeft.length === 0 && briefLeft.length === 0 && checkLeft.length > 0) {
+    mode = 'bad'; ic = '🔍';
+    msg = '验收阶段还有 ' + checkLeft.length + ' 项没确认：' + previewNames(checkLeft) + '。别急着在平台上点完成，照着逐项看完再确认。';
+  } else if (prepLeft.length > 0) {
+    mode = 'warn'; ic = '📋';
+    msg = '上门前还有 ' + prepLeft.length + ' 项没准备：' + previewNames(prepLeft) + '。提前一天弄好，当天能少手忙脚乱。';
+  } else if (briefLeft.length > 0) {
+    mode = 'warn'; ic = '💬';
+    msg = '还有 ' + briefLeft.length + ' 项开工前要交代：' + previewNames(briefLeft) + '。保洁进门后先花 5 分钟说清楚，免得做完才发现没做。';
+  } else {
+    mode = 'warn'; ic = '🔍';
+    msg = '验收阶段还有 ' + checkLeft.length + ' 项没确认：' + previewNames(checkLeft) + '。别急着在平台上点完成，照着逐项看完再确认。';
+  }
+  box.className = 'alert ' + mode;
+  q('alertIc').textContent = ic;
+  q('alertText').textContent = msg;
+}
+
+function renderAreaBar() {
+  var html = '';
+  var list = ['全部'].concat(AREAS);
+  list.forEach(function (a) {
+    html += '<button type="button" class="chip' + (ST.area === a ? ' on' : '') + '" data-area="' + esc(a) + '">' + esc(a) + '</button>';
+  });
+  q('areaBar').innerHTML = html;
+}
+
+function renderList() {
+  renderAreaBar();
+  var html = '';
+  STAGES.forEach(function (sg) {
+    var arr = stageItems(sg.id);
+    var shown = ST.area === '全部' ? arr : arr.filter(function (it) { return it.area === ST.area; });
+    var d = 0; arr.forEach(function (it) { if (isDone(it)) d++; });
+    html += '<div class="stage" data-stage="' + sg.id + '">';
+    html += '<div class="stage-h' + (d >= arr.length ? ' done' : '') + '"><span class="ic">' + sg.ic + '</span><span class="nm">' + esc(sg.name) + '</span><span class="tip">' + esc(sg.tip) + '</span><span class="cnt">' + d + ' / ' + arr.length + '</span></div>';
+    if (shown.length === 0) {
+      html += '<div class="empty">「' + esc(ST.area) + '」这一阶段没有检查项，点「全部」看完整清单。</div>';
+    } else {
+      shown.forEach(function (it) {
+        var on = isDone(it);
+        html += '<label class="item' + (on ? ' on' : '') + '"><input type="checkbox" data-item="' + esc(it.id) + '"' + (on ? ' checked' : '') + '><span class="tx"><span class="area">' + esc(it.area) + '</span>' + esc(it.text) + '</span>';
+        if (it.custom) html += '<button type="button" class="del" data-del="' + esc(it.id) + '" aria-label="删除这一项">×</button>';
+        html += '</label>';
+      });
+    }
+    html += '</div>';
+  });
+  q('listBox').innerHTML = html;
+}
+
+function renderFee() {
+  var f = feeCalc();
+  if (q('fFee').value !== String(f.price)) q('fFee').value = String(f.price);
+  if (q('fHours').value !== String(f.hours)) q('fHours').value = String(f.hours);
+  if (q('fExtra').value !== String(f.extra)) q('fExtra').value = String(f.extra);
+  q('feeTotal').textContent = '¥' + fmtN(f.sub);
+  var s;
+  if (f.hours > 0) {
+    s = '服务 ' + f.hours + ' 小时，折合 ¥' + fmtN(f.per) + ' / 小时';
+    if (f.extra > 0) s += '（已含超时 / 加价 ¥' + fmtN(f.extra) + '）';
+  } else {
+    s = '保洁费 ¥' + fmtN(f.price) + (f.extra > 0 ? ' ＋ 超时加价 ¥' + fmtN(f.extra) : '') + '；填上服务时长可算折合每小时单价';
+  }
+  q('feeTotalS').textContent = s;
+}
+
+function buildReport() {
+  var s = stat();
+  var pct = s.total > 0 ? Math.round(s.done / s.total * 100) : 0;
+  var f = feeCalc();
+  var L = [];
+  L.push('🧹 请保洁上门准备与验收检查单（豆包工作）');
+  L.push('上门日期：' + (ST.date || todayStr()));
+  L.push('总进度：已完成 ' + s.done + ' / ' + s.total + ' 项（' + pct + '%）');
+  L.push('');
+  STAGES.forEach(function (sg) {
+    var arr = stageItems(sg.id), d = 0;
+    arr.forEach(function (it) { if (isDone(it)) d++; });
+    L.push('【' + sg.name + '】' + d + ' / ' + arr.length);
+    arr.forEach(function (it) { L.push((isDone(it) ? '✓ ' : '○ ') + '[' + it.area + '] ' + it.text); });
+    L.push('');
+  });
+  L.push('【本次费用】');
+  L.push('保洁费用 ¥' + fmtN(f.price) + (f.extra > 0 ? ' ＋ 超时 / 加价 ¥' + fmtN(f.extra) : '') + ' ＝ 合计 ¥' + fmtN(f.sub));
+  L.push('服务时长 ' + f.hours + ' 小时' + (f.hours > 0 ? '，折合 ¥' + fmtN(f.per) + ' / 小时' : ''));
+  L.push('');
+  var left = allItems().filter(function (it) { return !isDone(it); });
+  if (left.length === 0) {
+    L.push('全部检查项已完成 ✓ 可以放心在平台上确认完成。');
+  } else {
+    L.push('还有 ' + left.length + ' 项没打勾：');
+    left.forEach(function (it) { L.push('· ' + stageName(it.stage) + '｜' + it.area + '｜' + it.text); });
+  }
+  L.push('');
+  L.push('本检查单由 豆包工作 生成 · 豆有绝活投稿作品');
+  return L.join('\n');
+}
+function renderReport() { q('reportPre').textContent = buildReport(); }
+
+function renderAll() {
+  renderTop();
+  renderAlert();
+  renderList();
+  renderFee();
+  renderReport();
+  save();
+}
+
+var toastTimer = null;
+function toast(msg, type) {
+  var t = q('toastBox');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.className = 'toast'; }, 2800);
+}
+
+function legacyCopy(text) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return !!ok;
+  } catch (e) { return false; }
+}
+function copyText(text, done) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(legacyCopy(text)); });
+  } else {
+    done(legacyCopy(text));
+  }
+}
+
+function addItem() {
+  var text = String(q('fNewText').value || '').replace(/^\s+|\s+$/g, '');
+  if (!text) { toast('先写下要检查什么，比如「擦一下冰箱顶部」', 'warn'); return; }
+  var dup = false;
+  allItems().forEach(function (it) { if (it.text === text) dup = true; });
+  if (dup) { toast('清单里已经有这一项了，换一条吧', 'warn'); return; }
+  if (ST.custom.length >= 30) { toast('自定义项最多 30 条，已经够用啦', 'warn'); return; }
+  var st = q('fNewStage').value; if (st !== 'prep' && st !== 'brief' && st !== 'check') st = 'prep';
+  var ar = q('fNewArea').value; if (AREAS.indexOf(ar) < 0) ar = '全屋';
+  var id = 'u' + ST.seq; ST.seq++;
+  ST.custom.push({ id: id, stage: st, area: ar, text: text, custom: true });
+  if (ST.area !== '全部' && ST.area !== ar) ST.area = '全部';
+  q('fNewText').value = '';
+  renderAll();
+  toast('已添加检查项：[' + ar + '] ' + text, 'ok');
+}
+
+function delItem(id) {
+  var idx = -1;
+  for (var i = 0; i < ST.custom.length; i++) { if (ST.custom[i].id === id) { idx = i; break; } }
+  if (idx < 0) return;
+  var it = ST.custom[idx];
+  ST.custom.splice(idx, 1);
+  delete ST.checked[id];
+  renderAll();
+  toast('已删除自定义项：[' + it.area + '] ' + it.text, 'ok');
+}
+
+function exportTxt() {
+  try {
+    var text = buildReport();
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '保洁检查单_' + (ST.date || todayStr()) + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+    toast('已导出检查单 txt（共 ' + text.length + ' 字）', 'ok');
+  } catch (e) {
+    toast('导出失败，请改用「复制检查单」', 'warn');
+  }
+}
+
+function fillDemo() {
+  ST.date = '2026-12-20';
+  ST.area = '全部';
+  ST.custom = [];
+  ST.seq = 1;
+  ST.checked = {};
+  ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10',
+   'b1', 'b2', 'b3', 'b4', 'b5', 'b6',
+   'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10'].forEach(function (id) { ST.checked[id] = true; });
+  ST.fee = { price: 180, hours: 3, extra: 30 };
+  renderAll();
+  toast('已填充示例：已勾选 26 / 28 项 · 本次费用 ¥210.00（含超时加价 ¥30）· 验收还有 2 项待确认', 'ok');
+}
+
+function resetAll() {
+  ST = defaultST();
+  renderAll();
+  toast('已恢复默认：打勾、自定义项和费用已清空', 'ok');
+}
+
+function numFromInput(id, lo, hi) {
+  var raw = q(id).value;
+  var v = parseFloat(raw);
+  if (isNaN(v)) v = 0;
+  return clampNum(v, lo, hi);
+}
+
+function bind() {
+  q('fDate').addEventListener('change', function () {
+    var v = q('fDate').value;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { ST.date = v; } else { ST.date = todayStr(); }
+    renderAll();
+  });
+  q('fFee').addEventListener('change', function () { ST.fee.price = round2(numFromInput('fFee', 0, 99999)); renderAll(); });
+  q('fHours').addEventListener('change', function () { ST.fee.hours = round2(numFromInput('fHours', 0, 24)); renderAll(); });
+  q('fExtra').addEventListener('change', function () { ST.fee.extra = round2(numFromInput('fExtra', 0, 99999)); renderAll(); });
+  q('areaBar').addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-area]') : null;
+    if (!b) return;
+    var a = b.getAttribute('data-area');
+    if (a === '全部' || AREAS.indexOf(a) >= 0) { ST.area = a; renderList(); save(); }
+  });
+  q('listBox').addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute('data-item')) {
+      var id = t.getAttribute('data-item');
+      if (t.checked) ST.checked[id] = true; else delete ST.checked[id];
+      renderAll();
+    }
+  });
+  q('listBox').addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-del]') : null;
+    if (b) { e.preventDefault(); delItem(b.getAttribute('data-del')); }
+  });
+  q('btnAddItem').addEventListener('click', addItem);
+  q('fNewText').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addItem(); } });
+  q('btnCopy').addEventListener('click', function () {
+    var text = buildReport();
+    copyText(text, function (ok) {
+      if (ok) toast('检查单已复制 ✓ 可以直接发家庭群或发给平台客服', 'ok');
+      else toast('复制失败，请改用「导出 txt」', 'warn');
+    });
+  });
+  q('btnExport').addEventListener('click', exportTxt);
+  q('btnDemo').addEventListener('click', fillDemo);
+  q('btnReset').addEventListener('click', resetAll);
+}
+
+load();
+bind();
+renderAll();
+</script>
+</body>
+</html>
