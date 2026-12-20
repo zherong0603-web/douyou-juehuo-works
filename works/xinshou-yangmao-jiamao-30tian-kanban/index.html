@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新手养猫接猫回家 30 天看板 · 豆包工作</title>
+<style>
+:root{
+  --main:#E11D48; --bg:#FFF1F2; --deep:#881337; --soft:#FFE4E6; --line:#FECDD3;
+  --ok:#16A34A; --warn:#D97706; --bad:#DC2626; --muted:#7C6A72; --text:#2B1A20;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.6;padding:14px 12px 30px}
+.wrap{max-width:760px;margin:0 auto}
+.hero{background:linear-gradient(135deg,#E11D48 0%,#9F1239 100%);color:#fff;border-radius:22px;padding:20px 18px 18px;box-shadow:0 8px 24px rgba(136,19,55,.22)}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:2px 10px;border-radius:999px;font-size:12px;letter-spacing:.5px;margin-bottom:8px}
+.hero h1{margin:0;font-size:21px;line-height:1.35;font-weight:800}
+.hero .byline{margin:6px 0 0;font-size:12.5px;opacity:.9}
+.hero-main{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.hero-left{flex:1;min-width:0}
+.hero-big{font-size:27px;font-weight:800;line-height:1.25;letter-spacing:.5px}
+.hero-last{font-size:12.5px;opacity:.9;margin-top:4px}
+.hero-sub{font-size:12.5px;opacity:.92;margin-top:8px}
+.ringbox{position:relative;width:118px;height:118px;flex:0 0 118px}
+.ringbox svg{display:block;width:118px;height:118px}
+.ringbox .pct{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800}
+.ringbox .pctl{position:absolute;left:0;top:74px;width:100%;text-align:center;font-size:11px;opacity:.85}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:16px;padding:12px 13px;margin-top:14px;border:1.5px solid var(--line);background:#fff;font-size:14px;line-height:1.65}
+.alert .ic{font-size:18px;line-height:1.4;flex:0 0 auto}
+.alert .tx{flex:1;min-width:0}
+.alert.info{background:#FFF7F8;border-color:var(--line);color:var(--deep)}
+.alert.warn{background:#FFFBEB;border-color:#FDE68A;color:#92400E}
+.alert.ok{background:#F0FDF4;border-color:#BBF7D0;color:#166534}
+.alert.bad{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.kpi{background:#fff;border-radius:16px;padding:11px 11px 10px;border:1px solid #FCE0E4;box-shadow:0 2px 8px rgba(136,19,55,.05)}
+.kpi .lab{font-size:11.5px;color:var(--muted);letter-spacing:.3px}
+.kpi .val{font-size:17px;font-weight:800;color:var(--deep);margin-top:2px;line-height:1.3;word-break:break-word}
+.kpi .sub{font-size:11.5px;color:#8A757D;margin-top:3px;line-height:1.45}
+.card{background:#fff;border-radius:18px;padding:15px 15px 14px;margin-top:14px;border:1px solid #FCE0E4;box-shadow:0 2px 10px rgba(136,19,55,.05)}
+.card h2{margin:0 0 3px;font-size:16px;color:var(--deep);font-weight:800}
+.card .hint{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.field{margin-top:10px}
+.field label.fl{display:block;font-size:12.5px;color:#6B4A55;margin-bottom:4px;font-weight:600}
+input[type="date"],input[type="number"],input[type="text"],select{width:100%;border:1.5px solid var(--line);background:#FFFBFC;border-radius:11px;padding:9px 10px;font-size:14.5px;color:var(--text);font-family:inherit;outline:none}
+input[type="date"]:focus,input[type="number"]:focus,input[type="text"]:focus,select:focus{border-color:var(--main);background:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>div{flex:1;min-width:150px}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stg{border-radius:14px;padding:9px 10px;border:1.5px solid #FCE0E4;background:#FFFBFC}
+.stg .sn{font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--muted)}
+.stg .sm{font-size:12.5px;font-weight:700;color:var(--deep);line-height:1.4;margin-top:2px}
+.stg .sp{font-size:11.5px;color:#8A757D;margin-top:3px}
+.stg.cur{border-color:var(--main);background:var(--soft)}
+.stg.done{background:#F0FDF4;border-color:#BBF7D0}
+.stg.done .sm{color:#166534}
+.stg.todo{opacity:.78}
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:4px}
+.kcol{border:1.5px solid #FCE0E4;border-radius:16px;padding:10px 9px 6px;background:#FFFBFC;min-width:0}
+.kcol.cur{border-color:var(--main);background:#FFF7F8;box-shadow:0 3px 12px rgba(225,29,72,.10)}
+.kcol.done{background:#FAFEFB;border-color:#D1FAE5}
+.kcol.todo{opacity:.92}
+.khead{display:flex;align-items:center;gap:7px}
+.kic{width:32px;height:32px;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 32px}
+.kcol.cur .kic{background:var(--main);color:#fff}
+.ktt{flex:1;min-width:0}
+.kname{font-size:13px;font-weight:800;color:var(--deep);line-height:1.4}
+.ktag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:4px;vertical-align:1px}
+.kcol.cur .ktag{background:var(--main);color:#fff}
+.kcol.done .ktag{background:#D1FAE5;color:#166534}
+.kcol.todo .ktag{background:#FFE4E6;color:#BE123C}
+.ksub{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.kbar{height:6px;border-radius:999px;background:#FFE4E6;margin:7px 0 3px;overflow:hidden}
+.kbar i{display:block;height:100%;border-radius:999px;background:var(--main)}
+.kcol.done .kbar i{background:var(--ok)}
+.item{display:flex;align-items:flex-start;gap:7px;padding:7px 1px;border-bottom:1px dashed #FCE0E4;cursor:pointer;font-size:12.5px;line-height:1.5}
+.item:last-child{border-bottom:0}
+.item input[type="checkbox"]{width:16px;height:16px;margin:2px 0 0;accent-color:var(--main);flex:0 0 16px;cursor:pointer}
+.it-t{flex:1;min-width:0}
+.it-cat{display:none}
+.item.done .it-t{color:#AEA0A5;text-decoration:line-through}
+.del{border:0;background:#FEE2E2;color:#B91C1C;width:19px;height:19px;border-radius:50%;font-size:12px;line-height:1;cursor:pointer;flex:0 0 19px;margin-top:1px;font-family:inherit;padding:0}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 8px}
+.fbtn{border:1.5px solid var(--line);background:#fff;color:var(--deep);border-radius:999px;padding:4px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.fbtn.on{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.addrow input[type="text"]{flex:2;min-width:180px}
+.addrow select{flex:1;min-width:104px;width:auto}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--main);color:#fff}
+.btn.primary:active{opacity:.85}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--line)}
+.btn.danger{background:#FEF2F2;color:#B91C1C;border:1.5px solid #FECACA}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.buy-row{display:flex;align-items:center;gap:7px;padding:8px 2px;border-bottom:1px dashed #FCE0E4;font-size:13px;flex-wrap:wrap}
+.buy-row input[type="checkbox"]{width:17px;height:17px;accent-color:var(--main);flex:0 0 17px;cursor:pointer}
+.buy-row .bn{flex:1 1 120px;min-width:110px;line-height:1.4}
+.buy-row.bought .bn{color:#AEA0A5;text-decoration:line-through}
+.buy-row .bx{font-size:11.5px;color:var(--muted);flex:0 0 auto}
+.buy-row input.bq{width:52px;flex:0 0 52px;padding:5px 6px;font-size:12.5px;text-align:center}
+.buy-row input.bp{width:72px;flex:0 0 72px;padding:5px 6px;font-size:12.5px;text-align:right}
+.buy-row .bt{flex:0 0 76px;text-align:right;font-weight:700;color:var(--deep);font-size:12.5px}
+.buy-sum{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}
+.bsum{flex:1;min-width:120px;background:#FFF7F8;border:1.5px solid var(--line);border-radius:13px;padding:9px 11px}
+.bsum .l{font-size:11.5px;color:var(--muted)}
+.bsum .v{font-size:18px;font-weight:800;color:var(--deep);line-height:1.35}
+.bsum.left .v{color:#15803D}
+.bsum.over .v{color:#B91C1C}
+.buy-note{margin:9px 0 0;font-size:12.5px;color:#6B4A55;background:#FFF7F8;border:1px dashed var(--line);border-radius:11px;padding:8px 10px;line-height:1.65}
+.mc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.mc-sum{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}
+.mc-break{margin:9px 0 0;font-size:12.5px;color:#6B4A55;line-height:1.7}
+.report{background:#FFFBFC;border:1.5px dashed var(--line);border-radius:13px;padding:11px 12px;font-size:12.5px;line-height:1.75;white-space:pre-wrap;color:#4A2A35;max-height:260px;overflow:auto;margin:0}
+footer{text-align:center;font-size:12px;color:#A08A92;margin-top:20px;line-height:1.8}
+#toastBox{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#5C0F25;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;max-width:88vw;text-align:center;box-shadow:0 6px 20px rgba(92,15,37,.3);opacity:0;pointer-events:none;z-index:99}
+#toastBox.show{opacity:1}
+@media (max-width:640px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kanban{grid-template-columns:1fr}
+  .stages{grid-template-columns:1fr}
+  .hero-big{font-size:24px}
+  .hero h1{font-size:18.5px}
+}
+@media (max-width:420px){ .mc-grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="hero-badge">🐱 豆有绝活投稿作品 · 看板</span>
+    <h1>新手养猫接猫回家 30 天看板</h1>
+    <p class="byline">本页由 豆包工作 制作 · 接猫前买什么、头一个月怎么照顾，一块看板照着打勾</p>
+    <div class="hero-main">
+      <div class="hero-left">
+        <div class="hero-big" id="heroBig">今天接猫回家</div>
+        <div class="hero-last" id="heroLast">—</div>
+        <div class="hero-sub" id="heroSub">—</div>
+      </div>
+      <div class="ringbox">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="11"></circle>
+          <circle id="heroRing" cx="60" cy="60" r="52" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" transform="rotate(-90 60 60)"></circle>
+        </svg>
+        <div class="pct" id="heroPct">0%</div>
+        <div class="pctl">完成进度</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert info" id="alertBox">
+    <div class="ic" id="alertIc">🐾</div>
+    <div class="tx" id="alertText">加载中…</div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lab">当前阶段</div><div class="val" id="kStage">—</div><div class="sub" id="kStageS">—</div></div>
+    <div class="kpi"><div class="lab">总进度</div><div class="val" id="kTotal">0 / 28</div><div class="sub" id="kTotalS">—</div></div>
+    <div class="kpi"><div class="lab">下一个节点</div><div class="val" id="kNext">—</div><div class="sub" id="kNextS">—</div></div>
+    <div class="kpi"><div class="lab">首次采购已花</div><div class="val" id="kCost">¥0.00</div><div class="sub" id="kCostS">—</div></div>
+  </div>
+
+  <div class="card">
+    <h2>🗓️ 先填接猫日期</h2>
+    <p class="hint">填上计划接猫（或已经到家）的日期，看板会自动判断现在是「接猫前」还是「到家第几天」，并推算首次体检、第一针疫苗和绝育评估的参考时间。</p>
+    <div class="row">
+      <div class="field">
+        <label class="fl" for="fHome">接猫日期（计划或已经到家的那天）</label>
+        <input type="date" id="fHome">
+      </div>
+    </div>
+    <div class="stages">
+      <div class="stg" id="stgTop_pre"><div class="sn">① 接猫前</div><div class="sm">接猫前准备</div><div class="sp" id="stgTopS_pre">—</div></div>
+      <div class="stg" id="stgTop_early"><div class="sn">② 第 1–7 天</div><div class="sm">到家适应期</div><div class="sp" id="stgTopS_early">—</div></div>
+      <div class="stg" id="stgTop_grow"><div class="sn">③ 第 8–30 天</div><div class="sm">体检免疫期</div><div class="sp" id="stgTopS_grow">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📋 30 天看板：28 件要做的事</h2>
+    <p class="hint">三列对应接猫前、到家第 1–7 天、到家第 8–30 天；点一下打勾，顶部的进度和提醒会跟着变。可以按类别筛选，也可以自己加一条。</p>
+    <div class="filters" id="catBar"></div>
+    <div class="kanban" id="listBox"></div>
+    <div class="addrow">
+      <input type="text" id="fNewText" placeholder="加一条自己的待办，比如「给猫办一张免疫记录卡」" maxlength="60">
+      <select id="fNewStage"></select>
+      <select id="fNewCat"></select>
+      <button type="button" class="btn primary" id="btnAddItem">添加</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🛒 新手采购清单与预算</h2>
+    <p class="hint">常用用品的参考价已经填好，实际价格按你买到的改；勾上「已买」就会累加到已花金额。数量、单价都可以直接改。</p>
+    <div id="buyList"></div>
+    <div class="row" style="margin-top:10px">
+      <div class="field" style="flex:0 1 220px"><label class="fl" for="fBudget">首次采购预算（元）</label><input type="number" id="fBudget" min="0" step="1" inputmode="decimal" placeholder="比如 1000"></div>
+    </div>
+    <div class="buy-sum">
+      <div class="bsum"><div class="l">清单合计（全部买齐）</div><div class="v" id="buyAllTotal">¥0.00</div></div>
+      <div class="bsum"><div class="l">已买合计</div><div class="v" id="buyBoughtTotal">¥0.00</div></div>
+      <div class="bsum left" id="buyLeftBox"><div class="l">预算还剩</div><div class="v" id="buyLeft">¥0.00</div></div>
+    </div>
+    <p class="buy-note" id="buyNote">先填一个首次采购预算，就能看到还剩多少。</p>
+  </div>
+
+  <div class="card">
+    <h2>💸 每月固定开销估算</h2>
+    <p class="hint">按你家猫的食量和实际买的品牌填，自动折算每月、每天和一年大概要花多少。</p>
+    <div class="mc-grid">
+      <div class="field"><label class="fl" for="mFoodQty">猫粮：每月吃多少 kg</label><input type="number" id="mFoodQty" min="0" step="0.1" inputmode="decimal" placeholder="成猫约 1.5–2 kg"></div>
+      <div class="field"><label class="fl" for="mFoodPrice">猫粮：每 kg 多少钱</label><input type="number" id="mFoodPrice" min="0" step="1" inputmode="decimal" placeholder="按包装折算"></div>
+      <div class="field"><label class="fl" for="mLitterQty">猫砂：每月用多少包</label><input type="number" id="mLitterQty" min="0" step="0.5" inputmode="decimal" placeholder="单猫约 1–2 包"></div>
+      <div class="field"><label class="fl" for="mLitterPrice">猫砂：每包多少钱</label><input type="number" id="mLitterPrice" min="0" step="1" inputmode="decimal" placeholder="按常用款填"></div>
+      <div class="field"><label class="fl" for="mMed">驱虫疫苗体检均摊（元/月）</label><input type="number" id="mMed" min="0" step="1" inputmode="decimal" placeholder="一年几百元，摊到每月"></div>
+      <div class="field"><label class="fl" for="mExtra">零食、玩具、用品补充（元/月）</label><input type="number" id="mExtra" min="0" step="1" inputmode="decimal" placeholder="比如 40"></div>
+    </div>
+    <div class="mc-sum">
+      <div class="bsum"><div class="l">每月合计</div><div class="v" id="mTotal">¥0.00</div></div>
+      <div class="bsum"><div class="l">折合每天</div><div class="v" id="mDaily">¥0.00</div></div>
+      <div class="bsum"><div class="l">一年大概</div><div class="v" id="mYear">¥0.00</div></div>
+    </div>
+    <p class="mc-break" id="mBreak">—</p>
+  </div>
+
+  <div class="card">
+    <h2>📄 看板文字版（可复制 / 导出）</h2>
+    <p class="hint">可以发给家人一起准备，或者存到备忘录里，去宠物医院时也能对照。</p>
+    <pre class="report" id="reportPre"></pre>
+    <div class="btns">
+      <button type="button" class="btn primary" id="btnCopy">复制看板</button>
+      <button type="button" class="btn ghost" id="btnExport">导出 txt</button>
+      <button type="button" class="btn ghost" id="btnDemo">一键填充示例</button>
+      <button type="button" class="btn danger" id="btnReset">重置全部</button>
+    </div>
+  </div>
+
+  <footer>本页由 豆包工作 制作 · 豆有绝活投稿作品<br>养育建议与价格仅供参考，健康问题请咨询执业兽医 · 数据只保存在你自己的浏览器里</footer>
+</div>
+<div id="toastBox"></div>
+
+<script>
+(function(){
+  var LS_KEY = 'w207_xinshou_yangmao_jiamao_30tian_kanban_v1';
+  var RING_C = 326.73;
+  var CATS = ['全部','用品','居家安全','喂养','医疗','相处'];
+  var DOW = ['周日','周一','周二','周三','周四','周五','周六'];
+  var STAGES = [
+    {id:'pre',   name:'接猫前准备',              short:'接猫前准备', icon:'🧺'},
+    {id:'early', name:'到家第 1–7 天适应期',      short:'适应期',     icon:'🏠'},
+    {id:'grow',  name:'到家第 8–30 天体检免疫期', short:'体检免疫期', icon:'💉'}
+  ];
+  var ITEMS = [
+    {id:'p1',  st:'pre', cat:'用品',     t:'买齐猫砂盆、猫砂、猫粮、水碗食盆'},
+    {id:'p2',  st:'pre', cat:'居家安全', t:'封窗：装金刚网纱窗或防护网，缝隙大于 5 厘米要封'},
+    {id:'p3',  st:'pre', cat:'居家安全', t:'收走百合、绿萝、消毒液、针线等对猫有毒或危险的东西'},
+    {id:'p4',  st:'pre', cat:'用品',     t:'准备猫包或航空箱，铺上带气味的旧毛巾'},
+    {id:'p5',  st:'pre', cat:'居家安全', t:'检查沙发底、柜子缝、阳台杂物等容易卡住或躲藏的死角'},
+    {id:'p6',  st:'pre', cat:'用品',     t:'摆好猫抓板和猫窝，放在安静、不被人打扰的角落'},
+    {id:'p7',  st:'pre', cat:'医疗',     t:'问清原主人或救助人：月龄、疫苗、驱虫、绝育情况和在吃的猫粮'},
+    {id:'p8',  st:'pre', cat:'相处',     t:'留出一个安静的小房间，当它到家后的缓冲间'},
+    {id:'p9',  st:'pre', cat:'用品',     t:'备好宠物专用消毒液、除臭剂和装便便的垃圾袋'},
+    {id:'p10', st:'pre', cat:'医疗',     t:'选好附近宠物医院，存下营业时间和急诊电话'},
+
+    {id:'e1', st:'early', cat:'相处',     t:'到家先放进缓冲间，打开猫包让它自己出来'},
+    {id:'e2', st:'early', cat:'相处',     t:'前 2–3 天不强行抱、不围观、不叫朋友来撸猫'},
+    {id:'e3', st:'early', cat:'喂养',     t:'先喂原来的猫粮，头一周不换粮，避免拉稀'},
+    {id:'e4', st:'early', cat:'喂养',     t:'水碗食盆放固定位置，每天换新鲜水，留意喝了多少'},
+    {id:'e5', st:'early', cat:'医疗',     t:'观察进食和排便：到家超过 24 小时不吃不喝要联系医生'},
+    {id:'e6', st:'early', cat:'喂养',     t:'每天铲屎，看便便是否成形、有没有血丝或拉稀'},
+    {id:'e7', st:'early', cat:'相处',     t:'用逗猫棒或零食慢慢建立信任，让它主动靠近你'},
+    {id:'e8', st:'early', cat:'居家安全', t:'进出门先看脚边，别让猫在开门瞬间溜出去'},
+    {id:'e9', st:'early', cat:'医疗',     t:'记录到家时的体重，留一份到家第一周的小档案'},
+
+    {id:'g1', st:'grow', cat:'医疗', t:'到家第 8 天左右带去做首次体检，让医生确认能不能打疫苗'},
+    {id:'g2', st:'grow', cat:'医疗', t:'满 8 周龄接种猫三联第一针，同时按体重做体内外驱虫'},
+    {id:'g3', st:'grow', cat:'医疗', t:'体内外驱虫：3 个月内的幼猫每月一次，之后按医嘱'},
+    {id:'g4', st:'grow', cat:'喂养', t:'换粮用 7 天过渡法：新粮比例逐天增加，拉稀就放慢'},
+    {id:'g5', st:'grow', cat:'相处', t:'每天固定陪玩 15–20 分钟，用逗猫棒消耗它的精力'},
+    {id:'g6', st:'grow', cat:'医疗', t:'用猫抓板配合剪指甲，约四周一次，只剪前尖的透明部分'},
+    {id:'g7', st:'grow', cat:'相处', t:'慢慢开放缓冲间以外的房间，全程有人看着'},
+    {id:'g8', st:'grow', cat:'医疗', t:'疫苗没打完前不洗澡、不接触来历不明的猫'},
+    {id:'g9', st:'grow', cat:'医疗', t:'6 月龄左右和医生评估绝育时间，提前预约'}
+  ];
+  var BUY = [
+    {id:'b1',  name:'猫砂盆（大号）',            price:89},
+    {id:'b2',  name:'猫砂（1 袋）',              price:39},
+    {id:'b3',  name:'猫粮（幼猫 2kg）',          price:129},
+    {id:'b4',  name:'水碗 + 食盆（陶瓷或不锈钢）', price:59},
+    {id:'b5',  name:'猫包 / 航空箱',             price:99},
+    {id:'b6',  name:'猫抓板 + 猫窝',             price:79},
+    {id:'b7',  name:'指甲剪 + 梳子',             price:45},
+    {id:'b8',  name:'宠物专用消毒液',            price:39},
+    {id:'b9',  name:'玩具（逗猫棒、小球）',      price:35},
+    {id:'b10', name:'体内外驱虫药（1 次）',      price:80},
+    {id:'b11', name:'猫砂铲 + 垃圾袋',           price:25},
+    {id:'b12', name:'益生菌 / 化毛膏',           price:58}
+  ];
+  var NODES = [
+    {off:7,   label:'首次体检'},
+    {off:14,  label:'猫三联第一针'},
+    {off:180, label:'绝育评估'}
+  ];
+
+  var ST = null;
+
+  function pad2(n){ return n<10 ? '0'+n : ''+n; }
+  function ymd(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+  function todayStr(){ return ymd(new Date()); }
+  function parseD(s){
+    if(!s) return null;
+    var p = String(s).split('-');
+    if(p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    if(isNaN(d.getTime())) return null;
+    d.setHours(0,0,0,0);
+    return d;
+  }
+  function addD(s, n){
+    var d = parseD(s);
+    if(!d) return '';
+    d.setDate(d.getDate()+n);
+    return ymd(d);
+  }
+  function md(s){
+    var d = parseD(s);
+    if(!d) return '—';
+    return pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+  }
+  function dowOf(s){
+    var d = parseD(s);
+    return d ? DOW[d.getDay()] : '';
+  }
+  function diffD(a, b){
+    var d1 = parseD(a), d2 = parseD(b);
+    if(!d1 || !d2) return 0;
+    return Math.round((d1.getTime() - d2.getTime()) / 86400000);
+  }
+  function round2(n){
+    var sign = n < 0 ? -1 : 1;
+    return sign * Math.round((Math.abs(n) + Math.abs(n)*Number.EPSILON) * 100) / 100;
+  }
+  function money(n){
+    n = round2(Number(n) || 0);
+    var neg = n < 0;
+    var s = Math.abs(n).toFixed(2);
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-¥' : '¥') + parts.join('.');
+  }
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function defaultST(){
+    return {
+      v:1, homeDate: todayStr(), checked:{}, custom:[], cat:'全部', seq:1,
+      buyBought:{}, buyQty:{}, buyPrice:{}, budget:0,
+      mc:{ foodQty:0, foodPrice:0, litterQty:0, litterPrice:0, med:0, extra:0 }
+    };
+  }
+  function load(){
+    ST = defaultST();
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(!raw) return;
+      var o = JSON.parse(raw);
+      if(!o || typeof o !== 'object') return;
+      if(o.homeDate && parseD(o.homeDate)) ST.homeDate = o.homeDate;
+      if(o.checked && typeof o.checked === 'object') ST.checked = o.checked;
+      if(Array.isArray(o.custom)) ST.custom = o.custom.filter(function(x){ return x && x.id && x.t && x.st; });
+      if(CATS.indexOf(o.cat) >= 0) ST.cat = o.cat;
+      if(typeof o.seq === 'number' && o.seq > 0) ST.seq = o.seq;
+      if(o.buyBought && typeof o.buyBought === 'object') ST.buyBought = o.buyBought;
+      if(o.buyQty && typeof o.buyQty === 'object'){
+        BUY.forEach(function(b){
+          var v = Number(o.buyQty[b.id]);
+          if(isFinite(v) && v >= 1) ST.buyQty[b.id] = Math.min(99, Math.floor(v));
+        });
+      }
+      if(o.buyPrice && typeof o.buyPrice === 'object'){
+        BUY.forEach(function(b){
+          var v = Number(o.buyPrice[b.id]);
+          if(isFinite(v) && v >= 0) ST.buyPrice[b.id] = Math.min(99999, round2(v));
+        });
+      }
+      var bg = Number(o.budget);
+      ST.budget = isFinite(bg) && bg >= 0 ? bg : 0;
+      if(o.mc && typeof o.mc === 'object'){
+        ['foodQty','foodPrice','litterQty','litterPrice','med','extra'].forEach(function(k){
+          var v = Number(o.mc[k]);
+          ST.mc[k] = isFinite(v) && v >= 0 ? v : 0;
+        });
+      }
+    }catch(e){}
+  }
+  function save(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){}
+  }
+
+  function allItems(){ return ITEMS.concat(ST.custom); }
+  function itemById(id){
+    var all = allItems();
+    for(var i=0;i<all.length;i++){ if(all[i].id === id) return all[i]; }
+    return null;
+  }
+  function stageItems(id){ return allItems().filter(function(i){ return i.st === id; }); }
+  function stageTotal(id){ return stageItems(id).length; }
+  function stageDone(id){ return stageItems(id).filter(function(i){ return !!ST.checked[i.id]; }).length; }
+  function uncheckedOfStage(id){ return stageItems(id).filter(function(i){ return !ST.checked[i.id]; }); }
+  function countChecked(){ return allItems().filter(function(i){ return !!ST.checked[i.id]; }).length; }
+  function stageMeta(id){
+    for(var i=0;i<STAGES.length;i++){ if(STAGES[i].id === id) return STAGES[i]; }
+    return STAGES[0];
+  }
+  function stageName(id){ return stageMeta(id).name; }
+  function stageShort(id){ return stageMeta(id).short; }
+
+  function dHNow(){ return diffD(ST.homeDate, todayStr()); }
+  function dayNum(){ var d = dHNow(); return d > 0 ? 0 : (1 - d); }
+  function phaseKey(){
+    var d = dHNow();
+    if(d > 0) return 'pre';
+    if(dayNum() <= 7) return 'early';
+    return 'grow';
+  }
+  function stageState(id){
+    var d = dHNow();
+    if(id === 'pre') return d > 0 ? 'cur' : 'done';
+    if(id === 'early'){
+      if(d > 0) return 'todo';
+      return dayNum() <= 7 ? 'cur' : 'done';
+    }
+    if(d > 0) return 'todo';
+    return dayNum() < 8 ? 'todo' : 'cur';
+  }
+  function stateLabel(s){ return s === 'cur' ? '进行中' : (s === 'done' ? '已过' : '未到'); }
+  function stageDates(id){
+    var h = ST.homeDate;
+    if(id === 'pre') return '接猫日（'+md(h)+'）之前';
+    if(id === 'early') return md(h)+' 至 '+md(addD(h,6))+'（到家第 1–7 天）';
+    return md(addD(h,7))+' 至 '+md(addD(h,29))+'（到家第 8–30 天）';
+  }
+
+  function buyQty(id){
+    var b = BUY.filter(function(x){ return x.id === id; })[0];
+    var q = ST.buyQty[id];
+    return (typeof q === 'number' && q >= 1) ? q : 1;
+  }
+  function buyPrice(id){
+    var b = BUY.filter(function(x){ return x.id === id; })[0];
+    var p = ST.buyPrice[id];
+    return (typeof p === 'number' && p >= 0) ? p : (b ? b.price : 0);
+  }
+  function buyCalc(){
+    var all = 0, bought = 0, boughtCount = 0;
+    for(var i=0;i<BUY.length;i++){
+      var b = BUY[i];
+      var line = round2(buyQty(b.id) * buyPrice(b.id));
+      all += line;
+      if(ST.buyBought[b.id]){ bought += line; boughtCount++; }
+    }
+    all = round2(all); bought = round2(bought);
+    var budget = round2(ST.budget || 0);
+    return { all:all, bought:bought, boughtCount:boughtCount, budget:budget, left: round2(budget - bought) };
+  }
+
+  function mcCalc(){
+    var m = ST.mc;
+    var food = round2((m.foodQty || 0) * (m.foodPrice || 0));
+    var litter = round2((m.litterQty || 0) * (m.litterPrice || 0));
+    var med = round2(m.med || 0);
+    var extra = round2(m.extra || 0);
+    var total = round2(food + litter + med + extra);
+    return { food:food, litter:litter, med:med, extra:extra, total:total, daily:round2(total/30), year:round2(total*12) };
+  }
+
+  function nextNode(){
+    var h = ST.homeDate, td = todayStr();
+    for(var i=0;i<NODES.length;i++){
+      var dt = addD(h, NODES[i].off);
+      var left = diffD(dt, td);
+      if(left >= 0){
+        return { label:NODES[i].label, date:dt, left:left, passed:false };
+      }
+    }
+    var last = NODES[NODES.length - 1];
+    var ldt = addD(h, last.off);
+    return { label:last.label, date:ldt, left:diffD(ldt, td), passed:true };
+  }
+
+  function bigText(){
+    var d = dHNow();
+    if(d > 0) return '距接猫还有 ' + d + ' 天';
+    if(d === 0) return '今天接猫回家';
+    return '到家第 ' + dayNum() + ' 天';
+  }
+  function names(list){
+    var arr = list.slice(0,2).map(function(i){ return i.t; });
+    return arr.join('；') + (list.length > 2 ? ' 等' : '');
+  }
+
+  function calcAlert(){
+    var total = allItems().length, cnt = countChecked();
+    var d = dHNow(), dn = dayNum();
+    if(cnt === 0){
+      return {t:'info', ic:'🐾', s:'还没有打勾：先填上接猫日期，再从「接猫前准备」开始，把封窗、买齐用品、留出缓冲间这些一件件办掉。'};
+    }
+    if(cnt === total){
+      var b = buyCalc();
+      return {t:'ok', ic:'✅', s:'全部 ' + total + ' 项都打勾了 ✓ 接猫前准备、到家适应、体检免疫一样没漏。' + (b.bought > 0 ? ('这次为它花了 ' + money(b.bought) + (b.budget > 0 ? '（预算 ' + money(b.budget) + '）' : '') + '。') : '') + '接下来按医生安排继续驱虫和疫苗，每天陪玩 15 分钟，它会越来越黏你。'};
+    }
+    var curKey = phaseKey(), curName = stageName(curKey), curLeft = uncheckedOfStage(curKey);
+    if(d > 0){
+      if(curLeft.length){
+        return {t:'warn', ic:'🧺', s:'距接猫还有 ' + d + ' 天，接猫前还有 ' + curLeft.length + ' 项没准备：' + names(curLeft) + '。封窗是第一位——猫是液体，缝隙大于 5 厘米都危险；猫砂盆、猫粮、猫包提前买好。'};
+      }
+      return {t:'ok', ic:'✅', s:'接猫前的 ' + stageTotal('pre') + ' 项准备都齐了 ✓ 接猫当天带好猫包和旧毛巾，到家先放进缓冲间，前三天别急着抱。'};
+    }
+    var earlier;
+    if(curKey === 'early') earlier = ['pre'];
+    else if(curKey === 'grow') earlier = ['pre','early'];
+    else earlier = [];
+    for(var i=0;i<earlier.length;i++){
+      var lf = uncheckedOfStage(earlier[i]);
+      if(lf.length){
+        var dayTxt = dn === 1 ? '今天刚把猫接回家' : ('已经是到家第 ' + dn + ' 天');
+        return {t:'bad', ic:'⚠️', s:dayTxt + '，但「' + stageName(earlier[i]) + '」还有 ' + lf.length + ' 项没确认：' + names(lf) + '。漏掉的赶紧补上，尤其是封窗和饮食过渡；猫如果超过 24 小时不吃不喝、呕吐拉稀或精神差，马上联系宠物医生。'};
+      }
+    }
+    if(curKey === 'early'){
+      if(curLeft.length){
+        return {t:'warn', ic:'🏠', s:(dn === 1 ? '今天接猫回家' : ('到家第 ' + dn + ' 天')) + ' · 当前阶段「' + curName + '」还有 ' + curLeft.length + ' 项没做：' + names(curLeft) + '。前三天不强行抱、不围观，先喂原来的猫粮，让它自己慢慢出来。'};
+      }
+      return {t:'ok', ic:'✅', s:'到家第 ' + dn + ' 天的适应期事项都做到了 ✓ 第 8 天起可以带去做首次体检，让医生评估驱虫和疫苗时间。'};
+    }
+    if(curLeft.length){
+      return {t:'warn', ic:'💉', s:'到家第 ' + dn + ' 天 · 当前阶段「' + curName + '」还有 ' + curLeft.length + ' 项没确认：' + names(curLeft) + '。到家满一周后重点是体检、驱虫和第一针疫苗，疫苗没打完前别洗澡、别接触外面的猫。'};
+    }
+    return {t:'ok', ic:'✅', s:'到家第 ' + dn + ' 天的免疫期事项都打勾了 ✓ 接下来按医生安排继续驱虫，每天陪玩 15 分钟，6 月龄左右评估绝育。'};
+  }
+
+  function renderTop(){
+    var d = dHNow(), dn = dayNum();
+    var total = allItems().length, cnt = countChecked();
+    var pct = total ? Math.round(cnt / total * 100) : 0;
+    var pk = phaseKey();
+    document.getElementById('heroBig').textContent = bigText();
+    document.getElementById('heroLast').textContent = '接猫日 ' + ST.homeDate + '（' + dowOf(ST.homeDate) + '）· ' + (d > 0 ? ('距接猫还有 ' + d + ' 天') : (dn === 1 ? '今天就是接猫日' : ('已到家第 ' + dn + ' 天')));
+    document.getElementById('heroPct').textContent = pct + '%';
+    var pie = total ? cnt / total : 0;
+    document.getElementById('heroRing').setAttribute('stroke-dashoffset', String(Math.round(RING_C * (1 - pie) * 100) / 100));
+    document.getElementById('heroSub').textContent = '已完成 ' + cnt + ' / ' + total + ' 项 · 当前阶段：' + stageName(pk);
+
+    var a = calcAlert();
+    document.getElementById('alertBox').className = 'alert ' + a.t;
+    document.getElementById('alertIc').textContent = a.ic;
+    document.getElementById('alertText').textContent = a.s;
+
+    document.getElementById('kStage').textContent = stageShort(pk);
+    document.getElementById('kStageS').textContent = '该阶段已完成 ' + stageDone(pk) + ' / ' + stageTotal(pk) + ' 项';
+    document.getElementById('kTotal').textContent = cnt + ' / ' + total;
+    document.getElementById('kTotalS').textContent = cnt === total ? '全部完成 ✓' : '还剩 ' + (total - cnt) + ' 项';
+
+    var nn = nextNode();
+    document.getElementById('kNext').textContent = md(nn.date);
+    document.getElementById('kNextS').textContent = nn.label + ' · ' + (nn.left > 0 ? ('还有 ' + nn.left + ' 天') : (nn.left === 0 ? '就是今天' : ('已过 ' + (-nn.left) + ' 天')));
+
+    for(var i=0;i<STAGES.length;i++){
+      var s = STAGES[i], ss = stageState(s.id);
+      var el = document.getElementById('stgTop_' + s.id);
+      if(!el) continue;
+      el.className = 'stg ' + ss;
+      document.getElementById('stgTopS_' + s.id).textContent = stateLabel(ss) + ' · ' + stageDone(s.id) + '/' + stageTotal(s.id);
+    }
+    updateBuyTotals();
+  }
+
+  function renderCatBar(){
+    var bar = document.getElementById('catBar');
+    var html = '';
+    for(var i=0;i<CATS.length;i++){
+      var c = CATS[i];
+      html += '<button type="button" class="fbtn' + (ST.cat === c ? ' on' : '') + '" data-cat="' + c + '">' + esc(c) + '</button>';
+    }
+    bar.innerHTML = html;
+  }
+
+  function renderList(){
+    var box = document.getElementById('listBox');
+    var filt = ST.cat;
+    var html = '';
+    for(var s=0;s<STAGES.length;s++){
+      var st = STAGES[s];
+      var allOf = stageItems(st.id);
+      var its = allOf.filter(function(i){ return filt === '全部' || i.cat === filt; });
+      var ss = stageState(st.id);
+      var dn = allOf.filter(function(i){ return !!ST.checked[i.id]; }).length;
+      var barW = allOf.length ? Math.round(dn / allOf.length * 100) : 0;
+      html += '<div class="kcol ' + ss + '" id="stg_' + st.id + '">';
+      html += '<div class="khead"><div class="kic">' + st.icon + '</div><div class="ktt">';
+      html += '<div class="kname">' + esc(st.name) + '<span class="ktag">' + stateLabel(ss) + '</span></div>';
+      html += '<div class="ksub">' + stageDates(st.id) + '</div>';
+      html += '<div class="ksub">已完成 ' + dn + ' / ' + allOf.length + ' 项</div>';
+      html += '</div></div>';
+      html += '<div class="kbar"><i style="width:' + barW + '%"></i></div>';
+      if(its.length === 0){
+        html += '<div style="padding:12px 2px;color:#A08A92;font-size:12px">这个类别下暂时没有待办</div>';
+      }
+      for(var k=0;k<its.length;k++){
+        var it = its[k];
+        var ck = !!ST.checked[it.id];
+        html += '<label class="item' + (ck ? ' done' : '') + '" title="' + esc(it.cat) + '">';
+        html += '<input type="checkbox" id="chk_' + it.id + '" data-item="' + it.id + '"' + (ck ? ' checked' : '') + '>';
+        html += '<span class="it-t">' + esc(it.t) + '</span>';
+        html += '<span class="it-cat">' + esc(it.cat) + '</span>';
+        if(it.custom){
+          html += '<button type="button" class="del" data-del="' + it.id + '" title="删除这条自定义待办" aria-label="删除">×</button>';
+        }
+        html += '</label>';
+      }
+      html += '</div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function renderBuy(){
+    var html = '';
+    for(var i=0;i<BUY.length;i++){
+      var b = BUY[i];
+      var on = !!ST.buyBought[b.id];
+      var q = buyQty(b.id), p = buyPrice(b.id);
+      html += '<div class="buy-row' + (on ? ' bought' : '') + '" id="brow_' + b.id + '">';
+      html += '<input type="checkbox" id="buy_' + b.id + '" data-buy="' + b.id + '"' + (on ? ' checked' : '') + ' title="已买">';
+      html += '<span class="bn">' + esc(b.name) + '</span>';
+      html += '<span class="bx">×</span><input type="number" class="bq" id="bq_' + b.id + '" data-bq="' + b.id + '" min="1" max="99" step="1" value="' + q + '" title="数量">';
+      html += '<span class="bx">单价</span><input type="number" class="bp" id="bp_' + b.id + '" data-bp="' + b.id + '" min="0" step="1" value="' + p + '" title="单价（元）">';
+      html += '<span class="bt" id="btt_' + b.id + '">' + money(q * p) + '</span>';
+      html += '</div>';
+    }
+    document.getElementById('buyList').innerHTML = html;
+    updateBuyTotals();
+  }
+
+  function updateBuyTotals(){
+    var bc = buyCalc();
+    document.getElementById('buyAllTotal').textContent = money(bc.all);
+    document.getElementById('buyBoughtTotal').textContent = money(bc.bought);
+    document.getElementById('buyLeft').textContent = money(bc.left);
+    var lbox = document.getElementById('buyLeftBox');
+    if(bc.budget > 0 && bc.left < 0) lbox.className = 'bsum over'; else lbox.className = 'bsum left';
+    var note;
+    if(bc.budget <= 0) note = '先填一个首次采购预算，就能看到还剩多少。';
+    else if(bc.left < 0) note = '已超预算 ' + money(-bc.left) + '，后面几项可以缓缓或找替代。';
+    else note = '预算 ' + money(bc.budget) + '，还剩 ' + money(bc.left) + ' 可用于后续驱虫、疫苗和猫砂补货。';
+    document.getElementById('buyNote').textContent = note;
+    document.getElementById('kCost').textContent = money(bc.bought);
+    if(bc.budget > 0){
+      document.getElementById('kCostS').textContent = '预算 ' + money(bc.budget) + (bc.left < 0 ? ' · 超支 ' + money(-bc.left) : ' · 还剩 ' + money(bc.left));
+    }else if(bc.bought > 0){
+      document.getElementById('kCostS').textContent = '已买 ' + bc.boughtCount + ' / ' + BUY.length + ' 件 · 还没设预算';
+    }else{
+      document.getElementById('kCostS').textContent = '勾选已买的东西后自动合计';
+    }
+    for(var i=0;i<BUY.length;i++){
+      var b = BUY[i];
+      var el = document.getElementById('btt_' + b.id);
+      if(el) el.textContent = money(buyQty(b.id) * buyPrice(b.id));
+    }
+  }
+
+  function renderMonthly(){
+    var c = mcCalc();
+    document.getElementById('mTotal').textContent = money(c.total);
+    document.getElementById('mDaily').textContent = money(c.daily);
+    document.getElementById('mYear').textContent = money(c.year);
+    document.getElementById('mBreak').textContent = '猫粮 ' + money(c.food) + ' + 猫砂 ' + money(c.litter) + ' + 驱虫疫苗均摊 ' + money(c.med) + ' + 零食玩具 ' + money(c.extra) + ' = 每月 ' + money(c.total) + '（按 30 天折算每天）。';
+  }
+
+  function buildSelects(){
+    var ss = document.getElementById('fNewStage');
+    var o1 = '';
+    for(var i=0;i<STAGES.length;i++){
+      o1 += '<option value="' + STAGES[i].id + '">' + esc(STAGES[i].short) + '</option>';
+    }
+    ss.innerHTML = o1;
+    var cs = document.getElementById('fNewCat');
+    var o2 = '';
+    for(var j=1;j<CATS.length;j++){
+      o2 += '<option value="' + CATS[j] + '">' + esc(CATS[j]) + '</option>';
+    }
+    cs.innerHTML = o2;
+  }
+
+  function syncInputs(){
+    document.getElementById('fHome').value = ST.homeDate;
+    var bg = Number(ST.budget);
+    document.getElementById('fBudget').value = bg > 0 ? String(bg) : '';
+    var m = ST.mc;
+    document.getElementById('mFoodQty').value = m.foodQty > 0 ? String(m.foodQty) : '';
+    document.getElementById('mFoodPrice').value = m.foodPrice > 0 ? String(m.foodPrice) : '';
+    document.getElementById('mLitterQty').value = m.litterQty > 0 ? String(m.litterQty) : '';
+    document.getElementById('mLitterPrice').value = m.litterPrice > 0 ? String(m.litterPrice) : '';
+    document.getElementById('mMed').value = m.med > 0 ? String(m.med) : '';
+    document.getElementById('mExtra').value = m.extra > 0 ? String(m.extra) : '';
+  }
+
+  function buildReport(){
+    var total = allItems().length, cnt = countChecked();
+    var d = dHNow();
+    var bc = buyCalc(), mc = mcCalc(), nn = nextNode();
+    var L = [];
+    L.push('🐱 新手养猫接猫回家 30 天看板（豆包工作）');
+    L.push('接猫日期：' + ST.homeDate + '（' + dowOf(ST.homeDate) + '）　今日：' + todayStr());
+    L.push('当前状态：' + bigText() + '　当前阶段：' + stageName(phaseKey()));
+    L.push('总进度：' + cnt + ' / ' + total + '（' + (total ? Math.round(cnt / total * 100) : 0) + '%）　下一节点：' + nn.label + ' ' + md(nn.date) + '（' + (nn.left > 0 ? '还有 ' + nn.left + ' 天' : (nn.left === 0 ? '就是今天' : '已过 ' + (-nn.left) + ' 天')) + '）');
+    L.push('当前提醒：' + calcAlert().s);
+    L.push('');
+    for(var s=0;s<STAGES.length;s++){
+      var st = STAGES[s];
+      var its = stageItems(st.id);
+      var dn = its.filter(function(i){ return !!ST.checked[i.id]; }).length;
+      L.push('【' + st.name + '】' + stageDates(st.id) + '　完成 ' + dn + ' / ' + its.length);
+      for(var k=0;k<its.length;k++){
+        L.push((ST.checked[its[k].id] ? '✓ ' : '○ ') + its[k].t + '（' + its[k].cat + '）');
+      }
+      L.push('');
+    }
+    L.push('【新手采购清单】已买 ' + bc.boughtCount + ' / ' + BUY.length + ' 件');
+    for(var b=0;b<BUY.length;b++){
+      var it = BUY[b];
+      L.push((ST.buyBought[it.id] ? '✓ ' : '○ ') + it.name + ' ×' + buyQty(it.id) + '　' + money(buyQty(it.id) * buyPrice(it.id)));
+    }
+    L.push('清单合计（全部买齐）' + money(bc.all) + '　已买合计 ' + money(bc.bought) + '　预算 ' + money(bc.budget) + '　预算剩余 ' + money(bc.left));
+    L.push('');
+    L.push('【每月固定开销】猫粮 ' + money(mc.food) + ' + 猫砂 ' + money(mc.litter) + ' + 驱虫疫苗均摊 ' + money(mc.med) + ' + 零食玩具 ' + money(mc.extra));
+    L.push('每月合计 ' + money(mc.total) + '　折合每天 ' + money(mc.daily) + '　一年约 ' + money(mc.year));
+    L.push('');
+    L.push('本看板由 豆包工作 生成 · 豆有绝活投稿作品（养育建议与价格仅供参考，健康问题请咨询执业兽医）');
+    return L.join('\n');
+  }
+  function renderReport(){
+    document.getElementById('reportPre').textContent = buildReport();
+  }
+
+  function renderAll(){
+    renderTop();
+    renderCatBar();
+    renderList();
+    renderBuy();
+    renderMonthly();
+    renderReport();
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = document.getElementById('toastBox');
+    t.textContent = msg;
+    t.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+  }
+
+  function doCopy(txt, okMsg, failMsg){
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : failMsg);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{
+        navigator.clipboard.writeText(txt).then(function(){ toast(okMsg); }, function(){ fallback(); });
+        return;
+      }catch(e){}
+    }
+    fallback();
+  }
+
+  function exportTxt(){
+    var txt = buildReport();
+    var blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '新手养猫30天看板_' + ST.homeDate + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 500);
+    toast('已导出看板 txt（共 ' + txt.length + ' 字）');
+  }
+
+  function clampSimple(raw, max, min){
+    var n = Number(raw);
+    if(!isFinite(n)) n = min;
+    if(n < min) n = min;
+    if(n > max) n = max;
+    return round2(n);
+  }
+
+  function onBudget(){
+    var el = document.getElementById('fBudget');
+    var raw = el.value.trim();
+    var over = raw !== '' && Number(raw) > 999999;
+    var n = clampSimple(raw === '' ? 0 : raw, 999999, 0);
+    if(over) toast('输入超出范围，已调整为 999999');
+    ST.budget = n;
+    el.value = n > 0 ? String(n) : (raw === '' ? '' : '0');
+    save();
+    updateBuyTotals();
+    renderTop();
+    renderReport();
+  }
+
+  function onMc(key, id, max, quiet){
+    var el = document.getElementById(id);
+    var raw = el.value.trim();
+    var n = clampSimple(raw === '' ? 0 : raw, max, 0);
+    if(raw !== '' && Number(raw) > max){
+      if(!quiet) toast('输入超出范围，已调整为 ' + max);
+      n = max;
+    }
+    ST.mc[key] = n;
+    if(!quiet) el.value = n > 0 ? String(n) : (raw === '' ? '' : '0');
+    save();
+    renderMonthly();
+    renderReport();
+  }
+
+  function onBuyNum(el, quiet){
+    var qid = el.getAttribute('data-bq');
+    var pid = el.getAttribute('data-bp');
+    var raw = el.value.trim();
+    var n = Number(raw);
+    if(qid){
+      if(raw === '' || !isFinite(n)) n = 1;
+      n = Math.floor(n);
+      if(n < 1) n = 1;
+      if(n > 99){
+        if(!quiet) toast('输入超出范围，已调整为 99');
+        n = 99;
+      }
+      ST.buyQty[qid] = n;
+      if(!quiet) el.value = String(n);
+    }else if(pid){
+      if(raw === '' || !isFinite(n)) n = 0;
+      if(n < 0) n = 0;
+      if(n > 99999){
+        if(!quiet) toast('输入超出范围，已调整为 99999');
+        n = 99999;
+      }
+      n = round2(n);
+      ST.buyPrice[pid] = n;
+      if(!quiet) el.value = String(n);
+    }else{
+      return;
+    }
+    save();
+    updateBuyTotals();
+    renderTop();
+    renderReport();
+  }
+
+  function fillDemo(){
+    var td = todayStr();
+    ST.homeDate = addD(td, -10);
+    ST.cat = '全部';
+    ST.checked = {};
+    ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','e1','e2','e3','e4','e5','e6','e7','e8','e9','g1','g2'].forEach(function(k){ ST.checked[k] = true; });
+    ST.custom = [];
+    ST.buyBought = {};
+    ['b1','b2','b3','b4','b5','b6','b7','b8','b11'].forEach(function(k){ ST.buyBought[k] = true; });
+    ST.buyQty = {};
+    ST.buyPrice = {};
+    ST.budget = 1000;
+    ST.mc = { foodQty:1.5, foodPrice:60, litterQty:1, litterPrice:45, med:80, extra:40 };
+    save();
+    syncInputs();
+    renderAll();
+    var bc = buyCalc(), mc = mcCalc();
+    toast('已填充示例：到家第 ' + dayNum() + ' 天 · 已勾选 ' + countChecked() + ' / ' + allItems().length + ' 项 · 已买 ' + bc.boughtCount + ' 件共 ' + money(bc.bought) + ' · 每月固定开销 ' + money(mc.total));
+  }
+
+  function resetAll(){
+    ST = defaultST();
+    save();
+    syncInputs();
+    renderAll();
+    toast('已恢复默认：接猫日期、打勾、采购和月度开销已清空');
+  }
+
+  function addItem(){
+    var inp = document.getElementById('fNewText');
+    var t = inp.value.trim();
+    var st = document.getElementById('fNewStage').value;
+    var cat = document.getElementById('fNewCat').value;
+    if(!t){
+      toast('先写下要做什么，比如「给猫办一张免疫记录卡」');
+      return;
+    }
+    var all = allItems();
+    for(var i=0;i<all.length;i++){
+      if(all[i].t === t){
+        toast('看板上已经有这一项了，换一条吧');
+        return;
+      }
+    }
+    if(ST.custom.length >= 30){
+      toast('自定义待办最多 30 条，已经够用啦');
+      return;
+    }
+    var id = 'x' + (ST.seq++);
+    ST.custom.push({ id:id, st:st, cat:cat, t:t, custom:true });
+    inp.value = '';
+    save();
+    renderAll();
+    toast('已添加待办：[' + stageShort(st) + ' · ' + cat + '] ' + t);
+  }
+
+  function delItem(id){
+    var idx = -1;
+    for(var i=0;i<ST.custom.length;i++){ if(ST.custom[i].id === id){ idx = i; break; } }
+    if(idx < 0) return;
+    var it = ST.custom[idx];
+    ST.custom.splice(idx, 1);
+    delete ST.checked[id];
+    save();
+    renderAll();
+    toast('已删除自定义待办：[' + stageShort(it.st) + ' · ' + it.cat + '] ' + it.t);
+  }
+
+  function bind(){
+    document.getElementById('fHome').addEventListener('change', function(){
+      var v = this.value;
+      if(!parseD(v)){
+        this.value = ST.homeDate;
+        toast('日期格式不对，已恢复原来的日期');
+        return;
+      }
+      ST.homeDate = v;
+      save();
+      renderAll();
+    });
+    var fb = document.getElementById('fBudget');
+    fb.addEventListener('input', onBudget);
+    fb.addEventListener('change', onBudget);
+    [['foodQty','mFoodQty',999],['foodPrice','mFoodPrice',99999],['litterQty','mLitterQty',999],['litterPrice','mLitterPrice',99999],['med','mMed',999999],['extra','mExtra',999999]].forEach(function(a){
+      var el = document.getElementById(a[1]);
+      el.addEventListener('input', function(){ onMc(a[0], a[1], a[2], true); });
+      el.addEventListener('change', function(){ onMc(a[0], a[1], a[2], false); });
+    });
+    var bl = document.getElementById('buyList');
+    bl.addEventListener('input', function(e){
+      var t = e.target;
+      if(t && t.getAttribute && (t.getAttribute('data-bq') || t.getAttribute('data-bp'))) onBuyNum(t, true);
+    });
+    bl.addEventListener('change', function(e){
+      var t = e.target;
+      if(!t || !t.getAttribute) return;
+      var bid = t.getAttribute('data-buy');
+      if(bid){
+        if(t.checked) ST.buyBought[bid] = true; else delete ST.buyBought[bid];
+        var row = document.getElementById('brow_' + bid);
+        if(row){ if(t.checked) row.classList.add('bought'); else row.classList.remove('bought'); }
+        save();
+        updateBuyTotals();
+        renderTop();
+        renderReport();
+        return;
+      }
+      if(t.getAttribute('data-bq') || t.getAttribute('data-bp')) onBuyNum(t, false);
+    });
+    document.getElementById('btnAddItem').addEventListener('click', addItem);
+    document.getElementById('fNewText').addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); addItem(); }
+    });
+    document.getElementById('btnCopy').addEventListener('click', function(){
+      doCopy(buildReport(), '看板已复制 ✓ 可以直接发给家人或存到备忘录对照', '复制失败，请改用「导出 txt」');
+    });
+    document.getElementById('btnExport').addEventListener('click', exportTxt);
+    document.getElementById('btnDemo').addEventListener('click', fillDemo);
+    document.getElementById('btnReset').addEventListener('click', resetAll);
+
+    document.addEventListener('click', function(e){
+      var t = e.target;
+      if(!t || !t.getAttribute) return;
+      var cat = t.getAttribute('data-cat');
+      if(cat){
+        ST.cat = cat;
+        save();
+        renderCatBar();
+        renderList();
+        return;
+      }
+      var del = t.getAttribute('data-del');
+      if(del){
+        e.preventDefault();
+        e.stopPropagation();
+        delItem(del);
+      }
+    });
+
+    document.getElementById('listBox').addEventListener('change', function(e){
+      var t = e.target;
+      if(!t || !t.getAttribute) return;
+      var id = t.getAttribute('data-item');
+      if(!id) return;
+      if(!itemById(id)) return;
+      if(t.checked) ST.checked[id] = true; else delete ST.checked[id];
+      save();
+      renderAll();
+    });
+  }
+
+  load();
+  buildSelects();
+  syncInputs();
+  bind();
+  renderAll();
+})();
+</script>
+</body>
+</html>
