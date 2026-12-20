@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人征信报告自查检查单 · 豆包工作</title>
+<style>
+  * { -webkit-tap-highlight-color: transparent; }
+  :root {
+    --main: #166534;
+    --main-d: #14532D;
+    --gold: #D97706;
+    --gold-l: #F59E0B;
+    --bg: #F0FDF4;
+    --ink: #1E293B;
+    --muted: #64748B;
+    --line: #BBF7D0;
+    --bad: #DC2626;
+    --warn: #D97706;
+    --okc: #16A34A;
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(180deg, #DCFCE7 0%, #F0FDF4 230px, #F0FDF4 100%);
+    color: var(--ink);
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative; overflow: hidden;
+    border-radius: 22px; padding: 22px 20px 20px; color: #fff;
+    background: linear-gradient(135deg, #14532D 0%, #166534 52%, #B45309 130%);
+    box-shadow: 0 10px 28px rgba(22, 101, 52, .28);
+  }
+  .hero .d1, .hero .d2 { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .1); }
+  .hero .d1 { width: 190px; height: 190px; right: -60px; top: -70px; }
+  .hero .d2 { width: 120px; height: 120px; left: -40px; bottom: -50px; background: rgba(255, 255, 255, .08); }
+  .hero .badge {
+    display: inline-block; position: relative;
+    background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .36);
+    border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 600;
+  }
+  .hero h1 { position: relative; margin: 12px 0 6px; font-size: 24px; line-height: 1.3; letter-spacing: .5px; }
+  .hero .sub { position: relative; font-size: 13px; line-height: 1.65; opacity: .94; }
+  .heroBig { position: relative; font-size: 46px; font-weight: 800; letter-spacing: 1px; margin-top: 14px; line-height: 1.15; }
+  .heroSub { position: relative; font-size: 13px; line-height: 1.6; opacity: .95; margin-top: 6px; }
+  .pills { position: relative; margin-top: 10px; }
+  .pill {
+    display: inline-block; font-size: 12.5px; font-weight: 700;
+    background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .4);
+    border-radius: 999px; padding: 5px 13px; margin: 4px 6px 0 0;
+  }
+
+  /* ===== ALERT ===== */
+  .alert {
+    display: flex; gap: 10px; align-items: flex-start;
+    border-radius: 16px; padding: 13px 14px; margin-top: 14px;
+    background: #fff; font-size: 13.5px; line-height: 1.6;
+    box-shadow: 0 3px 12px rgba(22, 101, 52, .08);
+    border-left: 5px solid var(--main);
+  }
+  .alert .ic { font-size: 18px; line-height: 1.3; flex-shrink: 0; }
+  .alert-info { border-left-color: var(--gold-l); background: #FFFBEB; }
+  .alert-warn { border-left-color: var(--bad); background: #FEF2F2; }
+  .alert-ok { border-left-color: var(--okc); background: #F0FDF4; }
+
+  /* ===== KPI ===== */
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .kpi { background: #fff; border-radius: 16px; padding: 12px 14px; box-shadow: 0 3px 12px rgba(22, 101, 52, .08); border: 1px solid #DCFCE7; }
+  .kpi .v { font-size: 23px; font-weight: 800; color: var(--main-d); line-height: 1.25; }
+  .kpi .s { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+  /* ===== CARD / SECTION ===== */
+  .card { background: #fff; border-radius: 18px; padding: 16px 15px; margin-top: 14px; box-shadow: 0 3px 14px rgba(22, 101, 52, .09); }
+  .secH { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: var(--main-d); margin: 0 0 12px; }
+  .secH .num { width: 24px; height: 24px; border-radius: 8px; background: var(--main); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .secH .tip { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--gold); background: #FEF3C7; border-radius: 999px; padding: 2px 9px; }
+
+  /* ===== CHECKLIST ===== */
+  .blkH { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; }
+  .blkH.first { margin-top: 0; }
+  .blkH .bn { font-size: 14.5px; font-weight: 800; color: var(--main-d); }
+  .blkH .bc { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--gold); background: #FEF3C7; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+  .blkH .bc.done { background: #DCFCE7; color: var(--main); }
+  .bdesc { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
+  .item { border-radius: 14px; padding: 11px 12px; margin-bottom: 9px; background: #F8FAFC; border: 1.5px solid #E2E8F0; }
+  .item.st-ok { background: #F0FDF4; border-color: #86EFAC; }
+  .item.st-warn { background: #FFFBEB; border-color: #FCD34D; }
+  .item.st-bad { background: #FEF2F2; border-color: #FCA5A5; }
+  .itMain { font-size: 13.5px; font-weight: 700; color: #1E293B; line-height: 1.5; }
+  .itHint { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin-top: 3px; }
+  .seg { display: flex; gap: 6px; margin-top: 9px; }
+  .sb {
+    flex: 1; border: 1.5px solid #CBD5E1; background: #fff; border-radius: 9px;
+    padding: 7px 0; font-size: 12.5px; font-weight: 800; color: #475569;
+    cursor: pointer; font-family: inherit; letter-spacing: .5px;
+  }
+  .sb.on.sbok { background: var(--okc); border-color: var(--okc); color: #fff; }
+  .sb.on.sbwarn { background: var(--warn); border-color: var(--warn); color: #fff; }
+  .sb.on.sbbad { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+  /* ===== TODO ===== */
+  .todo { border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: #FFFBEB; border-left: 5px solid var(--gold-l); }
+  .todo.bad { background: #FEF2F2; border-left-color: var(--bad); }
+  .todo.p1 { border-left-width: 6px; }
+  .tdTop { display: flex; gap: 8px; align-items: center; font-size: 11px; font-weight: 800; }
+  .pri { background: var(--main); color: #fff; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+  .todo.p1 .pri { background: var(--bad); }
+  .todo.p3 .pri { background: var(--gold); }
+  .tdSt { margin-left: auto; color: #B91C1C; }
+  .todo.warn .tdSt { color: #B45309; }
+  .tdName { font-size: 13.5px; font-weight: 800; color: #1E293B; margin-top: 6px; line-height: 1.45; }
+  .tdTip { font-size: 12px; color: #475569; line-height: 1.65; margin-top: 3px; }
+  .empty { font-size: 12.5px; color: var(--muted); line-height: 1.7; background: #F8FAFC; border-radius: 12px; padding: 12px; }
+
+  /* ===== TIMELINE ===== */
+  .tl { position: relative; padding-left: 22px; }
+  .tl::before { content: ''; position: absolute; left: 6px; top: 6px; bottom: 10px; width: 2px; background: #BBF7D0; }
+  .tlItem { position: relative; padding-bottom: 12px; }
+  .tlItem:last-child { padding-bottom: 2px; }
+  .tlItem::before { content: ''; position: absolute; left: -21px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--okc); border: 2px solid #fff; box-shadow: 0 0 0 2px #86EFAC; }
+  .tlItem b { font-size: 13px; color: var(--main-d); }
+  .tlItem div { font-size: 12px; color: #475569; line-height: 1.65; margin-top: 2px; }
+
+  /* ===== TIPS ===== */
+  .tips { margin: 0; padding-left: 18px; }
+  .tips li { font-size: 12.5px; color: #334155; line-height: 1.75; margin-bottom: 5px; }
+
+  /* ===== REPORT ===== */
+  textarea#reportPre {
+    width: 100%; box-sizing: border-box; min-height: 300px;
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 12px;
+    font-family: ui-monospace, Menlo, Consolas, "PingFang SC", monospace;
+    font-size: 12px; line-height: 1.7; color: #0F172A; background: #F8FEF9;
+    resize: vertical; outline: none;
+  }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .btns button {
+    border: none; border-radius: 13px; padding: 13px 8px; font-size: 14.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit; letter-spacing: .5px;
+  }
+  .btnP { background: linear-gradient(135deg, #16A34A, #166534); color: #fff; box-shadow: 0 4px 12px rgba(22, 163, 74, .3); }
+  .btnS { background: #DCFCE7; color: var(--main); }
+  .btnO { background: linear-gradient(135deg, #F59E0B, #B45309); color: #fff; box-shadow: 0 4px 12px rgba(245, 158, 11, .3); }
+  .btnG { background: #F1F5F9; color: #475569; }
+  .btns button:active { opacity: .82; }
+
+  footer { text-align: center; font-size: 12px; color: var(--muted); padding: 20px 0 10px; line-height: 1.9; }
+  footer b { color: var(--main); }
+
+  #toastBox {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+    max-width: 88vw; background: #0F172A; color: #fff;
+    padding: 10px 16px; border-radius: 12px; font-size: 13px; line-height: 1.5;
+    opacity: 0; pointer-events: none; z-index: 99; box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+    text-align: center;
+  }
+  #toastBox.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="d1"></div>
+    <div class="d2"></div>
+    <span class="badge">豆包工作 · 征信报告不慌</span>
+    <h1>个人征信报告自查检查单</h1>
+    <div class="sub">把几十页的征信报告拆成 5 大板块、22 条逐项对照。每条点「正常 / 留意 / 风险」，自动算体检得分与风险等级，并把要先处理的事项按 P1–P3 排好队。</div>
+    <div class="heroBig" id="heroBig">待自查</div>
+    <div class="heroSub" id="heroSub">已核对 0 / 22 项 · 正常 0 · 需关注 0 · 有风险 0</div>
+    <div class="pills">
+      <span class="pill" id="heroPill1">风险等级：待自查</span>
+      <span class="pill" id="heroPill2">暂无待处理</span>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert alert-info" id="alertBox">
+    <span class="ic" id="alertIc">💡</span>
+    <span id="alertText">正在读取自查结果…</span>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="v" id="kScore">—</div>
+      <div class="s" id="kScoreS">体检得分（满分 100）</div>
+    </div>
+    <div class="kpi">
+      <div class="v" id="kLevel">待自查</div>
+      <div class="s" id="kLevelS">逐项核对后自动评估</div>
+    </div>
+    <div class="kpi">
+      <div class="v" id="kBad">0</div>
+      <div class="s" id="kBadS">有风险项数量</div>
+    </div>
+    <div class="kpi">
+      <div class="v" id="kTodo">0</div>
+      <div class="s" id="kTodoS">待处理清单（P1–P3）</div>
+    </div>
+  </div>
+
+  <!-- 1. 自查清单 -->
+  <div class="card">
+    <div class="secH"><span class="num">1</span>自查清单 · 5 大板块 22 项<span class="tip" id="listTip">已核对 0 / 22</span></div>
+    <div id="listBox"></div>
+  </div>
+
+  <!-- 2. 待处理清单 -->
+  <div class="card">
+    <div class="secH"><span class="num">2</span>待处理清单<span class="tip" id="todoCount">暂无待处理</span></div>
+    <div id="todoList"></div>
+  </div>
+
+  <!-- 3. 养征信时间线 -->
+  <div class="card">
+    <div class="secH"><span class="num">3</span>养征信时间线（参考）</div>
+    <div class="tl" id="tlList"></div>
+  </div>
+
+  <!-- 4. 常见误区 -->
+  <div class="card">
+    <div class="secH"><span class="num">4</span>常见误区速查</div>
+    <ul class="tips" id="mythList"></ul>
+  </div>
+
+  <!-- 5. 自查小结 -->
+  <div class="card">
+    <div class="secH"><span class="num">5</span>自查小结文本（可复制 / 导出）</div>
+    <textarea id="reportPre" readonly spellcheck="false"></textarea>
+  </div>
+
+  <div class="btns">
+    <button class="btnP" id="btnCopy">复制小结</button>
+    <button class="btnS" id="btnExport">导出 txt</button>
+    <button class="btnO" id="btnDemo">一键示例</button>
+    <button class="btnG" id="btnReset">恢复默认</button>
+  </div>
+
+  <footer>
+    本页由 豆包工作 制作 · 豆有绝活投稿作品<br>
+    数据只保存在你的浏览器本地（localStorage）· 本页是自查工具，不构成征信或信贷意见，规则以中国人民银行征信中心与各家银行最新口径为准
+  </footer>
+</div>
+
+<div id="toastBox"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var LS_KEY = 'w221_zhengxin_baogao_zicha_v1';
+
+  var PRI_LABEL = { 1: 'P1 · 立即处理', 2: 'P2 · 尽快处理', 3: 'P3 · 关注改进' };
+  var LEVEL_DESC = {
+    '健康': '基本不影响审批，保持即可',
+    '留意': '有瑕疵，申请前先处理',
+    '需修复': '先别急着提交申请，按清单处理',
+    '待自查': '逐项核对后自动评估'
+  };
+
+  var BLOCKS = [
+    {
+      id: 'b1', tag: 'A', name: '逾期记录', desc: '对照报告「信贷交易信息明细」的每笔账户与「五级分类」，这一段对房贷 / 车贷审批影响最直接。',
+      items: [
+        { id: 'a1', w: 8, pri: 1, short: '当前逾期', text: '当前有没有逾期未还的欠款（账户显示「当前逾期」）',
+          hint: '看每笔信用卡 / 贷款的「当前逾期期数」「当前逾期金额」，有一项大于 0 就是正在逾期。',
+          badTip: '立即结清当前逾期并保留还款凭证；正在逾期对房贷、车贷审批影响最直接。',
+          warnTip: '确认是否已结清；若已结清，记下最后逾期月份，逾期记录自结清起保留 5 年。' },
+        { id: 'a2', w: 6, pri: 1, short: '连三累六', text: '近 2 年内有没有「连三累六」（连续 3 个月逾期或累计 6 次逾期）',
+          hint: '连续 3 个月未还或 2 年内累计 6 次逾期，是多数银行的硬门槛。',
+          badTip: '属于多数银行的直接拒贷红线：先把欠款全部结清，再让记录随时间变淡，短期内不要再频繁申请。',
+          warnTip: '核对是否真的触线：偶尔 1–2 次短期逾期通常不算「连三累六」，但同样要避免再发生。' },
+        { id: 'a3', w: 7, pri: 1, short: '90 天以上逾期 / 呆账 / 代偿', text: '是否有超过 90 天的长期逾期、呆账或代偿记录',
+          hint: '报告中「逾期 90 天以上」的账户，或显示「呆账」「代偿」字样都属于严重记录。',
+          badTip: '呆账 / 代偿属于最严重记录：尽快联系机构结清并确认报告状态更新为「已结清」，之后保持 5 年良好记录。',
+          warnTip: '如有接近 90 天的逾期，优先结清，避免升级为呆账。' },
+        { id: 'a4', w: 4, pri: 2, short: '逾期是否结清满 5 年', text: '曾经有过的逾期是否都已结清，并且结清已满 5 年',
+          hint: '逾期记录自结清之日起保留 5 年，满 5 年后自动消除；一直未结清则一直显示。',
+          badTip: '先结清欠款；未结清前记录会一直保留，越早结清越早开始计算 5 年。',
+          warnTip: '确认结清日期并记在日历里，满 5 年后可再查一次报告确认已消除。' },
+        { id: 'a5', w: 4, pri: 2, short: '五级分类非正常', text: '信用卡 / 贷款的五级分类是否都为「正常」',
+          hint: '报告里的「五级分类」：正常以外的关注、次级、可疑、损失都要留意。',
+          badTip: '五级分类非正常说明机构已认定还款能力有问题：联系机构制定还款计划，先让分类回到「正常」。',
+          warnTip: '关注类一般是短期逾期或临时困难导致，尽快把欠款补齐让分类回到「正常」。' }
+      ]
+    },
+    {
+      id: 'b2', tag: 'B', name: '查询记录', desc: '看报告最后一页「查询记录」：机构发起的「贷款审批」「信用卡审批」属于硬查询。',
+      items: [
+        { id: 'b1', w: 6, pri: 2, short: '近 2 个月机构查询次数', text: '近 2 个月内「贷款审批」「信用卡审批」等机构查询是否 ≤ 4 次',
+          hint: '看「查询记录」里机构发起的硬查询；「贷后管理」和本人查询不算。',
+          badTip: '硬查询偏多会被认为急缺钱：接下来 3–6 个月停止申请新贷款和信用卡，等查询记录自然变淡。',
+          warnTip: '已经接近偏多：近期不要点网贷「测额度」、不要随意申请新卡，等 2–3 个月再申请。' },
+        { id: 'b2', w: 5, pri: 2, short: '短期内集中多头查询', text: '近半年内有没有在短时间内被多家机构集中查询（疑似多头申请）',
+          hint: '同一周或同一天出现多条「贷款审批」查询，会被认为资金紧张。',
+          badTip: '暂停一切新的贷款申请 3–6 个月，不要同时向多家机构提交申请。',
+          warnTip: '有集中查询的趋势：接下来至少停 3 个月，只保留 1 家真正要申请的机构。' },
+        { id: 'b3', w: 4, pri: 2, short: '贷后管理类查询', text: '「贷后管理」类查询是否正常（属于常规管理，不算负面）',
+          hint: '贷后管理是银行对已有客户的常规管理动作，一般不影响审批。',
+          badTip: '如发现从未办过业务的机构发起了「贷后管理」，可能是信息被冒用，应向该机构核实。',
+          warnTip: '正常的贷后管理无需处理，只要确认机构是你有业务往来的即可。' },
+        { id: 'b4', w: 6, pri: 1, short: '陌生机构查询记录', text: '查询记录里有没有你从未申请过的机构（身份被冒用风险）',
+          hint: '查询记录里出现你没申请过的银行、网贷或消费金融公司，可能是信息泄露或被冒名贷款。',
+          badTip: '立即向该机构核实来源，并向人民银行征信中心提出异议；同时留意名下是否多出陌生账户。',
+          warnTip: '核实是否为忘记的申请（如某平台「测额度」）；确认非本人操作就尽快提异议。' }
+      ]
+    },
+    {
+      id: 'b3', tag: 'C', name: '负债与授信', desc: '核对「信用卡」「购房贷款」「其他贷款」明细：账户数、总授信、已用额度、月供。',
+      items: [
+        { id: 'c1', w: 5, pri: 2, short: '账户数与记忆是否一致', text: '信用卡 / 贷款账户是否与记忆一致，有没有不认识的账户',
+          hint: '逐条核对「信用卡」「购房贷款」「其他贷款」明细，发现陌生账户要警惕被冒名。',
+          badTip: '对陌生账户立即联系发卡 / 放贷机构冻结并向征信中心提异议，必要时报警。',
+          warnTip: '有记不清的旧账户，打客服确认是否本人办理，不用的尽快销户。' },
+        { id: 'c2', w: 5, pri: 2, short: '睡眠卡 / 未销户卡', text: '有没有长期不用、未激活或睡眠状态的信用卡还没销户',
+          hint: '每张卡都会计入总授信；长期不用建议销户，避免年费和总授信过高。',
+          badTip: '致电客服注销长期不用的卡片，销户后一般 1–2 个月报告会更新为「已销户」。',
+          warnTip: '把不常用的卡注销或降额，总授信更健康。' },
+        { id: 'c3', w: 5, pri: 2, short: '网贷 / 消费贷笔数', text: '网贷 / 消费贷（借呗、白条、微粒贷等上征信的）笔数是否 ≤ 3 笔',
+          hint: '报告「其他贷款」会逐笔列出；小额网贷笔数多，银行会认为现金流紧张。',
+          badTip: '优先结清并注销小额网贷，把笔数降到 3 笔以内；结清后 1–2 个月报告更新为「已结清」。',
+          warnTip: '小额网贷偏多但未超线：先结清额度最小的几笔，保留 1–2 笔常用即可。' },
+        { id: 'c4', w: 4, pri: 2, short: '信用卡额度使用率', text: '信用卡已用额度占总额度的比例是否低于 50%',
+          hint: '把每张卡的「已用额度」相加，除以「信用额度」合计；超过 70% 属于高负债信号。',
+          badTip: '账单日前先还掉一部分，把已用额度降到 50% 以内，连续 2–3 个月保持低使用率。',
+          warnTip: '接近偏高水平：大额消费尽量用储蓄卡，或提前还款让账单金额降下来。' },
+        { id: 'c5', w: 4, pri: 2, short: '近 6 个月新增大额分期', text: '近 6 个月有没有新增大额账单分期、现金分期或循环贷',
+          hint: '分期和循环贷都会抬高月供，申请房贷前 6 个月尽量不要再新增。',
+          badTip: '申请贷款前先结清或提前还款；新增大额分期会被计入月供，影响可贷额度。',
+          warnTip: '有分期但金额不大：保持按时还款，近期不要再新办。' },
+        { id: 'c6', w: 4, pri: 2, short: '月供 / 月收入比', text: '每月总还款 / 月收入是否 ≤ 50%',
+          hint: '把报告里每笔贷款的「本月应还款」相加，再对比月收入。',
+          badTip: '月供占比过高会压低可贷额度：先还掉小额贷款，或等收入提升 / 加共同借款人后再申请。',
+          warnTip: '接近 50%：减少不必要的分期和循环贷，让负债率降下来。' }
+      ]
+    },
+    {
+      id: 'b4', tag: 'D', name: '担保与公共信息', desc: '看报告「为他人担保信息」与「公共信息明细」：担保、强制执行、欠税等。',
+      items: [
+        { id: 'd1', w: 5, pri: 2, short: '对外担保', text: '是否为他人提供过担保（对外担保）',
+          hint: '看报告「为他人担保信息」一栏；被担保人逾期会牵连你的征信。',
+          badTip: '了解被担保人的还款情况，必要时督促其按时还款；担保记录会一直占用你的授信额度。',
+          warnTip: '有担保记录但被担保人正常：定期确认对方没有逾期。' },
+        { id: 'd2', w: 7, pri: 1, short: '强制执行 / 欠税等公共记录', text: '有没有被强制执行、行政处罚、欠税等公共记录',
+          hint: '看「公共信息明细」里的强制执行、行政处罚、欠税记录。',
+          badTip: '先核实案件并履行判决 / 缴纳欠款，结案后报告会更新；这类记录对审批影响很大。',
+          warnTip: '确认是否有已结案但未更新的记录，可携结案证明向征信中心提异议。' },
+        { id: 'd3', w: 3, pri: 2, short: '公积金 / 社保缴存记录', text: '有没有稳定的住房公积金、社保缴存记录（加分项）',
+          hint: '稳定缴存记录有助于证明收入稳定性。',
+          badTip: '如单位未缴存，可与 HR 沟通补缴；灵活就业人员也可自行缴存。',
+          warnTip: '缴存有断档：尽量保持连续缴存，断档对房贷审批有一定影响。' },
+        { id: 'd4', w: 3, pri: 2, short: '近 1 年自查过报告', text: '是否每年用 2 次免费机会自查过信用报告，并在申请前核对',
+          hint: '每年可免费查询 2 次本人信用报告；申请贷款前 1–2 个月建议先自查一次。',
+          badTip: '马上通过官方渠道（人民银行征信中心官网或线下网点）查一次，别找第三方「代查」。',
+          warnTip: '申请前 1–2 个月再查一次，确认错误信息都已更正。' }
+      ]
+    },
+    {
+      id: 'b5', tag: 'E', name: '身份信息', desc: '看报告开头「个人基本信息」：姓名、证件、手机号、住址、工作单位是否最新、是否本人。',
+      items: [
+        { id: 'e1', w: 4, pri: 2, short: '个人基本信息是否最新', text: '姓名、身份证号、手机号、住址、工作单位是否都是最新的',
+          hint: '单位 / 住址长期不更新，银行可能认为信息不稳定或难以核实。',
+          badTip: '联系最近有业务往来的银行更新单位、住址与手机号，或在下一笔业务时登记最新信息。',
+          warnTip: '有旧单位 / 旧住址：下次办业务时顺手更新即可。' },
+        { id: 'e2', w: 4, pri: 1, short: '陌生的手机号 / 住址 / 单位', text: '报告里有没有不认识的手机号、住址或工作单位',
+          hint: '陌生联系方式可能是他人冒用或信息泄露，应立即提出异议。',
+          badTip: '立即向征信中心提出异议，并联系出现该信息的机构核实；必要时报警并留存回执。',
+          warnTip: '核实是否曾用过的旧号码；确认非本人信息就尽快提异议更正。' },
+        { id: 'e3', w: 5, pri: 2, short: '异议申请进度', text: '发现错误信息后，是否已向征信中心或放贷机构提出异议',
+          hint: '可向中国人民银行征信中心或数据提供机构提出异议，20 日内会答复。',
+          badTip: '尽快在官方渠道提交异议申请（免费），附上还款凭证等证明材料；20 日内会收到答复。',
+          warnTip: '已提交异议：记下受理编号，20 日内跟进答复结果。' }
+      ]
+    }
+  ];
+
+  var ITEMS = [];
+  BLOCKS.forEach(function(bk){
+    bk.items.forEach(function(it){ it.block = bk.id; ITEMS.push(it); });
+  });
+
+  function byId(id){
+    for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i];
+    return null;
+  }
+
+  var TIMELINE = [
+    { t: '当前逾期', d: '结清后机构会向征信系统报送，账户状态更新为「已结清」，不再产生新的逾期期数。' },
+    { t: '逾期记录', d: '自结清之日起保留 5 年，满 5 年后自动消除；一直未结清则一直显示。' },
+    { t: '查询记录', d: '机构硬查询记录滚动保留近 2 年，多数银行重点看近 2–6 个月的查询次数。' },
+    { t: '销户 / 结清', d: '销卡或结清后一般 1–2 个月，报告会更新为「已销户 / 已结清」。' }
+  ];
+
+  var MYTHS = [
+    '征信「洗白」「修复」「消除逾期」的收费服务全部是骗局：征信记录只能由数据报送机构更正，或等待自然消除。',
+    '本人查询个人征信不影响信贷审批，每年有 2 次免费机会；建议申请贷款前 1–2 个月自查一次。',
+    '花呗、白条、借呗、微粒贷等是否上征信，以产品协议和实际报告为准；关键看有没有逾期、笔数是否过多。',
+    '频繁点网贷广告「测额度」可能触发机构查询，留下硬查询记录。',
+    '征信异议只能针对错误信息（非本人操作、已还清却显示逾期、信息录入错误），走官方渠道办理免费。'
+  ];
+
+  function defaultState(){
+    return { v: 1, ans: {} };
+  }
+
+  function demoState(){
+    return {
+      v: 1,
+      ans: {
+        a1: 'ok', a2: 'ok', a3: 'ok', a4: 'ok', a5: 'ok',
+        b1: 'warn', b2: 'warn', b3: 'ok', b4: 'ok',
+        c1: 'ok', c2: 'warn', c3: 'bad', c4: 'warn', c5: 'ok', c6: 'ok',
+        d1: 'ok',
+        e1: 'ok'
+      }
+    };
+  }
+
+  var ST = loadState();
+
+  function loadState(){
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && o.v === 1 && o.ans && typeof o.ans === 'object') {
+          var clean = {};
+          for (var i = 0; i < ITEMS.length; i++) {
+            var s = o.ans[ITEMS[i].id];
+            if (s === 'ok' || s === 'warn' || s === 'bad') clean[ITEMS[i].id] = s;
+          }
+          return { v: 1, ans: clean };
+        }
+      }
+    } catch (e) {}
+    return defaultState();
+  }
+
+  function save(){
+    try { localStorage.setItem(LS_KEY, JSON.stringify(ST)); } catch (e) {}
+  }
+
+  function getST(){ return ST; }
+
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
+
+  function $ (id){ return document.getElementById(id); }
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('toastBox');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- 统计 ---------- */
+  function blockStats(st, bid){
+    var r = { n: 0, assessed: 0, ok: 0, warn: 0, bad: 0 };
+    for (var i = 0; i < ITEMS.length; i++) {
+      if (ITEMS[i].block !== bid) continue;
+      r.n++;
+      var s = st.ans[ITEMS[i].id] || '';
+      if (!s) continue;
+      r.assessed++;
+      if (s === 'ok') r.ok++;
+      else if (s === 'warn') r.warn++;
+      else if (s === 'bad') r.bad++;
+    }
+    return r;
+  }
+
+  function stats(st){
+    var a = 0, ok = 0, warn = 0, bad = 0, badHigh = 0, ded = 0;
+    var todos = [], un = [];
+    for (var i = 0; i < ITEMS.length; i++) {
+      var it = ITEMS[i];
+      var s = (st.ans && st.ans[it.id]) || '';
+      if (!s) { un.push(it); continue; }
+      a++;
+      if (s === 'ok') { ok++; }
+      else if (s === 'warn') {
+        warn++;
+        ded += it.w * 1;
+        todos.push({ id: it.id, short: it.short, st: 'warn', p: 3, tip: it.warnTip, w: it.w, idx: i });
+      } else if (s === 'bad') {
+        bad++;
+        if (it.pri === 1) badHigh++;
+        ded += it.w * 3;
+        todos.push({ id: it.id, short: it.short, st: 'bad', p: it.pri, tip: it.badTip, w: it.w, idx: i });
+      }
+    }
+    var score = a === 0 ? null : Math.max(0, Math.round(100 - ded));
+    var level = a === 0 ? '待自查' : (score >= 90 ? '健康' : (score >= 75 ? '留意' : '需修复'));
+    todos.sort(function(x, y){
+      return x.p - y.p || y.w - x.w || x.idx - y.idx;
+    });
+    return {
+      assessed: a, ok: ok, warn: warn, bad: bad, badHigh: badHigh,
+      total: ITEMS.length, score: score, level: level,
+      levelDesc: LEVEL_DESC[level], ded: ded, todos: todos, unassessed: un
+    };
+  }
+
+  function alertOf(s){
+    if (s.assessed === 0) {
+      return { level: 'info', text: '还没开始核对。翻开征信报告，从第 1 板块「逾期记录」开始逐条点「正常 / 留意 / 风险」，核对 1 项就会给出体检得分与风险等级。' };
+    }
+    var bads = [], warns = [], highs = [];
+    for (var i = 0; i < s.todos.length; i++) {
+      if (s.todos[i].st === 'bad') { bads.push(s.todos[i]); if (s.todos[i].p === 1) highs.push(s.todos[i]); }
+      else if (s.todos[i].st === 'warn') warns.push(s.todos[i]);
+    }
+    if (highs.length > 0) {
+      return { level: 'warn', text: '有 ' + highs.length + ' 项高风险问题（「' + highs[0].short + '」' + (highs.length > 1 ? '等' : '') + '），对贷款 / 信用卡审批影响最直接。先按待处理清单把 P1 事项处理掉，等报告更新后再提交申请。' };
+    }
+    if (bads.length > 0) {
+      return { level: 'warn', text: '有 ' + bads.length + ' 项有风险（「' + bads[0].short + '」' + (bads.length > 1 ? '等' : '') + '），体检得分 ' + s.score + ' 分，风险等级「' + s.level + '」。建议先处理待处理清单里的 P1 / P2 事项，申请前 1–2 个月再查一次报告确认已更新。' };
+    }
+    if (warns.length > 0) {
+      return { level: 'info', text: '没有风险项，但有 ' + warns.length + ' 项需关注（「' + warns[0].short + '」' + (warns.length > 1 ? '等' : '') + '），体检得分 ' + s.score + ' 分，风险等级「' + s.level + '」。能马上改的先改掉，其余保持观察即可。' };
+    }
+    if (s.assessed < s.total) {
+      return { level: 'info', text: '已核对 ' + s.assessed + ' 项全部正常，体检得分 ' + s.score + ' 分；还剩 ' + (s.total - s.assessed) + ' 项没核对，建议继续对照报告看完。' };
+    }
+    return { level: 'ok', text: s.total + ' 项全部正常，体检得分 100 分，征信报告很干净 ✓ 保持按时还款、别乱点网贷「测额度」，申请贷款前 1–2 个月再自查一次。' };
+  }
+
+  function buildReport(st){
+    var s = stats(st);
+    var a = alertOf(s);
+    var L = [];
+    L.push('🔍 个人征信报告自查检查单（豆包工作）');
+    L.push('生成日期：' + todayStr());
+    L.push('');
+    if (s.score === null) {
+      L.push('【体检结果】尚未开始核对（0 / ' + s.total + '）');
+    } else {
+      L.push('【体检结果】体检得分 ' + s.score + ' 分 · 风险等级：' + s.level + '（' + s.levelDesc + '）');
+      L.push('已核对 ' + s.assessed + ' / ' + s.total + ' 项：正常 ' + s.ok + ' · 需关注 ' + s.warn + ' · 有风险 ' + s.bad);
+    }
+    L.push('');
+    L.push('【分板块】');
+    for (var b = 0; b < BLOCKS.length; b++) {
+      var bk = BLOCKS[b];
+      var bs = blockStats(st, bk.id);
+      L.push('· ' + bk.name + '：' + bs.assessed + ' / ' + bs.n + ' 已核对 · 正常 ' + bs.ok + ' · 需关注 ' + bs.warn + ' · 有风险 ' + bs.bad);
+    }
+    L.push('');
+    L.push('【待处理清单】' + (s.todos.length ? s.todos.length + ' 项' : '无'));
+    if (!s.todos.length) L.push('  （暂无。有「需关注」或「有风险」的项会自动列在这里）');
+    for (var t = 0; t < s.todos.length; t++) {
+      var td = s.todos[t];
+      L.push('  ' + (t + 1) + '. [' + PRI_LABEL[td.p] + '] ' + td.short + '：' + (td.st === 'bad' ? '有风险' : '需关注'));
+      L.push('     → ' + td.tip);
+    }
+    L.push('');
+    L.push('【未核对项】' + s.unassessed.length + ' 项' + (s.unassessed.length ? '（建议对照报告继续打勾）' : ' ✓ 全部核对完成'));
+    for (var u = 0; u < s.unassessed.length; u++) L.push('  · ' + s.unassessed[u].short);
+    L.push('');
+    L.push('【养征信时间线（参考，具体以征信中心和银行口径为准）】');
+    for (var k = 0; k < TIMELINE.length; k++) L.push('  · ' + TIMELINE[k].t + '：' + TIMELINE[k].d);
+    L.push('');
+    L.push('【常见误区速查】');
+    for (var m = 0; m < MYTHS.length; m++) L.push('  · ' + MYTHS[m]);
+    L.push('');
+    L.push('【提醒】');
+    L.push('  ' + a.text);
+    L.push('');
+    L.push('本检查单由 豆包工作 生成 · 豆有绝活投稿作品');
+    return L.join('\n');
+  }
+
+  /* ---------- 渲染 ---------- */
+  function buildItem(it){
+    var s = (ST.ans && ST.ans[it.id]) || '';
+    var d = document.createElement('div');
+    d.className = 'item' + (s ? ' st-' + s : '');
+    d.id = 'it_' + it.id;
+    var m = document.createElement('div');
+    m.className = 'itMain';
+    m.textContent = it.text;
+    var h = document.createElement('div');
+    h.className = 'itHint';
+    h.textContent = it.hint;
+    var seg = document.createElement('div');
+    seg.className = 'seg';
+    var opts = [['ok', '正常', 'sbok'], ['warn', '留意', 'sbwarn'], ['bad', '风险', 'sbbad']];
+    for (var i = 0; i < opts.length; i++) {
+      (function(x){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sb ' + x[2] + (s === x[0] ? ' on' : '');
+        b.id = 'sb_' + it.id + '_' + x[0];
+        b.setAttribute('data-id', it.id);
+        b.setAttribute('data-st', x[0]);
+        b.textContent = x[1];
+        b.addEventListener('click', function(){ setAns(it.id, x[0]); });
+        seg.appendChild(b);
+      })(opts[i]);
+    }
+    d.appendChild(m);
+    d.appendChild(h);
+    d.appendChild(seg);
+    return d;
+  }
+
+  function renderList(){
+    var box = $('listBox');
+    box.innerHTML = '';
+    for (var b = 0; b < BLOCKS.length; b++) {
+      var bk = BLOCKS[b];
+      var bs = blockStats(ST, bk.id);
+      var h = document.createElement('div');
+      h.className = 'blkH' + (b === 0 ? ' first' : '');
+      h.id = 'blk_' + bk.id;
+      var bn = document.createElement('span');
+      bn.className = 'bn';
+      bn.textContent = bk.tag + ' · ' + bk.name;
+      var bc = document.createElement('span');
+      bc.className = 'bc' + (bs.assessed === bs.n ? ' done' : '');
+      bc.id = 'bp_' + bk.id;
+      bc.textContent = (bs.assessed === bs.n ? '已核对完 ' : '已核对 ') + bs.assessed + ' / ' + bs.n;
+      h.appendChild(bn);
+      h.appendChild(bc);
+      box.appendChild(h);
+      var desc = document.createElement('div');
+      desc.className = 'bdesc';
+      desc.textContent = bk.desc;
+      box.appendChild(desc);
+      for (var i = 0; i < bk.items.length; i++) box.appendChild(buildItem(bk.items[i]));
+    }
+  }
+
+  function renderTodo(s){
+    var cnt = $('todoCount');
+    cnt.textContent = s.todos.length ? '共 ' + s.todos.length + ' 项' : '暂无待处理';
+    var box = $('todoList');
+    box.innerHTML = '';
+    if (!s.todos.length) {
+      var e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = s.assessed === 0
+        ? '目前没有待处理事项。先在清单里逐项标记，有「留意」或「风险」的项会自动出现在这里，并按 P1 → P3 排好处理顺序。'
+        : '目前没有待处理事项，继续保持 ✓';
+      box.appendChild(e);
+      return;
+    }
+    for (var i = 0; i < s.todos.length; i++) {
+      var t = s.todos[i];
+      var d = document.createElement('div');
+      d.className = 'todo p' + t.p + ' ' + t.st;
+      d.id = 'td_' + t.id;
+      var top = document.createElement('div');
+      top.className = 'tdTop';
+      var pri = document.createElement('span');
+      pri.className = 'pri';
+      pri.textContent = PRI_LABEL[t.p];
+      var st = document.createElement('span');
+      st.className = 'tdSt';
+      st.textContent = t.st === 'bad' ? '有风险' : '需关注';
+      top.appendChild(pri);
+      top.appendChild(st);
+      var nm = document.createElement('div');
+      nm.className = 'tdName';
+      nm.textContent = (i + 1) + '. ' + t.short;
+      var tp = document.createElement('div');
+      tp.className = 'tdTip';
+      tp.textContent = '→ ' + t.tip;
+      d.appendChild(top);
+      d.appendChild(nm);
+      d.appendChild(tp);
+      box.appendChild(d);
+    }
+  }
+
+  function renderStatic(){
+    var tl = $('tlList');
+    tl.innerHTML = '';
+    for (var i = 0; i < TIMELINE.length; i++) {
+      var d = document.createElement('div');
+      d.className = 'tlItem';
+      d.id = 'tl_' + i;
+      var b = document.createElement('b');
+      b.textContent = TIMELINE[i].t;
+      var t = document.createElement('div');
+      t.textContent = TIMELINE[i].d;
+      d.appendChild(b);
+      d.appendChild(t);
+      tl.appendChild(d);
+    }
+    var ml = $('mythList');
+    ml.innerHTML = '';
+    for (var j = 0; j < MYTHS.length; j++) {
+      var li = document.createElement('li');
+      li.id = 'myth_' + j;
+      li.textContent = MYTHS[j];
+      ml.appendChild(li);
+    }
+  }
+
+  function renderAll(){
+    var s = stats(ST);
+    var a = alertOf(s);
+
+    $('heroBig').textContent = s.score === null ? '待自查' : s.score + ' 分';
+    $('heroSub').textContent = '已核对 ' + s.assessed + ' / ' + s.total + ' 项 · 正常 ' + s.ok + ' · 需关注 ' + s.warn + ' · 有风险 ' + s.bad;
+    $('heroPill1').textContent = '风险等级：' + s.level;
+    $('heroPill2').textContent = s.todos.length ? '待处理 ' + s.todos.length + ' 项' : '暂无待处理';
+
+    var ab = $('alertBox');
+    ab.className = 'alert alert-' + a.level;
+    $('alertIc').textContent = a.level === 'warn' ? '⚠️' : (a.level === 'ok' ? '✅' : '💡');
+    $('alertText').textContent = a.text;
+
+    $('kScore').textContent = s.score === null ? '—' : String(s.score);
+    $('kScoreS').textContent = '体检得分（满分 100）';
+    $('kLevel').textContent = s.level;
+    $('kLevelS').textContent = s.levelDesc;
+    $('kBad').textContent = String(s.bad);
+    $('kBadS').textContent = s.badHigh > 0 ? ('其中有 ' + s.badHigh + ' 项高风险') : '有风险项数量';
+    $('kTodo').textContent = String(s.todos.length);
+    $('kTodoS').textContent = '待处理清单（P1–P3）';
+    $('listTip').textContent = '已核对 ' + s.assessed + ' / ' + s.total;
+
+    renderList();
+    renderTodo(s);
+    $('reportPre').value = buildReport(ST);
+  }
+
+  /* ---------- 交互 ---------- */
+  function setAns(id, st){
+    var it = byId(id);
+    if (!it) return;
+    if (!ST.ans) ST.ans = {};
+    var cur = ST.ans[id] || '';
+    if (cur === st) delete ST.ans[id];
+    else ST.ans[id] = st;
+    save();
+    renderAll();
+    var s = stats(ST);
+    if (!ST.ans[id]) {
+      toast('「' + it.short + '」已取消标记 · 已核对 ' + s.assessed + ' / ' + s.total);
+    } else if (st === 'ok') {
+      toast('「' + it.short + '」标记为正常 · 已核对 ' + s.assessed + ' / ' + s.total);
+    } else if (st === 'warn') {
+      toast('「' + it.short + '」标记为需关注 · 已核对 ' + s.assessed + ' / ' + s.total);
+    } else {
+      toast('「' + it.short + '」标记为有风险 · 已加入待处理清单');
+    }
+  }
+
+  function fallbackCopy(txt){
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.top = '-999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? '自查小结已复制到剪贴板' : '复制失败，请长按文本框全选复制');
+  }
+
+  function copyReport(){
+    var txt = buildReport(ST);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function(){
+        toast('自查小结已复制到剪贴板');
+      }).catch(function(){
+        fallbackCopy(txt);
+      });
+    } else {
+      fallbackCopy(txt);
+    }
+  }
+
+  function exportTxt(){
+    var txt = buildReport(ST);
+    var name = '征信报告自查检查单_' + todayStr() + '.txt';
+    var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e) {} }, 800);
+    toast('已导出：' + name);
+  }
+
+  function doDemo(){
+    ST = demoState();
+    save();
+    renderAll();
+    var s = stats(ST);
+    toast('已填充示例：' + s.assessed + ' / ' + s.total + ' 项已核对 · ' + s.bad + ' 项有风险（网贷 / 消费贷笔数）· ' + s.warn + ' 项需关注 → 体检得分 ' + s.score + ' 分 · ' + s.level);
+  }
+
+  function doReset(){
+    ST = defaultState();
+    save();
+    renderAll();
+    toast('已恢复默认：清空全部 ' + ITEMS.length + ' 项标记，从头对照征信报告逐项核对');
+  }
+
+  function bind(){
+    $('btnCopy').addEventListener('click', copyReport);
+    $('btnExport').addEventListener('click', exportTxt);
+    $('btnDemo').addEventListener('click', doDemo);
+    $('btnReset').addEventListener('click', doReset);
+  }
+
+  renderStatic();
+  bind();
+  renderAll();
+
+  window.__w221 = {
+    stats: stats,
+    alertOf: alertOf,
+    buildReport: buildReport,
+    blockStats: blockStats,
+    setAns: setAns,
+    byId: byId,
+    todayStr: todayStr,
+    defaultState: defaultState,
+    demoState: demoState,
+    getST: getST,
+    save: save,
+    ITEMS: ITEMS,
+    BLOCKS: BLOCKS,
+    TIMELINE: TIMELINE,
+    MYTHS: MYTHS,
+    PRI_LABEL: PRI_LABEL,
+    LEVEL_DESC: LEVEL_DESC
+  };
+})();
+</script>
+</body>
+</html>
