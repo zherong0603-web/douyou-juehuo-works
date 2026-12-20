@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20-20-20 护眼打卡工作台 · 每 20 分钟远眺 20 秒 · 豆包工作</title>
+<style>
+:root{--pri:#4D7C0F;--pri2:#65A30D;--bg:#F7FEE7;--deep:#365314;--soft:#ECFCCB;--line:#D9F99D;--ink:#1A2E05;--sub:#4D5C3A;--card:#FFFFFF;--ok:#15803D;--okbg:#F0FDF4;--okline:#86EFAC;--warn:#B45309;--warnbg:#FFFBEB;--warnline:#FCD34D;--bad:#B91C1C;--badbg:#FEF2F2;--badline:#FCA5A5}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding:16px 12px 40px;background-image:radial-gradient(circle at 10% 0%,#ECFCCB 0,transparent 42%),radial-gradient(circle at 100% 25%,#D9F99D 0,transparent 34%);background-attachment:fixed}
+.wrap{max-width:1040px;margin:0 auto}
+.top{background:linear-gradient(135deg,#4D7C0F 0%,#365314 100%);color:#fff;border-radius:24px;padding:24px 22px 22px;box-shadow:0 14px 34px rgba(54,83,20,.28);position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;right:-46px;top:-46px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.09)}
+.top::after{content:"";position:absolute;right:70px;bottom:-80px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.06)}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.36);color:#fff;font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:999px;letter-spacing:.5px}
+.top h1{font-size:27px;line-height:1.3;margin:12px 0 6px;letter-spacing:.5px;position:relative;z-index:1}
+.top p{font-size:13.5px;opacity:.93;position:relative;z-index:1;max-width:780px}
+.top .made{display:inline-block;margin-top:10px;font-size:12px;background:rgba(255,255,255,.14);padding:3px 10px;border-radius:8px;position:relative;z-index:1}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:16px;position:relative;z-index:1}
+.hero-l{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:18px;padding:14px 16px}
+.ringbox{position:relative;width:112px;height:112px;flex:0 0 112px}
+.ringbox svg{width:112px;height:112px;display:block}
+.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.ring-txt b{font-size:24px;letter-spacing:-.5px}
+.ring-txt span{font-size:10.5px;opacity:.86;margin-top:2px}
+.hero-num b{display:block;font-size:25px;line-height:1.28}
+.hero-num span{display:block;font-size:13px;opacity:.93;margin-top:5px}
+.hero-r{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+.hero-r .hl{font-size:11.5px;letter-spacing:1px;opacity:.85;font-weight:700}
+.hero-r .hv{font-size:19px;font-weight:800}
+.hero-r .hs{font-size:12.5px;opacity:.92}
+.alert{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;margin-top:14px;border:1.5px solid var(--line);background:#fff;font-size:14px}
+.alert .ic{font-size:20px;line-height:1.3;flex:0 0 auto}
+.alert.info{background:#F7FEE7;border-color:var(--line)}
+.alert.warn{background:var(--warnbg);border-color:var(--warnline)}
+.alert.ok{background:var(--okbg);border-color:var(--okline)}
+.alert.bad{background:var(--badbg);border-color:var(--badline);color:#7F1D1D}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.kpi{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 13px;box-shadow:0 3px 10px rgba(54,83,20,.05)}
+.kpi .k{font-size:11.5px;color:var(--sub);font-weight:700;letter-spacing:.5px}
+.kpi .v{font-size:19px;font-weight:800;color:var(--deep);margin:2px 0 1px;line-height:1.3;word-break:break-all}
+.kpi .s{font-size:12px;color:var(--sub);line-height:1.45}
+.sec{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:18px 16px;margin-top:16px;box-shadow:0 8px 22px rgba(54,83,20,.06)}
+.sec-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.sec-h h2{font-size:18px;color:var(--deep);letter-spacing:.3px}
+.sec-h .pill{font-size:11.5px;font-weight:700;background:var(--soft);color:var(--deep);padding:2px 9px;border-radius:999px}
+.sec .desc{font-size:13px;color:var(--sub);margin-bottom:12px}
+.timerwrap{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;align-items:center}
+.tpanel{background:linear-gradient(160deg,#365314,#4D7C0F);border-radius:20px;padding:18px 18px 16px;color:#fff;text-align:center;position:relative;overflow:hidden}
+.tpanel::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)}
+.tmode{display:inline-block;font-size:12px;font-weight:800;letter-spacing:1px;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;z-index:1}
+.tdisp{font-family:Menlo,"SF Mono",Consolas,monospace;font-size:60px;font-weight:800;line-height:1.15;letter-spacing:2px;margin:8px 0 4px;position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.tpanel.rest .tdisp{color:#FDE68A}
+.tsub{font-size:12.5px;opacity:.92;min-height:38px;line-height:1.55;position:relative;z-index:1}
+.tbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;position:relative;z-index:1}
+.tbtn{border:none;border-radius:12px;padding:10px 16px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.tbtn.main{background:#FDE68A;color:#365314;box-shadow:0 5px 14px rgba(0,0,0,.16)}
+.tbtn.main:hover{background:#FEF08A}
+.tbtn.sub{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+.tbtn.sub:hover{background:rgba(255,255,255,.24)}
+.tbtn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.28)}
+.trule{background:#F7FEE7;border:1.5px dashed var(--line);border-radius:18px;padding:14px 15px}
+.trule h3{font-size:15px;color:var(--deep);margin-bottom:6px}
+.trule .big{font-size:20px;font-weight:800;color:var(--pri);letter-spacing:.3px;line-height:1.4}
+.trule p{font-size:12.5px;color:var(--sub);margin-top:6px;line-height:1.7}
+.setrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:13px}
+.setrow label{font-weight:700;color:var(--sub)}
+.setrow input{width:86px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;font-family:inherit;text-align:center;outline:none;background:#fff;color:var(--ink)}
+.setrow input:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(77,124,15,.14)}
+.checkrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.btn{border:none;border-radius:12px;padding:10px 16px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;letter-spacing:.3px}
+.btn.pri{background:var(--pri);color:#fff;box-shadow:0 6px 14px rgba(77,124,15,.25)}
+.btn.pri:hover{background:#3F6212}
+.btn.ghost{background:#fff;color:var(--deep);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--pri);background:#F7FEE7}
+.btn.sm{padding:8px 13px;font-size:12.5px}
+.chart{display:flex;gap:5px;align-items:flex-end;height:150px;padding:6px 2px 0;border-bottom:1.5px solid var(--line)}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bnum{font-size:10.5px;font-weight:800;color:var(--sub);height:14px;line-height:14px}
+.btrack{width:100%;max-width:22px;height:96px;display:flex;align-items:flex-end}
+.bfill{width:100%;border-radius:6px 6px 3px 3px;background:#BEF264;min-height:0}
+.bcol.hit .bfill{background:var(--pri)}
+.bcol.today .bfill{background:var(--deep)}
+.bcol.today .blab{color:var(--deep);font-weight:800}
+.blab{font-size:10.5px;color:var(--sub);margin-top:4px;line-height:1.2}
+.chartnote{margin-top:10px;font-size:12.5px;color:var(--sub);background:#F7FEE7;border:1px dashed var(--line);border-radius:12px;padding:9px 11px}
+.obsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.obsitem{display:flex;align-items:center;gap:8px;border:1.5px solid #E5E7EB;border-radius:12px;padding:9px 11px;cursor:pointer;background:#fff;font-size:13.5px;font-weight:600}
+.obsitem input{width:17px;height:17px;accent-color:var(--pri);cursor:pointer}
+.obsitem.on{border-color:var(--pri);background:#F7FEE7}
+.obsitem.danger.on{border-color:var(--bad);background:var(--badbg)}
+.obstips{margin-top:11px;display:flex;flex-direction:column;gap:7px}
+.otip{font-size:13px;line-height:1.65;border-radius:12px;padding:9px 11px;background:#F7FEE7;border:1px solid var(--line);color:#2F3B1F}
+.otip.warn{background:var(--badbg);border-color:var(--badline);color:#7F1D1D}
+.guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.gcard{background:#F7FEE7;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px}
+.gcard b{display:block;font-size:13.5px;color:var(--deep);margin-bottom:3px}
+.gcard span{font-size:12.5px;color:#3F4A2E;line-height:1.65}
+textarea#reportPre{width:100%;min-height:270px;border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;font-size:12.8px;line-height:1.7;font-family:"PingFang SC","Microsoft YaHei",Menlo,monospace;color:#1F2A10;background:#FBFEF5;resize:vertical;outline:none;margin-top:6px}
+textarea#reportPre:focus{border-color:var(--pri)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+footer{margin-top:22px;text-align:center;font-size:12.5px;color:var(--sub);line-height:1.9;padding:8px 6px 4px}
+footer b{color:var(--deep)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1A2E05;color:#fff;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:14px;box-shadow:0 12px 30px rgba(26,46,5,.35);opacity:0;pointer-events:none;max-width:88vw;text-align:center;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.timerwrap{grid-template-columns:1fr}}
+@media (max-width:560px){.top h1{font-size:22px}.top{padding:20px 16px 18px;border-radius:20px}.sec{padding:15px 12px;border-radius:18px}.ringbox,.ringbox svg{width:96px;height:96px;flex-basis:96px}.hero-l{gap:12px}.hero-num b{font-size:22px}.tdisp{font-size:52px}.chart{gap:3px}.blab{font-size:9.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <span class="badge">👀 豆有绝活投稿作品 · 打卡</span>
+    <h1>20-20-20 护眼打卡工作台</h1>
+    <p>每盯屏幕 20 分钟，抬头看 20 英尺（约 6 米）外的东西至少 20 秒。可一忙起来三小时都不抬一次头——这里把专注计时、远眺提醒、每日打卡目标、连续天数和眼睛状态自评放在一页，点一下就开始。</p>
+    <span class="made">本页由 豆包工作 制作 · 盯着屏幕的你，眼睛也值得一个打卡</span>
+    <div class="hero">
+      <div class="hero-l">
+        <div class="ringbox">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="11"></circle>
+            <circle id="heroRing" cx="60" cy="60" r="52" fill="none" stroke="#FDE68A" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" transform="rotate(-90 60 60)"></circle>
+          </svg>
+          <div class="ring-txt"><b id="heroPct">0%</b><span>今日目标</span></div>
+        </div>
+        <div class="hero-num">
+          <b id="heroBig">今天已护眼 0 / 8 次</b>
+          <span id="heroSub">今天还没打卡 · 完成一次就开始连续记录</span>
+        </div>
+      </div>
+      <div class="hero-r">
+        <div class="hl">👁️ 医生常说的 20-20-20 法则</div>
+        <div class="hv">20 分钟 · 20 英尺 · 20 秒</div>
+        <div class="hs">看屏幕每 20 分钟，把视线移到约 6 米外至少 20 秒，让一直紧绷的睫状肌松一口气。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert info" id="alertBox">
+    <div class="ic" id="alertIc">🌿</div>
+    <div id="alertText"></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">今日已护眼</div><div class="v" id="kCount">0 次</div><div class="s" id="kCountS"></div></div>
+    <div class="kpi"><div class="k">连续打卡</div><div class="v" id="kStreak">0 天</div><div class="s" id="kStreakS"></div></div>
+    <div class="kpi"><div class="k">本周打卡</div><div class="v" id="kWeek">0 / 7 天</div><div class="s" id="kWeekS">本周打卡（周一到周日）</div></div>
+    <div class="kpi"><div class="k">今日眼睛状态</div><div class="v" id="kState">状态不错</div><div class="s" id="kStateS">今天还没有不适记录</div></div>
+  </div>
+
+  <!-- 一、计时器 -->
+  <div class="sec">
+    <div class="sec-h"><h2>⏱️ 20 分钟专注 · 20 秒远眺</h2><span class="pill">到点自动记一次打卡</span></div>
+    <p class="desc">点「开始专注」后倒计时 20 分钟；到点自动切到 20 秒远眺倒计时，远眺结束会自动记一次护眼打卡。中途忙完也可以点「提前进入远眺」。</p>
+    <div class="timerwrap">
+      <div class="tpanel" id="tPanel">
+        <span class="tmode" id="timerMode">准备开始</span>
+        <div class="tdisp" id="timerDisp">20:00</div>
+        <div class="tsub" id="timerSub"></div>
+        <div class="tbtns">
+          <button class="tbtn main" id="btnTimerStart">开始专注</button>
+          <button class="tbtn sub" id="btnTimerSkip">提前进入远眺</button>
+          <button class="tbtn ghost" id="btnTimerReset">重置计时</button>
+        </div>
+      </div>
+      <div class="trule">
+        <h3>远眺的时候看什么？</h3>
+        <div class="big">看 6 米（20 英尺）以外的远处</div>
+        <p>窗外的一棵树、对面的楼顶都行。20 秒大概是慢慢眨眼 4–5 次的功夫，别只是换个手机看。<br>条件允许的话，起身接杯水、看看远处的绿植，效果更好。</p>
+        <div class="setrow">
+          <label for="fWorkMin">专注时长</label>
+          <input type="number" id="fWorkMin" min="1" max="120" step="1" value="20">
+          <span>分钟（远眺固定 20 秒）</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 二、今日打卡 -->
+  <div class="sec">
+    <div class="sec-h"><h2>✅ 今日打卡</h2><span class="pill">一天 8 次刚好覆盖 8 小时工作</span></div>
+    <p class="desc">忘记开计时器也没关系：每完成一次远眺就手动补记一下。目标次数可以自己调整，默认 8 次（按每 20 分钟一次算，差不多是 8 小时里的休息次数）。</p>
+    <div class="checkrow">
+      <button class="btn pri" id="btnCheckin">＋ 记录一次护眼打卡</button>
+      <button class="btn ghost sm" id="btnUndo">撤销一次</button>
+      <span style="font-size:13px;font-weight:700;color:var(--sub);margin-left:6px">每日目标</span>
+      <input type="number" id="fGoal" min="1" max="30" step="1" value="8" style="width:74px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;font-family:inherit;text-align:center;outline:none;background:#fff;color:var(--ink)">
+      <span style="font-size:13px;color:var(--sub)">次</span>
+    </div>
+    <div style="font-size:13px;font-weight:800;color:var(--deep);margin:4px 0 2px">最近 14 天护眼打卡</div>
+    <div class="chart" id="chartBox"></div>
+    <div class="chartnote" id="chartNote"></div>
+  </div>
+
+  <!-- 三、眼睛状态自评 -->
+  <div class="sec">
+    <div class="sec-h"><h2>🩺 今日眼睛状态自评</h2><span class="pill">每天勾一次，记录趋势</span></div>
+    <p class="desc">今天眼睛有没有下面这些感觉？勾选后会给出对应的护眼建议，也会保存在浏览器里，方便复诊时对照。</p>
+    <div class="obsgrid">
+      <label class="obsitem" id="obsl_dry"><input type="checkbox" id="obsDry"><span>干涩</span></label>
+      <label class="obsitem" id="obsl_ache"><input type="checkbox" id="obsAche"><span>酸胀</span></label>
+      <label class="obsitem danger" id="obsl_light"><input type="checkbox" id="obsLight"><span>畏光</span></label>
+      <label class="obsitem danger" id="obsl_blur"><input type="checkbox" id="obsBlur"><span>视物模糊</span></label>
+      <label class="obsitem" id="obsl_itch"><input type="checkbox" id="obsItch"><span>发痒 / 异物感</span></label>
+    </div>
+    <div class="obstips" id="obsTips"></div>
+  </div>
+
+  <!-- 四、护眼小抄 -->
+  <div class="sec">
+    <div class="sec-h"><h2>📘 护眼小抄</h2><span class="pill">比滴眼药水更管用的日常习惯</span></div>
+    <div class="guide">
+      <div class="gcard"><b>① 屏幕距离一臂远</b><span>眼睛到屏幕大约 50–70 厘米，屏幕顶部略低于视线 10–15 度，能减少泪液蒸发和颈部前倾。</span></div>
+      <div class="gcard"><b>② 有意识地眨眼</b><span>盯着屏幕时眨眼次数会掉到平时的三分之一。每隔一会儿刻意眨几下，比等眼睛干了再滴眼药水强。</span></div>
+      <div class="gcard"><b>③ 亮度跟着环境走</b><span>屏幕亮度和周围光线差不多最舒服；晚上关灯刷手机最伤眼，至少开一盏柔和的灯。</span></div>
+      <div class="gcard"><b>④ 人工泪液怎么选</b><span>偶尔干涩可以选不含防腐剂的人工泪液；别长期用「去红血丝」的眼药水，越用越容易反弹。</span></div>
+      <div class="gcard"><b>⑤ 加湿器和热敷</b><span>空调房太干会加重干眼，桌上放个小加湿器或一杯水；晚上用 40℃ 左右的热毛巾敷眼 10 分钟很舒服。</span></div>
+      <div class="gcard"><b>⑥ 出现这些情况去眼科</b><span>持续畏光、视物模糊休息后不缓解、眼前闪光或飞蚊突然增多、眼痛头痛，别拖，尽快去眼科检查。</span></div>
+    </div>
+  </div>
+
+  <!-- 五、小结 -->
+  <div class="sec">
+    <div class="sec-h"><h2>📋 今日护眼小结（可复制 / 导出）</h2><span class="pill">存备忘录或发给家人</span></div>
+    <p class="desc">自动生成今天的小结：打卡次数、连续天数、本周打卡、眼睛自评、护眼建议和最近 14 天记录。</p>
+    <textarea id="reportPre" readonly></textarea>
+    <div class="actions">
+      <button class="btn pri" id="btnCopy">复制小结</button>
+      <button class="btn ghost" id="btnExport">导出 txt</button>
+      <button class="btn ghost" id="btnDemo">填充示例</button>
+      <button class="btn ghost" id="btnReset">清空重来</button>
+    </div>
+  </div>
+
+  <footer>
+    本页由 <b>豆包工作</b> 制作 · 豆有绝活投稿作品<br>
+    护眼建议仅供日常参考，不替代医生诊断；眼睛持续不适请及时到眼科就诊。
+  </footer>
+</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+var LS_KEY='w210_huyan_202020_daka_gongzuotai_v1';
+var RING_C=326.73;
+var OBS_DEF={dry:false,ache:false,light:false,blur:false,itch:false};
+var OBS_LABEL={dry:'干涩',ache:'酸胀',light:'畏光',blur:'视物模糊',itch:'发痒/异物感'};
+var TIPS_DEFAULT='今天没有明显不适：继续保持 20-20-20，别忘了有意识地多眨眼。';
+var TIPS={
+  dry:'干涩：多眨眼、把屏幕亮度调到和环境光接近；可以用不含防腐剂的人工泪液，别长期用「去红血丝」的眼药水。',
+  ache:'酸胀：多半是睫状肌疲劳，远眺休息 + 40℃ 左右热敷 10 分钟，别揉眼；连续用屏每次尽量不超过 1 小时。',
+  light:'畏光：把屏幕调暗、避开强光直射；如果持续畏光或伴随眼痛头痛，请尽快去眼科检查。',
+  blur:'视物模糊：先停下看远处 1 分钟，若反复出现或休息后不缓解，尽快去眼科查视力和眼压。',
+  itch:'发痒 / 异物感：别用手揉，可能是干眼或过敏；冷敷可缓解，持续加重就去医院。'
+};
+
+function pad2(n){ return n<10?'0'+n:''+n; }
+function ymd(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function todayStr(){ return ymd(new Date()); }
+function addDays(s,n){ var p=s.split('-'); var d=new Date(+p[0], +p[1]-1, +p[2]); d.setDate(d.getDate()+n); return ymd(d); }
+function mdOf(s){ return s.slice(5); }
+function dowOf(s){ var p=s.split('-'); var d=new Date(+p[0], +p[1]-1, +p[2]); return ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()]; }
+function diffDays(a,b){ var A=Date.UTC(+a.slice(0,4), +a.slice(5,7)-1, +a.slice(8,10)); var B=Date.UTC(+b.slice(0,4), +b.slice(5,7)-1, +b.slice(8,10)); return Math.round((B-A)/86400000); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function defState(){
+  return {v:1, rec:{}, goal:8, workMin:20, obs:{}};
+}
+var ST=defState();
+
+function load(){
+  try{
+    var raw=localStorage.getItem(LS_KEY);
+    if(raw){
+      var o=JSON.parse(raw);
+      if(o && o.v===1){
+        var d=defState();
+        ST.goal=(typeof o.goal==='number' && o.goal>=1 && o.goal<=30)?Math.round(o.goal):8;
+        ST.workMin=(typeof o.workMin==='number' && o.workMin>=1 && o.workMin<=120)?Math.round(o.workMin):20;
+        ST.rec={};
+        var r=o.rec||{};
+        for(var k in r){ if(/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof r[k]==='number' && r[k]>0){ ST.rec[k]=Math.min(30, Math.round(r[k])); } }
+        ST.obs={};
+        var ob=o.obs||{};
+        for(k in ob){
+          if(/^\d{4}-\d{2}-\d{2}$/.test(k) && ob[k]){
+            var it=ob[k]; var row={};
+            for(var f in OBS_DEF){ row[f]=!!it[f]; }
+            ST.obs[k]=row;
+          }
+        }
+      }
+    }
+  }catch(e){ ST=defState(); }
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ST)); }catch(e){} }
+
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById('toastBox');
+  t.textContent=msg; t.className='toast show';
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.className='toast'; }, 2600);
+}
+
+function todayRec(){ return ST.rec[todayStr()]||0; }
+function obsToday(){
+  var t=todayStr();
+  if(!ST.obs[t]){ ST.obs[t]={dry:false,ache:false,light:false,blur:false,itch:false}; }
+  return ST.obs[t];
+}
+function obsChecked(){
+  var o=obsToday(); var L=[];
+  var order=['dry','ache','light','blur','itch'];
+  for(var i=0;i<order.length;i++){ if(o[order[i]]) L.push(order[i]); }
+  return L;
+}
+function streak(){
+  var n=0; var cur=todayStr();
+  if(!(ST.rec[cur]>0)) cur=addDays(cur,-1);
+  while(ST.rec[cur]>0){ n++; cur=addDays(cur,-1); }
+  return n;
+}
+function longestStreak(){
+  var keys=[]; for(var k in ST.rec){ if(ST.rec[k]>0) keys.push(k); }
+  keys.sort();
+  var best=0, run=0, prev=null;
+  for(var i=0;i<keys.length;i++){
+    if(prev!==null && diffDays(prev, keys[i])===1){ run++; } else { run=1; }
+    if(run>best) best=run;
+    prev=keys[i];
+  }
+  return best;
+}
+function weekDates(){
+  var t=todayStr(); var p=t.split('-'); var d=new Date(+p[0], +p[1]-1, +p[2]);
+  var off=(d.getDay()+6)%7;
+  var mon=addDays(t, -off);
+  var arr=[]; for(var i=0;i<7;i++){ arr.push(addDays(mon,i)); }
+  return arr;
+}
+function weekCount(){
+  var w=weekDates(); var n=0;
+  for(var i=0;i<7;i++){ if(ST.rec[w[i]]>0) n++; }
+  return n;
+}
+function pctToday(){
+  var c=todayRec(); var g=ST.goal;
+  return Math.min(100, Math.round(c/g*100 + 1e-9));
+}
+function stateInfo(){
+  var o=obsToday();
+  if(o.light||o.blur){
+    var L=[]; if(o.blur) L.push('视物模糊'); if(o.light) L.push('畏光');
+    return {v:'建议就医', s:L.join(' · ')};
+  }
+  var ids=obsChecked();
+  if(ids.length===0) return {v:'状态不错', s:'今天还没有不适记录'};
+  var lab=[]; for(var i=0;i<ids.length;i++) lab.push(OBS_LABEL[ids[i]]);
+  return {v:(ids.length<=2?'轻度不适':'明显不适'), s:lab.join(' · ')};
+}
+
+/* ---------- 计时器 ---------- */
+var TMR={phase:'idle', remain:20*60, running:false, iv:null};
+function workSec(){ return Math.round(ST.workMin*60); }
+function fmtMMSS(s){ s=Math.max(0,Math.round(s)); return pad2(Math.floor(s/60))+':'+pad2(s%60); }
+function stopIv(){ if(TMR.iv){ clearInterval(TMR.iv); TMR.iv=null; } }
+function startIv(){ stopIv(); TMR.iv=setInterval(function(){ tmrTick(); }, 1000); }
+
+function renderTimer(){
+  var mode='准备开始', sub='';
+  if(TMR.running){
+    if(TMR.phase==='rest'){ mode='远眺休息中'; sub='远眺休息中：看看窗外或 6 米外的远处，慢慢眨眼 20 秒。'; }
+    else { mode='专注用屏中'; sub='专注用屏中：结束后别偷懒，抬头看 6 米（20 英尺）外的远处，至少 20 秒。'; }
+  } else if(TMR.phase==='idle'){
+    mode='准备开始'; sub='点「开始专注」，'+ST.workMin+' 分钟后提醒你看 6 米外的远处 20 秒。';
+  } else {
+    mode='已暂停';
+    sub=(TMR.phase==='rest')?'远眺暂停了：点「继续远眺」把剩下的几秒看完。':'已暂停：忙完手头这一下记得点「继续专注」。';
+  }
+  var panel=document.getElementById('tPanel');
+  panel.className='tpanel'+(TMR.phase==='rest'?' rest':'');
+  document.getElementById('timerMode').textContent=mode;
+  document.getElementById('timerDisp').textContent=fmtMMSS(TMR.remain);
+  document.getElementById('timerSub').textContent=sub;
+  var bs=document.getElementById('btnTimerStart');
+  if(TMR.running) bs.textContent='暂停';
+  else if(TMR.phase==='idle') bs.textContent='开始专注';
+  else if(TMR.phase==='rest') bs.textContent='继续远眺';
+  else bs.textContent='继续专注';
+  document.getElementById('btnTimerSkip').textContent=(TMR.phase==='rest')?'完成远眺并打卡':'提前进入远眺';
+}
+
+function finishRest(){
+  stopIv();
+  TMR.phase='idle'; TMR.running=false; TMR.remain=workSec();
+  addCheckin(true);
+}
+
+function tmrTick(){
+  if(!TMR.running) return;
+  if(TMR.phase==='rest'){
+    TMR.remain -= 1;
+    if(TMR.remain<=0){ finishRest(); return; }
+    renderTimer(); return;
+  }
+  if(TMR.phase==='work'){
+    TMR.remain -= 1;
+    if(TMR.remain<=0){
+      TMR.phase='rest'; TMR.remain=20;
+      renderTimer();
+      toast('20 分钟到了 ✓ 抬头看 6 米外的远处 20 秒，再点「完成远眺并打卡」');
+      return;
+    }
+    renderTimer();
+  }
+}
+
+function resetTimerState(){
+  stopIv(); TMR.phase='idle'; TMR.running=false; TMR.remain=workSec();
+  renderTimer();
+}
+
+function addCheckin(fromTimer){
+  var t=todayStr(); var c=ST.rec[t]||0; var g=ST.goal;
+  if(c>=30){
+    if(fromTimer){ resetTimerState(); }
+    toast('今天已经记满 30 次了，眼睛也需要休息呀');
+    return;
+  }
+  ST.rec[t]=c+1;
+  save();
+  renderAll();
+  var nc=c+1;
+  if(fromTimer){
+    if(nc>=g){ toast('远眺完成 ✓ 今天已达标（'+nc+' / '+g+' 次）！连续打卡 '+streak()+' 天'); }
+    else { toast('远眺 20 秒完成 ✓ 已记录今天第 '+nc+' 次护眼打卡'); }
+  } else {
+    if(nc===g){ toast('已记录：今天第 '+nc+' 次护眼打卡 · 今日目标达成 ✓'); }
+    else { toast('已记录：今天第 '+nc+' 次护眼打卡'); }
+  }
+}
+
+function undoCheckin(){
+  var t=todayStr(); var c=ST.rec[t]||0;
+  if(c<=0){ toast('今天还没有打卡记录'); return; }
+  if(c-1<=0){ delete ST.rec[t]; } else { ST.rec[t]=c-1; }
+  save(); renderAll();
+  toast('已撤销一次：今天还有 '+(c-1)+' 次');
+}
+
+/* ---------- 渲染 ---------- */
+function renderHero(){
+  var c=todayRec(); var g=ST.goal; var sl=streak(); var pct=pctToday();
+  document.getElementById('heroBig').textContent='今天已护眼 '+c+' / '+g+' 次';
+  document.getElementById('heroPct').textContent=pct+'%';
+  document.getElementById('heroRing').setAttribute('stroke-dashoffset', (RING_C*(1-Math.min(1, c/g))).toFixed(2));
+  if(c>0){
+    document.getElementById('heroSub').textContent='连续打卡 '+sl+' 天 · '+(c>=g?'今日目标达成 ✓':('还差 '+(g-c)+' 次达标'));
+  } else {
+    document.getElementById('heroSub').textContent=(sl>0)?('连续打卡 '+sl+' 天（今天还没打卡）'):'今天还没打卡 · 完成一次就开始连续记录';
+  }
+  document.getElementById('kCount').textContent=c+' 次';
+  document.getElementById('kCountS').textContent='目标 '+g+' 次 · 完成 '+pct+'%';
+  document.getElementById('kStreak').textContent=sl+' 天';
+  document.getElementById('kStreakS').textContent='最长连续 '+longestStreak()+' 天';
+  document.getElementById('kWeek').textContent=weekCount()+' / 7 天';
+  var st=stateInfo();
+  document.getElementById('kState').textContent=st.v;
+  document.getElementById('kStateS').textContent=st.s;
+}
+
+function renderAlert(){
+  var c=todayRec(); var g=ST.goal; var sl=streak(); var o=obsToday();
+  var box=document.getElementById('alertBox'); var ic=document.getElementById('alertIc'); var tx=document.getElementById('alertText');
+  if(o.light||o.blur){
+    var s='';
+    if(o.blur && o.light) s='今天自评有「视物模糊」和「畏光」';
+    else if(o.blur) s='今天自评有「视物模糊」';
+    else s='今天自评有「畏光」';
+    box.className='alert bad'; ic.textContent='👁️';
+    tx.textContent=s+'：先停下手里的屏幕休息一下，如果休息后仍不缓解、或伴随眼痛头痛，尽快去眼科检查，别只靠硬扛。';
+    return;
+  }
+  if(c<=0){
+    box.className='alert info'; ic.textContent='🌿';
+    tx.textContent='今天还没打卡：点下面的「开始 20 分钟专注」开始计时，到点会自动提醒你远眺 20 秒并记一次；也可以在「今日打卡」里先手动补记一次。';
+    return;
+  }
+  if(c<g){
+    box.className='alert warn'; ic.textContent='⏳';
+    tx.textContent='今天已护眼 '+c+' / '+g+' 次，还差 '+(g-c)+' 次达标。'+(sl>0?('连续打卡 '+sl+' 天，别在今天断开。'):'')+(o.dry?'自评有干涩，记得多眨眼、用不含防腐剂的人工泪液。':'')+'再完成一次，进度环就往前走一格。';
+    return;
+  }
+  box.className='alert ok'; ic.textContent='✅';
+  tx.textContent='今天 '+g+' 次护眼全部完成 ✓ 连续打卡 '+sl+' 天。睡前少刷一会儿手机，明天继续保持。';
+}
+
+function renderInputs(){
+  document.getElementById('fGoal').value=ST.goal;
+  document.getElementById('fWorkMin').value=ST.workMin;
+  var o=obsToday();
+  document.getElementById('obsDry').checked=!!o.dry;
+  document.getElementById('obsAche').checked=!!o.ache;
+  document.getElementById('obsLight').checked=!!o.light;
+  document.getElementById('obsBlur').checked=!!o.blur;
+  document.getElementById('obsItch').checked=!!o.itch;
+  document.getElementById('obsl_dry').className='obsitem'+(o.dry?' on':'');
+  document.getElementById('obsl_ache').className='obsitem'+(o.ache?' on':'');
+  document.getElementById('obsl_light').className='obsitem danger'+(o.light?' on':'');
+  document.getElementById('obsl_blur').className='obsitem danger'+(o.blur?' on':'');
+  document.getElementById('obsl_itch').className='obsitem'+(o.itch?' on':'');
+}
+
+function renderChart(){
+  var T=todayStr(); var g=ST.goal; var box=document.getElementById('chartBox');
+  var arr=[]; var maxV=Math.max(g,1);
+  for(var i=13;i>=0;i--){ var d=addDays(T,-i); var c=ST.rec[d]||0; arr.push({d:d, c:c}); if(c>maxV) maxV=c; }
+  var sum=0, hit=0;
+  var h='';
+  for(i=0;i<arr.length;i++){
+    var a=arr[i]; sum+=a.c; if(a.c>=g) hit++;
+    var hp=Math.round(a.c/maxV*100 + 1e-9);
+    var cl='bcol'+(a.d===T?' today':'')+(a.c>=g?' hit':'');
+    h+='<div class="'+cl+'" id="bar_'+i+'" title="'+a.d+'：'+a.c+' 次"><div class="bnum">'+(a.c>0?a.c:'')+'</div><div class="btrack"><div class="bfill" style="height:'+hp+'%"></div></div><div class="blab">'+a.d.slice(8)+'</div></div>';
+  }
+  box.innerHTML=h;
+  var avg=(sum/14).toFixed(1);
+  document.getElementById('chartNote').textContent='近 14 天共打卡 '+sum+' 次 · 达标 '+hit+' 天 · 日均 '+avg+' 次（达标线：每天 '+g+' 次）';
+}
+
+function renderTips(){
+  var o=obsToday(); var ids=obsChecked(); var h='';
+  if(ids.length===0){
+    h='<div class="otip">'+TIPS_DEFAULT+'</div>';
+  } else {
+    for(var i=0;i<ids.length;i++){
+      var k=ids[i]; var dg=(k==='light'||k==='blur');
+      h+='<div class="otip'+(dg?' warn':'')+'">• '+TIPS[k]+'</div>';
+    }
+  }
+  document.getElementById('obsTips').innerHTML=h;
+}
+
+function buildReport(){
+  var T=todayStr(); var c=todayRec(); var g=ST.goal; var pct=pctToday(); var sl=streak(); var ls=longestStreak(); var wc=weekCount();
+  var st=stateInfo(); var ids=obsChecked();
+  var L=[];
+  L.push('👀 20-20-20 护眼打卡小结（豆包工作）');
+  L.push('日期：'+T+'（'+dowOf(T)+'）');
+  L.push('今日护眼：'+c+' / '+g+' 次（完成 '+pct+'%）');
+  L.push('连续打卡：'+sl+' 天 · 最长连续：'+ls+' 天 · 本周已打卡 '+wc+' / 7 天');
+  L.push('今日自评：'+st.v+(ids.length?('（'+st.s+'）'):''));
+  L.push('');
+  L.push('【今日护眼建议】');
+  if(ids.length===0){ L.push('  - '+TIPS_DEFAULT); }
+  else { for(var i=0;i<ids.length;i++){ L.push('  - '+TIPS[ids[i]]); } }
+  L.push('');
+  L.push('【最近 14 天记录】');
+  for(i=13;i>=0;i--){
+    var d=addDays(T,-i); var n=ST.rec[d]||0; var line='  '+mdOf(d);
+    if(n<=0) line+='：未打卡';
+    else if(n>=g) line+='：'+n+' 次 ✓ 达标';
+    else line+='：'+n+' 次';
+    L.push(line);
+  }
+  L.push('');
+  L.push('本小结由 豆包工作 生成 · 豆有绝活投稿作品（护眼建议仅供参考，持续不适请到眼科就诊）');
+  return L.join('\n');
+}
+function renderReport(){ document.getElementById('reportPre').value=buildReport(); }
+
+function renderAll(){
+  renderHero();
+  renderAlert();
+  renderInputs();
+  renderChart();
+  renderTips();
+  renderTimer();
+  renderReport();
+}
+
+function bind(){
+  document.getElementById('btnCheckin').addEventListener('click', function(){ addCheckin(false); });
+  document.getElementById('btnUndo').addEventListener('click', undoCheckin);
+
+  document.getElementById('fGoal').addEventListener('change', function(){
+    var v=this.value;
+    if(v===''){ ST.goal=1; this.value=1; toast('输入超出范围，已调整为 1'); save(); renderAll(); return; }
+    var n=Math.round(parseFloat(v));
+    if(isNaN(n)){ ST.goal=1; this.value=1; save(); renderAll(); return; }
+    if(n<1){ n=1; this.value=1; toast('输入超出范围，已调整为 1'); }
+    else if(n>30){ n=30; this.value=30; toast('输入超出范围，已调整为 30'); }
+    ST.goal=n; save(); renderAll();
+  });
+
+  document.getElementById('fWorkMin').addEventListener('change', function(){
+    var v=this.value;
+    if(v===''){ ST.workMin=1; this.value=1; toast('输入超出范围，已调整为 1'); }
+    else {
+      var n=Math.round(parseFloat(v));
+      if(isNaN(n)){ n=1; this.value=1; }
+      if(n<1){ n=1; this.value=1; toast('输入超出范围，已调整为 1'); }
+      else if(n>120){ n=120; this.value=120; toast('输入超出范围，已调整为 120'); }
+      ST.workMin=n;
+    }
+    if(TMR.phase==='idle' && !TMR.running){ TMR.remain=workSec(); }
+    save(); renderAll();
+  });
+
+  function obsHandler(){
+    var o=obsToday();
+    o.dry=document.getElementById('obsDry').checked;
+    o.ache=document.getElementById('obsAche').checked;
+    o.light=document.getElementById('obsLight').checked;
+    o.blur=document.getElementById('obsBlur').checked;
+    o.itch=document.getElementById('obsItch').checked;
+    save(); renderAll();
+  }
+  ['obsDry','obsAche','obsLight','obsBlur','obsItch'].forEach(function(id){
+    document.getElementById(id).addEventListener('change', obsHandler);
+  });
+
+  document.getElementById('btnTimerStart').addEventListener('click', function(){
+    if(TMR.running){ TMR.running=false; stopIv(); renderTimer(); return; }
+    if(TMR.phase==='idle'){ TMR.remain=workSec(); TMR.phase='work'; }
+    TMR.running=true; startIv(); renderTimer();
+  });
+  document.getElementById('btnTimerSkip').addEventListener('click', function(){
+    if(TMR.phase==='rest'){ finishRest(); return; }
+    stopIv();
+    TMR.phase='rest'; TMR.remain=20; TMR.running=true; startIv(); renderTimer();
+    toast('直接进入远眺：看 6 米外 20 秒，结束会自动记一次打卡');
+  });
+  document.getElementById('btnTimerReset').addEventListener('click', function(){
+    resetTimerState();
+    toast('计时已重置：回到 '+ST.workMin+' 分钟专注');
+  });
+
+  document.getElementById('btnCopy').addEventListener('click', function(){
+    var text=buildReport();
+    function fallback(){
+      try{
+        var ta=document.getElementById('reportPre');
+        ta.value=text; ta.focus(); ta.select();
+        var ok=document.execCommand('copy');
+        if(ok){ toast('护眼小结已复制 ✓ 可以直接发给家人或存到备忘录对照'); }
+        else { toast('复制失败，请改用「导出 txt」'); }
+      }catch(e){ toast('复制失败，请改用「导出 txt」'); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast('护眼小结已复制 ✓ 可以直接发给家人或存到备忘录对照'); }, fallback);
+    } else { fallback(); }
+  });
+  document.getElementById('btnExport').addEventListener('click', function(){
+    try{
+      var text=buildReport();
+      var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=url; a.download='护眼打卡小结_'+todayStr()+'.txt';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      toast('已导出护眼小结 txt（共 '+text.length+' 字）');
+    }catch(e){ toast('导出失败，请改用「复制小结」'); }
+  });
+  document.getElementById('btnDemo').addEventListener('click', function(){
+    var T=todayStr();
+    var plan=[8,8,8,6,8,5,3,0,8,8,6,8,7,5];
+    var rec={};
+    for(var i=0;i<14;i++){ var d=addDays(T, i-13); if(plan[i]>0) rec[d]=plan[i]; }
+    ST.rec=rec; ST.goal=8; ST.workMin=20;
+    ST.obs={};
+    ST.obs[T]={dry:true,ache:true,light:false,blur:false,itch:false};
+    resetTimerState();
+    save(); renderAll();
+    toast('已填充示例：今天护眼 5 / 8 次 · 连续打卡 6 天 · 最长连续 7 天 · 自评：干涩、酸胀');
+  });
+  document.getElementById('btnReset').addEventListener('click', function(){
+    ST=defState();
+    resetTimerState();
+    save(); renderAll();
+    toast('已恢复默认：打卡记录、目标、计时和自评已清空');
+  });
+}
+
+load();
+TMR.remain=workSec();
+bind();
+renderAll();
+</script>
+</body>
+</html>
