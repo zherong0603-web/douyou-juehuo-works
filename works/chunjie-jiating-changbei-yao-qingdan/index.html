@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>春节家庭常备药清单 · 豆包工作</title>
+<style>
+:root{--ink:#1F2937;--ink2:#111827;--gold:#F59E0B;--goldD:#B45309;--goldL:#FCD34D;--bg:#F9FAFB;--card:#fff;--line:#E5E7EB;--sub:#6B7280;--green:#059669;--greenB:#ECFDF5;--amber:#D97706;--amberB:#FFFBEB;--red:#DC2626;--redB:#FEF2F2;--blue:#2563EB}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.55}
+.wrap{max-width:780px;margin:0 auto;padding:14px 12px 40px}
+.hero{background:linear-gradient(135deg,#0B1220 0%,#1F2937 55%,#3A2C0E 100%);color:#fff;border-radius:22px;padding:22px 20px 20px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.42) 0%,rgba(245,158,11,0) 70%)}
+.hero>*{position:relative;z-index:1}
+.brand{display:inline-flex;align-items:center;gap:6px;background:rgba(245,158,11,.16);color:var(--goldL);border:1px solid rgba(245,158,11,.5);font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px}
+.brand i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block}
+h1{font-size:25px;line-height:1.25;margin:12px 0 4px}
+.sub{font-size:13px;color:rgba(255,255,255,.75);margin:0 0 12px}
+.heroBig{font-size:23px;font-weight:800;color:var(--goldL);line-height:1.3;margin-top:6px}
+.heroSub{font-size:13px;color:rgba(255,255,255,.86);margin-top:6px;line-height:1.6}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);color:#fff;font-size:12px;padding:5px 11px;border-radius:999px}
+.bar{height:10px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--goldL));border-radius:99px;transition:width .3s}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 15px 15px;margin-top:14px;box-shadow:0 2px 10px rgba(17,24,39,.035)}
+.secT{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin:0 0 10px;color:var(--ink2)}
+.secT .no{width:22px;height:22px;border-radius:7px;background:var(--ink2);color:var(--goldL);font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.secT .cnt{margin-left:auto;font-size:12px;font-weight:600;color:var(--sub)}
+.it{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer;background:#fff}
+.it.on{border-color:#A7F3D0;background:var(--greenB)}
+.it input{width:20px;height:20px;margin-top:2px;flex:none}
+.it .t{font-weight:700;font-size:14.5px;color:var(--ink2)}
+.it.on .t{text-decoration:line-through;color:var(--sub)}
+.it .d{font-size:12.5px;color:var(--sub);margin-top:2px;line-height:1.5}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:10px 15px;font-size:14px;font-weight:700;cursor:pointer;background:var(--ink2);color:var(--goldL)}
+.btn.ghost{background:#F3F4F6;color:var(--ink)}
+.tips{margin:0;padding-left:20px;font-size:14px;line-height:1.9}
+.foot{font-size:12px;color:var(--sub);text-align:center;margin-top:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="brand"><i></i>豆包工作 · 小工具</span>
+    <h1>春节家庭常备药清单</h1>
+    <p class="sub">过年药店关门，这几样先备好</p>
+    <div class="heroBig" id="heroBig"></div>
+    <div class="heroSub" id="heroSub"></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="pills" id="pills"></div>
+  </div>
+  <div id="secs"></div>
+  <div class="sec" id="tipsSec">
+    <h2 class="secT"><span class="no">!</span>小提示</h2>
+    <ul class="tips" id="tips"></ul>
+  </div>
+  <div class="btnrow" style="margin-top:14px">
+    <button class="btn ghost" id="sampleBtn">填入示例</button>
+    <button class="btn ghost" id="copyBtn">复制未完成清单</button>
+    <button class="btn ghost" id="resetBtn">清空</button>
+  </div>
+  <div class="foot">豆包工作 · 春节家庭常备药清单 · 手机浏览器打开即用，无需登录 · 数据只存本机</div>
+</div>
+<script>
+(function(){
+  var D = {"slug": "chunjie-jiating-changbei-yao-qingdan", "title": "春节家庭常备药清单", "groups": [{"name": "感冒发烧", "items": [{"t": "退烧药备对乙酰氨基酚或布洛芬", "d": "二选一，别混着吃"}, {"t": "体温计备一支", "d": "电子或耳温都行"}, {"t": "感冒药看成分别重复吃", "d": "含同样的成分只吃一种"}, {"t": "润喉和止咳药备一点", "d": "咳嗽老不好要看医生"}]}, {"name": "肠胃", "items": [{"t": "助消化药备一盒", "d": "吃撑了用"}, {"t": "口服补液盐备几袋", "d": "拉肚子防脱水"}, {"t": "蒙脱石散备一盒", "d": "按说明用"}, {"t": "护胃药或抑酸药", "d": "胃不舒服用"}]}, {"name": "外伤", "items": [{"t": "碘伏棉签和创可贴", "d": "小伤口自己处理"}, {"t": "纱布和医用胶带", "d": "包扎用"}, {"t": "烫伤先用凉水冲 15 分钟", "d": "别涂牙膏"}, {"t": "云南白药或红花油", "d": "扭伤用，先冷敷"}]}, {"name": "慢病药", "items": [{"t": "爸妈的降压、降糖药提前备够", "d": "能覆盖到节后药房开门"}, {"t": "把慢病药和平时吃的药记个清单", "d": "写清药名和剂量"}, {"t": "药别停，按医嘱吃", "d": "过年也别断"}, {"t": "慢病患者别漏服、别加倍", "d": "漏了问医生"}]}, {"name": "用药提醒", "items": [{"t": "看保质期和开瓶日期", "d": "过期就换新的"}, {"t": "把药放在孩子拿不到的地方", "d": "上锁或放高处"}, {"t": "用药前看说明书", "d": "这是建议，处方药遵医嘱"}, {"t": "症状严重及时去医院", "d": "别硬扛"}]}], "pills": ["5 大项", "22 项清单", "一键复制待办", "localStorage 保存"], "tips": ["吃药前先看说明书，处方药按医生说的来。", "慢病药提前备够到节后，一天都别断。", "孩子能拿到的地方别放药。", "数据只存在本机浏览器（localStorage），不上传。"]};
+  var KEY = 'dw_' + D.slug;
+  var $ = function(id){return document.getElementById(id)};
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { state = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+  function render(){
+    var h = '';
+    D.groups.forEach(function(g, gi){
+      var done = 0;
+      g.items.forEach(function(it, ii){ if (state[gi+'-'+ii]) done++; });
+      h += '<div class="sec"><h2 class="secT"><span class="no">'+(gi+1)+'</span>'+g.name+'<span class="cnt">'+done+'/'+g.items.length+'</span></h2>';
+      g.items.forEach(function(it, ii){
+        var k = gi+'-'+ii, on = !!state[k];
+        h += '<label class="it'+(on?' on':'')+'" data-k="'+k+'"><input type="checkbox" '+(on?'checked':'')+'><div><div class="t">'+it.t+'</div>'+(it.d?'<div class="d">'+it.d+'</div>':'')+'</div></label>';
+      });
+      h += '</div>';
+    });
+    $('secs').innerHTML = h;
+    var total = 0, done = 0;
+    D.groups.forEach(function(g){ total += g.items.length; });
+    for (var k in state) if (state[k]) done++;
+    var pct = total ? Math.round(done*100/total) : 0;
+    $('bar').style.width = pct + '%';
+    $('heroBig').textContent = '已完成 ' + done + ' / ' + total + ' 项';
+    $('heroSub').textContent = pct + '% · ' + (done===total && total ? '全部搞定，可以安心了！' : '还差 ' + (total-done) + ' 项');
+    var boxes = document.querySelectorAll('#secs input[type=checkbox]');
+    for (var i=0;i<boxes.length;i++) boxes[i].onchange = function(ev){
+      var lab = ev.target.closest('.it'); var k = lab.getAttribute('data-k');
+      state[k] = ev.target.checked; if (!ev.target.checked) delete state[k];
+      save(); render();
+    };
+  }
+  $('pills').innerHTML = (D.pills||[]).map(function(p){return '<span class="pill">'+p+'</span>'}).join('');
+  $('tips').innerHTML = (D.tips||[]).map(function(t){return '<li>'+t+'</li>'}).join('');
+  $('sampleBtn').onclick = function(){
+    state = {};
+    D.groups.forEach(function(g, gi){ g.items.forEach(function(it, ii){ if ((gi+ii)%3===0) state[gi+'-'+ii]=true; }); });
+    save(); render();
+  };
+  $('resetBtn').onclick = function(){ state = {}; save(); render(); };
+  $('copyBtn').onclick = function(){
+    var lines = ['【'+D.title+'】未完成清单：'];
+    D.groups.forEach(function(g, gi){ g.items.forEach(function(it, ii){ if (!state[gi+'-'+ii]) lines.push('· '+it.t); }); });
+    var txt = lines.join('\n');
+    try { navigator.clipboard.writeText(txt); } catch(e) {}
+    var b = $('copyBtn'); var old = b.textContent; b.textContent = '已复制 ' + (lines.length-1) + ' 条';
+    setTimeout(function(){ b.textContent = old; }, 1600);
+  };
+  render();
+})();
+</script>
+</body>
+</html>
