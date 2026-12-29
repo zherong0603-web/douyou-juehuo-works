@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>春节请客吃饭点菜清单 · 豆包工作</title>
+<style>
+:root{--ink:#1F2937;--ink2:#111827;--gold:#F59E0B;--goldD:#B45309;--goldL:#FCD34D;--bg:#F9FAFB;--card:#fff;--line:#E5E7EB;--sub:#6B7280;--green:#059669;--greenB:#ECFDF5;--amber:#D97706;--amberB:#FFFBEB;--red:#DC2626;--redB:#FEF2F2;--blue:#2563EB}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.55}
+.wrap{max-width:780px;margin:0 auto;padding:14px 12px 40px}
+.hero{background:linear-gradient(135deg,#0B1220 0%,#1F2937 55%,#3A2C0E 100%);color:#fff;border-radius:22px;padding:22px 20px 20px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.42) 0%,rgba(245,158,11,0) 70%)}
+.hero>*{position:relative;z-index:1}
+.brand{display:inline-flex;align-items:center;gap:6px;background:rgba(245,158,11,.16);color:var(--goldL);border:1px solid rgba(245,158,11,.5);font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px}
+.brand i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block}
+h1{font-size:25px;line-height:1.25;margin:12px 0 4px}
+.sub{font-size:13px;color:rgba(255,255,255,.75);margin:0 0 12px}
+.heroBig{font-size:23px;font-weight:800;color:var(--goldL);line-height:1.3;margin-top:6px}
+.heroSub{font-size:13px;color:rgba(255,255,255,.86);margin-top:6px;line-height:1.6}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);color:#fff;font-size:12px;padding:5px 11px;border-radius:999px}
+.bar{height:10px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--goldL));border-radius:99px;transition:width .3s}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 15px 15px;margin-top:14px;box-shadow:0 2px 10px rgba(17,24,39,.035)}
+.secT{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin:0 0 10px;color:var(--ink2)}
+.secT .no{width:22px;height:22px;border-radius:7px;background:var(--ink2);color:var(--goldL);font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.secT .cnt{margin-left:auto;font-size:12px;font-weight:600;color:var(--sub)}
+.it{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer;background:#fff}
+.it.on{border-color:#A7F3D0;background:var(--greenB)}
+.it input{width:20px;height:20px;margin-top:2px;flex:none}
+.it .t{font-weight:700;font-size:14.5px;color:var(--ink2)}
+.it.on .t{text-decoration:line-through;color:var(--sub)}
+.it .d{font-size:12.5px;color:var(--sub);margin-top:2px;line-height:1.5}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:10px 15px;font-size:14px;font-weight:700;cursor:pointer;background:var(--ink2);color:var(--goldL)}
+.btn.ghost{background:#F3F4F6;color:var(--ink)}
+.tips{margin:0;padding-left:20px;font-size:14px;line-height:1.9}
+.foot{font-size:12px;color:var(--sub);text-align:center;margin-top:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="brand"><i></i>豆包工作 · 小工具</span>
+    <h1>春节请客吃饭点菜清单</h1>
+    <p class="sub">请亲戚吃饭，多少人点几个菜怎么配</p>
+    <div class="heroBig" id="heroBig"></div>
+    <div class="heroSub" id="heroSub"></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="pills" id="pills"></div>
+  </div>
+  <div id="secs"></div>
+  <div class="sec" id="tipsSec">
+    <h2 class="secT"><span class="no">!</span>小提示</h2>
+    <ul class="tips" id="tips"></ul>
+  </div>
+  <div class="btnrow" style="margin-top:14px">
+    <button class="btn ghost" id="sampleBtn">填入示例</button>
+    <button class="btn ghost" id="copyBtn">复制未完成清单</button>
+    <button class="btn ghost" id="resetBtn">清空</button>
+  </div>
+  <div class="foot">豆包工作 · 春节请客吃饭点菜清单 · 手机浏览器打开即用，无需登录 · 数据只存本机</div>
+</div>
+<script>
+(function(){
+  var D = {"slug": "chunjie-qingke-chifan-diandian-qingdan", "title": "春节请客吃饭点菜清单", "groups": [{"name": "先问人数和忌口", "items": [{"t": "确认大人、小孩各几位", "d": "小孩坐一桌单独算"}, {"t": "问清有没有忌口", "d": "穆斯林、海鲜过敏、不吃辣"}, {"t": "有没有老人牙口不好", "d": "备两道软菜"}, {"t": "有没有素食的客人", "d": "至少备两道素菜"}]}, {"name": "菜数怎么定", "items": [{"t": "热菜按人头上浮 2 个", "d": "8 个人点 10 个热菜"}, {"t": "总数凑双数或 8、10 个", "d": "图个吉利"}, {"t": "量别点太多，剩一大桌浪费", "d": "先少点，不够再加"}, {"t": "可以跟店里说先上一部分", "d": "吃完再定要不要加"}]}, {"name": "荤素怎么搭", "items": [{"t": "荤素大概一半一半", "d": "素菜至少三道"}, {"t": "有鱼有肉有鸡", "d": "年年有余，鸡鸭鱼肉凑齐"}, {"t": "凉菜两道开胃", "d": "别点太多凉菜"}, {"t": "青菜最后上，解腻", "d": "别一上来就上白菜"}]}, {"name": "硬菜和汤", "items": [{"t": "点一道镇桌子的硬菜", "d": "鱼、肘子或盆菜"}, {"t": "汤一个就够", "d": "清汤配肉，浓汤配素"}, {"t": "主食收尾", "d": "饺子、米饭或面条"}]}, {"name": "酒水饮料", "items": [{"t": "问清有没有人开车", "d": "开车的只上无酒精"}, {"t": "备两种饮料和一壶热茶", "d": "老人小孩都能喝"}, {"t": "酒按需开，别劝酒", "d": "喝好就行"}, {"t": "饮料可以自带", "d": "提前问店里能不能带"}]}], "pills": ["5 大项", "20 项清单", "一键复制待办", "localStorage 保存"], "tips": ["点菜前先问忌口和人数，再按人头加 2 个热菜。", "荤素一半一半，素菜至少三道，再来一道镇桌硬菜。", "先少点不够再加，别点一大桌吃不完。", "数据只存在本机浏览器（localStorage），不上传。"]};
+  var KEY = 'dw_' + D.slug;
+  var $ = function(id){return document.getElementById(id)};
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { state = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+  function render(){
+    var h = '';
+    D.groups.forEach(function(g, gi){
+      var done = 0;
+      g.items.forEach(function(it, ii){ if (state[gi+'-'+ii]) done++; });
+      h += '<div class="sec"><h2 class="secT"><span class="no">'+(gi+1)+'</span>'+g.name+'<span class="cnt">'+done+'/'+g.items.length+'</span></h2>';
+      g.items.forEach(function(it, ii){
+        var k = gi+'-'+ii, on = !!state[k];
+        h += '<label class="it'+(on?' on':'')+'" data-k="'+k+'"><input type="checkbox" '+(on?'checked':'')+'><div><div class="t">'+it.t+'</div>'+(it.d?'<div class="d">'+it.d+'</div>':'')+'</div></label>';
+      });
+      h += '</div>';
+    });
+    $('secs').innerHTML = h;
+    var total = 0, done = 0;
+    D.groups.forEach(function(g){ total += g.items.length; });
+    for (var k in state) if (state[k]) done++;
+    var pct = total ? Math.round(done*100/total) : 0;
+    $('bar').style.width = pct + '%';
+    $('heroBig').textContent = '已完成 ' + done + ' / ' + total + ' 项';
+    $('heroSub').textContent = pct + '% · ' + (done===total && total ? '全部搞定，可以安心了！' : '还差 ' + (total-done) + ' 项');
+    var boxes = document.querySelectorAll('#secs input[type=checkbox]');
+    for (var i=0;i<boxes.length;i++) boxes[i].onchange = function(ev){
+      var lab = ev.target.closest('.it'); var k = lab.getAttribute('data-k');
+      state[k] = ev.target.checked; if (!ev.target.checked) delete state[k];
+      save(); render();
+    };
+  }
+  $('pills').innerHTML = (D.pills||[]).map(function(p){return '<span class="pill">'+p+'</span>'}).join('');
+  $('tips').innerHTML = (D.tips||[]).map(function(t){return '<li>'+t+'</li>'}).join('');
+  $('sampleBtn').onclick = function(){
+    state = {};
+    D.groups.forEach(function(g, gi){ g.items.forEach(function(it, ii){ if ((gi+ii)%3===0) state[gi+'-'+ii]=true; }); });
+    save(); render();
+  };
+  $('resetBtn').onclick = function(){ state = {}; save(); render(); };
+  $('copyBtn').onclick = function(){
+    var lines = ['【'+D.title+'】未完成清单：'];
+    D.groups.forEach(function(g, gi){ g.items.forEach(function(it, ii){ if (!state[gi+'-'+ii]) lines.push('· '+it.t); }); });
+    var txt = lines.join('\n');
+    try { navigator.clipboard.writeText(txt); } catch(e) {}
+    var b = $('copyBtn'); var old = b.textContent; b.textContent = '已复制 ' + (lines.length-1) + ' 条';
+    setTimeout(function(){ b.textContent = old; }, 1600);
+  };
+  render();
+})();
+</script>
+</body>
+</html>
