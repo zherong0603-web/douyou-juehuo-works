@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>春节陪爸妈做的小事清单 · 豆包工作</title>
+<style>
+:root{--ink:#1F2937;--ink2:#111827;--gold:#F59E0B;--goldD:#B45309;--goldL:#FCD34D;--bg:#F9FAFB;--card:#fff;--line:#E5E7EB;--sub:#6B7280;--green:#059669;--greenB:#ECFDF5;--amber:#D97706;--amberB:#FFFBEB;--red:#DC2626;--redB:#FEF2F2;--blue:#2563EB}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.55}
+.wrap{max-width:780px;margin:0 auto;padding:14px 12px 40px}
+.hero{background:linear-gradient(135deg,#0B1220 0%,#1F2937 55%,#3A2C0E 100%);color:#fff;border-radius:22px;padding:22px 20px 20px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.42) 0%,rgba(245,158,11,0) 70%)}
+.hero>*{position:relative;z-index:1}
+.brand{display:inline-flex;align-items:center;gap:6px;background:rgba(245,158,11,.16);color:var(--goldL);border:1px solid rgba(245,158,11,.5);font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px}
+.brand i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block}
+h1{font-size:25px;line-height:1.25;margin:12px 0 4px}
+.sub{font-size:13px;color:rgba(255,255,255,.75);margin:0 0 12px}
+.heroBig{font-size:23px;font-weight:800;color:var(--goldL);line-height:1.3;margin-top:6px}
+.heroSub{font-size:13px;color:rgba(255,255,255,.86);margin-top:6px;line-height:1.6}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);color:#fff;font-size:12px;padding:5px 11px;border-radius:999px}
+.bar{height:10px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--goldL));border-radius:99px;transition:width .3s}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 15px 15px;margin-top:14px;box-shadow:0 2px 10px rgba(17,24,39,.035)}
+.secT{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin:0 0 10px;color:var(--ink2)}
+.secT .no{width:22px;height:22px;border-radius:7px;background:var(--ink2);color:var(--goldL);font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.secT .cnt{margin-left:auto;font-size:12px;font-weight:600;color:var(--sub)}
+.it{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer;background:#fff}
+.it.on{border-color:#A7F3D0;background:var(--greenB)}
+.it input{width:20px;height:20px;margin-top:2px;flex:none}
+.it .t{font-weight:700;font-size:14.5px;color:var(--ink2)}
+.it.on .t{text-decoration:line-through;color:var(--sub)}
+.it .d{font-size:12.5px;color:var(--sub);margin-top:2px;line-height:1.5}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:10px 15px;font-size:14px;font-weight:700;cursor:pointer;background:var(--ink2);color:var(--goldL)}
+.btn.ghost{background:#F3F4F6;color:var(--ink)}
+.tips{margin:0;padding-left:20px;font-size:14px;line-height:1.9}
+.foot{font-size:12px;color:var(--sub);text-align:center;margin-top:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="brand"><i></i>豆包工作 · 小工具</span>
+    <h1>春节陪爸妈做的小事清单</h1>
+    <p class="sub">回家几天，这些小事比红包更暖</p>
+    <div class="heroBig" id="heroBig"></div>
+    <div class="heroSub" id="heroSub"></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="pills" id="pills"></div>
+  </div>
+  <div id="secs"></div>
+  <div class="sec" id="tipsSec">
+    <h2 class="secT"><span class="no">!</span>小提示</h2>
+    <ul class="tips" id="tips"></ul>
+  </div>
+  <div class="btnrow" style="margin-top:14px">
+    <button class="btn ghost" id="sampleBtn">填入示例</button>
+    <button class="btn ghost" id="copyBtn">复制未完成清单</button>
+    <button class="btn ghost" id="resetBtn">清空</button>
+  </div>
+  <div class="foot">豆包工作 · 春节陪爸妈做的小事清单 · 手机浏览器打开即用，无需登录 · 数据只存本机</div>
+</div>
+<script>
+(function(){
+  var D = {"slug": "chunjie-pei-bama-20-jian-xiaoshi-qingdan", "title": "春节陪爸妈做的小事清单", "groups": [{"name": "坐下来聊聊", "items": [{"t": "跟爸妈说说今年的事", "d": "报喜也报忧"}, {"t": "听他们讲讲老家的事", "d": "他们最想讲"}, {"t": "陪他们看一集喜欢的电视剧", "d": "一起看到深夜"}, {"t": "问清楚他们身体哪里不舒服", "d": "别嫌他们啰嗦"}, {"t": "聊一聊明年想怎么过", "d": "他们很在意你在意"}]}, {"name": "动手帮一帮", "items": [{"t": "帮他们清清手机内存", "d": "顺便教教微信"}, {"t": "换个灯泡、修个门窗", "d": "这些活他们干不动了"}, {"t": "帮他们看看水电燃气账单", "d": "别被多扣钱"}, {"t": "把他们手机里的照片备份一下", "d": "别丢了"}, {"t": "帮他们给冰箱貼上分类标签", "d": "忘性大了不好找"}]}, {"name": "一起出门去", "items": [{"t": "带他们去逛一次菜市场", "d": "他们会开心"}, {"t": "陪他们去拍一张合影", "d": "别指望他们自己去"}, {"t": "带他们吃一顿没吃过的饭", "d": "不用太贵"}, {"t": "一起去公园走一圈", "d": "晒晒太阳"}]}, {"name": "留个念想", "items": [{"t": "录一段爸妈说家乡话的视频", "d": "以后会想念"}, {"t": "写一张小纸条贴在冰箱上", "d": "提醒他们用手机"}, {"t": "给爸妈包个红包", "d": "图个吉利"}, {"t": "走之前给他们拍张照", "d": "设为手机屏保"}, {"t": "告诉他们下次什么时候回来", "d": "别让他们等得没数"}]}], "pills": ["4 大项", "20 件小事", "一键复制待办", "localStorage 保存"], "tips": ["这些小事不花钱，但爸妈记很久。", "帮他们清手机、修东西，比给钱更贴心。", "走之前说清楚下次什么时候回来。", "数据只存在本机浏览器（localStorage），不上传。"]};
+  var KEY = 'dw_' + D.slug;
+  var $ = function(id){return document.getElementById(id)};
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { state = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+  function render(){
+    var h = '';
+    D.groups.forEach(function(g, gi){
+      var done = 0;
+      g.items.forEach(function(it, ii){ if (state[gi+'-'+ii]) done++; });
+      h += '<div class="sec"><h2 class="secT"><span class="no">'+(gi+1)+'</span>'+g.name+'<span class="cnt">'+done+'/'+g.items.length+'</span></h2>';
+      g.items.forEach(function(it, ii){
+        var k = gi+'-'+ii, on = !!state[k];
+        h += '<label class="it'+(on?' on':'')+'" data-k="'+k+'"><input type="checkbox" '+(on?'checked':'')+'><div><div class="t">'+it.t+'</div>'+(it.d?'<div class="d">'+it.d+'</div>':'')+'</div></label>';
+      });
+      h += '</div>';
+    });
+    $('secs').innerHTML = h;
+    var total = 0, done = 0;
+    D.groups.forEach(function(g){ total += g.items.length; });
+    for (var k in state) if (state[k]) done++;
+    var pct = total ? Math.round(done*100/total) : 0;
+    $('bar').style.width = pct + '%';
+    $('heroBig').textContent = '已完成 ' + done + ' / ' + total + ' 项';
+    $('heroSub').textContent = pct + '% · ' + (done===total && total ? '全部搞定，可以安心了！' : '还差 ' + (total-done) + ' 项');
+    var boxes = document.querySelectorAll('#secs input[type=checkbox]');
+    for (var i=0;i<boxes.length;i++) boxes[i].onchange = function(ev){
+      var lab = ev.target.closest('.it'); var k = lab.getAttribute('data-k');
+      state[k] = ev.target.checked; if (!ev.target.checked) delete state[k];
+      save(); render();
+    };
+  }
+  $('pills').innerHTML = (D.pills||[]).map(function(p){return '<span class="pill">'+p+'</span>'}).join('');
+  $('tips').innerHTML = (D.tips||[]).map(function(t){return '<li>'+t+'</li>'}).join('');
+  $('sampleBtn').onclick = function(){
+    state = {};
+    D.groups.forEach(function(g, gi){ g.items.forEach(function(it, ii){ if ((gi+ii)%3===0) state[gi+'-'+ii]=true; }); });
+    save(); render();
+  };
+  $('resetBtn').onclick = function(){ state = {}; save(); render(); };
+  $('copyBtn').onclick = function(){
+    var lines = ['【'+D.title+'】未完成清单：'];
+    D.groups.forEach(function(g, gi){ g.items.forEach(function(it, ii){ if (!state[gi+'-'+ii]) lines.push('· '+it.t); }); });
+    var txt = lines.join('\n');
+    try { navigator.clipboard.writeText(txt); } catch(e) {}
+    var b = $('copyBtn'); var old = b.textContent; b.textContent = '已复制 ' + (lines.length-1) + ' 条';
+    setTimeout(function(){ b.textContent = old; }, 1600);
+  };
+  render();
+})();
+</script>
+</body>
+</html>
